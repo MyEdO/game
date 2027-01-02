@@ -1,4 +1,5 @@
 import {
+  type Camera,
   DirectionalLight,
   HalfFloatType,
   Light,
@@ -16,7 +17,10 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { LOIN_DE_L_OEIL } from './lumiere';
-import { cibleDuMonde } from './optique';
+import { cibleDuMonde, dansLaCible } from './optique';
+
+/** Prépare un objet pour la scène et la cible du regard courant. */
+export type Compiler = (objet: Object3D) => Promise<void>;
 
 /** La couche three des seuls maillages de l'envoi en cours. */
 const COUCHE_DE_L_ENVOI = 31;
@@ -66,6 +70,11 @@ async function attendre(travail: Promise<unknown>, signal: AbortSignal) {
   }
 }
 
+export function compilerDansLaCible(rendu: WebGLRenderer, cible: WebGLRenderTarget | null, objet: Object3D, oeil: Camera, scene: Scene, signal: AbortSignal) {
+  signal.throwIfAborted();
+  return attendre(dansLaCible(rendu, cible, () => rendu.compileAsync(objet, oeil, scene)), signal);
+}
+
 /** Compile chaque lot de la scène puis dessine ses maillages visibles de `monde` dans une cible d'un pixel. #7374 */
 export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Object3D, respirer: () => Promise<void>, avancer: (part: number) => void, signal: AbortSignal, optique: Promise<unknown> | undefined) {
   signal.throwIfAborted();
@@ -87,15 +96,6 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
   const portee = LOIN_DE_L_OEIL;
   const oeil = new OrthographicCamera(-portee, portee, portee, -portee, -portee, portee);
   const cible = optique ? cibleDuMonde(rendu) : new WebGLRenderTarget(1, 1, { type: HalfFloatType });
-  function dansLaCible<T>(deposer: () => T) {
-    const precedente = rendu.getRenderTarget(), face = rendu.getActiveCubeFace(), niveau = rendu.getActiveMipmapLevel();
-    try {
-      rendu.setRenderTarget(cible);
-      return deposer();
-    } finally {
-      rendu.setRenderTarget(precedente, face, niveau);
-    }
-  }
   let premierePasse = true;
   try {
     if (optique) await attendre(optique, signal);
@@ -105,8 +105,7 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
     }
     if (optique) await attendre(respirer(), signal);
     for (const { lot, maillages } of lots) {
-      signal.throwIfAborted();
-      await attendre(dansLaCible(() => rendu.compileAsync(lot, oeil, scene)), signal);
+      await compilerDansLaCible(rendu, cible, lot, oeil, scene, signal);
       await progresser();
       for (let j = 0; j < maillages.length; j += MAILLAGES_PAR_ENVOI) {
         signal.throwIfAborted();
@@ -119,7 +118,7 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
         for (const o of lumieres) o.layers.enable(COUCHE_DE_L_ENVOI);
         for (const o of ajouts) o.layers.enable(COUCHE_DE_L_ENVOI);
         try {
-          dansLaCible(() => rendu.render(scene, oeil));
+          dansLaCible(rendu, cible, () => rendu.render(scene, oeil));
         } finally {
           for (const o of ajouts) o.layers.disable(COUCHE_DE_L_ENVOI);
           for (const o of lumieres) o.layers.disable(COUCHE_DE_L_ENVOI);

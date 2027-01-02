@@ -1,5 +1,5 @@
-import { BoxGeometry, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { BoxGeometry, Matrix4, MeshBasicMaterial, Object3D, Vector3 } from 'three';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { MaisonDOffice, MeubleDOffice, SourceDeLumiere } from '../../src/noyau/index';
 import type { FoyerPose } from './flammes';
 import { meublerAutour } from './mobilierAutour';
@@ -14,11 +14,17 @@ const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOf
 const CHANDELLE: FoyerPose = { place: new Vector3(0, 1, 0), largeurM: 0.02, genre: 'flammeche', abrite: true, couleur: '#ffbf66' };
 const SOURCE: SourceDeLumiere = { cle: 'posee/table', x: 0, y: 0, z: 0, hM: 0, rayonCases: 10, couleur: '#ffbf66', energie: 1, scintillement: null, visuel: null, son: null };
 const monter = (maisons: MaisonDOffice[]) => {
-  const poses: number[][] = [], decors = { decor: () => ({ placer: (toutes: ArrayLike<number>) => { poses.splice(0, Infinity, ...Array.from({ length: toutes.length / 16 }, (_, i) => [12, 13, 14].map((k) => toutes[16 * i + k]))); }, oublier: () => {} }) }, changer = vi.fn(), charger = vi.fn(async () => ({
+  const vie = new AbortController(), compiler = vi.fn(async () => {}), oublier = vi.fn(), poses: number[][] = [];
+  const decor = vi.fn(() => ({
+    preparer: async (compilerObjet: (objet: Object3D) => Promise<unknown>) => { await compilerObjet(new Object3D()); },
+    placer: (toutes: ArrayLike<number>) => { poses.splice(0, Infinity, ...Array.from({ length: toutes.length / 16 }, (_, i) => [12, 13, 14].map((k) => toutes[16 * i + k]))); },
+    oublier,
+  }));
+  const changer = vi.fn(), charger = vi.fn(async () => ({
     maillages: [{ place: new Matrix4(), dessins: [{ geometrie: new BoxGeometry(1, 0.8, 1), matiere: new MeshBasicMaterial(), peint: true, ombre: true, deM: 0, aM: 300 }] }], foyers: [CHANDELLE], source: SOURCE,
   }));
   const flammes = { tenir: vi.fn(), animer: vi.fn(), demonter: vi.fn() };
-  return { poses, changer, charger, flammes, mobilier: meublerAutour(maisons, decors, { origine: ORIGINE, altitudeDe: () => 2, pauvre: () => false, charger, changer, bruler: () => flammes }) };
+  return { poses, changer, charger, flammes, vie, compiler, decor, oublier, mobilier: meublerAutour(maisons, { decor }, { compiler, signal: vie.signal, origine: ORIGINE, altitudeDe: () => 2, pauvre: () => false, charger, changer, bruler: () => flammes }) };
 };
 
 /** L'œil se tient en `x` jusqu'à ce que ses maisons soient meublées, et leurs modèles lus. */
@@ -31,6 +37,53 @@ const seTenir = async ({ changer, mobilier }: ReturnType<typeof monter>, x: numb
 };
 
 describe('meublerAutour', () => {
+  it.each([false, true])('attend la compilation avant de poser et d’allumer, démontage = %s', async (demonter) => {
+    const rue = monter([maison('a', 100, [table(101, 200)])]);
+    let finir!: () => void;
+    rue.compiler.mockReturnValueOnce(new Promise<void>((suite) => { finir = suite; }));
+    await seTenir(rue, 0);
+    expect(rue.compiler).toHaveBeenCalledOnce();
+    await seTenir(rue, 3);
+    expect([rue.poses, rue.mobilier.feux()]).toEqual([[], []]);
+    if (demonter) rue.vie.abort();
+    finir();
+    await new Promise((suite) => { setTimeout(suite); });
+    expect(rue.changer).toHaveBeenCalledTimes(demonter ? 0 : 1);
+    expect(rue.oublier).toHaveBeenCalledTimes(demonter ? 1 : 0);
+    await seTenir(rue, 3);
+    expect(rue.poses).toEqual(demonter ? [] : [[1, 2, 0]]);
+    expect(rue.mobilier.feux()).toHaveLength(demonter ? 0 : 1);
+  });
+
+  it('ne crée aucun décor si le chargement aboutit après le démontage', async () => {
+    const rue = monter([maison('a', 100, [table(101, 200)])]);
+    rue.mobilier.suivre(new Vector3());
+    rue.changer.mockClear();
+    rue.mobilier.suivre(new Vector3());
+    expect(rue.charger).toHaveBeenCalledOnce();
+    rue.vie.abort();
+    await new Promise((suite) => { setTimeout(suite); });
+    expect(rue.decor).not.toHaveBeenCalled();
+    expect(rue.changer).not.toHaveBeenCalled();
+  });
+
+  it.each(['charger', 'compiler'] as const)('reprend au retour après un échec de %s', async (etape) => {
+    const journal = vi.spyOn(console, 'error').mockImplementation(() => {}), erreur = new Error('interrompu');
+    onTestFinished(() => { journal.mockRestore(); });
+    const rue = monter([maison('a', 100, [table(101, 200)])]);
+    rue[etape].mockRejectedValueOnce(erreur);
+    await seTenir(rue, 0);
+    await seTenir(rue, 3);
+    expect(rue.charger).toHaveBeenCalledOnce();
+    expect(journal).toHaveBeenCalledWith(expect.stringContaining('table'), erreur);
+    expect(rue.oublier).toHaveBeenCalledTimes(etape === 'compiler' ? 1 : 0);
+    expect([rue.poses, rue.mobilier.feux()]).toEqual([[], []]);
+    await seTenir(rue, 60);
+    await seTenir(rue, 0);
+    expect(rue.charger).toHaveBeenCalledTimes(2);
+    expect(rue.poses).toEqual([[1, 2, 0]]);
+  });
+
   it('pose les meubles à portée de l’œil, à l’altitude de leur maison, et les retire quand il s’éloigne', async () => {
     const rue = monter([maison('a', 100, [table(101, 200), table(99, 201)]), maison('b', 160, [table(160, 200)])]), { poses, charger } = rue;
     await seTenir(rue, 0);

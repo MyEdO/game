@@ -21,7 +21,7 @@ it.each([true, false])('compile les passes, restaure la cible et dessine le mond
       return new Promise<Scene>((resolve) => { terminer.push(() => resolve(s)); });
     },
   });
-  const { programmes, peindre } = lens(rendu, scene, camera, atmosphere(), { x: 0, z: 0 });
+  const { programmes, peindre, rt } = lens(rendu, scene, camera, atmosphere(), { x: 0, z: 0 });
   expect(passes).toHaveLength(2);
   expect(passes[0].cible?.texture.format).toBe(RGFormat);
   expect(passes[1].cible).toBeNull();
@@ -31,6 +31,7 @@ it.each([true, false])('compile les passes, restaure la cible et dessine le mond
   expect(await programmes).toEqual(passes.map((p) => p.scene));
   peindre();
   const monde = render.mock.results[0].value?.cible;
+  expect(monde).toBe(rt);
   expect(monde?.texture.type).toBe(flottant ? HalfFloatType : UnsignedByteType);
   expect(monde?.depthTexture?.type).toBe(UnsignedIntType);
   expect(monde?.samples).toBe(4);
