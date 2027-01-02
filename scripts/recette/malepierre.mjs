@@ -510,7 +510,7 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   const n = tour.cle === cle ? tour.n + 1 : 0
   const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
   const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
-  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe)[data-jeu]')].map(ou)
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe, .gisant, .sorti)[data-jeu]')].map(ou)
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
