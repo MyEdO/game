@@ -511,7 +511,7 @@
    "squig": {
     "embauche": {
      "price": {
-      "gold": 3,
+      "gold": 5,
       "silver": 0,
       "brass": 0
      },
@@ -929,7 +929,7 @@
    "chien-de-chasse": {
     "embauche": {
      "price": {
-      "gold": 3,
+      "gold": 2,
       "silver": 0,
       "brass": 0
      },
@@ -28520,7 +28520,7 @@
      }
     ],
     "price": {
-     "gold": 8,
+     "gold": 7,
      "silver": 0,
      "brass": 0
     },
@@ -32612,7 +32612,7 @@
      }
     ],
     "price": {
-     "gold": 22,
+     "gold": 30,
      "silver": 0,
      "brass": 0
     }
@@ -33349,7 +33349,7 @@
      ]
     },
     "price": {
-     "gold": 16,
+     "gold": 22,
      "silver": 0,
      "brass": 0
     }
@@ -33746,7 +33746,7 @@
      ]
     },
     "price": {
-     "gold": 8,
+     "gold": 14,
      "silver": 0,
      "brass": 0
     }
@@ -33919,7 +33919,7 @@
      ]
     },
     "price": {
-     "gold": 5,
+     "gold": 7,
      "silver": 0,
      "brass": 0
     }
@@ -34095,7 +34095,7 @@
      ]
     },
     "price": {
-     "gold": 5,
+     "gold": 6,
      "silver": 0,
      "brass": 0
     }
@@ -34439,7 +34439,7 @@
      }
     ],
     "price": {
-     "gold": 4,
+     "gold": 3,
      "silver": 0,
      "brass": 0
     }
@@ -37261,7 +37261,7 @@
      }
     ],
     "price": {
-     "gold": 4,
+     "gold": 3,
      "silver": 0,
      "brass": 0
     },
@@ -37443,7 +37443,7 @@
      }
     ],
     "price": {
-     "gold": 4,
+     "gold": 3,
      "silver": 0,
      "brass": 0
     },
@@ -38871,7 +38871,7 @@
      ]
     },
     "price": {
-     "gold": 8,
+     "gold": 14,
      "silver": 0,
      "brass": 0
     },
@@ -39050,7 +39050,7 @@
      ]
     },
     "price": {
-     "gold": 5,
+     "gold": 7,
      "silver": 0,
      "brass": 0
     },
@@ -43732,7 +43732,7 @@
     },
     "titre": "Fanatique",
     "price": {
-     "gold": 4,
+     "gold": 3,
      "silver": 0,
      "brass": 0
     },

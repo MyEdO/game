@@ -333,10 +333,10 @@
      }
     },
     {
-     "carriere": "homme-d-armes",
-     "plan": "homme-d-armes",
-     "px": 200,
+     "carriere": "recrue-de-rue",
+     "plan": "recrue-mercenaire",
      "apparence": {
+      "tenue": "habit-de-recrue",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -345,10 +345,10 @@
      }
     },
     {
-     "carriere": "recrue-de-rue",
-     "plan": "recrue-mercenaire",
+     "carriere": "homme-d-armes",
+     "plan": "homme-d-armes",
+     "px": 200,
      "apparence": {
-      "tenue": "habit-de-recrue",
       "apparencesObjets": {
        "arme-simple": {
         "id": "epee"
@@ -457,7 +457,8 @@
      ],
      "max": 2
     }
-   ]
+   ],
+   "enPlus": 1
   },
   {
    "id": "mercenaires-de-marienburg",
@@ -710,19 +711,6 @@
      }
     },
     {
-     "carriere": "soeur-superieure",
-     "plan": "superieure-des-soeurs-de-sigmar",
-     "niveau": 2,
-     "apparence": {
-      "tenue": "habit-de-soeur-de-sigmar-a-capuche",
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "masse"
-       }
-      }
-     }
-    },
-    {
      "carriere": "soeur-de-sigmar",
      "plan": "nonne-de-sigmar",
      "px": 200,
@@ -740,6 +728,53 @@
      "px": 200,
      "apparence": {
       "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soeur-de-sigmar",
+     "plan": "novice-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soeur-superieure",
+     "plan": "superieure-des-soeurs-de-sigmar",
+     "niveau": 2,
+     "apparence": {
+      "tenue": "habit-de-soeur-de-sigmar-a-capuche",
       "apparencesObjets": {
        "arme-simple": {
         "id": "masse"
@@ -756,40 +791,6 @@
       "apparencesObjets": {
        "arme-simple": {
         "id": "marteau_guerre"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "soeur-de-sigmar",
-     "plan": "novice-de-sigmar",
-     "apparence": {
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "masse"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "soeur-de-sigmar",
-     "plan": "novice-de-sigmar",
-     "apparence": {
-      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "marteau_guerre"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "soeur-de-sigmar",
-     "plan": "novice-de-sigmar",
-     "apparence": {
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "masse"
        }
       }
      }
@@ -860,7 +861,8 @@
      ],
      "max": 10
     }
-   ]
+   ],
+   "enPlus": 2
   },
   {
    "id": "repurgateurs",
@@ -889,6 +891,7 @@
      }
     },
     {
+     "count": 2,
      "carriere": "repurgateur-des-ruines",
      "plan": "repurgateur-des-ruines",
      "niveau": 2,
@@ -899,6 +902,48 @@
        }
       }
      }
+    },
+    {
+     "carriere": "flagellant-des-ruines",
+     "plan": "flagellant",
+     "niveau": 2,
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "px": 200
+    },
+    {
+     "carriere": "flagellant-des-ruines",
+     "plan": "flagellant",
+     "niveau": 2,
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "px": 200
+    },
+    {
+     "creature": "chien-de-chasse"
+    },
+    {
+     "carriere": "fanatique-religieux",
+     "plan": "fanatique-religieux",
+     "px": 200
     },
     {
      "carriere": "pretre-des-ruines",
@@ -915,52 +960,7 @@
     {
      "carriere": "flagellant-des-ruines",
      "plan": "flagellant",
-     "px": 200,
-     "apparence": {
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "epee"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "fanatique-religieux",
-     "plan": "fanatique-religieux",
-     "px": 200
-    },
-    {
-     "count": 3,
-     "creature": "chien-de-chasse"
-    },
-    {
-     "carriere": "repurgateur-des-ruines",
-     "plan": "repurgateur-des-ruines",
      "niveau": 2,
-     "apparence": {
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "epee"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "flagellant-des-ruines",
-     "plan": "flagellant",
-     "px": 200,
-     "apparence": {
-      "apparencesObjets": {
-       "arme-simple": {
-        "id": "marteau_guerre"
-       }
-      }
-     }
-    },
-    {
-     "carriere": "flagellant-des-ruines",
-     "plan": "flagellant",
-     "px": 200,
      "apparence": {
       "apparencesObjets": {
        "arme-simple": {
@@ -973,6 +973,10 @@
      "carriere": "maitre-chien",
      "plan": "maitre-chien",
      "px": 200
+    },
+    {
+     "count": 2,
+     "creature": "chien-de-chasse"
     }
    ],
    "places": [
@@ -1007,7 +1011,7 @@
      ]
     }
    ],
-   "enPlus": 1
+   "enPlus": 2
   },
   {
    "id": "culte-des-possedes",
@@ -1241,7 +1245,7 @@
      "max": 1
     }
    ],
-   "enPlus": 3
+   "enPlus": 2
   },
   {
    "id": "morts-vivants",
@@ -1259,7 +1263,7 @@
      "carriere": "vampire",
      "plan": "vampire",
      "espece": "vampires",
-     "niveau": 2
+     "niveau": 1
     },
     {
      "carriere": "necromancien",
@@ -1274,10 +1278,8 @@
      }
     },
     {
-     "carriere": "goule-de-crypte",
-     "plan": "goule-de-crypte",
-     "espece": "goules",
-     "px": 200
+     "count": 2,
+     "creature": "zombie"
     },
     {
      "carriere": "rebut",
@@ -1287,6 +1289,12 @@
     {
      "count": 2,
      "creature": "zombie"
+    },
+    {
+     "carriere": "goule-de-crypte",
+     "plan": "goule-de-crypte",
+     "espece": "goules",
+     "px": 200
     },
     {
      "carriere": "rebut",
@@ -1302,10 +1310,6 @@
      "plan": "goule-de-crypte",
      "espece": "goules",
      "px": 200
-    },
-    {
-     "count": 2,
-     "creature": "zombie"
     },
     {
      "count": 2,
@@ -1331,7 +1335,8 @@
      ],
      "max": 5
     }
-   ]
+   ],
+   "enPlus": 2
   },
   {
    "id": "peaux-vertes",
