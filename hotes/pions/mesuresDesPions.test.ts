@@ -34,6 +34,14 @@ describe('ce qui s’écrit sur un pion', () => {
     expect(placeDuChiffre(lui, [lui])[1]).toBeGreaterThan(0);
   });
 
+  it('deux états simultanés laissent voir le corps du géant et se lisent sur deux lignes', () => {
+    const lui = pion([0, 0], { haut: 175, classe: 'couche' }), eux = [lui, pion([94, 0])];
+    const premier = placeDuChiffre(lui, eux, [], 20, undefined, true);
+    const second = placeDuChiffre(lui, eux, [premier], 28, undefined, true);
+    expect(Math.max(premier[0], second[0])).toBeLessThan(-90);
+    expect(Math.abs(premier[1] - second[1])).toBeGreaterThanOrEqual(24);
+  });
+
   it('le mot ne s’écrit pas sur le chiffre qui monte encore de lui', () => {
     const lui = pion([0, 0], { classe: 'couche' }), chiffre = placeDuChiffre(lui, [lui]), mot = placeDuChiffre(lui, [lui], [chiffre], 64);
     expect(Math.abs(mot[1] - chiffre[1])).toBeGreaterThanOrEqual(24);

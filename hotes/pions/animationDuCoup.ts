@@ -254,7 +254,7 @@ const parler = (el: HTMLElement, ms: number) => { decouvrir($('.pions'), el, ms,
 /** Fait monter `texte` du pion ou de la case `sur`. */
 function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: string, couleur = '') {
   if (!sur) return;
-  const mot = genre === 'horsDeCombat' || genre === 'etat', ou = sur instanceof HTMLElement && (mot || (/\d/.test(texte) && genre !== 'soin')) ? placeDuChiffre(sur, figuresDuCalque($('.pions')).values(), partentDe($('.pions'), sur), mot ? texte.length * 4 : undefined, fenetreDuChamp()) : null;
+  const mot = genre === 'horsDeCombat' || genre === 'etat', ou = sur instanceof HTMLElement && (mot || (/\d/.test(texte) && genre !== 'soin')) ? placeDuChiffre(sur, figuresDuCalque($('.pions')).values(), partentDe($('.pions'), sur), mot ? texte.length * 4 : undefined, fenetreDuChamp(), mot) : null;
   const retirer = flotterSur($('.pions'), sur instanceof HTMLElement ? sur : placeDuPion(plateau!, sur.x, sur.y, 1, sur.z ?? 0), texte, genre, couleur, ou);
   differer(retirer, VIE_DU_FLOTTANT_MS);
   if (sur instanceof HTMLElement) { parler(sur, VIE_DU_FLOTTANT_MS); if (genre === 'rate') tues.set(sur, performance.now()); }
@@ -457,7 +457,7 @@ function jouerLeGeste(e: DuGeste, t: number, graine: number, tous: readonly stri
   const pris = (peur ? tous : [e.de]).flatMap((id) => { const q = figureDe(id); return q && !(emeut && q.matches('.couche')) ? [q] : []; }), dit = peur && pris.length ? faireCrier(e, pris, t0, graine + 1) : null;
   if (!de || (peur ? !dit : !pris.length)) return;
   const k = aLaMesure(echelleDe(de));
-  const [x, pied] = piedDe(de), vignette = vignetteDuGeste(0, 0, motDuGeste(e, enCours!.pas[enCours!.i]), { couleur: e.couleur, echelle: k / aLaMesure(1), graine });
+  const sort = e.entite.kind === 'sort', [x, pied] = piedDe(de), vignette = vignetteDuGeste(0, 0, motDuGeste(e, enCours!.pas[enCours!.i]), { couleur: e.couleur, echelle: k / aLaMesure(1), graine });
   /** Elle suit son auteur qui se déplace, au-dessus de ce qu'il montre encore quand elle paraît. */
   const debut = performance.now() + t0 / vitesseDuCombat();
   let rang: number | null = null, monte = 0, tue: number | null = null;
@@ -469,7 +469,7 @@ function jouerLeGeste(e: DuGeste, t: number, graine: number, tous: readonly stri
     visuel('machoires', [x + museau[0] * s, pied + museau[1] * s + CORPS * taille * 0.22], e.couleur, taille * 0.22, t0 + 210, graine + 1, regardDe(de), pied);
   } else if (e.rendu?.visuel && !peur) visuel(e.rendu.visuel, [x - (crie && de.matches('.couche') ? 12 * regardDe(de) * echelleDe(de) : 0), pied + (serre ? 30 * taille : 0)], e.couleur, crie && de.matches('.couche') ? 0.62 * taille : taille, t0 + (crie ? RUGIT_MS[0] : 0), graine + 1, regardDe(de), pied);
   plusTard(t0, () => { vignettes.set(de, vignette); taire($('.pions'), 140 / vitesseDuCombat(), `[data-de="${CSS.escape(e.de)}"]`); });
-  peindre({ ...vignette, peindre(ctx, ms) { if (tue === null && (tues.get(de) ?? 0) > debut + VIENT_DE_PARAITRE_MS) tue = tues.get(de)!; ms = tue === null ? ms : Math.max(ms, 1250 + 2.4 * (performance.now() - tue)); if (rang === null) { rang = flottantsSur($('.pions'), de); monte = dit ? auDessusDe(dit.au) : emeut || e.entite.kind === 'sort' ? hautDuMot(de, figuresDuCalque($('.pions')).values(), e.entite.kind === 'sort') : auDessusDe(de) + (harangue ? L_ARME_LEVEE : 0); } if (vignettes.get(de) !== vignette) return; const [la, pose] = dit?.ou ?? piedEnRoute(de), haut = pose - (rang * 24 + monte + (monte < -100 || !emeut ? 0 : peur ? 14 : 34)) * echelleDe(de); ctx.save(); ctx.translate(la, haut); vignette.peindre(ctx, ms); ctx.restore(); } }, t0);
+  peindre({ ...vignette, peindre(ctx, ms) { if (!sort && tue === null && (tues.get(de) ?? 0) > debut + VIENT_DE_PARAITRE_MS) tue = tues.get(de)!; ms = tue === null ? ms : Math.max(ms, 1250 + 2.4 * (performance.now() - tue)); if (rang === null) { rang = flottantsSur($('.pions'), de); monte = dit ? auDessusDe(dit.au) : emeut || sort ? hautDuMot(de, figuresDuCalque($('.pions')).values(), sort) : auDessusDe(de) + (harangue ? L_ARME_LEVEE : 0); } if (vignettes.get(de) !== vignette) return; const [la, pose] = dit?.ou ?? piedEnRoute(de), haut = pose - (rang * 24 + monte + (monte < -100 || !emeut ? 0 : peur ? 14 : 34)) * echelleDe(de); ctx.save(); ctx.translate(la, haut); vignette.peindre(ctx, sort ? Math.max(ms, 180) : ms); ctx.restore(); } }, t0);
   plusTard(t0, () => parler(de, vignette.dureeMs / vitesseDuCombat()));
   const cible = e.vers === null ? null : figureDe(e.vers), gite = de.matches('.couche'), tient = mimer(e, de, reponse ? figureDe(reponse.qui) : cible, reponse, t0, vitesseDuCombat()); if (tient) peindre(tient, t0);
   if (e.rendu?.visuel === 'fureur') plusTard(t0, () => { const ms = (gite ? 1900 : 2300) / vitesseDuCombat(), eux = enCours!.pas[enCours!.i].effets.flatMap((a) => (a.quoi === 'geste' && a.cause === e.de ? [figureDe(a.de)] : [])); tenirLaScene($('.pions'), [de, cible, ...eux], ms, differer); seRetirer([...devant($('.pions'), de, cible), ...(cible ? devant($('.pions'), cible, de) : []), ...(gite ? auDessusDuCorps($('.pions'), de, cible) : [])].filter((q) => !eux.includes(q)), (gite ? 1250 : 1700) / vitesseDuCombat(), differer); });
