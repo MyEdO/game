@@ -33,7 +33,7 @@ import {
 } from './compagnies';
 import { refusDesEvites } from './accueil';
 import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeServiceDuLieu, IdDOffreDuService } from './designations';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { laisserLesBateauxAQuai } from './bateauDuVoyage';
 import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
@@ -125,6 +125,7 @@ import type { OpDeDeplacement } from '../engine/famillesDOps';
 import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
  *  pose (`apresLeDeplacement`), son écran tient la main, hors de la scène d'où il vient, il éprouve la région
@@ -687,6 +688,22 @@ function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, pct: issue.pct, ...opposition }, plein, !opposition)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
 }
+
+/** Les actions que `creerActionsDuLieu` joue. */
+export interface ActionsDuLieu {
+  /** Rouvre l'écran du lieu où se tient le groupe (`lieuFlow`). */
+  ouvrirLeLieu: () => void;
+  /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut
+   *  celle du groupe (`conclureLaPrise`). Refus DIT par `refusDePrendreLOffre` (`lieuFlow.ts`), le verdict du geste de
+   *  l'écran du lieu et des achats d'interlude. #5477 */
+  prendreLOffre: (etablissement: IdDeServiceDuLieu, offre: IdDOffreDuService, compagnie?: IdDeCompagnie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeLieu: { classe: 'monde', sujets: [] },
+  prendreLOffre: { classe: 'monde', sujets: [2] },
+} as const satisfies GestesDe<ActionsDuLieu>;
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet ; prend l'offre d'un établissement du lieu
  *  (`prendreLOffreDuService`), refusée par `refusDePrendreLOffre`. */

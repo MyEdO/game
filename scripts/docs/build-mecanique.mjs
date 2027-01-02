@@ -34,6 +34,7 @@ function rendu() {
   const OUTIL = 'build-mecanique'
   const FLOWCORE = 'src/engine/flowCore.ts'
   const CHARGES = 'src/data/schemas/grammaire/mecanique/declarationsDOps.ts'
+  const CONSTANTES = 'src/data/schemas/grammaire/mecanique/constantes/constanteDOp.ts'
   const DECLENCHEURS = 'src/data/schemas/grammaire/mecanique/declencheurs.ts'
   const FABRIQUE = 'src/data/schemas/grammaire/mecanique/fabrique.ts'
   const TRIGGERS = 'src/noyau/declenchement.ts'
@@ -55,7 +56,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [FLOWCORE, CHARGES, DECLENCHEURS, FABRIQUE, TRIGGERS, TRAUMA, CAPS, OBJETS, DEFS, TRAITS, QUALITES]) ancre(p, 'source du générateur')
+  for (const p of [FLOWCORE, CHARGES, CONSTANTES, DECLENCHEURS, FABRIQUE, TRIGGERS, TRAUMA, CAPS, OBJETS, DEFS, TRAITS, QUALITES]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -421,7 +422,11 @@ de la variante choisie et les choix de références proviennent des mêmes nœud
 
 Pour étendre le vocabulaire, déclare la charge stricte dans \`${CHARGES}\` et compose ses
 références avec les primitives de la grammaire. \`OP_DEFS\` rassemble les charges et alimente
-\`docs/vocabulaire-mecanique.md\`. Le moteur et le formulaire lisent ce contrat.
+\`docs/vocabulaire-mecanique.md\`. Le moteur et le formulaire lisent ce contrat. Le libellé, la famille, la
+polarité et la mesure de l’op se déclarent ensemble dans le module de son domaine, à côté de
+\`${CONSTANTES}\` : une op sans constantes ne compile pas. Sa
+phrase au joueur est le texte \`codex.op.<op>\`, ses trous au nom des champs de l’op, ou, quand un champ est une référence, un choix ou
+une formule à rédiger, une fonction de \`src/noyau/codex/mots/ops/\` : une op sans phrase ne compile pas.
 
 ## 6. Frontière donnée / machinerie
 

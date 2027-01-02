@@ -18,7 +18,6 @@ import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
 import type { IssuesDesCamps } from '../../engine/toucheResolue';
 import { flattenFlow } from '../../engine/flowCore';
-import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { poserEnScene, survitALaRencontre } from '../summonFlow';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -247,7 +246,7 @@ export function finishVictory(get: Get, set: SetFn, issues: IssuesDesCamps): voi
   // l'état courant) pour garder la partition différé/immédiat + la mesure de récompense sur la séquence plate.
   const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get)) : [];
   // Une série d'attaques subies s'ouvre hors bataille (`rencontreEngagee`) : sa feuille part avec la sortie. #5663
-  const differe = (e: Effect): boolean => EFFECT_HANDLERS[e.type].moment === 'horsDuCombat' || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
+  const differe = (e: Effect): boolean => EFFECT_HANDLERS[e.type].moment === 'horsDuCombat' || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some((o) => o.op === 'attaquesSubies'));
   const deferred = all.filter(differe);
   // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
   // conservées) — même brique que la fenêtre de loot (gearFromEffects). Un giveTrapping ciblé (heroId

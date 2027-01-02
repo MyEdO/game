@@ -8,6 +8,6 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 export const recitDeLaRangee = (s: Pick<Jeu, 'campaignNarratif'>, rangee: string): string | undefined =>
   s.campaignNarratif?.recits?.find((r) => r.rangee === rangee)?.prose;
 
-/** Ce que la campagne dit de la rangée qui annonce la ruine d'un lieu (op `annoncerLaRuine`) ; `undefined` sans récit. Lustria 87 l.15 */
+/** Ce que la campagne dit de la rangée qui annonce la ruine d'un lieu (op `peserSurLeLieu`) ; `undefined` sans récit. Lustria 87 l.15 */
 export const recitDeLaRuine = (s: Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>): string | undefined =>
-  rangeesNommees(catalogueDu(s)).flatMap(({ rangee }) => (rangee.ops?.some((o) => o.op === 'annoncerLaRuine') ? [recitDeLaRangee(s, rangee.id)] : [])).find((r) => r !== undefined);
+  rangeesNommees(catalogueDu(s)).flatMap(({ rangee }) => (rangee.ops?.some((o) => o.op === 'peserSurLeLieu' && o.etatDuLieu === 'ruinesAnnoncees') ? [recitDeLaRangee(s, rangee.id)] : [])).find((r) => r !== undefined);

@@ -211,7 +211,7 @@ export interface MachinerieDuNoyau {
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;
-  /** INVITÉ : enrobe dans l'état chaque action de `GUEST_INTENTS` (`emettreIntentInvite`), `envoyer` recevant ses
+  /** INVITÉ : enrobe dans l'état chaque action de `verbesDInvite` (`emettreIntentInvite`), `envoyer` recevant ses
    *  arguments passés par `sanitizeIntentArgs` ; sans effet si déjà enrobé. */
   transmettreLesIntentions: (envoyer: (action: string, args: unknown[]) => void) => void;
   /** Repose les actions d'origine ; sans effet quand rien n'est enrobé. */

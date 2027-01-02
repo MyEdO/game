@@ -731,7 +731,7 @@ export function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): Rubriq
       : [paires.length ? gesteDe('tirage', relancer, gainDeLaRelance()) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
     ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: famille(sp) }, desc('mouvement'))] : []),
     ...CHAR_KEYS.map(carac),
-    ...(sp ? [valeur('carac/blessure', { genre: 'blessures', n: d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null }, desc('blessure'))] : []),
+    ...(sp ? [valeur('carac/blessure', { genre: 'blessures', get n() { return d.charMode === 'repartition' || paires.length ? effectiveMaxWounds(apercuDuHeros(d, cat), cat) : null; } }, desc('blessure'))] : []),
     ...(d.pnj ? [gesteDe('important', geste('important', !d.pnj.important), null, null, !!d.pnj.important)] : []),
     ...careerCharKeys(d, cat).map((cle) => compteur(d, { genre: 'augmentation', k: cle }, `augmentation/${cle}`,
       { genre: 'augmentation', cle, niveau }, avecAugmentations(cle), cat)),

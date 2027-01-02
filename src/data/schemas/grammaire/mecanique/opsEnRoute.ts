@@ -28,7 +28,7 @@ export const declarationsDOpsEnRoute = <O, V, P, F, D, FS, DA>(liens: Pick<Liens
     stake: stakeRefSchema,
     reussite: liens.flowJoueEnScene(),
     maladresse: marquerProduit(nommerChamps(z.strictObject({ ops: subies(), remetAZero: z.literal(true).optional() }), { ops: { label: "ce que subit le jeteur" }, remetAZero: { label: "le cumul repart de zéro" } }), 'declarationsDOpsEnRoute', 'maladresse').optional(),
-  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsEnRoute', 'testEtenduEnRoute'),
+  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: "Difficulté", neuve: 'intermediaire' }, label: { label: "libellé", texte: { regime: "designation" }, neuve: 'Test étendu' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), drCible: { label: 'DR à atteindre', neuve: 10 }, stake: { label: "enjeu", neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } }, reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsEnRoute', 'testEtenduEnRoute'),
   /** Les voyageurs du porteur enfoncent une porte (étape `enfoncerLaPorte`), à leur gré ; `reussite` se joue quand elle cède.
    *  EDO 80 l.11-17 ; DSLF 114 l.69-72 */
   enfoncerEnRoute: marquerProduit(nommerChamps(z.strictObject({
@@ -37,12 +37,12 @@ export const declarationsDOpsEnRoute = <O, V, P, F, D, FS, DA>(liens: Pick<Liens
     BE: z.number().int().min(0),
     B: z.number().int().min(1),
     reussite: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, BE: { label: "Bonus d’Endurance de la porte" }, B: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsEnRoute', 'enfoncerEnRoute'),
+  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" }, neuve: 'Porte' }, BE: { label: "Bonus d’Endurance de la porte", neuve: 3 }, B: { label: "Blessures de la porte", neuve: 10 }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsEnRoute', 'enfoncerEnRoute'),
   /** Les voyageurs du porteur cèdent, à leur choix, une bête de Taille `taille` ou plus qui les accompagne ; `sinon` se joue
    *  à eux quand ils n'en cèdent aucune, ou n'en ont pas. DSLF 114 l.29 */
   cederUneBete: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('cederUneBete'),
     taille: sizeCategorySchema,
     sinon: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, taille: { label: "Taille au moins" }, sinon: { label: "sans bête cédée" } }), 'declarationsDOpsEnRoute', 'cederUneBete'),
+  }), { op: { label: "opération" }, taille: { label: "Taille au moins", neuve: 'moyenne' }, sinon: { label: "sans bête cédée" } }), 'declarationsDOpsEnRoute', 'cederUneBete'),
 });

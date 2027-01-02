@@ -337,7 +337,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     ...(draftLevel(d, undefined, cat)
       ? [
           ...emplacementsDeDotation(dotationsDuBrouillon(d, cat), cat).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
-          valeur('bagage', { genre: 'bagage', objets: bagageDuBrouillon(d, cat) }),
+          valeur('bagage', { genre: 'bagage', get objets() { return bagageDuBrouillon(d, cat); } }),
           ...(bourse ? rubriquesDeLEntreprise(d, bourse.montant, cat) : []),
         ]
       : []),

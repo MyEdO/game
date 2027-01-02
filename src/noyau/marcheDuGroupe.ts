@@ -58,11 +58,13 @@ import { refusActionIndisponible, refusPriereImposee } from './refusDuTour';
 import { refusVerrouDAction } from '../engine/conditions';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import type { IdDePorte } from './designations';
+import type { IdDePorte, IdDeMembre, IdDeHeros } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Combatant } from '../engine/types';
 import { refermer } from './stateFields';
+import type { GestesDe } from './classesDesActions';
+import { worldSeat } from './sieges';
 
 /** L'épaisseur (m) du seuil d'une porte bâtie : celle d'un mur de zone. LDB 48 l.284 */
 const EPAISSEUR_D_UN_SEUIL_M = 1;
@@ -275,6 +277,28 @@ export function refusDeDesignerLeMeneur({ battle, party }: Pick<Jeu, 'battle' | 
   if (!heros) return { motif: 'herosAbsentDuGroupe' };
   return estDebout(heros) ? null : { motif: 'meneurPasDebout', qui: nomDe(heros) };
 }
+
+/** Les actions que `creerActionsDeMarche` joue. */
+export interface ActionsDeMarche {
+  /** Place un membre vivant de la compagnie du groupe dans la formation d'entrée, ou retire la consigne (#4990). */
+  affecterAuRang: (membreId: IdDeMembre, rang: 'devant' | 'derriere' | null) => void;
+  /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte, ou les volets qu'il touche, d'une Action (`portesDuMobile`) : en combat toute porte,
+   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre ; tenue par un verrou,
+   *  elle ne cède qu'au `moyen` offert (`moyensDeLaPorte`). Rend `true` si la porte a bougé ou si le moyen se joue. */
+  actionnerLaPorte: (porte: IdDePorte, moyen?: MoyenDOuverture) => boolean;
+  /** Désigne `heroId` meneur commun du groupe hors combat (`meneurChoisi`, lu par `meneurDuMonde`), au siège du monde
+   *  (`ownsGroupDecision`, #4530). Refus DIT en combat, d'un autre siège, d'un héros hors du groupe ou qui n'est pas debout. */
+  designerLeMeneur: (heroId: IdDeHeros) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterAuRang: { classe: 'invité', qui: 'arg0' },
+  actionnerLaPorte: {
+    classe: 'invité', qui: (s, siege) => (s.battle ? null : siege === worldSeat(s)),
+  },
+  designerLeMeneur: { classe: 'monde', sujets: [0] },
+} as const satisfies GestesDe<ActionsDeMarche>;
 
 export function creerActionsDeMarche(get: Get, set: Set) {
   return {

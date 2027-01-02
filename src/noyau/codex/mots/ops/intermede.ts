@@ -12,11 +12,9 @@ import type { MotsDesOps } from '../../humanize';
 export const MOTS_DE_L_INTERMEDE = {
   faveurAcquise: (o, cat) => o.envers ? t('codex.op.faveurAcquise.carriere', { level: o.niveau, carriere: refLabel('careers', o.envers, undefined, cat) }) : t(o.mecene ? 'codex.op.faveurAcquise.mecene' : o.sens === 'due' ? 'codex.op.faveurAcquise.due' : 'codex.op.faveurAcquise', { level: o.niveau }),
   inversionDuJet: (o, cat) => t('codex.op.inversionDuJet', { table: refLabel('effectTables', o.table, undefined, cat) }),
-  devoirsDuPouvoirLeves: () => t('codex.op.devoirsDuPouvoirLeves'),
   financerUneExpedition: (o) => o.mise === undefined
     ? t('codex.op.financerUneExpedition.bornes', { min: o.bornes?.min ?? 1, max: o.bornes?.max ?? 1 })
     : t('codex.op.financerUneExpedition', { mise: o.mise }),
-  retarderLOuvrage: (o) => t('codex.op.retarderLOuvrage', { pct: o.pct }),
   recommencerLOuvrage: (o) => t(o.auxFraisDeLArtisan ? 'codex.op.recommencerLOuvrage.commande' : 'codex.op.recommencerLOuvrage'),
   avancerLOuvrage: (o) => t(o.defaut ? 'codex.op.avancerLOuvrage.defaut' : 'codex.op.avancerLOuvrage', { dr: o.dr }),
   commanderUnOuvrage: (o, cat) => o.ouvrage
@@ -41,7 +39,6 @@ export const MOTS_DE_L_INTERMEDE = {
   activitesDIntermede: (o) => t('codex.op.activitesDIntermede', { n: avecSigne(o.delta) }) + porteeDIntermede(o),
   planquePillee: (o, cat) => t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : ''),
   argentParEchelon: (o) => t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : ''),
-  failliteBancaire: () => t('codex.op.failliteBancaire'),
   coutDActivite: (o, cat) => t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta) }) + porteeDIntermede(o),
   modificateurDuMarche: (o) => [
     ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.aLaRegionDuTirage ? 'codex.op.prixDesAlimentsDeLaRegion' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
@@ -53,7 +50,6 @@ export const MOTS_DE_L_INTERMEDE = {
   revenusObliges: (o, cat) => t(o.toutes ? 'codex.op.revenusObliges.toutes' : 'codex.op.revenusObliges') + (o.classes ? t('codex.op.revenusObliges.classes', { classes: classesVisees(o.classes, cat) }) : '') + porteeDIntermede(o, cat),
   financementInterdit: (o) => t('codex.op.financementInterdit') + porteeDIntermede(o),
   niveauProvisoire: (o) => t('codex.op.niveauProvisoire') + porteeDIntermede(o),
-  interetOffert: () => t('codex.op.interetOffert'),
   modificateurDActivite: (o, cat) => t('codex.op.modificateurDActivite', {
     activites: o.activites ? activitesVisees(o.activites, cat) : t(o.once ? 'codex.op.modificateurDActivite.laProchaine' : 'codex.op.modificateurDActivite.toutes'),
     effets: [
@@ -68,5 +64,4 @@ export const MOTS_DE_L_INTERMEDE = {
     classes: classesVisees(o.classes, cat),
   }) + porteeDIntermede(o),
   depotsRestreints: (o, cat) => t('codex.op.depotsRestreints', { genres: o.genres.map((g) => t(`interlude.genre.${g}`)).join(', '), classes: classesVisees(o.classes, cat) }) + porteeDIntermede(o),
-  activitesDuGroupe: (o) => t('codex.op.activitesDuGroupe', { n: o.n }),
 } satisfies Partial<MotsDesOps>;

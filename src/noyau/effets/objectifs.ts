@@ -16,7 +16,7 @@ import { cibleDeRef } from '../../engine/psych/ciblage';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { Ambition } from '../../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../../engine/types';
-import type { OpDesAmbitions } from '../../engine/famillesDOps';
+import type { OpDeFamille } from '../../engine/famillesDOps';
 import { valeurSansTirage } from '../../engine/formule';
 import { entreeDeFait } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -157,7 +157,7 @@ export function placeAAccorder(s: Jeu & Partial<CatalogueDeLaPartie>, sortes: re
 }
 
 /** Le refus PUR de l'op d'Ambition `o` portée par le héros `heroId`, par le groupe sans lui : aucune place à y accorder. */
-export function refusDeLOpDesAmbitions(o: OpDesAmbitions, s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined): RaisonDuRefus | null {
+export function refusDeLOpDesAmbitions(o: OpDeFamille<'ambitions'>, s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined): RaisonDuRefus | null {
   if (o.op !== 'accorderUneAmbition') return null;
   const vises = heroId === undefined ? s.party.map((h) => h.id) : [heroId];
   return vises.some((id) => placeAAccorder(s, o.sortes, id)) ? null : { motif: 'sorteDAmbitionFermee', sorte: { id: o.sortes[0] } };

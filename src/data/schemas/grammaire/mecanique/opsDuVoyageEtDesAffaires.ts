@@ -101,7 +101,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     if (o.quoi === 'objet' && o.count !== undefined && !o.champs) ctx.addIssue({ code: 'custom', path: ['count'], message: 'reveler : le `nombre` dit d’un `objet` compte ce que ses `champs` en disent.' });
     if (o.quoi === 'mort' && o.count !== undefined && o.radiusM === undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'reveler : les mois d’une `mort` bornent celles d’un rayon : écrire `radiusM`.' });
   }), {
-    op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit" }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
+    op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit", neuve: ['corruption'] }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
     objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
     parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
     parDR: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre ; d’une mort, les mois" },
@@ -118,11 +118,11 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   poserLEtatDuLieu: nommerChamps(z.strictObject({
     op: z.literal('poserLEtatDuLieu'), etatDuLieu: etatPoseAuLieuSchema,
     duration: nommerChamps(z.strictObject({ n: formulaSchema, unite: enumNomme({ jours: 'jours', saisons: 'saisons', annees: 'années' }) }), { n: { label: "nombre", hint: "En saisons, 0 : jusqu’à la fin de la saison en cours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, unite: { label: "unité" } }),
-  }), { op: { label: "opération" }, etatDuLieu: { label: "état" }, duration: { label: "durée" } }),
+  }), { op: { label: "opération" }, etatDuLieu: { label: "état" }, duration: { label: "durée", neuve: { n: 1, unite: 'saisons' } } }),
   /** L'objet en jeu (`OpsCtx.objet`), à défaut un objet que choisit le héros visé à l'intermède (`choixDUnObjet`,
    *  `noyau/opsDIntermede.ts`) : endommagé ou détruit, il est remis en état ; sinon il gagne `quality`, ou l'Indice
    *  qu'elle nomme. LSS 41 l.113 ; VDM 33 l.262 ; ISS 09 l.47 */
-  reparerUnObjet: nommerChamps(z.strictObject({ op: z.literal('reparerUnObjet'), quality: qualityRefSchema.optional() }), { op: { label: "opération" }, quality: { label: "qualité gagnée par un objet intact" } }),
+  reparerUnObjet: nommerChamps(z.strictObject({ op: z.literal('reparerUnObjet'), quality: qualityRefSchema.optional() }), { op: { label: "opération" }, quality: { label: "qualité gagnée par un objet intact", neuve: { id: '' } } }),
   /** Une somme selon l'Échelon du héros (`parEchelon`, une somme par Échelon nommé), remise sur-le-champ ou, à
    *  `aLaCloture`, au début de la prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
   argentParEchelon: nommerChamps(z.strictObject({
@@ -130,9 +130,9 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     parEchelon: z.array(nommerChamps(z.strictObject({ echelon: echelonDeStatutSchema, montant: moneyPartialSchema }), { echelon: { label: "Échelon" }, montant: { label: "somme" } })).min(1)
       .refine((xs) => new Set(xs.map((x) => x.echelon)).size === xs.length, { message: 'argentParEchelon : un Échelon nommé deux fois.' }),
     aLaCloture: z.literal(true).optional(),
-  }), { op: { label: "opération" }, parEchelon: { label: "somme par Échelon" }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
+  }), { op: { label: "opération" }, parEchelon: { label: "somme par Échelon", neuve: [{ echelon: 'bronze', montant: { brass: 1 } }] }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
   /** CRB 046 l.53, l.65 */
-  coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, delta: { label: "variation du coût en Activités" }, groupe: { label: "tout le groupe" } }),
+  coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" }, neuve: [''] }, delta: { label: "variation du coût en Activités", neuve: 1 }, groupe: { label: "tout le groupe" } }),
   /** `parLEntreprise` : l'offre ne se prend que par une Source de l'Entreprise du héros ; `malgreLaDette` : le
    *  développement qu'elle offre ne se refuse pas sous la dette (`refusDeDevelopperLEntreprise`). CRB 047 l.45, l.49, l.57 ;
    *  ADE3 09 l.71, l.103, l.119. `auFamilier` : l'offre va au familier que vise la composition du héros, et ses Activités
@@ -140,11 +140,11 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
    *  atelier (`OuvrageEnCours.objet.concoction`). CRB 021 l.149 */
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }).optional(), auFamilier: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional(), parTalent: z.literal(true).optional() })
     .refine((o) => (o.activites === undefined) === (o.auFamilier === true), { message: 'activiteOfferte : `activites` au héros, ou `auFamilier`, dont l’espèce dit les Activités.' })
-    .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette || o.parTalent), { message: 'activiteOfferte : un familier n’a ni Entreprise ni ouvrage.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" }, parTalent: { label: "pour l’ouvrage qu’un Talent mène sans atelier" } }),
+    .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette || o.parTalent), { message: 'activiteOfferte : un familier n’a ni Entreprise ni ouvrage.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" }, neuve: [''] }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" }, parTalent: { label: "pour l’ouvrage qu’un Talent mène sans atelier" } }),
   /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ; MyEdO/game#7489 */
   modificateurDActivite: opModificateurDActiviteSchema,
   /** CRB 046 l.81 ; LDB 22 l.32 */
-  depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis", neuve: ['planque'] }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 047 l.85 */
   activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
   /** Le modificateur du prochain jet de Météo d'Étape du trajet terrestre (`TravelPlan.prochaineMeteo`). EDOC 054 l.51 */
@@ -153,7 +153,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   evenementDu: nommerChamps(z.strictObject({ op: z.literal('evenementDu') }), { op: { label: "opération" } }),
   /** Le nombre d'Étapes du trajet en cours des voyageurs du porteur (`EtatDEtape.etapes`) change de `n`, au minimum 1, une
    *  baisse sur les seules Étapes qui restent à ouvrir. EDOC 050 l.9 ; Lustria 83 l.17, l.122, l.127 ; LSS 34 l.9 ; LSS 37 l.22 */
-  etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),
+  etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)", neuve: 1 } }),
   /** Les rations des voyageurs du porteur se perdent, hors celles que le fourrage leur donne à l'Étape en cours, et leur
    *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119 */
   vivresGates: opVivresGatesSchema,
@@ -181,10 +181,8 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease` ; celle qui l'a déjà
    *  en meurt. DSLF 113 l.22 */
   maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie') }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } } }),
-  /** La bête en fuite est retrouvée. EDOC 054 l.54 */
-  montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
-  /** La bête en fuite est perdue. EDOC 054 l.54 */
-  monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
+  /** La fuite de la bête finit, retrouvée ou perdue. EDOC 054 l.54 */
+  finDeLaFuite: nommerChamps(z.strictObject({ op: z.literal('finDeLaFuite'), issue: enumNomme({ retrouvee: 'Retrouvée', perdue: 'Perdue' }) }), { op: { label: "opération" }, issue: { label: "issue" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours, ou sous la `temperature` du lieu où il
    *  entre. EDOC 052 l.41, EDOC 054 l.54 ; LDB 18 l.324-332 ; DSLF 114 l.72 */
   testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition'), temperature: ref('temperature').optional() }), { op: { label: "opération" }, temperature: { label: "Température du lieu", hint: "Vide : celle de la Météo de l’Étape", texte: { regime: "technique" } } }),
@@ -203,7 +201,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** La Faveur due par le héros visé que son créancier rappelle, acquittée (`acquitterLaFaveur`) : la plus haute des
    *  `niveaux`, ex aequo la plus ancienne, sous `continent` contractée sur le continent du lieu (`faveursDe`) ; sans
    *  telle Faveur, rien. Lustria 87 l.83 */
-  faveurAcquittee: nommerChamps(z.strictObject({ op: z.literal('faveurAcquittee'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { op: { label: "opération" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }),
+  faveurAcquittee: nommerChamps(z.strictObject({ op: z.literal('faveurAcquittee'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { op: { label: "opération" }, niveaux: { label: "niveaux", neuve: ['majeure'] }, continent: { label: "sur le continent du lieu" } }),
   /** Le héros visé peut, une fois par interlude pour tout le groupe, inverser dizaines et unités de son jet d'intermède sur
    *  la table `table` (`inversionOfferte`). Lustria 86 l.100 */
   inversionDuJet: nommerChamps(z.strictObject({ op: z.literal('inversionDuJet'), table: ref('table', undefined, 'tiree') }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } } }),
@@ -219,10 +217,10 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     mise: z.number().int().min(1).optional(),
     bornes: nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ min: 1 })), { min: { label: "mise minimale (CO)", neuve: 1 }, max: { label: "mise maximale (CO)", neuve: 1 } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
-  { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
+  { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise", neuve: { min: 1, max: 20 } } }),
   /** L'objet en jeu (`PorteurDuFlow.objet`) est repris au héros visé et attend (`EtatDeJeu.pendingOrders`) `pct` pour cent
    *  du temps de création de son genre (`artefacts.json`, `semaines`), en semaines entières. ADE II 21 l.111 */
-  retarderLOuvrage: nommerChamps(z.strictObject({ op: z.literal('retarderLOuvrage'), pct: z.number().int().min(1) }), { op: { label: "opération" }, pct: { label: "retard (%)" } }),
+  retarderLOuvrage: nommerChamps(z.strictObject({ op: z.literal('retarderLOuvrage'), pct: z.number().int().min(1) }), { op: { label: "opération" }, pct: { label: "retard (%)", neuve: 50 } }),
   /** L'objet en jeu (`PorteurDuFlow.objet`) est perdu pour le héros visé ; sous `auxFraisDeLArtisan`, l'ouvrage qu'il a
    *  commandé (`commanderUnOuvrage`) se remet au travail : même délai, mêmes artisans. ADE II 21 l.114-115 */
   recommencerLOuvrage: nommerChamps(z.strictObject({ op: z.literal('recommencerLOuvrage'), auxFraisDeLArtisan: z.literal(true).optional() }), { op: { label: "opération" }, auxFraisDeLArtisan: { label: "l’artisan recommence une commande à ses frais" } }),
@@ -241,7 +239,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     ouvrage: refOuSpec('trapping', { qualities: nommerNoeud(listeSansCle(z.array(qualityRefSchema).min(1)), { nom: 'Qualités' }) }).optional(),
   }).refine((o) => (o.qualities === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
-  { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualities: { label: "Qualités ajoutées aux capacités" }, ouvrage: { label: "ouvrage commandé" } }),
+  { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualities: { label: "Qualités ajoutées aux capacités", neuve: [{ id: '' }] }, ouvrage: { label: "ouvrage commandé" } }),
   ...DECLARATIONS_DE_LA_DETTE,
   /** Le dernier niveau atteint perdu, par l'Entreprise du héros, ou par l'établissement de la sorte `sorte` qu'il tient dans la
    *  ville du groupe (`etablissementDuHeros`) ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
@@ -326,7 +324,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   graceDuCulte: nommerChamps(z.strictObject({ op: z.literal('graceDuCulte'), skill: ref('skill'), talent: ref('talent') }), { op: { label: "opération" }, skill: { label: "Compétence" }, talent: { label: "Talent" } }),
   /** Une Spécialisation, au choix du héros visé, de l'une des Compétences `skills`, ajoutée à celles de sa Carrière par l'effet
    *  durable `effet`. ADE3 18 l.19 */
-  competenceAuChoix: nommerChamps(z.strictObject({ op: z.literal('competenceAuChoix'), skills: refs('skill', { min: 1 }), effet: effetDurableSchema }), { op: { label: "opération" }, skills: { label: "Compétences", texte: { regime: "technique" } }, effet: { label: "effet durable" } }),
+  competenceAuChoix: nommerChamps(z.strictObject({ op: z.literal('competenceAuChoix'), skills: refs('skill', { min: 1 }), effet: effetDurableSchema }), { op: { label: "opération" }, skills: { label: "Compétences", texte: { regime: "technique" }, neuve: [''] }, effet: { label: "effet durable" } }),
   /** La dette vendue à un autre créancier de la sorte, tiré au dé du monde. ADE3 09 l.63 */
   creancierChange: nommerChamps(z.strictObject({ op: z.literal('creancierChange') }), { op: { label: "opération" } }),
   /** L'Événement `rang` de la sorte de l'Entreprise (`evenements`), joué comme une rangée de table. ADE3 06 l.48 ;
@@ -338,7 +336,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     op: z.literal('statutDeSource'), standing: z.number().int().refine((n) => n !== 0, { message: 'statutDeSource : un `standing` nul ne change rien.' }),
     sourceVisee: z.union([variante('Source au choix', enumNomme({ auChoix: 'la Source au choix du héros' })), sourceNommeeSchema]).optional(),
     jusqua: enumNomme({ cloture: 'jusqu’à la clôture de l’interlude', aventure: 'jusqu’à la fin de la prochaine aventure', durable: 'durablement' }),
-  }), { op: { label: "opération" }, standing: { label: "Standing" }, sourceVisee: { label: "Source visée" }, jusqua: { label: "jusqu’à" } }),
+  }), { op: { label: "opération" }, standing: { label: "Standing", neuve: 1 }, sourceVisee: { label: "Source visée" }, jusqua: { label: "jusqu’à" } }),
   /** Une Source neuve (`Entreprise.sourcesInventees`) : sur une Compétence de gain au choix du héros visé qu'aucune Source
    *  n'emploie, durable ; la Source `source`, pour tous les investisseurs ; ou, à `deNiveauSuivant`, une Source au choix
    *  du héros visé parmi celles du niveau suivant qui diffèrent des siennes, pour lui seul. Les deux dernières meurent à
@@ -378,7 +376,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`). */
   jauge: opJaugeDe('personnage'),
-  // Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/famillesDOps.ts`) : résolues sur la cible `navire` d'un EffectOp.
+  // Ops de NAVIRE (`FAMILLES_DU_NAVIRE`, `engine/famillesDOps.ts`) : résolues sur la cible `navire` d'un EffectOp.
   /** `shipCritical` — MDG 79 l.63 ; `equipageEpargne` : MDG 78 l.48-50 */
   shipCritical: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('shipCritical'), localisation: z.union([variante('Localisation nommée', ref('localisationDeCoque')), variante('Tirée au hasard', z.literal('aleatoire'))]), rangee: nommerChamps(z.strictObject({ par: z.string(), remplace: z.string().optional() }), { par: { label: 'rangée qui joue', texte: { regime: 'technique' } }, remplace: { label: 'rangée qu’elle remplace', texte: { regime: 'technique' } } }).optional(), count: formulaSchema, equipageEpargne: z.literal(true).optional() }).refine((v) => !v.rangee || v.localisation !== 'aleatoire', { message: 'une rangée désignée se lit à une localisation nommée.' }), (lire) => {
     const catalogue = lire.catalogueLu('critiques-de-coque.json');
@@ -387,7 +385,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
       refuserLeCritiqueDeCoqueInconnu(localisation.id, rangee.par, catalogue(), ctx, ['rangee', 'par']);
       if (rangee.remplace !== undefined) refuserLeCritiqueDeCoqueInconnu(localisation.id, rangee.remplace, catalogue(), ctx, ['rangee', 'remplace']);
     };
-  }), { op: { label: "opération"  }, localisation: { label: "localisation" }, rangee: { label: 'rangée' }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, equipageEpargne: { label: "équipage épargné" } }),
+  }), { op: { label: "opération"  }, localisation: { label: "localisation", neuve: 'aleatoire' }, rangee: { label: 'rangée' }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, equipageEpargne: { label: "équipage épargné" } }),
   /** `navireMod` — MDG 79 l.72, l.74, l.91, l.92 */
   navireMod: nommerChamps(z.strictObject({
     op: z.literal('navireMod'),
@@ -396,7 +394,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     evite: refs('seaHazard', { min: 1 }).optional(),
     intact: z.literal(true).optional(),
     jusqua: z.union([variante('Échéance de bord', enumNomme({ carenage: 'jusqu’au carénage', evenementDeBord: 'jusqu’au prochain événement de bord', duree: 'pendant la durée du Sort' })), nommerChamps(z.strictObject({ jours: formulaSchema }), { jours: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } })]),
-  }).refine((v) => v.m !== undefined || v.manDR !== undefined || v.evite !== undefined || v.intact, { message: 'navireMod VIDE : nommer « m » (Mouvement), « manDR » (DR de Manœuvre), « evite » (périls évités) ou « intact » (rien n’y casse en route).' }).refine((v) => !(v.evite && v.jusqua === 'evenementDeBord'), { message: 'navireMod : « evite » jusqu’au prochain événement de bord ne voit aucun péril, levé avant la conséquence qui le heurte ; borner en « jours » ou au « carenage ».' }), { op: { label: "opération"  }, m: { label: "Mouvement" }, manDR: { label: "DR de Manœuvre" }, evite: { label: "périls évités" , texte: { regime: "technique"} }, intact: { label: 'rien n’y casse en route', hint: 'Ni la coque aux périls du voyage, ni les voiles au vent' }, jusqua: { label: "jusqu’à" } }),
+  }).refine((v) => v.m !== undefined || v.manDR !== undefined || v.evite !== undefined || v.intact, { message: 'navireMod VIDE : nommer « m » (Mouvement), « manDR » (DR de Manœuvre), « evite » (périls évités) ou « intact » (rien n’y casse en route).' }).refine((v) => !(v.evite && v.jusqua === 'evenementDeBord'), { message: 'navireMod : « evite » jusqu’au prochain événement de bord ne voit aucun péril, levé avant la conséquence qui le heurte ; borner en « jours » ou au « carenage ».' }), { op: { label: "opération"  }, m: { label: "Mouvement", neuve: -1 }, manDR: { label: "DR de Manœuvre" }, evite: { label: "périls évités" , texte: { regime: "technique"} }, intact: { label: 'rien n’y casse en route', hint: 'Ni la coque aux périls du voyage, ni les voiles au vent' }, jusqua: { label: "jusqu’à" } }),
   /** `meteoImposee` — au navire (`on: 'navire'`), ou au ciel du lieu ; `auChoix` : les axes que
    *  compose l'auteur, l'un après l'autre. MDG 79 l.73, l.76, l.78, l.86, l.90, l.167, l.175 ; TOS 28 l.164 ; HEPG 46 l.121 */
   meteoImposee: nommerChamps(z.strictObject({
@@ -408,7 +406,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     auChoix: listeSansCle(z.array(axeDuCielSchema).min(1)).optional(),
     ventInverse: z.literal(true).optional(),
     aggravation: nommerChamps(z.strictObject({ de: tirageSchema, seuil: z.number().int(), meteo: cielEcritSchema }), { de: { label: "dé de chaque matin" }, seuil: { label: "seuil" }, meteo: { label: "météo aggravée" } }).optional(),
-  }).refine((v) => v.meteo !== undefined || v.ventInverse !== undefined || v.auChoix !== undefined, { message: 'meteoImposee VIDE : nommer « meteo » (axes imposés), « auChoix » ou « ventInverse ».' }).refine((v) => [v.jours, v.heures, v.minutes].filter((n) => n !== undefined).length === 1, { path: ['heures'], message: 'meteoImposee : exactement l’une de « jours », « heures » ou « minutes ».' }), { op: { label: "opération"  }, minutes: { label: "minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, heures: { label: "heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, auChoix: { label: "au choix de l’auteur" }, jours: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, meteo: { label: "météo imposée" }, ventInverse: { label: "vent inversé" }, aggravation: { label: "aggravation" } }),
+  }).refine((v) => v.meteo !== undefined || v.ventInverse !== undefined || v.auChoix !== undefined, { message: 'meteoImposee VIDE : nommer « meteo » (axes imposés), « auChoix » ou « ventInverse ».' }).refine((v) => [v.jours, v.heures, v.minutes].filter((n) => n !== undefined).length === 1, { path: ['heures'], message: 'meteoImposee : exactement l’une de « jours », « heures » ou « minutes ».' }), { op: { label: "opération"  }, minutes: { label: "minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, heures: { label: "heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, auChoix: { label: "au choix de l’auteur" }, jours: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: { dice: { n: 1, sides: 10 } } }, meteo: { label: "météo imposée", neuve: { vent: { id: 'calme-plat' } } }, ventInverse: { label: "vent inversé" }, aggravation: { label: "aggravation" } }),
   /** `cargaison` — MDG 68 l.28 ; MDG 79 l.83, l.89, l.169, MDG 78 l.33-36, MDG 79 l.65, l.69 */
   cargaison: z.union([
     nommerChamps(z.strictObject({ ...nomDOpCargaison, enc: formulaSchema }), { op: { label: "opération"  }, enc: { label: "Encombrement" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -465,18 +463,18 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   commission: nommerChamps(z.strictObject({
     op: z.literal('commission'),
     montant: montantSchema,
-  }), { op: { label: "opération"  }, montant: { label: "montant à la livraison" } }),
+  }), { op: { label: "opération"  }, montant: { label: "montant à la livraison", neuve: { brass: 48000 } } }),
   /** `constructeurDEscale` — MDG 79 l.173 */
   constructeurDEscale: nommerChamps(z.strictObject({
     op: z.literal('constructeurDEscale'),
     value: z.number().int().min(1),
     duration: formulaSchema,
-  }), { op: { label: "opération"  }, value: { label: "Métier (Constructeur de navires)" }, duration: { label: "durée de chaque réparation ou Amélioration (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  }), { op: { label: "opération"  }, value: { label: "Métier (Constructeur de navires)", neuve: 68 }, duration: { label: "durée de chaque réparation ou Amélioration (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: { dice: { n: 1, sides: 10 } } } }),
   /** `rationsDEscale` — MDG 79 l.180 */
   rationsDEscale: nommerChamps(z.strictObject({
     op: z.literal('rationsDEscale'),
     montant: montantSchema,
-  }), { op: { label: "opération"  }, montant: { label: "prix d’une ration-jour de vivres frais" } }),
+  }), { op: { label: "opération"  }, montant: { label: "prix d’une ration-jour de vivres frais", neuve: { brass: 3 } } }),
   /** `marcheDuPort` : bascule des colonnes (`colonnes`), lot offert (`offre`) OU Demande accrue ailleurs (`demande`,
    *  `jours`), exclusifs. MDG 79 l.171, l.174, l.177, l.181 */
   marcheDuPort: z.union([

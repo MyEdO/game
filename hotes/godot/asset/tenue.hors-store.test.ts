@@ -8,9 +8,11 @@ import { afterAll, describe, expect, it, beforeAll } from 'vitest';
 import { cataloguesDeComposition, emplacementsDeRangement, findTeinteById, porteeDeComposition } from '../../../src/noyau/index';
 import { listage } from '../listage.mjs';
 import { empreinte } from './empreinte.ts';
+import { fichiersDuModele } from './modeles.ts';
 import { baseDeTest, elementSchema3, glbDElement } from './modeles.testkit.ts';
 import { poserLesModelesCommites } from './modelesCommites.testkit.ts';
 import { lireLocales, montageDesElements, tenueDesGlb } from './posesDesRanges.mjs';
+import { verdictsDuDossier } from './release.ts';
 import { baseMontee, monterSurLaBase, porteeDuPreset, tenueDeLaPortee } from './tenue';
 
 /** Une tête, une coiffure, une pièce sous sa variante, un objet tenu et un objet rangé, lue au schéma (`lireComposition`). */
@@ -54,11 +56,11 @@ function copieLocale(dossier: string, id: string): string {
 
 describe('la tenue d’une portée (#4338)', () => {
   let modeles: Awaited<ReturnType<typeof poserLesModelesCommites>>;
-  beforeAll(async () => { modeles = await poserLesModelesCommites(); });
+  beforeAll(async () => { modeles = await poserLesModelesCommites({ ids: ['humanoide', ...TENUE, 'humanoide--rigide--baton'] }); });
   afterAll(() => modeles?.retirer());
 
   it('rend les éléments de la composition dans l’ordre de ses lignes : tête, coiffure, pièces, objet tenu, objets rangés', async () => {
-    const { manifestes, osDesRigides } = await listage(modeles.dossier);
+    const { manifestes, osDesRigides } = await listage(modeles.dossier, async () => ({ fichiersDuModele, verdictsDuDossier }));
     expect(tenueDeLaPortee(porteeDeComposition(COMPOSITION), 'humanoide', manifestes, osDesRigides)).toEqual(TENUE);
     expect(() => porteeDuPreset('inconnu')).toThrow(/« inconnu » n’en est aucun/);
   });

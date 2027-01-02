@@ -37,7 +37,8 @@ import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnie
 import { initialNet, type Jeu } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
-import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
+import { refusDeFouillerLeSite, siteDuLieuEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { lireSave, snapshotSave } from './persistance/save';
 import { ordresDuSiege } from './tourDeCampagne/sieges';
 import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante } from './tourDeCampagne/rencontre';

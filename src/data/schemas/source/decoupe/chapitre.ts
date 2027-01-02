@@ -126,6 +126,21 @@ export function titreDuFichier(nom: string): string | null {
   return NOM_EXTRACTION.exec(nom)?.[2] ?? null;
 }
 
+/** Mémo par IDENTITÉ du listing (`fichierDuChapitre`) : le premier fichier de chaque numéro de chapitre. */
+const _fichiers = new WeakMap<readonly string[], ReadonlyMap<number, string>>();
+
+function fichiersParChapitre(fichiers: readonly string[]): ReadonlyMap<number, string> {
+  const memo = _fichiers.get(fichiers);
+  if (memo) return memo;
+  const parChapitre = new Map<number, string>();
+  for (const f of fichiers) {
+    const n = numeroDuFichier(f);
+    if (n !== null && !parChapitre.has(n)) parChapitre.set(n, f);
+  }
+  _fichiers.set(fichiers, parChapitre);
+  return parChapitre;
+}
+
 /**
  * Le fichier du chapitre `numero` dans un LISTING, ou `null`. La comparaison porte sur des ENTIERS :
  * 7, `'07'` et `'007'` désignent le même chapitre, et ce qui n'est pas un numéro de chapitre (`''`,
@@ -136,7 +151,7 @@ export function titreDuFichier(nom: string): string | null {
 export function fichierDuChapitre(fichiers: readonly string[], numero: unknown): string | null {
   const n = Number(numero);
   if (!estNumeroDeChapitre(n)) return null;
-  return fichiers.find((f) => numeroDuFichier(f) === n) ?? null;
+  return fichiersParChapitre(fichiers).get(n) ?? null;
 }
 
 /** Graphies des chapitres d'un LISTING, telles que les fichiers les écrivent, triées par ENTIER —

@@ -104,12 +104,13 @@ import {
 import { toutResoudre, annulerLEtapeCourante, resoutLaRangeeIci } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { refusDeDecisionDeGroupe, siegeDuReglage } from './netOwnership';
 import {
   chancesDuJet,
   seuilDuJet,
   requeteDeLIntermede,
 } from './soldeDuJet';
+import type { GestesDe } from './classesDesActions';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
  *  contre lui ; `null` sans jet figé. LDB 48 l.195 ; LDB 12 l.160 */
@@ -648,6 +649,11 @@ export function fermetureDuReglage(get: Get<Jeu>, flux: FluxRegle, reglage: Regl
   const jugee = declaration.phase === 'horsDuJet' ? undefined : pid;
   return fermetureDeLaPhase(declaration.phase, FLOWS[flux].fermetures(get, jugee).lancer) ?? declaration.offre?.(get(), pid) ?? null;
 }
+
+/** La classe coop du réglage d'un jet, et le siège qui le joue. */
+export const gestes = {
+  jetRegler: { classe: 'invité', qui: (s, siege, args) => siegeDuReglage(s, siege, args) },
+} as const satisfies GestesDe<VerbeDeReglage>;
 
 /** Le verbe qui règle un jet sur `get`/`set` : il refuse, et le dit, le réglage que son flux ne déclare pas
  *  (`refusDuReglage`) ou que sa phase ferme (`fermetureDuReglage`), sinon joue son corps

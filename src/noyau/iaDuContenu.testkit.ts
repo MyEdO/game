@@ -66,7 +66,7 @@ import { entiteDeLaLigne } from './combatLog';
 import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
 import { GESTE_A_L_ETAT, GESTE_DE_LA_DECISION, GESTE_DU_VERBE, VERBES_DE_LA_BARRE } from './iaDuContenu.gestes.testkit';
-import { horsDuStock, sansInteret } from './iaDuContenu.stock.testkit';
+import { horsDuStock, sansInteret, type Famille } from './iaDuContenu.stock.testkit';
 import { coqueQuiPrendLEau, METIERS_DE_L_ENGIN, servantsDUnEngin, type PoseDeCoque } from './iaDuContenu.engins.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
@@ -89,6 +89,8 @@ const PORTEUR = 'porteur';
 const GRAINES = [1, 2] as const;
 /** Les situations où se propose un sort au stock : il en sort dès que l'une le sert. */
 const SITUATIONS_DU_STOCK = 16;
+/** Les tours où se cherche une entrée au stock, que l'IA joue en entier : elle en sort dès que l'un la sert. */
+const TOURS_DU_STOCK = 4;
 
 /** Ce que l'entrée proposée exige de la scène : le Talent qui l'ouvre, la forme d'arme et les Groupes d'adversaires
  *  qu'elle nomme, les Groupes et les Traits que lisent ses Conditions, les Groupes de ceux qu'elle touche, les outils et les Compétences de son support. */
@@ -562,10 +564,11 @@ function parSucces<P extends object>() {
   };
 }
 
-/** Joue un tour dans chaque situation jusqu'à celle où l'IA joue `cle`, que chaque tour cherche ; rend l'entrée `id` si aucune ne l'a servie. */
-function chercher(id: string, cle: string, tours: readonly ((cherche: string) => TourReleve)[]): NonServie[] {
+/** Joue un tour dans chaque situation jusqu'à celle où l'IA joue `cle`, que chaque tour cherche, au plus `TOURS_DU_STOCK` pour une entrée
+ *  au stock ; rend l'entrée `id` de la `famille` si aucune ne l'a servie. */
+function chercher(coeur: Coeur, famille: Famille, id: string, cle: string, tours: readonly ((cherche: string) => TourReleve)[]): NonServie[] {
   let offerte = false;
-  const servie = tours.some((jouer) => {
+  const servie = (horsDuStock(coeur)(famille, id) ? tours : tours.slice(0, TOURS_DU_STOCK)).some((jouer) => {
     const { servi, offert } = jouer(cle);
     offerte ||= offert.has(cle);
     return servi.has(cle);
@@ -592,8 +595,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
     const poses: Pick<Pose, 'nom' | 'situation' | 'scene'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation })), ...(trait ? servantsDUnEngin(trait.id, cat) : []).map(({ nom, station, adversaires, engin, scene }) => ({ nom, scene, situation: (e: Exigences) => [porteur(e, { station, skills: [...competences, ...METIERS_DE_L_ENGIN] }), ...adversaires.map(([x, y], n) => adversaire(n + 1, x, y)), engin(PORTEUR)] }))];
     // L'élan plein, puis celui du seul prix.
     const elans = [...new Set([5, m.coutEnAvantage])];
-    // Une manœuvre au stock en sort dès que la première graine la sert.
-    return chercher(m.id, `maneuvers/${m.id}`, (horsDuStock(coeur)('manoeuvres', m.id) ? GRAINES : GRAINES.slice(0, 1)).flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => (cherche) => {
+    return chercher(coeur, 'manoeuvres', m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => (cherche) => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
       if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptom === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
@@ -948,7 +950,7 @@ export const sourcesDeGeste = (cat: Catalogue): SourceDeGeste[] => [
 ];
 
 /** Celles des `sources` dont l'IA ne joue pas le geste au tour qui suit leur effet, l'objet employé ou son État déclencheur subi. */
-export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGeste[]): NonServie[] {
+export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGeste[], coeur: Coeur): NonServie[] {
   const cat = banc.getState().catalogue;
   const { situations: toutes, porteur, adversaire, allie } = situationsSous(cat);
   const cuirasse = (c: Combatant): Combatant => { poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]); recomputeLoadout(c, cat); return c; };
@@ -961,10 +963,10 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
     const aSaVictime = spellIsOffensive(sort, cat) && spellOps(sort.effects, 'target').some((op) => op.op === 'gesteOffert');
     // Un tirage à une table se rejoue à sa plus haute face.
     const des = valeursDuChamp(sort.effects, 'op').includes('rollTable') ? [undefined, 10] : [undefined];
-    return chercher(sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => (cherche: string) =>
+    return chercher(coeur, 'gestesOfferts', sort.id, `gestes/spells/${sort.id}`, poses.flatMap(({ situation, mise }) => des.map((de) => (cherche: string) =>
       releverLeTour(banc, situation(SANS_EXIGENCE), { ...mise, cherche, preparer: () => subirLeSort(banc, sort, de, aSaVictime) }))));
   };
-  const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => (cherche) => {
+  const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(coeur, 'gestesOfferts', objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => (cherche) => {
     const [moi, ...autres] = situation(SANS_EXIGENCE);
     poserLInventaire(moi, [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }]);
     return releverLeTour(banc, [moi, ...autres], { ...mise, cherche, preparer: () => {
@@ -979,8 +981,8 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
       battleRng().int = int;
     } });
   }));
-  const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => (cherche) => releverLeTour(banc,
-    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { id: id, times: 1 }] }) })), { ...mise, cherche })));
+  const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(coeur, 'gestesOfferts', id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => (cherche) => releverLeTour(banc,
+    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { id, times: 1 }] }) })), { ...mise, cherche })));
   return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : 'objet' in x ? parLObjet(x.objet) : parCeQuIlPorte(x.id, x.porte)));
 }
 

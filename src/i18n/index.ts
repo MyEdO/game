@@ -4,13 +4,22 @@
  * dérivé → une clé absente est une ERREUR DE COMPILATION.
  */
 import { fr } from './messages/fr';
-import type { PlayerText, SansMarqueNonAffichable } from './playerText';
+import type { NomDeDonnee, PlayerText, SansMarqueNonAffichable } from './playerText';
 
 export type MsgKey = keyof typeof fr;
 type NomDuTrou<T extends string> = T extends `${infer Nom}:${string}` ? Nom : T;
 type TrousDuTexte<T extends string> = T extends `${string}{${infer Trou}}${infer Suite}` ? NomDuTrou<Trou> | TrousDuTexte<Suite> : never;
 /** Les noms des trous `{nom}` et `{nom:singulier|pluriel}` du texte de la clé `K`. #6853 ; MyEdO/game#7875 */
 export type Trous<K extends MsgKey> = TrousDuTexte<(typeof fr)[K]>;
+
+/** Les noms `N` de `Par` (les valeurs rangées à leur discriminant `D`) que le texte `<Prefixe><N><Suffixe>` dit seul : chaque champ est un
+ *  nom ou un nombre, chaque trou du texte porte le nom d'un champ. #6853 */
+export type DitEnClair<Par, D extends string, Prefixe extends string, Suffixe extends string = ''> = { [N in keyof Par & string]:
+  `${Prefixe}${N}${Suffixe}` extends infer K extends MsgKey
+    ? [Par[N][Exclude<keyof Par[N], D>]] extends [NomDeDonnee | number]
+      ? [Trous<K>] extends [keyof Par[N]] ? N : never
+      : never
+    : never }[keyof Par & string];
 /** Paramètres qui NOMMENT une entrée de donnée : leur valeur est le libellé minté (`psychologyLabel`,
  *  `groupLabel`, `groupesLabel`, `sansPeurLabel`), jamais l'id, qu'un `string` nu laisserait passer. #3045 */
 interface ParamsDeLibelle {

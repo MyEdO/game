@@ -152,10 +152,10 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   for (let libres = sortsMineursLibres(); libres.length && refusDeLaPage(d, 'skills.talents'); libres = sortsMineursLibres()) {
     jouer(libres[rng.int(0, libres.length - 1)], 'Sort mineur au hasard');
   }
-  /** Le geste dote-t-il d'une arme que le dieu de la recrue réprouve ? LDB 40 l.25-31 */
-  const reprouvee = (g: GesteDuBrouillon): boolean => {
+  /** Le geste dote-t-il d'une arme que réprouve le dieu de la recrue `recrue` ? LDB 40 l.25-31 */
+  const reprouvee = (g: GesteDuBrouillon, recrue: Combatant): boolean => {
     const arme = g.geste === 'dotation' ? gabaritDObjet(String(g.args[1]), undefined, undefined, cat) : null;
-    return !!arme && leDieuReprouveLePort(buildHero(d, fabriqueLocale(`r${graine}`), undefined, cat), arme, cat);
+    return !!arme && leDieuReprouveLePort(recrue, arme, cat);
   };
   const sexe = rng.int(0, 1) ? 'M' : 'F';
   choisir('details', 'sexe', ({ geste }) => geste.geste === 'sexe' && geste.args[0] === sexe, 'sexe');
@@ -166,8 +166,9 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
       lever(nouveauTirage, `tirage de la page ${page}`);
       continue;
     }
+    const recrue = buildHero(d, fabriqueLocale(`r${graine}`), undefined, cat);
     const offertes = rubriquesDeLaPage(d, page).flatMap((r) => (r.genre === 'choix' && !r.options.some((o) => o.choisie && !o.refus)
-      ? [r.options.filter((o) => !o.refus && CHOIX_AU_HASARD.has(o.geste.geste) && !reprouvee(o.geste))] : [])).find((l) => l.length);
+      ? [r.options.filter((o) => !o.refus && CHOIX_AU_HASARD.has(o.geste.geste) && !reprouvee(o.geste, recrue))] : [])).find((l) => l.length);
     if (!offertes) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${humanizeRefus(refusDeLaPage(d, page), cat)}).`);
     jouer(offertes[rng.int(0, offertes.length - 1)], page);
   }

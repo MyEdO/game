@@ -22,6 +22,8 @@ import { piecesDeSerie } from './monde/coqueDeCampagne';
 import { refusAQuai } from './portFlow';
 import { inscrireLaPossession, refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
+import type { IdDePossession, IdDePosteAArmer } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type Navire = CorpsDuNavire & { uid: string; label?: string };
@@ -94,6 +96,17 @@ export function monterLaPiece(get: Get, set: Set, uid: string, posteUid: string)
   }));
   get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }), ...recues]);
 }
+
+/** Les actions que `creerActionsDeLEchangeDePiece` joue. */
+export interface ActionsDeLEchangeDePiece {
+  /** Monte à quai l'engin possédé au poste d'un navire du groupe ; la pièce qui y était devient l'engin de son propriétaire. DPG 27 l.96 */
+  monterLaPiece: (possessionUid: IdDePossession, posteAArmer: IdDePosteAArmer) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  monterLaPiece: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLEchangeDePiece>;
 
 export const creerActionsDeLEchangeDePiece = (get: Get, set: Set) => ({
   monterLaPiece: (possessionUid, posteAArmer) => monterLaPiece(get, set, possessionUid, posteAArmer),

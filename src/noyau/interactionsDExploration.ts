@@ -25,7 +25,7 @@ import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
 import { estDebout, meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
-import type { IdDeCompagnie, IdDeHeros } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDuClic, IdDEntiteDeScene, IdDActionDEntite, IdDeCompetence } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
@@ -60,7 +60,7 @@ import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { champTenu } from './targetingHolder';
 import { refusDuService, servicesDuLieu } from './lieuFlow';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { refusDeDecisionDeGroupe, siegeDuClicDuChamp } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
 import { porteurDExploration } from './gesteDArete';
@@ -77,7 +77,7 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Jeu, PendingInteract } from './etat';
-import type { Combatant, EffectSource } from '../engine/types';
+import type { Combatant, EffectSource, Difficulty } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
 import { ouvrirParMoyen } from './verrous';
@@ -86,6 +86,9 @@ import { sourceDeLaGraine } from './rollSeam';
 import { provenanceDesNavires } from './planDeNavire';
 import { casesDuDecor } from './monde/decorVise';
 import { tileFromKey } from './monde/path';
+import type { OptionsDuClic } from './targetingModes';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { GestesDe } from './classesDesActions';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -560,6 +563,38 @@ export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomF
   const piece = roomFocusAt(s.scene, s.partyPos);
   return piece ? { scene: s.scene, piece } : { refus: { motif: 'horsPiece' } };
 }
+
+/** Les actions que `creerActionsDInteraction` joue. */
+export interface ActionsDInteraction {
+  /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
+   *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, la visée armée d'un Tir rapide), une
+   *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
+   *  En exploration, sur l'entité de scène désignée, ce qu'il joue est `intentionDuClicDExploration` (interagir, jouer
+   *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
+   *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
+  cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
+  /** JOUE une offre NOMMÉE d'une entité (`ActionOfferte.id`) — l'exécuteur UNIQUE des gestes
+   *  d'exploration ; `interagirAvecLEntite` n'en est que le raccourci « joue l'unique offre ». */
+  jouerAction: (entityId: IdDEntiteDeScene, actionId: IdDActionDEntite) => void;
+  /** TENTE un Test de Compétence hors combat (LDB 12 l.7), sans conséquence, à la Difficulté que l'hôte décide
+   *  (LDB 12 l.137) : le héros `heroId` le jette, le meilleur du groupe sans lui (Soutien compris, LDB 12 l.187-200),
+   *  en toute cadence. Son issue est l'événement `TEST_JETE`. Refus DIT hors exploration, d'un héros hors du
+   *  groupe ou qui ne peut pas le tenter (LDB 09 l.30), et quand personne ne le peut. */
+  tenterLeTest: (skill: RefDesignee<IdDeCompetence>, difficulty: Difficulty, heroId?: IdDeHeros) => void;
+  /** FOUILLER LA PIÈCE où se tient le groupe (`rooms.roomFocusAt`) — geste d'exploration du GROUPE :
+   *  second déclencheur de la découverte des portes secrètes (`decouvertePorteSecrete.fouilleDeLaPiece`),
+   *  coûte la maison `fouille-piece-minutes` une fois par geste (LDB 12 l.200). Refus DIT hors exploration,
+   *  en dialogue, sans meneur debout, hors de toute pièce. */
+  fouillerLaPiece: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  cliquerLaCase: { classe: 'invité', qui: (s, siege, args) => siegeDuClicDuChamp(s, siege, args) },
+  jouerAction: { classe: 'monde', sujets: [] },
+  tenterLeTest: { classe: 'monde', sujets: [2] },
+  fouillerLaPiece: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDInteraction>;
 
 export function creerActionsDInteraction(get: Get, set: Set) {
   return {

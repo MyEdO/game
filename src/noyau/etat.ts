@@ -787,15 +787,15 @@ export interface EtatDeJeu {
   /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
    *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
   mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
-  /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
+  /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `peserSurLeLieu`, elles tombent à l'ouverture
    *  de la période suivante (`tomberLesRuines`), où que se tienne son interlude, à moins qu'un Effet `leverLaRuine` ne les lève.
    *  Lustria 87 l.15 ; MyEdO/game#5480 */
   ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
-  /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
+  /** Les blocus des ports, par id de lieu : posés par l'op `peserSurLeLieu`, ils refusent l'appareillage depuis ce lieu et
    *  la Condition `blocus` ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
-  /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
+  /** Les lieux dont le Guet est renforcé, posés par l'op `peserSurLeLieu`, lus au tirage de sa présence dans toute la ville
    *  (`auTraitDuLieu`) ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les régions que Morrslieb a corrompues, par id de région : la nature de leur corruption, un phénomène arcanique

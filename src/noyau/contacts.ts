@@ -1,6 +1,6 @@
 /**
  * LES CONTACTS DU GROUPE (MyEdO/game#7420) : les ops des
- * Contacts (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`) sur ceux de chaque héros (`Combatant.contacts`, `engine/contacts.ts`),
+ * Contacts (famille `contacts`) sur ceux de chaque héros (`Combatant.contacts`, `engine/contacts.ts`),
  * et ce que coûte d'en établir un. DSLF 050 ; DSLF 052 ; DSLF 053
  */
 import { lieuxParDistance } from './mesureDesRoutes';
@@ -8,7 +8,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { ContexteDuMonde } from './opsDuMonde';
-import type { OpDesContacts } from '../engine/famillesDOps';
+import type { OpDeFamille } from '../engine/famillesDOps';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { contactAuxCrans, contactPresent, memeContact, relationDuJet, serviceDuJet, trimestreEchu, type Contact, type RefDeContact } from '../engine/contacts';
@@ -120,7 +120,7 @@ export function poserLesContactsDeDepart(get: Get, set: SetFn, heroId: string): 
 /** Le Contact de `hero` que vise l'op `contactEvolue` `o` : celui dont l'évolution se joue (`InterludeState.contactEnJeu`),
  *  ou, à `auHasard`, l'un des siens, au dé qui les départage ; ce dé s'il manque, `undefined` sans Contact.
  *  DSLF 053 l.9 ; LDB 22 l.20, l.79 */
-function contactVise(s: Jeu, hero: Combatant, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): Contact | DemandeDe | undefined {
+function contactVise(s: Jeu, hero: Combatant, o: Extract<OpDeFamille<'contacts'>, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): Contact | DemandeDe | undefined {
   const contacts = hero.contacts ?? [];
   if (!o.auHasard) {
     const ref = s.interlude?.contactEnJeu;
@@ -134,7 +134,7 @@ function contactVise(s: Jeu, hero: Combatant, o: Extract<OpDesContacts, { op: 'c
 
 /** L'op `contactEvolue` `o` sur le Contact de `heroId` qu'elle vise (`contactVise`) ; rien sans lui. Rend ses entrées du
  *  journal, ou le dé qui manque. DSLF 053 l.11-29 */
-function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
+function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDeFamille<'contacts'>, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
   const s = get();
   const ou = situation(s, heroId);
   const contact = ou && contactVise(s, ou.hero, o, des);
@@ -166,7 +166,7 @@ function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts,
 }
 
 /** Joue l'op des Contacts `o` sur le héros `heroId`, et rend ses entrées du journal, ou le dé qui lui manque. */
-export const jouerLOpDesContacts = (get: Get, set: SetFn, o: OpDesContacts, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe =>
+export const jouerLOpDesContacts = (get: Get, set: SetFn, o: OpDeFamille<'contacts'>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe =>
   (o.op === 'etablirUnContact' ? etablir(get, set, heroId, o.sortes, ctx.des) : evoluer(get, set, heroId, o, ctx.des));
 
 /** Les Contacts du héros `hero` dont l'évolution reste à tirer cet interlude : présents, et pas encore tirés

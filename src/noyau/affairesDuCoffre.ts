@@ -26,6 +26,7 @@ import { refuserGeste } from './refusVisible';
 import { refusDAgir } from './sortDesCaptifs';
 import { chefDeBande } from './lieutenants';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -100,6 +101,20 @@ export function pillerLeCoffre(get: Get, set: Set, id: IdDeCompagnie, par: Pille
     direLeCoffre(get, id, objet, -n, { pilleur: designeLaCompagnie(s, pilleur.id) });
   }
 }
+
+/** Les actions que `creerActionsDuCoffre` joue. */
+export interface ActionsDuCoffre {
+  /** La compagnie `compagnie` vend `nombre` exemplaires de `objet` de son coffre (noyau/affairesDuCoffre). Refus DIT (`refusDeVendreDuCoffre`). MyEdO/game#5215 */
+  vendreDuCoffre: (compagnie: IdDeCompagnie, objet: IdDObjetDuCatalogue, nombre: number) => void;
+  /** Elle s'en sert par l'Activité `activite` de sa faction (`factions.usages`). Refus DIT (`refusDUtiliser`). MyEdO/game#5215 */
+  utiliserLeCoffre: (compagnie: IdDeCompagnie, activite: IdDActivite) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  vendreDuCoffre: { classe: 'invité', qui: 'compagnieArg0' },
+  utiliserLeCoffre: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDuCoffre>;
 
 export function creerActionsDuCoffre(get: Get, set: Set) {
   return {
