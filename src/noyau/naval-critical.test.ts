@@ -66,7 +66,7 @@ const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().bat
 const critiquesDits = (banc: Banc) => critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree));
 /** Un Critique porté sur `cible` par le corps du jeu, ses dés posés à `des`. */
 const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, auteur?: Combatant): string[] => {
-  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, { deFace: false }) };
+  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, { ...jet, roll: reverseRoll(des.localisation!) }, 2, { deFace: false }) };
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, {
     get: banc.getState, origine: 'coup-critique', ...(auteur ? { ctx: { attackerId: auteur.id, attackerKind: auteur.camp, weapon: hache.label, coup } } : {}),
   });
@@ -200,7 +200,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     const { s, marins } = armee(2);
     const a = auteur();
     const banc = enBataille([a, s, ...marins]);
-    expect(critiquer(banc, s, { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(critiquer(banc, s, { localisation: 5, rangee: 2 }, a)).toEqual(['deDuCritiqueDeNavire']);
     expect(enJeu(banc, 'm0').wounds.current).toBe(13);
     expect(enJeu(banc, 'm1').wounds.current).toBeLessThan(13);
     expect(enJeu(banc, 'nav').criticalWounds ?? 0).toBe(0);
@@ -212,7 +212,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     const a = auteur();
     const banc = enBataille([a, { ...s, navireDeCampagneUid: 'navire-de-test' } as Combatant, ...marins]);
     banc.setState({ vessel: { uid: 'navire-de-test', vehicleId: 'barque-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'bois', enc: 10 }] } } as never);
-    expect(critiquer(banc, enJeu(banc, 'nav'), { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(critiquer(banc, enJeu(banc, 'nav'), { localisation: 5, rangee: 2 }, a)).toEqual(['deDuCritiqueDeNavire']);
     expect(enJeu(banc, 'm0').wounds.current).toBe(13);
     expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque' }]);
   });
@@ -221,7 +221,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     const { s } = armee(0);
     const a = auteur();
     const banc = enBataille([a, s]);
-    expect(critiquer(banc, s, { localisation: 5, critique: 8 }, a)).toEqual(['localisationDeNavire', 'critiqueDeNavire', 'deDuCritiqueDeNavire']);
+    expect(critiquer(banc, s, { localisation: 5, critique: 8 }, a)).toEqual(['critiqueDeNavire', 'deDuCritiqueDeNavire']);
     expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque', repliSansExpose: true }]);
     expect(stacks(enJeu(banc, 'nav'), 'voie-d-eau')).toBe(1);
   });
@@ -341,7 +341,7 @@ describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne
   it.each(['ballon-de-mer', 'ballon-de-route'])('%s : le coup tire l’enveloppe, son Critique s’applique et se mémorise', (id) => {
     const cat = catalogue();
     const banc = enBataille([ballon(cat, id)], null, cat);
-    expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 60, critique: 4 }, sailor('auteur'))).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 60, critique: 4 }, sailor('auteur'))).toEqual(['critiqueDeNavire']);
     expect(critiquesDits(banc)).toEqual([{ localisation: 'enveloppe', rangee: { category: 'rangeesDeCritiqueDeCoque', id: SOUFFLE } }]);
     expect(stacks(enJeu(banc, 'ballon'), 'en-flammes-navire', cat)).toBe(2);
     expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual([SOUFFLE]);
@@ -367,7 +367,7 @@ describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
 
   it('sans côté connu, une touche se lit à la colonne Côté, au dé inversé', () => {
     expect(toucheAuJetPose(sailor('tireur'), dirigeable(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement).toEqual({ id: 'coque' });
-    expect(toucheAuJetPose(sailor('tireur'), ship(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement, 'MDG 68 l.7 : un bateau garde son d100').toBeUndefined();
+    expect(toucheAuJetPose(sailor('tireur'), ship(), hache, { ...jet, roll: 17 }, 2, { deFace: false }).emplacement, 'le lieu d’un bateau se lit à son Critique (MDG 68 l.7)').toBeUndefined();
   });
 
   it.each(['melee', 'distance'] as const)('une attaque (%s) venue de l’arrière naît au lieu de son dé inversé', (type) => {

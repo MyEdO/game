@@ -648,7 +648,7 @@ describe('la défense d’un coup se joue une fois, jamais au coup suivant qui d
       mk('B', 'ennemis', 1, { engagedWith: ['A'], characteristics: { ...ENDURANT, endurance: 95 } }),
       mk('E', 'ennemis', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'groupe', 7, { engagedWith: ['E'] }),
     ], 'A');
-    imposerLesD100(17, 11);
+    imposerLesD100(16, 11);
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, fixtureText('Attaque'), 'action/attaquer');
     derouler(banc);
     expect(comptes(banc)).toEqual([1, 1]);

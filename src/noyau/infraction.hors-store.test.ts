@@ -448,8 +448,8 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
       resoudre();
       return [averti, vif('a').wounds.current < 20, vif('e').wounds.current, vif().sinPoints ?? 0];
     };
-    expect(tirer({}, 55)).toEqual([0, true, 20, 0]);
-    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.202)').toEqual([1, true, 20, 2]);
+    expect(tirer({}, 45)).toEqual([0, true, 20, 0]);
+    expect(tirer({ conditions: SURPRIS }, 55), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.202)').toEqual([1, true, 20, 2]);
   });
 
   /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */
