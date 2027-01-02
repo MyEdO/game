@@ -720,7 +720,7 @@ async function melee() {
 async function etats() {
   await construireUnePage({
     racine: dirname(fileURLToPath(import.meta.url)), sortie: ETATS, facade: '../../projets/malepierre/partie.ts',
-    entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
+    entree: 'etats-de-malepierre.ts', titre: 'Mordheim', theme: 'campagne',
   })
   const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, 'body')
   await page.waitForFunction(() => window.montrer)

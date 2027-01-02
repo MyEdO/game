@@ -1,4 +1,4 @@
-// Malepierre sur le thème campagne du kit commun. MyEdO/game#5236
+// Mordheim sur le thème campagne du kit commun. MyEdO/game#5236
 // Usage : npm run malepierre:construire ; `WFRP_FILMS=<dossier>` y joint les films de `reglages.json`
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +17,7 @@ if (import.meta.main) {
     sortie: SORTIE,
     facade: 'partie.ts',
     entree: 'page.ts',
-    titre: 'Malepierre',
+    titre: 'Mordheim',
     theme: 'campagne',
     films: process.env.WFRP_FILMS ? { dossier: process.env.WFRP_FILMS, ids: [FILMS.ouverture, ...Object.values(FILMS.factions)] } : undefined,
   });

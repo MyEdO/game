@@ -109,7 +109,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
     const fosse = p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === 'Pèlerinage à la Fosse')!;
-    expect([fosse.getAttribute('aria-disabled'), fosse.dataset.bulle], 'sans éclat, le pèlerinage dit ce qu’il attend').toEqual(['true', 'L’Ombre n’attend que le Magister ou un mutant, et trois éclats de Malepierre.']);
+    expect([fosse.getAttribute('aria-disabled'), fosse.dataset.bulle], 'sans éclat, le pèlerinage dit ce qu’il attend').toEqual(['true', 'L’Ombre n’attend que le Magister ou un mutant, et trois éclats de pierre magique.']);
     const annonce = coutDe(JSON.parse(p.$(dans('.gs-bourse'))!.dataset.apercu!));
     presser('Enter');
     const vues = jusquAuBilan(p);

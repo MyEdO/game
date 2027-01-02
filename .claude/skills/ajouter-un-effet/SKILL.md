@@ -63,7 +63,7 @@ Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
 - `src/noyau/effetsDeLAppel.test.ts` pour la donnée.
 - Hôte 2D : la planche du kit (`node hotes/kit/construire.mjs`, puis `npx vite dist/kit` ;
   publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; l'écran de combat d'une
-  bataille de Malepierre le montre en jeu.
+  bataille de Mordheim le montre en jeu.
 
 ## 5. La méthode : planche, regard, correction
 Méthode du skill pixelfx (github.com/patch-gg/pixelfx, MIT). Un effet écrit d'un trait est

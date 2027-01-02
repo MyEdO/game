@@ -1236,8 +1236,20 @@
     ]
    }
   },
+  "props": {
+   "eclats-de-malepierre": {
+    "label": "Éclats de pierre magique"
+   },
+   "fissure-de-malepierre": {
+    "label": "Fissure de pierre magique"
+   },
+   "bloc-de-malepierre": {
+    "label": "Bloc de pierre magique"
+   }
+  },
   "trappings": {
    "malepierre-brute": {
+    "label": "Pierre magique (brute)",
     "icon": "objet/cristal",
     "price": {
      "gold": 3,
@@ -1257,6 +1269,7 @@
     }
    },
    "malepierre-raffinee": {
+    "label": "Pierre magique raffinée",
     "icon": "objet/cristal",
     "price": {
      "gold": 3,
@@ -2306,7 +2319,7 @@
   "talents": {
    "seigneur-de-guerre": {
     "label": "Meneur de bande",
-    "maison": "Seigneur de guerre dans Malepierre : Commandement entre aussi dans toute carrière de qui le porte, comme Artiste y met l’Art (CRB 021 l.51, l.720). MyEdO/game#5215",
+    "maison": "Seigneur de guerre dans Mordheim : Commandement entre aussi dans toute carrière de qui le porte, comme Artiste y met l’Art (CRB 021 l.51, l.720). MyEdO/game#5215",
     "passive": [
      {
       "op": "grantCareerSkill",
@@ -2490,7 +2503,7 @@
     "presentation": {
      "rang": 3,
      "gravure": "moment-camp",
-     "propos": "Solde, serment ou vengeance : ils vivent de l’acier, et la malepierre paie mieux que les barons."
+     "propos": "Solde, serment ou vengeance : ils vivent de l’acier, et la pierre magique paie mieux que les barons."
     }
    },
    "lettres": {
@@ -3576,7 +3589,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un éclat de malepierre et une Exposition modérée à la Corruption. Sur un Test d’Escalade, un second éclat, pris plus bas."
+      "effet": "Un éclat de pierre magique et une Exposition modérée à la Corruption. Sur un Test d’Escalade, un second éclat, pris plus bas."
      }
     ],
     "stakeForm": "descripteur",
@@ -3673,7 +3686,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Trois éclats de malepierre et une Exposition modérée à la Corruption."
+      "effet": "Trois éclats de pierre magique et une Exposition modérée à la Corruption."
      }
     ],
     "stakeForm": "descripteur"
@@ -3991,7 +4004,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un éclat de Malepierre, et un dé de plus à la prochaine fouille. Sur un Test d’Intuition, l’éclat qu’il gardait dans sa botte."
+      "effet": "Un éclat de pierre magique, et un dé de plus à la prochaine fouille. Sur un Test d’Intuition, l’éclat qu’il gardait dans sa botte."
      }
     ],
     "stakeForm": "descripteur",
@@ -6415,7 +6428,7 @@
      ]
     },
     "refus": {
-     "texte": "L’Ombre n’attend que le Magister ou un mutant, et trois éclats de Malepierre."
+     "texte": "L’Ombre n’attend que le Magister ou un mutant, et trois éclats de pierre magique."
     },
     "temps": {
      "activites": 1
@@ -6438,7 +6451,7 @@
      {
       "genre": "reussite",
       "titre": "Au mieux",
-      "effet": "deux à sept éclats de Malepierre."
+      "effet": "deux à sept éclats de pierre magique."
      },
      {
       "genre": "echec",
@@ -15337,7 +15350,7 @@
     "mutationALEntreeDeNiveau": {
      "chance": 50
     },
-    "desc": "La malepierre l’a marqué ; seul le culte veut encore de lui.\n\nIl a ramassé une pierre qui luisait, ou bu l’eau d’un mauvais puits. Au matin il avait des écailles, une griffe, un œil de trop. Ses voisins ont sorti les fourches et sa famille a fermé la porte. Dans les ruines, on lui a tendu une arme et une place près du feu.\n\nCe que la pierre lui a pris, elle le lui rend en force. Il finit par en porter les signes à découvert, avec fierté.",
+    "desc": "La pierre magique l’a marqué ; seul le culte veut encore de lui.\n\nIl a ramassé une pierre qui luisait, ou bu l’eau d’un mauvais puits. Au matin il avait des écailles, une griffe, un œil de trop. Ses voisins ont sorti les fourches et sa famille a fermé la porte. Dans les ruines, on lui a tendu une arme et une place près du feu.\n\nCe que la pierre lui a pris, elle le lui rend en force. Il finit par en porter les signes à découvert, avec fierté.",
     "source": {
      "book": "livre-de-base",
      "page": 333
@@ -15379,7 +15392,7 @@
     "factions": [
      "culte-des-possedes"
     ],
-    "desc": "Un homme-bête cornu, venu des bois à l’odeur de la malepierre.\n\nSa harde campait loin de la route, et haïssait la ville depuis toujours. Quand la comète l’a éventrée, les anciens y ont vu un signe. Il est entré par la brèche, avec les plus hardis, pour piller ce que les hommes avaient bâti et prendre sa part de la pierre verte.\n\nIl méprise les cultistes, qui l’ont pourtant accueilli. Il respecte la force, les cornes longues, et le chef qui frappe le premier.",
+    "desc": "Un homme-bête cornu, venu des bois à l’odeur de la pierre magique.\n\nSa harde campait loin de la route, et haïssait la ville depuis toujours. Quand la comète l’a éventrée, les anciens y ont vu un signe. Il est entré par la brèche, avec les plus hardis, pour piller ce que les hommes avaient bâti et prendre sa part de la pierre verte.\n\nIl méprise les cultistes, qui l’ont pourtant accueilli. Il respecte la force, les cornes longues, et le chef qui frappe le premier.",
     "source": {
      "book": "livre-de-base",
      "page": 332
@@ -15540,7 +15553,7 @@
     "factions": [
      "morts-vivants"
     ],
-    "desc": "Le comte de Sylvanie veut la malepierre ; son envoyé a l’éternité pour la prendre.\n\nVlad von Carstein rêve du trône impérial, et la pierre verte vaut une armée pour qui sait relever les morts. Il a donc envoyé à Mordheim l’un des siens, avec une épée, un nom, et le devoir de revenir les mains pleines. Le vampire tient ses manières de la cour de Drakenhof et ses habitudes de la nuit.\n\nIl mène ses serviteurs sans hausser la voix. Il ne redoute que le jour, le feu, et la déception de son père.",
+    "desc": "Le comte de Sylvanie veut la pierre magique ; son envoyé a l’éternité pour la prendre.\n\nVlad von Carstein rêve du trône impérial, et la pierre verte vaut une armée pour qui sait relever les morts. Il a donc envoyé à Mordheim l’un des siens, avec une épée, un nom, et le devoir de revenir les mains pleines. Le vampire tient ses manières de la cour de Drakenhof et ses habitudes de la nuit.\n\nIl mène ses serviteurs sans hausser la voix. Il ne redoute que le jour, le feu, et la déception de son père.",
     "source": {
      "book": "livre-de-base",
      "page": 330
@@ -15643,7 +15656,7 @@
     "factions": [
      "peaux-vertes"
     ],
-    "desc": "Gork et Mork lui parlent si fort que sa tête pourrait éclater.\n\nPlus les gars crient et cognent autour de lui, plus la force verte lui monte aux oreilles. Il faut bien qu’elle sorte : par les yeux, par les mains, ou par le crâne d’un gobelin trop proche. La malepierre l’enivre, et les ruines entières bourdonnent pour lui comme un essaim.\n\nLe chef l’écoute, parce que les dieux ont l’air de l’écouter aussi. Avec le temps il apprend des sorts plus gros, et on lui laisse plus de place autour du feu.",
+    "desc": "Gork et Mork lui parlent si fort que sa tête pourrait éclater.\n\nPlus les gars crient et cognent autour de lui, plus la force verte lui monte aux oreilles. Il faut bien qu’elle sorte : par les yeux, par les mains, ou par le crâne d’un gobelin trop proche. La pierre magique l’enivre, et les ruines entières bourdonnent pour lui comme un essaim.\n\nLe chef l’écoute, parce que les dieux ont l’air de l’écouter aussi. Avec le temps il apprend des sorts plus gros, et on lui laisse plus de place autour du feu.",
     "source": {
      "book": "lustria",
      "page": 182,
@@ -15684,7 +15697,7 @@
     "factions": [
      "peaux-vertes"
     ],
-    "desc": "Un gars des tribus, content dès que ça cogne.\n\nIl ne sait pas ce qu’est la malepierre et cela ne l’inquiète pas. On lui a promis des hommes en armure, des rats debout et des morts qui marchent, c’est-à-dire la plus belle fête de sa vie. Entre deux combats il se bat avec ses camarades, pour ne pas perdre la main.\n\nChaque cicatrice le rend un peu plus gros. Chez les orcs, c’est toute la carrière.",
+    "desc": "Un gars des tribus, content dès que ça cogne.\n\nIl ne sait pas ce qu’est la pierre magique et cela ne l’inquiète pas. On lui a promis des hommes en armure, des rats debout et des morts qui marchent, c’est-à-dire la plus belle fête de sa vie. Entre deux combats il se bat avec ses camarades, pour ne pas perdre la main.\n\nChaque cicatrice le rend un peu plus gros. Chez les orcs, c’est toute la carrière.",
     "source": {
      "book": "guide-frenchy",
      "page": 464
@@ -15956,7 +15969,7 @@
     "factions": [
      "bande-de-mordheim"
     ],
-    "desc": "Il est venu pour la malepierre. On lui a donné un sac et une arme, dans cet ordre.\n\nLa recrue porte, fouille, compte et tient l’échelle. Elle apprend vite ce qui se vend, à qui, et de quelle ruine on ne remonte pas. Les vieux se battent mieux qu’elle ; ils mangent grâce à elle.\n\nCelles qui passent l’hiver deviennent des soldats. Les plus malignes deviennent indispensables.",
+    "desc": "Il est venu pour la pierre magique. On lui a donné un sac et une arme, dans cet ordre.\n\nLa recrue porte, fouille, compte et tient l’échelle. Elle apprend vite ce qui se vend, à qui, et de quelle ruine on ne remonte pas. Les vieux se battent mieux qu’elle ; ils mangent grâce à elle.\n\nCelles qui passent l’hiver deviennent des soldats. Les plus malignes deviennent indispensables.",
     "source": {
      "book": "core-rulebook-5e",
      "page": 125
