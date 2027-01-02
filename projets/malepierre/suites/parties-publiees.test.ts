@@ -2,6 +2,8 @@
  *  fichier de `parties-publiees/`, nommé du jour de sa version et du moment de la partie, est la sauvegarde d'une partie jouée au navigateur sur sa page. Un
  *  rouge ici est une partie de joueur perdue : sa reprise s'écrit dans `sauvegardeAuFormatCourant`. */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import type { SaveGame } from '../../../src/noyau';
@@ -12,10 +14,11 @@ import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { JEU } from '../partie';
 
+const DOSSIER = fileURLToPath(new URL('./parties-publiees/', import.meta.url));
 const PUBLIEES = ['2027-01-01-fondation', '2027-01-01-semaine'];
 
 it.each(PUBLIEES)('la partie %s se reprend', async (nom) => {
-  const texte = brotliDecompressSync(readFileSync(new URL(`./parties-publiees/${nom}.json.br`, import.meta.url))).toString(), ecrite = JSON.parse(texte) as SaveGame;
+  const texte = brotliDecompressSync(readFileSync(join(DOSSIER, `${nom}.json.br`))).toString(), ecrite = JSON.parse(texte) as SaveGame;
   const stockage = stockageEnMemoire();
   stockage.setItem(cleDEmplacement(JEU, AUTO_SLOT), texte);
   await mettreAuFormatCourant(stockage, JEU);
