@@ -60,6 +60,8 @@ export interface Allure {
   griffe?: number;
   /** Écart de pli entre les antérieurs et les postérieurs pendant la chute. */
   retardDesHanches?: number;
+  /** Poussée des jambes et des bras d'une bête qui se traîne au sol. */
+  pousseeAuSol?: number;
   /** Extension des postérieurs et balancier de la queue, en radians. */
   detente?: number;
   queue?: number;
@@ -387,7 +389,7 @@ export function hauteurDuCorps(corps: Corps, allure: Allure): number {
 
 /** Ce que chaque pièce d'une bête tourne à l'`allure`, par le début de son nom : ses pattes au trot, le bas de chacune plié
  *  quand elle passe, sa tête, sa mâchoire et sa queue. */
-export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, retardDesHanches = 0, detente = 0, queue = 0, hoche = 0, visage, souffle = 0, plie = 0, bassin = [0, 0] }: Allure): (nom: string) => number {
+export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, retardDesHanches = 0, detente = 0, pousseeAuSol = 0, queue = 0, hoche = 0, visage, souffle = 0, plie = 0, bassin = [0, 0] }: Allure): (nom: string) => number {
   const m = marche?.ampleur ?? 0, p = phaseDe(corps, marche), elan = bassin[0] / hauteurDesPattes(corps);
   const couche = adoucie(borne((plie - 0.45) / 0.55));
   const sansCou = !corps.pieces.some((q) => q.nom === 'tete');
@@ -399,7 +401,8 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, retardDesHanc
       const appui = jambe ? entre((loin ? -0.19 : 0.26) * plie - elan * 0.54, loin ? 0.02 : -1.24, couche) : entre(0.44 * plie, loin ? -0.95 : 0.03, couche);
       if (!corps.jambes) return appui + (jambe ? -0.56 * 0.62 * Math.sin(f) : 0.32 * Math.sin(f) + 0.38 * Math.max(0, Math.cos(f + 0.35))) * m;
       const balancier = (loin ? 0.29 : -0.4) - 0.46 * Math.sin(f);
-      return entre(appui, jambe ? balancier : -balancier - (loin ? 0.07 : 0) + 0.32 * Math.max(0, Math.cos(f + 0.6)), m);
+      const pousse = (jambe ? -0.22 : 0.29) * pousseeAuSol * (loin ? 0.64 : 1);
+      return pousse + entre(appui, jambe ? balancier : -balancier - (loin ? 0.07 : 0) + 0.32 * Math.max(0, Math.cos(f + 0.6)), m);
     }
     if (/^patte-(avant|arriere)/.test(nom) && !/-bas/.test(nom)) {
       const arriere = /arriere/.test(nom);
@@ -410,7 +413,7 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, retardDesHanc
     }
     if (/^(patte-.*-bas|tibia-)/.test(nom)) return 0.7 * Math.max(0, Math.cos(f + 0.35)) * m + 0.44 * pli + (/arriere/.test(nom) ? -0.65 : 0.42) * detente;
     if (nom === 'buste') return 0.98 * Math.max(0, elan);
-    if (/^bras-/.test(nom)) return (corps.jambes ? -0.41 * Math.sin(f - 0.28) : -0.24 * Math.sin(f)) * m + entre(-elan * (loin ? 0.42 : 1.5) + 0.56 * plie, loin ? 0.15 : -1.23, couche);
+    if (/^bras-/.test(nom)) return (loin ? -0.16 : 0.33) * pousseeAuSol + (corps.jambes ? -0.41 * Math.sin(f - 0.28) : -0.24 * Math.sin(f)) * m + entre(-elan * (loin ? 0.42 : 1.5) + 0.56 * plie, loin ? 0.15 : -1.23, couche);
     if (/^aile/.test(nom)) return 0.12 * Math.sin(p - 0.3) * m + 0.38 * elan - 0.45 * plie;
     if (/^queue/.test(nom)) return (nom === 'queue' ? queue : queue * 0.45) + 0.52 * elan + (corps.jambes ? 0.1 : 0.16) * Math.sin(p + (nom === 'queue' ? 0 : -0.9)) * m + 0.05 * souffle;
     if (/^(cou|tete)(-|$)/.test(nom)) return hoche * (nom.includes('-') ? 0.36 : 0.54) + 0.05 * Math.sin(2 * p) * m;

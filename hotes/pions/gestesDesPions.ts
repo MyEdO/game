@@ -126,8 +126,17 @@ export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement 
   if (de && vers && !de.matches('.couche') && !vers.matches('.couche')) {
     const [petit, grand] = echelleDe(de) < echelleDe(vers) ? [de, vers] : [vers, de];
     if (echelleDe(grand) > 1.25 * echelleDe(petit) && !aCote(grand, petit) && devant(pions, petit, null).includes(grand)) {
-      surplomber(petit, grand, ms);
-      effacerLeSocle(petit, ms);
+      const toile = grand.querySelector<HTMLElement>(':scope > .figurant');
+      if (toile) {
+        const [x, y] = piedDe(petit), [u, v] = piedDe(grand), s = echelleDe(grand), k = echelleDe(petit) / s;
+        const h = (parseFloat(petit.style.getPropertyValue('--haut')) || 106) * k;
+        const cx = PIED[0] - toile.offsetLeft + (x - u) / s, cy = PIED[1] - toile.offsetTop + (y - v) / s - h * 0.45;
+        const maskImage = `radial-gradient(ellipse ${46 * k}px ${h * 0.72}px at ${cx}px ${cy}px, #0002 35%, #0006 67%, #000 100%)`;
+        toile.animate([{ maskImage }, { maskImage }], { duration: ms });
+      } else {
+        surplomber(petit, grand, ms);
+        effacerLeSocle(petit, ms);
+      }
     }
   }
   const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];

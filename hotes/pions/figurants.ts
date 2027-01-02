@@ -298,7 +298,8 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
   const { corps, voltes, courses } = f, i = voltes.reduce((n, [t], k) => (t <= ms + VOLTE_MS ? k : n), -1), avant = i > 0 ? voltes[i - 1][1] : f.sens, [volte, apres] = voltes[i] ?? [Infinity, avant];
   const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
   if (!corps.bras) {
-    const versLaGauche = (ms >= volte ? apres : avant) < 0, mince = tourne ? 1 - 0.52 * adoucie(1 - Math.abs(ms - volte) / VOLTE_MS) : 1;
+    const versLaGauche = (ms >= volte ? apres : avant) < 0, pivot = tourne ? adoucie(1 - Math.abs(ms - volte) / VOLTE_MS) : 0;
+    const mince = corps.jambes ? 1 : 1 - 0.52 * pivot;
     const allure: Allure = court ? { vue: 'profil', marche: trajet(ms, court.etapes, 1).marche, visage: { ouvre: court.charge ? 0.8 : 0.15 } } : allureDeLaBete(corps, ms, tous(f), f.assaut === 'cornes' ? null : f.mord);
     const quadrupede = estQuadrupede(corps);
     if (court && quadrupede && allure.marche) {
@@ -399,6 +400,20 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
       allure.plie = (allure.plie ?? 0) + pli;
       allure.detente = -0.34 * leve;
       allure.queue = -1.6 * rotation;
+    }
+    if (corps.jambes && f.couche && f.jeu.some(([, , , , q]) => q?.paume !== undefined)) {
+      const [poussee] = suivre(ms, f.jeu.map(([t, , , rythme, q]) => [t, q?.paume === undefined ? 0 : rythme === 'jete' ? 1 : -1]));
+      allure.pousseeAuSol = poussee;
+      allure.penche = (allure.penche ?? 0) - 0.12 * poussee;
+      allure.hoche = (allure.hoche ?? 0) + 0.21 * poussee;
+      allure.queue = 0.19 * poussee;
+      allure.bassin = [(allure.bassin?.[0] ?? 0) - 0.1 * pasDeLaBete(corps) * poussee, 0];
+    }
+    if (corps.jambes && pivot && !f.couche) {
+      allure.torse = ms < volte ? pivot : -pivot;
+      if (allure.marche) allure.marche.ampleur *= 1 - pivot;
+      allure.hoche = (allure.hoche ?? 0) + 0.18 * pivot;
+      allure.queue = -0.32 * pivot;
     }
     return { place, allure: { ...allure, versLaGauche, mince } };
   }
@@ -691,7 +706,26 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     return tete ? contact() : null;
   }
   const vise = arme && (flanc !== undefined || !!arret);
-  if (arme && flanc !== undefined) dx -= sens * Math.min(flanc, Math.abs(dx) * 0.4);
+  const grand = arme && flanc !== undefined && flanc > 0 && !pare && !manque;
+  if (grand && abattu) {
+    const { place, allure } = enScene(abattu, abattu.choc), cible = abattu.corps;
+    const portee = -corps.hanche * 1.35;
+    const jambes = !cible.bras && cible.jambes && dy + portee < coeur ? cible.pieces.filter((q) => q.nom.startsWith('jambe-')) : [];
+    if (jambes.length) {
+      const pose = poseDeLaBete(cible, allure), direction = (allure.versLaGauche ? -1 : 1) * (allure.mince ?? 1);
+      const points = jambes.map((q): Point => {
+        const [x, y, l, h] = q.boite, pied = cible.pieces.find((piece) => piece.parent === q.nom && piece.nom.startsWith('pied-'));
+        const [u, v] = parLaMatrice(pose(q), pied ? 0.8 * pied.pivot[0] + 0.2 * q.pivot[0] : x + 0.5 * l, pied ? 0.8 * pied.pivot[1] + 0.2 * q.pivot[1] : y + 0.72 * h);
+        return [dx + (place.x - PIED[0] + direction * u) * echelleCible, dy + (place.y - PIED[1] + v - hauteurDuCorps(cible, allure)) * echelleCible];
+      });
+      const distance = ([x, y]: Point) => Math.hypot(x - sens * 0.55 * portee, y + portee);
+      const [x, y] = points.reduce((a, b) => distance(a) < distance(b) ? a : b);
+      dx = x; coeur = dy - y;
+    } else {
+      dx -= sens * Math.min(flanc, Math.abs(dx) * 0.4);
+      coeur = Math.max(0.28 * coeur, Math.min(1.35 * coeur, dy + portee));
+    }
+  }
   /** Derrière ou devant lui, il le touche d'un coup qui y va ; lancé, ou l'autre à terre, il frappe de haut en bas. */
   const bas = !!abattu && (abattu.couche || abattu.emoi === 'deroute');
   const auSol = vise && abattu?.couche;
@@ -711,8 +745,8 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
   const auPlusPres = (nom: NomDAssaut, prises: readonly (readonly [direction: number, loin: number, angle: number])[]) => prises.map((prise) => essai(nom, ([t, x, posture, r, q]) => [t, x, posture, r, { ...q, arme: prise }])).reduce((a, b) => (manqueDe(b) < manqueDe(a) ? b : a));
   const droit = sArrete ? auPlusPres('taille', PARES) : essai(voulu);
   /** Un fer qui passerait loin derrière l'autre raccourcit son geste ; de haut, il tombe juste. */
-  const court = !sArrete && arme && !enFace && (auSol || sens * droit.X < -TROP_LOIN || deHaut);
-  const ajuste = vise && !enFace && !court && manqueDe(droit) > TROP_LOIN ? auPlusPres(voulu, PARES) : droit;
+  const court = !grand && !sArrete && arme && !enFace && (auSol || sens * droit.X < -TROP_LOIN || deHaut);
+  const ajuste = grand ? auPlusPres('taille', PARES) : vise && !enFace && !court && manqueDe(droit) > TROP_LOIN ? auPlusPres(voulu, PARES) : droit;
   const { temps: entier, touche, glisse, lame, gueule, X } = court ? auPlusPres('grandCoup', RACCOURCIS) : ajuste !== droit && manqueDe(ajuste) < manqueDe(droit) ? ajuste : droit, tenue = touche[4]?.arme;
   const joues: readonly Temps[] = sArrete ? [...entier.filter(([t]) => t <= choc), [choc + 120, touche[1], 'fente', 'doux', touche[4]], [choc + 290, touche[1], 'fente', 'jete', { ...touche[4], arme: [tenue![0] + 14, Math.min(0.52, tenue![1]), tenue![2]!], bassin: [-0.08, 0.17], penche: 4 }], [choc + 520, 0, 'fente', 'doux', { ...touche[4], arme: [120, 0.58, 24], bassin: [-0.12, 0.12], penche: 2 }], [choc + 900, 0, 'garde']]
     : !court ? entier : entier.map(([t, x, posture, r, q]) => [t, x, posture, r, posture === 'abat' ? { ...q, arme: tenue! } : q]);

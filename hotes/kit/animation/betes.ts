@@ -78,13 +78,26 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
   const racine = incliner(penche);
   const hanches = corps.jambes && allure.marche ? incliner(allure.penche ?? 0) : racine;
   const pattes = nommee.has('tete') ? racine : incliner(penche * adoucie(((allure.plie ?? 0) - 0.45) / 0.55));
+  const pivot = corps.jambes ? Math.abs(allure.torse ?? 0) : 0;
+  const appui = nommee.get('pied-droite'), libre = nommee.get('pied-gauche'), cuisse = nommee.get('jambe-gauche');
+  let rassemble = 0;
+  if (pivot && appui && libre && cuisse) {
+    const dx = libre.pivot[0] - cuisse.pivot[0], dy = libre.pivot[1] - cuisse.pivot[1];
+    const cible = (-appui.pivot[0] - cuisse.pivot[0]) / Math.max(1, Math.hypot(dx, dy));
+    rassemble = (Math.atan2(dx, dy) - Math.asin(Math.max(-1, Math.min(1, cible)))) * pivot;
+  }
   const poses = new Map<PieceDuCorps, Matrice>();
   const poser = (q: PieceDuCorps): Matrice => {
     const deja = poses.get(q);
     if (deja) return deja;
     const porteuse = q.parent === undefined ? undefined : nommee.get(q.parent);
     const base = porteuse ? poser(porteuse) : q.nom.startsWith('patte-') ? pattes : q.nom.startsWith('jambe-') || q.nom === 'queue' ? hanches : racine;
-    const m = composee(base, articulation(q.pivot, angle(q.nom)));
+    const pas = q === cuisse ? rassemble : q === libre ? -rassemble : 0;
+    let m = composee(base, articulation(q.pivot, angle(q.nom) + pas));
+    if (pivot && (q.nom === 'tete' || q.nom === 'queue' || q.nom.startsWith('bras-'))) {
+      const recentre = q.nom === 'tete' ? 1 : q.nom === 'queue' ? 0.7 : 0.28;
+      m = composee([1, 0, 0, 1, -q.pivot[0] * pivot * recentre, 0], m);
+    }
     poses.set(q, m);
     return m;
   };
@@ -97,12 +110,14 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
     return bas;
   };
   /** Les épaules passent sur la jambe d’appui. L’autre se plie sous la hanche sans déformer le pied. */
-  if (corps.jambes && allure.marche) for (const cote of ['gauche', 'droite']) {
+  if (corps.jambes && (allure.marche || pivot)) for (const cote of ['gauche', 'droite']) {
     const jambe = nommee.get(`jambe-${cote}`), pied = nommee.get(`pied-${cote}`);
     if (!jambe || !pied) continue;
     const leve = Math.max(0, Math.cos(phase) * (cote === 'droite' ? -1 : 1));
     const sol = axe[1] * (0.08 + 0.08 * Math.sin(phase) ** 2 + 0.17 * leve ** 2);
-    const dy = (sol - dessous(pied)) * allure.marche.ampleur;
+    const change = pivot && (cote === 'gauche') === (allure.torse! > 0) ? Math.sin(Math.PI * pivot) : 0;
+    const bas = dessous(pied);
+    const dy = (sol - bas) * (allure.marche?.ampleur ?? 0) - pivot * bas + 0.16 * axe[1] * change;
     const hanche = parLaMatrice(poser(jambe), ...jambe.pivot)[1], cheville = parLaMatrice(poser(pied), ...pied.pivot)[1];
     const pli = dy / (cheville - hanche);
     poses.set(jambe, composee([1, 0, 0, 1 + pli, 0, -pli * hanche], poser(jambe)));
