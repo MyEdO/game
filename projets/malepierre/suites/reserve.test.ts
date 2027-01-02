@@ -63,7 +63,7 @@ describe('la réserve d’une bande', () => {
     o.partie.envoyer({ type: 'ouvrirLaBoutique', args: ['forge'] });
     const prendre = () => o.partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', LAME] });
     prendre();
-    expect([forge().suite!.refus, etat(o).merchant!.cart]).toEqual(['Il en faut 4 à la réserve, vous en avez 3 : Malepierre (brute).', []]);
+    expect([forge().suite!.refus, etat(o).merchant!.cart]).toEqual(['Malepierre (brute) : il vous en faut 4, vous en avez 3.', []]);
     changer(o.partie, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, coffre: { ...c.coffre, [ECLAT]: 5 } } : c)) }));
     const avant = or(o), lames = objets(o, LAME);
     prendre();

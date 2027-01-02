@@ -36,7 +36,7 @@ export const refus = {
   'refus.absentDesEtals': 'Introuvable ici',
   'refus.enVenteAilleurs': 'En vente : {lieu}',
   'refus.bourseInsuffisante': 'Pas assez d’argent : il faut {cout}.',
-  'refus.coffreInsuffisant': 'Il en faut {n} à la réserve, vous en avez {stock} : {objet}.',
+  'refus.coffreInsuffisant': '{objet} : il vous en faut {n}, vous en avez {stock}.',
   'refus.prixSansPayeur': 'Aucun héros ne paie ce prix.',
   'refus.calePleine': 'La cale a atteint le maximum absolu (surcharge de 150 %) ou la cargaison est épuisée — rien à embarquer.',
   'refus.surcharge': 'Le groupe est trop chargé pour avancer — le voyage s’arrête là (alléger les sacs, puis reprendre).',

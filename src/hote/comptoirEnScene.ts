@@ -157,9 +157,7 @@ const zoneDe = ({ locs = [] }: Objet): (typeof ZONES)[number] => (locs.includes(
 const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', 'brasD', 'jambeD'] as const).filter((l) => locs.includes(l)).map((l) => t(`ecran.comptoir.partie.${l}`)));
 
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
-const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
-/** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
-const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
+const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage) : null);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): { apercu: Apercu | undefined } => ({ apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
 const qualitesDe = (it: Objet, cat: Catalogue): MesureDUneChose[] => qualitesSues(it).map((q) => {
   const nom = refLabelSousCatalogue('qualities', q, undefined, cat), mal = entreeDe('qualities', q.id, cat)?.polarite === 'defaut';
@@ -184,8 +182,8 @@ export function enDetail({ objet: it, sorte, groupe }: Pick<ObjetAuComptoir, 'ob
   return [
     ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
     ...(sorte === 'armure' ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [mesureDe('ecran.comptoir.nomDesDegats', degatsEnMots(it))] : []),
-    ...(typeof it.range === 'number' ? portee(rangeSpecLabel(it.range)!) : it.range ? portee(t('ecran.comptoir.porteeDuBras', { n: it.range.bf })) : it.reach ? [mesureDe('ecran.comptoir.allonge', enTete(it.reach))] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [mesureDe('ecran.comptoir.nomDesDegats', degatsDe(it)!)] : []),
+    ...(it.range ? portee(rangeSpecLabel(it.range)!) : it.reach ? [mesureDe('ecran.comptoir.allonge', enTete(it.reach))] : []),
     ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
     ...(itemCapability(it, 'armureDeMonture') ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protegeLaMonture'), valeur: String(it.pa ?? 0) }] : []),
     encombrementDe(it), ...qualitesDe(it, cat),

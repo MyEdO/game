@@ -137,6 +137,11 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
 });
 
 describe('les comptes en lettres et la tête de phrase', () => {
+  it('qui reste hors de vue se nomme en minuscule au fil de la phrase, en capitale à sa tête', () => {
+    const inconnu = t('vision.horsDeVue');
+    expect(interpolate('{a} touche {b}. {b} tombe aux pieds de {a}.', { a: inconnu, b: inconnu })).toBe('Quelqu’un touche quelqu’un. Quelqu’un tombe aux pieds de quelqu’un.');
+  });
+
   it('un compte de 0 à 20 s’écrit en lettres, accordé au féminin quand il s’en distingue ; au-delà, en chiffres', () => {
     expect([0, 1, 6, 7, 12, 17, 20].map((n) => compteEnLettres(n))).toEqual(['zéro', 'un', 'six', 'sept', 'douze', 'dix-sept', 'vingt']);
     expect([compteEnLettres(1, 'f'), compteEnLettres(6, 'f')]).toEqual(['une', 'six']);
