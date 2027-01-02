@@ -17,6 +17,9 @@
 .gs-vitrine.etal { grid-template-columns: calc(540 * var(--u)) minmax(0, 1fr) calc(440 * var(--u)); }
 .etal .gs-choses.a-choisir:not(.ou) { --place: max(104px, calc(180 * var(--u))); }
 .etal > .gs-bande-debout { grid-area: 3 / 3; }
+/* à la dernière étape, le personnage en grand, devant son décor éclairé */
+.gs-vitrine.etal:has(> .gs-presentation > [data-cle$="/profil"]) { grid-template-columns: calc(540 * var(--u)) minmax(0, 1fr) calc(620 * var(--u)); }
+.gs-vitrine.etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-gravure::after { background: linear-gradient(90deg, rgba(var(--gs-fond), .88) 56%, rgba(var(--gs-fond), .1) 76%), linear-gradient(rgba(var(--gs-fond), .6), transparent 18%, transparent 80%, rgba(var(--gs-fond), .7)); }
 .etal > .gs-offres .gs-outils { justify-content: flex-start; }
 .etal > .gs-offres .gs-outils { flex-wrap: wrap; gap: 0 calc(36 * var(--u)); }
 .gs-chrome.etal > .gs-offres .gs-outil { padding-inline: 0; text-decoration: underline 1px var(--gs-rond); text-underline-offset: .4em; }
@@ -92,7 +95,7 @@
   .gs-vitrine > .gs-offres:has(> .en-rang) { margin-inline: calc(-24 * var(--u)); }
   .gs-vitrine > .gs-appel { order: 2; align-self: stretch; }
   .gs-offres > .gs-choses.en-rang { --m: calc(104 * var(--u)); display: flex; align-items: flex-start; gap: calc(6 * var(--u)); padding: calc(16 * var(--u)) calc(24 * var(--u)) 0; overflow: auto hidden; scrollbar-width: none; }
-  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 max(90px, calc(148 * var(--u))); }
+  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 max(90px, 21%); }
   .etal > .gs-bande-debout { display: none; }
   .etal > .gs-offres { order: 0; flex: 1 1 0; padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   .etal > .gs-presentation { order: 1; flex: 0 1 auto; max-height: 30vh; padding-top: calc(14 * var(--u)); border-top: 1px solid var(--gs-rond); }
@@ -100,8 +103,8 @@
   .gs-decors { gap: calc(12 * var(--u)); }
   .gs-chrome .gs-decors > .gs-carte.a-gravure { aspect-ratio: 5 / 6; }
   .gs-chrome .gs-decors > .gs-carte.a-gravure small { font-size: 13px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 76px; column-gap: 14px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > .gs-chose + .gs-chose::before { width: 14px; font-size: 13px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> *) { --place: 132px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 50px; row-gap: 8px; }
   .gs-vitrine > header .gs-outils { flex-wrap: nowrap; min-height: 52px; gap: calc(10 * var(--u)); }
   .gs-chrome.gs-vitrine > header .gs-outil { padding-inline: calc(6 * var(--u)); font-size: 14px; white-space: nowrap; }
   .gs-chrome.gs-vitrine > header .gs-outil:first-child:nth-last-child(3) { flex: 0 1 auto; white-space: normal; text-align: left; line-height: 1.15; }
@@ -110,6 +113,10 @@
   .etal > .gs-presentation:has(> [data-cle$="/profil"]) { display: block; order: -1; max-height: none; padding-top: 0; border: 0; }
   .etal > .gs-presentation:has(> [data-cle$="/profil"]), .etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-offres { flex: none; overflow: visible; animation: none; mask: none; }
   .etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-gravure { position: fixed; }
+  .gs-vitrine.etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-gravure::after { background: linear-gradient(rgba(var(--gs-fond), .9) calc(260 * var(--u)), transparent calc(360 * var(--u)), transparent calc(620 * var(--u)), rgba(var(--gs-fond), .94) calc(760 * var(--u))); }
+  .etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-bande-debout { display: block; order: -2; z-index: 0; height: calc(430 * var(--u)); }
+  .gs-presentation > [data-cle$="/profil"] > .gs-regardee > .gs-rond { display: none; }
+  .gs-presentation > [data-cle$="/profil"] > .gs-regardee > :is(h2, p) { grid-column: 1 / 3; }
   .etal:has(> .gs-presentation > [data-cle$="/profil"]) > .gs-appel { position: sticky; z-index: 1; bottom: 0; box-shadow: 0 calc(16 * var(--u)) 0 calc(14 * var(--u)) rgb(var(--gs-fond)); }
 }
 @media (max-height: 500px) and (orientation: landscape) {

@@ -168,23 +168,27 @@ export interface ChoseDeScene {
 const nomEtSpecialite = (nom: string): readonly string[] => nom.match(/^(.+?) \((.+)\)$/)?.slice(1) ?? [nom];
 function uneChose({ dessin, image, nom, mot, valeur, attrs, designe: id = '', apercu = '', dit, tenue, vu, bon, mal, pale, touche: t, fermee, dose, prix, sous, cher, coche, long }: ChoseDeScene, choisir: boolean, d: DessinsDeLHote): string {
   const [tete, specialite] = nomEtSpecialite(nom), precision = [specialite, mot].filter(Boolean).join(' · ');
-  const face = `${image ?? `<i${choisir ? ' class="gs-medaillon"' : ''}>${dessin ? peinture(dessin, d) : ''}</i>`}${touche(t)}<b style="--lettres:${tete.length}">${esc(tete)}</b>${valeur && !dose ? `<em>${esc(valeur)}</em>` : ''}${precision ? `<small style="--lettres:${precision.length}">${esc(precision)}</small>` : ''}${prix ? `<em>${prix}</em>` : ''}${uneCaseDeScene(coche)}${sous ? `<span>${sous}</span>` : ''}`;
+  const chiffres = dose && `<b class="chiffres"${auSurvol(dose.ferme)}>${esc(valeur ?? '')}</b>`;
+  const face = `${image ?? `<i${choisir ? ' class="gs-medaillon"' : ''}>${dessin ? peinture(dessin, d) : dose ? chiffres : ''}</i>`}${touche(t)}<b style="--lettres:${tete.length}">${esc(tete)}</b>${valeur && !dose ? `<em>${esc(valeur)}</em>` : ''}${precision ? `<small style="--lettres:${precision.length}">${esc(precision)}</small>` : ''}${prix ? `<em>${prix}</em>` : ''}${uneCaseDeScene(coche)}${sous ? `<span>${sous}</span>` : ''}`;
   const classe = Object.entries({ vu, bon, mal, pale, cher, long }).filter(([, oui]) => oui).map(([c]) => c).join(' '), deDose = dose ? '' : `${id} `;
   const chose = attrs === undefined ? `<span class="gs-chose ${classe}" ${deDose}${apercu}${auSurvol(dit)}>${face}</span>`
     : `<button type="button" class="gs-chose ${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs, fermee })} ${deDose}${apercu}${auSurvol(fermee ?? dit)}>${face}</button>`;
-  return !dose ? chose : `<div class="gs-dose${dose.pris > 0 ? ' pris' : ''}" ${id} style="--pris:${dose.pris};--crans:${dose.crans}">${chose}${moinsPlus(`<b class="chiffres"${auSurvol(dose.ferme)}>${esc(valeur ?? '')}</b>`, {
+  return !dose ? chose : `<div class="gs-dose${dose.pris > 0 ? ' pris' : ''}" ${id} style="--pris:${dose.pris};--crans:${dose.crans}">${chose}${moinsPlus(dessin ? chiffres! : '', {
     dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: dose.moins ?? '', attrsPlus: dose.plus ?? '', moins: dose.moins !== null, plus: dose.plus !== null,
   })}</div>`;
 }
 /** Des choses côte à côte : pour se lire, leur dessin nu et leur texte à côté ; pour se `choisir`, leur dessin dans son cerclage et leur texte dessous ; `ou` : l'une ou l'autre ; `chemin` : l'une après l'autre ; `parRang` : en rangs, autant à chacun ; `serrees` : des faits courts, en colonnes étroites. */
 export const chosesDeScene = (choses: readonly ChoseDeScene[], d: DessinsDeLHote, { choisir = false, ou, chemin, parRang, serrees }: { choisir?: boolean; ou?: boolean; chemin?: boolean; parRang?: number; serrees?: boolean } = {}): string =>
   (choses.length ? `<div class="gs-choses${choisir ? ' a-choisir' : ''}${ou ? ' ou' : ''}${chemin ? ' en-chemin' : ''}${parRang ? ' en-rang' : ''}${serrees ? ' serrees' : ''}"${parRang ? ` style="--par-rang:${parRang}"` : ''}>${choses.map((c) => uneChose(c, choisir, d)).join('')}</div>` : '');
-/** Au-delà, la valeur d'une chose lue, ou son nom, prend toute sa rangée ; des faits serrés, plus tôt. */
-const LETTRES_D_UNE_CHOSE = { valeur: 16, nom: 24 }, LETTRES_D_UN_FAIT = { valeur: 12, nom: 14 };
+/** Au-delà, la valeur d'une chose lue, son nom ou sa spécialité prend toute sa rangée ; des faits serrés, plus tôt. */
+const LETTRES_D_UNE_CHOSE = { valeur: 16, nom: 24, specialite: 24 }, LETTRES_D_UN_FAIT = { valeur: 12, nom: 14, specialite: 10 };
 /** Des choses qui se lisent, chacune à sa valeur entière ; serrées quand ce sont des faits, dont aucun n'ouvre de fiche ; `menent` : celles qui ont leurs `attrs` mènent où elles disent. */
 export function chosesLuesDeScene(choses: readonly ChoseDeScene[], d: DessinsDeLHote, { menent = false }: { menent?: boolean } = {}): string {
   const serrees = choses.some((c) => !!c.valeur && !c.apercu && c.attrs === undefined), borne = serrees ? LETTRES_D_UN_FAIT : LETTRES_D_UNE_CHOSE;
-  return chosesDeScene(choses.map((c) => ({ ...c, attrs: menent ? c.attrs : undefined, long: (c.valeur ?? '').length > borne.valeur || nomEtSpecialite(c.nom)[0].length > borne.nom })), d, { serrees });
+  return chosesDeScene(choses.map((c) => {
+    const [tete, specialite = ''] = nomEtSpecialite(c.nom);
+    return { ...c, attrs: menent ? c.attrs : undefined, long: (c.valeur ?? '').length > borne.valeur || tete.length > borne.nom || specialite.length > borne.specialite };
+  }), d, { serrees });
 }
 /** Ce qu'une chose dit d'elle une fois choisie, chaque mesure à son dessin. */
 export const mesuresDUneChose = (mesures: readonly MesureDUneChose[], d: DessinsDeLHote): string =>
@@ -228,7 +232,7 @@ export const faitsDeScene = (faits: readonly { libelle: string; valeur: string }
 
 /** L'icône d'une pastille, ou l'écu qui en tient lieu. */
 export const signeDeScene = (icone: Pastille['icone'], d: DessinsDeLHote): string => (icone === undefined ? '' : typeof icone === 'string' ? peinture(icone, d) : ecu(icone, d));
-/** Des choses dites une par ligne, sous leur `titre` : à chacune son signe ou le visage de qui l'offre, son nom, à droite sa mesure ; ce qu'elle fait, au survol. */
+/** Des choses dites une par ligne, sous leur `titre` : à chacune son signe ou le visage de qui l'offre, son nom, dessous sa mesure ; ce qu'elle fait, au survol. */
 export const listeDeScene = ({ titre, lignes }: { titre?: string; lignes: readonly Pastille[] }, d: DessinsDeLHote): string => (lignes.length ? `${titre ? `<h3>${esc(titre)}</h3>` : ''}<ul class="gs-lignes">${lignes.map((l) =>
   `<li class="${[l.precieux ? 'precieux' : '', l.mal ? 'mal' : '', l.pale ? 'pale' : ''].filter(Boolean).join(' ')}"${apercuDe(l.apercu)}${auSurvol(l.dit)}><i>${l.visage === undefined ? signeDeScene(l.icone, d) : d.portrait(l.visage, 'petit')}</i><span>${esc(l.nom)}</span>${l.valeur ? `<em>${esc(l.valeur)}</em>` : ''}</li>`).join('')}</ul>` : '');
 

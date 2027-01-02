@@ -294697,6 +294697,22 @@
      }
     },
     {
+     "id": "abbatiale-du-roc-1",
+     "motif": "ville/abbatiale",
+     "pos": {
+      "x": 54.3,
+      "y": 48.6
+     }
+    },
+    {
+     "id": "amphitheatre-1",
+     "motif": "ville/amphitheatre",
+     "pos": {
+      "x": 61.1,
+      "y": 43.1
+     }
+    },
+    {
      "id": "idole-cornue-1",
      "motif": "ville/idole",
      "pos": {

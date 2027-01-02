@@ -392,8 +392,8 @@ type CarriereEnVue = {
  *  LDB 06 l.385-452 */
 export type JetDuPhysique = { de: DiceSpec; n: readonly number[] };
 
-/** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), la valeur qu'il fait
- *  (`null` : non publiée). */
+/** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), tous deux en pas (`pasDuCompteur`), la valeur
+ *  qu'il fait (`null` : non publiée). */
 type ReglageDuCompteur = { reste: number; quota: number; valeur: number | null };
 
 /** Une rubrique d'une page : un geste (pressé quand il dit l'état courant) et ce qu'il tire, un jet tombé, un choix,
@@ -498,10 +498,11 @@ export function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat
   const famille = sp && familles.find((f) => f.race === sp.refChar.id);
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
   const rangees = d.admis?.especes ? [] : rangeesDuTirageDEspece(d, cat);
-  const de = !rangees.length ? null : tirageEntier(d, cat) ? randomSpeciesTable(offertes, cat).die : deDeLaTableTiree({ die: { n: 1, sides: rangees[rangees.length - 1].max } });
+  const de = !rangees.length ? null : rangees.length > 1 && tirageEntier(d, cat) ? randomSpeciesTable(offertes, cat).die : deDeLaTableTiree({ die: { n: 1, sides: rangees.length === 1 ? 1 : rangees[rangees.length - 1].max } });
+  /** La plage de la famille `f` au dé ; aucune quand le tirage n'a qu'une issue. */
   const plage = (f: (typeof familles)[number]): { plage?: PlageAuDe } => {
     const rangee = rangees.find((e) => e.ids.includes(f.especes[0].id));
-    return de && rangee ? { plage: { de, min: rangee.min, max: rangee.max } } : {};
+    return de && rangee && rangees.length > 1 ? { plage: { de, min: rangee.min, max: rangee.max } } : {};
   };
   /** Le gain du tirage que vaut l'espèce du geste `g` (`gainDEspece`), quand elle est de la rangée tirée. */
   const gainDuChoix = (g: GesteDuBrouillon): { gain?: Gain } => {
@@ -610,7 +611,7 @@ function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix,
   const plafond = plafondDuCompteur(d, c, cat);
   const pas = pasDuCompteur(d, c);
   return choix(id, sujet, Array.from({ length: Math.floor((plafond - min) / pas) + 1 }, (_, i) => min + i * pas).map((v) =>
-    nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? { motif: 'rienAREpartir' } : null)), { reste: quota - total, quota, valeur }, desc);
+    nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? { motif: 'rienAREpartir' } : null)), { reste: (quota - total) / pas, quota: quota / pas, valeur }, desc);
 }
 
 /** L'entrée que donne la rangée `r` d'une option : le Trait ou le Talent de sa première op qui en octroie un. */

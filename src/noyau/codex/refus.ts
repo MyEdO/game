@@ -109,6 +109,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
     case 'verrouParActe': return r.acte === 'toilette' ? 'refus.verrouParActe.toilette' : 'refus.verrouParActe';
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
+    case 'augmentationsDeCarriere': case 'augmentationsDeCaracteristiques': case 'destinEtResilience': return r.actuel > r.n ? `refus.${r.motif}.trop` : `refus.${r.motif}`;
     default: return `refus.${r.motif}`;
   }
 }
@@ -161,6 +162,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: argentEnMots(r.cout) };
     case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: argentEnMots(r.cout) };
     case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: argentEnMots(r.montant) };
+    case 'augmentationsDeCarriere': case 'augmentationsDeCaracteristiques': case 'destinEtResilience': return { reste: Math.abs(r.n - r.actuel) };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'refuseDInteragir': return { qui: r.qui, psychologie: r.source ?? libelleDePsy(r.psychologie!.id, undefined, undefined, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };

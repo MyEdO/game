@@ -114,6 +114,18 @@ describe('détails physiques au document de la race', () => {
     });
   });
 
+  it('l’âge et la taille posés sont retenus entre leurs voisins : le plus proche d’avant les baisse, le plus proche d’après les monte (MyEdO/game#7875)', () => {
+    const nu = withSpecies(newDraft(4242, CINQ), especesJouees(CINQ)[0].id);
+    const pose = withTaille(withAge(nu, 30, CINQ), 150);
+    const reglage = (id: string) => {
+      const r = rubriquesDeLaPage(pose, 'details', undefined, CINQ).find((x) => x.id === id);
+      const nombres = r?.genre === 'choix' ? r.options.flatMap((o) => (o.genre === 'nombre' ? [o] : [])) : [];
+      const k = nombres.findIndex((o) => o.choisie);
+      return [nombres[k - 1]?.n, nombres[k]?.n, nombres[k + 1]?.n];
+    };
+    expect([reglage('reglerLAge'), reglage('reglerLaTaille')]).toEqual([[29, 30, 31], [149, 150, 151]]);
+  });
+
   it('procédure 5e : une espèce dont la fiche ne dit rien du physique propose celui de sa race', () => {
     const cat = CINQ_SANS_FICHE;
     const d = withSpecies(newDraft(4242, cat), SANS_FICHE);

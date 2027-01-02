@@ -175,7 +175,7 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
     cacher: () => { fond.hidden = true; },
     mesurer,
     /** Cadre de nouveau la cité, ce qui se lit devant elle ayant changé de place. */
-    recadrer: () => { aCadrer = true; mesurer(); },
+    recadrer: () => { aCadrer = true; ramene = null; mesurer(); },
     /** Montre la cité `v` sur le plan `plan`, que `mesurer` cadre quand elle s'ouvre ou que son camp change. */
     montrer(plan: MondeAMontrer, v: VueDesLieuxDeLaCite) {
       const camp = v.cite.lieux.find((l) => l.etat === 'camp');
