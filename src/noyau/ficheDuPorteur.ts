@@ -505,10 +505,10 @@ const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   return raison && ('id' in raison ? libelleDeLaCible(raison, cat) : humanizeSommeil(raison));
 };
 
-/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
 /** Ce qui change le Test `teste` de `c` au-delà de sa Caractéristique et de ses Augmentations. */
 const modificateursDuTest = (c: Combatant, teste: TestDesigne, cat: Catalogue): ModificateurDeLaFiche[] => testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value }));
 
+/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
 function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
   return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).filter((q) => !q.instance.tue).map((q) => {

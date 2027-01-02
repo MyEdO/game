@@ -96,7 +96,7 @@ const GESTE: Modele = {
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
   'sorts-du-heros': MODELE_DE_SORT,
   'sorts-en-action-gratuite': MODELE_DE_SORT,
-  consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre, possede: true },
+  consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre, possede: true, icon: (id, cat) => entreeDe('trappings', id, cat)?.icon },
   parchemins: {
     prefixe: CLE_DE_PARCHEMIN,
     libelle: (id, resolveTrapping, cat) => {

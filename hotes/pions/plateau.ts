@@ -179,6 +179,20 @@ export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: numbe
   return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(la[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
 }
 
+/** Ce qui sépare, en cases et à plat sur l'écran, deux pions que le relief met au même point ; la distance, en pixels, où ils s'y cachent. */
+const COTE_A_COTE = 0.44, AU_MEME_POINT = 14;
+
+/** La place (`placeDuPion`) de chacun des `pions` sur `plateau`, par son id ; ceux de cases différentes que le relief met au même point de l'écran s'y tiennent
+ *  côte à côte, du fond vers l'avant. */
+export function placesDesPions(plateau: SolDuCombat, pions: readonly Pick<CombattantProjete, 'id' | 'pos' | 'empreinte' | 'rayonM' | 'avance'>[]): Map<string, ReturnType<typeof placeDuPion>> {
+  const poser = (c: (typeof pions)[number], cote = 0) => { const [x, y, z] = c.pos!; return placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM, cote ? [(c.avance?.[0] ?? 0) + cote, (c.avance?.[1] ?? 0) - cote] : c.avance); };
+  const places = pions.map((c) => ({ c, place: poser(c) }));
+  return new Map(places.map(({ c, place }) => {
+    const ensemble = places.filter((q) => Math.hypot(q.place.px - place.px, q.place.py - place.py) < AU_MEME_POINT && (q.c === c || q.place.rang !== place.rang)).sort((a, b) => a.place.rang - b.place.rang);
+    return [c.id, ensemble.length > 1 ? poser(c, (ensemble.findIndex((q) => q.c === c) - (ensemble.length - 1) / 2) * COTE_A_COTE) : place];
+  }));
+}
+
 /** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`
  *  au-dessus de `Plateau.pied`). */
 export const levee = (p: SolDuCombat, x: number, y: number, z: number): number => p.pied(x, y, 1)[1] - p.centre(x, y, 1, z)[1];

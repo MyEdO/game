@@ -42,7 +42,7 @@ const missionDe = (m: MembreEnSemaine): string => m.mission?.nom ?? MOTS.repos;
 
 /** Un meneur debout, à sa mission. */
 const meneur = (m: MembreEnSemaine, tenu: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b style="--lettres:${m.nom.length}">${esc(m.nom)}${pxDeScene(m.px)}</b>${m.rang ? `<span>${MOTS[m.rang]}</span>` : ''}${
+  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b style="--lettres:${m.nom.length}">${esc(m.nom)}</b>${m.rang ? `<span>${MOTS[m.rang]}${pxDeScene(m.px)}</span>` : ''}${
     blessuresDeScene(m.vie)}<em class="gs-mission">${esc(missionDe(m))}</em></button>`;
 
 /** Combien d'hommes de main et de bêtes compte `membres`, en toutes lettres. */

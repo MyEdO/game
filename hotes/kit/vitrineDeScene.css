@@ -103,9 +103,8 @@
   .gs-decors { gap: calc(12 * var(--u)); }
   .gs-chrome .gs-decors > .gs-carte.a-gravure { aspect-ratio: 5 / 6; }
   .gs-chrome .gs-decors > .gs-carte.a-gravure small { font-size: 13px; }
-  .gs-chrome .gs-choses.a-choisir.ou:not(:has(> :nth-child(4))) { --place: 132px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 76px; column-gap: 14px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > .gs-chose + .gs-chose::before { width: 14px; font-size: 13px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> *) { --place: 132px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 50px; row-gap: 8px; }
   .gs-vitrine > header .gs-outils { flex-wrap: nowrap; min-height: 52px; gap: calc(10 * var(--u)); }
   .gs-chrome.gs-vitrine > header .gs-outil { padding-inline: calc(6 * var(--u)); font-size: 14px; white-space: nowrap; }
   .gs-chrome.gs-vitrine > header .gs-outil:first-child:nth-last-child(3) { flex: 0 1 auto; white-space: normal; text-align: left; line-height: 1.15; }

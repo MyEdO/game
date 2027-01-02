@@ -928,7 +928,7 @@ export function buste(apparence: ApparenceDePion, camp: CampEnVue): string {
 export function armeEnMain(apparence: ApparenceDePion): string | undefined {
   if (apparence.vue) return undefined;
   const g = gabaritDe(apparence);
-  return g.arme && armePeinte(`<g style="${variablesDeLaPalette(g.palette)}">${dessinDroit(g.arme.svg)}</g>`, g.arme.longueur);
+  return g.arme && armePeinte(`<g style="${variablesDeLaPalette(g.palette)}">${dessinDroit(g.arme.svg)}</g>`);
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'

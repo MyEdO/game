@@ -152,8 +152,9 @@ const desPuces = (ps: readonly Puce[], d: DessinsDeLHote, regarde: string): stri
 /** Ce que l'étape fait écrire, joué dès que c'est écrit. */
 const ecrit = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${f.champs.map(saisieDeScene).join('')}</form>`;
 
-/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; `ouvre`, le choix dont chaque valeur de celui-là mène à l'écran ; `manque`, celui que l'hôte amène en vue (`gs-a-completer`). */
-function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, x: EtapeDeLaCreation, ouvre: Ouvre, manque: Element | undefined, d: DessinsDeLHote): string {
+/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble, et les nombres que rien ne lie (l'âge, la taille) côte à côte ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; `ouvre`, le choix dont chaque valeur de celui-là mène à l'écran ; `manque`, celui que l'hôte amène en vue (`gs-a-completer`). */
+function aLaSuite(elements: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, x: EtapeDeLaCreation, ouvre: Ouvre, manque: Element | undefined, d: DessinsDeLHote): string {
+  const libres = elements.filter((e) => aDesValeurs(e) && estCompteur(e) && !aRepartir(e) && !suivent.has(e)), els = elements.flatMap((e) => (e === libres[0] ? libres : libres.includes(e) ? [] : [e]));
   const rendus: string[] = [];
   let dernier = '';
   for (let k = 0; k < els.length;) {

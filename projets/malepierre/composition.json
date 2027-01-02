@@ -49129,7 +49129,7 @@
     "type": "trappings",
     "label": "Cor de guerre",
     "accord": "masculin",
-    "icon": "objet/sifflet",
+    "icon": "objet/cor",
     "categorie": "trapping",
     "subType": {
      "id": "possessions-diverses"

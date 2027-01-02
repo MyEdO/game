@@ -81,7 +81,7 @@ function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null,
   const appel = remede ? { ...remede, designe: 'data-entree' } : principal && { nom: principal.nom, precision: principal.precision ?? undefined, attrs: jouerLeGeste(principal), designe: `${designe('geste', principal.id)} data-entree` };
   const dangers = [...choisi.lignes].sort((a, b) => Number(!!b.mal) - Number(!!a.mal));
   // Ce qui attend la bande, en une ligne : la fiche pliée le garde en vue.
-  const enjeu = [choisi.bataille?.nom, ...choisi.menaces.map((m) => m.nom), choisi.tenant, ...dangers.filter((x) => x.mal).map((x) => x.nom)].filter((x) => x !== undefined);
+  const enjeu = [...new Set([choisi.bataille?.nom, ...choisi.menaces.map((m) => m.nom), choisi.tenant, ...dangers.filter((x) => x.mal).map((x) => x.nom)].filter((x) => x !== undefined))];
   return panneauDeScene({
     titre: choisi.titre, sousTitre: choisi.sousTitre, cle: choisi.id, corps: choisi.menaces.map((m) => menaceDeScene(m, d)).join('') + listeDeScene({ lignes: dangers }, d),
     pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + autres.map((g, k) => gesteDeLaCite(g, k, autres[k - 1]?.refus)).join('') + (enjeu.length ? `<p class="gs-enjeu">${enjeu.map(esc).join(' · ')}</p>` : '') + (appel ? appelDeScene({ ...appel, touche: 'Entrée' }) : ''),

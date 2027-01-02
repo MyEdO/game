@@ -56,8 +56,7 @@ type TailleDeMenace = NonNullable<CompagnieDuPlan['menace']>['taille'];
  *  tient et s'y voit (`bandes`), ce qui s'en dit d'autre (`dessous`), l'icône de ce qu'on y gagne d'abord (`gain`), les `signes` de ce qu'on y gagne et ouvre, puis de ses effets et de ses dangers (`mal`). */
 export interface LieuDeLaCite { id: string; nom: string; x: number; y: number; etat: 'camp' | 'offert' | 'loin'; sien: boolean; couleur: string | null; bandes: BandeDuLieu[]; dessous: string | null; gain: string | null; signes: SigneDuLieu[] }
 
-/** Le lieu choisi : son `sousTitre`, les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
-/** Le lieu choisi ; `tenant` : qui le tient contre la bande. */
+/** Le lieu choisi : son `sousTitre`, qui le tient contre la bande (`tenant`), les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
 export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; tenant?: string; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
 
 export interface CiteEnScene {

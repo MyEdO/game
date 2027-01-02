@@ -45271,7 +45271,7 @@
     "type": "trappings",
     "label": "Corne de profanation",
     "accord": "feminin",
-    "icon": "objet/sifflet",
+    "icon": "objet/cor",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"

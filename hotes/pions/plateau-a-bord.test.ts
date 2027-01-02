@@ -27,7 +27,7 @@ import { ouvrirLeCombat } from './ecranDeCombat';
 import { poserLePas } from './animationDuCoup';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau, placeDuPion } from './plateau';
+import { dessinerLePlateau, placeDuPion, placesDesPions } from './plateau';
 import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
 import { VIE_DE_LA_PAGE } from './page';
@@ -365,6 +365,17 @@ describe('l’ordre du plateau des pions au-dessus du sol (MyEdO/game#6461)', ()
     const [de, vers] = [plateau.pied(0, 1, 1), plateau.pied(1, 1, 1)];
     expect([la.px - ici.px, la.py - ici.py]).toEqual([vers[0] - de[0], vers[1] - de[1]]);
     expect(la.rang, 'et la range à cette profondeur').toBe(Math.round(vers[1]));
+  });
+
+  it('tient côte à côte deux pions que le relief met au même point de l’écran, et laisse les autres à leur case', () => {
+    const plateau = plateauAuPont(), pion = (id: string, pos: [number, number, number]) => ({ id, pos, empreinte: 1, avance: null });
+    const pont = plateau.centre(1, 1, 1, 1), cache = { ...plateau, centre: (x: number, y: number, n?: number, z?: number) => (x === 0 && y === 0 ? pont : plateau.centre(x, y, n, z)) } as typeof plateau;
+    const seuls = placesDesPions(plateau, [pion('pont', [1, 1, 1]), pion('loin', [2, 0, 0])]), ensemble = placesDesPions(cache, [pion('pont', [1, 1, 1]), pion('fond', [0, 0, 0])]);
+    expect(seuls.get('pont')).toEqual(placeDuPion(plateau, 1, 1, 1, 1));
+    const [fond, devant] = [ensemble.get('fond')!, ensemble.get('pont')!];
+    expect(devant.px - fond.px, 'le pion de devant à droite de celui du fond').toBeGreaterThan(20);
+    expect(devant.py, 'à la même hauteur').toBe(fond.py);
+    expect(devant.rang, 'et toujours devant').toBeGreaterThan(fond.rang);
   });
 
   it('peint la coque après le bloc derrière ses ponts et avant ses ponts', () => {
