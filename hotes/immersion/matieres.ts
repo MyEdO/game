@@ -343,10 +343,11 @@ export function enrichir(m: Material, cle: string, faire: (s: WebGLProgramParame
   };
 }
 
-/** N'éclaire la matière `m` d'un dedans que de la part du ciel qu'en donne `atmosphere`. */
-export function mettreAuDedans(m: Material, { auDedans }: Pick<Atmosphere, 'auDedans'>): void {
+/** La part de ciel distingue les matières réunies par `signatureDe`, qui partagent le même programme. */
+export function reglerLaPartDuCiel(m: Material, { auDedans }: Pick<Atmosphere, 'auDedans'>, abrite: boolean): void {
+  m.userData.abrite = abrite;
   enrichir(m, 'dedans', (s) => {
-    s.uniforms.auDedans = auDedans;
+    s.uniforms.auDedans = abrite ? auDedans : { value: 1 };
     s.fragmentShader = 'uniform float auDedans;\n' + s.fragmentShader.replace('#include <lights_fragment_end>',
       '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=auDedans;reflectedLight.indirectSpecular*=auDedans;');
   });

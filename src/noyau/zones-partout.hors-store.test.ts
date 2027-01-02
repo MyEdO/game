@@ -33,7 +33,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { heightAt, type Scene, type SceneEffectZone } from './monde/scene';
 import { type SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import { placerLeCouple } from './monde/spawn';
-import { discTiles, sceneApresLeCombat, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
+import { discTiles, sceneApresLeCombat, sceneZonesToBattle, zonesALOuverture, zonesEnJeu, type BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -446,6 +446,13 @@ describe('la zone que pose le document de la scène prend le groupe hors combat 
     const barre = promenade(4, ecrite({ barriere: {} }));
     barre.getState().deplacerLeGroupe({ x: 5, y: 5 });
     expect(barre.getState().partyPos).toEqual({ x: 4, y: 5 });
+  });
+  it('posée au seul combat, elle n’est pas en exploration, et s’ouvre avec lui (EDO 32 l.89)', () => {
+    const banc = promenade(6, ecrite({ perRound: PIEGE, auCombat: true }));
+    banc.getState().avancerLeTemps(2);
+    draineCascade(banc.getState, 20);
+    expect([enJeu(banc), 40 - pv(banc, 'mage')]).toEqual([[], 0]);
+    expect(zonesALOuverture(banc.getState().scene!).map((z) => z.id)).toEqual(['fosse']);
   });
   it('un combat ouvert puis fini ne la double pas', () => {
     const banc = promenade(6, ecrite({ onCross: PIEGE }));

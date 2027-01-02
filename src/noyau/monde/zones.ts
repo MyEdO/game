@@ -500,9 +500,13 @@ type SceneAuxZones = Pick<SceneDeLaPartie, 'zonesPosees' | 'effectZones' | 'dime
 
 const memoDuDocument = memoParIdentiteEtDeps<SceneEffectZone[], BattleZone[]>();
 
-/** Les zones que pose le document de `scene` (`sceneZonesToBattle`), les mêmes tant qu'il ne change pas. */
+/** Les zones que pose le document de `scene` hors du combat (`sceneZonesToBattle`), les mêmes tant qu'il ne change pas. */
 const zonesDuDocument = ({ effectZones, dimensions }: Pick<Scene, 'effectZones' | 'dimensions'>): BattleZone[] =>
-  (effectZones?.length ? memoDuDocument(effectZones, [dimensions], () => sceneZonesToBattle(effectZones, dimensions)) : []);
+  (effectZones?.length ? memoDuDocument(effectZones, [dimensions], () => sceneZonesToBattle(effectZones.filter((z) => !z.auCombat), dimensions)) : []);
+
+/** Les zones en jeu à l'ouverture d'un combat dans `scene` : les siennes (`zonesEnJeu`), et celles que son document n'y pose qu'au combat. */
+export const zonesALOuverture = (scene: SceneDeLaPartie): BattleZone[] =>
+  [...structuredClone(zonesEnJeu({ scene })), ...sceneZonesToBattle(scene.effectZones?.filter((z) => z.auCombat), scene.dimensions)];
 
 /** Les zones en jeu : celles du combat, sinon celles du document de la scène et celles qu'elle garde posées. SEUL lecteur des
  *  zones. #6255 */

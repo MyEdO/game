@@ -17,6 +17,7 @@ import {
   lieutenantsDe,
   membresDeLaCompagnieDuGroupe,
   peutCommander,
+  porteeDuCombattant,
   placeDuHeros,
   fromBrass,
   toBrass,
@@ -27,6 +28,7 @@ import { idDuMetier, metierDe } from '../../../src/data/schemas/catalogue/libell
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 import { ficheEnBref } from '../../../src/hote/pagesDeLaFiche';
+import { combattantDeLEcran } from '../../../src/hote/figurinesEnVue';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';
@@ -78,11 +80,37 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(factions.map((f) => rangs.get(f.id)!.rang)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const f of factions) {
       const { nomCourt, propos } = rangs.get(f.id)!;
-      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, propos]);
+      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, expect.any(String), propos]);
       expect([/^#[0-9a-f]{6}$/i.test(f.blason!.champ!), f.blason!.embleme === undefined, f.elements.filter((e) => e.type === 'portrait').length], f.id).toEqual([true, false, expect.any(Number)]);
       expect(f.elements.filter((e) => e.type === 'portrait').length, f.id).toBeGreaterThan(4);
     }
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
+  });
+
+  it('chaque faction dit ce qu’elle change au jeu, son coût et son effet, et ses métiers en portraits', () => {
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1 });
+    ouvertes.push(joueur);
+    const etat = joueur.o.partie.etat(), factions = zonesDeLaPartie(etat, null, [])['groupe.factions'];
+    const de = (id: string) => factions.find((f) => f.id === `faction/${id}`)!;
+    const atouts = (f: Entite) => f.elements.flatMap((e) => (e.type === 'puce' ? [e] : []));
+    const troupes = (f: Entite) => f.elements.flatMap((e) => (e.type === 'entite' ? [e] : []));
+    for (const f of factions) {
+      expect(atouts(f).length, f.id).toBeGreaterThan(1);
+      expect(atouts(f).every((p) => p.icone && p.detail), f.id).toBe(true);
+      expect(troupes(f).length, f.id).toBeGreaterThan(4);
+      expect(troupes(f).every((e) => e.elements.length === 1 && e.elements[0]!.type === 'portrait'), f.id).toBe(true);
+      const debout = f.elements.flatMap((e) => (e.type === 'portrait' ? [e.combattant] : [])), montres = troupes(f).flatMap((e) => (e.elements[0]!.type === 'portrait' ? [e.elements[0]!.combattant] : []));
+      expect(debout, `${f.id} : chaque métier debout dans la bande`).toEqual(expect.arrayContaining(montres));
+      expect(montres.filter((id) => !combattantDeLEcran(etat, id)), `${f.id} : chacun a un corps`).toEqual([]);
+      expect(montres.filter((id) => francTireur({ creatureId: combattantDeLEcran(etat, id)!.creatureId }, etat.catalogue)), `${f.id} : aucun franc-tireur`).toEqual([]);
+    }
+    expect(atouts(de('peaux-vertes')).map((p) => [p.libelle, p.valeur])).toEqual([['Chair à canon', null], ['La voix du chef', null], ['Payer un gobelin', '− 2 éclats']]);
+    expect(atouts(de('mercenaires-de-marienburg')).map((p) => p.id), 'sa richesse et ses raretés').toEqual(['atout/richesse', 'atout/raretes', 'atout/voix-du-chef', 'atout/livrer-les-princes-marchands']);
+    expect(atouts(de('culte-des-possedes')).slice(-1)[0], 'le sort de ses prisonniers, hors de la vente que toutes font').toMatchObject({ id: 'atout/sacrifice-a-l-ombre', valeur: '1 captif' });
+    expect(troupes(de('clan-eshin')).map((e) => e.nom)).toEqual(expect.arrayContaining(['Assassin', 'Rat ogre']));
+    expect(troupes(de('culte-des-possedes')).map((e) => e.nom)).toEqual(['Sorcier du Chaos', 'Possédé', 'Mutant', 'Âme damnée', 'Cultiste du Chaos', 'Gor']);
+    const mutant = troupes(de('culte-des-possedes')).find((e) => e.id === 'troupe/mutant')!.elements[0]!;
+    expect(mutant.type === 'portrait' && porteeDuCombattant(combattantDeLEcran(etat, mutant.combattant)!, etat.catalogue)!.portees[0]!.cle, 'le mutant a la tête de sa race de rendu').toEqual({ champ: 'tete', id: 'mutant' });
   });
 
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, chaque métier sous ses armes, les moins chers d’abord', () => {

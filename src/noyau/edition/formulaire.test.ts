@@ -113,7 +113,7 @@ it('une condition d’objet combine les choix de la campagne et du catalogue du 
 describe('la description du formulaire d’une zone d’effet', () => {
   it('offre son Test de traversée, ses effets à la traversée et à chaque Round, chacun une liste d’ops, et son rendu ; absent, le Test s’ajoute vide', () => {
     const champs = formulaireDe('zone', zone(), CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true]]);
+    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true], ['auCombat', 'seulement au combat', true]]);
     expect(valeurNeuveDe(champs[0].noeud)).toEqual({});
     for (const liste of champs.slice(1, 3)) expect(unionDuNoeud(elementDuNoeud(liste.noeud))?.discriminant, liste.key).toBe('op');
   });
@@ -121,7 +121,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   it('barrée, elle offre aussi de retenir qui veut sortir', () => {
     const z = zone({ barriere: {} });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
-    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'barriere']);
+    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'auCombat', 'barriere']);
     expect(champ(champs, z, 'barriere', 'deuxSens').nullable).toBe(true);
   });
 

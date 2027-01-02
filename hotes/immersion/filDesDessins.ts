@@ -3,7 +3,7 @@
 import { lireLeDessin } from '../../src/noyau/monde/bati/dessinsServis';
 import { deplier } from './depliage';
 import type { DessinServi } from './dessins';
-import { tenirLeFil } from './filDeTravail';
+import { tenirLeFil } from '../kit/filDeTravail';
 import { tamponsDesLots } from './tampons';
 
 tenirLeFil(

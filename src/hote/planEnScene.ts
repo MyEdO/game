@@ -8,7 +8,6 @@ import {
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
@@ -23,7 +22,7 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 /** Un rang de carrière : son niveau et le nom qu'il donne. */
 export interface RangDeCarriere { niveau: number; nom: string }
-/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : les PX qu'il a ne vont pas jusque-là. */
+/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : ses PX n'y suffisent pas, le rang à passer et ce qui le suit comptés après tout ce qui les précède. */
 export interface EtapeEnScene { cle: string; icone?: string; nom: string; px: number; appel: string; loin: boolean }
 export interface ProgressionEnScene {
   xp: number;
@@ -81,7 +80,6 @@ const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => gara
 
 /** Le membre `id` suit-il un plan de carrière, dans un jeu qui range ses bandes (`ReglageDuTour.lieutenants`). MyEdO/game#5215 */
 export const suitUnPlan = (s: Partie, id: string): boolean => { const c = s.reglageDuTour?.lieutenants ? membreParId(s, id) : null; return !!c && planDe(c, catalogueDu(s)) !== undefined; };
-const appelDe = (geste: PlayerText, px: number): string => t('ecran.achats.etape', { geste, px });
 
 /** Ce qui reste au membre `id` jusqu'à son rang suivant ; `null` sans plan, ou sans rien à y faire. */
 export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | null {
@@ -89,14 +87,14 @@ export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | 
   if (!achats || !plan) return null;
   const { vue, suivant, conditions } = achats;
   let reste = vue.xp;
-  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), icone: iconeDeLEtape(e, catalogueDu(s)), nom: dataLabel(e.label), px: e.cout, appel: appelDe(t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), e.cout), loin: reste < 0 }; };
+  const lue = (e: (typeof plan.etapes)[number], auRang: boolean): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), icone: iconeDeLEtape(e, catalogueDu(s)), nom: dataLabel(e.label), px: e.cout, appel: t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), loin: (auRang ? vue.xp - e.cout : reste) < 0 }; };
   const rang = plan.etapes.findIndex((e) => e.genre === 'niveau'), avant = rang < 0 ? plan.etapes : plan.etapes.slice(0, rang);
-  const etapes = avant.map(lue);
+  const etapes = avant.map((e) => lue(e, true));
   const faites = conditions.reduce((n, c) => n + Math.min(c.n, c.sur), 0);
-  const passage = suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, appel: appelDe(t('ecran.progression.passer', { niveau: suivant.label }), suivant.cost), loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null;
+  const passage = suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, appel: t('ecran.progression.passer', { niveau: suivant.label }), loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null;
   return {
     xp: vue.xp, rang: { niveau: vue.careerLevel, nom: vue.levelLabel }, faites, toutes: faites + etapes.length, etapes, passage,
-    ensuite: rang < 0 ? [] : plan.etapes.slice(rang + 1).map(lue),
+    ensuite: rang < 0 ? [] : plan.etapes.slice(rang + 1).map((e) => lue(e, false)),
   };
 }
 

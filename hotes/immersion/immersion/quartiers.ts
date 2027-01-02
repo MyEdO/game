@@ -52,7 +52,7 @@ export const ouvrirLesQuartiers = async (im: Immersion, depart: Pt, { fichiers, 
       im.aDessiner = true;
     },
   });
-  await im.quartiers.ouvrir((part) => avancer(0.7 * part));
+  await im.quartiers.ouvrir(avancer);
 };
 /** Meuble autour de l'œil les maisons que personne n'a décrites. */
 export function meublerLesMaisons(im: Immersion, servis: Servis) {

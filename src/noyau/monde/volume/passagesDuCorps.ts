@@ -141,11 +141,21 @@ function* projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numb
 
 /** Les corps des décors solides, au sol et aux étages des maisons (`solDEtage`), en mètres du relevé : ce qu'un pas contourne
  *  (`espaceLibre`). */
-export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { decor: string; bas: number; haut: number; contour: Point[] }[] {
+export function* releverLesObstacles(scene: Scene, cat: Catalogue, oeilM: number) {
   const { enReleve } = reperesDuReleve(scene);
-  return etagesDesDecors(scene, cat).flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
-    { decor: c.decor, bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
+  const obstacles: { decor: string; bas: number; haut: number; contour: Point[] }[] = [];
+  for (const z of etagesDesDecors(scene, cat)) {
+    const niveau = projection(scene, cat, z, oeilM);
+    for (const _ of niveau.preparer()) yield;
+    for (const c of niveau.lire()) {
+      obstacles.push({ decor: c.decor, bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) });
+      if (obstacles.length % 8 === 0) yield;
+    }
+  }
+  return obstacles;
 }
+
+export const obstaclesDesDecors = (scene: Scene, cat: Catalogue, oeilM: number) => calculProgressif(releverLesObstacles(scene, cat, oeilM)).lire();
 
 /** Découpe chaque parement sur les deux montants du seuil, y compris côté mitoyen. */
 function mursDeLaMaison(e: Emprise, seuils: readonly PorteDuBati[], enCases: (p: { x: number; z: number }) => Point, mpc: number) {

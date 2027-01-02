@@ -69,9 +69,7 @@ import { endShanty } from '../finDuChant';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import {
   applyTriggeredTestBranch,
-  detailDeLOffre,
   eprouves,
-  faitsDeLaGratuite,
   jouerLaDesignation,
   jouerLaRepartition,
   releverLaMain,
@@ -91,6 +89,8 @@ import {
 import {
   agressesDuGroupe,
   ciblesADesigner,
+  detailDeLOffre,
+  faitsDeLaGratuite,
   jouerContreLesDesignes,
   ligneDeDesignation,
   ouvrirLaDesignation,

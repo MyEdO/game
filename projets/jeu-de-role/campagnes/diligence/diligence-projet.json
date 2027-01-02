@@ -124905,6 +124905,7 @@
       "h": 2
      },
      "z": 0,
+     "auCombat": true,
      "couvre": [
       "EDO-04#test7"
      ],
@@ -496934,6 +496935,7 @@
       "h": 2
      },
      "z": 0,
+     "auCombat": true,
      "couvre": [
       "EDO-04#test7"
      ],

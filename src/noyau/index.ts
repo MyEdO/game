@@ -187,7 +187,12 @@ export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration, geste
 export { apercuDuPreview, apercuSurLaCible, couvertDeLApercu } from './apercusDuCiblage';
 export { consigneDuCiblage } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export {
+  coteDuSol,
+  deposerLeBati,
+  espaceDeLaScene,
+  preparerLeSocle,
+} from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
 export {
@@ -226,7 +231,7 @@ export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from 
 export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
 export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
-export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
+export { preparerEmpreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
 export { MOTIF_DE_LOQUE_M } from './monde/bati/loques';
 export { axeDuPortail } from './monde/bati/clotures';
@@ -748,7 +753,7 @@ export { cleDuGeste, estATousLesSieges, surfaceTientLaMain, type GesteDuJeu } fr
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './fluxDeJet/fermetures';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
-export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE } from './reglagesDuJet';
+export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE, type ReglageDuJet } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglageDuChoixDeFenetre, reglagesDesChoix } from './choixDeFenetre';
 export { type CoutDeLaValeur } from './vocabulaireDesChoix';
@@ -876,7 +881,7 @@ export {
   pertesDesBlocs,
 } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
-export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
+export { registerScene, sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
@@ -923,6 +928,7 @@ export { ProjetRefuse, documentDeProjet, parseSceneDeProjet } from './documentDe
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './verdictDeConsommation';
 export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, soinDeLInfirmerie } from './acteDeSoin';
+export { METRES_PAR_PIED } from '../engine/coque';
 export { cleDuContact } from './contacts';
 export { nomDIndividu } from './monde/sceneNpc';
 export { statblockDeLaCreature } from './monde/spawn';

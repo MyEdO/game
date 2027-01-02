@@ -107,8 +107,8 @@ const DURABLES: ReadonlySet<Fait['fait']['genre']> = new Set(['corruption', 'mor
 /** Les faits du tour de la bande que ses cartes, ses quartiers ou sa bourse disent déjà, ou qui n'annoncent que la suite. */
 const DITS_AUTREMENT: ReadonlySet<FaitDuTour['genre']> = new Set(['ordre', 'depart', 'arrivee', 'rencontre', 'cloture', 'rapport', 'plans-suivis', 'hommes-equipes'] as const);
 
-/** Ce qui se lit avant les autres nouvelles de la bande : son repaire perdu, le rapport de son éclaireur. */
-const passeDevant = (e: EntreeDuJournal): boolean => e.sorte === 'tour' && (e.fait.genre === 'repli' || e.fait.genre === 'eclaireur');
+/** Ce qui se lit avant les autres nouvelles : un quartier pris, un repaire perdu, le rapport de l'éclaireur. */
+const passeDevant = (e: EntreeDuJournal): boolean => e.sorte === 'tour' && (e.fait.genre === 'prise' || e.fait.genre === 'repli' || e.fait.genre === 'eclaireur');
 
 /** Les noms de `noms`, chacun son compte. */
 const comptes = (noms: readonly string[]): string => [...new Set(noms)].map((nom) => nomEtNombre({ nom, nombre: noms.filter((x) => x === nom).length })).join(', ');
@@ -298,7 +298,7 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'prise': {
       const icone = ecuDe(compagnieParId(s, f.tenant.id)?.faction ?? f.tenant.id, cat);
       return nous.has(f.tenant.id) ? { icone, nom: f.lieu.nom, valeur: f.ancien ? t('ecran.bilan.prisA', { ancien: f.ancien.nom }) : t('ecran.cite.aVous') }
-        : { icone, nom: f.lieu.nom, dit: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { valeur: t('ecran.bilan.lieuPerdu'), mal: true } : {}) };
+        : { icone, nom: f.lieu.nom, ...(f.ancien && nous.has(f.ancien.id) ? { valeur: t('ecran.bilan.lieuPerdu', { tenant: f.tenant.nom }), mal: true } : { valeur: t('ecran.bilan.tenant', { tenant: f.tenant.nom }) }) };
     }
     case 'fouille': if (nous.has(f.compagnie.id)) return { icone: 'action/ramasser', nom: f.lieu.nom, valeur: t(f.main?.n ? 'ecran.bilan.fouilleEtMise' : 'ecran.bilan.fouille', { rangee: f.rangee.nom, n: f.main?.n ?? 0, objet: f.main?.objet.nom ?? '' }) }; break;
     case 'coffre': return { icone: iconeDeLObjet({ trappingId: f.objet.id }, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pille', { pilleur: f.pilleur?.nom ?? '', n: -f.n, objet: f.objet.nom }), mal: nous.has(f.compagnie.id) };
@@ -339,9 +339,12 @@ function captifsReunis(lues: readonly EntreeDuJournal[], estDesNotres: (f: FaitD
 function nouvellesDe(s: Partie, toutes: readonly EntreeDuJournal[]): (deNous: boolean) => Pastille[] {
   const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id)), noms = new Set([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => h.label));
   const estDesNotres = (f: FaitDuTour): boolean => nousNomme(f, nous) || (f.genre === 'prisonniers' && f.nom !== undefined && noms.has(f.nom));
+  // Qui la bande a chassé de son repaire se lit avec le quartier qu'elle lui a pris.
+  const pris = new Set(toutes.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'prise' && nous.has(e.fait.tenant.id) ? [e.fait.lieu.id] : [])));
+  const chasse = (f: FaitDuTour): boolean => f.genre === 'repli' && pris.has(f.repaire.id);
   const lues = captifsReunis(toutes, estDesNotres);
   const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'coffre' && !e.fait.pilleur) && !(e.fait.genre === 'croisement' && (e.fait.compagnies.length === 1 || !nousNomme(e.fait, nous))))
-    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || estDesNotres(e.fait)) }] : []));
+    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || estDesNotres(e.fait) || chasse(e.fait)) }] : []));
   return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}/${n.dite.dit}`, n.dite] as const] : []))).values()];
 }
 

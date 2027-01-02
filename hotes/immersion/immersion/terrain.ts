@@ -3,7 +3,7 @@ import type { Apports, Lieu } from './lieu';
 import type { espaceDeLaScene } from '../../../src/noyau/index';
 import { Box3, type Group, Mesh, Vector3 } from 'three';
 import { champDuSol, type ChampDuSol } from '../champDuSol';
-import { interroger } from '../filDeTravail';
+import { interroger } from '../../kit/filDeTravail';
 import { type TerrainPeint, matiereDuSol } from '../matiereDuSol';
 import { imagesDuVolume } from '../matieres';
 import { prairie } from '../prairie';

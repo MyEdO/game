@@ -41,6 +41,9 @@ export interface VueDeLaCite {
   refus: string | null;
 }
 
+/** Plier la fiche du lieu choisi laisse la carte à l'écran, au téléphone. */
+const MOT_DU_PLI = 'Plier ou déplier la fiche';
+
 /** Les lieux de la cité et le portrait du chef, `chef` : son id. */
 export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi'>; chef: string | undefined }
 
@@ -94,6 +97,7 @@ export function citeDeScene({ cite, fil, bourse, equipe, semaine, pied, remede, 
   return `<div class="gs-chrome gs-cite">
     ${filDeLHistoire(fil)}
     ${bourseDeScene(bourse, d)}
+    ${attente === null && cite.choisi.lignes.length ? `<button type="button" class="gs-pli" data-plier aria-label="${MOT_DU_PLI}">${picto(d.icone('interface/chevron-droit'), 24)}</button>` : ''}
     ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>

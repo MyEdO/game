@@ -66,7 +66,8 @@
           "note": "CRB 103 l.13"
         }
       }
-    ]
+    ],
+    "icon": "action/tirer"
   },
   {
     "id": "a-sang-froid",
@@ -325,7 +326,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "drapeau/affame"
   },
   {
     "id": "amphibie",
@@ -547,7 +549,8 @@
           "note": "CRB 116 l.11"
         }
       }
-    ]
+    ],
+    "icon": "action/escalader"
   },
   {
     "id": "arme",
@@ -1640,7 +1643,8 @@
           "note": "CRB 115 l.78"
         }
       }
-    ]
+    ],
+    "icon": "creature/oeil-du-chaos"
   },
   {
     "id": "corruption-mentale",
@@ -1696,7 +1700,8 @@
           "note": "CRB 115 l.178"
         }
       }
-    ]
+    ],
+    "icon": "mecanique/psychologie"
   },
   {
     "id": "demoniaque",
@@ -2930,7 +2935,8 @@
           "note": "CRB 115 l.114"
         }
       }
-    ]
+    ],
+    "icon": "drapeau/frenesie"
   },
   {
     "id": "furtif",
@@ -3000,7 +3006,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "drapeau/embusque"
   },
   {
     "id": "grand",
@@ -3121,7 +3128,8 @@
           "note": "CRB 115 l.382"
         }
       }
-    ]
+    ],
+    "icon": "action/escalader"
   },
   {
     "id": "haine",
@@ -3175,7 +3183,8 @@
           "note": "CRB 115 l.126"
         }
       }
-    ]
+    ],
+    "icon": "drapeau/hostilite"
   },
   {
     "id": "hurlement-fantomatique",
@@ -3384,7 +3393,8 @@
           "note": "CRB 116 l.11"
         }
       }
-    ]
+    ],
+    "icon": "ressource/survivre"
   },
   {
     "id": "infecte",
@@ -3479,7 +3489,8 @@
           "note": "CRB 115 l.146"
         }
       }
-    ]
+    ],
+    "icon": "medical/infection"
   },
   {
     "id": "infravision",
@@ -3537,7 +3548,8 @@
           "note": "CRB 115 l.82"
         }
       }
-    ]
+    ],
+    "icon": "interface/oeil"
   },
   {
     "id": "insensible-a-la-douleur",
@@ -3595,7 +3607,8 @@
           "note": "CRB 115 l.194"
         }
       }
-    ]
+    ],
+    "icon": "ressource/resilience"
   },
   {
     "id": "instable",
@@ -3912,7 +3925,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "action/incanter"
   },
   {
     "id": "langue-prehensile",
@@ -4161,7 +4175,8 @@
           "note": "CRB 115 l.92"
         }
       }
-    ]
+    ],
+    "icon": "medical/infection"
   },
   {
     "id": "meneur",
@@ -4509,7 +4524,8 @@
           "note": "CRB 115 l.186"
         }
       }
-    ]
+    ],
+    "icon": "navigation/mutation"
   },
   {
     "id": "nerveux",
@@ -4868,7 +4884,8 @@
           ]
         }
       }
-    ]
+    ],
+    "icon": "action/distraire"
   },
   {
     "id": "peur",
@@ -4934,7 +4951,8 @@
           "psychIndice": 1
         }
       }
-    ]
+    ],
+    "icon": "drapeau/peur"
   },
   {
     "id": "pisteur",
@@ -5438,7 +5456,8 @@
           "note": "CRB 115 l.202"
         }
       }
-    ]
+    ],
+    "icon": "interface/refaire"
   },
   {
     "id": "resistance-a-la-magie",
@@ -6515,7 +6534,8 @@
           "note": "CRB 115 l.370"
         }
       }
-    ]
+    ],
+    "icon": "etat/empoisonne"
   },
   {
     "id": "venin-paralysant",
@@ -13780,7 +13800,8 @@
           "choix": true
         }
       }
-    ]
+    ],
+    "icon": "voyage/a-pied"
   },
   {
     "id": "longue-barbe",

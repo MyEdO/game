@@ -288149,10 +288149,7 @@
       "presentation": {
        "nomCourt": "Clan Eshin",
        "propos": "Sous les pavés, vingt paires d’yeux. On ne les voit que lorsqu’il est trop tard, oui-oui.",
-       "rang": 6,
-       "figures": [
-        "rat-ogre"
-       ]
+       "rang": 6
       }
      }
     ],
@@ -292406,10 +292403,7 @@
       "presentation": {
        "nomCourt": "Peaux-vertes",
        "propos": "Une ville entière à casser, et des bandes à cogner à chaque coin de rue. Le paradis.",
-       "rang": 8,
-       "figures": [
-        "troll"
-       ]
+       "rang": 8
       }
      }
     ],

@@ -1,6 +1,6 @@
 /** L'ÉBAUCHE d'un modèle : le même, réduit à quelques triangles, que l'œil voit au loin. MyEdO/game#7264 */
 import { BufferAttribute, BufferGeometry, type InterleavedBufferAttribute } from 'three';
-import { aTourDeRole, filsDeFront, interroger } from './filDeTravail';
+import { aTourDeRole, filsDeFront, interroger } from '../kit/filDeTravail';
 import { indexSerre } from './filDuDecor';
 import { type DemandeDeReduction, reduire } from './reduction';
 

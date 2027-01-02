@@ -50,4 +50,4 @@ it('une expédition où s’engager, la même à financer depuis son Capitole, d
   const parti = () => r.s().faitsDuTour.some(({ fait: f }) => f.genre === 'expedition-partie' && f.compagnie.id === compagnie.id && f.site.id === site.id);
   for (let n = 0; n < 5 && !parti(); n++) unTour(r, drainerCeQuiArrete);
   expect(parti(), 'elle part pour le site annoncé').toBe(true);
-}), 180_000);
+}, true), 180_000);
