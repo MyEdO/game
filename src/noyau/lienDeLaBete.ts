@@ -2,7 +2,7 @@
  * LE LIEN d'une bête possédée à son maître — l'op `lierLaBete` : les choix de sa naissance, posés à son maître, puis sa
  * naissance en Personnage (`naitreEnPersonnage`) et le Trait du lien ; l'op `naitreLeFamilier` : la Possession du familier
  * créé, les Points que lui cède son maître, puis la même naissance ; l'op `desapprendreLeTrait` : un Trait appris perdu.
- * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
+ * ADE3 68 l.5-41 ; ADE3 70 l.11-21 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -74,7 +74,7 @@ function naitre(get: Get, set: Set, naissance: NaissanceEnCours, choisis: ChoixD
   return [];
 }
 
-/** La bête et son maître, s'ils vivent encore. ADE3 70 l.49 */
+/** La bête et son maître, s'ils vivent encore. ADE3 70 l.47 */
 function beteEtMaitre(get: Get, uid: string): Bete | undefined {
   const bete = beteVivante(get(), uid);
   const maitre = bete && membreParId(get(), bete.ownerId);
@@ -278,7 +278,7 @@ function neTenirQuUneBeteDeCharge(get: Get, set: Set, cible: Combatant, lanceur:
 
 /** Branche les ops de la bête possédée (`OpsCtx.onBetePossedee`) : un maître que tient un siège choisit sa naissance, un autre
  *  garde les choix proposés. Un Trait que l'harmonie apprend, perdu entre deux aventures, attend la semaine de l'Activité
- *  (`devoirLaSemaine`). ADE3 70 l.19 */
+ *  (`devoirLaSemaine`). ADE3 70 l.17 */
 export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBetePossedee'>> {
   return {
     onBetePossedee: (cible, op, ctx) => {

@@ -15,7 +15,7 @@ import { navigationFluviale } from '../../engine/riverNavigation';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
 import { composeRollLabel } from '../libellesDeJet';

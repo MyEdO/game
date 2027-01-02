@@ -18,6 +18,7 @@
  *     `FavorLevel`, `CrewHire`) — identité BIDIRECTIONNELLE, donc une dérive d'un côté comme de
  *     l'autre rend `true` inassignable (TS2322).
  */
+import { feuilleDeBoucleSchema } from '../grammaire/resolutionDActivite';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -125,10 +126,14 @@ const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } |
   return { noeud, valeur };
 };
 
-/** Un effet posé parse contre `effectSchema` ; une feuille `ops` d'un dataset, avec le champ d'entrée qui la porte. */
+/** Les feuilles que seule la boucle d'une Activité joue, hors de l'union `Effect` : nulle scène ne les porte. */
+const FEUILLES_DE_BOUCLE: ReadonlySet<unknown> = new Set(feuilleDeBoucleSchema.options.map((o) => o.shape.type.value));
+
+/** Un effet posé parse contre `effectSchema` ; une feuille `ops` ou de boucle d'un dataset, avec le champ d'entrée qui la porte. */
 function parseDuPose(p: { chemin: string; noeud: unknown }): z.ZodSafeParseResult<unknown> {
   const r = parserSousCatalogue(effectSchema, p.noeud, catalogueDuProcessus());
-  if (r.success || (p.noeud as { type?: unknown }).type !== 'ops') return r;
+  const { type } = p.noeud as { type?: unknown };
+  if (r.success || (type !== 'ops' && !FEUILLES_DE_BOUCLE.has(type))) return r;
   const champ = champDuDataset(p.chemin);
   return champ ? parserSousCatalogue(champ.noeud, champ.valeur, catalogueDuProcessus()) : r;
 }
@@ -153,7 +158,7 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
     // Chaque `type` posé est un DISCRIMINANT DÉCLARÉ par l'union : un discriminant inconnu fait
     // porter à `effectSchema` une issue sur `type` lui-même, là où un champ manquant la porte ailleurs.
     const parType = new Set(poses.map((p) => (p.noeud as { type: string }).type));
-    const inconnus = [...parType].filter((t) => {
+    const inconnus = [...parType].filter((t) => !FEUILLES_DE_BOUCLE.has(t)).filter((t) => {
       const r = parserSousCatalogue(effectSchema, { type: t }, catalogueDuProcessus());
       return !r.success && r.error.issues.some((i) => i.path.length === 1 && i.path[0] === 'type');
     });
@@ -209,6 +214,18 @@ describe('setTime — UNE entrée, choix STRICT `phase` ⊕ `heure` ⊕ `dans` (
 
   it('une `phase` hors des sept clés du jour : ROUGE', () => {
     expect(parse({ type: 'setTime', phase: 'brunante' }).success).toBe(false);
+  });
+});
+
+describe('l’id que pose ou solde un Effet n’est jamais vide', () => {
+  it.each([
+    [{ type: 'setFlag', flag: '' }, { type: 'setFlag', flag: 'porte-ouverte' }],
+    [{ type: 'setObjective', id: '', titre: 'Livrer', desc: 'Livrer.' }, { type: 'setObjective', id: 'livrer', titre: 'Livrer', desc: 'Livrer.' }],
+    [{ type: 'clearObjective', id: '' }, { type: 'clearObjective' }],
+    [{ type: 'revelerLesObjectifs', id: '' }, { type: 'revelerLesObjectifs' }],
+  ])('%j est refusé, %j admis', (vide, nomme) => {
+    expect(parserSousCatalogue(effectSchema, vide, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(effectSchema, nomme, catalogueDuProcessus()).success).toBe(true);
   });
 });
 

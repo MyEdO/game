@@ -239,7 +239,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   augmentationsPerdues: nommerChamps(z.strictObject({ op: z.literal('augmentationsPerdues'), skill: ref('skill') }), { op: { label: "opération" }, skill: { label: "Compétence" } }),
   /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien
    *  qui l'améliore (`difficulteEnversLesFideles`, `engine/magic.ts`). LDB 40 l.83, l.85 */
-  difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté", neuve: 'tresDifficile' } }),
+  difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté", neuve: 'intermediaire' } }),
   /** Une couleur du nuancier que prend l'apparence de la cible, à demeure. EDO 21 l.28, l.30 */
   teinter: nommerChamps(z.strictObject({ op: z.literal('teinter'), slot: slotSchema, couleur: ref('material', undefined, 'couleur') }), { op: { label: 'opération' }, slot: { label: 'emplacement', neuve: 'cheveux' }, couleur: { label: 'couleur' } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)", neuve: 1 } }),
@@ -435,7 +435,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  (`objetsADelester`, `engine/items/inventaire.ts`) ; `objet`, l'instance désignée, dont une unité part ;
    *  `cibleObjet`, tous les objets détruits d'un coup, hors l'armure portée. `encMax` : le tirage ne
    *  porte que sur les objets de cet Encombrement au plus. `aLaTire` : tiré des poches (`objetsDesPoches`), et reçu par
-   *  l'auteur au lieu d'être perdu. TT 11 l.248 ; CRB 047 l.69 ; Lustria 83 l.120 ; VDM 33 l.179 ; SYL 09 l.143 ; VDM 69 l.269 */
+   *  l'auteur au lieu d'être perdu. TT 11 l.248 ; CRB 047 l.69 ; Lustria 83 l.120 ; VDM 33 l.179 ; SYL 09 l.141 ; VDM 69 l.269 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
     tirage: enumNomme({ plusPrecieux: 'le plus précieux', moinsPrecieux: 'le moins précieux qu’il ne porte pas', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame', auChoix: 'au choix de l’auteur', designe: 'l’objet désigné', vise: 'celui que vise le sort, détruit' }),
@@ -623,7 +623,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  moins. Lustria 87 l.51 ; ADE3 18 l.31 ; DSLF 060 l.27 ; PDTC 63 l.51 ; LRC 093 l.55 */
   tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), chance: z.number().int().min(1).max(99).optional(), table: ref('table', undefined, 'tiree').optional(), target: enumNomme({ heros: 'le héros visé', autreHeros: 'un autre héros, tiré au dé' }).optional(), mod: z.number().int().optional(), drAjoute: enumNomme({ negatif: 'l’ampleur d’un DR négatif' }).optional() }).refine((o) => o.table || o.target, { path: ['table'], message: 'tirageCommun : sans `table`, `cible` nomme le héros dont la table des Événements se tire.' }), { op: { label: "opération" }, chance: { label: "chance (%)", hint: "Absente : à coup sûr" }, table: { label: "table", hint: "Absente : la table des Événements du héros visé", texte: { regime: "technique" } }, target: { label: "cible" }, mod: { label: "modificateur du dé" }, drAjoute: { label: "DR ajouté au dé" } }),
   /** Ops du MONDE de la tenue (famille `tenue`) : jouées sur la carte et les attitudes de l'état
-   *  (`noyau/tenueFlow.ts`). MSRC 40 l.180 ; #5473 */
+   *  (`noyau/tenueFlow.ts`). MSRC 40 l.178 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, sorte: ref('serviceDeLieu').optional(), tenant: tenantDesigneSchema.nullable() }).refine((o) => !(o.sorte && o.lieu.etablissement), { path: ['sorte'], message: 'changerDeTenant : l’établissement se désigne par lui-même ou par sa sorte, l’un ou l’autre.' }), { op: { label: "opération" }, lieu: { label: "lieu" }, sorte: { label: "ses établissements bâtis de cette sorte", hint: "Absente : le lieu, ou l’établissement désigné" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
   /** `count` hommes du profil `profil` rejoignent le poste `poste` du lieu `lieu` (`MapPlace.effectif`), ou l'équipe que ce poste met au travail `travail`. MyEdO/game#7672 */
@@ -777,5 +777,14 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     .refine((o) => (o.geste === 'briser') === !!(o.renverse ?? o.abat), { path: ['geste'], message: '« briser » nomme les Structures (« renverse ») ou les décors (« abat ») qu’il brise ; lui seul en nomme.' }), {
     op: { label: "opération" }, geste: { label: "geste" }, count: { label: "verrous défaits", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, parDR: { label: "de plus par DR" }, genres: { label: "genres de verrou", hint: "Vide : tous" }, saufMagique: { label: "sauf les verrous magiques" },
     renverse: { label: "Structures brisées", texte: { regime: "technique" } }, abat: { label: "décors brisés", texte: { regime: "technique" } },
+  }),
+  /** Les pièges du champ de bataille (`noyau/pieges.ts`) : `chercher` montre à son camp ceux que la cible aperçoit alentour au DR de son
+   *  Test, `desarmer` ôte celui de la zone `zone`. CRB 027 l.126-138 */
+  piegeAlentour: nommerChamps(z.strictObject({
+    op: z.literal('piegeAlentour'),
+    geste: enumNomme({ chercher: 'chercher', desarmer: 'désarmer' }),
+    zone: z.string().optional(),
+  }).refine((o) => (o.geste === 'desarmer') === (o.zone !== undefined), { path: ['zone'], message: '« desarmer » nomme la zone du piège ; lui seul en nomme une.' }), {
+    op: { label: 'opération' }, geste: { label: 'geste' }, zone: { label: 'zone du piège', texte: { regime: 'technique' } },
   }),
 };

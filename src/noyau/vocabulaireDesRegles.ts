@@ -31,7 +31,7 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
-export { mutationsDuPlan } from '../engine/gages';
+export { mutationsDuPlan, rationDe } from '../engine/gages';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -122,7 +122,7 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/saisons';
-export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
+export { type WindDirection } from '../engine/navigationAuVent';
 export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
@@ -170,7 +170,6 @@ export { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export { especeDApparenceSchema, tenueFermeeSchema } from '../data/schemas/grammaire/valeurs/objets';
 export { fluxDeCreation, skillCharacteristicById } from '../engine/character';
 export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
@@ -311,6 +310,7 @@ export type {
   CharKey,
   Combatant,
   ConditionInstance,
+  HitLocation,
   ItemInstance,
   LigneDeDR,
   LigneDeSource,
@@ -331,7 +331,7 @@ export { activitesDeLaBete } from '../engine/traits/dispatch';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-export { formatDice, formatEffetSigne } from '../engine/dice';
+export { formatDice, formatEffetSigne, type DiceSpec } from '../engine/dice';
 export {
   facesDuDe,
   findTierEntry,
@@ -343,6 +343,7 @@ export {
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr,
   displayLabelForSex,
+  natureDuSort,
   refLabel as refLabelSousCatalogue,
   sexeDuPorteur,
 } from '../data/schemas/catalogue/libelles';
@@ -372,7 +373,7 @@ export {
   depenseOfferteDe,
   collectionDuCatalogue,
 } from '../data/schemas/catalogue/catalogue';
-export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
+export { blessuresAuxArmesOffertes } from '../engine/regimeDesBlessures';
 export {
   levelsForCareer,
   entreesDeNiveau,

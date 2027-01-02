@@ -119,8 +119,8 @@ describe('les options en scène', () => {
     expect([regles(place).length, fermer.mock.calls.length]).toEqual([toutes, 0]);
   });
 
-  /** Presse, dans la tuile de la règle `id`, une valeur qu'elle n'a pas. */
-  const changer = (place: HTMLElement, id: string) => place.querySelector<HTMLElement>(`.gs-reglage:has([data-regle="${id}"]) .gs-modes > [aria-pressed="false"]`)!.click();
+  /** Bascule, dans sa tuile, la règle `id`. */
+  const changer = (place: HTMLElement, id: string) => place.querySelector<HTMLElement>(`.gs-reglage:has([data-regle="${id}"]) .gs-bascule`)!.click();
   const auPanneau = (place: HTMLElement) => [...place.querySelectorAll<HTMLElement>('.gs-panneau:last-of-type .gs-ligne')];
 
   it('une règle que sa tuile règle ne redit pas ses valeurs au panneau ; changée, elle marque sa famille et offre le retour au départ', () => {
@@ -137,7 +137,7 @@ describe('les options en scène', () => {
 
   it('une règle trop longue pour sa tuile n’y montre que sa valeur, et les offre toutes au panneau', () => {
     const { place, presser } = pause('options');
-    const sansBoutons = [...place.querySelectorAll<HTMLElement>('.gs-reglage:has([data-regle]):not(:has(.gs-modes, .gs-curseur)) [data-regle]')].map((r) => r.dataset.regle!);
+    const sansBoutons = [...place.querySelectorAll<HTMLElement>('.gs-reglage:has([data-regle]):not(:has(.gs-modes, .gs-curseur, .gs-bascule)) [data-regle]')].map((r) => r.dataset.regle!);
     expect(sansBoutons.length).toBeGreaterThan(0);
     for (const id of sansBoutons) {
       presser(`[data-regle="${id}"]`);

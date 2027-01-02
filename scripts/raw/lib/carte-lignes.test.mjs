@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { carteDeLignes, carteDuFichier } from './carte-lignes.mjs'
+import { carteDeLignes, carteDuFichier, reunion, souderLesReunions } from './carte-lignes.mjs'
 import { hunksDe } from '../../guards/lib/hunks.mjs'
 
 const carteDe = (diff) => carteDeLignes(hunksDe(diff))
@@ -66,6 +66,22 @@ test('2 → 1 : romain nu supprimé + titre voisin amputé de son romain — SUP
 test('3 → 1 : romain nu et folio supprimés, titre soudé amputé — deux SUPPRIMÉES, une APPARIÉE', () => {
   const carte = carteDe('@@ -10,3 +10 @@\n-XII\n-361\n-#### **Bounce** XII **Cold-blooded**\n+#### **Bounce** **Cold-blooded**\n')
   assert.deepEqual([10, 11, 12, 13].map(carte), [{ supprimee: true }, { supprimee: true }, { ligne: 10 }, { ligne: 11 }])
+})
+
+test('RÉUNION : un paragraphe coupé recollé garde les adresses de ses deux moitiés, et le bloc qui suit la sienne', () => {
+  const carte = carteDe('@@ -4,5 +4,3 @@\n-Il ouvre la porte\n-\n-<span id="page-3-0"></span>et salue les gens.\n-\n-### Marché\n+Il ouvre la porte et salue les gens.\n+\n+### <span id="page-3-0"></span>Marché\n')
+  assert.deepEqual([4, 6, 8, 9].map(carte), [{ ligne: 4 }, { ligne: 4 }, { ligne: 6 }, { ligne: 7 }])
+  assert.equal(reunion(['Il ouvre', 'la porte'], ['Il ouvre grand la porte']), null)
+  assert.equal(reunion(['Il ouvre', 'la porte'], ['Il ouvre']), null)
+})
+
+test('RÉUNION que git coupe en deux hunks autour de la ligne vide gardée : les deux se lisent ensemble, deux hunks étrangers non', () => {
+  const lignes = ['a', 'Il ouvre la porte', '', 'et salue les gens.', '', '### Marché']
+  const hunks = hunksDe('@@ -2 +2 @@\n-Il ouvre la porte\n+Il ouvre la porte et salue les gens.\n@@ -4,3 +4 @@\n-et salue les gens.\n-\n-### Marché\n+### <span id="page-3-0"></span>Marché\n')
+  const soudes = souderLesReunions(hunks, lignes)
+  assert.deepEqual([1, 2, 4, 6].map(carteDeLignes(soudes)), [1, 2, 2, 4].map((ligne) => ({ ligne })))
+  const etrangers = hunksDe('@@ -2 +2 @@\n-Il ouvre la porte\n+Il ferme la porte\n@@ -4 +4 @@\n-et salue les gens.\n+et part.\n')
+  assert.deepEqual(souderLesReunions(etrangers, lignes), etrangers)
 })
 
 test('réordonnancement : l’appariement n’est pas CROISSANT → tout le hunk est AMBIGU, rapporté', () => {

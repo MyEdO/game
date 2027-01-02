@@ -36,21 +36,21 @@
       "id": "imp5",
       "texte": "Ne pas trop affaiblir le groupe pendant le voyage, pour qu'il survive à ce qui l'attend à la fin ; les évènements et rencontres des terres déformées ne doivent pas être mortels.",
       "ref": [
-        "MSR 43 l.67"
+        "MSR 43 l.65"
       ]
     },
     {
       "id": "imp6",
       "texte": "Si les Personnages n'ont pas rencontré de skavens précédemment, leur laisser le temps de discuter de ce qu'ils viennent de voir ; les hommes-rats reviennent plus tard dans Mort sur le Reik et dans les volumes suivants de la campagne.",
       "ref": [
-        "MSR 43 l.71"
+        "MSR 43 l.69"
       ]
     },
     {
       "id": "imp7",
       "texte": "Dans la grotte des morts se trouve la dernière clé de la bibliothèque secrète de Dagmar ; si l'importance de l'observatoire n'a pas été comprise, une carte s'y trouve aussi.",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -333,7 +333,7 @@
       ],
       "ref": [
         "MSR 43 l.33",
-        "MSR 43 l.37"
+        "MSR 43 l.35"
       ]
     },
     {
@@ -346,8 +346,8 @@
         "dialogue"
       ],
       "ref": [
-        "MSR 43 l.47",
-        "MSR 43 l.49"
+        "MSR 43 l.45",
+        "MSR 43 l.47"
       ]
     },
     {
@@ -360,10 +360,10 @@
         "dialogue"
       ],
       "ref": [
-        "MSR 43 l.53",
+        "MSR 43 l.51",
+        "MSR 43 l.55",
         "MSR 43 l.57",
-        "MSR 43 l.59",
-        "MSR 43 l.103"
+        "MSR 43 l.101"
       ]
     },
     {
@@ -378,7 +378,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 43 l.65"
+        "MSR 43 l.63"
       ]
     },
     {
@@ -390,8 +390,8 @@
         "scene-jouee"
       ],
       "ref": [
-        "MSR 43 l.109",
-        "MSR 43 l.111"
+        "MSR 43 l.107",
+        "MSR 43 l.109"
       ]
     },
     {
@@ -405,8 +405,8 @@
         "resume"
       ],
       "ref": [
-        "MSR 43 l.113",
-        "MSR 43 l.115"
+        "MSR 43 l.111",
+        "MSR 43 l.113"
       ]
     },
     {
@@ -421,8 +421,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 43 l.121",
-        "MSR 43 l.123"
+        "MSR 43 l.119",
+        "MSR 43 l.121"
       ]
     },
     {
@@ -550,7 +550,7 @@
       "texte": "Si le groupe ne semble pas vouloir combattre, le fantôme peut attaquer les skavens en premier, qui sont Surpris au premier Round.",
       "type": "variante-pnj",
       "ref": [
-        "MSR 43 l.61"
+        "MSR 43 l.59"
       ]
     },
     {
@@ -558,8 +558,8 @@
       "texte": "Matériel optionnel sur les terres déformées tiré du Feu dans la montagne (notamment le Terrain chaotique), à adapter.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 43 l.65",
-        "MSR 43 l.69"
+        "MSR 43 l.63",
+        "MSR 43 l.67"
       ]
     },
     {
@@ -567,8 +567,8 @@
       "texte": "Si les joueurs s'attendent aux skavens, retarder la rencontre et les attaquer quand ils s'y attendent le moins : à Unterbaum (avec des Baumenvolks partisans des skavens), sous l'Auberge des Chutes grondantes, ou dans la mine des Crêtes Noires.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 43 l.103",
-        "MSR 43 l.105"
+        "MSR 43 l.101",
+        "MSR 43 l.103"
       ]
     },
     {
@@ -608,7 +608,7 @@
       "texte": "Si les aventuriers se rendent à Crap, la torture leur donne « une chance de s'échapper ou de les prendre par surprise » ; le livre ne chiffre ni Test ni issue.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 43 l.59"
+        "MSR 43 l.57"
       ]
     },
     {
@@ -689,36 +689,36 @@
       "id": "ind10",
       "texte": "Brunhilde raconte la trahison de Dagmar et la recherche de la météorite dont il avait calculé le point d'impact.",
       "ref": [
-        "MSR 43 l.43"
+        "MSR 43 l.41"
       ]
     },
     {
       "id": "ind11",
       "texte": "Brunhilde demande de retrouver la météorite, « source d'un grand mal », et indique les dépouilles par le passage de droite.",
       "ref": [
-        "MSR 43 l.49"
+        "MSR 43 l.47"
       ]
     },
     {
       "id": "ind12",
       "texte": "La grotte des morts livre la dernière clé de la bibliothèque secrète de Dagmar, identique à celles des zombies de l'observatoire, et au besoin une carte.",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
       "id": "ind13",
       "texte": "Le fantôme désigne le sac de Dagmar, si les squelettes sont détruits et l'enterrement promis.",
       "ref": [
-        "MSR 43 l.115"
+        "MSR 43 l.113"
       ]
     },
     {
       "id": "ind14",
       "texte": "Campement abandonné de la Couronne Rouge ; un Test de Pistage (ou Corrobreth) dit quand elle est partie et qu'elle est retournée vers les Chutes Jumelles.",
       "ref": [
-        "MSR 43 l.121",
-        "MSR 43 l.123"
+        "MSR 43 l.119",
+        "MSR 43 l.121"
       ]
     },
     {
@@ -739,14 +739,14 @@
       "id": "ind17",
       "texte": "L'exigence de Crap, « Pierre, pierre ! Où ça, où ça ? », montre que les skavens cherchent la malepierre et ne la trouvent plus.",
       "ref": [
-        "MSR 43 l.57"
+        "MSR 43 l.55"
       ]
     },
     {
       "id": "ind18",
       "texte": "Grattement presque inaudible derrière l'éboulis, puis squelette qui supplie qu'on le détruise : signes des membres de l'expédition enterrés vivants.",
       "ref": [
-        "MSR 43 l.109"
+        "MSR 43 l.107"
       ]
     },
     {
@@ -798,7 +798,7 @@
       "id": "sec6",
       "texte": "Il y a cent vingt ans, Dagmar von Wittgenstein, la malepierre trouvée, a tué toute son expédition : Brunhilde poignardée dans son sommeil, les autres enterrés vivants.",
       "ref": [
-        "MSR 43 l.41",
+        "MSR 43 l.39",
         "MSR 46 l.73"
       ]
     },
@@ -806,21 +806,21 @@
       "id": "sec7",
       "texte": "Les skavens, attirés par les résidus de malepierre, sentent que le gros morceau n'est plus là ; ils observent les aventuriers depuis leur arrivée pour les capturer et les interroger.",
       "ref": [
-        "MSR 43 l.75"
+        "MSR 43 l.73"
       ]
     },
     {
       "id": "sec8",
       "texte": "Les squelettes veulent être détruits mais sont contraints d'attaquer par les radiations de malepierre absorbées.",
       "ref": [
-        "MSR 43 l.111"
+        "MSR 43 l.109"
       ]
     },
     {
       "id": "sec9",
       "texte": "L'expédition de la Couronne Rouge aura probablement quitté les Collines avant l'arrivée des aventuriers.",
       "ref": [
-        "MSR 43 l.119"
+        "MSR 43 l.117"
       ]
     },
     {
@@ -907,7 +907,7 @@
       "condition": "« À l'approche de minuit », la première nuit au cratère",
       "ref": [
         "MSR 43 l.33",
-        "MSR 43 l.35"
+        "MSR 43 l.33"
       ]
     },
     {
@@ -915,7 +915,7 @@
       "evenement": "Le fantôme insiste pour être suivi.",
       "condition": "« si les Personnages ne la suivent pas » ; « Ils n'auront pas la paix tant qu'ils ne la suivront pas »",
       "ref": [
-        "MSR 43 l.37"
+        "MSR 43 l.35"
       ]
     },
     {
@@ -923,8 +923,8 @@
       "evenement": "Des couinements puis le chef skaven Crap Raüdig surgit à l'entrée, pendant que d'autres prennent le groupe à revers.",
       "condition": "« Avant que les aventuriers n'aient le temps de s'avancer dans la grotte »",
       "ref": [
-        "MSR 43 l.53",
-        "MSR 43 l.55"
+        "MSR 43 l.51",
+        "MSR 43 l.53"
       ]
     },
     {
@@ -932,7 +932,7 @@
       "evenement": "Crap tente de capturer le groupe.",
       "condition": "« Une fois les trois autres skavens en position »",
       "ref": [
-        "MSR 43 l.59"
+        "MSR 43 l.57"
       ]
     },
     {
@@ -940,7 +940,7 @@
       "evenement": "Le fantôme de Brunhilde se jette sur les skavens.",
       "condition": "« Si le groupe ne semble pas vouloir combattre »",
       "ref": [
-        "MSR 43 l.61"
+        "MSR 43 l.59"
       ]
     },
     {
@@ -948,7 +948,7 @@
       "evenement": "Les skavens attaquent plus tard, en embuscade.",
       "condition": "variante de retard : après que les joueurs abandonnent leurs recherches, « au moment où ils s'y attendent le moins »",
       "ref": [
-        "MSR 43 l.105"
+        "MSR 43 l.103"
       ]
     },
     {
@@ -956,7 +956,7 @@
       "evenement": "Un nouveau squelette sort de l'ouverture.",
       "condition": "« Pendant chacun des trois prochains Rounds »",
       "ref": [
-        "MSR 43 l.111"
+        "MSR 43 l.109"
       ]
     },
     {
@@ -964,7 +964,7 @@
       "evenement": "Le fantôme donne des indications sur le sac de Dagmar.",
       "condition": "« Si les aventuriers ne sont pas déjà en possession de ces deux objets ou ont échoué à fouiller la grotte » ; seulement si les squelettes sont détruits et l'enterrement promis",
       "ref": [
-        "MSR 43 l.115"
+        "MSR 43 l.113"
       ]
     },
     {
@@ -1030,7 +1030,7 @@
       "evenement": "Les skavens attaquent.",
       "condition": "« Si les aventuriers font le moindre mouvement hostile »",
       "ref": [
-        "MSR 43 l.57"
+        "MSR 43 l.55"
       ]
     },
     {
@@ -1038,7 +1038,7 @@
       "evenement": "Crap torture un des prisonniers, en commençant par Corrobreth, et les skavens relâchent leur vigilance.",
       "condition": "« S'ils se rendent »",
       "ref": [
-        "MSR 43 l.59"
+        "MSR 43 l.57"
       ]
     },
     {
@@ -1046,7 +1046,7 @@
       "evenement": "Un premier squelette en cotte de mailles jaillit de l'éboulis et attaque.",
       "condition": "« Dès que suffisamment de rochers ont été enlevés pour pouvoir laisser passer un homme »",
       "ref": [
-        "MSR 43 l.109"
+        "MSR 43 l.107"
       ]
     },
     {
@@ -1054,7 +1054,7 @@
       "evenement": "L'expédition de la Couronne Rouge quitte les Collines Stériles.",
       "condition": "« probablement […] avant que les aventuriers n'arrivent à la Cuvette du Diable » (voir Chronologie)",
       "ref": [
-        "MSR 43 l.119"
+        "MSR 43 l.117"
       ]
     },
     {
@@ -1217,8 +1217,8 @@
         "MSR 42 l.9",
         "MSR 42 l.25",
         "MSR 43 l.21",
-        "MSR 43 l.59",
-        "MSR 43 l.123",
+        "MSR 43 l.57",
+        "MSR 43 l.121",
         "MSR 44 l.5",
         "MSR 46 l.27",
         "MSR 46 l.29"
@@ -1253,12 +1253,12 @@
       "role": "Apparaît à minuit à la Cuvette, mène le groupe à sa tombe, raconte la trahison de Dagmar, peut attaquer les skavens, indique le sac de Dagmar, puis disparaît dans le cairn.",
       "motivation": "Que sa dépouille et celles de ses compagnons soient enfin convenablement enterrées ; veut aussi que la source du mal soit retrouvée et détruite.",
       "ref": [
-        "MSR 43 l.37",
+        "MSR 43 l.35",
+        "MSR 43 l.39",
         "MSR 43 l.41",
-        "MSR 43 l.43",
-        "MSR 43 l.49",
-        "MSR 43 l.61",
-        "MSR 43 l.115",
+        "MSR 43 l.47",
+        "MSR 43 l.59",
+        "MSR 43 l.113",
         "MSR 44 l.7",
         "MSR 46 l.75"
       ]
@@ -1269,10 +1269,10 @@
       "role": "Chef de l'expédition d'il y a cent vingt ans ; a tué tous ses membres ; son sac et la dernière clé de sa bibliothèque secrète sont dans la grotte.",
       "motivation": "Trouver la météorite de malepierre dont il avait calculé le point d'impact ; son comportement est devenu mystérieux puis meurtrier après la découverte.",
       "ref": [
+        "MSR 43 l.39",
         "MSR 43 l.41",
-        "MSR 43 l.43",
-        "MSR 43 l.113",
-        "MSR 43 l.115"
+        "MSR 43 l.111",
+        "MSR 43 l.113"
       ]
     },
     {
@@ -1281,11 +1281,11 @@
       "role": "Chef de la bande qui piège le groupe dans la grotte ; parlemente, capture et torture.",
       "motivation": "Trouver la malepierre (« Pierre, pierre ! ») ; obtenir des informations et se divertir en torturant. Rusé, sans pitié.",
       "ref": [
-        "MSR 43 l.53",
+        "MSR 43 l.51",
+        "MSR 43 l.55",
         "MSR 43 l.57",
-        "MSR 43 l.59",
-        "MSR 43 l.75",
-        "MSR 43 l.79"
+        "MSR 43 l.73",
+        "MSR 43 l.77"
       ]
     },
     {
@@ -1294,9 +1294,9 @@
       "role": "Accompagnent Crap : deux à ses côtés, trois par le ruisseau souterrain. L'en-tête du statbloc porte (7).",
       "motivation": "Attirés avec Crap par les résidus d'énergie de la malepierre ; veulent capturer et interroger les aventuriers.",
       "ref": [
-        "MSR 43 l.55",
-        "MSR 43 l.75",
-        "MSR 43 l.89"
+        "MSR 43 l.53",
+        "MSR 43 l.73",
+        "MSR 43 l.87"
       ]
     },
     {
@@ -1305,8 +1305,8 @@
       "role": "Sortent un à un de l'éboulis de la grotte des morts et attaquent ; poursuivent les fuyards ; remercient puis tombent en poussière.",
       "motivation": "Souhaitent être détruits, mais sont contraints d'attaquer par les radiations de malepierre.",
       "ref": [
+        "MSR 43 l.107",
         "MSR 43 l.109",
-        "MSR 43 l.111",
         "MSR 46 l.93"
       ]
     },
@@ -1537,15 +1537,15 @@
       "id": "lieu23",
       "texte": "Entrée de la grotte (point 1), masquée par un bosquet d'arbres à forme vaguement humaine ; cavernes d'au moins 2 m, passages de 1,20 m.",
       "ref": [
-        "MSR 43 l.47"
+        "MSR 43 l.45"
       ]
     },
     {
       "id": "lieu24",
       "texte": "Première grotte : tombe peu profonde de Brunhilde ; lieu de l'attaque skaven puis du cairn et de la prière.",
       "ref": [
-        "MSR 43 l.49",
-        "MSR 43 l.53",
+        "MSR 43 l.47",
+        "MSR 43 l.51",
         "MSR 44 l.5"
       ]
     },
@@ -1553,39 +1553,39 @@
       "id": "lieu25",
       "texte": "Ruisseau souterrain, passage vers la première grotte et entrée de la deuxième grotte : voies de l'encerclement skaven.",
       "ref": [
-        "MSR 43 l.55"
+        "MSR 43 l.53"
       ]
     },
     {
       "id": "lieu26",
       "texte": "Grotte des morts (passage de droite), bloquée par un éboulis à déblayer en deux heures ; squelettes, sacs moisis, butin et clé.",
       "ref": [
-        "MSR 43 l.49",
-        "MSR 43 l.109",
-        "MSR 43 l.113"
+        "MSR 43 l.47",
+        "MSR 43 l.107",
+        "MSR 43 l.111"
       ]
     },
     {
       "id": "lieu27",
       "texte": "Campement abandonné de l'expédition de la Couronne Rouge près de la Cuvette.",
       "ref": [
-        "MSR 43 l.121",
-        "MSR 43 l.123"
+        "MSR 43 l.119",
+        "MSR 43 l.121"
       ]
     },
     {
       "id": "lieu28",
       "texte": "Zones des Terres déformées, plus affectées par la malepierre, si le groupe s'égare (matière renvoyée à un autre livre).",
       "ref": [
-        "MSR 43 l.65",
-        "MSR 43 l.67"
+        "MSR 43 l.63",
+        "MSR 43 l.65"
       ]
     },
     {
       "id": "lieu29",
       "texte": "Lieux d'embuscade différée proposés si les joueurs attendent les skavens : Unterbaum, tunnels sous l'auberge, mine des Crêtes Noires.",
       "ref": [
-        "MSR 43 l.105"
+        "MSR 43 l.103"
       ]
     },
     {
@@ -1719,7 +1719,7 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 40 l.23",
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -1859,7 +1859,7 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 43 l.33",
-        "MSR 43 l.35"
+        "MSR 43 l.33"
       ]
     },
     {
@@ -1867,7 +1867,7 @@
       "texte": "Appel du fantôme : « Aiiideeez-moiii... S'il vous plaît... Accordez-moi le repos éternel […] Suivez-moi... Et vous verrez. »",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 43 l.37"
+        "MSR 43 l.35"
       ]
     },
     {
@@ -1875,7 +1875,7 @@
       "texte": "Insistance du fantôme si le groupe ne la suit pas.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 43 l.37"
+        "MSR 43 l.35"
       ]
     },
     {
@@ -1883,8 +1883,8 @@
       "texte": "Récit de Brunhilde : la trahison de Dagmar, la recherche de la météorite, son changement de comportement.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 43 l.41",
-        "MSR 43 l.43"
+        "MSR 43 l.39",
+        "MSR 43 l.41"
       ]
     },
     {
@@ -1892,7 +1892,7 @@
       "texte": "Supplique de Brunhilde : restaurer sa sépulture, retrouver la météorite « la source d'un grand mal », passage de droite vers les autres dépouilles.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 43 l.49"
+        "MSR 43 l.47"
       ]
     },
     {
@@ -1900,8 +1900,8 @@
       "texte": "Irruption des skavens : couinements, chef à l'entrée épée en main, encerclement.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.53",
-        "MSR 43 l.55"
+        "MSR 43 l.51",
+        "MSR 43 l.53"
       ]
     },
     {
@@ -1909,7 +1909,7 @@
       "texte": "Sommation de Crap : « Bougez-pas ! Bougez-pas ou mourez ! »",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 43 l.53"
+        "MSR 43 l.51"
       ]
     },
     {
@@ -1917,7 +1917,7 @@
       "texte": "Exigence de Crap : « Pierre, pierre ! Où ça, où ça ? »",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 43 l.57"
+        "MSR 43 l.55"
       ]
     },
     {
@@ -1925,9 +1925,9 @@
       "texte": "Pourparlers, interrogatoire et torture par Crap, en Reikspiel saccadé aux mots répétés ou joints.",
       "nature": "motivation-a-authorer",
       "ref": [
+        "MSR 43 l.55",
         "MSR 43 l.57",
-        "MSR 43 l.59",
-        "MSR 43 l.79"
+        "MSR 43 l.77"
       ]
     },
     {
@@ -1935,7 +1935,7 @@
       "texte": "Hurlement et assaut du fantôme sur les skavens.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.61"
+        "MSR 43 l.59"
       ]
     },
     {
@@ -1943,7 +1943,7 @@
       "texte": "Éboulis, grattement, squelette en cotte de mailles qui jaillit.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.109"
+        "MSR 43 l.107"
       ]
     },
     {
@@ -1951,8 +1951,8 @@
       "texte": "Supplique des squelettes pendant le combat, puis remerciements avant de tomber en poussière.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 43 l.109",
-        "MSR 43 l.111"
+        "MSR 43 l.107",
+        "MSR 43 l.109"
       ]
     },
     {
@@ -1960,7 +1960,7 @@
       "texte": "Butin de la grotte : sacs moisis, pièces, flasque d'argent à potion, dernière clé de la bibliothèque secrète, carte.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -1968,7 +1968,7 @@
       "texte": "Indication du fantôme : « Ce sac était celui de Dagmar. Il l'a laissé derrière lui, bien sûr, mais peut-être qu'il contient des choses qui pourraient vous être utiles. »",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 43 l.115"
+        "MSR 43 l.113"
       ]
     },
     {
@@ -1976,7 +1976,7 @@
       "texte": "Campement abandonné : feu froid, herbe aplatie et jaunie.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.121"
+        "MSR 43 l.119"
       ]
     },
     {
@@ -1984,7 +1984,7 @@
       "texte": "Indications de Corrobreth sur le départ de l'expédition vers les Chutes Jumelles (si le Pistage échoue).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 43 l.123"
+        "MSR 43 l.121"
       ]
     },
     {
@@ -2042,8 +2042,8 @@
       "texte": "Entrée de la grotte sous un bosquet d'arbres tordus à forme vaguement humaine, puis petit monticule de terre d'où dépassent des os blanchis.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.47",
-        "MSR 43 l.49"
+        "MSR 43 l.45",
+        "MSR 43 l.47"
       ]
     },
     {
@@ -2051,7 +2051,7 @@
       "texte": "Portrait de Crap Raüdig : 1,80 m, fourrure grise sale, queue préhensile.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 43 l.79"
+        "MSR 43 l.77"
       ]
     },
     {
@@ -2134,7 +2134,7 @@
       "competence": "Pistage",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 43 l.123"
+        "MSR 43 l.121"
       ]
     }
   ],
@@ -2181,30 +2181,30 @@
       "id": "renc6",
       "texte": "Grotte : Crap Raüdig (champion skaven) avec deux skavens à l'entrée et trois autres par le ruisseau souterrain, soit Crap et cinq guerriers selon le récit. Ils attaquent au moindre geste hostile, sinon parlementent puis tentent de capturer et torturent, en commençant par Corrobreth.",
       "ref": [
+        "MSR 43 l.51",
         "MSR 43 l.53",
         "MSR 43 l.55",
-        "MSR 43 l.57",
-        "MSR 43 l.59"
+        "MSR 43 l.57"
       ]
     },
     {
       "id": "renc7",
       "texte": "Profils skavens : Crap Raüdig (B 13, Armure 4) et « Guerriers des clans (7) » (B 11, Armure 2). L'effectif de 7 du titre du profil diverge des cinq guerriers décrits dans le récit.",
       "ref": [
-        "MSR 43 l.81",
+        "MSR 43 l.79",
+        "MSR 43 l.83",
         "MSR 43 l.85",
         "MSR 43 l.87",
-        "MSR 43 l.89",
+        "MSR 43 l.91",
         "MSR 43 l.93",
-        "MSR 43 l.95",
-        "MSR 43 l.55"
+        "MSR 43 l.53"
       ]
     },
     {
       "id": "renc8",
       "texte": "Le fantôme de Brunhilde peut attaquer les skavens en premier si le groupe ne semble pas vouloir combattre : les skavens sont alors Surpris au premier Round.",
       "ref": [
-        "MSR 43 l.61",
+        "MSR 43 l.59",
         "MSR 46 l.82"
       ]
     },
@@ -2212,8 +2212,8 @@
       "id": "renc9",
       "texte": "Grotte des morts : un squelette jaillit de l'éboulis, puis un autre à chacun des trois Rounds suivants, soit 4 squelettes (B 14, Armure 2, Peur 2). Ils ne sont pas Instables et poursuivent les fuyards jusqu'à leur destruction ou la mort des Personnages.",
       "ref": [
+        "MSR 43 l.107",
         "MSR 43 l.109",
-        "MSR 43 l.111",
         "MSR 46 l.84",
         "MSR 46 l.87",
         "MSR 46 l.91",
@@ -2224,17 +2224,17 @@
       "id": "renc10",
       "texte": "Terres déformées (facultatif, en cas d'égarement ou d'exploration) : évènements et rencontres repris d'une campagne de 1re édition, non détaillés ici et qui ne doivent pas être mortels.",
       "ref": [
+        "MSR 43 l.63",
         "MSR 43 l.65",
-        "MSR 43 l.67",
-        "MSR 43 l.69"
+        "MSR 43 l.67"
       ]
     },
     {
       "id": "renc11",
       "texte": "Embuscade skaven différée (facultative) : Crap et ses guerriers peuvent attendre à Unterbaum, sous l'Auberge des Chutes grondantes ou dans la mine, et frapper quand les aventuriers s'y attendent le moins.",
       "ref": [
-        "MSR 43 l.103",
-        "MSR 43 l.105"
+        "MSR 43 l.101",
+        "MSR 43 l.103"
       ]
     }
   ],
@@ -2271,14 +2271,14 @@
       "id": "rec5",
       "texte": "Grotte des morts : 10 CO et 3/–, et une flasque en argent (1 CO) contenant une potion de guérison améliorée (1d10 + Bonus d'Endurance Points de Blessure, sans dépasser le maximum).",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
       "id": "rec6",
       "texte": "Grotte des morts : la dernière clé de la bibliothèque secrète de Dagmar et, si l'importance de l'observatoire n'a pas été comprise, une carte identique à celle du cheval mort.",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -2326,7 +2326,7 @@
         "MSR 39 l.31",
         "MSR 40 l.19",
         "MSR 42 l.15",
-        "MSR 43 l.119"
+        "MSR 43 l.117"
       ]
     },
     {
@@ -2431,7 +2431,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 43 l.115"
+        "MSR 43 l.113"
       ]
     },
     {
@@ -2450,8 +2450,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.43",
-        "MSR 43 l.49",
+        "MSR 43 l.41",
+        "MSR 43 l.47",
         "MSR 44 l.7"
       ]
     },
@@ -2461,7 +2461,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 43 l.115"
+        "MSR 43 l.113"
       ]
     },
     {
@@ -2470,7 +2470,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -2479,7 +2479,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.71"
+        "MSR 43 l.69"
       ]
     },
     {
@@ -2488,7 +2488,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.105"
+        "MSR 43 l.103"
       ]
     },
     {
@@ -2508,7 +2508,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 40 l.23",
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -2517,7 +2517,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.113"
+        "MSR 43 l.111"
       ]
     },
     {
@@ -2526,8 +2526,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.71",
-        "MSR 43 l.103",
+        "MSR 43 l.69",
+        "MSR 43 l.101",
         "MSR 45 l.10"
       ]
     },
@@ -2537,7 +2537,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 43 l.123"
+        "MSR 43 l.121"
       ]
     }
   ],
@@ -2568,7 +2568,7 @@
       "id": "dur4",
       "texte": "Déblayer l'éboulis de la grotte des morts prend deux heures.",
       "ref": [
-        "MSR 43 l.109"
+        "MSR 43 l.107"
       ]
     },
     {
@@ -2589,7 +2589,7 @@
       "id": "dur7",
       "texte": "Le MJ est invité à ne pas trop affaiblir le groupe en route, pour qu'il survive à ce qui l'attend à la fin ; les rencontres des terres déformées sont un défi, pas mortelles.",
       "ref": [
-        "MSR 43 l.67"
+        "MSR 43 l.65"
       ]
     },
     {

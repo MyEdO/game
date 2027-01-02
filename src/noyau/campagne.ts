@@ -360,7 +360,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
  * Les jauges de campagne de la compagnie du groupe qui se disent (`jaugesDeCampagneDites`), leur palier et ses effets.
- * MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
+ * MSRC 40 l.174 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);

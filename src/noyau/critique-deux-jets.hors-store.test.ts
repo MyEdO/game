@@ -32,6 +32,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
@@ -54,10 +55,10 @@ const arme = (qualites: string[]): Weapon =>
   ({ uid: 'lame', label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: qualites.map((id) => ({ id })), hands: 1 }) as Weapon;
 
 /** Une touche critique au Corps, Localisation figée. */
-const coupCritique: AttackResult = {
-  hit: true, attackerRoll: 44, netSL: 4, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 2,
+const coupCritique: AttackResult = naitreLaTouche({
+  attackerRoll: 44, netSL: 4, location: 'corps', damage: 6, woundsLost: 2,
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'corps');
 
 /** La Bénédiction que porte l'attaquant : son op au cœur du catalogue, son `invocateur` en jeu ou non. */
 interface Benit { invocateur?: string; absent?: true }
@@ -97,6 +98,11 @@ describe('Sévérité au choix du porteur : une étape de garde, le meilleur par
     const [garde] = etapes(banc);
     expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), options: garde.options?.map((o) => o.key), defaut: garde.defaultChoice, tranche: garde.chosen })
       .toEqual({ genre: DEUX_JETS, porteur: 'a', jets: [30, 70], options: ['0', '1'], defaut: '1', tranche: undefined });
+  });
+
+  it('deux jets de même issue ne demandent rien : la garde naît tranchée', () => {
+    const [garde] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [70, 70]));
+    expect([garde.kind, garde.deuxJets?.jets.map((j) => j.roll), garde.chosen]).toEqual([DEUX_JETS, [70, 70], '0']);
   });
 
   it('l’attaquant qui garde le plus bas : l’étape de Blessure critique arrive tirée à ce jet', () => {

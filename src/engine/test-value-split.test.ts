@@ -8,6 +8,7 @@ import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data';
 import type { Combatant, SkillInstance } from './types';
 import { COND } from './etatsNommes';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * GARDE du décomposeur d'AFFICHAGE (#1178) : `testValueSplit` est la porte unique par laquelle les
@@ -20,13 +21,13 @@ import { COND } from './etatsNommes';
  *     (l'écran n'annonce pas une composante que le jet n'a pas subie).
  */
 function hero(over: Partial<Combatant> = {}): Combatant {
-  return {
-    id: 'h', label: 'Cobaye', camp: 'groupe', speciesId: 'humains-reiklander',
+  return combattantDeTest({
+    id: 'h', label: 'Cobaye', camp: 'groupe', 
     characteristics: { sociabilite: 40, intelligence: 40, agilite: 40, dexterite: 40 } as Combatant['characteristics'],
     skills: [{ id: 'marchandage', advances: 15 }] as SkillInstance[],
     talents: [], items: [], conditions: [], advantage: elanFixe(0),
     ...over,
-  } as unknown as Combatant;
+  });
 }
 
 function empoisonne(): Combatant {

@@ -16,7 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as ts from 'typescript/ast'
 import { TypeFlags } from 'typescript/sync'
-import { SORTIE_COMBATTANTS_DE_L_ETAT as SORTIE } from './docs/lib/cibles-registres.mjs'
+import { AMORCES_DES_TYPES, SORTIE_COMBATTANTS_DE_L_ETAT as SORTIE } from './docs/lib/cibles-registres.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 import { libererSessions, repoProgram } from './guards/lib/tsProgram.mjs'
 import { parUnitesDeCode } from './guards/lib/lister.mjs'
@@ -40,7 +40,7 @@ function typeDeLInterface(session, racine, { module, type: nom }) {
 
 /** Les chemins (listes de pas) de `EtatDeJeu` qui atteignent un `Combatant`, triés. */
 export function cheminsDesCombattants(racine = RACINE_DU_DEPOT) {
-  const session = repoProgram(racine, () => [ETAT, COMBATTANT].map((r) => path.resolve(racine, r.module).replaceAll('\\', '/')))
+  const session = repoProgram(racine, () => [ETAT, COMBATTANT].map((r) => path.resolve(racine, r.module).replaceAll('\\', '/')), AMORCES_DES_TYPES)
   try {
     return cheminsDeLaSession(session, racine)
   } finally {

@@ -170,7 +170,7 @@ describe('`reveler` un objet', () => {
 
 describe('`reveler` une personne', () => {
   const DITES: readonly string[] = [
-    t('journal.revelation.corruption', { nom: fixtureText('b'), points: 3, s: 's' }), t('journal.revelation.motivation.aucune', { nom: fixtureText('b') }),
+    t('journal.revelation.corruption', { nom: fixtureText('b'), points: 3 }), t('journal.revelation.motivation.aucune', { nom: fixtureText('b') }),
     t('journal.revelation.destinee', { nom: fixtureText('b'), prediction: fixtureText('Le feu.') }), t('journal.revelation.intention.hostile', { nom: fixtureText('b') }),
   ];
   const cache = () => pion('b', 'ennemis', 1, { corruption: 3, destinee: { nature: 'convenue', texte: 'Le feu.' } });

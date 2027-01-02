@@ -12,7 +12,7 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './poseDesEtats';
 import { groupesDe, groupMatch } from './groups';
-import { sizeGap } from './size';
+import { sizeGap, tailleCourante } from './size';
 import { direLElan, perdreLElanDePoste } from './elan';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -84,7 +84,7 @@ export function isEngagedWith(a: Combatant, b: Combatant, cat: Catalogue = catal
 /** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
  *  l.373-374 */
 export function departSansDesengagement(a: Combatant, engages: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size, cat) >= 1);
+  return !!a.swarm || engages.every((f) => sizeGap(tailleCourante(a), tailleCourante(f), cat) >= 1);
 }
 
 /** `a` peut-il frapper `cible` au Corps à corps, Allonge à part. LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
@@ -96,14 +96,14 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 
 /** `cible` est-elle de celles qu'une `restriction` de `a` n'excepte pas de ses attaques interdites (`sauf`) ? ADE3 56 l.75 */
 const horsDeSonPlan = (a: Combatant, cible: Combatant, cat: Catalogue): boolean => opsDuPorteur(a, 'restriction', cat).some(({ sauf }) => sauf !== undefined
-  && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible.traits, id, cat))
+  && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible, id, cat))
   && !(sauf.invisible && opsDuPorteur(cible, 'inapercu', cat).some((o) => o.forme === 'invisible' && !o.objet)));
 
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
  *  détournement qui n'en nomme qu'une laissant les autres. Hors de l'atteinte d'un corps immatériel (`horsDeSonPlan`), il l'est aussi.
- *  LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
+ *  LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.217 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
@@ -159,6 +159,7 @@ export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   const premiere = a.id !== b.id && !a.attackedThisRound.includes(b.id);
   if (premiere) a.attackedThisRound.push(b.id);
+  if (a.id !== b.id && b.observation) b.observation = 'interrompue'; // LDB 09 l.306
   for (const { detournement } of a.activeEffects ?? [])
     if (premiere && detournement?.de === b.id && detournement.permises) detournement.permises -= 1; // ADE3 34 l.37
   for (const { detournement, passive } of a.activeEffects ?? [])

@@ -86,7 +86,7 @@ const paquetDeTest = () => {
     return { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i === 0 ? 'eau' : t)) })) };
   };
   const scene = { ...terrain('plateau-de-l-atelier'), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
-  return [{ fichier: 'projets/de-test/paquet-projet.json', livre: {}, paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...terrain('sans-depart'), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
+  return [{ fichier: 'projets/de-test/paquet-projet.json', composition: {}, paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...terrain('sans-depart'), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
 };
 /** Quitte le combat ouvert sur `ecran` par son menu. */
 function quitter(ecran: HTMLElement): void {
@@ -492,26 +492,26 @@ describe('la cadence du joueur', () => {
     }
   });
 
-  it('les trois se choisissent sur la page de la rencontre et s’accordent à qui dirige les alliés ; Manuel ou Rapide se garde', async () => {
+  it('les quatre se choisissent sur la page de la rencontre et s’accordent à qui dirige les alliés ; Manuel ou Rapide se garde', async () => {
     localStorage.clear();
     reglerUnePreference(null, 'combat-cadence', 'auto');
     const racine = ouverte([], [duel()], 'Duel');
     const dirige = (k: string) => racine.querySelector<HTMLElement>(`[data-a="quiDirige"][data-sorte="groupe"][data-k="${k}"]`)!;
     const lue = () => [...racine.querySelectorAll<HTMLElement>('[data-a="cadenceDuCombat"]')].map((b) => `${b.dataset.k}${b.matches('.tenu') ? ' tenue' : ''}`).concat(dirige('joueur').matches('.tenu') ? 'vous' : 'ordinateur');
-    expect(lue(), 'une cadence Auto gardée laisse les alliés au joueur').toEqual(['manuel tenue', 'rapide', 'auto', 'vous']);
+    expect(lue(), 'une cadence Auto gardée laisse les alliés au joueur').toEqual(['manuel tenue', 'essentiel', 'rapide', 'auto', 'vous']);
     presser(racine, 'cadenceDuCombat', 'rapide');
-    expect([lue(), preferenceDef('combat-cadence')!.get(), JSON.parse(localStorage.getItem('wfrp4.prefs')!)]).toEqual([['manuel', 'rapide tenue', 'auto', 'vous'], 'rapide', { 'combat-cadence': 'rapide' }]);
+    expect([lue(), preferenceDef('combat-cadence')!.get(), JSON.parse(localStorage.getItem('wfrp4.prefs')!)]).toEqual([['manuel', 'essentiel', 'rapide tenue', 'auto', 'vous'], 'rapide', { 'combat-cadence': 'rapide' }]);
     presser(racine, 'cadenceDuCombat', 'auto');
-    expect([lue(), preferenceDef('combat-cadence')!.get()], 'Auto donne les alliés à l’ordinateur').toEqual([['manuel', 'rapide', 'auto tenue', 'ordinateur'], 'rapide']);
+    expect([lue(), preferenceDef('combat-cadence')!.get()], 'Auto donne les alliés à l’ordinateur').toEqual([['manuel', 'essentiel', 'rapide', 'auto tenue', 'ordinateur'], 'rapide']);
     dirige('joueur').click();
-    expect(lue(), 'les reprendre rend la cadence d’avant').toEqual(['manuel', 'rapide tenue', 'auto', 'vous']);
+    expect(lue(), 'les reprendre rend la cadence d’avant').toEqual(['manuel', 'essentiel', 'rapide tenue', 'auto', 'vous']);
     dirige('ordinateur').click();
     presser(racine, 'cadenceDuCombat', 'manuel');
-    expect(lue(), 'Manuel rend les alliés au joueur').toEqual(['manuel tenue', 'rapide', 'auto', 'vous']);
+    expect(lue(), 'Manuel rend les alliés au joueur').toEqual(['manuel tenue', 'essentiel', 'rapide', 'auto', 'vous']);
     await jouer(racine);
     reglerUnePreference(localStorage, 'combat-cadence', 'auto');
     quitter(racine.querySelector<HTMLElement>('.combat')!);
-    expect(lue(), 'la cadence prise au combat se retrouve').toEqual(['manuel', 'rapide', 'auto tenue', 'ordinateur']);
+    expect(lue(), 'la cadence prise au combat se retrouve').toEqual(['manuel', 'essentiel', 'rapide', 'auto tenue', 'ordinateur']);
   });
 
   it('un combat mesuré et un personnage tiré au hasard rendent au joueur sa cadence et ses dés fixés : il mène ses alliés au combat suivant', () => {

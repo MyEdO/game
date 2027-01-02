@@ -39,7 +39,6 @@ export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vu
   const origines = seance.joueur.origines();
   if (commencee(seance)) seance.grandeScene.enFond(ecran);
   else seance.grandeScene.montrerLeDepart(s, ecran, (origines.find((x) => x.id === seance.origine) ?? origines[0])?.scene ?? seance.joueur.sceneDuDepart());
-  seance.section.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 };
 /** Le groupe qui se compose, devant le lieu d'où il part ; les dés d'un héros qui vient d'y entrer tiennent la main devant lui
  *  (MyEdO/game#7589). MyEdO/game#7801 */

@@ -7,7 +7,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { flowTestSchema } from '../data/schemas/grammaire/mecanique/tests';
 import type { Combatant } from '../engine/types';
 import { hasTalent } from '../engine/canauxDeMagie';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { testOuvert } from './testDeScene.testkit';
@@ -20,13 +20,13 @@ const CHARS = {
   agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
 };
 
-const hero = (talents: Combatant['talents']): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'h1', label: 'h1', camp: 'groupe',
+const hero = (talents: Combatant['talents']): Combatant => (combattantDeTest({
+  id: 'h1', label: 'h1', camp: 'groupe',
   characteristics: { ...CHARS },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: 'charme', characteristic: 'sociabilite', advances: 5 }], talents, items: [], weapons: [], psychState: [], engagedWith: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-}) as unknown as Combatant);
+}));
 
 describe('`FlowTest.easierIf.hasTalent` : un id de Talent (#1924)', () => {
   beforeEach(() => {

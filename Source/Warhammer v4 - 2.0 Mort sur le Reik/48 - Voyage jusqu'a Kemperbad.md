@@ -20,11 +20,9 @@ Si les deux groupes se trouvent à Kemperbad en même temps, il y a de fortes ch
 
 La Main Pourpre n'a pas oublié l'existence du *Magister Impedimentae*, et la pression de la hiérarchie se fait de plus en plus forte, tandis que le double de Lieberung et son prétendu héritage continuent d'échapper au culte. Les agents de la Main Pourpre repèrent les aventuriers dès leur arrivée à Kemperbad, et les suivent jusqu'à leur auberge.
 
-Pendant que les aventuriers se relaxent autour d'un repas ou de quelques boissons, un membre du personnel de l'auberge leur apporte une lettre. L'enveloppe est cachetée avec de la cire violette, et estampillée d'un sceau semblable à une empreinte
+Pendant que les aventuriers se relaxent autour d'un repas ou de quelques boissons, un membre du personnel de l'auberge leur apporte une lettre. L'enveloppe est cachetée avec de la cire violette, et estampillée d'un sceau semblable à une empreinte de main. En l'ouvrant, les aventuriers découvrent qu'elle contient une mèche de cheveux, celle-là même qui fut volée à l'un des Personnages lors de leur dernière visite à Kemperbad ; ils trouvent également une lettre délivrant le message suivant :
 
-<span id="page-64-0" data-folio="65"></span>de main. En l'ouvrant, les aventuriers découvrent qu'elle contient une mèche de cheveux, celle-là même qui fut volée à l'un des Personnages lors de leur dernière visite à Kemperbad ; ils trouvent également une lettre délivrant le message suivant :
-
-Cher ami,
+<span id="page-64-0" data-folio="65"></span>Cher ami,
 
 Nous ne pouvons plus nous permettre de laisser cette situation s'éterniser. Le Cercle intérieur a des choses bien plus importantes à faire que de courir après un Magister Impedimentae en cavale. Ceci est notre dernier avertissement. Amenez les 20 000 Couronnes d'or à Altdorf avant la fin de la semaine ; à moins que vous ne préfériez les délivrer en personne à Middenheim. N'essayez pas de vous enfuir, ou nous ferons en sorte que vous viviez juste assez longtemps pour supplier qu'on vous achève. À très bientôt...
 

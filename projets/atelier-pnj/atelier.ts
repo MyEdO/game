@@ -185,7 +185,7 @@ export function etapeFermee(espece: string, parcours: Parcours): { id: string; r
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.niveau, label: l.label }));
 
 /** Le libellé de l'entrée `id` de la collection `cle`. */
-export const libelleDe = (cle: 'careers' | 'species' | 'spells' | 'mutations' | 'trappings' | 'skills' | 'talents' | 'traits' | 'creatures' | 'books', id: string): string => entreeDe(cle, id, catalogue())?.label ?? id;
+export const libelleDe = (cle: 'gods' | 'careers' | 'species' | 'spells' | 'mutations' | 'trappings' | 'skills' | 'talents' | 'traits' | 'creatures' | 'books', id: string): string => entreeDe(cle, id, catalogue())?.label ?? id;
 
 /** L'entrée `id` est-elle au catalogue, dans la collection `cle` ? */
 export const auCatalogue = (cle: 'creatures' | 'skills' | 'talents' | 'traits' | 'spells' | 'mutations' | 'trappings' | 'species', id: string): boolean => entreeDe(cle, id, catalogue()) !== undefined;
@@ -260,9 +260,9 @@ export function brouillonDuPJ(espece: string, carriere: string, graine: number, 
 }
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
-/** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
-export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
-  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
+/** Les divinités qu'offre la carrière `carriere` à l'espèce `espece` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
+export const divinitesOffertes = (carriere: string, espece: string): { id: string; label: string }[] =>
+  divinitesDeLaCarriere(carriere, espece, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */

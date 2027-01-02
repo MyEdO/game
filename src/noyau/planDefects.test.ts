@@ -118,6 +118,22 @@ describe('une PIÈCE, c’est un sol ENCLOS de murs — jamais un sol d’un mat
     expect(defects).toHaveLength(1);
     expect(defects[0].family).toBe('zone-debordante');
     expect(defects[0].at.kind === 'zone' && defects[0].at.tiles).toEqual([{ x: 2, y: 2, z: 0 }]);
+    expect(defects[0].message).toContain('1 sans plancher');
+    expect(defects[0].message).not.toContain('hors des murs');
+  });
+
+  // #953
+  it('la trémie d’une volée est de la pièce close qu’elle perce ; sans la cote de la volée, le même vide déborde', () => {
+    const w = 8, h = 5;
+    const etage = new Array(w * h).fill('plancher');
+    etage[2 * w + 2] = 'vide';
+    const galerie: SceneEffectZone = { ...zoneRect('galerie', 'Galerie', 1, 1, 3, 3, 'interior'), z: 1 };
+    const auxDeuxEtages = (z0: Scene['layers'][number]) => makeScene(w, h, [z0, { z: 1, tiles: etage }], [galerie], murs(1, 1, 3, 3).map((m) => ({ ...m, z: 1 })));
+    const z0 = new Array(w * h).fill('plancher');
+    const height = new Array<number>(w * h).fill(0);
+    height[2 * w + 2] = 4;
+    expect(zoneDefects(auxDeuxEtages({ z: 0, tiles: z0, height }))).toEqual([]);
+    expect(zoneDefects(auxDeuxEtages({ z: 0, tiles: z0 })).map((d) => d.family)).toEqual(['zone-debordante']);
   });
 });
 
@@ -235,7 +251,7 @@ function scenePorteDevant(derriere: string, hauteur: number): Scene {
 }
 
 /** Plain-pied 8×8 de plancher, une croisée franchissable ISOLÉE qui porte une hauteur de suspension
- *  (`WallSeg.suspendu`, EDO 09 l.153) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
+ *  (`WallSeg.suspendu`, EDO 09 l.151) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
 function sceneSuspensionHorsSaut(): Scene {
   const w = 8, h = 8;
   return makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], [], [{ x: 5, y: 5, side: 'N', window: true, crossable: true, allege: 1, suspendu: 2 }]);

@@ -58,7 +58,7 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 
 /** Forme de CHAQUE option de la grammaire (`formulaSchema`, `formulaSinSchema` —
  *  `grammaire/valeurs/formules.ts`). La totalité se vérifie par énumération du schéma
- *  (`GameOpEditor.formule-totale.test.tsx`). */
+ * . */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'blessuresRestantes' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'

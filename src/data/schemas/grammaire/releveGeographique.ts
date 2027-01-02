@@ -9,7 +9,7 @@ import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 import { richesseDuLieuSchema } from '../defs-scenes/worldmap';
 
-/** Des hommes d'armes en nombre, et leur qualité. MSRC 40 l.269-274 ; LSS 15 l.140-144 */
+/** Des hommes d'armes en nombre, et leur qualité. MSRC 40 l.267-272 ; LSS 15 l.140-144 */
 export const troupeSchema = nommerChamps(z.strictObject({
   effectif: z.number().int().positive(),
   qualite: enumNomme({ a: 'soldats entraînés et équipés', b: 'troupes moyennes', c: 'troupes mal entraînées' }),

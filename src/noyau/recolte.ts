@@ -197,7 +197,7 @@ export const flowDuRetour = (c: Chasse): FlowDeScene => (c.terresGardees ? surLe
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
  *  rien à l'échec, puis la chasse aux Tests qui restent, ou le retour (`flowDuRetour`). Sur un domaine, la prise est un délit,
  *  et la ronde se tire tant que le chasseur en répond ; pris, la ronde a soldé son délit et il ne chasse plus.
- *  DSLF 121 l.17 ; DSLF 131 l.85 ; DSLF 132 l.87 */
+ *  DSLF 121 l.17 ; DSLF 131 l.83 ; DSLF 132 l.87 */
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): FlowDeScene {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);

@@ -512,7 +512,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
     const inventee = sourcesDeLEntreprise(get(), ref);
     return entree({ nature: 'sourceInventee', source: dataLabel(inventee[inventee.length - 1].label) });
   }
-  const standing = Number(step.meta?.standing);
+  const standing = garanti(step.meta?.standing, heroId, 'Statut');
   const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
   return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });
@@ -540,7 +540,7 @@ function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, 
  *  le seul, ou tiré au dé posé (`cleDeDe(0, 'creancier')`) ; la demande du dé tant qu'il n'est pas tombé ; sans autre
  *  créancier, rien. ADE3 09 l.63 ; valeur maison (M24, #5481) */
 function cederLaDette(get: Get, set: Set, ref: RefDeLieu, sorte: string, ancien: string, des: ReadonlyMap<string, number> | undefined, entree: (detail: Parameters<typeof entreeDeDonnee>[1]) => EntreeDuJournal[]): EntreeDuJournal[] | DemandeDe {
-  const autres = (entreeDe('lieuxServices', sorte, catalogueDu(get()))?.creanciers ?? []).filter((c) => c !== ancien);
+  const autres = (entreeDe('lieuxServices', sorte, catalogueDu(get()))?.creanciers ?? []).map((c) => c.nom).filter((c) => c !== ancien);
   if (!autres.length) return [];
   const cle = cleDeDe(0, 'creancier');
   const tire = autres.length === 1 ? 1 : des?.get(cle);

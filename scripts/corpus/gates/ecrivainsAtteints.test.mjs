@@ -56,6 +56,7 @@ const ATTENDU = {
   ],
   typecheck: [],
   lint: [],
+  'lint:types': [],
   // La purge des captures périmées du lanceur efface dans `node_modules/.cache`, jamais dans l'arbre versionné.
   test: [
     'scripts/guards/lib/purgerPerimes.mjs',
@@ -193,6 +194,14 @@ const ATTENDU = {
     // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
     // que ses fonctions PURES sur des textes en mémoire, l'arbre n'est jamais écrit.
     'scripts/raw/reparer-mobilier.mjs',
+    // +1 le 2026-12-31 (#5461) : la sonde des ancres de page, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses
+    // fonctions PURES sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/sonde-ancres.mjs',
+    // +1 le 2026-12-31 (#5395) : la réparation des paragraphes coupés, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses
+    // fonctions PURES sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-paragraphes.mjs',
     // +1 le 2026-09-23 (#1739) : la sonde des titres d'entrée, ACQUISE par l'import de son banc — elle
     // lit le PDF dans un dossier `mkdtempSync` d'os.tmpdir(), et son `--json` refuse tout chemin sous
     // le dépôt ; le banc n'appelle que ses fonctions PURES sur des fixtures, l'arbre n'est jamais écrit.
@@ -338,8 +347,8 @@ const ATTENDU = {
     "scripts/test/verrou.mjs",
   ],
   // #5041, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : les verdicts verts et le paquet du jugement vont sous
-  // `node_modules/.cache/interieurs-des-villes/` ; `protectionWorktree.mjs` vient du greffon de prose, comme ci-dessous.
-  'villes:interieurs': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/interieurs-des-villes.mjs', 'scripts/web/paquet-du-noyau.mjs'],
+  // `node_modules/.cache/interieurs-des-villes/`.
+  'villes:interieurs': ['scripts/web/interieurs-des-villes.mjs', 'scripts/web/paquet-du-noyau.mjs'],
   // #4929, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'roguelite:construire': ['scripts/web/construire-une-page.mjs'],

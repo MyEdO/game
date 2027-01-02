@@ -3,7 +3,7 @@
  * frappés par `idDeFixtureSousCatalogue`, chacun tirant la météo d'Étape des quatre saisons du calendrier hors les deux
  * saisons :
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
- *   Mouvement ≥ 6 : moitié (EDOC 050 l.7) ; le décalage de latitude de la région (EDOC 052 l.17-21) ;
+ *   Mouvement ≥ 6 : moitié (EDOC 050 l.7) ; le décalage de latitude de la région (EDOC 052 l.17) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
  * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
@@ -156,21 +156,21 @@ const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: Ran
 export const LIVRE_DES_DEUX_SAISONS = {
   profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], ...COMMUN },
   saisons: [
-    saisonDeFixture(SAISON_SECHE, { mois: 4, jour: 17 }, [{ min: 1, max: null, temps: { id: 'sec' } }]),
-    saisonDeFixture(SAISON_INONDEE, { mois: 10, jour: 17 }, [{ min: 1, max: null, temps: { id: 'pluie' } }]),
+    saisonDeFixture(SAISON_SECHE, { mois: 'sommerzeit', jour: 17 }, [{ min: 1, max: null, temps: { id: 'sec' } }]),
+    saisonDeFixture(SAISON_INONDEE, { mois: 'ulriczeit', jour: 17 }, [{ min: 1, max: null, temps: { id: 'pluie' } }]),
   ],
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
 
 /** Le début et le froid de chaque saison du calendrier d'une fixture (`saisonSchema`), déclarés par la fixture et jamais
- *  lus à `weather.json` : le printemps, froid, s'ouvre le 20 Vorhexen (index 11), l'été le 1er Pflugzeit (2), au
- *  lendemain de Mitterfruhl, l'automne le 5 Vorgeheim (5) et l'hiver, froid, le 12 Brauzeit (8). Un jour intercalaire
+ *  lus à `weather.json` : le printemps, froid, s'ouvre le 20 Vorhexen, l'été le 1er Pflugzeit, au
+ *  lendemain de Mitterfruhl, l'automne le 5 Vorgeheim et l'hiver, froid, le 12 Brauzeit. Un jour intercalaire
  *  tombe dans la saison de la veille (`periodeALaDate`) : Mitterfruhl reste au printemps, et l'époque (Hexenstag,
  *  minute 0) y tombe. */
 export const CALENDRIER_DE_FIXTURE = {
-  printemps: { debut: { mois: 11, jour: 20 }, froide: true },
-  ete: { debut: { mois: 2, jour: 1 } },
-  automne: { debut: { mois: 5, jour: 5 } },
-  hiver: { debut: { mois: 8, jour: 12 }, froide: true },
+  printemps: { debut: { mois: 'vorhexen', jour: 20 }, froide: true },
+  ete: { debut: { mois: 'pflugzeit', jour: 1 } },
+  automne: { debut: { mois: 'vorgeheim', jour: 5 } },
+  hiver: { debut: { mois: 'brauzeit', jour: 12 }, froide: true },
 } as const satisfies Record<Season, { debut: SaisonDeMeteo['debut']; froide?: true }>;
 
 /** Les quatre saisons du calendrier de fixture (`CALENDRIER_DE_FIXTURE`), chacune tirant `entries` au dé `die`. */
@@ -185,11 +185,11 @@ export const saisonsDuCalendrierDeFixture = (entries: RangeesDeSaison, die?: Dic
 export const meteoAuCalendrierDeFixture = (meteo: Catalogue['weather.json'], entries: RangeesDeSaison, die?: DiceSpec): Catalogue['weather.json'] =>
   ({ ...meteo, saisons: [...saisonsDuCalendrierDeFixture(entries, die), ...meteo.saisons.filter((s) => !s.debut)] });
 
-/** Les douze mois d'un calendrier de fixture, de 30 jours chacun, sous lesquels se jugent les débuts de
- *  `CALENDRIER_DE_FIXTURE` (`jourDuCalendrierSchema`). */
-export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = Array.from({ length: 12 }, (_, i) => ({
-  id: `mois-${i}`, type: 'calendarMonths', label: `Mois ${i}`, jours: 30, source,
-}));
+/** Les douze mois impériaux, de 30 jours chacun, sous lesquels se jugent les débuts de `CALENDRIER_DE_FIXTURE`
+ *  (`jourDuCalendrierSchema`). */
+export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = [
+  'nachhexen', 'jahrdrung', 'pflugzeit', 'sigmarzeit', 'sommerzeit', 'vorgeheim', 'nachgeheim', 'erntezeit', 'brauzeit', 'kaldezeit', 'ulriczeit', 'vorhexen',
+].map((id) => ({ id, type: 'calendarMonths', label: `Mois ${id}`, jours: 30, source }));
 
 /** Le catalogue `cat`, les saisons de sa météo remplacées par celles du calendrier de fixture, qui tirent le Beau temps :
  *  la saison d'une date se lit au calendrier de la fixture. */

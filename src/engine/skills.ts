@@ -124,18 +124,18 @@ export function effectiveSkillCharKey(
   cat: Catalogue = catalogueDuProcessus(),
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
-  if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
+  if (explicit) return caracteristiqueSubstituee(c, explicit, cat);
   const sk = ref ? competencesTenues(c).find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
-  return caracteristiqueSubstituee(c.traits, ck, cat);
+  return caracteristiqueSubstituee(c, ck, cat);
 }
 
 /** Le DR auquel un Trait de `c` réussit d'office le Test `sujet` (`reussiteDOffice`), `null` quand son dé se jette : la
  *  Caractéristique effective du Test n'est pas des siennes, ou le profil dont `c` est l'instance porte ce Trait et
  *  l'imprime. LDB 85 l.142 ; CRB 115 l.70 ; CRB 106 l.183 ; MyEdO/game#7422 */
 export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogue): number | null {
-  const trait = traitALaCapacite(c.traits, 'reussiteDOffice', cat)?.id;
+  const trait = traitALaCapacite(c, 'reussiteDOffice', cat)?.id;
   const reussite = entreeDe('traits', trait, cat)?.capabilities?.reussiteDOffice;
   if (!reussite) return null;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
@@ -291,7 +291,7 @@ export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adve
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme' | 'enDefense'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
- *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
+ *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.67 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
 export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur' | 'moyen', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const valeurs = membres.map((m) => testValue(m, sujet, undefined, cat));
   const moyenne = valeurs.reduce((n, v) => n + v, 0) / valeurs.length;

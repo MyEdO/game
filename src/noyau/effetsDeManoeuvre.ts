@@ -58,7 +58,7 @@ import {
   seuilsDeSauvegarde,
 } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -95,7 +95,16 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { flowHasFreeAttack } from '../engine/marcheDuFlux';
-import { flowPorteUneOp, issuesDuFlow, walkFlow, repartitionHorsDuLancer, type BrancheOuverte, type Flow, type NoeudABranches } from '../engine/flowCore';
+import {
+  flowPorteUneOp,
+  issuesDuFlow,
+  walkFlow,
+  repartitionHorsDuLancer,
+  type BrancheOuverte,
+  type Flow,
+  type NoeudABranches,
+  branchesDuTest,
+} from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
@@ -235,7 +244,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
       return [];
     }
   }
-  const destin = destinAvantLesDegats(tgt, touche.destin, cat);
+  const destin = destinAvantLesDegats(get(), tgt, touche.destin);
   if (destin === 'offert') {
     ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', touche: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
     return [];
@@ -263,7 +272,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !!t.pos &&
       !!c.pos &&
       auContact(scene, c, t, cat) &&
-      sizeGap(c.size, t.size, cat) >= ecart,
+      sizeGap(tailleCourante(c), tailleCourante(t), cat) >= ecart,
   );
 }
 
@@ -278,14 +287,14 @@ const gratuitesJouees = (c: Combatant, ids: readonly string[]): number => ids.re
 
 /** PRIX de l'attaque `def` pour `c`, en Avantage et en Mouvement — SOURCE UNIQUE lue par `availableAttacks` (option du
  *  héros, débitée au commit) et par l'IA (`aiCreatureFreeAttacks`) ; une manœuvre offerte (`offreDeManoeuvre`) n'en coûte
- *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 47 l.183 */
+ *  aucun. LDB 85 l.387 ; LDB 85 l.314 ; CRB 115 l.374 ; ZI 47 l.175 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
-  if (maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
+  if (maneuverPaidByMovement({ traits: traitsPortes(c, cat) }, def.id, cat) && battle.movementUsed === 0) return { advantage: 0, movement: true };
   const freres = manoeuvresDesTetes(c, def, cat);
   return { advantage: offreDeManoeuvre(c, def) || (freres && gratuitesJouees(c, freres) > 0) ? 0 : def.coutEnAvantage, movement: !!def.movement };
 }
 
-/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 47 l.183 */
+/** L'effet de `c` qui lui offre la manœuvre `def` sans dépenser d'Avantage (`ActiveEffect.manoeuvreOfferte`). ZI 47 l.175 */
 export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): ActiveEffect | undefined =>
   effetsAgissants(c).find((e) => e.manoeuvreOfferte?.manoeuvre === def.id);
 
@@ -358,7 +367,7 @@ const seConduitPar = (o: GameOp): boolean => o.op === 'avancerLaCoque' || o.op =
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? branchesDuTest(n).map(([, branche]) => branche) : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
 
 /** Les ops de chaque issue d'une manœuvre aux effets `effets` (`maneuverEffects`). */
 const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][] =>
@@ -651,7 +660,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
       const { cout } = poste;
       const refus = w && refusDeLaPiece(battle.combatants, w.uid, cat);
     // Pièce INDIRECTE (mortier/catapulte, `w.indirect`) : vise une CASE (placeur de zone), pas un combattant
-    // (AA 78 l.35/37). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
+    // (AA 78 l.33/35). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
       if (w) out.push({ id: tenue ? 'poste' : `poste:${poste.item.uid}`, label: `Servir ${w.label}${rang}${cout ? ` (${cout.points} ${jaugeDuCatalogue(cout.en.id, cat).label})` : ''}`, icon: 'action/servir-l-engin', ...(piece ? { targeting: 'zone', kind: piece.kind, def: piece.def, modeDAvantage: piece.modeDAvantage } : { targeting: 'melee' }), weaponUid: w.uid, ...(tenue ? {} : { pieceATenir: poste.item.uid }), ...(refus ? { refus } : {}), cost: { action: true, advantage: piece?.avantage ?? 0 }, ...(w.indirect && !piece ? { indirect: true } : {}) });
   }
   // (3) « Au Contact » (`refusAuContact`). LDB 62 l.174

@@ -32,7 +32,7 @@ const DOM_VOCAB_FIELDS = new Set(['key', 'code', 'tagName']);
  *  registres et par `slugId`. Une MAJUSCULE INITIALE, un ACCENT ou une ESPACE ne peuvent donc pas
  *  appartenir à un id : c'est du libellé. Le critère est structurel (forme du texte), pas une liste.
  *  Deux formes de CODE échappent au critère, par leur forme aussi : le NOM d'un type d'erreur
- *  (`'AbortError'` de `DOMException.name`, `fsPersist.ts` — un identifiant en casse de chameau fini
+ *  (`'AbortError'` de `DOMException.name` — un identifiant en casse de chameau fini
  *  par `Error`, vocabulaire des normes ECMAScript/WebIDL), et un jeton de grammaire entre accolades
  *  (`'{clé}'`, segment de chemin de `src/data/schemas/grammaire/descente.ts`). Toute AUTRE casse de
  *  chameau reste un libellé candidat : `'InfMoyenne'` (`HarvestSize`) en est un.

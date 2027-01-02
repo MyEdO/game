@@ -34,8 +34,13 @@ import {
   planEnVue,
   porteurDeLaFiche,
   renvoyable,
+  iconeDeLObjet,
   renvoyableDeLObjet,
   possessionsEnVue,
+  dessinDuSort,
+  porteurParId,
+  presenteeDeLaRef,
+  sortPresente,
   rangeSpecLabel,
   refKey,
   refusDeFixerLaProgression,
@@ -67,15 +72,18 @@ import {
   paDeLaPiece,
   jusquAuxPenitences,
   isPrayerFamily,
+  iconeDuRenvoi,
 } from '../noyau/index';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, faitsDuSort, terme } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
-import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { enPhrase, elision, listeEt, t, type MsgKey } from '../i18n';
+import { faitDit, type Fait } from './faits';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import {
   avecCout,
@@ -114,6 +122,7 @@ import {
   profilDeLaFiche,
   voletDuTerme,
 } from './enTeteDeLaFiche';
+import { achatPresente, enRang, presentationDuSort } from './presentation';
 
 /** Les sections du statbloc, dans l'ordre où il les montre (l'Atelier des PNJ, #3678), et la clé du catalogue de
  *  leur bandeau. */
@@ -189,8 +198,8 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
   const trait = (id: string, r: Renvoyable, o: AchatsDuHeros['vue']['traits'][number] | undefined): Puce => {
     const offre = o && { ...o, cout: o.cost };
     return {
-      ...ouvrir(terme(puce(id, r.libelle, o?.sansEffetEnJeu && !o.owned ? t('ecran.progression.sansEffet') : null), r, cat), () => voletDuTerme(id, r, (r.renvoi && entreeDe('traits', r.renvoi.id, cat)?.icon) ?? ICONE_DE_REGLE, cat, {
-        faits: o ? [[t('ecran.progression.niveau'), String(o.niveau)], ...(o.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')] as [string, string]] : [])] : [],
+      ...ouvrir(terme(puce(id, r.libelle, o?.sansEffetEnJeu && !o.owned ? t('ecran.progression.sansEffet') : null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
+        faits: o ? [faitDit('ecran.progression.niveau', String(o.niveau)), ...(o.sansEffetEnJeu ? [faitDit('ecran.progression.effet', t('ecran.progression.effet.aucun'))] : [])] : [],
         gestes: apprendre(offre),
       })),
       ...(offre ? { page: entite(id, r.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
@@ -198,29 +207,38 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
   };
   /** Le geste qui désigne, sans achat, pour l'emplacement à choix `o` ce que le héros a déjà. */
   const designer = (o: { entry: string; geste: GesteFermable['geste'] } | undefined) => (o ? [boutonDeGeste('designer', t('ecran.progression.designer', { emplacement: o.entry }), o.geste, null)] : []);
-  const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined, emplacement?: Parameters<typeof designer>[0]): Puce => {
+  const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined, emplacement?: Parameters<typeof designer>[0], nouvelle?: RefDesignee): Puce => {
+    const achat = offre && achatSurLaLigne(t('ecran.progression.pas', { pas }), offre, cat);
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
+    const faits: Fait[] = [{ nom: c.libelle, valeur: valeurOuTiret(c.valeur), icone: iconeDuRenvoi({ categorie: 'characteristics', id: k }, cat) }, faitDit('ecran.progression.augmentations', aug ?? '0'), ...(valeur === null ? [] : [faitDit('ecran.statbloc.test', String(valeur))])];
+    const nommee = terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat);
     return {
-      ...ouvrir(terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
-        faits: [[c.abrege, valeurOuTiret(c.valeur)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
+      ...ouvrir({ ...nommee, apercu: apercuDuRenvoyable(r, cat, null, faits) }, () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
+        faits,
         gestes: [...augmenter(offre), ...designer(emplacement)],
       })),
       page: entite(id, r.libelle, [
         puce('caracteristique', c.abrege, String(c.valeur)),
         puce('augmentations', t('ecran.progression.augmentations'), aug),
-        ...(offre ? [achatSurLaLigne(t('ecran.progression.pas', { pas }), offre, cat)] : []),
+        ...(achat ? [nouvelle ? achatPresente(achat, 'skills', nouvelle, cat) : achat] : []),
       ]),
     };
   };
+  const lanceur = porteurParId(etat, f.id);
+  /** Le sort `x` en puce, son dessin dans les mains du porteur. */
+  const peint = (p: Puce, x: EntreeDeLaFiche): Puce => { const s = lanceur && entreeDe('spells', x.renvoi?.id, cat); return s ? { ...p, dessin: dessinDuSort(s, lanceur, cat) } : p; };
   /** Les prières (`priere`), ou les autres sorts, qu'il peut apprendre, chacun à son prix au bout de sa ligne. */
   const sortsAApprendre = (priere: boolean): Element[] => aApprendre((achats?.sorts ?? []).filter((o) => isPrayerFamily(entreeDe('spells', o.sort, cat)!.famille) === priere).map((o) => {
     const id = `sort/offert/${o.id}`;
     const r = renvoyable('spells', o.sort, o.label, cat);
-    return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
+    return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [{ ...achatSurLaLigne(libelleDApprendre(o), o, cat), ...(lanceur ? { presentation: presentationDuSort(sortPresente(entreeDe('spells', o.sort, cat)!, lanceur, cat), cat) } : {}) }]) };
   }));
   const competences = f.competences.map((c) => refKey(c.id, c.spec));
   const talents = f.talents.map((x) => refKey(x.id, x.spec));
+  const engagees = [...f.talents.map((x) => ['talents', x] as const), ...f.competences.map((x) => ['skills', x] as const)].flatMap(([categorie, x]) => presenteeDeLaRef(categorie, x, cat).presentee ?? []);
+  /** Les offres `offres` de `categorie`, celles qui ont leur écran dans l'ordre où il les montre (`enRang`). */
+  const aPresenter = <T extends { ref: RefDesignee }>(categorie: 'skills' | 'talents', offres: readonly T[]): T[] => enRang(offres.map((o) => ({ ...o, ...presenteeDeLaRef(categorie, o.ref, cat) })), cat, engagees);
   return {
     attaques: f.armes.map((a, i) => ({
       type: 'entite', id: `arme/${i}`, ton: 'neutre', nom: a.libelle,
@@ -241,8 +259,8 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
       ...f.competences
         .map((c, i) => competence(`competence/${competences[i]}`, c, c.caracteristique, c.avances, c.valeur, achats?.competences.get(competences[i]), achats?.designations.competences.get(competences[i])))
         .sort((a, b) => parLibelle(a.libelle, b.libelle)),
-      ...aApprendre([...achats?.competences ?? []].filter(([cle]) => !competences.includes(cle))
-        .map(([cle, o]) => competence(`competence/${cle}`, renvoyable('skills', o.ref.id, o.label, cat), o.caracteristique, o.points, null, o))),
+      ...aApprendre(aPresenter('skills', [...achats?.competences ?? []].flatMap(([cle, o]) => (competences.includes(cle) ? [] : [{ ...o, cle }])))
+        .map(({ cle, ...o }) => competence(`competence/${cle}`, renvoyable('skills', o.ref.id, o.label, cat), o.caracteristique, o.points, null, o, undefined, o.ref))),
     ],
     talents: [
       ...talentsDeLaFiche(f, cat).map((p, i) => {
@@ -254,10 +272,10 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
           ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
         };
       }),
-      ...aApprendre([...achats?.talents ?? []].filter(([cle]) => !talents.includes(cle)).map(([, o]) => {
+      ...aApprendre(aPresenter('talents', [...achats?.talents ?? []].flatMap(([cle, o]) => (talents.includes(cle) ? [] : [o]))).map((o) => {
         const id = idDuTalent(o.ref);
         const r = renvoyable('talents', o.ref.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
+        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatPresente(achatSurLaLigne(libelleDApprendre(o), o, cat), 'talents', o.ref, cat)]) };
       })),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
@@ -277,7 +295,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
         const o = x.renvoi && achats?.composants.get(x.renvoi.id);
         const prix = o && formatMoney(o.prix);
         return {
-          ...ouvrir(terme(puce(id, x.libelle, null), x, cat), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { faits: faitsDuSort(x.renvoi, cat), gestes: o ? [boutonDeGeste('composant', avecCout(t('ecran.progression.acheterUnComposant'), { prix: o.prix }), o.geste, humanizeRefus(o.refus, cat))] : [] })),
+          ...ouvrir(peint(terme(puce(id, x.libelle, null), x, cat), x), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { faits: faitsDuSort(x.renvoi, cat), gestes: o ? [boutonDeGeste('composant', avecCout(t('ecran.progression.acheterUnComposant'), { prix: o.prix }), o.geste, humanizeRefus(o.refus, cat))] : [] })),
           ...(o && prix ? { page: entite(id, x.libelle, [{ ...boutonDeGeste('acheter', t('ecran.progression.composant'), o.geste, humanizeRefus(o.refus, cat)), detail: prix }]) } : {}),
         };
       }),
@@ -290,7 +308,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
         return ouvrir(terme(e, r, cat), () => voletDuTerme(e.id, r, ICONE_DE_REGLE, cat));
       }),
         ...(f.prieres.length ? [ligne('groupe/prieres', t('ecran.statbloc.prieres'))] : [])] : []),
-      ...entrees('priere', f.prieres, ICONE_DE_SORT),
+      ...entrees('priere', f.prieres, ICONE_DE_SORT).map((p, i) => peint(p, f.prieres[i])),
       ...sortsAApprendre(true),
     ],
     possessions: [
@@ -328,8 +346,8 @@ function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[
   const groupe = (id: string, titre: string, puces: Puce[]): RangeeDeLaFoi[] => (puces.length ? [ligne(`groupe/${id}`, titre), ...puces] : []).map((element) => ({ element }));
   return [
     { element: puce('foi/culte', t('ecran.fiche.culte'), foi.culte.libelle) },
-    { element: puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(peche), peche ? t('offre.colere', { n: peche, s: pluriel(peche) }) : null), fiche: { category: 'characteristics', id: 'peche' } },
-    ...groupe('commandements', t('codex.fiche.commandements'), foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })))),
+    { element: puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(peche), peche ? t('offre.colere', { n: peche }) : null), fiche: { category: 'characteristics', id: 'peche' } },
+    ...groupe('commandements', t('codex.fiche.commandements'), foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche })))),
     ...groupe('penitences', t('codex.fiche.penitences'), foi.penitences.map((p) => puce(`foi/penitence/${p.id}`, p.libelle, null))),
     ...(date === null ? [] : [{ element: puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite', { le: elision('le', date), date })) }]),
     ...groupe('dues', t('ecran.fiche.penitenceDue'), foi.dues.map((d, i) => puce(`foi/due/${i}`, d.leve, jusquAuxPenitences(d.reste)))),
@@ -339,7 +357,7 @@ function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[
 /** « Infraction (<dieu>) : N Points de Péché », ce que `faits` coûteraient à `c` (`avertissementDInfraction`), `null` sans infraction. LDB 40 l.31 */
 export function trahison(etat: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant | undefined, faits: readonly FaitAccompli[]): string | null {
   const a = c && avertissementDInfraction(c, faits, etat.gameTime, catalogueDu(etat));
-  return a ? t('infraction.trahit', { dieu: a.dieu, n: a.peche, s: pluriel(a.peche) }) : null;
+  return a ? t('infraction.trahit', { dieu: a.dieu, n: a.peche }) : null;
 }
 
 /** Les Atouts et Défauts de l'arme `a`, la `i`-ième de la fiche, chacun en puce (`qualite/<j>`) qui s'ouvre au volet
@@ -481,7 +499,7 @@ export function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: 
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),
-        faits: lieu.pa === null ? [] : [[t('ecran.fiche.pa'), String(lieu.pa)]],
+        faits: lieu.pa === null ? [] : [faitDit('ecran.fiche.pa', String(lieu.pa))],
         parts: candidats.length ? [choix('porter', t('ecran.fiche.peutPorter'), candidats, 'liste')] : [],
       }), ou);
     }
@@ -490,7 +508,7 @@ export function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: 
     const nom = itemLabel(it, cat);
     return {
       ...puce(id, libelle, nom, null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } },
-      apercu: apercuDuRenvoyable(renvoyableDeLObjet(it, nom, cat), cat),
+      apercu: apercuDuRenvoyable(renvoyableDeLObjet(it, nom, cat), cat), icone: iconeDeLObjet(it, cat),
     };
   };
   const armure = entite('armure', t('ecran.fiche.armure'), [

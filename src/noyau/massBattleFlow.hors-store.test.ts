@@ -1,5 +1,6 @@
+import { resolution } from '../engine/resolution.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees } from './banc.testkit';
 import { armyMight, armyStartMight, fermetureDuRoundSuivant, massBattleTrackHit } from './chocDeBataille';
@@ -14,11 +15,11 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { etapeCourante } from './cargaison.testkit';
-import * as activites from '../engine/activities';
+import * as resolutions from '../engine/resolutionDActivite';
 import { secondReadOf } from './jetDeLEtape';
 import type { CascadeRoll } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
-import { catalogueDeBataille, effet, reussite, scene, sceneId } from './batailleDeMasse.testkit';
+import { auFait, catalogueDeBataille, effet, scene, sceneId, source } from './batailleDeMasse.testkit';
 import {
   A,
   aguerri,
@@ -42,7 +43,7 @@ import {
   start,
 } from './batailleRangee.testkit';
 
-beforeEach(rouvrirLeBanc);
+beforeEach(() => rouvrirLeBanc());
 
 describe('amorcerLaBataille / état', () => {
   it('interlude ouvert : la prépa reste DANS l\'interlude (« Interlude c\'est interlude ») — écran interlude, phase prep', () => {
@@ -345,7 +346,7 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     const e = etape()!;
     const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
     const double = garanti([11, 22, 33, 44, 55, 66, 77, 88].find((d) => (ou === 'entre' ? d > bas && d <= haut : d > haut)), ou, 'double de fixture');
-    const espion = vi.spyOn(activites, 'matchBattleOutcomes');
+    const espion = vi.spyOn(resolutions, 'issueDActivite');
     jeter(double);
     const { issue } = garanti(espion.mock.calls[0], ou, 'bandes lues')[1];
     espion.mockRestore();
@@ -365,6 +366,26 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     jeter(haut);
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
     expect(mbState().activitiesDone).toContain('infiltration');
+  });
+
+  it('le Test de la préparation dit son Activité à la ligne « Tests » d’un Talent (LDB 10 l.747 ; ADE II 28)', () => {
+    const livre = livreDe(catalogueDeBataille);
+    const talent = { id: 'talent-du-banc', type: 'talents', label: 'Talent', source, max: 1, test: { matches: [{ skill: { id: 'discretion' }, donne: 'drParNiveau', when: { kind: 'testDActivite', activite: { id: 'infiltration' } } }] } };
+    const catalogue = catalogueDeTest({ ...livre, 'talents.json': [...(livre['talents.json'] ?? []), talent] } as LivreDeTest);
+    const dr = (id: string, prealable: string, talents: Combatant['talents']) => {
+      rouvrirLeBanc(catalogue);
+      start({}, partyWithWarLore().map((h) => ({ ...h, talents })));
+      prep(prealable);
+      jeterAuDR(2);
+      prep(id);
+      const e = etape()!;
+      expect([e.meta?.activite, e.teste]).toEqual([id, { skill: { id: 'discretion' } }]);
+      banc.getState().jetLancer('cascade', e.id);
+      banc.getState().jetImposerLeResultat('cascade', 1, e.id);
+      return (etape()!.result as CascadeRoll).sl;
+    };
+    const apport = (id: string, prealable: string) => dr(id, prealable, [{ talentId: 'talent-du-banc', times: 1 }]) - dr(id, prealable, []);
+    expect([apport('infiltration', 'planification'), apport('sabotage', 'reperage')]).toEqual([1, 0]);
   });
 });
 
@@ -420,8 +441,8 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
       'activities.json': [
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
-          test: { characteristic: 'initiative', difficulty: 'intermediaire' }, generalDownOn: 'stupefying',
-          issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+          generalDownOn: 'stupefying',
+          resolution: resolution({ characteristic: 'initiative', difficulty: 'intermediaire' }, [auFait('generalDown', effet('might', -15, 'ennemi'))]),
         }),
       ],
     });
@@ -460,8 +481,7 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
     const livre = livreDe(origine);
     const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
       ...livre['activities.json']!,
-      { ...survol, id: idSurvol, issues: survol.issues!.map((bande) => bande.chains
-        ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
+      { ...survol, id: idSurvol, resolution: JSON.parse(JSON.stringify(survol.resolution).split(JSON.stringify([charge.id])).join(JSON.stringify([idCharge]))) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
     expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toEqual({ motif: 'sceneHorsSituation' });
@@ -552,9 +572,9 @@ describe('Scène de COMBAT — touches ET kills (ADE II 29 l.30)', () => {
     auRound();
     const mb = mbState();
     banc.setState({ massBattle: { ...mb, combatScene: { sceneId: 'charge', hits: 0, hitters: [] } } });
-    const hero = { id: 'h1', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
-    const foe = { id: 'e1', camp: 'ennemis', bodyShape: 'biped' } as unknown as Combatant;
-    const other = { id: 'h2', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
+    const hero = combattantDeTest({ id: 'h1', camp: 'groupe', bodyShape: 'bipede' });
+    const foe = combattantDeTest({ id: 'e1', camp: 'ennemis', bodyShape: 'bipede' });
+    const other = combattantDeTest({ id: 'h2', camp: 'groupe', bodyShape: 'bipede' });
     const g = banc.getState; const s = banc.setState;
     massBattleTrackHit(g, s, hero, foe);
     massBattleTrackHit(g, s, hero, foe);

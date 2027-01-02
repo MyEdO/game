@@ -370,11 +370,9 @@ La pustule se forme en quelques secondes et peut rester en place pendant un cert
 
 **Durée :** Instantanée
 
-D'un geste ample, vous faites pourrir toute la nourriture dans la zone d'effet, la rendant totalement immangeable. Toute
+D'un geste ample, vous faites pourrir toute la nourriture dans la zone d'effet, la rendant totalement immangeable. Toute créature qui consomme la nourriture contaminée par votre malédiction est automatiquement exposée à la Courante galopante (**WFJDR** p. 186). Ce sort est très efficace pour provoquer la famine chez les populations de la surface.
 
-<span id="page-51-0" data-folio="48"></span>créature qui consomme la nourriture contaminée par votre malédiction est automatiquement exposée à la Courante galopante (**WFJDR** p. 186). Ce sort est très efficace pour provoquer la famine chez les populations de la surface.
-
-#### **Souffle pestilentiel**
+#### <span id="page-51-0" data-folio="48"></span>**Souffle pestilentiel**
 
 **NI :** 8
 

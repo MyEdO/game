@@ -1,4 +1,4 @@
-// LDB 09 l.370-374 ; LDB 18 l.342-344 ; MDG 67 l.63, MDG 70 l.5/23
+// LDB 09 l.370-374 ; LDB 18 l.342-344 ; MDG 56 l.79 ; MDG 67 l.63, MDG 70 l.5/23
 import { nomDe } from '../engine/nom';
 import { nomDuNavire } from './carriers';
 import { garanti } from '../lib/garanti';
@@ -11,9 +11,9 @@ import { tireLaCoque } from '../engine/shipCritical';
 import { hasCondition, rentrerDansLaRencontre } from '../engine/conditions';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { fateSaveOrDie } from '../engine/fortune';
-import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
+import { libelleDeDifficulte, type Combatant, type Difficulty, type NavalTraitRef } from '../engine/types';
 import { dropSceneEntrySteps } from './cascade';
 import { jouerLaSequence, monoStep } from './rollSeam';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
@@ -30,18 +30,23 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeJalon, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import type { Applique } from '../engine/faits';
+import { overloadMaxEnc } from '../engine/seaVoyage';
+import { contenanceDuNavire, vesselNavalTraits, hullNavalTraits } from '../engine/navalTraits';
+import { procedureDeLaVoie, premiereVoie } from '../engine/coque';
+import { sizeShipboardEnc, effectiveSize } from '../engine/size';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
  *  la policy `mer-naufrage-natation`. Lu par la rangée de jet et le document que l'hôte rédige. */
 export const swimTestLabel = (diff: Difficulty): PlayerText =>
   t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
 
-// LDB 09 l.370-374
-const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
+/** Le Test de Natation de qui est à l'eau, que la Force joue sans la Compétence. LDB 09 l.370-374 */
+export const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
 
-// LDB 18 l.342-344
+// LDB 18 l.342-344 ; `canot` : MDG 56 l.79
 export type IssueDuNaufrage =
   | { issue: 'inconscient' }
+  | { issue: 'canot' }
   | { issue: 'nage' | 'emporte'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
 
 /** Le document d'un naufrage (MDG 70 l.23) : ses FAITS, les noms vus gelés à l'écriture (`nomDe`), que l'hôte
@@ -53,11 +58,18 @@ export interface DocumentDeNaufrage {
   rivage: { id: string; nom: string } | null;
 }
 
+/** L'issue d'un héros qui touche terre. */
+export const estRescape = ({ issue }: Pick<IssueDuNaufrage, 'issue'>): boolean => issue === 'nage' || issue === 'canot';
+
+/** Qui ne peut pas nager quand son navire coule. LDB 18 l.342-344 */
+const horsDEtatDeNager = (h: Combatant): boolean => isOutOfAction({ ...h, outOfRencontre: false });
+
 /** Ce qu'un naufrage sait dès qu'il coule, porté jusqu'à sa clôture (`finishShipwreck`) : le navire, les héros hors
- *  d'état qui sombrent sans jet, et le rivage. */
+ *  d'état qui sombrent sans jet, ceux du canot (`auCanot`), et le rivage. */
 interface NaufrageEnCours {
   navire: DocumentDeNaufrage['navire'];
   inconscients: string[];
+  canot: string[];
   rivage: MapPlace | undefined;
 }
 
@@ -119,7 +131,7 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
 
 /** Les possessions qui accompagnent `proprietaires` sombrent avec le navire, leurs bêtes noyées : chacune quand le sort de son
  *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants ; celles qui le tiraient (`tireLaCoque`) n'étaient pas à
- *  son bord. MDG 70 l.23 ; ADE3 70 l.49 ; TOS 24 l.9 ; #6877 */
+ *  son bord. MDG 70 l.23 ; ADE3 70 l.47 ; TOS 24 l.9 ; #6877 */
 function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string[]): Applique {
   return get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
     && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId)
@@ -127,8 +139,31 @@ function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string
     .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
 }
 
+/** Ce que portent les canots d'une coque aux Traits `traits`, chacun du modèle choisi à sa pose (`modele`), sinon de celui de la donnée (`canot`,
+ *  `naval-traits.json`), en Enc de ceux qui y montent : leur
+ *  Équipage et leur Contenance, jusqu'au plafond dur. MDG 54 l.21-37, l.71-76 ; MDG 56 l.79 */
+const encDesCanots = (traits: readonly NavalTraitRef[], cat: Catalogue): number => traits.reduce((somme, { id, modele }) => {
+  const deLaDonnee = entreeDe('navalTraits', id, cat)?.canot?.id;
+  if (!deLaDonnee) return somme;
+  const canot = modele?.id ?? deLaDonnee;
+  const contenance = overloadMaxEnc(contenanceDuNavire(canot, undefined, cat), procedureDeLaVoie(premiereVoie(canot, cat), cat), cat);
+  return somme + (entreeDe('vehicles', canot, cat)?.ship?.crew ?? 0) * sizeShipboardEnc(cat).moyenne + contenance;
+}, 0);
+
+/** Ceux de `aBord` qui montent au canot, tant que `enc` les porte, chacun à sa Taille : ceux qui ne peuvent nager d'abord, puis
+ *  dans l'ordre du groupe. MDG 54 l.25-37 ; MDG 56 l.79 */
+function auCanot(aBord: readonly Combatant[], enc: number, cat: Catalogue): string[] {
+  let libre = enc;
+  return [...aBord.filter(horsDEtatDeNager), ...aBord.filter((h) => !horsDEtatDeNager(h))].flatMap((h) => {
+    const pris = sizeShipboardEnc(cat)[effectiveSize(h.size)];
+    if (pris > libre) return [];
+    libre -= pris;
+    return [h.id];
+  });
+}
+
 /** Le navire du groupe coule, au combat, en mer ou au fleuve : celui du trajet, sinon le navire de campagne, perdu avec sa cale ; qui
- *  est à bord nage. MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59 */
+ *  est à bord monte au canot (`auCanot`), ou nage. MDG 56 l.79 ; MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59 */
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
   const { travelPlan, vessel: deCampagne } = get();
@@ -138,14 +173,20 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const shore = shorePlace(get);
   const aboardSet = opts.aboardIds ? new Set(opts.aboardIds) : null;
   const isAboard = (h: Combatant) => (aboardSet ? aboardSet.has(h.id) : !h.dead);
+  const traits = vessel ? vesselNavalTraits(vessel, cat) : hullNavalTraits(travelPlan!.vehicle!, cat);
+  const canot = auCanot(get().party.filter((h) => isAboard(h) && !h.dead), encDesCanots(traits, cat), cat);
 
   const noyades: Applique = [];
   const swimmerIds: string[] = [];
   const inconscients: string[] = [];
   const party = get().party.map((h) => {
     if (!isAboard(h) || h.dead) return h;
-    // LDB 18 l.342-344
-    if (isOutOfAction({ ...h, outOfRencontre: false })) {
+    if (canot.includes(h.id)) {
+      const sauf = { ...h };
+      rentrerDansLaRencontre(sauf);
+      return sauf;
+    }
+    if (horsDEtatDeNager(h)) {
       inconscients.push(h.id);
       const noye = { ...h };
       fateSaveOrDie(noye, { genre: 'noyade' }, null, false, noyades, cat);
@@ -167,11 +208,11 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   dropSceneEntrySteps(get, set);
   get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 
-  const naufrage: NaufrageEnCours = { navire, inconscients, rivage: shore };
+  const naufrage: NaufrageEnCours = { navire, inconscients, canot, rivage: shore };
   if (!stake) { get().ecrireAuJournal(finishShipwreck(get, set, naufrage, [], diff)); return; }
 
   // La clôture (dernière étape validée) exécute `finishShipwreck`.
-  const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients };
+  const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients, canot };
   const steps = get().party.filter((h) => swimmerIds.includes(h.id)).flatMap((h) => monoStep({
     id: `shipwreck-${h.id}`, kind: 'naufrageNatation', icon: 'nautique/natation', label: t('step.natation'),
     actor: h, ligne: { test: SUJET_NATATION }, difficulty: diff, stake, meta,
@@ -179,7 +220,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   jouerLaSequence(get, set, { title: t('wreck.title'), icon: 'nautique/natation', purpose: 'test', steps });
 }
 
-/** Clôture : rescapés = les nageurs dont le Test de Natation a réussi, échouage au
+/** Clôture : rescapés = ceux du canot et les nageurs dont le Test de Natation a réussi, échouage au
  *  rivage le plus proche (`arriverAuLieu`), document du naufrage (`DocumentDeNaufrage`, l'issue de chaque héros dans
  *  l'ordre du groupe), puis `checkPartyWiped`. Renvoie les lignes à journaliser par l'appelant. */
 function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: Nage[], difficulty: Difficulty): EntreeDuJournal[] {
@@ -187,9 +228,10 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
   const heros = get().party.flatMap((h): DocumentDeNaufrage['heros'] => {
     const nage = nages.find((n) => n.id === h.id);
     if (nage) return [{ id: h.id, nom: nomDe(h), issue: nage.success ? 'nage' : 'emporte', test: { roll: nage.roll, target: nage.target, sl: nage.sl, difficulty } }];
+    if (naufrage.canot.includes(h.id)) return [{ id: h.id, nom: nomDe(h), issue: 'canot' }];
     return naufrage.inconscients.includes(h.id) ? [{ id: h.id, nom: nomDe(h), issue: 'inconscient' }] : [];
   });
-  const rescapes = heros.filter((h) => h.issue === 'nage').map(({ id, nom }) => ({ id, nom }));
+  const rescapes = heros.filter(estRescape).map(({ id, nom }) => ({ id, nom }));
   const lines: EntreeDuJournal[] = [];
   lacherLesTraitsDuNavire(get, set);
   if (shore) lines.push(entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes, rivage: designeLeLieu(get().worldMap, shore.id) }));
@@ -221,8 +263,9 @@ export const TABLES = {
       if (ctx.steps.slice(ctx.index + 1).some((s) => s.kind === step.kind)) return { applique: a };
       const m = step.meta ?? {};
       const naufrage: NaufrageEnCours = {
-        navire: { nom: String(m.navire) },
-        inconscients: (m.inconscients as string[] | undefined) ?? [],
+        navire: { nom: garanti(m.navire, step.id, 'navire du naufrage') },
+        inconscients: m.inconscients ?? [],
+        canot: m.canot ?? [],
         rivage: m.lieu ? placeById(get().worldMap as WorldMap, m.lieu) : undefined,
       };
       // L'étape en cours porte SON résultat ; les nageurs précédents, le leur (`ctx.steps`).

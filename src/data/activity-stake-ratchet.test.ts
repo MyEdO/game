@@ -2,10 +2,11 @@
  * Une Activité à JET dit son ENJEU (#1117 L3) : garde de la DONNÉE qui alimente les étapes de cascade.
  *
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
- * déclare des `tests`/`freeSkill`, ou un Test dans son `flow`. Symétrie EXIGÉE dans les deux sens :
+ * porte un Test, à la racine de sa `resolution` ou dans son `flow`. Symétrie EXIGÉE dans les deux sens :
  *  - une Activité qui LANCE porte son enjeu ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
+import { resolution } from '../engine/resolution.testkit';
 import { texteDeLEnjeu } from './schemas/catalogue/enjeux';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
@@ -76,13 +77,13 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
-    expect(activityRolls({ test: { skill: { id: 'ragot' }, difficulty: 'intermediaire' } })).toBe(true);
-    expect(activityRolls({ test: { characteristic: 'intelligence', difficulty: 'intermediaire' } })).toBe(true);
-    expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
+    expect(activityRolls({ resolution: resolution({ skill: { id: 'ragot' }, difficulty: 'intermediaire' }) })).toBe(true);
+    expect(activityRolls({ resolution: resolution({ characteristic: 'intelligence', difficulty: 'intermediaire' }) })).toBe(true);
+    expect(activityRolls({ resolution: resolution({ libre: [{ id: 'orientation' }], difficulty: 'intermediaire' }) })).toBe(true);
     expect(activityRolls({ flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } })).toBe(true);
     // Un Flow sans Test ne lance pas : Raise Reputation (CRB 048 l.188).
     expect(activityRolls({ flow: { kind: 'effet', effet: { type: 'sEntrainer' } } })).toBe(false);
-    // Le Rassemblement (ADE II 29 l.13) lance par son `test` en donnée : Résistance.
+    // Le Rassemblement (ADE II 29 l.13) lance par le Test de sa `resolution` : Résistance.
     expect(activityRolls(ACTIVITIES.find((a) => a.id === 'rassemblement')!)).toBe(true);
     expect(activityRolls({})).toBe(false);
   });

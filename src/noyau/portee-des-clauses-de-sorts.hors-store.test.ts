@@ -32,6 +32,10 @@ import { sourceDeLaGraine } from './rollSeam';
 import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 type Combat = ReturnType<typeof auCombat>;
 /** Joue chaque étape ouverte, le dé d'un genre lu dans `des`, `sinon` pour les autres. */
@@ -289,7 +293,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
 
 describe('Caresse de Rhya : dix minutes à se manifester (LDB 43 l.20)', () => {
   const caresser = () => {
-    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-de-test', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
     incanter(combat, 'caresse-de-rhya', 'c', 'blessures');
     prendre(combat.banc, 'caresse-de-rhya', 'effet');
     valider(combat.banc);

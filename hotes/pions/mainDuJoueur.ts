@@ -21,7 +21,6 @@ import {
   consigneDeLaCarte,
   consigneDuGesteArme,
   motsDeLaCase,
-  motsDuCombattant,
   occupantsEnVue,
   projeter,
   zoneSurLaCase,
@@ -29,6 +28,7 @@ import {
 } from '../../src/hote/projection';
 import { cleDeLaCase } from '../../src/hote/figurinesEnVue';
 import { PROJECTION_SANS_BORNE } from '../../src/hote/formesDeLaProjection';
+import { motsDuCombattant } from '../../src/hote/motsDuCombattant';
 import { tourDeScene } from '../kit/combatDeScene';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';

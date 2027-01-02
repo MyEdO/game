@@ -10,7 +10,15 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { entityBlockedAt } from './monde/sceneRules';
-import { lieuDeLaScene, lieuDuGroupe, routeEnMer, SERVICE_CITE, type EtatDuLieuDuGroupe, type MapPlace, type MapRoute } from './worldMap';
+import {
+  lieuDeLaScene,
+  lieuDuGroupe,
+  routeEnMer,
+  type EtatDuLieuDuGroupe,
+  type MapPlace,
+  type MapRoute,
+  sorteDuProfil,
+} from './worldMap';
 import { otherEnd, routesCliquables } from './routesDuPlan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { chebyshev } from '../engine/grid';
@@ -55,7 +63,7 @@ function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly Voisin[], ca
       const chemin = chemins.vers(c);
       return chemin ? [{ c, chemin, gene: Object.values(DIR8_DELTA).filter((d) => entityBlockedAt(scene, c.x + d.gx, c.y + d.gy, z, cat)).length }] : [];
     });
-    const quai = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === SERVICE_CITE.port)?.pos;
+    const quai = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === sorteDuProfil('port', cat).id)?.pos;
     const posees: SortieDeLaScene[] = [];
     for (const { lieu: { id, pos }, route } of voisins) {
       const [dx, dy] = [pos.x - ici.pos.x, pos.y - ici.pos.y];

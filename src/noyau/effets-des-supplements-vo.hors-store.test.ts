@@ -54,7 +54,7 @@ it('l’Initiative change d’autant face à un adversaire du groupe, et à lui 
 });
 
 it('l’immunité à tout Sort vaut quel que soit le Domaine, jamais contre une Prière (RM 06 l.119-121)', () => {
-  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort(avec(...ids), { famille: family, domaine: null }, cat));
+  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort({ traits: avec(...ids) }, { famille: family, domaine: null }, cat));
   expect([immunise('hermetique-fx'), immunise('affreux-fx')]).toEqual([[true, false], [false, false]]);
 });
 

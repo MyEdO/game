@@ -13,12 +13,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { skillDRBonus, talentTestSLBonus } from '../engine/drDuPorteur.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const caledair = entreeDe('creatures', 'caledair-la-faux-de-feu', catalogueDuProcessus());
 
 /** Combattant minimal porteur des Talents AUTHORÉS de la créature (chemin réel `talentsFromBook`). */
 const withTalents = (talents: ReturnType<typeof talentsFromBook>): Combatant =>
-  ({ id: 't', label: 'test', skills: [], talents, traits: [] } as unknown as Combatant);
+  (combattantDeTest({ id: 't', label: 'test', skills: [], talents, traits: [] }));
 
 describe('Menaçant : +Niveaux de DR aux Tests d’Intimidation (LDB 10 l.783)', () => {
   it('donnée RÉELLE — Caledair porte Menaçant ×3 et gagne +3 DR d’Intimidation', () => {

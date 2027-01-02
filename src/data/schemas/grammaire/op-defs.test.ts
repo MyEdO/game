@@ -20,12 +20,11 @@ import type { GameOp } from './mecanique/typesDesOps';
 import { SELF_REF } from '../../../engine/flowCore';
 import { opAvecLArgument } from '../../../engine/marcheDuFlux';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
-import type { Combatant } from '../../../engine/types';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { catalogueAvec, sourceDuCoeur } from '../../catalogueAvec.testkit';
@@ -118,7 +117,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
       expect(res.error!.issues[0].message).toBe(`GameOp « condition » : ${messageRecurrenceHorloge('inconscient')}`);
     }
     expect(() => applyOps(
-      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', camp: 'groupe', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
+      combattantDeTest({ id: 'c', label: 'Cobaye', camp: 'groupe', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], skills: [], talents: [] }),
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
       { auteurId: null, idNeuf: idsDeTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));

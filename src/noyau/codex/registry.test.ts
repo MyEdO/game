@@ -288,7 +288,7 @@ describe('Codex registry — Bataille de masse (ADE II 26-29, #148)', () => {
     for (const ref of refs) expect(codexLookupById(ref.category, ref.id)?.source?.book).toBe('ADE II');
 
     const belier = codexLookupById('siegeEngines', 'belier-ade2')!;
-    expect(belier.meta).toContainEqual({ label: 'Allonge', value: 'Moyenne' });
+    expect(belier.meta).toContainEqual({ cle: 'codex.fiche.allonge', label: 'Allonge', value: 'Moyenne' });
     expect(belier.sections?.flatMap((s) => s.rows)).toEqual(expect.arrayContaining([
       expect.objectContaining({ t: 'ref', category: 'qualities', id: 'equipe', show: 'Équipe 6' }),
       expect.objectContaining({ t: 'ref', category: 'qualities', id: 'siege' }),
@@ -301,10 +301,10 @@ describe('Codex registry — Bataille de masse (ADE II 26-29, #148)', () => {
     expect(aa).toMatchObject({ label: 'Baliste (AA)', source: { book: 'AA', page: 122 } });
     expect(ade).toMatchObject({ label: 'Baliste (ADE II)', source: { book: 'ADE II', page: 88 } });
     expect(aa.meta).toEqual(expect.arrayContaining([
-      { label: 'Prix', value: '30 CO' }, { label: 'Dégâts', value: '+12' },
+      { cle: 'codex.fiche.prix', label: 'Prix', value: '30 CO' }, { cle: 'codex.fiche.degats', label: 'Dégâts', value: '+12' },
     ]));
     expect(ade.meta).toEqual(expect.arrayContaining([
-      { label: 'Prix', value: '75 CO' }, { label: 'Dégâts', value: '+14' },
+      { cle: 'codex.fiche.prix', label: 'Prix', value: '75 CO' }, { cle: 'codex.fiche.degats', label: 'Dégâts', value: '+14' },
     ]));
     expect(codexLookupById('trappings', 'baliste')).toBeUndefined();
     expect(codexLookupById('trappings', 'baliste-ade2')).toBeUndefined();
@@ -712,10 +712,10 @@ describe('Codex registry — sous-groupes repliables (clusters, #378 volet B)', 
 });
 
 describe('Codex registry — fiche de Carrière étoffée (#378 volet C)', () => {
-  it('porte des faits-clés (Classe + Statut), un onglet Progression et sa desc verbatim', () => {
+  it('porte sa Classe en nature, son Statut en fait, un onglet Progression et sa desc verbatim', () => {
     const agitateur = categoryByKey('careers')!.items.find((i) => i.id === 'agitateur')!;
     expect(agitateur, 'Agitateur').toBeTruthy();
-    expect(agitateur.meta?.find((f) => f.label === 'Classe')?.value).toBeTruthy();
+    expect(agitateur.sub).toBeTruthy();
     expect(agitateur.meta?.find((f) => f.label === 'Statut')?.value).toContain('→');
     expect(agitateur.tabs?.some((t) => t.title === 'Progression')).toBe(true);
     expect(agitateur.desc).toBeTruthy();
@@ -723,7 +723,7 @@ describe('Codex registry — fiche de Carrière étoffée (#378 volet C)', () =>
 
   it('chaque carrière porte Classe + Statut + un onglet Progression peuplé', () => {
     for (const it of categoryByKey('careers')!.items) {
-      expect(it.meta?.find((f) => f.label === 'Classe')?.value, it.label).toBeTruthy();
+      expect(it.sub, it.label).toBeTruthy();
       expect(it.meta?.find((f) => f.label === 'Statut')?.value, it.label).toBeTruthy();
       const prog = it.tabs?.find((t) => t.title === 'Progression');
       expect(prog, it.label).toBeTruthy();
@@ -768,7 +768,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const second = idDeFixture('spell', 'second-sort-de-fixture');
   const sort = {
     type: 'spells', label: 'Miracle homonyme', desc: 'Un miracle de test.', source: { book: 'livre-de-base', page: 1 },
-    famille: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null,
+    famille: 'invocation', cn: null, range: null, target: null, duration: null,
   } as const;
   const culte = 'culte-de-fixture';
   const bibliotheque = {
@@ -919,8 +919,8 @@ describe('la fiche d’un véhicule de la route', () => {
     const fiches = categoryByKey('vehicles')!.items;
     const faits = (id: string) => garanti(fiches.find((f) => f.id === id), id, 'véhicule').meta ?? [];
     expect(faits('char-leger').map((f) => f.label)).not.toContain(t('codex.vehicule.pointe'));
-    expect(faits('char-leger')).toContainEqual({ label: t('codex.fiche.choc'), value: '1 par tranche de 2 dans le Mouvement' });
-    expect(faits('gyrocoptere')).toContainEqual({ label: t('codex.vehicule.pointe'), value: t('codex.vehicule.pointeDe', { facteur: 5 }) });
+    expect(faits('char-leger')).toContainEqual({ cle: 'codex.fiche.choc', label: t('codex.fiche.choc'), value: '1 par tranche de 2 dans le Mouvement' });
+    expect(faits('gyrocoptere')).toContainEqual({ cle: 'codex.vehicule.pointe', label: t('codex.vehicule.pointe'), value: t('codex.vehicule.pointeDe', { facteur: 5 }) });
   });
 });
 

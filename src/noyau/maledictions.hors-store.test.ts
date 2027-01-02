@@ -40,7 +40,7 @@ import { bonusDe } from '../engine/characteristics';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { coupDeTest, issueDuCoupDeTest } from '../engine/journal.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { cibleImposee, mouvementImpose } from './refusDuTour';
 import { advanceTurn } from './combat/passageDuTour';
@@ -96,9 +96,9 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     return { H: acteur(H.id), E: acteur(E.id) };
   }
   const acteur = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-  const touche = (over: Partial<AttackResult>): AttackResult => ({
-    hit: true, attackerRoll: 45, netSL: 4, location: 'corps',
-    damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
+  const touche = ({ hit = true, ...over }: Partial<AttackResult>): AttackResult => coupDeTest(hit, {
+    attackerRoll: 45, netSL: 4, location: 'corps',
+    damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: issueDuCoupDeTest(hit), ...over,
   });
   /** `de` frappe `sur` de `arme` ; chaque d100 de la suite tombe sur `d100`. */
   const frapper = (de: Combatant, sur: Combatant, arme: ItemInstance, over: Partial<AttackResult>, d100 = 99) => {

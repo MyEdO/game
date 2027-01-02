@@ -30,7 +30,6 @@ import type {
   CauseDuDeces,
   Deces,
   Destinee,
-  DiseaseExposure,
   EntrepriseDeDepart,
   MentionDuPorteur,
   PorteeDInvocation,
@@ -38,6 +37,7 @@ import type {
 } from './destinDuCombattant';
 import type { ActiveEffect, ConditionInstance, SkillInstance, Trauma } from './effetActif';
 import type { RaisonDuRetrait } from './raisonsDePresence';
+import type { DiseaseExposure } from './expositionDeMaladie';
 export * from './difficultes';
 export * from './lignesDeModificateur';
 export * from './objetPossede';
@@ -81,7 +81,7 @@ export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation
   apode: {}, // n'expose que Tête / Bras / Corps
   vehicule: {}, // localisations data-driven (coque/gréement/…)
   structure: {}, // structure de siège (porte/mur/tour, ADE II 29) — pas de Tableau de Localisation propre
-  engin: {}, // engin de siège (affût servi, AA 78 l.3-59) — INERTE, jamais de Localisation (isInanimate)
+  engin: {}, // engin de siège (affût servi, AA 78 l.3-57) — INERTE, jamais de Localisation (isInanimate)
   objet: {}, // objet noté BE et B (EDO 80 l.13), jamais de Localisation (isInanimate)
   army: {}, // armée abstraite (Combat de masse, ADE II 26-29) : porte-Puissance inerte (wounds), jamais rendue ni localisée
 };
@@ -115,7 +115,7 @@ export interface OuvrageEnCours {
   fait: number;
   cible: number;
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
-   *  dépouille (ZI 47 l.15-33, ZI 48 l.51) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
+   *  dépouille (ZI 47 l.15-33, ZI 48 l.49) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
    *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `brassage`, la voie d'une potion (VDM 75 l.238-245) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
    *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
@@ -616,7 +616,7 @@ export interface Combatant {
   /** Nombre de Blessures critiques cumulées (mort si > Bonus d'Endurance + Inconscient + 0 PB). */
   criticalWounds?: number;
   /** A subi ≥1 Blessure critique DANS le combat courant (transitoire) — déclenche en fin de combat le Test
-   *  de Résistance Très Facile (+60) « ou Infection Mineure » (LDB 20 l.86). Remis à zéro au prochain combat. */
+   *  contre l'Infection Mineure (LDB 20 l.86). Remis à zéro au prochain combat. */
   tookCriticalThisFight?: boolean;
   /** Références aux entrées de Blessure critique subies : registre des Traumatismes pour un personnage
    *  (LDB 18 l.71) et des avaries actives pour une coque maritime (MDG 70 l.13, l.41). */
@@ -652,8 +652,7 @@ export interface Combatant {
   /** À la retraite, son Ambition accomplie : il quitte le groupe hors rencontre (`laisserPartirLesSortants`), devenu PNJ.
    *  LDB 06 l.482-484, l.524 */
   retraite?: true;
-  /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
-   *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
+  /** Trauma psychologique « Cauchemars », éprouvé chaque nuit (LDB 21 l.95). Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
   /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.301 */
   caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
@@ -704,7 +703,7 @@ export interface Combatant {
   thirst?: import('./provisions').ThirstState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
-  /** Le dernier jour dont sa compagnie a payé le gîte et le couvert. LDB 57 l.36 */
+  /** Le dernier jour dont sa compagnie a payé le gîte et le couvert. LDB 58 l.36 */
   gitePaye?: number;
   /** Maladies dont le porteur est guéri ou accoutumé, et qui déclarent ce qui suit (`apresGuerison`) : immunité, ou Test une fois par jour
    *  avec Avantage. LDB 20 l.123 ; CRB 039 l.27-29 */
@@ -828,6 +827,8 @@ export interface Combatant {
   /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
    *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
+  /** La Mort subite le tue au lieu de le laisser Inconscient (`appliquerMortSubite`). LDB 18 l.46 ; AA 45 l.43 ; CRB 038 l.96 */
+  meurtSubitement?: true;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.205 */
   nemesis?: true;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
@@ -853,7 +854,7 @@ export interface Combatant {
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
   /** Les passifs qu'un AUTRE porteur projette sur ce combattant (`passifsProjetesSuivis`, `noyau/transitionDuJeu.ts`) : ceux
-   *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; DPG 34 l.265), et ceux que les paliers des jauges
+   *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.409 ; ADE3 71 l.15 ; DPG 34 l.265), et ceux que les paliers des jauges
    *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 74 l.56-71), et ceux de la coque qui le porte (`passifsDesCoques` ; DPG 29 l.66). Lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par
    *  `effectiveTalents`, par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent), et ses Traits prêtés posés par `synchroniserLesTraitsConferes`. Ses propres `tantQue` tenus y
@@ -946,7 +947,7 @@ export interface Combatant {
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
   /** Le ciel que subit ce combattant (`meteoDuLieu`), posé à l'ouverture du combat (`estamperLeCiel`) : la source des lignes de météo
-   *  de ses Tests (`lignesDuCiel`). EDOC 052 l.35 ; MDG 63 l.26 */
+   *  de ses Tests (`lignesDuCiel`). EDOC 052 l.33 ; MDG 63 l.26 */
   ciel?: import('./ciel').Ciel;
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */
@@ -961,6 +962,9 @@ export interface Combatant {
    *  résolution, purgée avec `meleeThisRound` (`decayEngagement`). Lue par `agressifEnvers` : hors mêlée
    *  aucun texte ne rend la victime agressive en retour, d'où l'absence de réciprocité. */
   attackedThisRound?: string[];
+  /** Il renforce son élan par une Compétence (`combatAdvantage`) : `suivie` au gain, `interrompue` par l'attaque qu'il reçoit ensuite
+   *  (`markAttacked`), jusqu'à la fin de son tour suivant. LDB 09 l.306 */
+  observation?: 'suivie' | 'interrompue';
   /** « Au contact » (LDB 62 l.174, Option « Longueur d'arme ») : adversaires dans la longueur d'arme
    *  desquels ce combattant est entré. Relationnel et symétrique (comme `engagedWith`) ; SOUS-ENSEMBLE
    *  de l'Engagement (purgé par paire dès que l'Engagement A↔B tombe). Toute arme plus longue que Courte

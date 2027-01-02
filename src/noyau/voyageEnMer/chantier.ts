@@ -28,6 +28,10 @@ import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { navireVise } from '../navireOps';
+import { equipageApte } from '../monde/combatants';
+import { openSequence } from '../rollSeam';
+import type { StakeRef } from '../../data';
+import { etapeDeLEquipageDe, lignesDeLEntretien } from './equipage';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { entreeDeFait, faitDAmelioration, faitDeJauge } from '../../engine/faits';
@@ -53,6 +57,8 @@ export interface DevisDeChantier {
   reparationGold: number; refusReparation: RaisonDuRefus | null;
   /** Refus de la réparation par le groupe lui-même (`reparerParLeGroupe`), `null` : le geste passe. MDG 69 l.5 */
   refusReparationParLeGroupe: RaisonDuRefus | null;
+  /** Refus de la même réparation par un Test d'équipage d'Entretien (`reparerAvecLEquipage`). MDG 73 l.61-67 */
+  refusReparationParLEquipage: RaisonDuRefus | null;
   foulLevel: number; carenagePct: number; carenageGold: number; refusCarenage: RaisonDuRefus | null;
 }
 
@@ -67,15 +73,15 @@ export function devisDeChantier(
   const foulLevel = vessel.fouling?.niveau ?? 0;
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = prixDuCarenage(vessel.vehicleId, foulLevel, cat);
+  // MDG 69 l.5 ; MDG 80 l.43
+  const refusSansConstructeur = (sansReparateur: RaisonDuRefus | null): RaisonDuRefus | null => refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
+    : sansReparateur ?? (missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) } : null));
   return {
     max, current, missing, lissage, critiques, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !critiques.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
       : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
-    // MDG 69 l.5 ; MDG 80 l.43
-    refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
-      : !reparateurDuGroupe(party, cat) ? { motif: 'sansReparateurEnMer' }
-      : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) }
-      : null),
+    refusReparationParLeGroupe: refusSansConstructeur(reparateurDuGroupe(party, cat) ? null : { motif: 'sansReparateurEnMer' }),
+    refusReparationParLEquipage: refusSansConstructeur(equipageApte(party).length ? null : { motif: 'entretienSansEquipage' }),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? { motif: 'hullClean' }
       : refusDesPorteurs(porteurs, toMoney({ gold: carenageGold }))),
   };
@@ -95,11 +101,31 @@ export function reparerParLeGroupe(get: Get, set: Set): void {
   const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, porteursDeLaCotisation(get()), get().catalogue);
   if (devis.refusReparationParLeGroupe) { refuserGeste(get, set, devis.refusReparationParLeGroupe); return; }
   const reparateur = garanti(reparateurDuGroupe(party, get().catalogue), 'groupe', 'réparateur du navire');
-  const plafond = plafondDeLaReparationDuGroupe(vessel, party, get().catalogue);
-  const stake = devis.missing > 0
-    ? stakeRef('voyage', 'mer-reparation-du-groupe', { values: { plafond } }, get().catalogue)
-    : stakeRef('voyage', 'mer-reparation-du-groupe-permanente', undefined, get().catalogue);
-  ouvrirUneReparation(get, set, t('sv.reparationDuGroupe'), 'mer-reparation-du-groupe', reparateur, stake);
+  ouvrirUneReparation(get, set, t('sv.reparationDuGroupe'), 'mer-reparation-du-groupe', reparateur, enjeuSansConstructeur(get, vessel, devis));
+}
+
+/** L'enjeu de la réparation d'un `devis` sans constructeur. MDG 69 l.5-7 ; MDG 80 l.43 */
+const enjeuSansConstructeur = (get: Get, vessel: CampaignVessel, { missing }: DevisDeChantier): StakeRef => {
+  const { party, catalogue } = get();
+  return missing > 0
+    ? stakeRef('voyage', 'mer-reparation-du-groupe', { values: { plafond: plafondDeLaReparationDuGroupe(vessel, party, catalogue) } }, catalogue)
+    : stakeRef('voyage', 'mer-reparation-du-groupe-permanente', undefined, catalogue);
+};
+
+/** RÉPARATION au chantier par l'équipage : son Test d'Entretien au lieu du Test de Métier, même issue. MDG 73 l.61-67 */
+export function reparerAvecLEquipage(get: Get, set: Set): void {
+  const vessel = get().vessel;
+  if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return; }
+  const { party, catalogue } = get();
+  const ship = navireVise(get())?.coque;
+  if (!ship) { refuserGeste(get, set, { motif: 'navireSansCoque' }); return; }
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, porteursDeLaCotisation(get()), catalogue);
+  if (devis.refusReparationParLEquipage) { refuserGeste(get, set, devis.refusReparationParLEquipage); return; }
+  const kind = 'mer-reparation-du-groupe';
+  const etape = garanti(etapeDeLEquipageDe(get, ship, 'entretien', kind, enjeuSansConstructeur(get, vessel, devis), {
+    icon: 'voyage/reparer', surLeDR: lignesDeLEntretien(catalogue),
+  }), vessel.vehicleId, 'équipage de l’Entretien');
+  openSequence(get, set, { title: t('sv.reparationDuGroupe'), icon: 'voyage/reparer', purpose: 'test', steps: [etape] });
 }
 
 /** CARÉNAGE en cale sèche (Salissures, MDG 62 l.40-49) : « pour récurer un bateau de Taille Moyenne ou
@@ -203,10 +229,12 @@ const refusDesTravaux = (s: Jeu): RaisonDuRefus | null => (s.battle ? { motif: '
 export const ameliorationsALAtelier = (s: Jeu, p: VehiculePossede, cat: Catalogue): DevisDAmelioration[] =>
   (vehiculesDeRoute(s, cat).includes(p) ? ameliorationsAuChantier(p, porteursDeLaCotisation(s), refusDeLAtelier(s, cat) ?? refusDesTravaux(s), undefined, cat) : []);
 
-/** La liste d'Améliorations `upgrades` une fois `traitId` posée : celles qu'elle remplace en sortent. PUR. EW 20 l.23-38 */
-const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue): NonNullable<CampaignVessel['upgrades']> => {
+/** La liste d'Améliorations `upgrades` une fois `traitId` posée, au modèle `modele` : celles qu'elle remplace en sortent, et la même d'un
+ *  autre modèle. PUR. EW 20 l.23-38 ; MDG 56 l.73-79 */
+const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue, modele?: string): NonNullable<CampaignVessel['upgrades']> => {
   const otees = entreeDe('navalTraits', traitId, cat)?.remplace ?? [];
-  return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id)), { id: traitId, ...(units > 1 ? { value: units } : {}) }];
+  return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id) && !(modele && id === traitId)),
+    { id: traitId, ...(units > 1 ? { value: units } : {}), ...(modele ? { modele: { id: modele } } : {}) }];
 };
 
 /** Le Test étendu par lequel le groupe pose lui-même l'Amélioration `traitId` au véhicule possédé `p`, un jour par Test, ce que la donnée en dit (`pose`), ceux
@@ -265,7 +293,7 @@ export const issuesDeTestEtendu = {
   /** Atteint, l'Amélioration se pose et ses pièces se paient ; arrêté, rien. EW 20 */
   poseDAmelioration: (get, set, { outcome }, atteint) => {
     const { vehicule, amelioration } = outcome?.meta ?? {};
-    const s = get(), traitId = String(amelioration);
+    const s = get(), traitId = garanti(amelioration, outcome?.kind, 'Amélioration posée');
     const p = vehiculesDeRoute(s, s.catalogue).find((x) => x.uid === vehicule);
     const travail = atteint && p && poseParLeGroupe(s, p, traitId, s.catalogue);
     if (!travail) return;
@@ -286,12 +314,12 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const devis = devisDAmelioration(vessel, traitId, units, porteursDeLaCotisation(s), refusDuQuai, port?.navalPort?.id, get().catalogue, modele);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
-  const { gold, label } = devis;
+  const { gold, label, modele: embarque } = devis;
   const paye = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire', source: { libelle: label } }), traitId, 'débit de l’Amélioration que le devis couvre');
   const cles = navire.criticals ?? [];
   const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
   const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
-  if (restent.length === cles.length || !possede) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue) } });
+  if (restent.length === cles.length || !possede || embarque) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue, embarque) } });
   const leves = restent.length === cles.length ? [] : fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, navire.uid, 'navire amélioré'), restent);
   const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
   get().ecrireAuJournal([

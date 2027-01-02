@@ -7,7 +7,6 @@ import type { Jeu } from './etat';
 import type { Combatant, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import { designeDuSujet, type RollLineCombat, type RollLineSpec } from './ligneDeJet';
 import type { ModLine } from '../engine/combat';
@@ -39,6 +38,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { MenaceId } from '../engine/menace';
 import { type LigneMontee, rollStep } from './jetMonte';
 import type { BandRowsSpec } from './bandes';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Le groupe qui jette un Test : ses `membres`, qui l'aide (`OptionsDuGroupe`), et les lignes que la valeur de chaque
  *  membre fond (`dansLaValeur`). #6561 */
@@ -288,8 +288,8 @@ export const ligneReportee = (c: Pick<LigneMontee, 'base' | 'mods' | 'modsDR'> &
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 export const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
-/** L'outil du jet `c`, et ce qu'il ajoute à son Test raté. LDB 60 l.22, l.50, l.58 */
-export const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
+/** L'outil du jet `c`, ce qu'il ajoute à son Test raté, et sa seconde lecture. LDB 60 l.22, l.50, l.58 ; LDB 12 l.206 */
+export const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.second === undefined ? {} : { second: c.second ?? undefined }), ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
 
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));

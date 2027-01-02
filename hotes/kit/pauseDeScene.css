@@ -9,7 +9,7 @@
 .gs-pause .gs-panneau > footer .gs-outils { padding-block: calc(8 * var(--u)); row-gap: 0; }
 /* sous la pause, rien d'autre que le lieu */
 main:has(> .gs-pause) > .vue { filter: blur(6px); }
-.joueur-de-campagne:has(.gs-pause) .grande-scene:not(.gs-pause) :is(.gs-chrome, .gs-noms, .gs-sorties), .combat-ecran:has(> .gs-pause) > :is(.combat-tete, .annonce-du-coup, .chrome-du-combat, .fleches-des-buts, .main, .attente-du-tour) { visibility: hidden; }
+.joueur-de-campagne:has(.gs-pause) .grande-scene:not(.gs-pause) :is(.gs-chrome, .gs-noms, .gs-sorties), .combat-ecran:has(> .gs-pause) > :is(.combat-tete, .annonce-du-coup, .chrome-du-combat, .fleches-des-reperes, .main, .attente-du-tour) { visibility: hidden; }
 :is(.gs-menu, .gs-options) > header { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; }
 :is(.gs-menu, .gs-options) > header > :is(h1, p) { grid-column: 1; }
 :is(.gs-menu, .gs-options) > header > :is(.gs-outils, .gs-recherche) { grid-row: 1 / 3; }
@@ -30,7 +30,6 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
 .gs-options .gs-ligne[data-vers-section] { flex: 1 1 auto; min-height: 0; max-height: max(40px, calc(54 * var(--u))); display: flex; align-items: center; padding: calc(5 * var(--u)) calc(22 * var(--u)); font-weight: 500; font-size: max(16px, calc(22 * var(--u))); }
 .gs-options .gs-ligne[data-vers-section] > .gs-marques { flex: 1; align-items: center; padding-left: calc(9 * var(--u)); }
 .gs-options .gs-ligne[data-vers-section] em { margin-left: auto; font-weight: 400; font-size: max(14px, calc(17 * var(--u))); color: var(--gs-os-2); }
-.gs-options .gs-ligne[data-vers-section].tenu em { color: var(--gs-sur-arme-2); }
 .gs-changee { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; background: var(--gs-or); }
 .tenu .gs-changee { background: var(--gs-sur-arme); }
 .gs-chrome .gs-sections { margin-top: 0; padding-right: calc(8 * var(--u)); pointer-events: auto; }
@@ -60,6 +59,7 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
   .gs-options .gs-ligne[data-vers-section] { flex: none; width: auto; max-height: none; min-height: 44px; font-size: 16px; }
   .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
   .gs-options > .gs-panneau:last-of-type { max-height: 42vh; }
+  .gs-options.sans-regle > .gs-panneau:last-of-type > :not(footer) { display: none; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

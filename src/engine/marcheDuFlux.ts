@@ -29,6 +29,7 @@ import {
   spellOpsVisees,
   walkConditionLeaves,
   walkFlow,
+  branchesDuTest,
 } from './flowCore';
 import { designeLArgument } from './conditionsDuFlux';
 
@@ -204,7 +205,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'quantite': return dans(flow.puis, 'puis');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
-      return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
+      return branchesDuTest(flow).flatMap(([cle, branche]) => dans(branche, cle, unique));
     }
     case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'participants' ? [chemin] : [];
   }
@@ -224,7 +225,7 @@ export function reecrireFlow<E, T, C, D>(
   switch (flow.kind) {
     case 'sequence': return f({ ...flow, etapes: flow.etapes.map((s) => reecrireFlow(s, f)) });
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
-    case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
+    case 'test': return f({ ...flow, ...Object.fromEntries(branchesDuTest(flow).map(([cle, branche]) => [cle, reecrireFlow(branche, f)])) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
     case 'repartition': return f(flow.effects ? { ...flow, effects: reecrireFlow(flow.effects, f) } : flow);
     case 'pourChaque':

@@ -44,6 +44,7 @@ import {
   elanDe,
   foiDe,
   libelleDeLaLigne,
+  lectureDuTotal,
   libelleDeLUnite,
   montantAffiche,
   uniteDElan,
@@ -70,13 +71,14 @@ import {
   type Catalogue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
-import { t } from '../../src/i18n';
+import { pluriel, t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/pagesDeLaFiche';
+import { nomDuDe } from '../../src/hote/ecran/fenetreDeJet';
 import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
@@ -97,6 +99,7 @@ import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
+import { enTexte } from '../../src/lib/enTexte';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
  *  de lignes au plus, donc ses caractères au plus ;
@@ -185,7 +188,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     const choixNommes = interlude.heros.flatMap(({ id, composition, pratiquer }) => {
       const composes = composition.filter((c) => c.axe !== 'activite');
       const vues = [...composes.flatMap((c) => c.valeurs.map((v) => ({ ...v, libelle: `${c.libelle}, ${v.libelle}${v.choisie ? ' (choisi)' : ''}` }))), ...(composes.length && pratiquer ? [pratiquer] : [])];
-      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
+      return vues.map((v) => ({ key: `${id} · ${enTexte(v.geste.args[1])} ${enTexte(v.geste.args[2])}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
     });
     return { ...projection, fenetre: { ...fenetre, choixNommes } };
   }
@@ -307,7 +310,7 @@ function texteDeLigneDeJet(l: LigneDeJet): string {
 /** Une ligne de jet : qui jette, quoi, puis le dé tombé (un Test : d100 sur la cible, DR, verdict à son palier ; une table : d100, la
  *  valeur lue et sa ligne ; un dé : naturel, total et lecture), ou ce qu'il reste à jeter. */
 function texteDuDeDeLigne(l: LigneDeJet): string {
-  const qui = l.qui ? `${l.qui} ` : '';
+  const jeteur = l.qui ?? l.porteur, qui = jeteur ? `${jeteur} ` : '';
   switch (l.genre) {
     case 'test': {
       const sujet = `${qui}${l.test}`;
@@ -319,7 +322,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${verdictDuTirage(l.jet)}` : 'à tirer'}`;
-    case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
+    case 'de': return `${qui}${nomDuDe(l)} ${l.jet ? `${l.jet.naturel} → ${l.jet.total} : ${lectureDuTotal(l, l.jet.total)}` : 'à jeter'}`;
   }
 }
 
@@ -537,7 +540,7 @@ export function rendreLesOffresDeLEcran(etat: EtatPourLaProjection, { interlude 
   const groupe = (tete: string, offres: readonly { id: string; libelle: string; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }[]): string[] => {
     const vues = offres.filter((o) => (voulue ? o.id === voulue : toutes || o.refus === null));
     const tues = voulue ? 0 : offres.length - vues.length;
-    return [`${tete}${tues ? ` · ${tues} fermée(s) (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
+    return [`${tete}${tues ? ` · ${tues} fermée${pluriel(tues)} (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
       id, libelle, ...(e?.montantAuSolde === undefined ? [] : [`au solde ${montant(e.montantAuSolde)}`]), ...(e?.gages === undefined ? [] : [`gages ${montant(e.gages)} par semaine`]),
       ...(e?.recit ? [e.recit] : []), ...(refus ? [`fermée : ${humanizeRefus(refus, catalogueDu(etat))}`] : []),
     ].join(' · ')}`)];
@@ -651,7 +654,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
-      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
+      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité${pluriel(entites.length)}`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
       : ['aucune scène'];
     tete.push(...presences);
     const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);

@@ -720,13 +720,13 @@ Support (DPG 34 l.365) :
 
 ## Runes de Lords of Stone and Steel
 
-**Source :** LSS 05 l.45-63, LSS 09 l.41-59, LSS 10 l.51-75, LSS 23 l.23-29, LSS 25 l.33-37, LSS 51 l.43-45
+**Source :** LSS 05 l.45-61, LSS 09 l.41-59, LSS 10 l.51-75, LSS 23 l.23-29, LSS 25 l.33-37, LSS 51 l.41-43
 
 ### Règle
 
 #### Les runes › Que plus personne ne sait graver
 
-- **Sur des armes légendaires** : *Rune maîtresse de Tuegéant*, *Rune maîtresse d'Écrasement*, *Rune de Parade*, *Rune maîtresse du Tueur de Gobelins*. (LSS 05 l.61, LSS 09 l.45, LSS 10 l.55, LSS 25 l.37)
+- **Sur des armes légendaires** : *Rune maîtresse de Tuegéant*, *Rune maîtresse d'Écrasement*, *Rune de Parade*, *Rune maîtresse du Tueur de Gobelins*. (LSS 05 l.59, LSS 09 l.45, LSS 10 l.55, LSS 25 l.37)
 - **Sur l'armure de Skaldour** : *Rune de Préservation* et *Rune maîtresse de Skaldour*. (LSS 05 l.49, LSS 05 l.53)
 - **Sur un cor** : *Rune maîtresse d'Épouvante*. (LSS 09 l.59)
 
@@ -738,7 +738,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 |---|---|---|---|---|
 | *Rune of Preservation* | non | *Armour of Skaldour*, armure | l'armure perd le Défaut *Weakpoints* | LSS 05 l.49 |
 | *Master Rune of Skaldour* | oui | *Armour of Skaldour*, armure | Dégâts des coups reçus réduits de 4 ; à 0, aucune Blessure | LSS 05 l.53 |
-| *Giantbane Master Rune* | oui | *Axe of Grimnir*, arme | contre un Géant : inverser le Test d'attaque et le jet de Blessure critique | LSS 05 l.61 |
+| *Giantbane Master Rune* | oui | *Axe of Grimnir*, arme | contre un Géant : inverser le Test d'attaque et le jet de Blessure critique | LSS 05 l.59 |
 | *Master Rune of Smiting* | oui | *Hammer of Azul*, *Axe of Dargo*, arme | une touche qui inflige des Dégâts inflige le double des Blessures, plus 4 | LSS 09 l.45, LSS 10 l.57 |
 | *Master Rune of Dismay* | oui | *Thunderhorn*, talisman (cor) | une fois par jour : les ennemis sans immunité à la Psychologie subissent -10 à tous leurs Tests pendant 1 Round | LSS 09 l.59 |
 | *Rune of Parrying* | non | *Axe of Dargo*, arme | inverser les Tests pour s'opposer à une attaque de Corps à corps avec l'arme | LSS 10 l.55 |
@@ -748,9 +748,9 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 
 **Lectures.** *Giantbane* et *Goblin Slayer* reproduisent la *Master Rune of the Slayer* (DPG 34 l.99-103) avec le type d'ennemi fixé. La portée de *Dismay* est écrite avec la Caractéristique entière, pas avec son Bonus (LSS 09 l.59). *Smiting* ne rappelle sa condition de Dégâts qu'en LSS 09 l.45.
 
-**Runes de DPG confirmées** par les mêmes objets, au même effet : *Stone* (LSS 05 l.51), *Alaric the Mad* (LSS 05 l.61), *Skalf Blackhammer* (LSS 05 l.63), *Kingship* (LSS 05 l.69), *Might* et *Striking* (LSS 09 l.45), *Resistance* (LSS 09 l.51), *Luck*, *Furnace*, *Spite* et *Iron* (LSS 10 l.63-73), deux *Striking* à +20 (LSS 24 l.25), deux *Shielding* à 4 (LSS 24 l.33), deux *Retribution* à +40 (LSS 25 l.35), deux *Cleaving* et *Cutting* (LSS 51 l.45). La *Runic Greataxe* de Kazgar Rognisson porte *Cleaving* et *Cutting* ; sa fiche ne donne que le total de l'arme, +12 (LSS 23 l.23-29).
+**Runes de DPG confirmées** par les mêmes objets, au même effet : *Stone* (LSS 05 l.51), *Alaric the Mad* (LSS 05 l.59), *Skalf Blackhammer* (LSS 05 l.61), *Kingship* (LSS 05 l.67), *Might* et *Striking* (LSS 09 l.45), *Resistance* (LSS 09 l.51), *Luck*, *Furnace*, *Spite* et *Iron* (LSS 10 l.63-73), deux *Striking* à +20 (LSS 24 l.25), deux *Shielding* à 4 (LSS 24 l.33), deux *Retribution* à +40 (LSS 25 l.35), deux *Cleaving* et *Cutting* (LSS 51 l.43). La *Runic Greataxe* de Kazgar Rognisson porte *Cleaving* et *Cutting* ; sa fiche ne donne que le total de l'arme, +12 (LSS 23 l.23-29).
 
-**Hors du compte.** La hache de Gotrek porte une rune sans nom, au Dégât accru contre une grande Taille : +5, +10 ou +15 Blessures (LSS 51 l.45). Quatre runes n'ont qu'un nom et un usage de décor : *Rune of Light*, allumée et éteinte d'un mot (LSS 31 l.53), *Rune of Hiding* (LSS 15 l.45), *Rune of Opening* (LSS 31 l.55), *Rune of Spirit Departure* (LSS 31 l.47). *Rune of Healing* et *Rune of Lightfoot* sont dans le même cas (DPG 31 l.51).
+**Hors du compte.** La hache de Gotrek porte une rune sans nom, au Dégât accru contre une grande Taille : +5, +10 ou +15 Blessures (LSS 51 l.43). Quatre runes n'ont qu'un nom et un usage de décor : *Rune of Light*, allumée et éteinte d'un mot (LSS 31 l.53), *Rune of Hiding* (LSS 15 l.45), *Rune of Opening* (LSS 31 l.55), *Rune of Spirit Departure* (LSS 31 l.47). *Rune of Healing* et *Rune of Lightfoot* sont dans le même cas (DPG 31 l.51).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesrunes-de-lords-of-stone-and-steel)
 
@@ -822,7 +822,7 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 
 « Cette lame possède l'Atout *Incassable*, compte comme une Arme simple et porte une *Rune de découpe* qui lui confère +5 points de Dégâts au lieu des +4 habituels. Elle permet également à son porteur d'ignorer tous les PA des armures qui ne sont pas en gromril. » (LRCC 71 l.31)
 
-**Ambiguïté.** La phrase sur les PA a pour sujet *Elle*, la rune ou la lame (LRCC 71 l.31). Deux *Runes of Cleaving* ne donnent que +2 Dégâts en LSS 51 l.45, et ignorer des PA y est le fait de la *Rune of Cutting* : le pouvoir se lit comme propre à l'épée von Haffenhof.
+**Ambiguïté.** La phrase sur les PA a pour sujet *Elle*, la rune ou la lame (LRCC 71 l.31). Deux *Runes of Cleaving* ne donnent que +2 Dégâts en LSS 51 l.43, et ignorer des PA y est le fait de la *Rune of Cutting* : le pouvoir se lit comme propre à l'épée von Haffenhof.
 
 **Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 30 l.100, ACE 69 l.40) ; Rune de Verrouillage, *Locking* (ADE I 30 l.120) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 30 l.124, MDG 29 l.46) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 06 l.27) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 30 l.59, ACE 69 l.17). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 30 l.59 lui donne la lumière d'une lanterne, que porte l'objet `cristal-de-lumiere`. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 29 l.46), quand DPG la dit cramoisie (DPG 34 l.295).
 
@@ -844,7 +844,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.761, LDB 10 l.1022, LDB 60 l.30, LDB 46 l.159, LSS 25 l.37, MDG 29 l.134, MSRC 40 l.93
+**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.761, LDB 10 l.1022, LDB 60 l.30, LDB 46 l.159, LSS 25 l.37, MDG 29 l.134, MSRC 40 l.91
 
 Quarante-sept points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
@@ -903,7 +903,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **22. La serrure sous rune** (*maison*). Dans la zone, nul ne peut tenter de Test de Crochetage, le porteur et ses alliés compris. À deux runes, les sorts Serrure ouverte et Invitation n'y peuvent plus être lancés. Enfoncer la porte ou le coffre reste permis : la rune garde la serrure, pas le bois. L'essai de Dextérité d'un non spécialiste (LDB 09 l.168) est un crochetage, donc fermé lui aussi. À trois runes, la clé n'ouvre plus rien pour qui se tient dans la zone, et le graveur y défait serrures, loquets et barres sans Test ni Action, pas une corde. La zone se juge là où se tient qui ouvre. Son plus proche descendant n'ouvre rien : aucune parenté n'est suivie (DPG 34 l.301).
 
-**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 40 l.93), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts. À deux runes, un leurre magique ne passe plus à ses yeux pour l'un des siens ou pour un double ; à trois, il apprend, à l'ouverture de son tour, le Sort de l'illusion qu'il a en Ligne de Vue. Un vin altéré et une fausse pièce n'ont pas de procédé écrit : trois runes n'en disent rien de plus qu'une (DPG 34 l.189).
+**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 40 l.91), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts. À deux runes, un leurre magique ne passe plus à ses yeux pour l'un des siens ou pour un double ; à trois, il apprend, à l'ouverture de son tour, le Sort de l'illusion qu'il a en Ligne de Vue. Un vin altéré et une fausse pièce n'ont pas de procédé écrit : trois runes n'en disent rien de plus qu'une (DPG 34 l.189).
 
 **23 bis. Le métal et la gemme d'un objet** (*maison*). La Découverte lit la matière que nomme la fiche de l'objet ou du décor, l'alliage de ses Qualités, et l'or, l'argent et le laiton des pièces d'une bourse. Un objet de métal dont rien ne dit la matière est d'acier, comme pour le Sort qui sent le métal (ISS 10 l.55). Un gisement de la carte du monde n'est à 6 mètres de personne : il ne la fait pas luire (DPG 34 l.289).
 

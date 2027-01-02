@@ -1,6 +1,6 @@
 /**
  * L'équipement qui protège d'une température (`equipement`) : chaque capacité d'objet n'y compte qu'une fois, et une
- * entrée qui ne dispense ni ne coûte de cran est refusée. EDOC 052 l.43
+ * entrée qui ne dispense ni ne coûte de cran est refusée. EDOC 052 l.41
  */
 import { describe, expect, it } from 'vitest';
 import { temperatureSchema } from './temperature';

@@ -6,8 +6,8 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const sortGarde = (garde: unknown) => ({
-  id: 'sort-oppose-garde-de-test', type: 'spells', label: 'Sort de test', famille: 'arcane', ecole: 'Magie des Arcanes',
-  subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+  id: 'sort-oppose-garde-de-test', type: 'spells', label: 'Sort de test', famille: 'arcane', 
+  cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: { book: 'guide-frenchy', page: 1 },
   opposed: { characteristic: 'force-mentale', garde },
 });

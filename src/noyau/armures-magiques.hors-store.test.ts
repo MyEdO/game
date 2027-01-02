@@ -31,6 +31,7 @@ import { purgeClockEffects } from './entretien/horloge';
 import { PASSE } from './laissezPasser.testkit';
 import { capacitesDeLOuvrage } from './verdictsDInterlude/composition';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const porter = (qualite: string, ...ids: string[]): ItemInstance[] =>
   ids.map((id) => { const o = itemFromTrappingById(id, idsDeTest)!; return { ...o, equipped: true, qualities: [...o.qualities, { id: qualite }] }; });
@@ -97,10 +98,10 @@ describe('les capacités offertes à l’ouvrage d’un forgeron (ADE II 21 l.21
 describe('un coup entier contre une pièce magique (ADE II 21 l.341, l.362-368, l.393)', () => {
   const arme: Weapon = { uid: 'lame', label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], hands: 1 };
   /** Un coup d'arme au Corps qui retire 4 Blessures, critique ou non. */
-  const touche = (critique: boolean): AttackResult => ({
-    hit: true, attackerRoll: 44, netSL: 4, location: 'corps', ...(critique ? { critLocation: 'corps' as const } : {}), damage: 8, woundsLost: 4,
+  const touche = (critique: boolean): AttackResult => naitreLaTouche({
+    attackerRoll: 44, netSL: 4, location: 'corps', damage: 8, woundsLost: 4,
     critical: critique, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, critique ? 'corps' : 'gardee');
   /** La cible aux 20 Blessures, vêtue de `items`, face à un adversaire. */
   function banc(items: ItemInstance[], blessures = 20): { banc: Banc; a: Combatant; c: Combatant } {
     const b = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...SANS_DEROUTE, 'combat-deviation-critique': false } }) });

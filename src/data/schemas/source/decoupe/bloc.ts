@@ -1,4 +1,7 @@
 /** Le bloc, la section et l'adresse d'un chapitre ; le texte de ses lignes, balises retirées. */
+import type { z } from 'zod';
+import type { fragmentBlocsSchema } from '../../grammaire/valeurs/source.ts';
+import type { descRefSchemaDe, fragmentCelluleSchema } from '../../grammaire/valeurs/prose.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide } from '../ancre-vide.ts';
 import { sansGlypheDeNiveau } from '../glyphes-de-niveau.ts';
 
@@ -23,33 +26,16 @@ export interface ChapitreParse { sections: Section[] }
 /** Fragment de BLOCS : l'INTERVALLE du fil (`filDuChapitre`) qui va du bloc `b0` de `sec#secOcc` au
  *  bloc `b1` de `finSec#finSecOcc` — par défaut la section de départ, et alors ABSENTE (forme
  *  canonique, `fragmentBlocs`) —, empreinte comprise. */
-export interface FragmentBlocs {
-  kind: 'blocs';
-  sec: string;
-  secOcc: number;
-  b0: number;
-  finSec?: string;
-  finSecOcc?: number;
-  b1: number;
-  sum: string;
-}
+export type FragmentBlocs = z.infer<typeof fragmentBlocsSchema>;
 
-/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × en-tête de colonne. `table`
+/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × nom de colonne (`colonnesDe`). `table`
  *  (`TableDeSection.cle`) n'est posé que si la clé de ligne est ambiguë entre les tables de la section. */
-export interface FragmentCellule {
-  kind: 'cellule';
-  sec: string;
-  secOcc: number;
-  row: string;
-  col: string;
-  table?: string;
-  sum: string;
-}
+export type FragmentCellule = z.infer<typeof fragmentCelluleSchema>;
 
 export type Fragment = FragmentBlocs | FragmentCellule;
 
 /** Adresse complète d'une prose : jusqu'à `MAX_FRAGMENTS` fragments d'un même chapitre d'un même livre. */
-export interface DescRef { book: string; ch: string; parts: Fragment[] }
+export type DescRef = z.infer<ReturnType<typeof descRefSchemaDe>>;
 
 /** Longueur normalisée minimale d'un texte DISCRIMINANT (en deçà, l'adresse n'est pas discriminante).
  *  Une `cellule` n'y est pas soumise — voir la règle D, `resoudreAdresse`. */

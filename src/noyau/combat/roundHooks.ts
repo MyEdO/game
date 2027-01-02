@@ -16,7 +16,6 @@ import { pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
-import { type TestDesigne } from '../../engine/skills';
 import { bonusDe } from '../../engine/characteristics';
 import { poserLEtat, isOutOfAction, hemorragieImmediate } from '../../engine/poseDesEtats';
 import {
@@ -27,6 +26,7 @@ import {
   suffoquerDesLaPose,
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops/contexte';
+import { testDeRegle } from '../../engine/reglesChiffrees';
 import { findTableEntry } from '../../engine/tables';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/evolutionDesTraumas';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
@@ -64,7 +64,7 @@ import {
   type Catalogue,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
-import { fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
+import { desDuLieu, fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
 import { domainesPratiques } from '../../engine/grimoire';
 import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -86,9 +86,8 @@ import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 import { COND } from '../../engine/etatsNommes';
+import { hasTraitKey } from '../../engine/traits/dispatch';
 
-
-const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 
 // ============================================================================================
 // Séquence de franchissement de Round : crochets `onRoundEnd` ordonnés par `order`, que le golden
@@ -136,7 +135,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
   const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
   const tiree = findTableEntry(rangees, roll);
   const nommes = new Set(rangees.flatMap((r) => (r.effects ?? []).map((e) => e.trait.id)));
-  return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
+  return battle.combatants.flatMap((c) => [...nommes].filter((id) => hasTraitKey(c, id)).flatMap((id) => {
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
     for (const { trait, ops } of tiree.effects ?? []) {
@@ -146,7 +145,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
   }));
 }
 
-/** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
+/** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test (`reperer-les-vents`) de
  *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.182-192 */
 export function tirerLesVents(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
@@ -157,14 +156,33 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     id: idDansLaSequence(get, 'forceDesVents', 'combat'), kind: 'forceDesVents', worldOwner: true, auMJ: true, icon, label: t('step.ventsDuLancement'),
     spec: deDesVents(catalogue), stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue), meta: { differeLaSuite: true },
   }));
+  const { skill, difficulty } = testDeRegle('reperer-les-vents', 'reperer', catalogue);
   for (const c of battle.combatants) {
     if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
     pousseSi(steps, monoStep({
-      id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty: 'facile',
-      ligne: { test: { ...PERCEPTION, contexte: 'secondeVue' } }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
+      id: idDansLaSequence(get, `ventsReperes-${c.id}`, 'combat'), kind: 'ventsReperes', actor: c, icon, label: t('step.ventsReperes'), difficulty,
+      ligne: { test: { skill, contexte: 'secondeVue' } }, stake: combatStakeRef('vents-reperes', undefined, catalogue), meta: { differeLaSuite: true },
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
+}
+
+/** Tire le dé du Round de chaque phénomène du lieu dont le DR en dépend (`desDuLieu`) pour l'un des combattants en action. VDM 87 l.63, l.69 */
+export function tirerLesDesDuLieu(get: Get, set: SetFn): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
+  if (battle.desDuLieu) set({ battle: { ...battle, desDuLieu: undefined } });
+  const dus = new Map(battle.combatants.flatMap((c) => (isOutOfAction(c, catalogue) ? [] : desDuLieu(magieDuLieu(get(), c), catalogue).map((d) => [d.id, d] as const))));
+  if (!dus.size) return;
+  const icon = 'magie/puissance';
+  const steps: BuiltCascadeStep[] = [];
+  for (const { id, label, faces } of dus.values()) {
+    pousseSi(steps, dieStep({
+      id: idDansLaSequence(get, `deDuLieu-${id}`, 'combat'), kind: 'deDuLieu', worldOwner: true, icon, label: dataLabel(label),
+      spec: { n: 1, sides: faces }, stake: combatStakeRef('de-du-lieu', undefined, catalogue), meta: { differeLaSuite: true, phenomene: id },
+    }));
+  }
+  jouerLaSequence(get, set, { title: t('step.deDuLieu'), icon, purpose: 'combat', steps });
 }
 
 /** Tire le Flux magique du Round où souffle une Tempête de Magie (`fluxDuLieu`), puis ouvre le Test de Focalisation de chaque combattant
@@ -306,7 +324,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'deDuLieu', 'fatigue'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -338,6 +356,12 @@ export const TABLES = {
     fluxChoisi: (get, set, step) => {
       const { battle } = get();
       if (battle && step.chosen !== undefined && step.chosen !== 'garder') set({ battle: { ...battle, fluxMagique: Number(step.chosen) } });
+    },
+    /** VDM 87 l.63, l.69 */
+    deDuLieu: (get, set, step) => {
+      const { battle } = get();
+      const de = step.de?.result?.total, id = step.meta?.phenomene;
+      if (battle && de !== undefined && id !== undefined) set({ battle: { ...battle, desDuLieu: { ...battle.desDuLieu, [id]: de } } });
     },
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
@@ -394,6 +418,13 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 23,
       run: ({ get, set }) => puiserAuFond(get, set),
+    },
+    {
+      // VDM 87 l.63, l.69
+      id: 'des-du-lieu-round',
+      phase: 'onRoundEnd',
+      order: 23,
+      run: ({ get, set }) => tirerLesDesDuLieu(get, set),
     },
     {
       id: 'zones-tenues', // MyEdO/game#5210

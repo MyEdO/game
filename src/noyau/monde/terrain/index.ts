@@ -15,6 +15,7 @@ import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
 import { hash32, seedStream } from '../../../lib/hash';
 import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
 import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/scene/terrains';
+import { pluriel } from '../../../i18n';
 
 type TerrainDef = EntreeDe<typeof terrainsDef>;
 type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
@@ -74,7 +75,7 @@ function porteurDuRole(lesTerrains: readonly TerrainDef[], role: RoleDeTerrain):
   const porteurs = lesTerrains.filter((t) => t[role] === true);
   if (porteurs.length !== 1)
     throw new Error(
-      `terrains : le rôle « ${role} » est porté par ${porteurs.length} entrée(s) (${porteurs.map((t) => t.id).join(', ') || 'aucune'}) — il en faut EXACTEMENT une`,
+      `terrains : le rôle « ${role} » est porté par ${porteurs.length} entrée${pluriel(porteurs.length)} (${porteurs.map((t) => t.id).join(', ') || 'aucune'}) — il en faut EXACTEMENT une`,
     );
   return porteurs[0].id;
 }

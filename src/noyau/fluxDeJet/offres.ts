@@ -61,6 +61,7 @@ import { type SourceDUsage, changeLIssue, issuesOffertes } from '../../engine/is
 import { tableTotale } from '../../lib/tableTotale';
 import { VERBES_DE_JET } from '../flowVerbs';
 import { garanti } from '../../lib/garanti';
+import { destinGarde } from '../lieutenants';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { canFixDie } from '../netOwnership';
 
@@ -118,7 +119,9 @@ export const fermetureDuForcage = <P extends PendingBase, Slot extends PendingBa
   if (passive(spec, slot, s, get, p)) return 'rangeeTemoin';
   if (!actor) return 'sansActeur';
   if (!spec.rolled(slot, s) && echoueraDOffice(spec, s, slot, actor, p)) return 'jetImpose';
-  return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(spec, slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot, s) });
+  const vue = actorInfluenceView(actor, undefined, undefined, catalogueDu(s));
+  const ferme = fermetureDeLaResilience(vue, { rolled: spec.rolled(slot, s), failed: isFailed(spec, slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot, s) });
+  return ferme ?? (vue.reserveDuForcage === 'fate' && vue.resilience <= destinGarde(s, actor.id) ? 'destinGarde' : null);
 };
 /** Fenêtre UNIQUE de `imposerLaRelance`, lue par le verbe et par `fermetures` : ce qui la ferme, ou son payeur et le jet qu'elle
  *  rejette. LDB 48 l.195 ; LDB 12 l.40 */

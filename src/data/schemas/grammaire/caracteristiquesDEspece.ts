@@ -7,6 +7,7 @@ import { nommerChamps, nommerNoeud } from './meta';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refOuSpec } from './ref';
 import { unionDeFormes } from './formes';
+import { enumNomme } from './valeurs/enums';
 import { charKeySchema } from './valeurs/profil';
 
 /** Une Caractéristique tirée : ses d10 et sa part fixe (`VariationDeCaracteristique`, `engine/statblock.ts`). ADE3 68 l.14-31 */
@@ -33,12 +34,19 @@ export const naissanceDEspeceSchema = nommerChamps(z.strictObject({
   talents: { label: 'Talents' },
 });
 
-/** Les Compétences et les Talents que l'espèce n'apprend jamais, `choix: 'toutes'` : chacune de ses spécialisations.
- *  VDM 83 l.81, l.173 ; VDM 13 l.24 */
+/** Les Compétences et les Talents que l'espèce n'apprend jamais, `choix: 'toutes'` : chacune de ses spécialisations ;
+ *  `leves`, les Compétences que rouvre un Trait ; `carriere`, sa Carrière pour la vie. VDM 83 l.81, l.173 ; VDM 13 l.24 ;
+ *  Lustria 67 l.57, l.117 */
 export const interditsDEspeceSchema = nommerChamps(z.strictObject({
   skills: listeSansCle(z.array(refOuSpec('skill', undefined, 'specOuChoixFacultatifs'))),
   talents: listeSansCle(z.array(refOuSpec('talent', undefined, 'specOuChoixFacultatifs'))),
+  leves: listeSansCle(z.array(nommerChamps(z.strictObject({
+    trait: ref('trait'), skills: listeSansCle(z.array(refOuSpec('skill')).min(1)),
+  }), { trait: { label: 'Trait' }, skills: { label: 'Compétences' } })).min(1)).optional(),
+  carriere: enumNomme({ unique: 'Une seule, pour la vie' }).optional(),
 }), {
   skills: { label: 'Compétences' },
   talents: { label: 'Talents' },
+  leves: { label: 'Levés par un Trait', hint: 'Compétences interdites que qui porte ce Trait apprend quand même' },
+  carriere: { label: 'Carrière', hint: 'Unique : un membre de l’espèce ne change jamais de Carrière' },
 });

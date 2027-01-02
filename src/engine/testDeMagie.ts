@@ -124,6 +124,7 @@ import {
   ventDuDomaine,
 } from './canauxDeMagie';
 import { lieuDeLaTouche } from './toucheResolue';
+import { traitsAgissants } from './suspension';
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
  *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`)
@@ -363,7 +364,7 @@ export interface SortSubi { domain?: { id: string }; famille?: SpellLike['famill
 
 type OpDeResistance = Extract<GameOp, { op: 'incomingSpellDRMod' }>;
 
-/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.184 */
+/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.182 */
 function viseLeSort({ domains: domaines, familles }: OpDeResistance, sort: SortSubi | undefined): boolean {
   if (!domaines && !familles) return true;
   return !!domaines?.some((id) => id === sort?.domain?.id) || (sort?.famille !== undefined && !!familles?.some((f) => f === sort.famille));
@@ -372,7 +373,7 @@ function viseLeSort({ domains: domaines, familles }: OpDeResistance, sort: SortS
 /** L'op affaiblit-elle le Sort `sort` contre sa cible, plutôt qu'à son Test (`auTest`) ? */
 const affaiblitContreLaCible = (op: OpDeResistance, sort: SortSubi | undefined): boolean => !op.auTest && viseLeSort(op, sort);
 
-/** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.184 */
+/** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.182 */
 function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefined): number {
   return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap(passifsDeLaFiche).reduce((fort, op) =>
     (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
@@ -382,7 +383,7 @@ function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefine
  *  comme `skillDRBonus`) — `amount` × Indice du trait (`LDB 85 l.302`). Négatif = réduction. PUR. */
 export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   let n = 0;
-  for (const t of c.traits ?? []) {
+  for (const t of traitsAgissants(c)) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
       if (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort)) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }
@@ -476,11 +477,11 @@ export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'
 export interface PorteeDuSort extends Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance' | 'sansTest' | 'puissanceTotale'> {
   zoneTalentMod: number;
   cibles: readonly string[];
-  /** Le Sort, au Domaine où il est lancé. HEPG 09 l.184 */
+  /** Le Sort, au Domaine où il est lancé. HEPG 09 l.182 */
   subi: SortSubi;
 }
 
-/** La portée du lancement du Sort `subi` sur `cibles`. LDB 10 l.1022 ; HEPG 09 l.184 */
+/** La portée du lancement du Sort `subi` sur `cibles`. LDB 10 l.1022 ; HEPG 09 l.182 */
 export const porteeDuLancement = ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale }: CastResult, cibles: readonly Combatant[], cat: Catalogue, subi: SortSubi): PorteeDuSort =>
   ({ cast, sl, niRequired, resistance, sansTest, puissanceTotale, zoneTalentMod: zoneTalentSpellDRMod(cibles, cat, subi), cibles: cibles.map((t) => t.id), subi });
 
@@ -783,7 +784,7 @@ export function blessuresDuProjectile(caster: Combatant, target: Combatant, spel
   const tb = spellDmg?.ignoreBE ? 0 : bonusContreLesDegats(target, cat, source);
   const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));
-  const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.82-85
+  const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.80-83
   const { degats, sansBlessure } = degatsReduits(target, degatsAttenues(target, loc, types, damage, cat), source, cat);
   return sansBlessure || incomingDamageNullified(target, source, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degats - (tb + ap)), cat, spell.id);
 }

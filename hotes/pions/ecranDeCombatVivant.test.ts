@@ -28,8 +28,7 @@ import {
 import { entreeDe } from '../../src/data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { t } from '../../src/i18n';
-import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
-import { motsDuCombattant } from '../../src/hote/projection';
+import { motsDuCombattant } from '../../src/hote/motsDuCombattant';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
 import { partieDuScenario } from './partie.testkit';
@@ -110,17 +109,33 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('un des siens qui recouvre une cible lui laisse le clic', () => {
+    const t = ouvrirLaRencontre('manuel');
+    const cibles = () => [...t.racine.querySelectorAll<HTMLElement>('.pion.ciblable')];
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || cibles().length > 0);
+      const [cible] = cibles(), sien = t.racine.querySelector<HTMLElement>('.pion.camp-groupe:not(.ciblable)')!;
+      const cliques: unknown[] = [];
+      cible.addEventListener('click', (ev) => { cliques.push(ev.currentTarget); ev.stopPropagation(); });
+      document.elementsFromPoint = () => [sien, cible];
+      cliquer(sien);
+      expect(cliques).toEqual([cible]);
+    } finally {
+      delete (document as Partial<Document>).elementsFromPoint;
+      t.fermer();
+    }
+  });
+
   it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
     const t = ouvrirLaRencontre('manuel');
-    const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
+    const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*=" % "]');
     try {
       jouerAuClic(t.ecran, () => !!t.close() || !!visee());
       const id = visee()!.dataset.id!, etat = t.etat();
       const sansVue = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === id ? { ...c, traumas: [{ uid: 'yeux', label: 'Yeux perdus', severity: 'majeur', location: 'tete', crb: true, atteinte: 'yeux', count: 2 }] } : c)) } } as typeof etat;
-      const { target, sources } = apercuSurLaCible(() => sansVue, id)!;
-      const chances = chancesDeLaLigne({ cible: target, jet: null, sources }, etat.catalogue)!;
-      expect(chances, 'prémisse : la source d’Avantage compte').toBeGreaterThan(target);
-      expect(motsDuCombattant(sansVue, id, true)).toContain(`${chances} % de réussir`);
+      const chances = (e: typeof etat) => Number(/(\d+) %/.exec(motsDuCombattant(e, id, true)!)![1]);
+      expect(chances(sansVue), 'qui n’y voit plus se touche mieux').toBeGreaterThan(chances(etat));
+      expect(motsDuCombattant(etat, id, true)).not.toContain('de réussir');
     } finally {
       t.fermer();
     }
@@ -151,11 +166,30 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('la main posée pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217)', () => {
-    const CHAMP = 400, MAIN = 150, RESTE = 100;
+  it('le tour d’un héros montre aussi son adversaire le plus proche ; s’ils ne tiennent pas ensemble dans le champ, une flèche y mène (MyEdO/game#7875)', () => {
+    for (const [champ, ensemble] of [[1200, true], [160, false]] as const) {
+      for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(champ);
+      const t = ouvrirLaRencontre('manuel');
+      try {
+        jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main [data-piece="socle"]'));
+        const pied = (e: HTMLElement) => piedAuChamp(t.racine, e.dataset.id!), actif = pied(t.racine.querySelector<HTMLElement>('.pion.actif')!);
+        const adversaires = [...t.racine.querySelectorAll<HTMLElement>('.pion.camp-ennemis')].map(pied);
+        const loin = ([x, y]: readonly number[]) => Math.hypot(x - actif[0], y - actif[1]);
+        const auChamp = (p: readonly number[]) => p.every((v) => v >= 0 && v <= champ);
+        expect([auChamp(actif), auChamp(adversaires.sort((a, b) => loin(a) - loin(b))[0])], String(champ)).toEqual([true, ensemble]);
+        const fleche = t.racine.querySelector<HTMLElement>('.fleche-du-repere[data-camp="ennemis"]');
+        expect(!!fleche, `flèche à ${champ}`).toBe(!ensemble);
+      } finally {
+        t.fermer();
+      }
+    }
+  });
+
+  it.each([['au pied de l’écran', '.main'], ['à distance du pied', '.main [data-piece="socle"]']])('la main posée %s pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217, #7875)', (_, posee) => {
+    const CHAMP = 400, MAIN = 140, RESTE = 100;
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
+      return this.matches(posee) ? new DOMRect(0, MAIN, CHAMP, posee === '.main' ? CHAMP - MAIN : 50) : new DOMRect(0, 0, CHAMP, CHAMP);
     });
     let arret = { left: 0, top: 0 };
     vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
@@ -184,6 +218,8 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(t.racine.querySelector('.chrome-du-combat [data-id="journal"]')!);
       expect(amenes).toEqual(['journal-entier']);
       expect(t.racine.querySelector('[data-piece="journal-entier"] .defile')!.scrollTop).toBe(500);
+      echap();
+      expect([t.racine.querySelector('[data-piece="journal-entier"]'), t.racine.querySelector('.gs-pause')], 'Échap la referme, sans ouvrir la pause').toEqual([null, null]);
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
       t.fermer();
@@ -356,11 +392,11 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect(liste(), 'le même clic la referme').toBeNull();
       cliquer(libre()!);
       ranger('Défensive (Esquive)');
-      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive (Esquive)' : nom)));
+      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive' : nom)));
       expect(liste(), 'la garniture se referme').toBeNull();
       clicDroit(0);
       ranger('Défensive (Esquive)');
-      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive (Esquive)');
+      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive');
       const echange = noms()[vide];
       clicDroit(0);
       ranger('Vider la case');

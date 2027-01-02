@@ -6,10 +6,11 @@ import { describe, it, expect } from 'vitest';
 import { ciblesDePhobieDuNoir } from './psych/ciblesAcquises';
 import { ciblePsy } from './psych/ciblage';
 import { bonus } from './characteristics';
-import type { Combatant, TerreurSubie } from './types';
+import type { TerreurSubie } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const FM = 35;
-const porteur = { characteristics: { 'force-mentale': FM }, conditions: [], talents: [], traits: [], skills: [] } as unknown as Combatant;
+const porteur = combattantDeTest({ characteristics: { 'force-mentale': FM }, conditions: [], talents: [], traits: [], skills: [] });
 const seuil = bonus(FM);
 const groupes = (...ids: string[]) => ids.map((id) => ciblePsy.groupe(id));
 

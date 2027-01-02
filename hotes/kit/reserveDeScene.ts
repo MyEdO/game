@@ -27,8 +27,9 @@ export interface VueDeLaReserve {
 
 export function reserveDeScene({ reserve: { titre, objet, icone, n, but, bandes, gestes }, bourse, outils, refus, dit }: VueDeLaReserve, d: DessinsDeLHote): string {
   const plein = Math.max(1, but ?? Math.max(...bandes.map((b) => b.n)));
+  // Ce qui ferme le geste tenu se lit sur son bouton.
   const lignes = gestes.valeurs.map((b) => ligneDeScene({
-    tete: b.dessin ? peinture(b.dessin, d) : '', nom: b.libelle, fermee: b.refus, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: b.refus ?? b.exige, tenue: b.id === gestes.tenu.id, attrs: `data-geste-de-reserve="${esc(b.id)}"`,
+    tete: b.dessin ? peinture(b.dessin, d) : '', nom: b.libelle, fermee: b.refus, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: (b.id === gestes.tenu.id ? null : b.refus) ?? b.exige, tenue: b.id === gestes.tenu.id, attrs: `data-geste-de-reserve="${esc(b.id)}"`,
   })).join('');
   return pageDeScene({
     classe: 'gs-compagnie gs-reserve', titre, sous: bourseDeScene(bourse, d), outils, refus, dit,

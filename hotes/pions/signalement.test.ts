@@ -44,6 +44,9 @@ it('le fichier enregistré se relit avec son message et ce que retient le fil de
   localStorage.setItem('court', 'oui');
   localStorage.setItem('long', 'x'.repeat(5000));
   console.warn('une alerte', { tour: 3 });
+  // Un clic que le document reçoit sans élément n'ouvre rien et ne lève pas.
+  document.dispatchEvent(new Event('click'));
+  expect($('.signalement')).toBeNull();
   $(`[data-geste="${SIGNALER}"]`)!.click();
   $<HTMLTextAreaElement>('.signalement textarea')!.value = '  Le tour ne finit pas. ';
   $('[data-signalement="enregistrer"]')!.click();

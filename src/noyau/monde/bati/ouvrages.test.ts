@@ -1,6 +1,7 @@
 /** Les ouvrages du bâti : arches, ponts, tours, courtines, rives, clôtures. */
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { hash32 } from '../../../lib/hash';
 import { aireOrientee, dansLeContour } from '../../../geometry/contour';
 import { altitudeDeLaScene } from '../altitude';
 import type { Scene } from '../scene';
@@ -16,7 +17,7 @@ import { poserArchesFluviales } from './archesFluviales';
 import { coteDuPalier, sortieDe, tourellesAGravir } from './escaliersDuBati';
 import { tourellesDePlainPied } from './tourelles';
 import { ecrireLeDessin, lireLeDessin } from './dessinsServis';
-import { ecrireLeMorceau, empreinteDuBati, lireLeReleve } from './releve';
+import { ecrireLeMorceau, lireLeReleve, preparerEmpreinteDuBati } from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { espaceLibre } from '../batiment/espaceLibre';
@@ -138,6 +139,7 @@ describe('l’abri d’un ponton', () => {
 });
 
 describe('les morceaux du bâti', () => {
+  const empreinteDuBati = (...lus: Parameters<typeof preparerEmpreinteDuBati>) => preparerEmpreinteDuBati(...lus).lire();
   const partage = (...essai: Parameters<typeof sceneDe>) => {
     const scene = sceneDe(...essai);
     return morceauxDuBati(scene, decorsDuBati(scene, cat)).map(([{ emprises }]) => emprises!.map((e) => e.id));
@@ -205,6 +207,39 @@ describe('les morceaux du bâti', () => {
     const biais = (ecart: number) => empreinteDuBati(scene, { ...decors, auSol: [[{ x: Math.cos(-44.99 * Math.PI / 180) + ecart, y: 0 }]] });
     expect(biais(2 * Number.EPSILON)).toBe(biais(0));
     expect(empreinteDuBati(scene, { ...decors, auSol: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]] })).not.toBe(empreinte);
+  });
+
+  const litDuFleuve = (taille: number) => Array.from({ length: taille }, (_, x) => ({ x, nord: 10, sud: 12 }));
+  it('gardent l’empreinte du relevé servi, même si la lecture termine une préparation interrompue', () => {
+    const base = { ...sceneDe(60, []), emprises: [], batiments: undefined, quais: [], pontons: undefined,
+      courbesDeNiveau: [], terrasses: undefined, montees: [], origineDuReleve: undefined, metresPerTile: 1.123456789 };
+    for (const taille of [0, 1, 259]) {
+      const fleuve = litDuFleuve(taille);
+      const auSol = fleuve.map(({ x }) => [{ y: 1, x, relief: x }]);
+      const foyers = auSol.map((points) => Object.assign([...points], { decor: 'four', solM: 0, sommetM: 2 }));
+      const decors = { foyers, absent: undefined, auSol };
+      const scene = { ...base, fleuve };
+      const attendu = hash32(JSON.stringify([[], null, [], null, fleuve, [], null, [], null, 1.12345679, { foyers: auSol, auSol }]));
+      const calcul = preparerEmpreinteDuBati(scene, decors);
+      const parcours = calcul.preparer();
+      if (taille) expect(parcours.next().done).toBe(false);
+      expect(calcul.lire()).toBe(attendu);
+      expect(parcours.next().done).toBe(true);
+      expect(empreinteDuBati(scene, decors)).toBe(attendu);
+    }
+  });
+
+  it('rendent la main davantage quand un seul tableau du relevé grandit', () => {
+    const base = sceneDe(60, []);
+    const pauses = (taille: number) => {
+      const fleuve = litDuFleuve(taille);
+      const scene = { ...base, fleuve }, decors = { auSol: [], foyers: [] };
+      const calcul = preparerEmpreinteDuBati(scene, decors);
+      const nombre = [...calcul.preparer()].length;
+      expect(calcul.lire()).toBe(empreinteDuBati(scene, decors));
+      return nombre;
+    };
+    expect(pauses(259)).toBeGreaterThan(pauses(1));
   });
 
   it('ne lisent d’un décor au sol que son contour, sans la hauteur d’un sommet que deux moteurs ne choisissent pas pareil', () => {

@@ -42,7 +42,7 @@ describe('d’Altdorf au canal (EDO 29 et EDO 30)', () => {
     repondre('fin');
   };
 
-  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (EDO 29 l.11-15 ; EDO 30 l.5-15)', () => {
+  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (EDO 29 l.11-15 ; EDO 30 l.5-13)', () => {
     lever();
     expect([dialogue(), get().dialogue?.nodeId, get().partyPos.y >= 22]).toEqual(['edo-ch4-meurtre', 'n', true]);
     suivre('laquelle', 'nous', 'juge');

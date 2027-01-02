@@ -11,10 +11,12 @@ import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
 import { estVivante, possessionLabel } from '../engine/possession';
 import { apercoit } from '../engine/perception';
+import { cargaisonExposeeDe } from '../engine/navalTraits';
 import { passifsAvecLesTraits } from '../engine/trauma';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
@@ -219,6 +221,12 @@ export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
 /** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).
  *  MyEdO/game#5251 */
 export const nomDuMembre = (etat: Jeu, h: Combatant): PlayerText => nomEnVue(etat, h.id) ?? nomObserve(h);
+
+/** Les faces du dé qui tranche entre les `victimes` d'un tir, chacune à son nom en vue ; la `coque` y est sa Cargaison. MDG 68 l.20 */
+export const facesDesVictimes = (etat: Jeu & Partial<CatalogueDeLaPartie>, victimes: readonly Combatant[], coque?: Combatant): string => {
+  const cat = catalogueDu(etat), lieu = coque && cargaisonExposeeDe(coque, cat)?.localisation;
+  return victimes.map((c, i) => `${i + 1} : ${lieu && c.id === coque.id ? refLabel('localisationsDeCoque', lieu, undefined, cat) : nomEnVue(etat, c.id)}`).join(', ');
+};
 
 type EtatDesPersonnesVues = EntreesDeLaConnaissance & Pick<EtatObserve, 'personnesVues' | 'campaignNarratif'>;
 

@@ -14,6 +14,7 @@ import { rencontresDuTour } from '../hote/partieDeCampagne';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre } from '../hote/tour';
 import { RIVALE, aTerre } from '../tourDeCampagneAuBanc.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
+import type { Combatant } from '../engine/types';
 import { compagnieParId } from './compagnies';
 import { draineCascade } from './cascade.testkit';
 import type { Compagnie } from './etat';
@@ -66,12 +67,13 @@ function quatreBandes() {
 const etat = () => ouverte!.partie.etat();
 const enAttente = () => etat().tourDeCampagne!.rencontres;
 
-/** Rend au monde la rencontre en tête, chaque camp à son issue d'`issues`, chaque membre d'un camp défait à terre. */
-function rendre(issues: IssuesDuTour): void {
+/** Rend au monde la rencontre en tête, chaque camp à son issue d'`issues`, chaque membre d'un camp défait à terre, et ceux de `saignent` Inconscients et en sang. */
+function rendre(issues: IssuesDuTour, saignent: readonly string[] = []): void {
   const { journal: _, ...rapport } = structuredClone(rapportDeLaRencontre(etat(), 'impasse'));
   const [rencontre] = enAttente();
   const defaits = 'camps' in rencontre ? rencontre.camps.filter((_, rang) => issues[rang] === 'defaite').flat() : [];
-  const compagnies = rapport.compagnies.map((c) => (defaits.includes(c.id) ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: aTerre(m.heros) })) } : c));
+  const enSang = (h: Combatant): Combatant => (saignent.includes(h.id) ? { ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }, { id: 'hemorragique', value: 2 }] } : h);
+  const compagnies = rapport.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: enSang(defaits.includes(c.id) ? aTerre(m.heros) : m.heros) })) }));
   expect(avecSesReprises(ouverte!, ouverte!.partie.rendreLaRencontre({ ...rapport, compagnies, issues, journal: [] })).issue).toBe('appliquee');
 }
 
@@ -170,5 +172,13 @@ describe('une rencontre à trois bandes', () => {
     resoudreAuSiege(o);
     rendre(['impasse', 'impasse', 'impasse']);
     expect([tenantDe(etat(), { lieu: D }) ?? null, enAttente(), etat().tourDeCampagne!.numero]).toEqual([null, [], 2]);
+  }, 60_000);
+
+  it('la bataille finie, qui tient debout donne aux siens les premiers soins du jeu ; une bande à terre n’en a pas', () => {
+    const { o, g, l } = troisBandes(2, { ...REGLAGE, premiersSoins: [{ op: 'removeCondition', id: { id: 'hemorragique' }, all: true }] });
+    resoudreAuSiege(o);
+    rendre(['impasse', 'impasse', 'impasse'], ['guilde0', 'ligue0', 'ligue1']);
+    const enSang = (id: string) => compagnieParId(etat(), id)!.reserve.filter((m) => m.heros.conditions.some((c) => c.id === 'hemorragique')).map((m) => m.heros.id);
+    expect([enSang(g), enSang(l)]).toEqual([[], ['ligue0', 'ligue1']]);
   }, 60_000);
 });

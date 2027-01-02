@@ -221,7 +221,7 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 | Long sommeil | = | = |
 | Sibilance | = | = |
 
-(ZI 47 l.285-289)
+(ZI 47 l.275-279)
 
 **En avoir n'est pas illégal**, mais on te demandera pourquoi. (LDB 71 l.5)
 
@@ -374,7 +374,7 @@ Somnifère mêlé aux repas (`AU3 11 l.189-197`, VO) : parole lente, indifféren
 
 #### Poisons du Zoo impérial (`ZI 47 l.37-81`)
 
-Vendus déjà préparés (`ZI 47 l.281-288`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 47 l.19`) ; il enduit une arme.
+Vendus déjà préparés (`ZI 47 l.271-278`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 47 l.19`) ; il enduit une arme.
 
 | Poison | Coût | Disponibilité | Forme | Effet | Réf |
 |---|---|---|---|---|---|
@@ -586,7 +586,7 @@ Branche écrasée maintenue sous le nez.
 | Potion à deux têtes | = | = | Sang d'amphisbaena (1 Enc) |
 | Solvant à bézoard | = | = | Estomac de chèvre (1 Enc) |
 
-(ZI 47 l.89, ZI 47 l.109, ZI 47 l.291, ZI 47 l.293)
+(ZI 47 l.89, ZI 47 l.109, ZI 47 l.281, ZI 47 l.283)
 
 - **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 47 l.89, ZI 47 l.93)
 - **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 47 l.107, ZI 47 l.113, ZI 47 l.115)
@@ -594,7 +594,7 @@ Branche écrasée maintenue sous le nez.
 
 #### Soigner un empoisonné › Prévenir
 
-**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 47 l.243, ZI 47 l.247, ZI 47 l.307)
+**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 47 l.235, ZI 47 l.239, ZI 47 l.297)
 
 ### Preuves
 
@@ -604,9 +604,9 @@ Branche écrasée maintenue sous le nez.
 
 > « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 47 l.115`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.247`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.239`
 
-Prix : `ZI 47 l.290-293`.
+Prix : `ZI 47 l.280-283`.
 
 ---
 
@@ -636,98 +636,98 @@ Prix : `ZI 47 l.290-293`.
 | Sang-douleur | = | Potion, crue | Bile de squig (1 Enc) |
 | Sang de la mer | = | Potion | Sang de wyrm des mers (1 Enc) |
 
-(ZI 47 l.123-279, ZI 47 l.292-310)
+(ZI 47 l.121-269, ZI 47 l.282-300)
 
-**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 47 l.292-310)
+**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 47 l.282-300)
 
 #### Les concoctions › Attaquer
 
-- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 47 l.127)
-- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 47 l.183)
-- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 47 l.193)
-- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 47 l.259)
-- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 47 l.261, ZI 47 l.263)
-- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 47 l.225)
+- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 47 l.125)
+- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 47 l.175)
+- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 47 l.185)
+- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 47 l.249)
+- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 47 l.251, ZI 47 l.253)
+- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 47 l.217)
 
 #### Les concoctions › Tenir au combat
 
-- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 47 l.211)
-- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 47 l.269, ZI 47 l.271)
-- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 47 l.137, ZI 47 l.139)
-- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 47 l.203)
-- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 47 l.205)
+- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 47 l.203)
+- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 47 l.259, ZI 47 l.261)
+- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 47 l.135, ZI 47 l.135)
+- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 47 l.195)
+- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 47 l.197)
 
 #### Les concoctions › Soigner
 
-- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 47 l.233)
-- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 47 l.235, ZI 47 l.239)
-- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 47 l.237)
-- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 47 l.279)
+- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 47 l.225)
+- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 47 l.227, ZI 47 l.231)
+- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 47 l.229)
+- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 47 l.269)
 - **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 47 l.103)
-- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 47 l.247)
+- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 47 l.239)
 
 #### Les concoctions › Savoir et se cacher
 
-- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 47 l.147, ZI 47 l.151)
-- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 47 l.159)
-- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 47 l.169)
-- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 47 l.217)
+- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 47 l.143, ZI 47 l.147)
+- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 47 l.155)
+- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 47 l.163)
+- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 47 l.209)
 
 ### Preuves
 
 > « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 47 l.103`
 
-> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 47 l.127`
+> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 47 l.125`
 
-> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 47 l.137`
+> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 47 l.135`
 
-> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 47 l.139`
+> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 47 l.135`
 
-> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 47 l.147`
+> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 47 l.143`
 
-> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 47 l.151`
+> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 47 l.147`
 
-> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 47 l.159`
+> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 47 l.155`
 
-> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 47 l.169`
+> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 47 l.163`
 
-> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 47 l.183`
+> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 47 l.175`
 
-> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 47 l.193`
+> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 47 l.185`
 
-> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 47 l.203`
+> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 47 l.195`
 
-> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 47 l.205`
+> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 47 l.197`
 
-> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 47 l.211`
+> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 47 l.203`
 
-> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 47 l.217`
+> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 47 l.209`
 
-> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 47 l.225`
+> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 47 l.217`
 
-> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 47 l.233`
+> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 47 l.225`
 
-> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 47 l.235`
+> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 47 l.227`
 
-> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 47 l.237`
+> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 47 l.229`
 
-> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 47 l.239`
+> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 47 l.231`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.247`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 47 l.239`
 
-> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 47 l.259`
+> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 47 l.249`
 
-> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 47 l.261`
+> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 47 l.251`
 
-> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 47 l.263`
+> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 47 l.253`
 
-> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 47 l.269`
+> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 47 l.259`
 
-> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 47 l.271`
+> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 47 l.261`
 
-> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 47 l.279`
+> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 47 l.269`
 
-Prix et formes : `ZI 47 l.294-310`.
+Prix et formes : `ZI 47 l.284-300`.
 
 ---
 
@@ -830,7 +830,7 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 (LRC 073 l.47-52)
 
-- **Mitrailleuse ratling** : lance 1d10 au premier tir qui suit la recharge. C'est l'Indice d'À répétition de la cartouchière. (LRCC 21 l.274, LRCC 21 l.288)
+- **Mitrailleuse ratling** : lance 1d10 au premier tir qui suit la recharge. C'est l'Indice d'À répétition de la cartouchière. (LRCC 21 l.278, LRCC 21 l.288)
 - **Fusée-funeste, sur une Maladresse** : lance 1d100. Pétard mouillé, tir dévié de 2d10 mètres, ou explosion sur le tireur. (LRCC 21 l.133-139)
 
 ### Preuves
@@ -855,7 +855,7 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 > « \*\* Générez ce nombre la première fois que vous tirez avec une Mitrailleuse ratling après l'avoir rechargée. » — `LRCC 21 l.288`
 
-Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `LRC 073 l.41-52`, munitions `LRCC 21 l.271-282`.
+Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `LRC 073 l.41-52`, munitions `LRCC 21 l.275-286`.
 
 ---
 
@@ -865,9 +865,9 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 
 #### Dépecer un monstre › Quels morceaux garder
 
-1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 46 l.64)
-2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 46 l.64)
-3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 46 l.64)
+1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 46 l.62)
+2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 46 l.62)
+3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 46 l.62)
 
 | Taille | Ce qu'on en tire |
 |---|---|
@@ -877,13 +877,13 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Énorme | 8 Enc |
 | Monstrueuse | 16 Enc |
 
-(ZI 46 l.54-58)
+(ZI 46 l.52-56)
 
 #### Dépecer un monstre › Garder la viande
 
-**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 46 l.129)
+**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 46 l.127)
 
-**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 46 l.131)
+**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 46 l.129)
 
 | État | Sans rien faire | Conservé | Prix |
 |---|---|---|---|
@@ -893,29 +893,29 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Pourri | Après 5 jours | Après 9 jours | 1/8, seulement si Exotique ou Unique |
 | Sans valeur | Après 7 jours | Après 12 jours | Rien |
 
-(ZI 46 l.127, ZI 46 l.129, ZI 46 l.133, ZI 46 l.135, ZI 46 l.137-140)
+(ZI 46 l.125, ZI 46 l.127, ZI 46 l.131, ZI 46 l.133, ZI 46 l.135-138)
 
-**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 46 l.142)
+**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 46 l.140)
 
 #### Vendre les morceaux › Le prix
 
-1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 46 l.32, ZI 46 l.34-37)
+1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 46 l.30, ZI 46 l.32-35)
 
 | Commune | Limitée | Rare | Exotique | Unique |
 |---|---|---|---|---|
 | 80 sous | 10/– | 1 CO | 3 CO | 5 CO ou plus |
 
-(ZI 46 l.34-37)
+(ZI 46 l.32-35)
 
-2. **Multiplie-le** selon le danger que court le chasseur : (ZI 46 l.41, ZI 46 l.43)
+2. **Multiplie-le** selon le danger que court le chasseur : (ZI 46 l.39, ZI 46 l.41)
 
 | Inoffensive | Inquiétante | Menaçante | Mortelle |
 |---|---|---|---|
 | × 0,5 | × 1 | × 2 | × 3 |
 
-(ZI 46 l.45-48)
+(ZI 46 l.43-46)
 
-3. **Multiplie-le** selon l'état des morceaux. (ZI 46 l.125)
+3. **Multiplie-le** selon l'état des morceaux. (ZI 46 l.123)
 
 #### Vendre les morceaux › Trouver un acheteur
 
@@ -925,11 +925,11 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Ville | Intermédiaire (+0) |
 | Village | Très difficile (−30) |
 
-(ZI 46 l.160)
+(ZI 46 l.156)
 
-- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 46 l.162)
-- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 46 l.158)
-- **Entre deux aventures**, la vente peut être une Activité. (ZI 46 l.164)
+- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 46 l.158)
+- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 46 l.154)
+- **Entre deux aventures**, la vente peut être une Activité. (ZI 46 l.160)
 
 #### Vendre les morceaux › Créature par créature
 
@@ -987,49 +987,49 @@ Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `
 | Vieux Dos-de-pus | Unique, Énorme, Menaçante | 10 CO | Son sang rend frénétique |
 | Vouivre | Rare, Énorme, Menaçante | 2 CO | Son venin tue n'importe quoi |
 
-(ZI 46 l.66-120)
+(ZI 46 l.64-118)
 
-**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 46 l.15, ZI 46 l.30)
+**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 46 l.15, ZI 46 l.28)
 
 ### Preuves
 
 > « Vous trouverez ci-après quelques règles concernant l'étrange marché, pouvant s'avérer lucratif, des « pièces de monstre » qui se développe dans l'Empire et d'autres pays du Vieux Monde. Elles couvrent spécifiquement les organes de créatures prélevés pour d'autres raisons que la préparation du prochain repas. Le plus souvent, on sera intéressé par leurs propriétés inhabituelles, même si parfois infondées. Comme le dit si bien Gromsdottir, la valeur est le produit de la demande, même si cette dernière repose sur des faits discutables. » — `ZI 46 l.15`
 
-> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 46 l.30`
+> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 46 l.28`
 
-> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 46 l.32`
+> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 46 l.30`
 
-> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 46 l.41`
+> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 46 l.39`
 
-> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 46 l.43`
+> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 46 l.41`
 
-> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 46 l.62`
+> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 46 l.60`
 
-> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 46 l.64`
+> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 46 l.62`
 
-> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 46 l.129`
+> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 46 l.127`
 
-> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 46 l.131`
+> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 46 l.129`
 
-> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 46 l.133`
+> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 46 l.131`
 
-> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 46 l.135`
+> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 46 l.133`
 
-> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 46 l.142`
+> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 46 l.140`
 
-> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 46 l.158`
+> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 46 l.154`
 
-> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 46 l.160`
+> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 46 l.156`
 
-> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 46 l.162`
+> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 46 l.158`
 
-> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 46 l.164`
+> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 46 l.160`
 
-Tables : coût de base `ZI 46 l.34-37`, dangerosité `ZI 46 l.45-48`, quantité `ZI 46 l.54-58`, créatures `ZI 46 l.66-120`, état `ZI 46 l.137-140`.
+Tables : coût de base `ZI 46 l.32-35`, dangerosité `ZI 46 l.43-46`, quantité `ZI 46 l.52-56`, créatures `ZI 46 l.64-118`, état `ZI 46 l.135-138`.
 
 ## Marché et armurerie d'Ulthuan (HEPG 09)
 
-**Source :** HEPG 09 l.5-188
+**Source :** HEPG 09 l.5-186
 
 Un marché haut-elfe ne vend, hors consommables, que des objets au moins Solides et Raffinés (HEPG 09 l.5) :
 
@@ -1039,29 +1039,29 @@ Un objet de Disponibilité *Unique* ne se vend pas ; il se fabrique comme un obj
 
 > « When crafting an item of *Unique* Availability, count it as *Exotic* for the purpose of Difficulty. Raw materials are worth quarter of the item's value throughout Ulthuan, but much more expensive abroad (even securing materials such as ithilmar ore or nightlem wood outside Ulthuan might be regarded as a concern by the High Elves). » — HEPG 09 l.19
 
-**Herbes au marché elfique** (HEPG 09 l.107-120) : Lotus noir 10 CO, Limitée ; Fleur de lune 7 CO, Exotique ; Tonique digestif 1/–, Commune ; Racine de terre 1 CO, Commune ; Faxtoryll 5/–, Limitée ; Potion de guérison 4/–, Commune ; Cataplasme de guérison 5/–, Commune ; Belladone 1 CO, Limitée ; Soude commune 4/–, Commune ; Potion de vitalité 6/–, Commune. Bonnet de fou, Délice de Ranald et Bave ne s'y trouvent pas (HEPG 09 l.105).
+**Herbes au marché elfique** (HEPG 09 l.105-118) : Lotus noir 10 CO, Limitée ; Fleur de lune 7 CO, Exotique ; Tonique digestif 1/–, Commune ; Racine de terre 1 CO, Commune ; Faxtoryll 5/–, Limitée ; Potion de guérison 4/–, Commune ; Cataplasme de guérison 5/–, Commune ; Belladone 1 CO, Limitée ; Soude commune 4/–, Commune ; Potion de vitalité 6/–, Commune. Bonnet de fou, Délice de Ranald et Bave ne s'y trouvent pas (HEPG 09 l.103).
 
-**Ithilmar** (HEPG 09 l.74-76) : prix de la pièce de plates × 128, Encombrement réduit de 2.
+**Ithilmar** (HEPG 09 l.72-74) : prix de la pièce de plates × 128, Encombrement réduit de 2.
 
-> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.74
+> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.72
 
-**Armure draconique** (HEPG 09 l.78-89) : prix × 1024.
+**Armure draconique** (HEPG 09 l.76-87) : prix × 1024.
 
-> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.80
+> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.78
 
-> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.84
+> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.82
 
-> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.85
+> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.83
 
-**Bâton de nightelm** (HEPG 09 l.184) :
+**Bâton de nightelm** (HEPG 09 l.182) :
 
-> « If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. » — HEPG 09 l.184
+> « If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. » — HEPG 09 l.182
 
-**Extrait de racine-soleil** (HEPG 09 l.152) :
+**Extrait de racine-soleil** (HEPG 09 l.150) :
 
-> « If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.152
+> « If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.150
 
-**Palliatif viridescent** (HEPG 09 l.154-160), douze heures pour un Elfe : ni Frénésie, ni Préjugé, ni Animosité, ni Haine ; Yenlui Équilibré ; relance des Tests de Calme ratés contre la Peur et la Terreur.
+**Palliatif viridescent** (HEPG 09 l.152-158), douze heures pour un Elfe : ni Frénésie, ni Préjugé, ni Animosité, ni Haine ; Yenlui Équilibré ; relance des Tests de Calme ratés contre la Peur et la Terreur.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementmarche-et-armurerie-d-ulthuan-hepg-09)
 
@@ -1582,7 +1582,7 @@ Table des embarcations : `MSRC 32 l.21-27`.
 
 #### Améliorer › Armes montées
 
-**Chaque arme, son prix et qui peut la servir** : *Les armes de siège*. (AA 78 l.7-59) <!-- remplace: riviere-armes riviere-competence riviere-fusil --> <!-- avec: MSRC -->
+**Chaque arme, son prix et qui peut la servir** : *Les armes de siège*. (AA 78 l.7-57) <!-- remplace: riviere-armes riviere-competence riviere-fusil --> <!-- avec: MSRC -->
 
 | Arme | Prix | Enc | Portée | Dégâts | Rech. | Atouts et Défauts |
 |---|---|---|---|---|---|---|
@@ -1607,7 +1607,7 @@ Table des embarcations : `MSRC 32 l.21-27`.
 
 #### Améliorer › Munitions de canon
 
-- **Boulet et mitraille** : *Munitions de siège*. (AA 78 l.65-90) <!-- remplace: riviere-boulet riviere-mitraille --> <!-- avec: MSRC -->
+- **Boulet et mitraille** : *Munitions de siège*. (AA 78 l.63-88) <!-- remplace: riviere-boulet riviere-mitraille --> <!-- avec: MSRC -->
 - **Boulet** : Percutante. (MSRC 39 l.173) <!-- id: riviere-boulet -->
 - **Mitraille** : Explosion 5. (MSRC 39 l.175) <!-- id: riviere-mitraille -->
 - **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 39 l.177)
@@ -2049,7 +2049,7 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 #### Tirer › Pièces d'artillerie
 
-**Chaque pièce, son prix et qui peut la servir** : *Les armes de siège*. (AA 78 l.7-59) <!-- remplace: mer-pieces mer-atouts mer-munitions-propres mer-competence --> <!-- avec: MDG -->
+**Chaque pièce, son prix et qui peut la servir** : *Les armes de siège*. (AA 78 l.7-57) <!-- remplace: mer-pieces mer-atouts mer-munitions-propres mer-competence --> <!-- avec: MDG -->
 
 | Pièce | Portée | Dégâts | Équipe | Recharge | Prix | Enc | Disponibilité |
 |---|---|---|---|---|---|---|---|
@@ -2070,7 +2070,7 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 #### Tirer › Munitions
 
-**Chaque munition et son prix** : *Munitions de siège*. (AA 78 l.65-90) <!-- remplace: mer-munitions --> <!-- avec: MDG -->
+**Chaque munition et son prix** : *Munitions de siège*. (AA 78 l.63-88) <!-- remplace: mer-munitions --> <!-- avec: MDG -->
 
 | Munition | Prix | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|---|
@@ -2150,7 +2150,7 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 
 ## Marchés elfiques — HEPG 09
 
-**Source :** HEPG 09 l.5, HEPG 09 l.9-13, HEPG 09 l.17-21, HEPG 09 l.30-42, HEPG 09 l.44-46, HEPG 09 l.53-68, HEPG 09 l.74, HEPG 09 l.76, HEPG 09 l.78, HEPG 09 l.80-91, HEPG 09 l.105, HEPG 09 l.110-120, HEPG 09 l.128-131, HEPG 09 l.133-139, HEPG 09 l.145-150, HEPG 09 l.152, HEPG 09 l.154-160, HEPG 09 l.169-174, HEPG 09 l.176-188
+**Source :** HEPG 09 l.5, HEPG 09 l.9-13, HEPG 09 l.17-21, HEPG 09 l.30-42, HEPG 09 l.44-44, HEPG 09 l.51-66, HEPG 09 l.72, HEPG 09 l.74, HEPG 09 l.76, HEPG 09 l.78-89, HEPG 09 l.103, HEPG 09 l.108-118, HEPG 09 l.126-129, HEPG 09 l.131-137, HEPG 09 l.143-148, HEPG 09 l.150, HEPG 09 l.152-158, HEPG 09 l.167-172, HEPG 09 l.174-186
 
 ### Règle
 
@@ -2179,7 +2179,7 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 - **Toutes *Solides 1* et *Raffinées 1***, sauf l'épée de Hoeth, *Solide 3* et *Raffinée 3*. (HEPG 09 l.30-40)
 - **Commune**, sauf la grande hache, Limitée, la lance de cavalerie, Rare, et l'épée de Hoeth, Unique. (HEPG 09 l.30-40)
 - **La lance de cavalerie** n'est qu'une arme improvisée quand tu n'as pas chargé. (HEPG 09 l.42)
-- **La grande épée de Hoeth** sert à la *Danse de l'épée*. Elle n'est pas enchantée. (HEPG 09 l.46)
+- **La grande épée de Hoeth** sert à la *Danse de l'épée*. Elle n'est pas enchantée. (HEPG 09 l.44)
 
 #### Marchés elfiques › Armures
 
@@ -2191,21 +2191,21 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 | Jambières | 1 280 CO, Enc. 1 | 10 240 CO, Enc. 3 | 2 |
 | Heaume | 384 CO, Enc. 0 | 3 072 CO, Enc. 2 | 2 |
 
-(HEPG 09 l.53-57, HEPG 09 l.60-64)
+(HEPG 09 l.51-55, HEPG 09 l.58-62)
 
-- **Comme l'armure de plaques** : *Impénétrable* et *Points faibles*, sauf le casque ouvert, *Partiel*. −10 en Discrétion quand tu la portes. (HEPG 09 l.53-64, HEPG 09 l.68)
-- **Malus** : casque ouvert −10 en Perception, heaume −20 en Perception, jambières −10 en Discrétion. (HEPG 09 l.54, HEPG 09 l.56-57)
-- **Ithilmar** : *Solide 2* et *Raffiné 2*. Portée à la main, au moins 1 d'Encombrement. Une autre pièce d'ithilmar coûte 128 fois son prix ordinaire. (HEPG 09 l.53-57, HEPG 09 l.74, HEPG 09 l.76)
-- **Heaume d'Ithiltaen** : 1 536 CO, *Raffiné 4*, un heaume d'ithilmar pour le reste. (HEPG 09 l.58)
-- **Dragon** : *Solide 3* et *Raffiné 2*, en plaques seulement, 1 024 fois le prix ordinaire. (HEPG 09 l.60-64, HEPG 09 l.78, HEPG 09 l.89)
+- **Comme l'armure de plaques** : *Impénétrable* et *Points faibles*, sauf le casque ouvert, *Partiel*. −10 en Discrétion quand tu la portes. (HEPG 09 l.51-62, HEPG 09 l.66)
+- **Malus** : casque ouvert −10 en Perception, heaume −20 en Perception, jambières −10 en Discrétion. (HEPG 09 l.52, HEPG 09 l.54-55)
+- **Ithilmar** : *Solide 2* et *Raffiné 2*. Portée à la main, au moins 1 d'Encombrement. Une autre pièce d'ithilmar coûte 128 fois son prix ordinaire. (HEPG 09 l.51-55, HEPG 09 l.72, HEPG 09 l.74)
+- **Heaume d'Ithiltaen** : 1 536 CO, *Raffiné 4*, un heaume d'ithilmar pour le reste. (HEPG 09 l.56)
+- **Dragon** : *Solide 3* et *Raffiné 2*, en plaques seulement, 1 024 fois le prix ordinaire. (HEPG 09 l.58-62, HEPG 09 l.76, HEPG 09 l.87)
 
-**L'armure de Dragon craint peu le feu.** À un endroit qu'elle couvre : (HEPG 09 l.80, HEPG 09 l.82)
+**L'armure de Dragon craint peu le feu.** À un endroit qu'elle couvre : (HEPG 09 l.78, HEPG 09 l.80)
 
-- pas d'État *En Flammes*. Contre des flammes qui ne visent aucun endroit, il faut l'armure complète. (HEPG 09 l.80)
-- contre la chaleur, ses PA doublent, et rien ne les ignore. (HEPG 09 l.84, HEPG 09 l.85)
-- elle ne protège ni de l'étouffement, ni de la fumée, ni d'une fournaise où l'on reste. (HEPG 09 l.87)
+- pas d'État *En Flammes*. Contre des flammes qui ne visent aucun endroit, il faut l'armure complète. (HEPG 09 l.78)
+- contre la chaleur, ses PA doublent, et rien ne les ignore. (HEPG 09 l.82, HEPG 09 l.83)
+- elle ne protège ni de l'étouffement, ni de la fumée, ni d'une fournaise où l'on reste. (HEPG 09 l.85)
 
-**Cape de Lion blanc** : 20 CO, Enc. 2, Exotique, 2 PA au corps, *Raffinée 2* et *Partielle*. (HEPG 09 l.66)
+**Cape de Lion blanc** : 20 CO, Enc. 2, Exotique, 2 PA au corps, *Raffinée 2* et *Partielle*. (HEPG 09 l.64)
 
 #### Marchés elfiques › Herbes et boissons
 
@@ -2226,21 +2226,21 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 | Extrait de racine-soleil, la fiole | 2 CO | Limitée |
 | Palliatif verdoyant, la fiole | 1 CO | Rare |
 
-(HEPG 09 l.110-120, HEPG 09 l.128-131)
+(HEPG 09 l.108-118, HEPG 09 l.126-129)
 
-- **Introuvables en Ulthuan** : le champignon Bonnet de fou, le Délice de Ranald et le Crachat d'araignée. (HEPG 09 l.105)
-- **Feuillecœur** : brûlée, elle retire 1 État *Exténué* à un dragon qui la respire, et attire tout dragon éveillé qui la voit ou la sent. Il peut mal le prendre. (HEPG 09 l.133, HEPG 09 l.135)
-- **Racine-soleil** : 10 doses par fiole. Bois-en une : +20 aux Tests contre les maladies pendant une semaine. (HEPG 09 l.152)
+- **Introuvables en Ulthuan** : le champignon Bonnet de fou, le Délice de Ranald et le Crachat d'araignée. (HEPG 09 l.103)
+- **Feuillecœur** : brûlée, elle retire 1 État *Exténué* à un dragon qui la respire, et attire tout dragon éveillé qui la voit ou la sent. Il peut mal le prendre. (HEPG 09 l.131, HEPG 09 l.133)
+- **Racine-soleil** : 10 doses par fiole. Bois-en une : +20 aux Tests contre les maladies pendant une semaine. (HEPG 09 l.150)
 
-**Palliatif verdoyant** : une dose par fiole. Pour un Elfe, pendant 12 heures : (HEPG 09 l.154)
+**Palliatif verdoyant** : une dose par fiole. Pour un Elfe, pendant 12 heures : (HEPG 09 l.152)
 
-- pas de *Frénésie*. (HEPG 09 l.156)
-- son *Yenlui* devient équilibré. (HEPG 09 l.157)
-- ni bonus ni malus d'un Rêve ou d'une Obsession. (HEPG 09 l.158)
-- il relance ses Tests de Calme ratés contre la *Peur* et la *Terreur*. (HEPG 09 l.159)
-- il oublie *Préjugé*, *Animosité* et *Haine*. (HEPG 09 l.160)
+- pas de *Frénésie*. (HEPG 09 l.154)
+- son *Yenlui* devient équilibré. (HEPG 09 l.155)
+- ni bonus ni malus d'un Rêve ou d'une Obsession. (HEPG 09 l.156)
+- il relance ses Tests de Calme ratés contre la *Peur* et la *Terreur*. (HEPG 09 l.157)
+- il oublie *Préjugé*, *Animosité* et *Haine*. (HEPG 09 l.158)
 
-**Vin de narinocha** : Test de Résistance à l'alcool Intermédiaire (+0) par verre. Un Elfe qui devrait lancer sur la table d'ivresse lance ici : (HEPG 09 l.139)
+**Vin de narinocha** : Test de Résistance à l'alcool Intermédiaire (+0) par verre. Un Elfe qui devrait lancer sur la table d'ivresse lance ici : (HEPG 09 l.137)
 
 | 1d10 | Jusqu'à ce que tu dessaoules |
 |---|---|
@@ -2251,7 +2251,7 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 | 9 | *Yenlui* sombre, −2 DR en Perception |
 | 10 | *Yenlui* sombre, −2 DR en Perception |
 
-(HEPG 09 l.145-150)
+(HEPG 09 l.143-148)
 
 #### Marchés elfiques › Objets enchantés
 
@@ -2264,7 +2264,7 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 | **Bâton du Bosquet éternel** | =, Rare | −4 DR pour travailler ce bois. L'arme d'hast ou l'arc qu'on en tire est *Solide 4* |
 | **Éclat de pierre de voie** | 700 CO, Rare | Test de Prière (+0) pour sentir où est la pierre de voie la plus proche. Sert à méditer sur ton *Yenlui* |
 
-(HEPG 09 l.169-174, HEPG 09 l.176-188)
+(HEPG 09 l.167-172, HEPG 09 l.174-186)
 
 ### Preuves
 
@@ -2296,115 +2296,115 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 
 > « **Greatsword of Hoeth:** Forged beneath the Tower of Hoeth, using techniques even the priests of Vaul are envious of, the Hoeth-forged magical blade is almost as long as an Elf is tall. Perfectly balanced, with enchantments woven when forging and tempering the » — HEPG 09 l.44
 
-> « steel to ensure its perfection, and adorned with ornate patterns on blade and hilt, each is a unique work of art. Whilst they are crafted using magical means, the blades themselves are not enchanted. They are, however, required in order to use sword-dancing techniques (see page 68). » — HEPG 09 l.46
+> « steel to ensure its perfection, and adorned with ornate patterns on blade and hilt, each is a unique work of art. Whilst they are crafted using magical means, the blades themselves are not enchanted. They are, however, required in order to use sword-dancing techniques (see page 68). » — HEPG 09 l.44
 
-| Breastplate | 1280 GC | 1 | Unique | — | Body | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.53 |
+| Breastplate | 1280 GC | 1 | Unique | — | Body | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.51 |
 |---|---|---|---|---|---|---|---|---|
-| Open Helm | 256 GC | 0 | Unique | –10 Perception | Head | 2 | Durable 2, Fine 2, Partial | HEPG 09 l.54 |
-| Bracers | 1024 GC | 1 | Unique | — | Arms | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.55 |
-| Plate Leggings | 1280 GC | 1 | Unique | –10 Stealth | Legs | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.56 |
-| Helm | 384 GC | 0 | Unique | –20 Perception | Head | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.57 |
-| Ithiltaen Helm | 1536 GC | 0 | Unique | –20 Perception | Head |  | Durable 2, Fine 4, Impenetrable, Weakpoints | HEPG 09 l.58 |
-| Breastplate | 10240 GC | 3 | Unique | — | Body | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.60 |
-| Open Helm | 2048 GC | 1 | Unique | –10 Perception | Head | 2 | Durable 3, Fine 2, Partial | HEPG 09 l.61 |
-| Bracers | 8192 GC | 3 | Unique | — | Arms | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.62 |
-| Plate Leggings | 10240 GC | 3 | Unique | –10 Stealth | Legs | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.63 |
-| Helm | 3072 GC | 2 | Unique | –20 Perception | Head | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.64 |
-| Cloak | 20 GC | 2 | Exotic | — | Body | 2 | Fine 2, Partial | HEPG 09 l.66 |
+| Open Helm | 256 GC | 0 | Unique | –10 Perception | Head | 2 | Durable 2, Fine 2, Partial | HEPG 09 l.52 |
+| Bracers | 1024 GC | 1 | Unique | — | Arms | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.53 |
+| Plate Leggings | 1280 GC | 1 | Unique | –10 Stealth | Legs | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.54 |
+| Helm | 384 GC | 0 | Unique | –20 Perception | Head | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.55 |
+| Ithiltaen Helm | 1536 GC | 0 | Unique | –20 Perception | Head |  | Durable 2, Fine 4, Impenetrable, Weakpoints | HEPG 09 l.56 |
+| Breastplate | 10240 GC | 3 | Unique | — | Body | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.58 |
+| Open Helm | 2048 GC | 1 | Unique | –10 Perception | Head | 2 | Durable 3, Fine 2, Partial | HEPG 09 l.59 |
+| Bracers | 8192 GC | 3 | Unique | — | Arms | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.60 |
+| Plate Leggings | 10240 GC | 3 | Unique | –10 Stealth | Legs | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.61 |
+| Helm | 3072 GC | 2 | Unique | –20 Perception | Head | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.62 |
+| Cloak | 20 GC | 2 | Exotic | — | Body | 2 | Fine 2, Partial | HEPG 09 l.64 |
 
-> « \* Ithilmar and Dragon Armour behave as Plate in all respects other than where noted, and impose a penalty of –10 to Stealth Tests when worn. » — HEPG 09 l.68
+> « \* Ithilmar and Dragon Armour behave as Plate in all respects other than where noted, and impose a penalty of –10 to Stealth Tests when worn. » — HEPG 09 l.66
 
-> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.74
+> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.72
 
-> « Prices for Ithilmar Plate are given, though it may also be used for the forging of scale, chain, or barding for horses. Ithilmar Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Ithilmar Armour, take the listed price for the regular equivalent and double it seven times (multiply it by 128). So a Mail Coif from the **WFRP Core Rulebook** with a cost of 1 GC would be 128 GC if made from ithilmar, a set of Plate Bracers with a cost of 8 GC would be 1024 GC, and so on. We have worked out the price of common ithilmar items in the table above. » — HEPG 09 l.76
+> « Prices for Ithilmar Plate are given, though it may also be used for the forging of scale, chain, or barding for horses. Ithilmar Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Ithilmar Armour, take the listed price for the regular equivalent and double it seven times (multiply it by 128). So a Mail Coif from the **WFRP Core Rulebook** with a cost of 1 GC would be 128 GC if made from ithilmar, a set of Plate Bracers with a cost of 8 GC would be 1024 GC, and so on. We have worked out the price of common ithilmar items in the table above. » — HEPG 09 l.74
 
-> « **Dragon Armour**: This magical mail is also forged in the weapon shops of Vaul's Anvil. It is made of specially crafted enchanted steel that is magically resistant to extremes of heat. Only pieces of plate armour can be Dragon Armour. » — HEPG 09 l.78
+> « **Dragon Armour**: This magical mail is also forged in the weapon shops of Vaul's Anvil. It is made of specially crafted enchanted steel that is magically resistant to extremes of heat. Only pieces of plate armour can be Dragon Armour. » — HEPG 09 l.76
 
-> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.80
+> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.78
 
-> « Furthermore, the armour offers a great deal of protection against attacks that inflict Damage due to them being hot. If an attack is heat-based in any way — such as a Dragon's Fire Breath attack or a spell from the Lore of Fire — then any Hit Location protected by Dragon Armour benefits from the following: » — HEPG 09 l.82
+> « Furthermore, the armour offers a great deal of protection against attacks that inflict Damage due to them being hot. If an attack is heat-based in any way — such as a Dragon's Fire Breath attack or a spell from the Lore of Fire — then any Hit Location protected by Dragon Armour benefits from the following: » — HEPG 09 l.80
 
-> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.84
+> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.82
 
-> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.85
+> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.83
 
-> « Dragon Armour may also provide protection against other forms of heat or fire at the GM's discretion. Whilst it protects the wearer from short blasts of direct heat, it does not prevent them suffering from lack of air, poisonous fumes, or blinding smoke. A wearer of Dragon Armour still suffers from extreme heat exposure, and if they remain within a hot environment there is only so much the armour can do — a wearer of Dragon Armour could stand to be splashed with hot lava, but they could not go swimming in the caldera of an active volcano. » — HEPG 09 l.87
+> « Dragon Armour may also provide protection against other forms of heat or fire at the GM's discretion. Whilst it protects the wearer from short blasts of direct heat, it does not prevent them suffering from lack of air, poisonous fumes, or blinding smoke. A wearer of Dragon Armour still suffers from extreme heat exposure, and if they remain within a hot environment there is only so much the armour can do — a wearer of Dragon Armour could stand to be splashed with hot lava, but they could not go swimming in the caldera of an active volcano. » — HEPG 09 l.85
 
-> « Dragon Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Dragon Armour, take the listed price for the regular equivalent and double it ten times (multiply it by 1024). So a Helm from the **WFRP Core Rulebook** with a cost of 3 GC would be 3072 GC as Dragon Armour, a Breastplate with a cost of 10 GC would be 10240 GC, and so on. » — HEPG 09 l.89
+> « Dragon Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Dragon Armour, take the listed price for the regular equivalent and double it ten times (multiply it by 1024). So a Helm from the **WFRP Core Rulebook** with a cost of 3 GC would be 3072 GC as Dragon Armour, a Breastplate with a cost of 10 GC would be 10240 GC, and so on. » — HEPG 09 l.87
 
-> « **White Lion Cloak:** The White Lions are fierce predators that roam the wilds of the northernmost kingdoms, particularly Chrace. Their pelts are famed for their thick hides and heavy coats of hair, and can provide a degree of protection. Whilst some White Lion cloaks make it to market, it ought to be noted that in Chrace it is considered vulgar to wear one unless the wearer hunted and slew the White Lion from which the pelt was taken. » — HEPG 09 l.91
+> « **White Lion Cloak:** The White Lions are fierce predators that roam the wilds of the northernmost kingdoms, particularly Chrace. Their pelts are famed for their thick hides and heavy coats of hair, and can provide a degree of protection. Whilst some White Lion cloaks make it to market, it ought to be noted that in Chrace it is considered vulgar to wear one unless the wearer hunted and slew the White Lion from which the pelt was taken. » — HEPG 09 l.89
 
-> « Certain items are not available in Ulthuan, however. Map Cap Mushrooms, Ranald's Delight, and Spit are made from ingredients that aren't found in the Elven kingdoms, and there is insufficient demand to justify their importation. » — HEPG 09 l.105
+> « Certain items are not available in Ulthuan, however. Map Cap Mushrooms, Ranald's Delight, and Spit are made from ingredients that aren't found in the Elven kingdoms, and there is insufficient demand to justify their importation. » — HEPG 09 l.103
 
-| Black Lotus | 10 GC | 0 | Scarce | HEPG 09 l.110 |
+| Black Lotus | 10 GC | 0 | Scarce | HEPG 09 l.108 |
 |---|---|---|---|---|
-| Moonflower | 7 GC | 0 | Exotic | HEPG 09 l.111 |
-| Digestive Tonic | 1/– | 0 | Common | HEPG 09 l.113 |
-| Earth Root | 1 GC | 0 | Common | HEPG 09 l.114 |
-| Faxtoryll | 5/– | 0 | Scarce | HEPG 09 l.115 |
-| Healing Draught | 4/– | 0 | Common | HEPG 09 l.116 |
-| Healing Poultice | 5/– | 0 | Common | HEPG 09 l.117 |
-| Nightshade | 1 GC | 0 | Scarce | HEPG 09 l.118 |
-| Salwort | 4/– | 0 | Common | HEPG 09 l.119 |
-| Vitality Draught | 6/– | 0 | Common | HEPG 09 l.120 |
+| Moonflower | 7 GC | 0 | Exotic | HEPG 09 l.109 |
+| Digestive Tonic | 1/– | 0 | Common | HEPG 09 l.111 |
+| Earth Root | 1 GC | 0 | Common | HEPG 09 l.112 |
+| Faxtoryll | 5/– | 0 | Scarce | HEPG 09 l.113 |
+| Healing Draught | 4/– | 0 | Common | HEPG 09 l.114 |
+| Healing Poultice | 5/– | 0 | Common | HEPG 09 l.115 |
+| Nightshade | 1 GC | 0 | Scarce | HEPG 09 l.116 |
+| Salwort | 4/– | 0 | Common | HEPG 09 l.117 |
+| Vitality Draught | 6/– | 0 | Common | HEPG 09 l.118 |
 
-| Heartleaf (1 halm) | 1 GC | 0 | Exotic | HEPG 09 l.128 |
+| Heartleaf (1 halm) | 1 GC | 0 | Exotic | HEPG 09 l.126 |
 |---|---|---|---|---|
-| Narinocha Wine, bottle | 6/– | 0 | Scarce | HEPG 09 l.129 |
-| Sunroot Extract, vial | 2 GC | 0 | Scarce | HEPG 09 l.130 |
-| Viridescent Palliative, vial | 1 GC | 0 | Rare | HEPG 09 l.131 |
+| Narinocha Wine, bottle | 6/– | 0 | Scarce | HEPG 09 l.127 |
+| Sunroot Extract, vial | 2 GC | 0 | Scarce | HEPG 09 l.128 |
+| Viridescent Palliative, vial | 1 GC | 0 | Rare | HEPG 09 l.129 |
 
-> « **Heartleaf:** A dried halm of this herb gives off a pungent smell and fierce bright light when burned. Dragons find the light and the smell stimulating, so the herb is used by the dragonriders of Caledor to rouse their mounts from sleep or summon them to war. A Dragon that inhales the fumes of burning Heartleaf loses 1 *Fatigued* Condition. » — HEPG 09 l.133
+> « **Heartleaf:** A dried halm of this herb gives off a pungent smell and fierce bright light when burned. Dragons find the light and the smell stimulating, so the herb is used by the dragonriders of Caledor to rouse their mounts from sleep or summon them to war. A Dragon that inhales the fumes of burning Heartleaf loses 1 *Fatigued* Condition. » — HEPG 09 l.131
 
-> « If Heartleaf is burned where an awakened Dragon can see it or smell it, the Dragon is immediately aware of it. If that Dragon has a history of cooperation with Elves, they know the burning herb is intended to attract their attention and may act accordingly. Even if a Dragon is well-disposed to Elves they may resent being roused, especially if those who sought their attention do not treat them respectfully, expect them to act against their own interests, or do not have a serious reason for interacting with them. Wild or hostile Dragons are unlikely to be friendly if Heartleaf is used to attract their attention. » — HEPG 09 l.135
+> « If Heartleaf is burned where an awakened Dragon can see it or smell it, the Dragon is immediately aware of it. If that Dragon has a history of cooperation with Elves, they know the burning herb is intended to attract their attention and may act accordingly. Even if a Dragon is well-disposed to Elves they may resent being roused, especially if those who sought their attention do not treat them respectfully, expect them to act against their own interests, or do not have a serious reason for interacting with them. Wild or hostile Dragons are unlikely to be friendly if Heartleaf is used to attract their attention. » — HEPG 09 l.133
 
-> « **Narinocha Wine:** During the reign of Caradryel, Aevin Thornchanter was transformed into a narinocha plant while attempting to harness the Wind of *Ghyran*. 750 years later, Alaesir Greydawn dispelled the magic holding Aevin in plant form. The pair used their combined learning to produce a wine fermented from narinocha pods that proved popular in the courts of Ulthuan. It is one of several wines Elves enjoy that instead induce feelings of relaxation and vivid visions. » — HEPG 09 l.137
+> « **Narinocha Wine:** During the reign of Caradryel, Aevin Thornchanter was transformed into a narinocha plant while attempting to harness the Wind of *Ghyran*. 750 years later, Alaesir Greydawn dispelled the magic holding Aevin in plant form. The pair used their combined learning to produce a wine fermented from narinocha pods that proved popular in the courts of Ulthuan. It is one of several wines Elves enjoy that instead induce feelings of relaxation and vivid visions. » — HEPG 09 l.135
 
-> « When imbibing a glass of Narinocha Wine, a drinker must make a **Challenging (+0) Consume Alcohol** Test. Those who fail the Test suffer from the effects of alcohol as normal, but any Elves called upon to roll on the Stinking Drunk table use the alternative results given here. » — HEPG 09 l.139
+> « When imbibing a glass of Narinocha Wine, a drinker must make a **Challenging (+0) Consume Alcohol** Test. Those who fail the Test suffer from the effects of alcohol as normal, but any Elves called upon to roll on the Stinking Drunk table use the alternative results given here. » — HEPG 09 l.137
 
-| 1–2 | **Reassuring Mirage.** Gain *Yenlui (Light)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.145 |
+| 1–2 | **Reassuring Mirage.** Gain *Yenlui (Light)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.143 |
 |---|---|---|
-| 3–4 | **Disquieting Illusion.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.146 |
-| 5–6 | **Kaleidoscopic Confusion.** Until you sober up, Perception Tests suffer from –4 SL. | HEPG 09 l.147 |
-| 7–8 | **Vision of the Annuliis.** Gain *Yenlui (Balanced)*. | HEPG 09 l.148 |
-| 9 | **Dream of Bucolic Avelorn.** Gain *Yenlui (Dark)*. Until sober, Perception Tests suffer from –2 SL. | HEPG 09 l.149 |
-| 10 | **Nightmare of Mirai.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –2 SL. | HEPG 09 l.150 |
+| 3–4 | **Disquieting Illusion.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.144 |
+| 5–6 | **Kaleidoscopic Confusion.** Until you sober up, Perception Tests suffer from –4 SL. | HEPG 09 l.145 |
+| 7–8 | **Vision of the Annuliis.** Gain *Yenlui (Balanced)*. | HEPG 09 l.146 |
+| 9 | **Dream of Bucolic Avelorn.** Gain *Yenlui (Dark)*. Until sober, Perception Tests suffer from –2 SL. | HEPG 09 l.147 |
+| 10 | **Nightmare of Mirai.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –2 SL. | HEPG 09 l.148 |
 
-> « **Sunroot Extract:** This health tonic does much to fortify the constitution, but only regular consumption can be shown to be beneficial. A vial contains ten doses, one of which may be added to a glass of spring water in order to create a refreshing drink. If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.152
+> « **Sunroot Extract:** This health tonic does much to fortify the constitution, but only regular consumption can be shown to be beneficial. A vial contains ten doses, one of which may be added to a glass of spring water in order to create a refreshing drink. If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.150
 
-> « **Viridescent Palliative:** This pale green liquid is consumed by Elves in order to calm their desires. Each vial contains one dose of the palliative. After drinking, for the following 12 hours, an Elf experiences the following effects: » — HEPG 09 l.154
+> « **Viridescent Palliative:** This pale green liquid is consumed by Elves in order to calm their desires. Each vial contains one dose of the palliative. After drinking, for the following 12 hours, an Elf experiences the following effects: » — HEPG 09 l.152
 
-May not enter *Frenzy* : `HEPG 09 l.156`.
+May not enter *Frenzy* : `HEPG 09 l.154`.
 
-Yenlui becomes Balanced : `HEPG 09 l.157`.
+Yenlui becomes Balanced : `HEPG 09 l.155`.
 
-> « May not benefit from any bonuses (but may ignore any penalties) resulting from a Dream or Obsession » — HEPG 09 l.158
+> « May not benefit from any bonuses (but may ignore any penalties) resulting from a Dream or Obsession » — HEPG 09 l.156
 
-> « May reroll failed Cool Tests to avoid *Fear* or *Terror* » — HEPG 09 l.159
+> « May reroll failed Cool Tests to avoid *Fear* or *Terror* » — HEPG 09 l.157
 
-> « Must ignore *Prejudice, Animosity,* or *Hatred* » — HEPG 09 l.160
+> « Must ignore *Prejudice, Animosity,* or *Hatred* » — HEPG 09 l.158
 
-| Aethyrolabe | 350 GC | 1 | Exotic | HEPG 09 l.169 |
+| Aethyrolabe | 350 GC | 1 | Exotic | HEPG 09 l.167 |
 |---|---|---|---|---|
-| Flamespyre Phoenix Feather | 300 GC | 0 | Exotic | HEPG 09 l.170 |
-| Frostheart Phoenix Feather | 400 GC | 0 | Exotic | HEPG 09 l.171 |
-| Staff of Nightelm | 500 GC | 1 | Exotic | HEPG 09 l.172 |
-| Staff of the Eternal Grove | 350 GC | 1 | Rare | HEPG 09 l.173 |
-| Wayshard | 700 GC | 0 | Rare | HEPG 09 l.174 |
+| Flamespyre Phoenix Feather | 300 GC | 0 | Exotic | HEPG 09 l.168 |
+| Frostheart Phoenix Feather | 400 GC | 0 | Exotic | HEPG 09 l.169 |
+| Staff of Nightelm | 500 GC | 1 | Exotic | HEPG 09 l.170 |
+| Staff of the Eternal Grove | 350 GC | 1 | Rare | HEPG 09 l.171 |
+| Wayshard | 700 GC | 0 | Rare | HEPG 09 l.172 |
 
-> « **Aethyrolabe:** A device of interlocking brass discs and crystal lenses that is made by mages at the White Tower of Hoeth. The user of an Aethyrolabe can discern the relative concentrations of the Winds of Magic in a given area on a **Challenging (+0) Lore (Magic)** Test. They may also use the device to point to the nearest concentration of a particular Wind on a **Hard (-20) Lore (Magic)** Test. » — HEPG 09 l.176
+> « **Aethyrolabe:** A device of interlocking brass discs and crystal lenses that is made by mages at the White Tower of Hoeth. The user of an Aethyrolabe can discern the relative concentrations of the Winds of Magic in a given area on a **Challenging (+0) Lore (Magic)** Test. They may also use the device to point to the nearest concentration of a particular Wind on a **Hard (-20) Lore (Magic)** Test. » — HEPG 09 l.174
 
-> « **Flamespyre Phoenix Feather:** A feather plucked from a Flamespyre Phoenix will continue to burn brightly for about a year, making them prized by those who wish to use them as sources of illumination or combustion. The feather casts light with the same degree of intensity as a lantern, and may set things ablaze as effectively as a torch. » — HEPG 09 l.178
+> « **Flamespyre Phoenix Feather:** A feather plucked from a Flamespyre Phoenix will continue to burn brightly for about a year, making them prized by those who wish to use them as sources of illumination or combustion. The feather casts light with the same degree of intensity as a lantern, and may set things ablaze as effectively as a torch. » — HEPG 09 l.176
 
-> « **Frostheart Phoenix Feather:** A feather plucked from a Frostheart Phoenix remains freezing cold for about a year. They cast a dim, cold light that provides the same sort of illumination as a candle and radiate sub-zero chill that refrigerates with the same efficacy as a brick of ice. » — HEPG 09 l.180
+> « **Frostheart Phoenix Feather:** A feather plucked from a Frostheart Phoenix remains freezing cold for about a year. They cast a dim, cold light that provides the same sort of illumination as a candle and radiate sub-zero chill that refrigerates with the same efficacy as a brick of ice. » — HEPG 09 l.178
 
-> « Mages, adventurers, and members of cults of pleasure prize Phoenix feathers, though how to safely transport them is a problem left to the buyer. » — HEPG 09 l.182
+> « Mages, adventurers, and members of cults of pleasure prize Phoenix feathers, though how to safely transport them is a problem left to the buyer. » — HEPG 09 l.180
 
-> « **Staff of Nightelm:** Groves of nightelm trees once flourished throughout the realm of Ellyrion but most of them were destroyed during the earliest days of strife between Asur and Druchii. Staffs of Nightelm are said to protect their bearers from hostile magic. If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. These staffs are sometimes used as the shafts for polearms. » — HEPG 09 l.184
+> « **Staff of Nightelm:** Groves of nightelm trees once flourished throughout the realm of Ellyrion but most of them were destroyed during the earliest days of strife between Asur and Druchii. Staffs of Nightelm are said to protect their bearers from hostile magic. If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. These staffs are sometimes used as the shafts for polearms. » — HEPG 09 l.182
 
-> « **Staff of The Eternal Grove:** The trees of the Eternal Grove of Eataine are bathed in the Winds of Magic. They grow slowly and produce wood of exceptional hardness, so much so that those carpenters who work it must go to tremendous efforts to shape the wood. Any attempts to craft an item from the wood suffer from a penalty of –4 SL. Polearms and bows made from a Staff of the Eternal Grove possess the *Durable* 4 Quality. » — HEPG 09 l.186
+> « **Staff of The Eternal Grove:** The trees of the Eternal Grove of Eataine are bathed in the Winds of Magic. They grow slowly and produce wood of exceptional hardness, so much so that those carpenters who work it must go to tremendous efforts to shape the wood. Any attempts to craft an item from the wood suffer from a penalty of –4 SL. Polearms and bows made from a Staff of the Eternal Grove possess the *Durable* 4 Quality. » — HEPG 09 l.184
 
-> « **Wayshard:** Wayshards are either the remains of waystones that were shattered, or small pocketable waystones in and of themselves. These shards contain the essence of Elven soulstuff to keep them safe from predatory gods, and they would only be sold to an individual who could be trusted to keep them secure and protected from those who would defile them. Wayshards can be used to find a way to the nearest waystone, and are commonly used to navigate the mists of Yvresse. A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — HEPG 09 l.188
+> « **Wayshard:** Wayshards are either the remains of waystones that were shattered, or small pocketable waystones in and of themselves. These shards contain the essence of Elven soulstuff to keep them safe from predatory gods, and they would only be sold to an individual who could be trusted to keep them secure and protected from those who would defile them. Wayshards can be used to find a way to the nearest waystone, and are commonly used to navigate the mists of Yvresse. A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — HEPG 09 l.186
 
 ---
 

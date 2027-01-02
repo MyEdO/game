@@ -24,7 +24,7 @@ import { quiComprime } from '../../src/lib/stockage';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import type { DessinsDeLHote } from '../kit/elements';
-import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
+import { centrerCeQuiEstTenu, defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { installerLesListesAChoisir, type ReglageDePage } from '../kit/saisies';
@@ -135,18 +135,18 @@ const GLOSSAIRE: Record<string, string> = {
 export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
- *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`), les tables du livre lues dans leur texte
+ *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`, en scène hors du thème `bois`), les tables du livre lues dans leur texte
  *  (`tableDuLivre`), son signalement (`installerLeSignalement`) et ses listes à choisir (`installerLesListesAChoisir`) ; rend ce qui pose une vue rendue sous `racine` :
  *  ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
- *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
+ *  chaque liste défilante en vue (`montrerLesCochees`), ce que tient le joueur au milieu de son rang (`centrerCeQuiEstTenu`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
 export function installerLaPage(theme: ThemeDuKit = 'empire', vie = VIE_DE_LA_PAGE): (racine: ParentNode) => void {
   themes = theme === 'bois' ? TOUS_LES_THEMES : TOUS_LES_THEMES.filter((k) => k !== 'bois');
   poserLeTheme(themeGarde(theme).lire());
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
-  installerLesSurvols({ table: tableDuLivre, vie });
+  installerLesSurvols({ table: tableDuLivre, dessins: theme === 'bois' ? undefined : dessinsSansPartie(), vie });
   installerLeSignalement(dessinsSansPartie());
   installerLesListesAChoisir();
   return (racine) => {
@@ -154,6 +154,7 @@ export function installerLaPage(theme: ThemeDuKit = 'empire', vie = VIE_DE_LA_PA
     plierLesLignes(racine);
     defilerAuBesoin(racine);
     montrerLesCochees(racine);
+    centrerCeQuiEstTenu(racine);
     defilerAuPied(racine);
   };
 }

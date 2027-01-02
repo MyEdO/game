@@ -782,14 +782,7 @@
             "note": "VDM 86 l.45"
           }
         }
-      ],
-      "refractedWindsOnly": {
-        "source": {
-          "book": "vents-de-la-magie",
-          "page": 194,
-          "note": "VDM 86 l.46"
-        }
-      }
+      ]
     },
     {
       "id": "pierre-gardienne-attenuation",
@@ -1261,8 +1254,7 @@
           ],
           "drDie": {
             "faces": 10,
-            "divide": 2,
-            "perRound": true
+            "divide": 2
           },
           "dr": 1,
           "drMax": 5,
@@ -1274,7 +1266,6 @@
         }
       ],
       "influenceMalveillante": true,
-      "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
         "saufAvec": [
@@ -1291,6 +1282,9 @@
           "page": 198,
           "note": "VDM 87 l.63"
         }
+      },
+      "doubleLesInvocationsDe": {
+        "id": "demoniaque"
       }
     },
     {
@@ -1325,8 +1319,7 @@
           ],
           "drDie": {
             "faces": 10,
-            "divide": 2,
-            "perRound": true
+            "divide": 2
           },
           "dr": 1,
           "drMax": 5,
@@ -1338,8 +1331,6 @@
           }
         }
       ],
-      "singleWind": true,
-      "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
         "saufAvec": [
@@ -1356,6 +1347,9 @@
           "page": 198,
           "note": "VDM 87 l.69"
         }
+      },
+      "doubleLesInvocationsDe": {
+        "id": "demoniaque"
       }
     },
     {
@@ -1480,6 +1474,7 @@
           "n": 2,
           "sides": 10
         },
+        "maison": "Le livre laisse au MJ la façon dont ces DR s’appliquent au Sort, sans l’avantage obligé du lanceur : un seul axe les reçoit tous, tiré à parts égales parmi ceux que le Sort ouvre ; les cibles de plus sont les plus proches de la première.",
         "source": {
           "book": "vents-de-la-magie",
           "page": 192,
@@ -2810,6 +2805,50 @@
           }
         }
       ]
+    },
+    {
+      "id": "astres-de-tlaxtlan",
+      "label": "Astres de Tlaxtlan",
+      "kind": "site",
+      "source": {
+        "book": "lustria",
+        "page": 101,
+        "note": "Lustria 44 l.31"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 2,
+          "scope": {
+            "domains": [
+              "cieux"
+            ]
+          },
+          "maison": "L’effet de Morrslieb pleine, que le livre laisse au MJ, n’est pas retenu (Lustria 44 l.31) ; valeur maison MyEdO/game#8124.",
+          "source": {
+            "book": "lustria",
+            "page": 101,
+            "note": "Lustria 44 l.31"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "lustria",
+        "ch": "44",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "by-star-and-stone",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "99435a6864c4acd3"
+          }
+        ]
+      }
     }
   ],
   "tables": [

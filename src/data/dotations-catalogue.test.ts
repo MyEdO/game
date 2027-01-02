@@ -169,7 +169,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
 describe('choix de dotation dans le corpus', () => {
   const cat = catalogueDuProcessus();
 
-  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.234 ; AA 78 l.41-59 ; #4053)', () => {
+  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.234 ; AA 78 l.39-57 ; #4053)', () => {
     const dotations = dotationsDuPnj('artilleur', 4, cat);
     const piece = emplacementsDeDotation(dotations, cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([

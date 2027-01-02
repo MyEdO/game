@@ -5,7 +5,7 @@ import { poserLEtat } from './poseDesEtats';
 import { incomingAttackLines } from './ops/passifs';
 import { montantDe } from './types';
 import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { COND } from './etatsNommes';
@@ -19,11 +19,11 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
 }
 
 /** Combattant nu (le bonus dépend UNIQUEMENT des États portés, lus en données via passiveMods). */
-const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
+const mk = (): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [], 
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
-})) as unknown as Combatant;
+});
 
 describe('incomingAttackLines — bonus à l’attaquant lu en DONNÉES (etats.json, plus de branche par-nom)', () => {
   it('À Terre → +20', () => {

@@ -26,27 +26,33 @@ function perturber(camp: Combatant['camp'], fm: number, plus: Partial<Combatant>
   valider(combat.banc);
   return combat;
 }
+/** Le choix d'opposer, puis le jet du lanceur dans sa propre fenêtre. LDB 12 l.160 */
+const opposer = ({ banc }: ReturnType<typeof perturber>): void => {
+  repondre(banc, 'opposer');
+  expect(banc.getState().pendingCascade?.participants.slice(-1)[0].actorId).toBe('l');
+  avanceEtapeCascade(banc.getState, () => 50);
+};
 const imparfaite = ({ banc }: ReturnType<typeof perturber>) => /imparfaite/i.test(JSON.stringify([banc.getState().pendingCascade?.participants, dits(banc)]));
 
 describe('Perturber la Magie', () => {
   it('le focaliseur adverse vaincu perd ses DR et subit une Incantation Imparfaite Mineure', () => {
     const combat = perturber('ennemis', 1);
     expect(combat.qui('c').focus, 'rien avant la décision du lanceur').toEqual(FOCUS);
-    repondre(combat.banc, 'opposer');
+    opposer(combat);
     expect(combat.qui('c').focus).toBeUndefined();
     expect(imparfaite(combat)).toBe(true);
   });
 
   it('le focaliseur adverse qui l’emporte garde tout', () => {
     const combat = perturber('ennemis', 99);
-    repondre(combat.banc, 'opposer');
+    opposer(combat);
     expect(combat.qui('c').focus).toEqual(FOCUS);
     expect(imparfaite(combat)).toBe(false);
   });
 
   it.each([[1, 99, undefined], [99, 1, FOCUS]])('un héros focaliseur à %i de Force Mentale jette son Test : dé %i', (fm, de, reste) => {
     const combat = perturber('groupe', fm);
-    repondre(combat.banc, 'opposer');
+    opposer(combat);
     expect(combat.qui('c').focus, 'son dé n’est pas tombé').toEqual(FOCUS);
     avanceEtapeCascade(combat.banc.getState, () => de);
     expect(combat.qui('c').focus).toEqual(reste);

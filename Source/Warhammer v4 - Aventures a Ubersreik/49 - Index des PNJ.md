@@ -24,7 +24,7 @@
 | Emil Brauer,brasseur 38                   |
 | Erwin Blucher 74                          |
 | G                                         |
-| Gamins : Perle, Schneck, et Kal (Les ) 41 |
+| Gamins : Perle, Schneck, et Kal (Les) 41 |
 | Gerd Fleisher, le boucher 43              |
 | Gino 82                                   |
 | Gobelins de la Mâchoire tordue 123        |

@@ -6,13 +6,12 @@ import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { ARG_TEMPLATE } from './indiceDeLInstance';
 import type { z } from 'zod';
-import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dansLeCreneau, rangDuMois, isNight } from './clock';
-import type { StageOutcome } from './equipageDEtape';
-import type { Status } from './money';
+import type { Status, StatutCompare } from './money';
 import { memeLancer, type BodyShape, type CharKey, type Combatant, type EffectSource, type HitLocation } from './types';
 import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
 import { abattusVises, type Abattu } from './abattus';
@@ -81,6 +80,11 @@ import { getTestPolicy } from './testPolicy';
 import { seuilDuPalier } from './paliersDeTest';
 import type { Formula } from './ops/formules';
 import { currentSeason } from './saisons';
+import { natureSchema, type FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
+import { type Quantificateur, auQuantificateur } from './quantificateurDuGroupe';
+import { termesDuDrapeau } from './termesDuDrapeau';
+import { type StageOutcome } from './resolutionDActivite';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
@@ -97,7 +101,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'armesADistance' | 'sortsConnus' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
@@ -124,7 +128,7 @@ export interface ActorView {
   objets?: Combatant['items'];
   /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 37 l.22 */
   objetsPortes?: Combatant['items'];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.237 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.229 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
   sorts?: string[];
@@ -191,6 +195,12 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
+  /** Le nombre de ses armes à distance, lu par `compare`. */
+  armesADistance?: number;
+  /** Le nombre de ses Sorts connus (`sorts`), lu par `compare`. */
+  sortsConnus?: number;
+  /** Les natures que ses Traits lui donnent (`traitCapability`), lues par la Condition `nature`. LDB 85 l.106 */
+  natures?: readonly z.output<typeof natureSchema>[];
   /** Pièces du véhicule qui ne sont ni hors service (`ShipPoste.horsService`) ni détruites, 0 sans pièce. EW 17 l.32 */
   piecesEnEtat?: number;
   /** LDB 62 l.156 */
@@ -231,13 +241,10 @@ export interface ActorView {
   mats?: number;
   /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
-  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
-   *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */
-  statut?: (devant: readonly string[]) => Status;
+  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), et face à qui a le Statut `sien` (`statutFaceA`), lu par
+   *  `compare` via `{who, ecart}`. Absent sans carrière. LDB 08 l.9-11 ; DPG 19 l.101 ; LDB 10 l.824 */
+  statut?: (devant: readonly string[], sien?: Status) => StatutCompare;
 }
-
-/** Le quantificateur d'une liste de membres (`partyWhoSchema`). */
-export type Quantificateur = z.output<typeof partyWhoSchema>;
 
 /** SÉLECTEUR de héros d'une Condition de groupe : le quantificateur du groupe (`auQuantificateur`), ou
  *  le héros que DÉSIGNE l'état de campagne `etat` (forme `heros`, `GameState.etats`) — EDO 16 l.17.
@@ -330,7 +337,7 @@ export interface ConditionCtx {
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte des voyageurs (`StageContext`, posée par `conditionCtxDe`),
    *  dont la saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et les issues celles que ses Activités ont
-   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
+   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.43, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
   enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
   /** Le bateau du groupe en route (`stageCount`), ou de la compagnie, en route ou à quai (`conditionCtxDe`) ; lu par la Condition
@@ -353,6 +360,9 @@ export interface ConditionCtx {
   /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
    *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
+  /** Le jet que lit la résolution d'une Activité : son d100, `null` sans dé, et les faits de sa Scène de bataille — lus par les
+   *  Conditions `deDuTest` et `faitDeBataille`. */
+  jetDActivite?: { roll: number | null; faits: readonly FaitDeBataille[] };
   /** Le lancer dont le Flow se joue est-il une Incantation Critique : lu par `incantationCritique`. LDB 46 l.26-32 */
   incantationCritique?: boolean;
   /** Combien de cibles le lancer a atteintes : lu par `touches`. ADE3 64 l.21 */
@@ -403,6 +413,8 @@ export interface ConditionCtx {
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
+  /** Les adversaires du porteur, lus par `unAdversaire`, dont `tel` s'évalue avec l'adversaire pour `target`. */
+  adversaires?: readonly ActorView[];
   actionDuTest?: string;
   /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
    *  `objetIdentifie` et `respectDesExigences`. */
@@ -431,14 +443,6 @@ function membreDesigne(ctx: ConditionCtx, etat: string): MembreDuGroupe | undefi
   return id === undefined ? undefined : (ctx.party ?? []).find((m) => m.id === id);
 }
 
-/** Les `membres` satisfont-ils `pred` au quantificateur `who` : l'un d'eux (`any`), plus de la moitié (`majorite`), ou tous
- *  (`all`) ; faux sans membre. DPG 22 l.7, l.59 */
-export function auQuantificateur<T>(who: Quantificateur, membres: readonly T[], pred: (m: T) => boolean): boolean {
-  if (who === 'any') return membres.some(pred);
-  if (who === 'all') return membres.length > 0 && membres.every(pred);
-  return 2 * membres.filter(pred).length > membres.length;
-}
-
 /** Les membres VIVANTS du groupe, à son quantificateur (`auQuantificateur`), ou le héros VIVANT
  *  que désigne l'état `{etat}` satisfont `pred` — helper commun des Conditions party-level (#711 :
  *  `skill`/`career`/`species`/`status`). Un héros TOMBÉ ne prête pas sa compétence/carrière/espèce/statut
@@ -449,13 +453,6 @@ function matchParty(ctx: ConditionCtx, who: PartySelector, pred: (m: MembreDuGro
     return !!m && !m.dead && pred(m);
   }
   return auQuantificateur(who, (ctx.party ?? []).filter((m) => !m.dead && (who !== 'majorite' || m.patron === undefined)), pred);
-}
-
-/** Termes d'une Condition `flag` — « v1,!v2 », espaces tolérés : chaque drapeau NOMMÉ et sa négation.
- *  SOURCE UNIQUE du parse de `expr`, lue par `evalCondition` et par tout lecteur des drapeaux d'un paquet. */
-export function flagTerms(expr: string): { flag: string; negated: boolean }[] {
-  return expr.split(',').map((c) => c.trim()).filter(Boolean)
-    .map((c) => (c.startsWith('!') ? { flag: c.slice(1), negated: true } : { flag: c, negated: false }));
 }
 
 /** Le lieu de la carte de l'état que désigne une Condition de lieu : son `lieu`, sinon le lieu évalué du monde
@@ -511,7 +508,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   }
   if ('ecart' in sel) {
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
-    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups, autre.statut(a.groups)), autre.statut(a.groups, a.statut(autre.groups)));
   }
   if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
   if (sel.field === 'armureDeLObjet') return ctx.location && ctx.source?.exemplaire !== undefined ? a.armureA?.(ctx.location, ctx.source.exemplaire) : undefined;
@@ -542,7 +539,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
   switch (cond.kind) {
     case 'always': return true;
     case 'flag':
-      return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
+      return termesDuDrapeau(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
     case 'time': return dansLeCreneau(ctx.gameTime, cond.window, cat);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
@@ -687,7 +684,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
-    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction.id;
+    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction?.id;
     case 'lieuxTenus': {
       const faction = ctx.monde && (cond.faction?.id ?? factionDuGroupe(ctx.monde));
       if (!ctx.monde || faction === undefined) return false;
@@ -716,7 +713,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
-      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups, autre), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
       const dr = drLu(ctx, cond.de) ?? 0;
@@ -732,6 +729,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'testReussi': return ctx.issue?.reussi === true && (!cond.critique || ctx.issue.critique === true);
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'double': return ctx.issue?.double === true;
+    case 'deDuTest': return ctx.jetDActivite?.roll === cond.value;
+    case 'faitDeBataille': return !!ctx.jetDActivite?.faits.includes(cond.fait);
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -801,6 +800,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
+    case 'unAdversaire': {
+      if (!ctx.adversaires) throw new Error('Condition « unAdversaire » : aucun adversaire dans le contexte — seul le choix d’une doctrine de l’IA (`pickDoctrine`) la résout.');
+      return ctx.adversaires.some((adversaire) => evalCondition(cond.tel, { ...ctx, target: adversaire }, cat));
+    }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
     case 'testDActivite': return ctx.activiteDuTest !== undefined
       && (cond.activite === undefined ? !!cond.jumelee && !!ctx.activiteDuTest.jumelee : vautPourLActivite(ctx.activiteDuTest.id, cond.activite.id, cat))
@@ -853,6 +856,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ouvrage': return cond.sortes.some((s) => s === ctx[cond.who]?.forme);
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
     case 'profane': return ctx[cond.who]?.profane === true;
+    case 'nature': return ctx[cond.who]?.natures?.includes(cond.est) === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)

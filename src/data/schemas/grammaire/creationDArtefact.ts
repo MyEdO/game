@@ -27,7 +27,7 @@ export const coutDArtefactSchema = nommerChamps(z.strictObject({
   niMin: { label: 'NI au moins', hint: 'Le NI compté pour un Sort dont le NI est plus bas' },
 });
 
-/** L'ingrédient exotique d'une séance. ADE II 21 l.98 ; ZI 46 l.36 */
+/** L'ingrédient exotique d'une séance. ADE II 21 l.98 ; ZI 46 l.34 */
 const ingredientDArtefactSchema = nommerChamps(z.strictObject({
   crans: z.partialRecord(harvestRaritySchema, z.number().int().positive()),
   parSeance: z.number().int().positive(),

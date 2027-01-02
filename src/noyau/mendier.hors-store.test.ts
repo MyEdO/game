@@ -53,6 +53,10 @@ import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -182,7 +186,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
   function avecLesionVisible(loc: 'tete' | 'corps'): Combatant {
     const h = heros(45);
     h.diseases = [{
-      id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
+      id: 'ver-localise-de-test', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
       localisation: loc, symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     return h;
@@ -241,7 +245,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * Le volet des gardes de `mendier-ennuis` (`LDB 09 l.97`) porte une AMENDE et RIEN d'autre — le
    * champ `maison` de la table dit d'où vient ce choix, les deux branches de l'arbitrage étant
    * exclusives. Fait MESURÉ qui rend l'amende seule applicable : la table n'est tirée que par la
-   * bande « échec à −6 DR » (`activities.json › mendier.issues`), où aucune op `money` n'a rien
+   * branche « échec à −6 DR » (`activities.json › mendier.resolution`), où aucune op `money` n'a rien
    * crédité — confisquer les sous du jour retirerait zéro.
    *
    * MUTATION : retirer l'op `money` de la rangée 1-3 de `tables.json` — les deux bourses restent à
@@ -458,7 +462,7 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
   it('la VALEUR est inchangée, lésion apparente comprise, et survit à une copie à plat', () => {
     const malade = heros(45);
     malade.diseases = [{
-      id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
+      id: 'ver-localise-de-test', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
       localisation: 'tete', symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     expect(buildActorView(malade)!.visiblePassive).toBe(true);

@@ -45,7 +45,6 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
     const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
     page.afficher(zones['fenetre.titre'].length ? { type: 'panneau', zones: { ...zones, 'creation.titre': [], 'journal.lignes': [] }, refus: null, monde: null, scene: { rencontre: null } } : { type: 'repos', refus: null });
     poserLEcran(etape, monterLeGabarit('creationDeScene', { zones, regarde, refus, seule: true }, dessins), { apres: poserLaVue });
-    etape.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   };
   const fermer = (brouillon: Brouillon, fin: FinDeLaCreation): void => {
     const { partie: o, sortir } = menee!;

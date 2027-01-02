@@ -31,9 +31,10 @@ import { VIGNETTE_DE_SALLE } from '../vignettes';
 import { lieuDAventure, lieuSansPartie, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
+import { pluriel } from '../../../../src/i18n';
 
 const VICTOIRE = 'L’Autel du Chaos est tombé';
-const trophees = (n: number) => `${n} trophée${n > 1 ? 's' : ''}`;
+const trophees = (n: number) => `${n} trophée${pluriel(n)}`;
 
 function enseigne(e: J.PartieDuRoguelite, b: J.Etablissement) {
   const suivant = J.palierSuivant(e, b.id);

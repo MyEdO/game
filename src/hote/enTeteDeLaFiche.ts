@@ -9,6 +9,7 @@ import {
   changementVers,
   composantsOfferts,
   conditionsDuNiveau,
+  gesteDeDetermination,
   libelleDeLaCondition,
   codexLookupById,
   DESIGNATIONS,
@@ -29,6 +30,7 @@ import {
   montantAffiche,
   placeDuHeros,
   porteurDeLaFiche,
+  iconeDuRenvoi,
   renvoyable,
   rangsDeLaBande,
   peutCommander,
@@ -58,7 +60,8 @@ import {
 import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { renvoiDe, terme, termeDuCodex } from './ficheDePnj';
+import { fait, faitDit, type Fait } from './faits';
+import { faitsPortes, renvoiDe, terme, termeDuCodex } from './ficheDePnj';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
@@ -119,20 +122,24 @@ export const ICONE_DE_REGLE = 'interface/etoile';
 export const ICONE_DE_SORT = 'navigation/compendium';
 export const ICONE_DE_LOCALISATION = 'objet/armure';
 
+/** Ce que l'arme `a` vaut à qui la tient : son Test, ses Dégâts entiers. */
+export const faitsDeLArme = (a: FicheDuPorteur['armes'][number]): Fait[] =>
+  [faitDit('jet.test', String(a.valeur)), ...(a.profil.degats ? [faitDit('codex.fiche.degats', avecSigne(a.profil.degats.total))] : [])];
+
 /** Le volet de la chose `id` que nomme `r` sous le catalogue `cat` : sa page, son dessin `icone`, ce qu'elle est
- *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`), le texte du livre, ou `texte` à sa place, et sa
+ *  (`sous`, la nature de son terme au Compendium sans lui), ses faits et les `faits` de qui la porte (`faitsPortes`), le texte du livre, ou `texte` à sa place, et sa
  *  `source` (`termeDuCodex`), puis ses `parts` (les listes à choisir) ; ses `gestes`, puis son renvoi au Compendium
  *  (`boutonDuRenvoi`). */
-export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; texte?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
+export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; texte?: string; faits?: Fait[]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
   const lu = termeDuCodex(r.renvoi, cat);
   const sous = o.sous ?? lu?.nature;
   const texte = o.texte ?? lu?.texte;
   return {
     ...entite(id, r.libelle, [...(o.gestes ?? []), ...boutonDuRenvoi(r)]),
     page: entite(id, r.libelle, [
-      iconeDe(icone),
+      iconeDe(iconeDuRenvoi(r.renvoi, cat) ?? icone),
       ...(sous ? [ligne('sous', sous)] : []),
-      ...(o.faits ?? []).map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur)),
+      ...faitsPortes(r.renvoi, o.faits ?? [], cat),
       ...(texte ? [ligne('texte', texte)] : []),
       ...(lu?.source ? [ligne('source', lu.source)] : []),
       ...(o.parts ?? []),
@@ -278,7 +285,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
   const { heros, vue, suivant, classes, conditions } = achats;
   const malus = vue.mainSecondaire && penaliteDeMainSecondaire(heros, cat);
   return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat, {
-    faits: [[t('ecran.progression.niveau'), vue.levelLabel], [t('ecran.progression.statut'), vue.status]],
+    faits: [faitDit('ecran.progression.niveau', vue.levelLabel), faitDit('ecran.progression.statut', vue.status)],
     gestes: [
       ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       ...(vue.mainSecondaire && malus ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang, malus: montantAffiche(malus) }), vue.mainSecondaire, cat)] : []),
@@ -314,9 +321,16 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
   ];
 }
 
+/** Hors combat, le geste qui retire l'État `etatPorte` de `heros` par sa Détermination (`gesteDeDetermination`), s'il le peut ; en combat, sa
+ *  barre l'offre. LDB 17 l.61 */
+function retraitDeLEtat(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: string, etatPorte: string): Element[] {
+  const g = etat.battle ? null : gesteDeDetermination(etat, heros, 'retirerUnEtat', etatPorte);
+  return g && !g.refus ? [boutonDeGeste('determination', t('ecran.aCout', { nom: t('valeur.retirerUnEtat'), prix: t('ecran.fiche.unPointDeDetermination') }), g.geste, null)] : [];
+}
+
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, son retrait au volet (`retraitDeLEtat`), chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
  *  (`FicheDuPorteur.aventure`), ses Marques arcaniques dont aucun geste offert n'ouvre déjà le volet, puis chacune de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
  *  puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
@@ -341,7 +355,7 @@ export function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fiche
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(du && f.pret ? [puceDuPret(f.pret)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
-      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
+      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat, { gestes: du ? retraitDeLEtat(etat, f.id, f.etats[i].id) : [] })) : p)),
       ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
       ...(f.pieces ?? []).map((p, i) => puce(`piece/${i}`, p.libelle, nombre(p.nombre), p.horsService ? t('ecran.piece.horsService') : null, p.horsService ? 'alerte' : 'neutre')),
       ...f.gardes.map((g, i) => {
@@ -352,7 +366,7 @@ export function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fiche
         const duree = t('ecran.fiche.aventure');
         const valeur = [x.cible, nombre(x.fois)].filter((v) => v !== null).join(' ') || null;
         return ouvrir(terme(puce(`aventure/${i}`, x.libelle, valeur, duree), x, cat),
-          () => voletDuTerme(`aventure/${i}`, x, ICONE_DE_REGLE, cat, { sous: duree, faits: x.cible === null ? [] : [[t('ecran.fiche.contre'), x.cible]] }));
+          () => voletDuTerme(`aventure/${i}`, x, ICONE_DE_REGLE, cat, { sous: duree, faits: x.cible === null ? [] : [faitDit('ecran.fiche.contre', x.cible)] }));
       }),
       ...marques.map((m, i) => {
         const nature = t('ecran.fiche.marque');
@@ -426,10 +440,10 @@ export function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string
  *  Caractéristique quand elle en est une : le Mouvement, hors d'une coque, chaque Caractéristique, les Blessures à leur maximum. */
 const colonnesDuProfil = (f: FicheDuPorteur) => [
   ...(f.pieces ? [] : [{ id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement', faits: [
-    [t('ecran.fiche.sansCharge'), String(f.mouvementSansCharge)],
-    ...(f.chargeSurLeMouvement ? [[t('ecran.bien.encombrement'), avecSigne(f.chargeSurLeMouvement)]] : []),
-    [t('ecran.fiche.actuel'), String(f.mouvement)],
-  ] as [string, string][] }]),
+    faitDit('ecran.fiche.sansCharge', String(f.mouvementSansCharge)),
+    ...(f.chargeSurLeMouvement ? [faitDit('ecran.bien.encombrement', avecSigne(f.chargeSurLeMouvement))] : []),
+    faitDit('ecran.fiche.actuel', String(f.mouvement)),
+  ] }]),
   ...f.caracteristiques.map((c) => ({ id: `carac/${c.cle}`, abrege: c.abrege, valeur: c.valeur, nom: c.libelle, regle: c.cle as string, carac: c })),
   { id: 'profil/b', abrege: t('ecran.statbloc.b'), valeur: f.blessures[1], nom: t('ecran.jauge.blessures'), regle: 'blessure' },
 ];
@@ -451,10 +465,10 @@ export function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, 
     const p = terme(puce(x.id, x.abrege, valeurOuTiret(x.valeur), x.nom), r, cat);
     const c = 'carac' in x ? x.carac : undefined;
     if (!c) {
-      const faits: [string, string][] = ('faits' in x && x.faits) || [];
+      const faits: Fait[] = ('faits' in x && x.faits) || [];
       return {
         ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, { faits })),
-        ...(faits.length ? { page: entite(x.id, x.nom, faits.map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur))) } : {}),
+        ...(faits.length ? { page: entite(x.id, x.nom, faits.map((f, k) => fait(`fait/${k}`, f))) } : {}),
       };
     }
     if (c.valeur === null) return ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat));
@@ -462,8 +476,8 @@ export function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, 
     const augmentations = c.augmentations ? `+${c.augmentations}` : null;
     return {
       ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, {
-        faits: [[t('ecran.progression.initiale'), String(c.initiale)], [t('ecran.progression.augmentations'), augmentations ?? '0'],
-          ...c.modificateurs.map((m): [string, string] => [m.libelle, avecSigne(m.valeur)]), [t('ecran.progression.actuelle'), String(c.valeur)]],
+        faits: [faitDit('ecran.progression.initiale', String(c.initiale)), faitDit('ecran.progression.augmentations', augmentations ?? '0'),
+          ...c.modificateurs.map((m): Fait => ({ nom: m.libelle, valeur: avecSigne(m.valeur) })), faitDit('ecran.progression.actuelle', String(c.valeur))],
         gestes: offre ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), offre, cat)] : [],
       })),
       page: entite(c.cle, c.libelle, [puce('initiale', t('ecran.progression.initiale'), String(c.initiale)), puce('augmentations', t('ecran.progression.augmentations'), augmentations), ...c.modificateurs.map((m, k) => puce(`modificateur/${k}`, m.libelle, avecSigne(m.valeur)))]),

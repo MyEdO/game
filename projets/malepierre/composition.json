@@ -7,7 +7,64 @@
    "revenus-5e": {
     "contexts": []
    },
-   "mendier": {
+   "craft": {
+    "contexts": []
+   },
+   "craft-5e": {
+    "contexts": []
+   },
+   "learn": {
+    "contexts": []
+   },
+   "learn-5e": {
+    "contexts": []
+   },
+   "entrainement": {
+    "contexts": []
+   },
+   "entrainement-5e": {
+    "contexts": []
+   },
+   "penitence": {
+    "contexts": []
+   },
+   "entrainement-arme-inhabituelle": {
+    "contexts": []
+   },
+   "tester-objets-magiques": {
+    "contexts": []
+   },
+   "mecenat": {
+    "contexts": []
+   },
+   "recherche-universitaire": {
+    "contexts": []
+   },
+   "dressage": {
+    "contexts": []
+   },
+   "consulter-un-expert": {
+    "contexts": []
+   },
+   "chercher-un-autre-expert": {
+    "contexts": []
+   },
+   "engager-votre-expert": {
+    "contexts": []
+   },
+   "consulter-un-expert-5e": {
+    "contexts": []
+   },
+   "chercher-un-autre-expert-5e": {
+    "contexts": []
+   },
+   "engager-votre-expert-5e": {
+    "contexts": []
+   },
+   "equipement-sur-mesure-5e": {
+    "contexts": []
+   },
+   "equipement-sur-mesure": {
     "contexts": []
    },
    "invention": {
@@ -16,10 +73,25 @@
    "invention-5e": {
     "contexts": []
    },
+   "dressage-5e": {
+    "contexts": []
+   },
+   "laver-son-nom-5e": {
+    "contexts": []
+   },
    "observer-une-cible": {
     "contexts": []
    },
    "observer-une-cible-5e": {
+    "contexts": []
+   },
+   "recherche-de-savoir": {
+    "contexts": []
+   },
+   "recherche-de-savoir-5e": {
+    "contexts": []
+   },
+   "reunir-des-herbes-5e": {
     "contexts": []
    },
    "reputation": {
@@ -28,20 +100,286 @@
    "reputation-5e": {
     "contexts": []
    },
+   "semer-dissension": {
+    "contexts": []
+   },
+   "semer-dissension-5e": {
+    "contexts": []
+   },
+   "fanmaris": {
+    "contexts": []
+   },
+   "leitdorf": {
+    "contexts": []
+   },
+   "alcatani": {
+    "contexts": []
+   },
+   "punchausen": {
+    "contexts": []
+   },
+   "remaniement-contremaitre": {
+    "contexts": []
+   },
+   "accomplir-un-rituel": {
+    "contexts": []
+   },
+   "ameliorer-un-familier": {
+    "contexts": []
+   },
+   "brasser-une-potion": {
+    "contexts": []
+   },
+   "reunir-des-ingredients": {
+    "contexts": []
+   },
+   "recolter": {
+    "contexts": []
+   },
+   "chasser-entre-deux-aventures": {
+    "contexts": []
+   },
+   "braconner": {
+    "contexts": []
+   },
+   "alchimie-ordinaire": {
+    "contexts": []
+   },
+   "haute-alchimie": {
+    "contexts": []
+   },
+   "trouver-un-client": {
+    "contexts": []
+   },
+   "augure": {
+    "contexts": []
+   },
+   "mendier": {
+    "contexts": []
+   },
+   "marche-noir-vente": {
+    "contexts": []
+   },
+   "tripot": {
+    "contexts": []
+   },
    "identite-d-emprunt": {
     "contexts": []
    },
    "campagne-de-rumeurs": {
     "contexts": []
    },
+   "intrigue-observer": {
+    "contexts": []
+   },
+   "intrigue-se-renseigner": {
+    "contexts": []
+   },
+   "intrigue-persuader": {
+    "contexts": []
+   },
+   "calomnier": {
+    "contexts": []
+   },
+   "redorer-sa-reputation": {
+    "contexts": []
+   },
    "etablir-un-contact": {
+    "contexts": []
+   },
+   "vol-a-la-tire": {
+    "contexts": []
+   },
+   "extorsion": {
+    "contexts": []
+   },
+   "cambriolage": {
+    "contexts": []
+   },
+   "grand-larcin": {
+    "contexts": []
+   },
+   "payer-l-amende": {
+    "contexts": []
+   },
+   "appeler-son-protecteur": {
+    "contexts": []
+   },
+   "deforestation": {
+    "contexts": []
+   },
+   "communion-avec-les-anciens": {
+    "contexts": []
+   },
+   "divertir-les-colons": {
+    "contexts": []
+   },
+   "financer-une-expedition": {
+    "contexts": []
+   },
+   "construction-navale": {
+    "contexts": []
+   },
+   "patrouille-de-la-frontiere": {
+    "contexts": []
+   },
+   "rationnement": {
+    "contexts": []
+   },
+   "construction": {
+    "contexts": []
+   },
+   "courtiser-un-mecene": {
     "contexts": []
    },
    "fonder-une-entreprise": {
     "contexts": []
    },
+   "developper-son-entreprise": {
+    "contexts": []
+   },
+   "rembourser-sa-dette": {
+    "contexts": []
+   },
+   "nouveau-numero": {
+    "contexts": []
+   },
+   "debaucher-chez-un-concurrent": {
+    "contexts": []
+   },
+   "intimider-un-concurrent": {
+    "contexts": []
+   },
+   "envoyer-ses-gros-bras": {
+    "contexts": []
+   },
    "fonder-un-gang": {
     "contexts": []
+   },
+   "agrandir-son-gang": {
+    "contexts": []
+   },
+   "rejoindre-une-bande": {
+    "contexts": []
+   },
+   "former-une-bande": {
+    "contexts": []
+   },
+   "soigner-le-camp": {
+    "contexts": []
+   },
+   "amenager-un-antre": {
+    "contexts": []
+   },
+   "batir-un-fief": {
+    "contexts": []
+   },
+   "lever-le-camp": {
+    "contexts": []
+   },
+   "reprendre-l-ancien-repaire": {
+    "contexts": []
+   },
+   "organiser-le-crime": {
+    "contexts": []
+   },
+   "entretenir-son-influence": {
+    "contexts": []
+   },
+   "rejoindre-un-gang": {
+    "contexts": []
+   },
+   "rejoindre-la-guilde-des-chasseurs": {
+    "contexts": []
+   },
+   "ranconner-pour-son-gang": {
+    "contexts": []
+   },
+   "chercher-un-animal-doue-la-nuit": {
+    "contexts": []
+   },
+   "chercher-un-gite-d-animal-doue": {
+    "contexts": []
+   },
+   "mediter-pour-un-animal-doue": {
+    "contexts": []
+   },
+   "reparer-une-armure": {
+    "contexts": []
+   },
+   "defendre-la-forteresse": {
+    "contexts": []
+   },
+   "suivre-l-ost": {
+    "contexts": []
+   },
+   "deblayer-l-eboulement": {
+    "contexts": []
+   },
+   "jurer-un-serment": {
+    "contexts": []
+   },
+   "prononcer-le-serment-de-tueur": {
+    "contexts": []
+   },
+   "tatouer-les-gardes-de-grimnir": {
+    "contexts": []
+   },
+   "concocter-du-feu-dragon": {
+    "contexts": []
+   },
+   "prospecter": {
+    "contexts": []
+   },
+   "rajuster-une-armure": {
+    "contexts": []
+   },
+   "passer-une-arme-a-la-flamme-eternelle": {
+    "contexts": []
+   },
+   "s-abandonner-aux-plaisirs": {
+    "contexts": []
+   },
+   "s-abstenir-des-plaisirs": {
+    "contexts": []
+   },
+   "mediter-avec-un-eclat": {
+    "contexts": []
+   },
+   "don-au-culte": {
+    "contexts": []
+   },
+   "graver-une-rune": {
+    "contexts": []
+   },
+   "rituel-de-purification": {
+    "contexts": []
+   },
+   "se-defaire-de-son-obsession": {
+    "contexts": []
+   },
+   "brasser-un-brassin": {
+    "contexts": []
+   },
+   "creuser-un-tunnel": {
+    "contexts": []
+   },
+   "reprendre-un-tunnel": {
+    "contexts": []
+   },
+   "marche-noir": {
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "factionDuGroupe",
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      }
+     }
+    },
+    "refus": {
+     "texte": "Les vôtres écrivent aux Princes marchands."
+    }
    }
   },
   "creatures": {
@@ -802,7 +1140,8 @@
         "id": "haine",
         "spec": "pilleurs-de-tombes"
        }
-      ]
+      ],
+      "effet": "Contre eux, +1 DR au combat et aucune peur."
      }
     ],
     "nAchetePas": [
@@ -1988,6 +2327,11 @@
     "maison": "Le sort prêté dure la semaine de la campagne, valeur d’adaptation MyEdO/game#5215."
    }
   },
+  "calendarIntercalary": {
+   "hexenstag": {
+    "annee": 2002
+   }
+  },
   "gardeRobe": {
    "robe-de-sorcier-du-chaos": {
     "carrieres": [
@@ -2122,6 +2466,93 @@
      "marchand-5e",
      "commis-aux-prises"
     ]
+   }
+  },
+  "classes": {
+   "citadins": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 1,
+     "gravure": "fouille-echoppe-abandonnee",
+     "propos": "Leur ville est tombée, ou les a mis dehors. Ils savent encore ce que vaut une chose, et qui la rachètera."
+    }
+   },
+   "courtisans": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 2,
+     "gravure": "fouille-maison-noble",
+     "propos": "Les salons sont vides, les portraits regardent toujours. Ils gardent leurs manières, et comptent l’argenterie."
+    }
+   },
+   "guerriers": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 3,
+     "gravure": "moment-camp",
+     "propos": "Solde, serment ou vengeance : ils vivent de l’acier, et la malepierre paie mieux que les barons."
+    }
+   },
+   "lettres": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 4,
+     "gravure": "fouille-lueur-verte",
+     "propos": "Ils ont lu ce que fait la pierre verte. Ils sont venus la voir luire de plus près."
+    }
+   },
+   "itinerants": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 5,
+     "gravure": "fouille-pierres-nues",
+     "propos": "Toutes les routes mènent à Mordheim depuis que la comète y est tombée. Aucune n’en revient droite."
+    }
+   },
+   "riverains": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 6,
+     "gravure": "fouille-cave-muree",
+     "propos": "Le fleuve passe sous les murs, et ce qu’il emporte ne paie pas de taxe. Ils connaissent les caves et les caches."
+    }
+   },
+   "roublards": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 7,
+     "gravure": "fouille-demeure-effondree",
+     "propos": "Plus de guet, plus de serrures, plus d’escaliers non plus. Ils passent par ce qui reste."
+    }
+   },
+   "ruraux": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 8,
+     "gravure": "fouille-filon",
+     "propos": "Ils savent suivre une trace et dormir dehors. Ici, le gibier luit dans le noir."
+    }
+   },
+   "cotiers": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 9,
+     "gravure": "ruine-corrompue",
+     "propos": "Ils ont quitté le sel pour la cendre. Un naufrage reste un naufrage, même au milieu des terres."
+    }
+   }
+  },
+  "races": {
+   "humain": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 1,
+     "gravure": "moment-cite",
+     "propos": "La comète a brisé leur ville en une nuit. Ils y reviennent par bandes, pour l’or, pour la foi, ou faute de mieux.",
+     "carriere": {
+      "id": "repurgateur"
+     }
+    }
    }
   }
  },
@@ -2514,30 +2945,44 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "difficile"
      },
-     "difficulty": "difficile"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 1,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 1,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
-         },
-         "facteur": 12
+         }
         }
-       }
+       ]
       }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -2558,141 +3003,155 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 3,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 3,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
          },
-         "facteur": 12
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "epee"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "dague"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arc"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "fleche"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "veste-de-cuir"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "bouclier"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "potion-de-guerison"
+             }
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "lanterne"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "cordes-d-ail"
+             }
+            }
+           ]
+          }
+         ]
         }
-       }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "dague"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arc"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "fleche"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "veste-de-cuir"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "bouclier"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "potion-de-guerison"
-          }
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "lanterne"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "cordes-d-ail"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -2713,148 +3172,162 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 5,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 5,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
          },
-         "facteur": 12
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arbalete"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "carreau"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "grande-hache"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "chemise-de-mailles"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "heaume-ouvert"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "arquebuse"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "balle-et-poudre"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "potion-de-guerison"
+             },
+             "count": 3
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "corde-et-grappin"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "pied-de-biche"
+             }
+            }
+           ]
+          }
+         ]
         }
-       }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arbalete"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carreau"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "grande-hache"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "chemise-de-mailles"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "heaume-ouvert"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "arquebuse"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "potion-de-guerison"
-          },
-          "count": 3
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "corde-et-grappin"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "pied-de-biche"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -2875,37 +3348,51 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "athletisme"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "athletisme"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 5,
-           "sides": 10
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 5,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
           }
+         }
+        },
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "ration"
          },
-         "facteur": 12
+         "count": 10
         }
-       }
+       ]
       }
      },
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "ration"
-      },
-      "count": 10
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -2926,131 +3413,145 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
      },
-     "difficulty": "intermediaire"
-    },
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "joyau"
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "joyau"
+         }
+        },
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 8
+         },
+         "entries": [
+          {
+           "min": 1,
+           "max": 1,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "rapiere"
+             }
+            }
+           ]
+          },
+          {
+           "min": 2,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "epee-batarde"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 3,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "pistolet"
+             }
+            },
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "balle-et-poudre"
+             }
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 4,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "heaume"
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 5,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "brassards"
+             }
+            }
+           ]
+          },
+          {
+           "min": 6,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "plastron"
+             }
+            }
+           ]
+          },
+          {
+           "min": 7,
+           "max": 7,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "carte-de-mordheim"
+             }
+            }
+           ]
+          },
+          {
+           "min": 8,
+           "max": 8,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "patte-de-lapin"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
       }
      },
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 8
-      },
-      "entries": [
-       {
-        "min": 1,
-        "max": 1,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "rapiere"
-          }
-         }
-        ]
-       },
-       {
-        "min": 2,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee-batarde"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "pistolet"
-          }
-         },
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "balle-et-poudre"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "heaume"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "brassards"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "plastron"
-          }
-         }
-        ]
-       },
-       {
-        "min": 7,
-        "max": 7,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carte-de-mordheim"
-          }
-         }
-        ]
-       },
-       {
-        "min": 8,
-        "max": 8,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "patte-de-lapin"
-          }
-         }
-        ]
-       }
-      ]
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -3147,20 +3648,27 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "malepierre-brute"
-      },
-      "count": 3
-     },
-     {
-      "op": "corruptionExposure",
-      "niveau": "moderee",
-      "nature": "physique"
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "giveTrapping",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": 3
+       },
+       {
+        "op": "corruptionExposure",
+        "niveau": "moderee",
+        "nature": "physique"
+       }
+      ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -3345,87 +3853,94 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
        {
-        "min": 1,
-        "max": 2,
-        "ops": [
+        "op": "rollTable",
+        "die": {
+         "n": 1,
+         "sides": 6
+        },
+        "entries": [
          {
-          "op": "money",
-          "montant": {
-           "brass": {
-            "times": {
-             "of": {
-              "dice": {
-               "n": 1,
-               "sides": 10
+          "min": 1,
+          "max": 2,
+          "ops": [
+           {
+            "op": "money",
+            "montant": {
+             "brass": {
+              "times": {
+               "of": {
+                "dice": {
+                 "n": 1,
+                 "sides": 10
+                }
+               },
+               "facteur": 24
               }
-             },
-             "facteur": 24
+             }
             }
            }
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 3,
-        "ops": [
+          ]
+         },
          {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "dague"
-          }
-         }
-        ]
-       },
-       {
-        "min": 4,
-        "max": 4,
-        "ops": [
+          "min": 3,
+          "max": 3,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "dague"
+            }
+           }
+          ]
+         },
          {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "hache-d-armes"
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
+          "min": 4,
+          "max": 4,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "hache-d-armes"
+            }
+           }
+          ]
+         },
          {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "epee"
-          }
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
+          "min": 5,
+          "max": 5,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "epee"
+            }
+           }
+          ]
+         },
          {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "veste-de-cuir"
-          }
+          "min": 6,
+          "max": 6,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "veste-de-cuir"
+            }
+           }
+          ]
          }
         ]
        }
       ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -3561,76 +4076,90 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
-     },
-     "difficulty": "accessible",
-     "ou": [
-      {
-       "skill": {
-        "id": "crochetage"
-       }
-      }
-     ]
-    },
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
       },
-      "entries": [
+      "difficulty": "accessible",
+      "ou": [
        {
-        "min": 1,
-        "max": 2,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "carte-de-mordheim"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 4,
-        "ops": [
-         {
-          "op": "money",
-          "montant": {
-           "brass": {
-            "times": {
-             "of": {
-              "dice": {
-               "n": 5,
-               "sides": 10
-              }
-             },
-             "facteur": 12
-            }
-           }
-          }
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          }
-         }
-        ]
+        "skill": {
+         "id": "crochetage"
+        }
        }
       ]
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 6
+         },
+         "entries": [
+          {
+           "min": 1,
+           "max": 2,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "carte-de-mordheim"
+             }
+            }
+           ]
+          },
+          {
+           "min": 3,
+           "max": 4,
+           "ops": [
+            {
+             "op": "money",
+             "montant": {
+              "brass": {
+               "times": {
+                "of": {
+                 "dice": {
+                  "n": 5,
+                  "sides": 10
+                 }
+                },
+                "facteur": 12
+               }
+              }
+             }
+            }
+           ]
+          },
+          {
+           "min": 5,
+           "max": 6,
+           "ops": [
+            {
+             "op": "giveTrapping",
+             "objet": {
+              "id": "joyau"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -3651,37 +4180,51 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "marchandage"
-     },
-     "difficulty": "intermediaire",
-     "ou": [
-      {
-       "skill": {
-        "id": "commandement"
-       }
-      }
-     ]
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 6,
-           "sides": 10
-          }
-         },
-         "facteur": 12
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "marchandage"
+      },
+      "difficulty": "intermediaire",
+      "ou": [
+       {
+        "skill": {
+         "id": "commandement"
         }
        }
+      ]
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 6,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        }
+       ]
       }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -4144,20 +4687,27 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": 1440
-      }
-     },
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "potion-de-guerison"
-      }
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "money",
+        "montant": {
+         "brass": 1440
+        }
+       },
+       {
+        "op": "giveTrapping",
+        "objet": {
+         "id": "potion-de-guerison"
+        }
+       }
+      ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -4392,24 +4942,31 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 10,
-           "sides": 10
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "money",
+        "montant": {
+         "brass": {
+          "times": {
+           "of": {
+            "dice": {
+             "n": 10,
+             "sides": 10
+            }
+           },
+           "facteur": 12
           }
-         },
-         "facteur": 12
+         }
         }
        }
-      }
+      ]
      }
-    ],
+    },
     "when": {
      "kind": "not",
      "of": {
@@ -4600,50 +5157,64 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "test": {
-     "skill": {
-      "id": "perception"
-     },
-     "difficulty": "accessible",
-     "ou": [
-      {
-       "skill": {
-        "id": "savoir",
-        "spec": "magie"
-       }
-      }
-     ]
-    },
-    "reussite": [
-     {
-      "op": "money",
-      "montant": {
-       "brass": {
-        "times": {
-         "of": {
-          "dice": {
-           "n": 6,
-           "sides": 10
-          }
-         },
-         "facteur": 12
+    "resolution": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "accessible",
+      "ou": [
+       {
+        "skill": {
+         "id": "savoir",
+         "spec": "magie"
         }
        }
+      ]
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 6,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        },
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "potion-de-vitalite"
+         }
+        },
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "potion-de-guerison"
+         }
+        }
+       ]
       }
      },
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "potion-de-vitalite"
-      }
-     },
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "potion-de-guerison"
-      }
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -5255,6 +5826,507 @@
     }
    },
    {
+    "id": "escorter-un-marchand",
+    "type": "activities",
+    "label": "Escorter un marchand",
+    "icon": "voyage/charrette",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Un marchand à conduire d’un camp à l’autre ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "le marchand arrive entier, et paie 2d10 pistoles d’argent."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "des pillards prennent les ballots, et le marchand ne paie pas."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "corps-a-corps"
+      },
+      "difficulty": "intermediaire",
+      "ou": [
+       {
+        "skill": {
+         "id": "projectiles"
+        }
+       }
+      ]
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 2,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "bande-de-mordheim"
+     }
+    },
+    "refus": {
+     "texte": "Ce marchand n’a confiance qu’en des mercenaires de l’Empire."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "ecrire-aux-princes-marchands",
+    "type": "activities",
+    "label": "Écrire aux Princes marchands",
+    "icon": "fichier/lettre",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Le commerce de Marienburg ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "l’objet cherché arrive par bateau, payé deux fois son prix au lieu de trois."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "aucun navire ne l’apporte, et rien n’est dépensé."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "marchandage"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "aComposer": {
+          "foisSonPrix": 2
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "mercenaires-de-marienburg"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les hommes de Marienburg ont leur oreille."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "traquer-un-heretique",
+    "type": "activities",
+    "label": "Traquer un hérétique",
+    "icon": "interface/rechercher",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "L’hérétique que cherche un Répurgateur ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "l’hérétique avoue : 1d10 pistoles d’argent de prime, et 20 PX."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "le suspect était innocent."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "intuition"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 1,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        },
+        {
+         "op": "px",
+         "amount": {
+          "bareme": "objectifMineur",
+          "value": 20
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "repurgateurs"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les Répurgateurs ont ce droit."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "veiller-en-priere",
+    "type": "activities",
+    "label": "Veiller en prière",
+    "icon": "foi/priere",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "La veillée des Sœurs de Sigmar ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "À coup sûr",
+      "effet": "un point de Corruption en moins, et un jet de Calme raté à relancer à la prochaine bataille."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "corruption",
+        "amount": -1
+       },
+       {
+        "op": "freeReroll",
+        "skills": [
+         "calme"
+        ],
+        "pourLaProchaineAventure": "pendant"
+       }
+      ]
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "soeurs-de-sigmar"
+     }
+    },
+    "refus": {
+     "texte": "Cette veillée est celle des Sœurs de Sigmar."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "flairer-la-malepierre",
+    "type": "activities",
+    "label": "Flairer la Malepierre",
+    "icon": "objet/cristal",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Le flair des skavens ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "un éclat de Malepierre ; le tenir expose à la Corruption."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "la piste se perd dans les égouts."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "tresDifficile"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "malepierre-brute"
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "clan-eshin"
+     }
+    },
+    "refus": {
+     "texte": "Il faut le museau d’un skaven."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "ouvrir-une-tombe",
+    "type": "activities",
+    "label": "Ouvrir une tombe",
+    "icon": "journal/mort",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Les tombes des cimetières de Mordheim ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "2d10 pistoles d’argent, prises au mort."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "la tombe était déjà vide."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 2,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "morts-vivants"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les morts ouvrent ces tombes sans trembler."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "bagarre-au-camp",
+    "type": "activities",
+    "label": "Bagarre au camp",
+    "icon": "melee/empoignade",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "La bagarre des Peaux-Vertes ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "le plus fort, c’est lui : 20 PX."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "rien que des bosses."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "corps-a-corps"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "px",
+         "amount": {
+          "bareme": "objectifMineur",
+          "value": 20
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "peaux-vertes"
+     }
+    },
+    "refus": {
+     "texte": "Il faut des Peaux-Vertes pour s’en amuser."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
     "id": "pelerinage-a-la-fosse",
     "type": "activities",
     "label": "Pèlerinage à la Fosse",
@@ -5570,73 +6642,80 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "rollTable",
-      "die": {
-       "n": 1,
-       "sides": 6
-      },
-      "entries": [
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
        {
-        "min": 1,
-        "max": 2,
-        "ops": [
+        "op": "rollTable",
+        "die": {
+         "n": 1,
+         "sides": 6
+        },
+        "entries": [
          {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          }
-         }
-        ]
-       },
-       {
-        "min": 3,
-        "max": 4,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          },
-          "count": 2
-         }
-        ]
-       },
-       {
-        "min": 5,
-        "max": 5,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          },
-          "count": 3
-         }
-        ]
-       },
-       {
-        "min": 6,
-        "max": 6,
-        "ops": [
-         {
-          "op": "giveTrapping",
-          "objet": {
-           "id": "joyau"
-          },
-          "count": {
-           "dice": {
-            "n": 1,
-            "sides": 6
+          "min": 1,
+          "max": 2,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            }
            }
-          }
+          ]
+         },
+         {
+          "min": 3,
+          "max": 4,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            },
+            "count": 2
+           }
+          ]
+         },
+         {
+          "min": 5,
+          "max": 5,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            },
+            "count": 3
+           }
+          ]
+         },
+         {
+          "min": 6,
+          "max": 6,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            },
+            "count": {
+             "dice": {
+              "n": 1,
+              "sides": 6
+             }
+            }
+           }
+          ]
          }
         ]
        }
       ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -6842,14 +7921,21 @@
      "page": 208
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "reussite": [
-     {
-      "op": "giveTrapping",
-      "objet": {
-       "id": "manuel-de-l-arene"
-      }
+    "resolution": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "giveTrapping",
+        "objet": {
+         "id": "manuel-de-l-arene"
+        }
+       }
+      ]
      }
-    ],
+    },
     "stake": [
      {
       "genre": "reussite",
@@ -7704,14 +8790,16 @@
         "id": "voix-de-sergent"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 24 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
        {
         "id": "oeil-de-mordheim"
        }
-      ]
+      ],
+      "effet": "Toute la bande tire à +5."
      }
     ]
    },
@@ -7826,7 +8914,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
@@ -7834,7 +8923,8 @@
         "id": "haine",
         "spec": "pilleurs-de-tombes"
        }
-      ]
+      ],
+      "effet": "Contre eux, +1 DR au combat et aucune peur."
      }
     ],
     "nAchetePas": [
@@ -7967,7 +9057,7 @@
       "id": "habit-de-combattant-gor"
      },
      "mutant": {
-      "id": "habit-de-mendiant"
+      "id": "loques-de-mutant"
      },
      "possede": {
       "id": "habit-de-maraudeur-du-chaos"
@@ -7980,7 +9070,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "nAchetePas": [
@@ -8125,7 +9216,8 @@
         "id": "crainte-du-maitre"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +20 en Calme, ils fuient moins."
      }
     ]
    },
@@ -8263,7 +9355,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "raretesEnPlus": 1
@@ -8398,7 +9491,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "nAchetePas": [
@@ -8542,7 +9636,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
@@ -8552,7 +9647,8 @@
       ],
       "plans": [
        "gobelin"
-      ]
+      ],
+      "effet": "Un gobelin perdu ne compte que pour moitié dans la déroute."
      }
     ]
    },
@@ -10975,7 +12071,7 @@
     "source": {
      "book": "zoo-imperial",
      "page": 94,
-     "note": "ZI 44 l.65"
+     "note": "ZI 44 l.63"
     },
     "maison": "Franc-tireur du clan Skryre prêté au clan Eshin, profil d’adaptation d’après le technomage (guide de Frenchy p.360), MyEdO/game#5215.",
     "trappings": [
@@ -12961,7 +14057,7 @@
     ],
     "harvest": {
      "rarity": "rare",
-     "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+     "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     },
     "purchase": {
      "price": {
@@ -13849,6 +14945,9 @@
     "type": "garde-robe",
     "label": "Loques de mutant",
     "kind": "tenue",
+    "rendu": {
+     "id": "mutant"
+    },
     "carrieres": [
      "mutant"
     ],
@@ -43836,6 +44935,7 @@
     "id": "vue-benie",
     "type": "talents",
     "label": "Vue bénie",
+    "icon": "interface/oeil",
     "max": 1,
     "specs": [],
     "desc": "Aveugle aux choses de ce monde, l’Augure voit par la grâce de Sigmar.",
@@ -43864,6 +44964,7 @@
     "id": "flair-du-prospecteur",
     "type": "talents",
     "label": "Flair du prospecteur",
+    "icon": "objet/cristal",
     "max": 1,
     "specs": [],
     "desc": "Il gratte la suie de l’ongle, renifle, et tend le doigt vers la bonne cave.",
@@ -43885,6 +44986,7 @@
     "id": "chant-de-guerre",
     "type": "talents",
     "label": "Chant de guerre",
+    "icon": "objet/luth",
     "max": 1,
     "specs": [],
     "desc": "Il chante faux, il chante fort, et personne n’ose fuir avant la fin du couplet.",
@@ -43918,6 +45020,7 @@
     "id": "signe-de-sigmar",
     "type": "talents",
     "label": "Signe de Sigmar",
+    "icon": "objet/marteau",
     "max": 1,
     "specs": [],
     "desc": "Elle lève le marteau. Les morts baissent la tête, et ce qui habite le possédé recule d’un pas.",
@@ -43952,6 +45055,7 @@
     "id": "protection-de-sigmar",
     "type": "talents",
     "label": "Protection de Sigmar",
+    "icon": "objet/bouclier",
     "max": 1,
     "specs": [],
     "desc": "La Matriarche a posé la main sur son front. Depuis, la magie glisse sur elle comme la pluie sur le Roc.",
@@ -43973,6 +45077,7 @@
     "id": "juste-fureur",
     "type": "talents",
     "label": "Juste fureur",
+    "icon": "drapeau/frenesie",
     "max": 1,
     "specs": [],
     "desc": "Elle ne crie pas. Elle marche vers eux, et elle ne s’arrêtera pas.",
@@ -44025,6 +45130,7 @@
     "id": "foi-absolue",
     "type": "talents",
     "label": "Foi absolue",
+    "icon": "objet/bougie",
     "max": 1,
     "specs": [],
     "desc": "Seule contre six, elle prie à voix haute, et sa voix ne tremble pas.",
@@ -44054,6 +45160,7 @@
     "id": "determination-absolue",
     "type": "talents",
     "label": "Détermination absolue",
+    "icon": "ressource/determination",
     "max": 1,
     "specs": [],
     "desc": "« Le Roc ne recule pas. » Personne n’a jamais osé lui répondre.",
@@ -44079,6 +45186,7 @@
     "id": "infiltration",
     "type": "talents",
     "label": "Infiltration",
+    "icon": "objet/grappin",
     "max": 1,
     "specs": [],
     "desc": "On a fouillé la rue avant la bataille. Il était au-dessus, accroché à la gouttière, et il comptait les têtes.",
@@ -44099,6 +45207,7 @@
     "id": "combat-de-queue",
     "type": "talents",
     "label": "Combat de queue",
+    "icon": "creature/caudale",
     "max": 1,
     "specs": [],
     "desc": "Il a noué une lame au bout de sa queue. On regarde ses mains, et c’est une erreur.",
@@ -44123,6 +45232,7 @@
     "id": "court-les-murs",
     "type": "talents",
     "label": "Court les murs",
+    "icon": "outil-de-carte/hauteur",
     "max": 1,
     "specs": [],
     "desc": "Le mur ne monte pas, pour lui. C’est la rue qui penche.",
@@ -44146,6 +45256,7 @@
     "id": "faim-noire",
     "type": "talents",
     "label": "Faim noire",
+    "icon": "creature/morsure",
     "max": 1,
     "specs": [],
     "desc": "Il s’est mordu la patte, une fois, pour s’arrêter. Il n’a pas recommencé avec la sienne.",
@@ -44204,6 +45315,7 @@
     "id": "mort-silencieuse",
     "type": "talents",
     "label": "Art de la mort silencieuse",
+    "icon": "temps/nuit",
     "max": 1,
     "specs": [],
     "desc": "Les maîtres du clan l’ont appris loin à l’est, d’hommes qui n’avaient pas d’armes et qui n’en voulaient pas.",
@@ -44241,6 +45353,7 @@
     "id": "tete-dure",
     "type": "talents",
     "label": "Tête dure",
+    "icon": "objet/casque",
     "max": 1,
     "specs": [],
     "desc": "La masse a sonné sur son crâne comme sur une enclume. Il a demandé qui avait frappé à la porte.",
@@ -44263,6 +45376,7 @@
     "id": "waaagh",
     "type": "talents",
     "label": "Waaagh !",
+    "icon": "melee/au-contact",
     "max": 1,
     "specs": [],
     "desc": "Il a commencé à courir avant qu’on ait décidé d’attaquer.",
@@ -44284,6 +45398,7 @@
     "id": "et-c-est-parti",
     "type": "talents",
     "label": "Et c’est parti !",
+    "icon": "melee/pousser",
     "max": 1,
     "specs": [],
     "desc": "Le troll le regardait. Il a regardé le troll. Puis il a baissé la tête et il a couru dessus.",
@@ -44309,6 +45424,7 @@
     "id": "plan-malin",
     "type": "talents",
     "label": "Un plan malin",
+    "icon": "navigation/des",
     "max": 1,
     "specs": [],
     "desc": "« On recule pas. On avance à l’envers. » Personne n’a compris, tout le monde est resté.",
@@ -44334,6 +45450,7 @@
     "id": "peau-de-cuir",
     "type": "talents",
     "label": "Peau de cuir",
+    "icon": "objet/armure",
     "max": 1,
     "specs": [],
     "desc": "Il y a peut-être du sang d’Orc Noir là-dedans. Les flèches, en tout cas, n’y entrent pas.",
@@ -44358,6 +45475,7 @@
     "id": "cogneur-de-tetes",
     "type": "talents",
     "label": "Cogneur de têtes",
+    "icon": "melee/poing",
     "max": 1,
     "specs": [],
     "desc": "Il vise toujours au même endroit. C’est rond, ça dépasse, et ça fait « tonk ».",
@@ -44384,6 +45502,7 @@
     "id": "voix-du-chef",
     "type": "talents",
     "label": "La voix du chef",
+    "icon": "action/commander",
     "max": 1,
     "specs": [],
     "desc": "Tant qu’on l’entend, on tient. C’est tout ce que la bande a trouvé pour ne pas courir.",
@@ -44418,6 +45537,7 @@
     "id": "voix-de-sergent",
     "type": "talents",
     "label": "Une voix de sergent",
+    "icon": "objet/sifflet",
     "max": 1,
     "specs": [],
     "desc": "Il a crié des ordres par-dessus les canons de Nuln. Une rue de Mordheim, ce n’est rien.",
@@ -44452,6 +45572,7 @@
     "id": "oeil-de-mordheim",
     "type": "talents",
     "label": "L’œil du tireur",
+    "icon": "action/viser",
     "max": 1,
     "specs": [],
     "desc": "Il a appris à tirer sur les pigeons du bourgmestre. Le bourgmestre s’en est plaint.",
@@ -44478,6 +45599,7 @@
     "id": "chair-a-canon",
     "type": "talents",
     "label": "Chair à canon",
+    "icon": "objet/canon",
     "max": 1,
     "specs": [],
     "desc": "Il en manque un ? Il en manque toujours un. Personne ne s’arrête pour si peu.",
@@ -44514,6 +45636,7 @@
     "id": "crainte-du-maitre",
     "type": "talents",
     "label": "La crainte du maître",
+    "icon": "drapeau/peur",
     "max": 1,
     "specs": [],
     "desc": "L’ennemi tue une fois. Le maître, lui, prend son temps. On reste à son poste.",
@@ -44548,6 +45671,7 @@
     "id": "vermine",
     "type": "talents",
     "label": "Vermine",
+    "icon": "scenario/bestiaire",
     "max": 1,
     "specs": [],
     "desc": "Un rat de moins. Personne n’a jamais compté les rats.",
@@ -44566,6 +45690,7 @@
     "id": "maitre-d-epee",
     "type": "talents",
     "label": "Maître d’épée",
+    "icon": "action/attaquer",
     "max": 1,
     "specs": [],
     "desc": "Il ne court pas mieux que les autres. Il arrive mieux.",
@@ -44707,6 +45832,14 @@
        "min": 16,
        "max": 20
       }
+     ]
+    },
+    "presentation": {
+     "rang": 14,
+     "gravure": "contree-ossuaire",
+     "propos": "La Sylvanie l’envoie chercher la pierre verte. Il a l’éternité devant lui, et soif ce soir.",
+     "figures": [
+      "vampire"
      ]
     }
    }
@@ -48150,6 +49283,7 @@
     "type": "trappings",
     "label": "Cor de guerre",
     "accord": "masculin",
+    "icon": "objet/sifflet",
     "categorie": "trapping",
     "subType": {
      "id": "possessions-diverses"
@@ -49417,6 +50551,7 @@
     "id": "sous-le-baton",
     "type": "traits",
     "label": "Sous le bâton",
+    "icon": "objet/baton",
     "desc": "Il voit le bâton. Il se souvient du bâton.",
     "source": {
      "book": "livre-de-base",
@@ -49428,6 +50563,7 @@
     "id": "sans-dresseur",
     "type": "traits",
     "label": "Sans dresseur",
+    "icon": "voyage/nerveux",
     "desc": "Le squig suit le gobelin parce que le gobelin a le bâton. Sans bâton, il suit son estomac.",
     "source": {
      "book": "livre-de-base",
@@ -49476,6 +50612,7 @@
     "id": "pilleur-de-tombes",
     "type": "traits",
     "label": "Pilleur de tombes",
+    "icon": "objet/pelle",
     "desc": "Il a encore de la terre sous les ongles.",
     "source": {
      "book": "livre-de-base",

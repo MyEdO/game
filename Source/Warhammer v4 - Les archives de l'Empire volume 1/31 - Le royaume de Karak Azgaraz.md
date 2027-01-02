@@ -72,7 +72,7 @@ La tribu du Crâne empoisonné continue d'essayer d'infiltrer Karak Azgaraz par 
 
 Comme si les gobelins ne représentaient pas déjà une menace suffisamment inquiétante, deux tribus d'orcs sévissent au-delà des frontières du royaume nain.
 
-Après plusieurs batailles, les orcs du Croc noir ont été chassés de la région autour de l'extrémité sud du Gargrimvarn et pardelà la frontière, jusque dans la Marche d'Hupeberg. Des patrouilleurs gardent un œil sur la situation, car il est peu probable que les orcs restent à l'écart du royaume nain.
+Après plusieurs batailles, les orcs du Croc noir ont été chassés de la région autour de l'extrémité sud du Gargrimvarn et par-delà la frontière, jusque dans la Marche d'Hupeberg. Des patrouilleurs gardent un œil sur la situation, car il est peu probable que les orcs restent à l'écart du royaume nain.
 
 Le vrai danger se trouve désormais du côté des orcs de la Gueule rouge, situés sur les flancs septentrionaux de Frugelhorn, dans le comté du Val de la Veuve. Selon des rapports de patrouilleurs nains, un orc noir du nom de Washnack Mâcherouge aurait accaparé le pouvoir il y a quelques mois, après avoir arraché la tête de son prédécesseur (qui avait lui-même pris le contrôle après la mort de son propre prédécesseur aux mains des nains). Pire encore, des émissaires de la Gueule rouge auraient rendu visite aux orcs du Croc noir, aux chevaucheurs de loups du Pieu sanglant et aux gobelins du Chien fou. Si les peaux-vertes arrivaient à sceller une alliance, les nains seraient en grave danger.
 

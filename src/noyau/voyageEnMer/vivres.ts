@@ -8,7 +8,7 @@ import { windForces } from '../../engine/navigationAuVent';
 import { groupsFor } from '../../engine/groups';
 import { diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
 import { expositionDue } from '../../engine/expositionDeMaladie';
-import type { Difficulty } from '../../engine/types';
+import { testDeRegle } from '../../engine/reglesChiffrees';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
 import { buildBand, pousseSi } from '../bandes';
@@ -98,8 +98,8 @@ const JOURS_DE_SOUPE_REGULIERS = 15;
 /**
  * SCORBUT — UNE bande dont les porteurs à bord appelés sont les RANGÉES (`porteursABord` : PJ et équipage
  * collectif), comme le Mal de mer ci-dessus. Appelé : le porteur dont les jours sans vivre frais
- * (`regimeDeBord`) atteignent un multiple de `JOURS_DU_MOIS`. Difficulté de RANGÉE : Facile pour qui a mangé
- * `JOURS_DE_SOUPE_REGULIERS` jours de soupe de chou fermenté, Intermédiaire sinon. `avant` : les comptes d'avant un
+ * (`regimeDeBord`) atteignent un multiple de `JOURS_DU_MOIS`. Difficulté de RANGÉE : celle de la règle `prevenir-le-scorbut` pour qui a mangé
+ * `JOURS_DE_SOUPE_REGULIERS` jours de soupe de chou fermenté, celle de la maladie sinon. `avant` : les comptes d'avant un
  * repas, seul appelé qui l'a vu changer. MDG 75 l.29-31
  */
 export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
@@ -115,8 +115,9 @@ export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string,
     stake: stakeRef('voyage', 'mer-scorbut', { entryId: 'scorbut', values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
-      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
-      return { ...contraction('scorbut'), ...(soup ? { difficulty: 'facile' as Difficulty } : {}), meta: { soup } };
+      const soupe = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
+      const difficulty = soupe ? testDeRegle('prevenir-le-scorbut', 'a-la-soupe-de-chou', catalogue).difficulty : difficulteDeContraction('scorbut', porteur, catalogue);
+      return { ...contraction('scorbut'), difficulty };
     }),
   });
   return bande ? [bande] : [];

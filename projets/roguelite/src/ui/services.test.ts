@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { MALADIES_DE_TEST } from '../../../../src/engine/maladie.testkit';
 import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { toBrass } from '../noyau';
@@ -7,6 +8,9 @@ import { poserLaBourse } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { panneauDeService } from './services';
 import { humanizeRefus } from '../noyau';
+import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 it('le relais annonce une seule chambre, avec repas inclus et sans action, même sans héros à servir', () => {
   const e = J.nouvellePartie(3);

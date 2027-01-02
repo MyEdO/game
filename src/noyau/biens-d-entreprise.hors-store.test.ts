@@ -32,6 +32,7 @@ import { dechoir, developper, refusDeBatir } from './developpement';
 import { entrepriseDe, piecesQuiServent, seuilDeLaPlanque, sourcesDeLEntreprise } from './entreprises';
 import { jouerLesSuitesDuGain } from './gainsDEntreprise';
 import { ASSOCIE, PATRON, REF, VILLE, AILLEURS, gens, monter, service } from './personnel.testkit';
+import { creancierNeuf } from './entreprises.testkit';
 import { sourceDeRangee } from '../engine/types';
 
 const source = { book: 'archives-de-l-empire-3', page: 6 };
@@ -56,7 +57,7 @@ const catalogueDe = (niveaux: object[], marques: object[] = []) => catalogueAvec
   'skills.json': [{ id: ART, type: 'skills', label: 'Art de fixture', characteristic: 'dexterite', acces: 'avancee', source, specs: [{ id: 'flute', label: 'Flûte' }, { id: 'viole', label: 'Viole' }] }],
   'vehicles.json': [{ id: CHAR, type: 'vehicles', label: 'Char de fixture', source, enc: 10, chargement: 25, purchase: { price: { gold: 1 } } }],
   'trappings.json': [{ id: OUTIL, type: 'trappings', label: 'Outil de fixture', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source }],
-  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Manège de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'], niveaux, ...(marques.length ? { marques } : {}) }],
+  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Manège de fixture', icon: 'objet/dague', source, creanciers: [creancierNeuf('Prêteur de fixture')], niveaux, ...(marques.length ? { marques } : {}) }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 type Options = Omit<Parameters<typeof monter>[0] & object, 'catalogue' | 'sorte'>;

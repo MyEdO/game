@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 /** La bataille rangée, sa clôture, ses pertes et ses aléas. */
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -40,8 +41,9 @@ import {
   rouvrirLeBanc,
   start,
 } from './batailleRangee.testkit';
+import { isPsychImmune } from '../engine/psychology';
 
-beforeEach(rouvrirLeBanc);
+beforeEach(() => rouvrirLeBanc());
 
 /** L'élément `id` du corps de la fenêtre que l'hôte dessine. */
 const dessine = (id: string) => {
@@ -168,7 +170,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     expect(ally.wounds.current).toBe(50);
     expect(ally.wounds.max).toBe(50);
     expect(ally.inert).toBe(true);
-    expect(ally.psychImmune).toBe(true);
+    expect(isPsychImmune(ally)).toBe(true);
   });
 
   it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (ADE II 29 l.26)', () => {
@@ -204,7 +206,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 29 l.200-213)
     const facteur: Facteur = { id: EVENT.id, min: 1, max: 10, label: 'Facteur du banc', desc: 'Il pèse.', source, ...autres, ...(fin ? { fin: { scene: { id: sceneId('lever-le-facteur') }, ...fin } } : {}) };
     banc.recomposer(catalogueDeTest({
       ...livre,
-      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { test: testDe('corps-a-corps'), ...champs })],
+      'activities.json': [...livre['activities.json']!, scene('lever-le-facteur', 'Lever le facteur', 'test', { resolution: resolution(testDe('corps-a-corps')), ...champs })],
       'mass-battle.json': { ...table, hazards: { die: { n: 1, sides: 10 }, entries: [facteur] } },
       'stakes.json': [...livre['stakes.json']!, ...['bataille-fin-de-round', 'bataille-troupe'].map((id) => ({
         id, type: 'stakes' as const, label: id, cascade: 'combat' as const, template: 'Subir le facteur du banc.', form: 'descripteur' as const, source, entryCategory: 'massBattleHazards' as const,

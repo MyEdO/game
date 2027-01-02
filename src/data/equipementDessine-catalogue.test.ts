@@ -23,8 +23,9 @@ import { renderWeaponsFromTraits } from '../engine/creatureEquip';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
-const porteur = (over: Partial<Combatant>): Combatant => ({ weapons: [], items: [], armour: emptyArmour(0), ...over }) as unknown as Combatant;
+const porteur = (over: Partial<Combatant>): Combatant => combattantDeTest({ weapons: [], items: [], armour: emptyArmour(0), ...over });
 const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { appearance: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
 /** Les candidats de la première arme tenue de `c`. */
 const candidatsTenus = (c: Combatant) => apparencesCandidates(armesDuCombattant(c, catalogueDuProcessus()).tenues[0].arme, catalogueDuProcessus());
@@ -189,7 +190,7 @@ describe('armes dessinées — armes rangées (#2948)', () => {
     expect(ranges.map((w) => [w.subType, mainsDesArmes([w], {}, catalogueDuProcessus()).tenues[0].mains])).toEqual([['base', 1]]);
   });
 
-  it('une baliste équipée (AA 78 l.45) n’entre dans aucun set : ni tenue, ni rangée', () => {
+  it('une baliste équipée (AA 78 l.43) n’entre dans aucun set : ni tenue, ni rangée', () => {
     const c = porteur({ camp: 'groupe', items: [{ ...porte('arme-simple'), uid: 'arme-simple' }, baliste()] });
     recomputeLoadout(c, catalogueDuProcessus());
     expect(c.loadouts!.map((lo) => lo.main)).toEqual(['arme-simple', undefined]);

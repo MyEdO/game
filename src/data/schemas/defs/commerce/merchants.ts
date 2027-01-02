@@ -1,8 +1,7 @@
 import { nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `merchants.json` — archétypes de marchand (#2, migré du CODE en donnée éditable,
- * doctrine « aucun archétype en dur »). Reflet FIDÈLE de `MerchantArchetypeDef`
- * (`src/data/schemas/merchants.types.ts`).
+ * doctrine « aucun archétype en dur »).
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';

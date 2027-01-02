@@ -10,6 +10,8 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reparationTemporaireTient } from './voyageEnMer/reparationTemporaire';
 import { reparerAuPort } from './voyageEnMer/reparationAuPort';
@@ -319,6 +321,19 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
     expect(testsDeReparation(naviguer())).toEqual([]);
   });
 
+  it.each([1, 98])('une Navigation que retient une garde, son Calme au dé %i, ne joue qu’un Test d’Endurance (MSRC 30 l.13 ; VDM 75 l.211)', (calme) => {
+    colmater();
+    applyOps(get().party[0], [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    const navigation: CascadeStep = {
+      id: 'fleuveNavigation', kind: 'fleuveNavigation', label: fixtureText('fleuveNavigation'), actorId: 'r-gunnar', teste: { skill: { id: 'voile', spec: 'chaland' } },
+      rollLabel: 'Voile', target: 40, difficulty: 'intermediaire',
+      result: { roll: 50, target: 40, sl: drFixe(1), success: verdictFixe(true) },
+    };
+    const [garde, ...autres] = appliquer(navigation, get().party[0])?.insert ?? [];
+    expect([garde.teste, autres]).toEqual([{ skill: { id: 'calme' } }, []]);
+    expect(testsDeReparation(appliquer(jouerSur(garde, calme), get().party[0])?.insert ?? [])).toHaveLength(1);
+  });
+
   it('le calfatage réussi impose, chaque jour de voyage, un Test d’Endurance Accessible (+20) du bateau', () => {
     colmater();
     const [st, ...autres] = testsDeReparation(journee());
@@ -385,7 +400,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
 
   it('règle maison active (défaut) : une étape qui inflige des Dégâts à la coque est suivie du Test ; désactivée : non', () => {
     colmater();
-    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage' } }));
+    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage', endurance: 40, blessures: 10, idDuBarrage: 'barrage', rang: 0 } }));
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
     let avant = coque();
     const issue = heurter();

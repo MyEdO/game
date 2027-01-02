@@ -93,7 +93,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
       const c = creatureToCombatant(cr, `${cr.id}-cc`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
       const inst = c.skills.find((s) => s.id === 'langue' && s.spec === 'magick');
       if (actorHasSkill(c, { id: 'langue', spec: 'magick' }) !== (inst != null)) ecarts.push(`${cr.id} : actorHasSkill fantôme`);
-      const attendu = traitCapability(c.traits, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
+      const attendu = traitCapability(c, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
       if (knowsCastingSkill(c, { id: 'langue', spec: 'magick' }) !== attendu) ecarts.push(`${cr.id} : knowsCastingSkill hors contrat`);
     }
     expect(ecarts, ecarts.join(' | ')).toEqual([]);

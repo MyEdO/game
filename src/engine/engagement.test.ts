@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
 import { engagesDe, isEngaged, isEngagedWith, engage, disengageFrom, decayEngagement, chargeAdvantage, cibleDeMeleeOuverte } from './engagement';
 import { chargeReach } from './movement';
-import { FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { FICHE_DE_TEST, combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
@@ -18,7 +18,7 @@ const cat = catalogueDeTest({
 });
 
 const mk = (id: string, wounds = 10): Combatant =>
-  ({ id, name: id, camp: 'ennemis', wounds: { current: wounds, max: 10 }, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(10, wounds), conditions: [] });
 
 describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
   it('engage() pose le lien des DEUX côtés + marque le coup ce Round ; idempotent', () => {
@@ -56,7 +56,7 @@ describe('Engagé — pose / levée (LDB 13 l.169-171)', () => {
   it('la sortie du combat se lit sous le catalogue reçu : un figurant à 0 Blessure sous la Mort Subite d’Aux Armes (AA 45 l.43)', () => {
     const mortSubite = catalogueDeTest({
       ...AUX_ARMES_DE_TEST,
-      'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' },
+      'reglesOptionnelles.json': REGLES_DES_FLUX, regles: { 'combat-aa-blessures': 'aa' },
     });
     const a = mk('a');
     const b = mk('b');

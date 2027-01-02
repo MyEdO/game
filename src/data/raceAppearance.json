@@ -126,6 +126,21 @@
       "yeux": {
         "id": "yeux-vert-pale"
       }
+    },
+    "tailleDeLaTete": 1.1,
+    "traits": {
+      "cheveux": [
+        "cheveux-brun-noir",
+        "cheveux-noisette",
+        "cheveux-acajou",
+        "cheveux-brun-chaud",
+        "cheveux-poivre-et-sel"
+      ],
+      "teints": [
+        "peau-doree",
+        "peau-rosee",
+        "peau-tannee"
+      ]
     }
   },
   {
@@ -222,6 +237,21 @@
     },
     "tenue": {
       "id": "habit-de-halfling"
+    },
+    "tailleDeLaTete": 1.28,
+    "traits": {
+      "cheveux": [
+        "cheveux-brun-noir",
+        "cheveux-noisette",
+        "cheveux-acajou",
+        "cheveux-brun-chaud",
+        "cheveux-poivre-et-sel"
+      ],
+      "teints": [
+        "peau-doree",
+        "peau-rosee",
+        "peau-tannee"
+      ]
     }
   },
   {
@@ -313,6 +343,113 @@
       "yeux": {
         "id": "yeux-gris-pale"
       }
+    },
+    "traits": {
+      "cheveux": [
+        "cheveux-brun-noir",
+        "cheveux-noisette",
+        "cheveux-acajou",
+        "cheveux-brun-chaud",
+        "cheveux-poivre-et-sel"
+      ],
+      "teints": [
+        "peau-doree",
+        "peau-rosee",
+        "peau-tannee"
+      ],
+      "coiffures": {
+        "M": [
+          {},
+          {
+            "coiffure": {
+              "id": "cheveux-en-bataille"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "queue-de-cheval"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "barbe-courte"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "cheveux-au-bol"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "bouc"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "cheveux-longs"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "favoris"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "crane-rase"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "moustache"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "tonsure"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "cheveux-en-bataille"
+            }
+          }
+        ],
+        "F": [
+          {
+            "coiffure": {
+              "id": "cheveux-longs"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "cheveux-nattes"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "chignon"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "cheveux-courts-de-femme"
+            }
+          },
+          {},
+          {
+            "coiffure": {
+              "id": "cheveux-boucles"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "queue-de-cheval"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -402,6 +539,52 @@
     "coiffures": {
       "M": {
         "id": "barbe-tressee"
+      }
+    },
+    "tailleDeLaTete": 1.1,
+    "traits": {
+      "cheveux": [
+        "cheveux-brun-noir",
+        "cheveux-noisette",
+        "cheveux-acajou",
+        "cheveux-brun-chaud",
+        "cheveux-poivre-et-sel"
+      ],
+      "teints": [
+        "peau-doree",
+        "peau-rosee",
+        "peau-tannee"
+      ],
+      "coiffures": {
+        "M": [
+          {
+            "coiffure": {
+              "id": "barbe-tressee"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "barbe-fourchue"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "barbe-en-cascade"
+            }
+          }
+        ],
+        "F": [
+          {
+            "coiffure": {
+              "id": "nattes-naines"
+            }
+          },
+          {
+            "coiffure": {
+              "id": "chignon-tresse"
+            }
+          }
+        ]
       }
     }
   },
@@ -514,6 +697,12 @@
     "couleurs": {
       "peau": {
         "id": "ecailles-turquoise"
+      },
+      "cheveux": {
+        "id": "cheveux-cuivre"
+      },
+      "yeux": {
+        "id": "yeux-or"
       }
     },
     "corps": {

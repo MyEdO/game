@@ -89,6 +89,7 @@ export const CONSTANTES_DES_ETATS_ET_DES_TRAITS = {
   convalescenceAbregee: { libelle: 'Raccourcir la convalescence d’une lésion', polarite: 'benefique', mesure: 'horsCombat' },
   guerisonDuJour: { libelle: 'Guérison de la journée', polarite: 'benefique', mesure: 'horsCombat' },
   aideMedicale: { libelle: 'Aide Médicale', polarite: 'benefique', mesure: 'horsCombat' },
+  toilette: { libelle: 'Toilette', polarite: 'benefique', mesure: 'horsCombat' },
   nourrir: { libelle: 'Nourrir', polarite: 'benefique', mesure: 'horsCombat' },
   suffocate: { libelle: 'Suffocation', polarite: 'hostile', mesure: 'calculee' },
   assistance: { libelle: 'Soutien de l’émetteur sur des Tests nommés', famille: 'lue', polarite: 'neutre', mesure: 'horsCombat' },

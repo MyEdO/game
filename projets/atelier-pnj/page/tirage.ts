@@ -67,7 +67,7 @@ export function tirerAuHasard(e: Atelier, c: ReadonlySet<Cadenas>): void {
     const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(e, tire.espece, tire.carriere);
     Object.assign(e, deCarriere(e.ent.id, tenu.profil, tenu.espece, parcours, graine));
   }
-  e.ent = identifie(auxTraitsPrecises(e.ent, graine), c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
+  e.ent = identifie(auxTraitsPrecises(e.ent, makeRNG(graine)), c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
 }
 
 /** L'espèce `espece` d'un PNJ de la carrière `carriere` et le profil du bestiaire qui la désigne ; sans lui, la première

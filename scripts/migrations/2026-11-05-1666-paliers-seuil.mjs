@@ -1,6 +1,6 @@
 /**
  * Migration #1666 (#1463) — les tables à PALIERS prennent la forme canonique `palierSchema`
- * (`src/data/schemas/grammaire/valeurs.ts`) : le seuil de chaque palier s'écrit `seuil`, lu par
+ * (`src/data/schemas/grammaire/`) : le seuil de chaque palier s'écrit `seuil`, lu par
  * `findTierEntry` (`src/engine/tables.ts`).
  *
  * GESTE : dans chaque palier de `CIBLES`, la clé d'avant devient `seuil`, à la même position, valeur

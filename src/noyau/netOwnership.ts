@@ -291,9 +291,14 @@ export const JET_FIGE = {
   }),
 };
 
-function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
+export function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
   return detientLAutoriteDuJeu(s) ? cadence() : (s.cadenceHote ?? CADENCE_DEFAULT);
 }
+
+/** Le jeu `s` joue-t-il ses jets de fond sans fenêtre : l'entretien (`ReglageDuTour.entretienDOffice`) ou le repérage (`reperageDOffice`), que Manuel redemande quand ils
+ *  suivent la cadence (`fondSelonLaCadence`) ? PUR. MyEdO/game#7875 */
+export const fondDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, fond: 'entretienDOffice' | 'reperageDOffice'): boolean =>
+  !!s.reglageDuTour?.[fond] && !(s.reglageDuTour.fondSelonLaCadence && cadenceDeTable(s) === 'manuel');
 
 export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
@@ -305,7 +310,7 @@ const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
 /** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
- *  allégeance n'a pas de conducteur en action. ZI 44 l.55 */
+ *  allégeance n'a pas de conducteur en action. ZI 44 l.53 */
 function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
   if (!allegeance) return c;

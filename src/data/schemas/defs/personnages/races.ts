@@ -1,6 +1,7 @@
 /** LDB 05 ; LDB 06 l.278-383, l.389-452 ; NADJ 51 l.63-72, l.80-112 ; ADE II 08 l.177-281 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { nommerChamps } from '../../grammaire/meta';
 import {
   adaptationDeCarriereSchema,
   echangesDeRaceSchema,
@@ -11,6 +12,7 @@ import {
   type AdaptationDeCarriere,
   type TableauDeCouleurDeRace,
 } from '../../grammaire/documentDeRace';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { ref } from '../../grammaire/ref';
 import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { ecartsDuDeDeLaTable } from '../../grammaire/valeurs/plages';
@@ -53,7 +55,7 @@ const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
     for (const [i, race] of (v as { id: string; adaptations?: AdaptationDeCarriere[] }[]).entries())
       for (const [j, { lignes }] of (race.adaptations ?? []).entries())
         for (const [k, ligne] of lignes.entries())
-          for (const id of ligne.niveaux)
+          for (const id of ligne.niveaux ?? niveaux.keys())
             for (const champ of ['skills', 'talents', 'trappings'] as const)
               for (const { de } of ligne[champ] ?? [])
                 if (niveaux.has(id) && !niveaux.get(id)![champ].some((ref) => memeJsonCanonique(ref, de)))
@@ -61,14 +63,23 @@ const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
   };
 });
 
+/** LDB 06 l.280-391 ; NADJ 51 l.57, l.80, l.112 ; ADE II 08 l.177, l.214, l.226 */
+const aidesSchema = nommerChamps(z.strictObject({
+  nom: z.string().min(1).optional(),
+  age: z.string().min(1).optional(),
+  taille: z.string().min(1).optional(),
+}), { nom: { label: 'nom' }, age: { label: 'âge' }, taille: { label: 'taille' } });
+
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
+  /** Ce que montre l'écran où un joueur la choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+  presentation: presentationDuChoixSchema.optional(),
   maleFirstNames: z.array(z.string()),
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
   firstNamePrefixes: composantesDePrenoms.optional(),
-  /** TOS 41 l.9-13 */
+  /** LDB 06 l.344-359 ; TOS 41 l.9-13 */
   firstNameMiddles: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
   /** TOS 41 l.17-28 */
@@ -85,6 +96,7 @@ const champs = {
   cheveux: tableauDeCouleurSchema,
   echanges: echangesDeRaceSchema.optional(),
   adaptations: z.array(adaptationDeCarriereSchema).min(1).optional(),
+  aides: aidesSchema.optional(),
 };
 
 const doc = document(
@@ -94,6 +106,7 @@ const doc = document(
   {
     individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un individu de cette race', texte: { regime: 'designation' } },
     groupe: { label: 'Libellé du groupe', hint: 'Nom pluriel de la race, sous lequel ses espèces se regroupent', texte: { regime: 'designation' } },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur la choisit : sa gravure, son propos, ses figures' },
     maleFirstNames: { label: 'Prénoms masculins', hint: 'Prénoms masculins tirés à la création pour cette race' },
     femaleFirstNames: { label: 'Prénoms féminins', hint: 'Prénoms féminins tirés à la création pour cette race' },
     lastNames: {
@@ -116,6 +129,7 @@ const doc = document(
     yeux: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
     echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
     adaptations: { label: 'Adaptations de Carrières', hint: 'Niveaux de Carrière que des origines de cette race adaptent' },
+    aides: { label: 'Textes d’aide', hint: 'Aides affichées à la création pour cette race : Nom, Âge, Taille' },
     cheveux: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
@@ -135,8 +149,8 @@ const doc = document(
         ctx.addIssue({ code: 'custom', path: ['firstNamePrefixes'], message: 'Une composante médiane ou un nom composé suit un prénom à racine et terminaison.' });
       }
       if (firstNamePrefixes && firstNameSuffixes) {
-        if (pool.maleFirstNames.length || pool.femaleFirstNames.length || pool.lastNames.length || pool.lastNameSuffixes) {
-          ctx.addIssue({ code: 'custom', message: 'Les composantes de prénoms remplacent les listes de noms et les suffixes patronymiques.' });
+        if (pool.maleFirstNames.length || pool.femaleFirstNames.length || pool.lastNameSuffixes || (lastNamePrefixes && pool.lastNames.length)) {
+          ctx.addIssue({ code: 'custom', message: 'Les composantes de prénoms remplacent les listes de prénoms et les suffixes patronymiques, et les racines de noms la liste des noms.' });
         }
         return;
       }

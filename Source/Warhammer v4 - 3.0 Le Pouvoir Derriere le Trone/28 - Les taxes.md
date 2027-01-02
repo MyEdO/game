@@ -169,11 +169,11 @@ Si un Personnage prêtre d'Ulric réussit à obtenir une entrevue avec Fassbinde
 L'atmosphère y est encore plus électrique que dans le temple d'Ulric, et bien que les prêtres n'en disent pas un mot, leur fureur est évidente. En réussissant un Test de **Ragot Intermédiaire (+0)**, il est possible qu'un novice se lâche un peu et aille jusqu'à
 
 
-#### OPTION POUR LE MJ : DES NOMS FAMILIERS
+#### <span id="page-57-0" data-folio="55"></span>OPTION POUR LE MJ : DES NOMS FAMILIERS
 
 Une visite au temple d'Ulric offre au MJ l'opportunité de présenter aux Personnages deux PNJ : l'un destiné à la gloire, l'autre à la notoriété, mais qui sont encore relativement obscurs pour le moment. Faire rencontrer aux Personnages des PNJ dont les Joueurs reconnaîtront plus tard les noms vous donnerait une chance de leur faire forte impression. Cependant, il est tout à fait acceptable que vous choisissiez de ne pas inclure ces personnages ou de les faire apparaître plus tard dans la campagne. Ils pourraient actuellement être en poste dans des temples éloignés de Middenheim, attendant avec impatience la promotion qui les ramènera à la Cité du Loup Blanc : un pas de plus vers leur rendez-vous avec l'Histoire.
 
-<span id="page-57-0" data-folio="55"></span>accuser Ar-Ulric de soutenir les taxes dans le but de chasser les autres religions de la ville ; avec un succès Impressionnant ou plus, il se demande même si le temple d'Ulric paie réellement l'impôt sur les temples.
+accuser Ar-Ulric de soutenir les taxes dans le but de chasser les autres religions de la ville ; avec un succès Impressionnant ou plus, il se demande même si le temple d'Ulric paie réellement l'impôt sur les temples.
 
 Les prêtres de Sigmar ont aussi le sentiment que l'impôt nain est un affront délibéré envers leur religion, étant donné les liens historiques qui unissent le culte de Sigmar et le peuple nain.
 
@@ -218,13 +218,13 @@ Il est également possible pour le possesseur de broyer le croc entre ses propre
 Liebnitz est un homme trapu, presque un peu gros, mais visiblement doté d'une solide musculature. Il a servi avec Valgeir dans la Garde Teutogen, et il est réputé pour être un redoutable combattant aux tendances berserker. Mais il est aussi un politicien intelligent, déterminé à gravir les échelons à la fois dans la hiérarchie sacerdotale et dans son ordre de chevalerie. Quand il n'est pas en train d'accomplir ses devoirs envers le temple, il s'entraîne dur afin de réaliser sa plus grande ambition : être admis dans la Confrérie de la Hache, une élite à l'intérieur de l'élite, qui rassemble les plus illustres guerriers de la Garde Teutogen.
 
 
-#### CLAUS LIEBNITZ - PRÊTRE SERGENT D'ULRIC VÉTÉRAN, ANCIEN CHEVALIER DE L'ORDRE DU LOUP BLANC (ARGENT 3)
+#### <span id="page-58-0" data-folio="56"></span>CLAUS LIEBNITZ - PRÊTRE SERGENT D'ULRIC VÉTÉRAN, ANCIEN CHEVALIER DE L'ORDRE DU LOUP BLANC (ARGENT 3)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 55 | 45 | 45 | 41 | 45 | 38 | 35  | 46  | 54 | 48  | 17 |
 
-<span id="page-58-0" data-folio="56"></span>**Compétences :** Athlétisme 48, Calme 64, Charme 58, Chevaucher (Cheval) 52, Commandement 58, Corps à corps (Base 65, Cavalerie 65, Parade 61), Divertissement (Discours) 58, Emprise sur les animaux 58, Esquive 48, Guérison 49, Intimidation 55, Langue (Bataille) 56, Métier (Maréchal-ferrant) 45, Prière 58, Projectiles (Arc) 55, Résistance 51, Savoir (Héraldique 49, Théologie 66), Soin aux animaux 58
+**Compétences :** Athlétisme 48, Calme 64, Charme 58, Chevaucher (Cheval) 52, Commandement 58, Corps à corps (Base 65, Cavalerie 65, Parade 61), Divertissement (Discours) 58, Emprise sur les animaux 58, Esquive 48, Guérison 49, Intimidation 55, Langue (Bataille) 56, Métier (Maréchal-ferrant) 45, Prière 58, Projectiles (Arc) 55, Résistance 51, Savoir (Héraldique 49, Théologie 66), Soin aux animaux 58
 
 **Talents :** Assaut féroce, Béni (Ulric), Coup puissant, Frénésie, Haine sacrée, Invocation (Ulric), Lire/Écrire, Savoir-vivre (Adeptes d'Ulric)
 

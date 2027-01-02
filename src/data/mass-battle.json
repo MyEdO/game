@@ -6,7 +6,7 @@
   "provenanceDeLaBase": {
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 82,
+      "page": 83,
       "note": "ADE II 27 l.20, « Théâtre de guerre » — Remarque de PUISSANCE DE BATAILLE"
     }
   },
@@ -19,7 +19,7 @@
       "example": "Une défense de ville provinciale face à un Comte vampire et sa légion de morts-vivants.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       }
     },
@@ -31,7 +31,7 @@
       "example": "Une compagnie de mercenaires contre un Waaagh ! de peaux vertes.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       }
     },
@@ -44,7 +44,7 @@
       "example": "Des armées provinciales qui s'affrontent sur le champ de bataille.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
       "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
@@ -58,7 +58,7 @@
       "example": "Un château bien approvisionné se défendant contre une horde de guerriers de clans skavens mal organisés.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
       "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
@@ -72,7 +72,7 @@
       "example": "Une alliance d'humains et de nains prenant d'assaut un bivouac d'hommes-bêtes.",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
       "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
@@ -110,7 +110,7 @@
       "example": "Armure Légère (Armure 1) ou moins, Armes improvisées, Arme +4 ou moins",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : Armure portée au corps de 1 ou moins ET meilleure arme +4 ou moins, chez tous les membres ; un OU rendrait Mal équipée toute troupe à l'arme simple (+4)."
@@ -156,7 +156,7 @@
       "example": "Armure Lourde (Armure 3), Armes à Poudre noire, Arme +10 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de ADE II 27 l.34, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
@@ -198,7 +198,7 @@
       "example": "Sorciers, prêtres, vampires",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : un membre du Groupe Magie (sorciers, vampires) ou porteur du Talent Béni ou Invocation (prêtres)."
@@ -271,7 +271,7 @@
       "example": "Compétence Corps à corps ou Projectiles de 45 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
@@ -312,7 +312,7 @@
       "example": "Compétence Corps à corps ou Projectiles de 60 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
@@ -334,7 +334,7 @@
       "example": "Halflings, snotlings",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
@@ -356,7 +356,7 @@
       "example": "Ogres, trolls, cavalerie à cheval",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
@@ -378,7 +378,7 @@
       "example": "Griffons, vouivres",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
@@ -400,7 +400,7 @@
       "example": "Dragons, géants",
       "source": {
         "book": "archives-de-l-empire-2",
-        "page": 82,
+        "page": 83,
         "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
@@ -781,7 +781,8 @@
                           "skill": {
                             "id": "perception"
                           },
-                          "difficulty": "intermediaire"
+                          "difficulty": "intermediaire",
+                          "contexte": "piege"
                         },
                         "reussite": {
                           "kind": "sequence",
@@ -874,7 +875,8 @@
                                 "skill": {
                                   "id": "perception"
                                 },
-                                "difficulty": "difficile"
+                                "difficulty": "difficile",
+                                "contexte": "piege"
                               },
                               "reussite": {
                                 "kind": "effet",

@@ -30,7 +30,7 @@ export const opDeBlessuresSchema = nommerChamps(z.strictObject({
   critiqueAZero: z.boolean().optional(),
   /** CRB 042 l.53 */
   jusquAZero: z.boolean().optional(),
-  /** LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.82 */
+  /** LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.80 */
   typeDeDegats: ref('damageType').optional(),
   /** Des Dégâts qui ignorent le Bonus d'Endurance (`estUnDegat`). LDB 43 l.107, l.115 ; CRB 067 l.288 */
   enDegats: z.literal(true).optional(),

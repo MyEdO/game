@@ -7,7 +7,7 @@ import {
   noeudsDuCadre,
   type Catalogue, type EclaireurAuLieu, type Jeu, type LieuMisEnPage, type PlanMisEnPage, type TrajetEnVue,
 } from '../noyau/index';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import { nomDuMode } from './ecran/carte';
 import {
   bandesAuLieu,
@@ -36,7 +36,7 @@ const ORDRES = {
 } as const satisfies Record<TrajetEnVue['ordres'][number]['ordre'], { nom: string; dit: string }>;
 
 const enSuite = (dits: readonly (string | null)[]): string => dits.filter(Boolean).join(t('ecran.separateur'));
-const joursDits = (jours: number): string => (jours > 1 ? t('ecran.carte.jours', { n: jours, s: pluriel(jours) }) : t('ecran.voyage.moinsDUnJour'));
+const joursDits = (jours: number): string => (jours > 1 ? t('ecran.carte.jours', { n: jours }) : t('ecran.voyage.moinsDUnJour'));
 /** Combien d'établissements d'un lieu se disent avant de se compter. */
 const DITS = 4;
 

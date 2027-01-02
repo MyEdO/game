@@ -35,6 +35,7 @@ import { isInanimate } from '../../engine/structures';
 import { apresLeReport, inBattleId, porteurParId, possessionEnJeu, acteursEnJeu, betesSuivies} from '../monde/combatants';
 import { auSeuilDeBlessures, finDUnCamp, finSi, issueDeLObjectif, issuesDesCamps, sortieDuGroupe } from '../objectifDeBataille';
 import type { FinDeLObjectif } from '../objectifDeBataille';
+import { leverLesPieges } from '../pieges';
 import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { touchActors } from '../combatOrParty';
 import { adverseAuGroupe, campOf } from '../../engine/relations';
@@ -68,7 +69,7 @@ import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut } from '../battement';
 import { resolveManeuver } from '../combatManeuvers';
-import { bornerLaSequenceOuverte } from '../sequenceOuverte';
+import { bornerLaSequenceOuverte, etapeEnAttente } from '../sequenceOuverte';
 import { dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
 import { pushMono } from '../rollSeam';
 import { rappelerLesOrphelins } from '../retraitDuJeu';
@@ -89,7 +90,7 @@ import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, accorderLOrdreDesAppareils } from './tour';
-import { delierLeHorsDeCombat, rebondir } from './coup';
+import { delierLeHorsDeCombat, rebondir, destinDeLaTrahison } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
@@ -222,6 +223,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       }
       const sortie: Applique = [];
       if (!survivreParLeDestin(c, suspens.cause, suspens.auteur, !apresLeReport(get()) && !!inBattleId(battle, c.id), sortie, catalogue)) constaterDeces(c, suspens.cause, suspens.auteur, sortie, catalogue);
+      else sortie.push(...destinDeLaTrahison(get, suspens.auteur, c));
       journaliser(get, set, sortie, c.dead ? 'mort' : 'information', { actorId: c.id });
       touche = true;
     }
@@ -517,15 +519,20 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const sansLeGroupe = !!sortie && seFinitSansLeGroupe(get(), battle, adverses, get().catalogue);
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
   if (!sortie && !adverses.length && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
-  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que le groupe sorti ne remplit plus.
-  const deLaRencontre = (): FinDeLObjectif | null => (battle.groupeSorti || sansLeGroupe ? null
-    : issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sortie, adverses: adverses.length > 0 }, get().catalogue) ?? (sortie === 'fuite' ? { issue: sortie } : null));
+  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que les blocs restés sans le groupe
+  // se disputent encore, et que lui ne remplit plus. MyEdO/game#5215
+  const deLaRencontre = (): FinDeLObjectif | null => {
+    if (battle.groupeSorti && !sansLeGroupe) return null;
+    const remplie = issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sansLeGroupe ? null : sortie, adverses: adverses.length > 0 }, get().catalogue);
+    if (sansLeGroupe) return remplie?.gagnant === 'groupe' ? null : remplie;
+    return remplie ?? (sortie === 'fuite' ? { issue: sortie } : null);
+  };
   const rendue = grappins.echappee ? finSi('groupe') : finDUnCamp(get(), battle, get().catalogue) ?? deLaRencontre();
   const fin = rendue && sortie && rendue.issue === 'defaite' ? { ...rendue, issue: sortie } : rendue;
   const issuesDe = (f: FinDeLObjectif): IssuesDesCamps => issuesDesCamps(get(), battle, f, adverses, get().catalogue);
   if (fin) {
     // LDB 15 l.88-108 ; CRB 032 l.79-126 ; #511
-    if (fin.issue === 'fuite' && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
+    if (fin.issue === 'fuite' && !sansLeGroupe && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de fin (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
     // l'issue, que sa borne porte — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`.
@@ -554,7 +561,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return false;
   }
   if (sortie) {
-    if (battle.combatants.some((c) => c.camp === 'groupe' && avantLeCoupEnSuspens(get(), c.id))) return true; // LDB 17 l.32 : la reprise du Critique re-juge
+    // LDB 17 l.32 : la reprise du Critique re-juge ; la clôture de la cascade aussi, une fois joués les Tests déclenchés et
+    // les étapes du coup qu'un membre du groupe tombé en vie attend, qui portent sur le combattant d'avant le report (`finalizeBattle`). #4911
+    const attendSonTest = (c: Combatant): boolean => !c.dead && isOutOfAction(c, get().catalogue) && !!etapeEnAttente(get(), (e) =>
+      (e.actorId === c.id || e.meta?.choiceTargetId === c.id) && (e.kind === 'testDeclenche' || get().critiquesSuspendus.some((x) => x.etapeId === e.id)));
+    if (battle.combatants.some((c) => c.camp === 'groupe' && (avantLeCoupEnSuspens(get(), c.id) || attendSonTest(c)))) return true;
     const issues = issuesDe({ issue: sortie });
     deciderLIssue(get, set, issues);
     finishCombatEnd(get, set, issues);
@@ -563,10 +574,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   return false;
 }
 
-/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les objets du scénario remis au vainqueur, qui y est exposé, puis
+/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les pièges levés, les objets du scénario remis au vainqueur, qui y est exposé, puis
  *  les Tests de fin de rencontre (`openCombatEndCascade`). MyEdO/game#5215 */
 function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: FinDeLObjectif['raison']): void {
   if (raison) set({ battle: { ...get().battle!, raison } });
+  leverLesPieges(get, set);
   remettreAuVainqueur(get, set, issues);
   openCombatEndCascade(get, set, issues);
 }

@@ -111,7 +111,7 @@ export const ECRIT_LU = {
     },
     lit: [
       '.claude/', '.codex/', '.github/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
-      'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
+      'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'oxlint.types.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'vitest.config.ts', '.mcp.json',
     ],
     raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
@@ -245,7 +245,7 @@ export const ECRIT_LU = {
   'villes:interieurs': {
     ecrit: [],
     ...lectureDesZones(['scenes', 'godot'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       '`interieurs-des-villes.mjs` (#5041) LIT src/scenes/villes/ par le module runner de Vite (`chargerAssets`, hotes/godot/asset/charger.mjs), ' +
       'dont le greffon de prose LIT Source/, empaquette le jugement (src/scenes/villes/interieurs.ts) et le joue dans des fils ; le paquet et les ' +
       'verdicts verts vont sous node_modules/.cache/interieurs-des-villes/, que git ignore et qu’aucune gate ne lit',
@@ -615,6 +615,13 @@ export const ECRIT_LU = {
       '`oxlint . --config oxlint.config.mjs --debug files`, sonde 2026-11-24 (4 633 fichiers, l’image `TRAVAIL` filtrée sur ' +
       '`EXTENSIONS_DE_SCRIPT`) ; les configurations imbriquées sont désactivées.',
   },
+  'lint:types': {
+    ecrit: [],
+    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'tsconfig.json', 'oxlint.types.config.mjs', 'package.json'],
+    raison:
+      'Oxlint et `oxlint-tsgolint` sans `--fix` sur `src`, `hotes` et `projets` (#5174) : aucune sortie ; le programme de types ' +
+      'suit les imports vers scripts/ et server/',
+  },
   test: {
     ecrit: [],
     lit: [...new Set([...DOSSIERS_DES_ZONES, ...LIT_DES_CITANTS, 'scripts/', 'docs/', 'server/src/', 'Source/', '.gitattributes', 'vitest.config.ts'])],
@@ -699,7 +706,11 @@ export const ECRIT_LU = {
         'son livre et ses doublures sous un mkdtempSync d’os.tmpdir(), retiré par rmSync ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
         'les `writeFileSync` vivent dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
         'scripts/raw/reparer-typographie.mjs) — le banc appelle ses fonctions PURES, `refusDe` et la CLI sans `--apply`, sur une racine ' +
-        'JETABLE d’os.tmpdir()',
+        'JETABLE d’os.tmpdir() ; `sonde-ancres.test.mjs` IMPORTE la sonde des ancres de page (#5461), dont l’unique ' +
+        '`writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET `--apply` — le banc n’appelle que ' +
+        'ses fonctions PURES sur des textes en mémoire ; `reparer-paragraphes.test.mjs` IMPORTE la réparation des ' +
+        'paragraphes coupés (#5395), dont l’unique `writeFileSync` vit derrière la même porte — son banc n’appelle ' +
+        'que ses fonctions PURES sur des textes en mémoire',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

@@ -23,6 +23,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
 const livre = {
@@ -38,7 +39,7 @@ afterEach(() => poserBattleRng(rngAvant));
 
 const arc = { uid: 'arc', label: 'Arc', kind: 'distance', qualities: [], enc: 1, damage: { plusBF: false, flat: 4 }, hands: 2, subType: 'arc', range: 50 } as unknown as ItemInstance;
 const fleches = (...ids: string[]) => ({ uid: 'fleches', label: 'Flèche', kind: 'ammo', subType: 'arc', qty: 3, enc: 0, qualities: ids.map((id) => ({ id })) }) as unknown as ItemInstance;
-const touche: AttackResult = { hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const touche: AttackResult = naitreLaTouche({ attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
 const manque: AttackResult = { ...touche, hit: false, attackerRoll: 98, netSL: -5, damage: undefined, woundsLost: undefined, advantageTo: null } as AttackResult;
 
 const RANGEES = 9;

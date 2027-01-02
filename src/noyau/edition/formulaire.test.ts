@@ -8,6 +8,7 @@
  * réunissent ceux de ses feuilles, énumérations et littéraux ; une union se lit aussi à la présence de son discriminant
  * (`optionalEntrySchema`, #3606 M1a).
  */
+import { enTexte } from '../../lib/enTexte';
 import { CONDITION_TOUJOURS, recastSousCatalogue } from '../../data/schemas/catalogue/valeursNeuves';
 import { EFFECT_HANDLERS } from '../effets/effets';
 import { creatureSemee } from '../effets/semis';
@@ -112,7 +113,7 @@ it('une condition d’objet combine les choix de la campagne et du catalogue du 
 describe('la description du formulaire d’une zone d’effet', () => {
   it('offre son Test de traversée, ses effets à la traversée et à chaque Round, chacun une liste d’ops, et son rendu ; absent, le Test s’ajoute vide', () => {
     const champs = formulaireDe('zone', zone(), CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true]]);
+    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true], ['auCombat', 'seulement au combat', true]]);
     expect(valeurNeuveDe(champs[0].noeud)).toEqual({});
     for (const liste of champs.slice(1, 3)) expect(unionDuNoeud(elementDuNoeud(liste.noeud))?.discriminant, liste.key).toBe('op');
   });
@@ -120,7 +121,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   it('barrée, elle offre aussi de retenir qui veut sortir', () => {
     const z = zone({ barriere: {} });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
-    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'barriere']);
+    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'auCombat', 'barriere']);
     expect(champ(champs, z, 'barriere', 'deuxSens').nullable).toBe(true);
   });
 
@@ -538,7 +539,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la r�
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.possession)!.find((v) => v.cle === vers)!;
       const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['possession'], choisie.valeur, () => undefined, CAT);
-      if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
+      if (!ecrite.ok) throw new Error(`${vers} : ${enTexte(ecrite.refus)}`);
       expect([varianteCourante(u, ecrite.valeur.possession)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });

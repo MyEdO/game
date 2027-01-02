@@ -49,7 +49,7 @@ import { EMPTY_FLOW, flowEffects, refusDAcces, walkFlow, type FlowTest } from '.
 import { reecrireFlow } from '../engine/marcheDuFlux';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { cheminsDuGroupe, corpsSolideEn, entiteQuiArrete, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -459,7 +459,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
   const connue = (e: SceneEntity) => entiteConnue(s, e);
-  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
+  const ent = entiteId === null ? entiteQuiArrete(sc, tuile, connue, cat) : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
   const plan = exploreMovePlan(sc, tuile, chemins, connue, cat);

@@ -19,7 +19,7 @@ En plus des habituelles récompenses pour une bonne interprétation, et pour avo
 
 **Comp**é**tences :** Athlétisme 49, Calme 47, Commandement 48, Corps à corps (Base) 64, Discrétion (Rurale) 49, Esquive 44, Guérison 44, Intimidation 50, Intuition 57, Pari 39, Perception 57, Projectiles (Arc) 73, Résistance 51, Résistance à l'alcool 51, Savoir (Local) 44, Survie en extérieur 44
 
-**Traits** *:* À distance (Arc) +7 (60), Arme (Épée) +8, Armure ( Justaucorps en cuir) 1, Préjugé (les riches)
+**Traits** *:* À distance (Arc) +7 (60), Arme (Épée) +8, Armure (Justaucorps en cuir) 1, Préjugé (les riches)
 
 **Talents :** Tireur de précision, Rechargement rapide, Vigilance.
 

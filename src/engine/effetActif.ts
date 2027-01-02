@@ -132,8 +132,9 @@ export interface ConditionLocks {
 /** Acte de soin qui LÈVE un verrou d'État de Critique (LDB 18). `medicalAid` = une des 3 formes d'Aide
  *  Médicale (Guérison réussie / bandage-cataplasme / sort-prière de soin) ; `surgery` = acte de Chirurgie ;
  *  `magic` = soin magique (qui compte AUSSI comme Aide Médicale, LDB 18 l.309 → lève aussi `medicalAid`) ;
- *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 */
-export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere';
+ *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 ;
+ *  `toilette` = se laver et se changer, au repos ou par un Sort (`faireLaToilette`). LDB 46 l.68 ; VDM 10 l.238 */
+export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere' | 'toilette';
 
 /** SENTINELLE de portée d'une `CastPenalty` RUNTIME : toute magie (Prière + Langue + Focalisation).
  *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops/jets.ts`). */
@@ -189,6 +190,9 @@ export interface ActiveEffect {
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 55 l.15 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
+  /** La morsure de `par` ne se sent pas : l'effet ne compte pas ses Rounds tant que le porteur est Empoigné par lui, et sa fin
+   *  réveille le dormeur (`reveiller`). MSRC 52 l.45 */
+  morsureIndolore?: { par: string };
   /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
   finDeRencontre?: true;
   /** L'effet ne sort pas de la scène : la quitter le retire (`horsDeLaScene`). HEPG 44 l.195 */
@@ -221,7 +225,7 @@ export interface ActiveEffect {
    *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
    *  pas d'offre en cours. LDB 47 l.309 ; LRCC 23 l.107 */
   awaitingExtension?: true;
-  /** L'op d'un Sort l'a posé pour une durée à elle : le « + » du Sort ne le prolonge pas. LRCC 23 l.497 ; LDB 47 l.309 */
+  /** L'op d'un Sort l'a posé pour une durée à elle : le « + » du Sort ne le prolonge pas. LRCC 23 l.495 ; LDB 47 l.309 */
   dureePropre?: true;
   /** CRANS d'atténuation d'Influence corruptrice conférés par cet effet (op `corruptionExposure`
    *  `easeSteps` — VDM 33 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
@@ -262,7 +266,7 @@ export interface ActiveEffect {
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 45 l.25 ; VDM 57 l.148-154 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
   /** La manœuvre que le porteur joue une fois sans dépenser d'Avantage, et le Flow qui la suit (op `manoeuvreOfferte`), lus
-   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.183 */
+   *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 47 l.175 */
   manoeuvreOfferte?: { manoeuvre: string; flow: import('./flowCore').Flow };
   /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
    *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
@@ -330,7 +334,7 @@ export interface ActiveEffect {
   /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
   sequelles?: string[];
   /** Le combattant `de` que le porteur n'attaque plus (op `detourneDeLAuteur`), et celui `vers` qui il s'est reporté quand
-   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.225 */
+   *  l'op prend fin avec lui (`jusquALaChute`), `averti` : l'avertissement donné, `manoeuvre` : la seule dont il ne le vise plus. Lu par `detourneDe`. LDB 09 l.219 ; RM 48 l.257-259, l.373 ; ZI 47 l.217 */
   detournement?: { de: string; vers?: string; averti?: true; manoeuvre?: string; permises?: number };
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
@@ -397,7 +401,7 @@ export interface ActiveEffect {
   aPorteeDeBras?: { x: number; y: number; z?: number };
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
-  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.158 */
+  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.156 */
   psychologiesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.116 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
@@ -428,11 +432,13 @@ export interface ActiveEffect {
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** Au plus `plafond` points de Chance regagnés à la fois (op `regainDeFortune`), lu par `varierLaReserve` et
-   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`.
-   *  CRB 070 l.206 ; CRB 065 l.67 */
-  regainDeFortune?: { plafond: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain' };
-  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), lu par
-   *  `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de séance. CRB 070 l.203 */
+   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`. Sans
+   *  plafond, une tentation : la première trahison rend tous les points (`rendTout`, alors effacé), et chaque Point de Destin que le
+   *  porteur fait perdre à un autre Personnage lui en vaut un (`destinDeLaTrahison`). CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
+  regainDeFortune?: { plafond?: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain'; rendTout?: true };
+  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), ceux de
+   *  `grantedFortune` seuls quand l'effet en accorde ; lu par `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de
+   *  séance. CRB 070 l.203 ; LDB 46 l.75 */
   fortuneCorruptrice?: true;
   /** L'aire hors de laquelle l'effet prend fin (op marquée `dansLAire`). CRB 070 l.173 */
   aire?: AireDEffet;
@@ -456,7 +462,7 @@ export interface ActiveEffect {
   retraitParDetermination?: string;
   /** Le porteur ne prononce aucun mot (op `sansVoix`), lu par `sansVoix` (engine/voix). ZI 49 l.43 */
   sansVoix?: true;
-  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.193, ZI 49 l.109 */
+  /** État (id) dont aucun pion ne se retire tant que CET effet dure (op `etatRetenu`), lu par `raisonVerrouEtat`. ZI 47 l.185, ZI 49 l.109 */
   etatRetenu?: string;
   /** Instance NATIVE d'un État qu'une dépense de réserve a retirée (`EtatData.revientSiSaCauseTient`), reposée telle
    *  quelle à l'échéance de l'effet si son verrou tient encore (`raisonVerrouEtat`, `removeActiveEffects`) ; un acte de
@@ -489,7 +495,7 @@ export interface ActiveEffect {
   castWard?: { radiusM: number; mod: number; sorts?: readonly string[] };
   /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.71, l.81 */
   phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; fluxSansMaitre?: true; auLieu?: true };
-  /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
+  /** Aura de combat posée par l'op `aura` (LRCC 23 l.409), projetée par `aurasDuCombat` comme celle d'un Trait. */
   aura?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.344 — Ombres étrangleuses,
    *  Transmutation de Chamon) : −1 PB/Round, 0 PB → Inconscient, mort après BE Rounds. */
@@ -500,7 +506,7 @@ export interface ActiveEffect {
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.478) : ignore Préjugés et Animosités
-   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.154-160 */
+   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.152-158 */
   ignoreAnimosity?: true | string[];
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.473) et la
    *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
@@ -741,7 +747,7 @@ export interface Trauma {
   partieDeJambe?: 'pied' | 'jambe';
   /** « Épaule luxée » (AA 46 l.57 / LDB 18 l.120) / « Genou démis » (AA 46 l.109 / LDB 18 l.179) : membre DÉSACTIVÉ
    *  (les `ops` passives — bras `maxWeaponHands:1` / jambe `moveScale` — tiennent tant que la séquelle vit).
-   *  Après Aide Médicale (`awaitingMedicalAid` levé), un Test ÉTENDU de Guérison Accessible (+20) de
+   *  Après Aide Médicale (`awaitingMedicalAid` levé), un Test ÉTENDU de Guérison de
    *  `drCible` DR (acte « Guérison » de l'Infirmerie, `medicFlow`) rend l'usage : la séquelle est retirée et
    *  `recoveryPenalty` posé à la cible (durée d'horloge partagée = 1d10 jours). */
   drCible?: CibleEtendue['drCible'];

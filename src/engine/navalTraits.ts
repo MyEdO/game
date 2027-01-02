@@ -2,7 +2,7 @@
  * EFFETS des **Traits & Améliorations** de navire (MDG 54-58) — couche PURE. Distinction RAW (MDG 54 l.82) :
  * les **Traits** sont intégrés à la construction (fixes, `ship.traits` du type), les **Améliorations**
  * s'ajoutent/retirent plus tard (par INSTANCE, `Combatant.upgrades`). L'appelant (state) concatène les deux ;
- * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value? }`, JAMAIS un libellé) — l'Indice
+ * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value?, modele? }`, JAMAIS un libellé) — l'Indice
  * d'un Trait `ranked` vit dans `value`, jamais parsé d'une chaîne au runtime.
  *
  * EFFET = `GameOp[]`, langue UNIQUE (pas de champ ad hoc) : l'effet mécanisé vit dans le `passive` des
@@ -100,7 +100,7 @@ export function navalTraitsDe(
   return portes.filter(({ id }) => !prives.has(id));
 }
 
-/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 54 l.71-76 ; SWC 03 l.1146. PUR. */
+/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 54 l.71-76 ; SWC 03 l.1144. PUR. */
 export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const pct = navalTraitsDe(vehicleId, upgrades, undefined, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
@@ -131,6 +131,11 @@ type PorteurNaval = NavalTraitRef[] | Pick<Combatant, 'creatureId' | 'upgrades' 
 /** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 50 l.37-39 */
 const drPosesDeCoque = (e: Pick<ActiveEffect, 'drBonus'>): OpPassive[] =>
   (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.skill && !b.domaine && !b.milieux && !b.contexte && !b.surReussite ? [{ op: 'skillDRBonus' as const, skill: { ...b.skill }, bonus: b.bonus }] : []));
+
+/** Ce qu'un coup à l'Équipage de la coque `hull` peut toucher à la place d'un marin, du premier de ses Traits navals qui le dit. MDG 68 l.20 ;
+ *  MSRC 29 l.27 */
+export const cargaisonExposeeDe = (hull: CoqueEquipee, cat: Catalogue): EntreeDuDataset<'navalTraits'>['cargaisonExposee'] =>
+  hullNavalTraits(hull, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.cargaisonExposee ?? [])[0];
 
 /** COLLECTEUR UNIQUE des `GameOp` PASSIFS d'un porteur naval, chaque op répété ×Indice pour un Trait `ranked` (« Renforcé 2 » → bloc `passive` ×2). PUR.
  *  Même FORME que `passiveMods` (un aplatissement → filtres minces) ; vocabulaire `GameOp` PARTAGÉ avec les
@@ -229,6 +234,13 @@ export function navalNavTestModLines(traits: NavalTraitRef[] | undefined, cat: C
     const trait = entreeDe('navalTraits', ref.id, cat);
     return trait?.navTestMod ? [{ label: trait.label, value: trait.navTestMod, famille: 'circonstance' as const, ref: { category: 'navalTraits', id: ref.id } }] : [];
   });
+}
+
+/** Le Test que le barreur de la coque `coque` ajoute à chaque Test de Navigation pour diriger, et le Trait ou l'Amélioration
+ *  qui l'exige ; `undefined` sans lui. PUR. MSRC 39 l.57 */
+export function testDeBarreDe(coque: CoqueEquipee, cat: Catalogue = catalogueDuProcessus()) {
+  const trait = hullNavalTraits(coque, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat) ?? []).find((t) => t.testDeBarre);
+  return trait?.testDeBarre && { trait, test: trait.testDeBarre };
 }
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que

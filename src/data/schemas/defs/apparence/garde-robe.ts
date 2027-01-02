@@ -18,7 +18,8 @@
  *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`) ;
  *   une seule tenue au plus est `parDefaut`, celle du pion d'un humanoïde sans tenue (#6455) ; son `masque` nomme les pièces
  *   que ne porte pas qui a cette tenue, quoi qui les apporte, sa tenue ou un objet (#6455).
- * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
+ * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef, et la partie du corps où
+ *   s'y dessine une arme rangée (`armeRangee`, #6063).
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456). Son pion (#6455) : ses `dessins`, un par partie
@@ -57,7 +58,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { nommerChamps } from '../../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
 import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { refMorte } from '../../grammaire/lectures-d-ids';
@@ -111,6 +112,10 @@ const LIBELLES_DE_CATEGORIE = {
   accessoire: 'Accessoire',
 } as const;
 
+/** La nature d'une ligne, et la catégorie d'une pièce, avec leurs libellés. */
+export const natureDeGardeRobeSchema = enumNomme(LIBELLES_DE_KIND);
+export const categorieDePieceSchema = enumNomme(LIBELLES_DE_CATEGORIE);
+
 /**
  * Clés de CHARGE par `kind` (`espace.chargeParDiscriminant`) — la déclaration dont `refusDeCharge`
  * (`grammaire/collection-cle.ts`) tire ses DEUX verdicts au parse (requis manquant, clé étrangère), et
@@ -119,8 +124,8 @@ const LIBELLES_DE_CATEGORIE = {
 const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
-  emplacement: ['couvreChef'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'rendu', 'parDefaut'],
+  emplacement: ['couvreChef', 'armeRangee'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'carquois', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
@@ -236,10 +241,11 @@ const doc = document(
   'garde-robe',
   famille,
   {
-    kind: enumNomme(LIBELLES_DE_KIND),
-    categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
+    kind: natureDeGardeRobeSchema,
+    categorie: categorieDePieceSchema.optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
     couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
+    armeRangee: enumNomme({ dos: 'Au dos', gauche: 'À la ceinture, à gauche', droite: 'À la ceinture, à droite' }).optional(),
     piece: ref('gardeRobe', undefined, 'piece').optional(),
     localisations: z.array(hitLocationSchema).min(1).optional(),
     carrieres: refs('career', { min: 1 }).optional(),
@@ -255,6 +261,7 @@ const doc = document(
     arme: ref('apparence').optional(),
     embleme: ref('gardeRobe', undefined, 'embleme').optional(),
     porteur: porteurSchema.optional(),
+    rendu: ref('raceAppearance').optional(),
     svg: z.string().optional(),
     visages: z.array(z.string()).min(1).optional(),
     svgFeminin: z.string().optional(),
@@ -275,7 +282,7 @@ const doc = document(
     carquois: z.literal(true).optional(),
     cacheDuCorps: cacheDuCorpsSchema.optional(),
     facultative: z.literal(true).optional(),
-    manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
+    manches: z.union([slotSchema, nommerNoeud(ref('material', undefined, 'couleur'), { label: 'Couleur du nuancier' })]).optional(),
     coupeDesManches: coupeDesManchesSchema.optional(),
     mains: slotSchema.optional(),
     points: pointsSchema.optional(),
@@ -303,6 +310,7 @@ const doc = document(
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
     emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
     couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
+    armeRangee: { label: 'Arme rangée', hint: 'Où se dessine sur un pion l’arme rangée à cet emplacement ; absent, elle ne se voit pas' },
     piece: { label: 'Pièce', hint: 'La pièce dont la variante est une autre apparence' },
     localisations: { label: 'Localisations', hint: 'Localisations que couvre une pièce d’armure, revêtue par l’armure portée qui les couvre' },
     carrieres: { label: 'Carrières', hint: 'Carrières dont c’est la tenue' },
@@ -317,6 +325,7 @@ const doc = document(
     arme: { label: 'Arme du métier', hint: 'La forme que prend l’arme simple du porteur, ou son arme de statbloc, quand rien d’autre ne la choisit' },
     embleme: { label: 'Emblème de la tenue', hint: 'L’emblème de l’ordre, sur le bouclier et sur les pièces qui en offrent la place, quand le porteur n’en tient un ni de sa créature, ni de sa faction, ni de son culte' },
     porteur: { label: 'Porteur de l’illustration', hint: 'Qui porte la tenue à la galerie et parmi les passants : le peuple, le sexe et les couleurs de l’illustration du livre' },
+    rendu: { label: 'Race de rendu', hint: 'Le corps et la tête sous lesquels se dessine qui porte la tenue ; absente, ceux de son peuple' },
     masque: { label: 'Pièces masquées', hint: 'Pièces que ne porte pas qui a cette tenue, qu’elles viennent de la tenue ou d’un objet porté' },
     svg: {
       label: 'Dessin',
@@ -374,13 +383,8 @@ const doc = document(
     empoigne: { label: 'Empoigné', hint: 'La main tient le bouclier et ne tient rien d’autre ; absent, il est sanglé à l’avant-bras' },
   },
   {
-    codex: {
-      exempt: {
-        raison:
-          'garde-robe des éléments 3D, clés des têtes, coiffures, tenues, pièces portées et emblèmes (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : elle s’édite au fichier `src/data/garde-robe.json`',
-      },
-    },
-    edit: { none: 'vocabulaire d’art (têtes, coiffures, tenues, pièces portées, emblèmes), édité au fichier `src/data/garde-robe.json` — aucun écran ne l’écrit', dataset: 'gardeRobe' },
+    codex: { keys: ['gardeRobe'] },
+    edit: { dataset: 'gardeRobe' },
   },
   {
     espace: { discriminant: 'kind', chargeParDiscriminant, requisesParDiscriminant },

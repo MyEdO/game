@@ -80,6 +80,7 @@ export function conceptDuLitteral(cles: readonly string[], champ: string): strin
 export const CONCEPT_DE_LA_POSE: Readonly<Record<IdConceptPose, string>> = {
   'palette-d-objet': 'palette-d-objet',
   'test-au-choix': 'test',
+  'test-combinable': 'test',
   'sujet-au-choix': 'test',
   monnaie: 'monnaie',
   'monnaie-partielle': 'monnaie',

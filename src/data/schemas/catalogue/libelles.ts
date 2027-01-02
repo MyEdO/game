@@ -17,7 +17,8 @@ import type { RefASpecialisation } from '../grammaire/ref';
 import { groupeDeSpecs, groupeDuChoix } from './marqueurs';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, REGION_DU_PORTEUR, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec } from '../grammaire/valeurs/incantation';
+import { libelleDeValeur } from '../grammaire/meta';
+import { castingKindSchema, type CountSpec } from '../grammaire/valeurs/incantation';
 import type { Sexe } from '../grammaire/valeurs/apparence';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
@@ -25,6 +26,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
+import { poolDeSpecs } from './ids';
 import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
@@ -32,6 +34,7 @@ import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation, type ObjetMagiqueOffert } from './objets';
 import type { SkillRef, TalentDeProfil } from './refFormatLivre';
+import { enTexte } from '../../../lib/enTexte';
 
 /** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
  *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
@@ -159,7 +162,7 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
     return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${libelleDe('careers', carriere, cat)} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
-  return dataLabel(String(e.label ?? e.id ?? ''));
+  return dataLabel(enTexte(e.label ?? e.id));
 }
 
 export type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
@@ -295,12 +298,19 @@ export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalo
   return refLabel('skills', { id: s.id, spec: s.spec }, undefined, cat);
 }
 
+/** L'emplacement dont la liste `choix` tient tout le pool de spécialisations de l'entrée (`poolDeSpecs`) se dit « Au choix », comme `choix: true`. */
+const tientToutLePool = (category: string, id: string, choix: readonly string[], cat: Catalogue): boolean => {
+  const def = category === 'skills' || category === 'talents' ? entreeDe(category, id, cat) : undefined;
+  const pool = def ? poolDeSpecs(def, cat) : [];
+  return pool.length > 0 && pool.every((s) => choix.includes(s));
+};
+
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
   const groupe = groupeDuChoix({ choix });
   if (groupe !== undefined) return t('ref.auChoix', { base, mot: dataLabel(groupeDeSpecs(category as Parameters<typeof groupeDeSpecs>[0], id, groupe, cat).label) });
-  return Array.isArray(choix) && choix.length
+  return Array.isArray(choix) && choix.length && !tientToutLePool(category, id, choix, cat)
     ? t('ref.auChoix', { base, mot: ouListe(choix.map((o) => specLabel(category, id, o, cat))) })
     : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
 }
@@ -322,14 +332,16 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 /** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
  *  compris), le Savoir du lieu (`duLieu`) ou sa Caractéristique. */
 type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duLieu?: true };
-/** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
-export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
-/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
+/** Ce que déclare un Test : sa voie, son Test d'équipage, ses voies au choix (`ou`), ou la seconde Compétence que lit le même dé (`combined`). */
+export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[]; readonly combined?: VoieDeclaree };
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou », ou sa seconde Compétence, par « et ». LDB 09 l.190 ; LDB 14 l.153 ; LDB 46 l.24 ;
  *  MDG 79 l.59 ; EDOC 050 l.9 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
   const premiere = libelleDeLaVoie(test, cat);
+  const combinee = test.combined && libelleDeLaVoie(test.combined, cat);
+  if (premiere !== undefined && combinee !== undefined) return dataLabel(listeEt([premiere, combinee]));
   return premiere !== undefined && test.ou
     ? ouListe([premiere, ...test.ou.flatMap((v) => libelleDeLaVoie(v, cat) ?? [])])
     : premiere;
@@ -364,6 +376,12 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
   if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x, cat)));
   return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
 }
+
+/** Ce qu'est un Sort, puis ce qui le range : son Domaine, ou son dieu. LDB 46 l.180 ; VDM 12 l.5 */
+export const natureDuSort = (s: Pick<EntreeDuDataset<'spells'>, 'famille' | 'isRitual' | 'domain' | 'dieu'>, cat: Catalogue): [string, string?] => [
+  s.isRitual ? t('codex.fiche.rituel') : libelleDeValeur(castingKindSchema, s.famille),
+  s.domain ? refLabel('domains', s.domain, undefined, cat) : s.dieu ? refLabel('gods', s.dieu, undefined, cat) : undefined,
+];
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
 const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;

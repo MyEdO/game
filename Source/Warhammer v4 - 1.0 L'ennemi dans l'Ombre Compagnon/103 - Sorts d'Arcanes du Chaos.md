@@ -27,13 +27,13 @@ Vous canalisez le pouvoir de transformation du Chaos dans votre propre chair, sa
 Le lanceur de sorts imprègne la Cible (peut-être lui-même) avec un vernis corrompu d'*Ulgu* infusé par *Dhar*, l'enveloppant dans une aura de dissimulation. Tant que le Sort est en vigueur, la Cible apparaît sans défaut, ni tache. Les cicatrices, les difformités et, surtout, les Mutations sont indétectables, sauf par des moyens divins. Si les vices évidents sont cachés, les Cibles peuvent paraître étranges ou excentriques, trop débordantes de vie ou anormalement séduisantes. La réussite d'un Test de **Perception Difficile (-20)** révèle que quelque chose ne va pas, mais sans révéler quoi. Pour les Personnages possédant le Talent Seconde vue, le Test est **Intermédiaire (+0),** et s'ils le réussissent, ils se rendront compte qu'un Sort est en place, mais pas ce qu'il dissimule.
 
 
-#### OPTIONS : SORTS DU CHAOS
+#### <span id="page-80-0" data-folio="80"></span>OPTIONS : SORTS DU CHAOS
 
 Les Sorts des dieux du Chaos virevoltent dans l'esprit de ceux qui les ont mémorisés, se tordant comme des créatures affamées et changeantes. Les ingrédients n'offrent pas de protection contre ces Sorts, car leur puissance réside déjà en eux, et leurs effets négatifs ne peuvent être évités.
 
 En plus des règles normales d'Incantation, tout double au jet sur un Test de **Langue (Magick)** ou de **Focalisation** lors de l'Incantation de Sorts issus d'un Domaine du Chaos entraîne une perte de mémoire, car leur puissance intrinsèque cause des ravages dans votre esprit. Vous perdez 1 Augmentation de votre choix dans n'importe quelle Compétence ne faisant pas partie de votre Carrière actuelle. Si vous n'avez plus d'Augmentation à perdre, vous abandonnez à la place un Talent d'une Carrière non actuelle. Si cela n'est pas possible, le Sort qui vous habite vous blesse profondément, et vous subissez une perte permanente de 1d10 Intelligence.
 
-<span id="page-80-0" data-folio="80"></span>#### **Décharge de Corruption**
+#### **Décharge de Corruption**
 
 **NI :** 8
 

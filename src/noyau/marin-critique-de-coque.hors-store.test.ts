@@ -16,7 +16,7 @@ import { findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -32,11 +32,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * (MDG 68 l.20 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b), C12).
  */
 const CARAC = { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 51, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 };
-const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp: 'neutre', characteristics: { ...CARAC }, pos: { x: 5, y: 5 },
+const perso = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp: 'neutre', characteristics: { ...CARAC }, pos: { x: 5, y: 5 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
-})) as unknown as Combatant;
+});
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2 ; 43 sans double, 44 en double (Coup Critique, LDB 13). */
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
@@ -172,5 +172,21 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
     expect(etat()).toEqual([1, [], 0, []]);
+  });
+
+  // MDG 68 l.20 ; LDB 63 l.30
+  it.each(['subir', 'devier'])('héros marin dont la fenêtre suspend le coup (%s) : le Critique d’Équipage et chaque Blessure se disent une fois', (choix) => {
+    const marin = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Marin', seed: 1 });
+    Object.assign(marin, { id: 'marin', pos: { x: 6, y: 5 }, armour: { ...marin.armour, corps: 2 } });
+    const avant = marin.wounds.current;
+    const att = perso('att'), nav = navire(marin);
+    critiqueDEquipage(1, att, nav, marin, enMelee(att, nav, 44));
+    const joues = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('corps') : 1), () => choix);
+    expect(joues, 'chemin : la fenêtre de Déviation').toContain('deviation');
+    const journal = [...banc.getState().battle!.log.map((l) => l.entree), ...banc.getState().journal];
+    expect(journal.filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
+    const perdues = faitsDe(journal).flatMap((f) => (f.genre === 'blessures' && f.cible === 'marin' ? [-f.valeur] : []));
+    expect(perdues.length).toBeGreaterThan(0);
+    expect(perdues.reduce((n, v) => n + v, 0), 'les Blessures dites sont les Blessures perdues').toBe(avant - enJeu('marin').wounds.current);
   });
 });

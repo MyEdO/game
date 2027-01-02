@@ -50,6 +50,7 @@ beforeEach(() => {
       sorte('chenal-de-fixture', { espacementKmMin: 50, espacementKmMax: 50, tarifBrassParMetre: 10 }),
       sorte('ecluse-de-fixture', { tarifBrassParBateau: 480 }),
       sorte('porte-de-fixture', { tarifBrassMin: 2, tarifBrassMax: 4 }),
+      sorte('pilote-de-fixture', { tarifBrassParMetre: 12 }),
     ],
   }, { regles: regles ?? {} }) });
   poser(1000);
@@ -86,6 +87,41 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     const du = (passage: boolean, coque: Combatant | null) => peagesDuTrajet(s, route, A, 'pied', { voyageurs: s.party, coque, passage, faction: undefined });
     expect(du(true, null)).toEqual({ postes: 0, octrois: 12 });
     expect(du(false, combattantDeTest({ id: 'coque', creatureId: bateau.id })), '3 passages').toEqual({ postes: 3 * 10 * metres, octrois: 12 });
+  });
+
+  it('le bateau d’une compagnie paie le fleuve à sa longueur ; à sec, il ne contourne pas les postes (MSRC 23 l.13 ; EDOC 059 l.7)', () => {
+    const [route] = carte({ r1: { b: { id: B }, voie: { id: 'fluvial' }, peage: { id: 'chenal-de-fixture' } } }).routes;
+    const fiche = banc.getState().catalogue['vehicles.json'].find((v) => v.ship && v.voies.some((x) => x.voie.id === 'fluvial'))!;
+    const metres = fiche.voies.find((v) => v.voie.id === 'fluvial')!.longueurM ?? fiche.ship!.longueurM;
+    const auBateau = (brass: number) => {
+      poser(brass, carte({ r1: route }));
+      const s = banc.getState();
+      banc.setState({
+        compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)),
+        possessions: [{ uid: 'coque', nature: 'navire', vehicleId: fiche.id, ownerId: 'a', location: { kind: 'au-lieu', ref: { lieu: A } }, items: [], jauges: {} }] as never,
+      });
+      return devisDeTrajet(banc.getState(), { compagnie: s.compagnieDuGroupe }, route, A, fiche.id as never, { bateau: 'coque' });
+    };
+    expect([metres > 0, auBateau(100000).peages]).toEqual([true, 2 * 10 * metres]);
+    expect(auBateau(1)).toMatchObject({ peages: 2 * 10 * metres, contourne: false });
+  });
+
+  it('un pilote se paie au mètre du navire, à l’entrée comme à la sortie du port, en mer aussi, même à qui y réside (MDG 10 l.21)', () => {
+    const catalogue = banc.getState().catalogue;
+    const navire = catalogue['vehicles.json'].find((v) => v.id === 'cogue')!;
+    const du = 12 * navire.ship!.longueurM;
+    poser(1000, carte({
+      r1: { b: { id: C }, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
+      [C]: { octroi: { id: 'pilote-de-fixture' }, tenant: { faction: { id: 'ligue-de-fixture' } } },
+    }));
+    const enMer = (de = A) => devisDeTrajet(banc.getState(), 'groupe', banc.getState().worldMap!.routes[0], de, 'mer');
+    banc.setState({ vessel: { uid: 'navire', vehicleId: navire.id, jauges: {} } });
+    expect([enMer().peages, enMer(C).peages]).toEqual([du, du]);
+    const s = banc.getState();
+    const octrois = (coque: { creatureId: string } | null) => peagesDuTrajet(s, s.worldMap!.routes[0], A, 'mer', { voyageurs: s.party, coque, passage: false, faction: 'ligue-de-fixture' }).octrois;
+    expect([octrois({ creatureId: navire.id }), octrois(null)], 'le passager ne paie pas le pilote').toEqual([du, 0]);
+    banc.setState({ party: s.party.map((h) => withBourseMoney(h, { gold: 0, silver: 0, brass: h.id === 'a' ? 5 : 0 }, idsDeTest)) });
+    expect(enMer().peages, 'qui n’a pas de quoi y laisse ce qu’il a').toBe(5);
   });
 
   it('sans espacement, seules les écluses de la route se paient, au forfait du bateau (MSR 40 l.5)', () => {

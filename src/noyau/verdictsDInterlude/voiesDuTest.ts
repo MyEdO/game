@@ -52,6 +52,7 @@ import { ligneDeLaPeriode } from './periode';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
 import { attackTestOf } from '../../engine/modeDeCombat';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
@@ -161,7 +162,7 @@ function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, 
   return difficulteDeLOuvrage(o, optionsDuChantier(s, h, o, c?.activite === def.id ? c : {}).flatMap(({ valeurs }) => valeurs), o.prealable !== undefined);
 }
 
-/** Les DR nommés que l'objet `objet` ajoute aux Tests de son ouvrage : son Plan et ses matières. CRB 048 l.165-169 ; HEPG 09 l.186 */
+/** Les DR nommés que l'objet `objet` ajoute aux Tests de son ouvrage : son Plan et ses matières. CRB 048 l.165-169 ; HEPG 09 l.184 */
 const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneDeDR[] =>
   (objet ? [...(objet.drDuPlan ? [{ label: t('ligne.planDeLOuvrage'), dr: objet.drDuPlan, famille: 'jet' as const, ref: RULE_REF['plan-de-l-invention'] }] : []), ...drDesMatieres(objet.atouts, cat)] : []);
 
@@ -262,7 +263,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
       return {
         voies: savoirs.length
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))
-          : [{ test: { characteristic: 'intelligence' }, difficulty: 'complexe' }],
+          : voiesDuTestDeFlux(test).flatMap(({ characteristic, difficulty }) => (characteristic ? [{ test: { characteristic }, difficulty }] : [])),
       };
     }
   }

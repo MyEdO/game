@@ -20,10 +20,10 @@ import {
   CIBLE_AU_SITE,
   CIBLE_DU_ROLE_EPUISANT,
   seTenteAuSite,
+  prixDeLAbsence,
   cibleAtteinte,
-  pireConsequence,
   activitesDeVoyage,
-  issueDuBilan,
+  bilanDeLActivite,
 } from './postesDEtape';
 import { poserLEtat } from './poseDesEtats';
 import { projeterLesEtats } from './conditions';
@@ -47,8 +47,6 @@ import {
   statusIncome,
   activitiesFor,
   applyTravelActivityResult,
-  matchOutcomes,
-  matchBattleOutcomes,
   activityAvailableAt,
   craftSpecOf,
   craftCatalog,
@@ -78,7 +76,7 @@ import {
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { auxDes, desEnSuite } from './dice.testkit';
-import { issueDeTest } from './issueDeTest';
+import { doffice, etape, EXTENUE, resolution, si } from './resolution.testkit';
 import { issue } from './tests.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
@@ -142,12 +140,12 @@ const cat = catalogueDeTest({
     objet('objet-sans-prix', 'ND', 'ND'),
   ],
   'activities.json': [
-    { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'perception' }, difficulty: 'intermediaire' }, failExtenue: true, stageOutcome: 'noSurprise', source },
-    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, fourrage: 'recherche', source },
-    { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
-    { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
-    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, source },
-    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, source },
+    { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], resolution: resolution({ skill: { id: 'perception' }, difficulty: 'intermediaire' }, [etape('noSurprise')], [etape('noSurprise'), [EXTENUE]]), source },
+    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], resolution: resolution({ skill: { id: 'survie' }, difficulty: 'intermediaire' }, [], [[EXTENUE]]), fourrage: 'recherche', source },
+    { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], resolution: doffice(etape('countsAsRest')), source },
+    { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], resolution: resolution({ libre: [{ id: 'perception' }], difficulty: 'intermediaire' }, [], [[EXTENUE]]), source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], resolution: resolution({ skill: { id: 'metier' }, difficulty: 'intermediaire' }), ouvrage: { cote: 'bareme' }, source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], resolution: resolution({ skill: { id: 'survie' }, difficulty: 'intermediaire' }), ouvrage: { cote: 'bareme' }, source },
   ],
 });
 
@@ -297,7 +295,7 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (LDB
 describe('postes d’Étape : agrégation des issues (EDOC 053 l.5)', () => {
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
-      ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
+      ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], auNavire: [], ...o });
     const agg = aggregateActivityOutcomes([
       mkRes({ actorId: 'a', success: true, stageOutcome: 'suppressExposure' }),
       mkRes({ actorId: 'b', success: false, stageOutcome: 'suppressExposure' }), // échec : pas de porte
@@ -314,8 +312,8 @@ describe('postes d’Étape : agrégation des issues (EDOC 053 l.5)', () => {
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
   });
 
-  it('l’issue d’Étape d’une bande remplace celle de l’Activité ; un seul échec qui la porte la vaut au groupe ; Lustria 83 l.80', () => {
-    const garde = { ...entreeDe('activities', 'guet', cat)!, issues: [{ on: 'echec' as const, palier: 'impressionnant' as const, stageOutcome: 'rencontreInversee' as const }] };
+  it('l’issue d’Étape d’un palier de l’échec remplace l’ordinaire ; un seul échec qui la porte la vaut au groupe ; Lustria 83 l.80', () => {
+    const garde = { ...entreeDe('activities', 'guet', cat)!, resolution: resolution({ skill: { id: 'perception' }, difficulty: 'intermediaire' }, [etape('noSurprise')], [si({ kind: 'slThreshold', op: '<=', value: 'impressionnant' }, etape('rencontreInversee'), etape('noSurprise'))]) };
     const jouee = (success: boolean, sl: number) =>
       applyTravelActivityResult({ activityId: 'guet', actorId: 'h', value: 40, target: 40, skillMod: 0 } as unknown as TravelActivitySpec, garde, { roll: success ? 5 : 95, target: 40, ...issue(sl, success) }, cat);
     const issues = [jouee(true, 4), jouee(false, -1), jouee(false, -4)];
@@ -324,25 +322,25 @@ describe('postes d’Étape : agrégation des issues (EDOC 053 l.5)', () => {
   });
 
   it('les issues du bilan : la meilleure seule ; celle que tous tiennent, réussie ou non ; DSLF 118 l.11, l.23', () => {
-    const de = (stageOutcome: 'routeTrouvee' | 'pasDouble', actorId: string, sl: number, success = sl > 0): TravelActivityResult => ({ activityId: 'x', actorId, sl, success, ops: [], extenue: false, stageOutcome });
+    const de = (stageOutcome: 'routeTrouvee' | 'pasDouble', actorId: string, sl: number, success = sl > 0): TravelActivityResult => ({ activityId: 'x', actorId, sl, success, ops: [], auNavire: [], stageOutcome });
     const navigue = (...rs: TravelActivityResult[]) => aggregateActivityOutcomes(rs, ['a', 'b']).retenus.routeTrouvee?.actorId;
     expect([navigue(de('routeTrouvee', 'a', 1), de('routeTrouvee', 'b', 3)), navigue(de('routeTrouvee', 'a', -4), de('routeTrouvee', 'b', -1)), navigue(de('routeTrouvee', 'a', 0, false), de('routeTrouvee', 'b', 0, true)), navigue()]).toEqual(['b', 'b', 'b', undefined]);
     const hates = [de('pasDouble', 'a', -2), de('pasDouble', 'b', 1)];
     expect([hates, hates.slice(1)].map((rs) => aggregateActivityOutcomes(rs, ['a', 'b']).retenus.pasDouble?.actorId)).toEqual(['a', undefined]);
   });
 
-  it('une bande rend sa conséquence ; nul au poste vaut celle du plus bas DR ; DSLF 118 l.46-49', () => {
+  it('une branche rend ses suites ; nul au poste vaut celles du pire échec ; DSLF 118 l.46-49', () => {
     const suite = (n: number) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'etapes' as const, n }] } });
     const guet = entreeDe('activities', 'guet', cat)!;
-    const boussole = { ...guet, issues: [{ on: 'reussite' as const, drMin: 3, consequence: suite(-1) }, { on: 'echec' as const, drMin: -2, consequence: suite(1) }, { on: 'echec' as const, drMax: -3, consequence: suite(2) }] };
+    const boussole = { ...guet, resolution: resolution({ skill: { id: 'perception' }, difficulty: 'intermediaire' }, [etape('routeTrouvee'), si({ kind: 'slThreshold', op: '>=', value: 3 }, suite(-1))], [etape('routeTrouvee'), si({ kind: 'slThreshold', op: '<=', value: -3 }, suite(2), suite(1))]) };
     const jouee = (sl: number) => applyTravelActivityResult({ activityId: 'guet', actorId: 'h', value: 40, target: 40, skillMod: 0 } as unknown as TravelActivitySpec, boussole, { roll: sl > 0 ? 5 : 95, target: 40, ...issue(sl, sl > 0) }, cat).consequences ?? [];
     expect([4, 1, -1, -4].map(jouee)).toEqual([[suite(-1)], [], [suite(1)], [suite(2)]]);
-    expect([pireConsequence(boussole), pireConsequence(guet)]).toEqual([suite(2), undefined]);
+    expect([prixDeLAbsence(boussole, cat), prixDeLAbsence(guet, cat)]).toEqual([[suite(2)], []]);
   });
 
   it('un profil sans liste n’offre aucune Activité dont l’issue vaut au bilan ; celui qui la nomme l’offre ; DSLF 118 l.23', () => {
     const vivant = catalogueAvec({});
-    const offertes = (activites?: string[]) => activitesDeVoyage([{ activites } as never], vivant).filter(issueDuBilan).map((a) => a.id);
+    const offertes = (activites?: string[]) => activitesDeVoyage([{ activites } as never], vivant).filter((def) => bilanDeLActivite(def, vivant)).map((a) => a.id);
     expect([offertes(), offertes(['naviguer', 'rester-aux-aguets'])]).toEqual([[], ['naviguer']]);
   });
 });
@@ -386,8 +384,9 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 
   it('seTenteAuSite : sans rien à y perdre, à la moindre chance ; l’échec qui coûte, à la cible du site (MyEdO/game#7616)', () => {
     const def = (o: Partial<ActivityDef>) => o as ActivityDef;
-    const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible));
-    expect([def({}), def({ failExtenue: true }), def({ issues: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
+    const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' } as const;
+    const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible, cat));
+    expect([def({}), def({ resolution: resolution(survie, [[EXTENUE]]) }), def({ resolution: resolution(survie, [], [[EXTENUE]]) }), def({ resolution: resolution(survie, [], [si({ kind: 'slThreshold', op: '<=', value: 'stupefiant' }, [EXTENUE])]) })].map(seuil)).toEqual([1, 1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
   });
 
   // CRB 042 l.13 ; CRB 024 l.58-63 ; MyEdO/game#7616
@@ -460,81 +459,7 @@ describe('activitiesFor — les Activités d’un contexte', () => {
   });
 });
 
-// ── Bandes d'issue (ACE Annexe I) + gate géographique ─────────────
-
-/** Le Test simple jeté à `roll`, d'issue `reussi` au DR `sl`, tel que `matchOutcomes` le lit. */
-const de = (roll: number, reussi: boolean, sl: number) =>
-  ({ roll, issue: issueDeTest({ roll, target: 50, ...issue(sl, reussi) }, { requis: 0 }, cat) });
-
-describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
-  const avec = (outcomes: NonNullable<ActivityDef['issues']>) => ({ issues: outcomes }) as ActivityDef;
-  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res, cat).map((b) => b.note);
-  const paliers = avec([
-    { on: 'reussite', drMin: 4, note: 'grand' },
-    { on: 'reussite', drMax: 3, note: 'petit' },
-    { on: 'echec', note: 'echec' },
-    { on: 'maladresse', note: 'maladresse' },
-  ]);
-
-  it('les bornes `drMin`/`drMax` d’une réussite départagent ses bandes', () => {
-    expect(notes(paliers, de(42, true, 2))).toEqual(['petit']);
-    expect(notes(paliers, de(42, true, 4))).toEqual(['grand']);
-  });
-
-  it('une Maladresse prend sa bande « à la place » de celle de l’échec', () => {
-    expect(notes(paliers, de(42, false, -1))).toEqual(['echec']);
-    expect(notes(paliers, de(44, false, -1))).toEqual(['maladresse']);
-  });
-
-  it('bandes ±0 : « +0 à +1 » réussit, « −0 à −1 » échoue — distinguées par `on`', () => {
-    const zero = avec([{ on: 'reussite', drMin: 0, drMax: 1, note: 'ok' }, { on: 'echec', drMin: -1, drMax: 0, note: 'ko' }]);
-    expect(notes(zero, de(42, true, 0))).toEqual(['ok']);
-    expect(notes(zero, de(42, false, 0))).toEqual(['ko']);
-  });
-
-  it('Maladresse SANS bande fumble déclarée = échec ordinaire', () => {
-    const sansMaladresse = avec([{ on: 'echec', note: 'echec' }]);
-    expect(notes(sansMaladresse, de(44, false, -1))).toEqual(['echec']);
-  });
-});
-
-describe('matchOutcomes — bandes `palier` et `jet`', () => {
-  const avec = (outcomes: NonNullable<ActivityDef['issues']>) => ({ issues: outcomes }) as ActivityDef;
-  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1], catalogue = cat) => matchOutcomes(def, res, catalogue).map((b) => b.note);
-
-  it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
-    const def = avec([{ palier: 'impressionnant', note: 'impressionnant' }]);
-    expect([3, 4, 5, 6].map((sl) => notes(def, de(42, true, sl)))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
-  });
-
-  it('une bande `palier: minime` d’échec matche à DR −0 et −1', () => {
-    const def = avec([{ on: 'echec', palier: 'minime', note: 'echec-minime' }]);
-    expect([0, -1, -2].map((sl) => notes(def, de(42, false, sl)))).toEqual([['echec-minime'], ['echec-minime'], []]);
-    expect(notes(def, de(42, true, 0))).toEqual([]);
-  });
-
-  it('une bande `jet: 1` ne matche qu’au d100 de 1', () => {
-    const def = avec([{ jet: 1, note: 'jet-1' }]);
-    expect([1, 2, 11, 100].map((roll) => notes(def, de(roll, true, 3)))).toEqual([['jet-1'], [], [], []]);
-    expect(notes(def, { ...de(1, true, 3), roll: null })).toEqual([]);
-  });
-
-  it('sous `test-critiques-doubles`, un double réussi à DR +2 est Stupéfiant (LDB 12 l.127)', () => {
-    const def = avec([{ palier: 'stupefiant', note: 'stupefiant' }, { palier: 'normal', note: 'normal' }]);
-    const jet = de(22, true, 2);
-    const doubles = catalogueDeTest({ ...livreDe(cat), regles: { 'test-critiques-doubles': true } });
-    expect([cat, doubles, cat].map((catalogue) => notes(def, jet, catalogue))).toEqual([['normal'], ['stupefiant'], ['normal']]);
-    expect(notes(def, de(23, true, 2), doubles)).toEqual(['normal']);
-    const bataille = { ...jet, hits: 0, kills: 0, generalDown: false, intervention: false, combat: false };
-    expect(matchBattleOutcomes(def, bataille, doubles).map((b) => b.note)).toEqual(['stupefiant']);
-  });
-
-  it('le schéma refuse une bande à `palier` et `drMin`', () => {
-    const doc = collectionDuCatalogue('activities', cat).map((a, i) => (i === 0 ? { ...a, issues: [{ palier: 'impressionnant', drMin: 4 }] } : a));
-    const r = parserSousCatalogue(activitesSchema, doc, cat);
-    expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'issues', 0, 'palier'] })]);
-  });
-});
+// ── Gate géographique ─────────────
 
 describe('activityAvailableAt — gate géographique `where`', () => {
   it('une Activité à `where` ne s’offre qu’à ses lieux ; sans `where`, partout', () => {
@@ -577,11 +502,11 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
   const enjeu = [{ genre: 'reussite' as const, titre: 'Réussite', effet: 'de quoi manger.' }];
   const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' as const };
   const chasse = {
-    id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: survie,
+    id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], resolution: resolution(survie),
     fourrage: 'chasse', stake: enjeu, stakeForm: 'descripteur', source,
     when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'objet-exotique' } }] } }] },
     refus: { texte: 'Il faut un objet commun.' },
-    variants: [{ when: { coeur: '5e' }, test: { ...survie, difficulty: 'accessible' }, stake: enjeu }],
+    variants: [{ when: { coeur: '5e' }, resolution: resolution({ ...survie, difficulty: 'accessible' }), stake: enjeu }],
   };
   /** Les chemins refusés de l'Activité `chasse` portée à `ecart` ; `undefined` retire le champ. */
   const refuses = (ecart: Record<string, unknown>): string[] => {
@@ -610,10 +535,9 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
 
   it('les affinages du Test et de l’enjeu couvrent les variantes', () => {
     const variante = (champs: Record<string, unknown>) => ({ variants: [{ when: { coeur: '5e' }, ...champs }] });
-    expect(refuses(variante({ test: { ...survie, characteristic: 'force' } }))).toEqual(['variants.0.test.characteristic']);
-    expect(refuses(variante({ test: { ...survie, ou: [{ difficulty: 'accessible' }] } }))).toEqual(['variants.0.test.ou.0.skill']);
+    expect(refuses(variante({ resolution: { ...resolution(survie), test: { ...survie, characteristic: 'force' } } }))).toEqual(['variants.0.resolution.test.characteristic']);
+    expect(refuses(variante({ resolution: { ...resolution(survie), test: { ...survie, ou: [{ difficulty: 'accessible' }] } } }))).toEqual(['variants.0.resolution.test.ou.0.skill']);
     expect(refuses({ stake: undefined, stakeForm: undefined })).toEqual(['']);
-    expect(refuses({ test: undefined, difficulty: 'intermediaire' })).toEqual(['difficulty']);
     expect(refuses(variante({ fourrage: 'recherche' })), 'une variante ne republie pas la méthode').toEqual(['variants.0']);
   });
 });
@@ -622,7 +546,7 @@ describe('l’accès réservé d’une Activité de voyage, lu sur le héros, ou
   const ferme = catalogueDeTest({
     ...livreDe(cat),
     'activities.json': [
-      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, fourrage: 'chasse',
+      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], resolution: resolution({ skill: { id: 'survie' }, difficulty: 'intermediaire' }, [], [[EXTENUE]]), fourrage: 'chasse',
         when: { kind: 'hasItem', objet: { id: 'objet-commun' } }, refus: { texte: 'Il faut un objet commun.' }, source },
       ...cat['activities.json'].filter((a) => a.contexts.includes('voyage')),
     ],

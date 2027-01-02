@@ -7,9 +7,9 @@ Comme indiqué à la page 11, la plupart des armes et équipements ordinaires so
 Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamment leurs immenses massues et leurs impressionnantes pansières. Les règles de ces créations sont détaillées ci-dessous. Attention : il s'agit d'armes réservées aux ogres, les points d'Encombrement n'ont donc pas besoin d'être doublés comme pour les autres Possessions (voir p. 31). Inutile de préciser que ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et que la plupart des Petites créatures auront même du mal à les soulever.
 
 
-### ARMES DE CORPS À CORPS DES OGRES
+### <span id="page-30-0" data-folio="29"></span>ARMES DE CORPS À CORPS DES OGRES
 
-<span id="page-30-0" data-folio="29"></span>| Arme                    | Prix | Enc. | Disponibilité* | Allonge | Dégâts | Atouts et Défauts        |
+| Arme                    | Prix | Enc. | Disponibilité* | Allonge | Dégâts | Atouts et Défauts        |
 |-------------------------|------|------|----------------|---------|--------|--------------------------|
 |                         |      |      | BASE           |         |        |                          |
 | Massue ogre             | 1 CO | 2    | Courante       | Moyenne | BF+4   | Spéciale**               |
@@ -18,6 +18,8 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | (2M) Grande massue ogre | 5 CO | 6    | Courante       | Longue  | BF+6   | Dévastatrice, Spéciale** |
 
 \*La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
+
+\*\* Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
 
 ## ARMES À DISTANCE DES OGRES
 
@@ -54,8 +56,6 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | Pansière ogre* | 20 CO | 4    | Rare          | –        | Corps        | 3  | Impénétrable      |
 
 \* Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre.
-
-\*\* Les massues des ogres sont toujours personnalisées en fonction des préférences de leur utilisateur. Voir la description des armes.
 
 
 ## <span id="page-31-0" data-folio="30"></span>**Description des Armes**

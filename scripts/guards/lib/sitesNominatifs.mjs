@@ -49,7 +49,7 @@ const CHEMIN_SOURCE_SIMPLE = String.raw`Source\/[^'"\`]+\.md`;
  *  qu'un chemin — l'exiger complet laisserait passer le cas FONDATEUR de cette porte. */
 const NOM_NU = String.raw`[\w.-]+\.(?:ts|tsx|mjs|mts|json|md|css)`;
 /** Le suffixe toléré DANS la chaîne d'un jeton : `:ligne`/`:symbole`, et balise commentée
- *  (`'src/noyau/X.test.ts // div'`). */
+ *  (`'<chemin> // div'`). */
 const SUFFIXE_JETON = String.raw`(?::[\w.|:-]+)?(?:\s+\/\/\s*[^'"\`]*)?`;
 /** Un jeton d'entrée entre quotes, DEUX branches — la quote fermante décide de ce que le chemin
  *  peut porter : toute quote admet un chemin sans espace ni apostrophe ; la quote DOUBLE et le

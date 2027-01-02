@@ -26,6 +26,10 @@ import { tonDeLEntree } from './recitDuCoup';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { heros } from '../cobaye.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 describe('le journal rédige l’op, l’Effet, l’événement ou l’étape resté sans objet, raison par raison, en ton neutre', () => {
   /** Un péril de la collection, quel qu'il soit : sa phrase le nomme par son libellé. */
@@ -64,6 +68,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'ouvrageEnCours', cause: 'horsDeSaCible' }, 'Cobaye : ce Sort ne vise pas son ouvrage en cours, sans effet.'],
     ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
+    toilette: [[{ op: 'toilette' }, t('op.sansSouillure', { name: 'Cobaye' })]],
     nourrir: [
       [{ op: 'nourrir', cause: 'journeeCouverte' }, 'Cobaye a déjà mangé à sa faim aujourd’hui.'],
       [{ op: 'nourrir', cause: 'enCasDeSuite' }, 'Les en-cas ne suffisent plus à Cobaye : il lui faut un vrai repas.'],
@@ -113,9 +118,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'porteur' }, `Cobaye est déjà porteur d’${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'immunise' }, `Cobaye est immunisé contre ${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'horsDeSaCible' }, `${refLabel('maladies', { id: 'infection-mineure' })} ne touche pas Cobaye : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'porteur' }, `Cobaye est déjà porteur d’Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'immunise' }, `Cobaye est immunisé contre Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'horsDeSaCible' }, `Infection de test ne touche pas Cobaye : rien de nouveau.`],
     ],
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
     provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eauDouce' }, t('eff.eauSansSuivi')]],
@@ -157,6 +162,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
         `Cobaye : « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-perdu' })} » est sans objet à bord, « ${refLabel('rangeesDeCritiqueDeCoque', { id: 'canon-detache' })} » joue à la place.`],
       [{ motif: 'critiqueEcartee', cause: 'inapplicable', localisation: 'equipements', vers: 'coque' },
         `Cobaye n’a rien à la localisation ${refLabel('localisationsDeCoque', { id: 'equipements' })} : le Critique porte sur la localisation ${refLabel('localisationsDeCoque', { id: 'coque' })}.`],
+      [{ motif: 'critiqueEcartee', cause: 'mortSubite' }, 'Cobaye relève de la Mort subite : la Blessure critique est écartée.'],
       [{ motif: 'critiqueEcartee', cause: 'immunite' }, t('cf.critiqueImmunite', { name: 'Cobaye' })],
       [{ motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: 'tete' }, 'Localisation absente chez Cobaye (Tête) : la Blessure critique est écartée.'],
       [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
@@ -307,7 +313,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 30, unite: 'km' }, moyen: { navire, eaux: 'fleuve' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
     ['départ en vol', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 300, unite: 'km' }, moyen: { navire, eaux: 'air' } }, '— La Mouette décolle vers Altdorf (300 km) —'],
     ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
-    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
+    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jours, 80 milles) —'],
     ['reprise', { flux: 'voyage', moment: 'reprise' }, '— Le voyage reprend —'],
     ['interruption', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf') }, '(Voyage vers Altdorf interrompu — il pourra reprendre depuis la carte.)'],
     ['interruption de la traversée rapide', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf'), rapide: true }, "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !"],
@@ -315,7 +321,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fleuve' }, '— Altdorf : la barge accoste —'],
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
-    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
+    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jours) —'],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
@@ -340,8 +346,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['detroit', { flux: 'detroit', moment: 'courant', detroit: lieu('Fort'), milles: -40 }, 'Fort : le courant entraîne le navire de -40 milles.'],
     ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
     ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
-    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],
-    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche(s) portée(s)).'],
+    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touches, 3 ennemis neutralisés.'],
+    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche portée).'],
     ['bataille sans vainqueur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'egalite', allie, ennemi, detruite: false }, "La bataille s'achève sans vainqueur clair."],
     ['ennemi anéanti', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: true }, "La Horde est anéantie ! L’Ost l'emporte."],
     ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde prend la fuite."],
@@ -459,7 +465,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['remise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'remise', joueur: nom('Anna'), montant: 10 }, `Anna remet ${argent(10)} au pot.`],
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
     ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
-    ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
+    ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — points perdus : 1 et 1.'],
     ['rythme forcé', { flux: 'voyage', quoi: 'rythmeForce', m: 2 }, 'Rythme forcé : +2 M aujourd’hui.'],
     ['travaux en heures', { flux: 'voyage', quoi: 'travaux', minutes: 180 }, 'Les travaux prennent 3 heures.'],
     ['travaux en jours', { flux: 'voyage', quoi: 'travaux', minutes: 4 * 1440 }, 'Les travaux prennent 4 jours.'],
@@ -531,7 +537,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
     ['météo en mer (MDG 63 l.5)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'weather', id: 'mer-des-griffes' },
-      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est' })],
+      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est', aspect: 'vent latéral' })],
     ['vent du fleuve (MSRC 28 l.5-17)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'river-navigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
     ['repères au signal (MDG 64 l.31, l.47)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
@@ -580,8 +586,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   });
   const gagne = (joueur: number, adversaire: number, rounds: number): TavernGameResult => ({ winner: 'joueur', dr: { joueur, adversaire }, rounds });
   it.each<[string, Cloture, string]>([
-    ['pot (NADJ 55 l.7)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
-      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise.`],
+    ['pot (NADJ 55 l.7)', cloture('pot-de-fixture', { forme: 'pot', mise: 10, soldes: [['anna', 'Anna', 20], ['berthold', 'Berthold', 0], ['carla', 'Carla', -20]].map(([id, nom, montant]) => ({ joueur: { id: String(id), nom: fixtureText(String(nom)) }, montant: Number(montant) })) }, gagne(2, 0, 3)),
+      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise. Anna gagne ${formatMoney(fromBrass(20))}, Berthold rentre dans ses frais et Carla perd ${formatMoney(fromBrass(20))}.`],
     ['torchon', cloture('torchon-de-fixture', { forme: 'torchon' }, gagne(1, 0, 2)), 'Torchon de fixture — Anna contre Berthold, gagné : 1 point contre 0 en 2 lancers.'],
     ['équipe', cloture('equipe-de-fixture', { forme: 'equipe' }, gagne(2, 1, 6)), 'Équipe de fixture — Anna contre Berthold, gagné : 2 buts contre 1 en 6 tours.'],
     ['camps, l’unité du jeu au singulier', cloture('camps-de-fixture', { forme: 'camps' }, gagne(1, 3, 1)), 'Camps de fixture — Anna contre Berthold, gagné : 1 marque contre 3 en 1 tour.'],
@@ -591,7 +597,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['opposé au départage (NADJ 63 l.7)', cloture('oppose-de-fixture', { forme: 'oppose', departage: { mien: 2, sien: 7 } }, gagne(2, 2, 1)),
       'Opposé de fixture — Anna contre Berthold, gagné : DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte'],
     ['abandon', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 2 }, true),
-      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne. 1 DR cumulés contre 0 en 2 manches'],
+      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne. 1 DR cumulé contre 0 en 2 manches'],
     ['abandon sans manche jouée', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 0, adversaire: 0 }, rounds: 0 }, true),
       'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne.'],
     ['égalité', cloture('oppose-de-fixture', { forme: 'oppose' }, { winner: 'egalite', dr: { joueur: 1, adversaire: 1 }, rounds: 1 }),

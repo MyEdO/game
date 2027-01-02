@@ -7,7 +7,7 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
 import type { CastResult, CritChoice } from '../../engine/magic';
 import type { MissileResult } from '../../engine/testDeMagie';
-import type { AllocationDeSurincantation } from '../../engine/overcast';
+import type { AllocationDeSurincantation, AxeDeLaTempete } from '../../engine/overcast';
 import type { CastingNumberMod } from '../../engine/castingNumber';
 import type { SuiteDeCorruption } from '../../engine/corruption';
 import type { SupportDetail } from '../../engine/skills';
@@ -90,6 +90,11 @@ export interface IncantationDue {
     autoCenter?: PoseDeZone['centre'] };
   /** Les Vents tirés pour ce seul lancement, près d'un objet qui les attire (`exposeAuxVents`). ADE II 21 l.179 */
   vents?: WindsRoll;
+  /** Les dés des phénomènes du lieu tirés pour ce seul lancement, par id : ceux que le Round n'a pas tirés. VDM 87 l.63, l.69 */
+  desDuLieu?: Readonly<Record<string, number>>;
+  /** La Surincantation dont une Tempête de Magie gonfle le Sort lancé : l'axe tiré, puis les `dr` qu'elle y verse, déjà comptés dans
+   *  `overcast`. VDM 85 l.103 */
+  tempete?: { axe: AxeDeLaTempete; dr?: number };
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
   /** L'issue du Test qu'exige chaque occupant de la zone avant un acte hostile contre lui, par occupant : manqué, il n'est pas visé.
@@ -197,7 +202,7 @@ export interface GainPare extends SuiteDeCorruption { n: number; mutation?: Id<'
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
- *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 09 l.153 */
+ *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 09 l.151 */
 export interface ChuteVolontaire {
   to: Pt;
   metres: number;

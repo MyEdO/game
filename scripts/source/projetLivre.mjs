@@ -6,7 +6,7 @@
 // disque », `resoudre.mjs`). `parseProject` refuse la forme disque : l'appel suit donc ce lecteur, jamais un
 // `readFileSync` nu.
 import path from 'node:path'
-import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../guards/lib/projetsLivres.mjs'
+import { dossierDesProjetsLivres, lireLaComposition, listerProjetsLivres } from '../guards/lib/projetsLivres.mjs'
 import { materialiserLeDocument } from './porteDuSource.mjs'
 
 /**
@@ -24,9 +24,9 @@ export function lireProjetLivre(rel, racine, corpus) {
 
 /**
  * Les paquets de projet directs, `projets/<projet>/<x>-projet.json` (`listerProjetsLivres`, à deux pas du dossier du
- * corpus), chacun sous son chemin relatif au dossier du corpus, avec son document (`lireProjetLivre`) et le livre de son
- * projet (`lireLeLivre`). #6458
+ * corpus), chacun sous son chemin relatif au dossier du corpus, avec son document (`lireProjetLivre`) et la composition
+ * de son projet (`lireLaComposition`). #6458
  * @returns {import('../../src/hote/plateauxDesProjets').PaquetLu[]}
  */
 export const lireLesPaquets = () => listerProjetsLivres().filter((rel) => rel.split('/').length === 2)
-  .map((fichier) => ({ fichier, livre: lireLeLivre(path.join(dossierDesProjetsLivres(), fichier)), paquet: /** @type {import('../../src/hote/plateauxDesProjets').PaquetLu['paquet']} */ (lireProjetLivre(fichier)) }))
+  .map((fichier) => ({ fichier, composition: lireLaComposition(path.join(dossierDesProjetsLivres(), fichier)), paquet: /** @type {import('../../src/hote/plateauxDesProjets').PaquetLu['paquet']} */ (lireProjetLivre(fichier)) }))

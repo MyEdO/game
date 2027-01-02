@@ -13,7 +13,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Scene } from './scene';
 import type { Jeu } from '../etat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * SIÈGE-B — l'IA ennemie prend les STRUCTURES (porte/mur) pour cible avec ses armes de siège (AA 78 l.5 :
@@ -25,9 +25,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 const CHARS = (CT = 70) => ({ 'capacite-de-combat': 35, 'capacite-de-tir': CT, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
 const mkActor = (id: string, camp: 'groupe' | 'neutre' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
+  combattantDeTest({ id, label: id, camp, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     skills: [], talents: [], weapons, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    movement: 0, pos, loaded: true })) as unknown as Combatant;
+    movement: 0, pos });
 
 // Mur d'enceinte sur l'arête N de (14,38) : champ au nord (y<38), cour au sud. Porte de ville (Impénétrable).
 const GATE = 'porte-de-ville';

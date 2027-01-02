@@ -1,10 +1,12 @@
 /**
  * Talents d'attaque DÉCLENCHÉE en DONNÉE (`TalentData.effects` → op `grantFreeAttack{immediate}`, résolu
- * par `resolveFreeAttacks`). Assaut féroce (LDB 10 l.72-78) : « une fois par Round, si vous touchez en mêlée
- * → attaque supplémentaire (coût Avantage ou Mouvement) ». Preuve que créer un talent qui DONNE une attaque
+ * par `resolveFreeAttacks`). LDB 10 l.78 ; LDB 10 l.498. Preuve que créer un talent qui DONNE une attaque
  * fonctionne de bout en bout depuis la donnée.
  */
 import { poserLElan } from '../engine/elan';
+import { echelleDe } from '../geometry/grid';
+import { refusDuMouvement } from './mount';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,14 +24,16 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
+import type { BattleState } from './etatDeBataille';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const HIT: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
+const HIT: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => {
   function setup() {
@@ -52,10 +56,69 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     const { H, E } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
+    banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(H.id), acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
     banc.getState().jetValider('cascade');
-    const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
+    expect(offre(), 'les deux prix du livre, et le refus').toEqual(['avantage', 'mouvement', 'non']);
+    expect(vif(H.id).freeAttacksThisRound?.['assaut-feroce'], 'rien ne part sans son accord').toBeUndefined();
+    driveChoice('avantage');
+    expect([vif(H.id).freeAttacksThisRound?.['assaut-feroce'], vif(H.id).advantage, banc.getState().battle!.movementUsed], 'l’Avantage de la touche, puis le prix').toEqual([1, 3, 0]);
+  });
+
+  /** Les options de l'étape de choix au curseur. */
+  const offre = () => { const pc = banc.getState().pendingCascade; const e = pc?.participants[pc.cursor]; return e?.kind === 'choixDeclenche' ? e.options?.map((o) => o.key) : undefined; };
+  const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+  /** Le tour de `H`, au contact de `E`, `H` riche de `elan` et d'un niveau `times` d'Assaut féroce. */
+  function aSonTour(elan: number, times = 1, bataille: Partial<BattleState> = {}) {
+    banc.getState().ensemencerLeTirage(2);
+    const { H, E } = setup();
+    H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times }];
+    poserLElan(H, elan);
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: true, ...bataille } });
+    return { H, E, toucher: (suite: object = {}) => applyAttackResult(banc.getState, banc.setState, vif(H.id), vif(E.id), vif(H.id).weapons[0], { ...HIT, advantageTo: null } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } }) };
+  }
+
+  it('Assaut féroce se paie du Mouvement entier, sans Avantage (LDB 10 l.78)', () => {
+    const { H, toucher } = aSonTour(0);
+    toucher({ gratuitesALaTouche: true });
+    expect(offre()).toEqual(['mouvement', 'non']);
+    driveChoice('mouvement');
+    const { battle, scene } = banc.getState();
+    expect([vif(H.id).freeAttacksThisRound?.['assaut-feroce'], refusDuMouvement(battle!, vif(H.id), echelleDe(scene))]).toEqual([1, 'mouvementEpuise']);
+  });
+
+  it('Mouvement entamé : le Mouvement n’est plus un prix, et sans Avantage rien n’est offert (#2592)', () => {
+    aSonTour(1, 1, { movementUsed: 1 }).toucher({ gratuitesALaTouche: true });
+    expect(offre()).toEqual(['avantage', 'non']);
+    aSonTour(0, 1, { movementUsed: 1 }).toucher({ gratuitesALaTouche: true });
+    expect(offre()).toBeUndefined();
+  });
+
+  it('une fois par Round, au deuxième niveau comme au premier (LDB 10 l.78, l.11)', () => {
+    const { H, toucher } = aSonTour(3, 2);
+    toucher({ gratuitesALaTouche: true });
+    driveChoice('avantage');
+    jouerLaFrappe(banc.getState, 12);
+    expect([vif(H.id).freeAttacksThisRound?.['assaut-feroce'], offre()]).toEqual([1, undefined]);
+  });
+
+  it('toute touche à son tour l’offre ; hors de son tour, aucune que le coup principal n’annonce (#2592)', () => {
+    aSonTour(3).toucher();
+    expect(offre()).toEqual(['avantage', 'mouvement', 'non']);
+    const { H, toucher } = aSonTour(3);
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.findIndex((id) => id !== H.id) } });
+    toucher();
+    expect(offre()).toBeUndefined();
+  });
+
+  it('l’IA l’achète, d’Avantage d’abord, de son Mouvement sinon (#2592)', () => {
+    for (const [elan, use] of [[2, false], [0, true]] as const) {
+      const { H, toucher } = aSonTour(elan);
+      vif(H.id).aiControlled = true;
+      toucher({ gratuitesALaTouche: true });
+      expect([offre(), vif(H.id).freeAttacksThisRound?.['assaut-feroce'], banc.getState().battle!.movementUsed > 0]).toEqual([undefined, 1, use]);
+    }
   });
 
   // Mode « Avantage de groupe » (AA 84 l.11-13, l.29-37) : une invocation alliée naît projetée sur la
@@ -71,7 +134,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     expect(loup().advantage).toBe(2);
     loup().talents = [...(loup().talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     loup().pos = { x: 11, y: 11 };
-    resolveFreeAttacks(banc.getState, banc.setState, loup(), 'onHit', E);
+    resolveFreeAttacks(banc.getState, banc.setState, loup(), 'onHit', E, { attackType: 'melee' });
+    driveChoice('avantage');
     expect(loup().freeAttacksThisRound?.['assaut-feroce']).toBe(1);
   });
 

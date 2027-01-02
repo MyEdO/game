@@ -69,7 +69,7 @@ export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): JugeDesCon
 }
 
 /** L'adversaire sans entité `id` que porte la partie en cours (`ficheAdverseDeLaPartie`). */
-function adversaireDeLaPartie(s: Pick<EtatDeJeu, 'sequence'>, id: string): Combatant | undefined {
+export function adversaireDeLaPartie(s: Pick<EtatDeJeu, 'sequence'>, id: string): Combatant | undefined {
   const p = s.sequence?.chargeUtile;
   return p && 'ficheAdverseDeLaPartie' in p && p.ficheAdverseDeLaPartie?.id === id ? p.ficheAdverseDeLaPartie : undefined;
 }

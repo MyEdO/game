@@ -24,7 +24,6 @@ import { relanceDOffice } from './relanceImposee';
 import { voileDuLieu } from './meteoDuLieu';
 import { emitCombatEvent } from './combatEvents';
 import { effectiveArmourAt } from '../engine/characteristics';
-import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drDesEffets, drPassifs } from '../engine/porteeDUnTest';
 import { hasCondition } from '../engine/conditions';
@@ -46,6 +45,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene } from './monde/sceneNeuve';
 import { poserLInventaire } from '../engine/items/pose';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -98,7 +98,7 @@ const invoque = (b: Banc, creatureId: string) => b.getState().battle!.combatants
 const lame = (plus: Partial<Weapon> = {}) => ({ label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], matiere: 'metal', ...plus }) as unknown as Weapon;
 /** `de` touche `sur` au corps, `lost` Blessures. */
 const toucher = (b: Banc, de: string, sur: string, arme = lame(), lost = 3): void => {
-  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
+  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, naitreLaTouche({ attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'), { suite: { passe: PASSE } });
   draineCascade(b.getState, 60);
 };
 

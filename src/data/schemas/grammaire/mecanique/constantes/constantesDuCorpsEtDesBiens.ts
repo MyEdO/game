@@ -45,6 +45,7 @@ export const CONSTANTES_DU_CORPS_ET_DES_BIENS = {
   feuDuDecor: { libelle: 'Feu du décor allumé, éteint, ou qui consume la corruption', famille: 'walker', polarite: 'neutre', mesure: 'horsCombat' },
   agrandirLeDecor: { libelle: 'Plante agrandie', famille: 'walker', polarite: 'neutre', mesure: 'horsCombat' },
   porteDuDecor: { libelle: 'Porte du décor déverrouillée ou refermée', famille: 'walker', polarite: 'neutre', mesure: 'horsCombat' },
+  piegeAlentour: { libelle: 'Pièges alentour cherchés ou désarmés', famille: 'walker', polarite: 'neutre', mesure: 'horsCombat' },
   revelerLeDefaut: { libelle: 'Défaut révélé d’une rune', polarite: 'neutre', mesure: 'horsCombat' },
   taillerLObjet: { libelle: 'Taille pour laquelle l’objet est fait', polarite: 'neutre', mesure: 'horsCombat' },
   confisquer: { libelle: 'Biens confisqués', polarite: 'neutre', mesure: 'horsCombat', forge: true },

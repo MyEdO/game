@@ -35,13 +35,13 @@ import type { GestesDe } from './classesDesActions';
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Profondeur en cases de la bande où un camp se place à son bord, le sixième d'un plateau de vingt-quatre. Valeur d'adaptation MyEdO/game#7875 */
-const PROFONDEUR = 4;
+export const PROFONDEUR = 4;
 
 /** Le déploiement est-il ouvert : la pause du premier Round d'une bataille à scénario, avant tout Tir rapide (`payerLeTirRapide`). PUR. LDB 11 l.103 ; CRB 021 l.254 */
-const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.preemptAiming && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
+export const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.preemptAiming && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
 
 /** `c` se place-t-il lui-même : debout sur le plateau, ni en selle, ni monté, ni à son poste sur une pièce ou un véhicule. */
-const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
+export const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
   !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */

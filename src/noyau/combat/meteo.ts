@@ -55,19 +55,19 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
 }
 
 /** Pose sur chaque combattant de `entrants`, à son entrée en combat, le ciel que subit le lieu (`meteoDuLieu`), source de
- *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 052 l.35 ; MDG 63 l.26 */
+ *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 052 l.33 ; MDG 63 l.26 */
 export function estamperLeCiel(get: Get, set: SetFn, entrants: readonly string[]): void {
   const battle = get().battle;
   const ciel = meteoDuLieu(get()).subi;
   if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => (entrants.includes(c.id) ? { ...c, ciel } : c)) } });
 }
 
-/** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 052 l.35 ; ISS 14 l.19 */
+/** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 052 l.33 ; ISS 14 l.19 */
 const poudreGateeParLeTemps = (temps: NonNullable<MeteoDuLieu['temps']>, objet: Pick<ItemInstance, 'etat'> | undefined, cat: Catalogue): boolean =>
   weatherPowderUseless(temps, cat) && !entreeDe('etatsDObjet', objet?.etat?.id, cat)?.aLAbri;
 
 /** Le temps `temps` rend-il l'arme à distance `arme`, faite de `objet`, inutilisable : toute arme (`weatherRangedUseless`), ou la poudre
- *  (`poudreGateeParLeTemps`). EDOC 052 l.31, l.35, l.80 */
+ *  (`poudreGateeParLeTemps`). EDOC 052 l.29, l.33, l.78 */
 export function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemInstance, objet: ItemInstance | undefined, cat: Catalogue): boolean {
   return temps !== undefined && (weatherRangedUseless(temps, cat) || (poudreGateeParLeTemps(temps, objet, cat) && groupeAPoudre(groupeDeLArme(arme, cat), cat) && !enJet(arme, cat)));
 }
@@ -81,7 +81,7 @@ export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['sid
 }
 
 /** À l'entrée en combat de `entrants`, le temps du lieu gâte leur poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
- *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 052 l.35 ; Lustria 83 l.56 */
+ *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 052 l.33 ; Lustria 83 l.56 */
 export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn, entrants: readonly string[]): void {
   const { battle, campaignNarratif } = get();
   const cat = catalogueDu(get());
@@ -102,7 +102,7 @@ export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: Se
 }
 
 /**
- * Éclairs de la pluie diluvienne (EDOC 052 l.35, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
+ * Éclairs de la pluie diluvienne (EDOC 052 l.33, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
  * (`meteoDuLieu`) qui porte `lightningNervous` en donnée `weather.json`, chaque créature au Trait
  * Nerveux est effrayée UNE fois (une seule ouverture de combat par embuscade). MÊME dispatcher que le coup
  * d'arme à feu (bruits forts) : le tonnerre est un bruit fort → `startleCause:'noise'`, donc une

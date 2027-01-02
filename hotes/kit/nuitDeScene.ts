@@ -11,7 +11,7 @@ import { dansLaCarte, type DessinsDeLHote } from './elements';
 import { aLaSuite, gesteDe, puceDe } from './elementsDeScene';
 import { de, ligneDe } from './epreuve';
 import { esc } from './kit';
-import { appelDeScene, gravureDeScene, ligneDeScene, membreDeScene, outilsDeScene, panneauDeScene, pucesDeScene, vieDeScene } from './piecesDeScene';
+import { appelDeScene, blessuresDeScene, gravureDeScene, ligneDeScene, membreDeScene, outilsDeScene, panneauDeScene, pucesDeScene } from './piecesDeScene';
 import { aDeux, fondPeint, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 import { cadenceDeScene, friseDuTrajet, quandEnRoute } from './routeDeScene';
 
@@ -36,7 +36,7 @@ function dormeur(h: Entite, d: DessinsDeLHote): string {
   const placeSeule = (e: Element) => (e.type === 'liste' && e.valeurs.length === 1 ? e.valeurs[0].libelle : null);
   const dites = [...de(siens, 'puce').map(puceDe), ...siens.flatMap((e) => { const nom = placeSeule(e); return nom === null ? [] : [{ nom, tenue: true }]; })];
   const reglages = siens.filter((e) => e.type !== 'puce' && placeSeule(e) === null);
-  return `<li>${membreDeScene({ id: de(h.elements, 'portrait')[0]?.combattant ?? '', nom: h.nom, dits: vie?.texte ? [vie.texte] : [], mesure: vie ? vieDeScene([vie.courant, vie.max]) : '' }, d)}
+  return `<li>${membreDeScene({ id: de(h.elements, 'portrait')[0]?.combattant ?? '', nom: h.nom, mesure: vie ? blessuresDeScene([vie.courant, vie.max]) : '' }, d)}
     <div>${pucesDeScene(dites)}${aLaSuite(reglages, d)}</div></li>`;
 }
 

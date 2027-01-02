@@ -68,9 +68,7 @@ import { endShanty } from '../finDuChant';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import {
   applyTriggeredTestBranch,
-  detailDeLOffre,
   eprouves,
-  faitsDeLaGratuite,
   jouerLaDesignation,
   jouerLaRepartition,
   releverLaMain,
@@ -90,6 +88,8 @@ import {
 import {
   agressesDuGroupe,
   ciblesADesigner,
+  detailDeLOffre,
+  faitsDeLaGratuite,
   jouerContreLesDesignes,
   ligneDeDesignation,
   ouvrirLaDesignation,
@@ -101,6 +101,7 @@ import {
   roundOppose,
 } from './choixDuFlux';
 import { contreLIncantation } from '../../engine/contreLIncantation';
+import { reveiller } from './reveil';
 
 /** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (un siège humain QUELCONQUE le
  *  tient ; la cadence se juge à l'appelant, `collectHeroRoundEndUpkeep`) : pour chaque SOURCE d'effets déclenchés
@@ -172,7 +173,8 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
   quitterSonTerrain(get, set, c, echus);
-  const partage = [...revenirEnJeu(get, set, c, echus), ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
+  const eveil = echus.flatMap((e) => (e.morsureIndolore ? reveiller(get, set, c, { par: 'attaque', auteur: porteurParId(get(), e.morsureIndolore.par) }) : [])); // MSRC 52 l.45
+  const partage = [...revenirEnJeu(get, set, c, echus), ...eveil, ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
   if (!fins.length) return partage;
   const { scene, catalogue } = get();
   for (const { e, flow } of fins) {
@@ -363,9 +365,9 @@ export const TABLES = {
       const onSuccess = step.meta?.onSuccess;
       const onFail = step.meta?.onFail;
       if (!onSuccess || !onFail || !step.participants) return;
-      const casterId = typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined;
+      const casterId = step.meta?.casterId;
       const caster = casterId ? actorIn(get(), casterId) : undefined;
-      const hullId = typeof step.meta?.hullId === 'string' ? step.meta.hullId : undefined;
+      const hullId = step.meta?.hullId;
       const hull = hullId ? coqueParId(get(), hullId) : undefined;
       // La COQUE que l'étape DÉCLARE a disparu de l'état entre le mint et la résolution — une cascade
       // suspendue (`suspendActiveCascade`) et reprise après la fin du voyage : `travelPlan.vehicle` n'est
@@ -410,11 +412,11 @@ export const TABLES = {
       const exec = {
         get, set, opsCtx: repris,
         ...(fa ? { freeAttack: fa } : {}),
-        ...(bt && typeof bt === 'object' && 'attackerId' in bt ? { piegeALame: bt } : {}),
+        ...(bt ? { piegeALame: bt } : {}),
       };
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
-      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
+      const cible = cibleId !== undefined ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
@@ -463,7 +465,7 @@ export const TABLES = {
       if (can && cout) { payerLeCout(get, set, hero, cout); set(touchActors(get())); }
       // Le DÉCIDEUR (`hero`) est le `caster` (porteur). La branche vise `choiceTargetId` (la VICTIME, Déstabilisante ;
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
-      const tid = typeof step.meta?.choiceTargetId === 'string' ? step.meta.choiceTargetId : undefined;
+      const tid = step.meta?.choiceTargetId;
       const branchTarget = (tid ? porteurParId(get(), tid) ?? decorVise(get().scene, tid, get().catalogue) : undefined) ?? hero;
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
@@ -500,7 +502,7 @@ export const TABLES = {
     personneChoisie: (get, set, step, hero) => {
       const feuille = step.meta?.feuilleEnvers;
       const tid = step.meta?.choiceTargetId;
-      if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || typeof tid !== 'string') return;
+      if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || tid === undefined) return;
       const cible = actorIn(get(), tid);
       if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });

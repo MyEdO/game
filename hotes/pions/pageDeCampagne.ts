@@ -6,6 +6,7 @@
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`), « Visiter en 3D » à la ville à pied (`explorer`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+import { poserLaCadenceDuJeu } from '../../src/hote/preferences';
 import { nomsDesLieux } from '../../src/hote/carnetDeVisite';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
@@ -13,6 +14,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
+import { NOM_DU_FIL_DE_VISITE, servirLaVisite, visiteEnFond } from './filDeVisite';
 import { campagneAReprendre } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
@@ -213,6 +215,7 @@ const RESEAU_DE_LA_PAGE: ReseauDeLaPage = { ...portsDeLaPage(), panne: (erreur) 
 export function pageDeCampagne(config: Campagne) {
   return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie, reseau: ReseauDeLaPage = RESEAU_DE_LA_PAGE, vie: AbortSignal = VIE_DE_LA_PAGE) => {
     if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau, vie);
+    if (typeof self !== 'undefined' && self.name === NOM_DU_FIL_DE_VISITE) return servirLaVisite(config.partie.contenu.campagnes ?? []);
     const servir = servirLaPartie(config.partie);
     const poster = (rendu: RenduDeLaPartie | null) => postMessage({ rendu, retenu: retenuDuFil() } satisfies MessageDuFond);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie | { enFond: DemandeEnFond }>) => (typeof data === 'object' && 'enFond' in data
@@ -230,6 +233,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
+  poserLaCadenceDuJeu(partie.contenu.cadence);
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: RenduDeLaPartie['modele'];
@@ -402,8 +406,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
   /** Visite la ville, ses quartiers sous leurs noms de la carte. */
   const visiter = (visite: Visite, retour: () => void, retourVers?: string) => {
-    const noms = nomsDesLieux(partie.contenu.campagnes ?? []);
-    return explorer(page, { ...visite, nommer: (lieu) => noms.get(lieu) }, retour, retourVers);
+    const nomsLocaux = () => nomsDesLieux(partie.contenu.campagnes ?? []);
+    return explorer(page, { ...visite, filDeVisite: visiteEnFond(adresse), nomsLocaux }, retour, retourVers);
   };
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;

@@ -20,7 +20,7 @@ import { activityById } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
 import { issueDeMarge } from '../engine/issueDeTest';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';
 import type { JetDuGroupe } from './pendings/test';
@@ -32,12 +32,12 @@ import { emptyScene } from './monde/sceneNeuve';
 import { evalCondition } from '../engine/conditionsDuFlux';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
-const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
+const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp: 'groupe', characteristics: { ...CHARS }, wounds: blessuresDeBase(10), advantage: elanFixe(0),
   conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], movement: 4,
   bodyShape: 'humanoide', pos: { x: 0, y: 0 }, ...over,
-}) as unknown as Combatant;
+});
 const talent = (id: string) => ({ talents: [{ talentId: id, times: 1 }] } as Partial<Combatant>);
 const jeton = (c: Combatant, op: Omit<Extract<GameOp, { op: 'grantReverseToken' }>, 'op'>): Combatant => {
   applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, label: 'Source' });
@@ -203,7 +203,7 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
     banc.setState({
       battle: null, party: [heros('H')],
       scene: { ...emptyScene('s'), entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, amateur: 'amateurDeTheatre' }] } as never,
-      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [] } as never, nodeId: 'n', speakerId: 'pnj', session: 1 },
+      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] } as never, nodeId: 'n', speakerId: 'pnj', session: 1 },
     });
     openSkillTest(banc.getState, banc.setState, { skill: { id: 'charme' } } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: 'H' });
     expect(testOuvert(banc.getState())?.contexte).toBe('amateurDeTheatre');

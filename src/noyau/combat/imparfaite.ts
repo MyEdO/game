@@ -136,7 +136,7 @@ export function coutDuLancement(get: Get, set: SetFn, caster: Combatant, ops: Ga
  *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 13 l.13 */
 export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (spell.cn == null) return;
-  const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
+  const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster, 'castingHunger', get().catalogue);
   if (!faim || (caster.items ?? []).some((i) => isRation(i, get().catalogue))) return;
   lines.push(...coutDuLancement(get, set, caster, [{ op: 'wounds', amount: spell.cn }], faim));
 }

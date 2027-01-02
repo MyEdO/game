@@ -259,22 +259,23 @@ function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue
   }
 }
 /** Les langues d'espèce du brouillon et leurs points. CRB 008 l.55 */
-export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { refs: RefDesignee[]; points: number } {
+export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; points: number }[] {
   const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
   switch (especes.type) {
-    case 'ldb': return { refs: [], points: 0 };
-    case 'crb': return { refs: entreeDe('especesCrb', d.speciesId, cat)?.langues ?? [], points: especes.pointsDesLangues };
+    case 'ldb': return [];
+    case 'crb': return (entreeDe('especesCrb', d.speciesId, cat)?.langues ?? []).map(({ augmentations = especes.augmentationsDesLangues, ...ref }) => ({ ref, points: 5 * augmentations }));
   }
 }
 
 /** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
 export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): EspeceDuModele | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
-/** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 06 l.168 ; CRB 008 l.59), plafonnés au
+/** Les quotas de Compétences d'espèce du brouillon : ceux de son espèce, sinon de sa procédure (LDB 06 l.168 ; CRB 008 l.59 ; Lustria 67 l.17), plafonnés au
  *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
  *  MyEdO/game#5216. */
 export function quotasDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): QuotasDEspece {
-  const { plus5, plus3 } = procedureDe(d).competencesDEspece;
-  const n = draftSpecies(d, cat)?.skills.length ?? plus5 + plus3;
+  const espece = draftSpecies(d, cat);
+  const { plus5, plus3 } = espece?.naissance ?? procedureDe(d).competencesDEspece;
+  const n = espece?.skills.length ?? plus5 + plus3;
   return { plus5: Math.min(plus5, n), plus3: Math.min(plus3, Math.max(0, n - plus5)) };
 }
 /** Porteur d'arme du brouillon : celui de sa race (`porteurDeLEspece`), sans Taille ni Groupe sans race (Moyenne,
@@ -602,17 +603,10 @@ function sansLesRangees(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   return { ...sansLAgeDOption(d, cat), options: Object.fromEntries(Object.entries(d.options).map(([id, { jet, mutation }]) => [id, { ...(jet !== undefined && { jet }), ...(mutation && { mutation }) }])) };
 }
 
-/** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`), échangeables selon sa race. DPG 20 l.31-43 ; LDB 06 l.236 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
-export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
+/** Les dotations du brouillon, celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues (`dotationsDuNiveauSuivant`),
+ *  échangeables selon sa race : la liste que `buildHero` dote. DPG 20 l.31-43 ; LDB 06 l.236 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
+export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
   const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
-  const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
-  return [
-    { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
-    { source: 'niveau', refs: echangeables(dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1)) },
-    { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
-  ];
+  const parSource = [dotationsDeLaClasse(d.careerId, cat), dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1), d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
+  return parSource.flatMap((refs) => dotationsEchangeables(refs, { species: d.speciesId }, cat));
 }
-
-/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `buildHero` dote. */
-export const dotationsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] => dotationsParSource(d, cat).flatMap((s) => s.refs);

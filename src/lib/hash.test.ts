@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { hash32, hash32AuMillieme, seedStream, tirerAuPoids } from './hash';
+import { continuerHash32, hash32, hash32AuMillieme, seedStream, tirerAuPoids } from './hash';
+
+it('poursuit une part textuelle sans la séparer à la coupure', () => {
+  const texte = 'bâtiment du marché';
+  for (let i = 0; i <= texte.length; i++) {
+    expect(continuerHash32(hash32(7, texte.slice(0, i)), texte.slice(i))).toBe(hash32(7, texte));
+  }
+  expect(hash32(7, 'bâtiment', ' du marché')).not.toBe(hash32(7, texte));
+});
 
 describe('hash32AuMillieme (#3948)', () => {
   const base = [0.5, -1.25, 3, 0.001, 42.125];

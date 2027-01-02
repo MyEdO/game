@@ -8,8 +8,9 @@ import { fixtureText } from '../i18n/fixtureText';
 import { partsDuRepos, restCost, prixDuCouchage, type PendingRest } from './chambresDuRepos';
 import { toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
-const hero = (id: string): Combatant => ({ id, label: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
+const hero = (id: string): Combatant => (combattantDeTest({ id, label: id, items: [], wounds: blessuresDeBase(10), conditions: [] }));
 const pending = (perHero: PendingRest['perHero'], quality: PendingRest['quality'] = 'normale'): PendingRest =>
   ({ places: { auberge: true }, couchages: couchagesDeLAubergeDeScene(), lieu: { nom: fixtureText('Auberge') }, quality, jours: 1, perHero, phase: 'setup' });
 const somme = (parts: Record<string, Money>) => Object.values(parts).reduce((n, m) => n + toBrass(m), 0);

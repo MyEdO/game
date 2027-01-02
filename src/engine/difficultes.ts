@@ -11,6 +11,7 @@ import type { NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
+import { type MetaDeLEntretien } from './metaDeLEntretien';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -241,11 +242,13 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `pisteDeBlesse` MDG 53 l.34 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.786, CRB 021 l.113 ;
  *  `aLOuie` VDM 31 l.21, VDM 61 l.23 ; `auToucher` VDM 55 l.19 ; `objetEnMetal` VDM 31 l.27 ; `foule` LDB 10 l.518, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.769 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 104 l.90 ;
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;
- *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135 ; `embuscade` LDB 13 ; `enFlammes` Lustria 69 l.7. */
+ *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135 ; `embuscade` LDB 13 ; `filature` LDB 09 l.190 ; `enFlammes` Lustria 69 l.7 ; `piege` LDB 11 l.124 ; `piegeDExpedition` LDB 11 l.124, Lustria 88 l.60 ;
+ *  `poudreNoire` LDB 10 l.595 ; `voyageurs` LDB 11 l.23 ; `questionFluviale` LDB 10 l.536 ; `particularitesLocales` LDB 11 l.204 ; `plaidoirie` LDB 10 l.409, l.457, CRB 021 l.414 ; `plaidoirieEnPublic` LDB 10 l.457, LDB 09 l.91 ; `deguisement` LDB 10 l.747. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'enFlammes' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'incantationBlessante' | 'blesser' | 'dissipation' | 'malediction' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
-  | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | 'embuscade' | Amateur;
+  | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | 'embuscade' | 'filature'
+  | 'piege' | 'piegeDExpedition' | 'poudreNoire' | 'voyageurs' | 'questionFluviale' | 'particularitesLocales' | 'plaidoirie' | 'plaidoirieEnPublic' | 'deguisement' | Amateur;
 
 /** Ce qu'une ligne « Tests » de Talent lit d'un Test hors de son contexte (`circonstanceTenue`). LDB 10 l.28, l.76, l.164, l.220, l.477, l.901, l.964 ; LDB 11 l.93 */
 export type CirconstanceDuTest = 'defense' | 'charge' | 'auContact' | 'attaqueSupplementaire' | 'tirRapide' | 'viseLaTete' | 'armeDEquipe' | 'enSelle' | 'testEtendu' | 'pareAuBouclier' | 'porteeLointaine';
@@ -299,7 +302,7 @@ export type TestIds = { contexte?: ContexteDeTest } & (
  *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
   label: string;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
+  meta?: MetaDeLEntretien;
 } & (({ kind: NightStakeId & NightTestKind } & (({
   difficulty: Difficulty;
   /** Modificateurs NOMMÉS du Test : chacun voyage AVEC son étiquette et sa règle, depuis le producteur

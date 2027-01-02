@@ -54,7 +54,7 @@ const PAR_PORTEUR = {
 };
 const CARDINAL = 50;
 
-/** Sous-liste `roof` du catalogue des matières (discriminant `domain`, `defs/materials.ts`). */
+/** Sous-liste `roof` du catalogue des matières (discriminant `domain`, `src/data/schemas/defs/scene/materials.ts`). */
 const roof = new Set(
   JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/materials.json'), 'utf8'))
     .filter((m) => m.domain === 'roof')

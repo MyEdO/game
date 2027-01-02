@@ -1,5 +1,5 @@
 /**
- * Seam i18n (plan évacué → https://github.com/MyEdO/game/issues/320) — PUR (aucun React/DOM) → importable par le moteur sans casser sa
+ * Seam i18n (plan évacué → https://github.com/MyEdO/game/issues/320) — PUR (aucun DOM) → importable par le moteur sans casser sa
  * pureté (peer module, comme src/data). `t(key, params)` résout depuis le catalogue français ; `MsgKey` en est
  * dérivé → une clé absente est une ERREUR DE COMPILATION.
  */
@@ -30,8 +30,10 @@ interface ParamsDeLibelle {
 }
 type Params = Record<string, SansMarqueNonAffichable | number> & ParamsDeLibelle;
 
-/** `valeur` compte-t-elle pour plusieurs : un nombre au-delà de un, ou un nom à l'article « Les » (« Les Peaux-vertes ») ou « Vos ». MyEdO/game#7875 */
-const auPluriel = (valeur: string | number): boolean => (typeof valeur === 'number' ? Math.abs(valeur) > 1 : /^(?:les|vos) /i.test(valeur));
+/** `valeur` compte-t-elle pour plusieurs : un nombre dont la valeur absolue atteint deux, chiffré ou écrit en chiffres ; une
+ *  quantité qui n'est pas un nombre (`NaN`, « 1d10 ») ; un nom à l'article « Les » (« Les Peaux-vertes ») ou « Vos ». MyEdO/game#7875 */
+const auPluriel = (valeur: string | number): boolean =>
+  (typeof valeur === 'number' ? !(Math.abs(valeur) < 2) : /^[+−-]?\d/.test(valeur) ? auPluriel(Number(valeur.replace('−', '-').replace(',', '.'))) : /^(?:les|vos) /i.test(valeur));
 
 /** Interpole `{param}` dans un patron, et accorde `{param:singulier|pluriel}` au nombre de sa valeur (`auPluriel`) ; la préposition qui le précède contractée avec lui (`contracter`) ; laisse `{x}`
  *  intact si `x` est absent, un nombre écrit à la virgule ; le point du patron tombe après une valeur qui finit sa phrase
@@ -42,15 +44,6 @@ export function interpolate(pattern: string, params?: Record<string, string | nu
     const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu;
     return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point);
   }) : pattern;
-}
-
-/** Chaque « (s) » d'une phrase accordé au dernier nombre qui le précède ; sans nombre avant lui, il reste. Pur. */
-export function accorder(phrase: string): string {
-  let nombre: number | null = null;
-  return phrase.replace(/\d+(?:,\d+)?|\(s\)/g, (lu) => {
-    if (lu !== '(s)') { nombre = Number(lu.replace(',', '.')); return lu; }
-    return nombre === null ? lu : nombre < 2 ? '' : 's';
-  });
 }
 
 type Preposition = 'à' | 'À' | 'de' | 'De' | 'pour' | 'vers';
@@ -137,10 +130,9 @@ export function enTete(texte: string): string {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
-/** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au-delà de 1 en
- *  valeur absolue, rien sinon. */
+/** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au pluriel (`auPluriel`), rien sinon. */
 export function pluriel(n: number): string {
-  return Math.abs(n) > 1 ? 's' : '';
+  return auPluriel(n) ? 's' : '';
 }
 
 /** Le nom de lieu `lieu` se dit-il sans mot devant : « Essen », « Le Roc de Sigmar », « L’Amphithéâtre », jamais « Quartier Pauvre » ? */

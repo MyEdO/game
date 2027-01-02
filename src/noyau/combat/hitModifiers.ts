@@ -34,6 +34,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { opsDuPorteur } from '../../engine/trauma';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { destinGarde } from '../lieutenants';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import { talentPassiveMods } from '../../engine/talentsPossedes';
@@ -41,16 +42,16 @@ import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise } from '../../engine/combat';
 import { type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/modeDeCombat';
 import { fateSaveOptions } from '../../engine/fortune';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import { renversementAPrendre } from './advantagePool';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
-import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
+import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitALaCapacite } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { sauvegardesDeCoque } from '../../engine/navalTraits';
 import { amortiDuPremierCoup, consommerLAmorti, vientDeMagie } from '../../engine/ops/passifs';
-import { resolveFormula } from '../../engine/formule';
+import { resolveFormula, valeurSansTirage } from '../../engine/formule';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
@@ -98,7 +99,8 @@ import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { critiqueASubir } from './effetsDuCoup';
 import { reveiller } from './reveil';
-import { effetsAgissants } from '../../engine/suspension';
+import { effetsAgissants, traitsAgissants } from '../../engine/suspension';
+import type { EffectSource } from '../../engine/lignesDeModificateur';
 
 // ── Helpers propres aux sauvegardes ──
 
@@ -166,8 +168,8 @@ export function domeWardTraits(
 /** `target` perd-elle les sauvegardes de ses propres Traits : l'un d'eux nomme (`wardSaveLostToEngaged`) un Trait que porte
  *  un combattant Engagé avec elle. TOS 17 l.35 */
 function sauvegardesPerduesAuContact(combatants: Combatant[], target: Combatant, cat: Catalogue): boolean {
-  const redoutes = new Set<string>((target.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
-  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => c.traits?.some((t) => redoutes.has(t.id)));
+  const redoutes = new Set<string>(traitsAgissants(target).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
+  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => traitsAgissants(c).some((t) => redoutes.has(t.id)));
 }
 
 /** La touche est-elle un coup que la cible reçoit, sauvegarde et Destin offerts : elle porte ses Dégâts, ou ses seuls effets
@@ -201,11 +203,11 @@ export function seuilsDeSauvegarde(
   // restent deux sauvegardes.
   const meilleur = new Map<string, { thr: number; trait: TraitList[number]; dome: boolean }>();
   for (const { t, dome } of [
-    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : target.traits ?? []).map((t) => ({ t, dome: false })),
+    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : traitsAgissants(target)).map((t) => ({ t, dome: false })),
     ...traitsContre(target, source, cat).map((t) => ({ t, dome: false })),
     ...octroyes.map((t) => ({ t, dome: true })),
   ]) {
-    const thr = wardSaves([t], cat, source.magique)[0];
+    const thr = wardSaves({ traits: [t] }, cat, source.magique)[0];
     if (thr == null) continue;
     const vu = meilleur.get(t.id);
     if (!vu) meilleur.set(t.id, { thr, trait: t, dome });
@@ -239,11 +241,11 @@ export function toucheSauvee(res: AttackResult): AttackResult {
 }
 
 /** Le Destin de `cible` sur une attaque qui la touche, SITE UNIQUE de sa décision (coup, Projectile, sort, manœuvre) :
- *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a et que le cœur l'offre
+ *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a plus que le jeu ne lui en garde (`destinGarde`) et que le cœur l'offre
  *  avant les Dégâts. CRB 025 l.25 ; CRB 076 l.71 ; lecture #6166 du 2026-12-14 */
-export function destinAvantLesDegats(cible: Combatant, decision: AttackResult['destin'], cat: Catalogue): 'offert' | 'nie' | 'garde' {
+export function destinAvantLesDegats(s: Parameters<typeof destinGarde>[0] & Partial<CatalogueDeLaPartie>, cible: Combatant, decision: AttackResult['destin']): 'offert' | 'nie' | 'garde' {
   if (decision) return decision.nie ? 'nie' : 'garde';
-  return (cible.fate ?? 0) > 0 && fateSaveOptions('avantLesDegats', cat).includes('eviter') ? 'offert' : 'garde';
+  return (cible.fate ?? 0) > destinGarde(s, cible.id) && fateSaveOptions('avantLesDegats', catalogueDu(s)).includes('eviter') ? 'offert' : 'garde';
 }
 
 /** L'issue d'une attaque niée par le Destin de `cible` : tenue pour manquée. CRB 025 l.25 */
@@ -335,7 +337,7 @@ export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Cata
   if (incomingDamageNullified(cible, source, cat)) return [];
   const traits = traitsContre(cible, source, cat);
   return [...new Set(traits.map((t) => t.id))].flatMap((id) => {
-    const seuils = wardSaves(traits.filter((t) => t.id === id), cat, source.magique);
+    const seuils = wardSaves({ traits: traits.filter((t) => t.id === id) }, cat, source.magique);
     return seuils.length ? [{ ...D10_AU_MOINS, indice: Math.min(...seuils), source: { kind: 'trait' as const, id }, dome: false }] : [];
   });
 }
@@ -396,7 +398,7 @@ function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnT
 /** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
  *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
 function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
   return { issue: { genre: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
@@ -407,7 +409,7 @@ export const DR_DU_DESARMEMENT = 4;
  *  cible l'arme tenue (`armeDeLaParadeOuDeLaMain`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
  *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
   if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat))) return null;
   return { issue: { genre: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }
@@ -584,17 +586,29 @@ export function hitModifiers(): readonly HitModifier[] {
   return modifiersPoses();
 }
 
+/** Pose sur le dormeur `target` la morsure que la salive de `attacker` lui cache, à la place de la précédente. MSRC 52 l.45 */
+function mordreSansReveiller(attacker: Combatant, target: Combatant, salive: EffectSource, cat: Catalogue): Applique {
+  const trait = garanti(entreeDe('traits', salive.id, cat), salive.id, 'Trait de la morsure');
+  target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e.morsureIndolore?.par !== attacker.id), {
+    label: dataLabel(trait.label), bonus: 0, source: salive, morsureIndolore: { par: attacker.id },
+    duration: { scale: 'rounds', left: valeurSansTirage(garanti(trait.capabilities?.wakelessBite, salive.id, 'durée de la morsure'), target, cat) },
+  }];
+  return [];
+}
+
 // ── Sauvegardes post-touche ────────────────────────────────────────────────────────────
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
+      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; la seule morsure de qui a la capacité `wakelessBite`, MSRC 52 l.45
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ attacker, target, res }) => {
-        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+      toucher: ({ attacker, target, weapon, res }) => {
+        if (!res.hit || !isMagicallyAsleep(target)) return { res };
+        const salive = weapon?.attackKind === 'morsure' ? traitALaCapacite(attacker, 'wakelessBite') : undefined;
+        if (salive) return { res, ecrire: ({ get }) => mordreSansReveiller(attacker, target, salive, get().catalogue) };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),
@@ -657,7 +671,7 @@ export const TABLES = {
       order: 20,
       toucher: ({ etat, attacker, target, res }) => {
         if (!res.destin && !estUnCoupRecu(res)) return { res };
-        const destin = destinAvantLesDegats(target, res.destin, catalogueDu(etat));
+        const destin = destinAvantLesDegats(etat, target, res.destin);
         if (destin === 'offert') return { res, destin: true };
         if (destin === 'garde') return { res };
         const sort = 'cible' in res.issue ? res.issue.sort : undefined;

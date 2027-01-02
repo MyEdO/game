@@ -13,6 +13,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unitesDeLObjet } from '../engine/items/inventaire';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
 import { dessouler, porteurDIvresse } from '../engine/drunkenness';
@@ -97,6 +98,26 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
   });
 });
 
+describe('une pile de consommables', () => {
+  it('perd une unité par usage, et quitte son porteur à la dernière', () => {
+    const h = hero('h1');
+    giveItem(h, 'belladone', 'bel1');
+    h.items!.find((i) => i.uid === 'bel1')!.qty = 2;
+    banc.setState({ party: [h] });
+    const restent = () => banc.getState().party[0]!.items!.find((i) => i.uid === 'bel1');
+    const boire = () => {
+      banc.getState().utiliserLObjet('bel1');
+      banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 1, success: verdictFixe(true), sl: drFixe(3) }) });
+      banc.getState().jetValider('cascade');
+    };
+
+    boire();
+    expect(restent() && unitesDeLObjet(restent()!)).toBe(1);
+    boire();
+    expect(restent()).toBeUndefined();
+  });
+});
+
 describe('mystracine (LDB 71 l.33) — durée « 1d10 × 10 minutes » bakée, purge à l’échéance', () => {
   it('pose les testMod char-qualifiés à la durée que dit son d10, dissipés à cette échéance', () => {
     const h = hero('h1');
@@ -125,15 +146,16 @@ describe('racine-de-mandragore (LDB 71 l.35) — gate d’action par Round (test
     } as unknown as BattleState;
   }
 
-  it('applier testDAgir : échec du Test → étape de CHOIX ; « garder le Mouvement » consomme l’Action de la battle', () => {
+  const META = { echec: { ops: [{ op: 'loseTurn' }], source: { kind: 'objet', id: 'racine-de-mandragore' } }, unSeulDesDeux: true };
+
+  it('applier testDAgir : réussite du Test → étape de CHOIX ; « garder le Mouvement » consomme l’Action de la battle', () => {
     const h = hero('h1');
-    h.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
+    h.activeEffects = [{ label: 'Racine de mandragore', source: { kind: 'objet', id: 'racine-de-mandragore' }, bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }];
     banc.setState({ party: [h], battle: battleWith(h), mode: 'battle' });
     const get = banc.getState;
     const set = banc.setState;
 
-    // Échec du Test → l'applier insère l'étape de choix Action/Mouvement.
-    const out = applierDe('testDAgir')!(get, set, { id: 's1', kind: 'testDAgir', actorId: 'h1', result: { roll: 99, target: 30, sl: -6, success: false } } as never, h, { steps: [], index: 0 });
+    const out = applierDe('testDAgir')!(get, set, { id: 's1', kind: 'testDAgir', actorId: 'h1', meta: META, result: { roll: 2, target: 30, sl: 2, success: true } } as never, h, { steps: [], index: 0 });
     expect(out?.insert?.[0]?.kind).toBe('choixDAgir');
     expect(out?.insert?.[0]?.options?.map((o: { key: string }) => o.key)).toEqual(['action', 'mouvement']);
 
@@ -143,12 +165,12 @@ describe('racine-de-mandragore (LDB 71 l.35) — gate d’action par Round (test
     expect(choisi?.applique).toEqual([{ sorte: 'fait', fait: { genre: 'effet', cible: h.id, camp: 'groupe', op: { op: 'loseTurn', what: 'action' }, valeur: 1 }, nom: nomDe(h) }]);
   });
 
-  it('applier testDAgir : réussite → rien à restreindre', () => {
+  it('applier testDAgir : échec → ni Action ni Mouvement', () => {
     const h = hero('h1');
     banc.setState({ party: [h], battle: battleWith(h), mode: 'battle' });
-    const out = applierDe('testDAgir')!(banc.getState, banc.setState, { id: 's1', kind: 'testDAgir', actorId: 'h1', result: { roll: 2, target: 30, sl: 2, success: true } } as never, h, { steps: [], index: 0 });
+    const out = applierDe('testDAgir')!(banc.getState, banc.setState, { id: 's1', kind: 'testDAgir', actorId: 'h1', meta: META, result: { roll: 99, target: 30, sl: -6, success: false } } as never, h, { steps: [], index: 0 });
     expect(out?.insert).toBeUndefined();
-    expect(banc.getState().battle!.acted).toBe(false);
+    expect([banc.getState().battle!.acted, banc.getState().battle!.movementUsed > 0]).toEqual([true, true]);
   });
 });
 
@@ -282,14 +304,14 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     expect(porteurDIvresse(h)?.ivre).toEqual({ echecs: 2, rangee: 'meilleur-ami' });
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(true);
     expect(charme(h)).toBe(sobre - 20);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(true);
+    expect(hasTrait(h, 'perturbant')).toBe(true);
 
     dessouler(h, 0, 10);
     echoirLesEffets(h, echuAHorloge(0), []);
     expect(porteurDIvresse(h)).toBeUndefined();
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(false);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 
   it('Test réussi : ni ivresse, ni Charme, ni Trait', () => {
@@ -297,6 +319,6 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     const h = boire(7, 2, true);
     expect(alcoholFailures(h)).toBe(0);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 });

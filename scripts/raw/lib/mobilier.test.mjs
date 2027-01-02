@@ -71,6 +71,12 @@ test('sitesDuFichier tire O et la plage de folios de l’entrée de découpe', (
   assert.deepEqual(sites.map((s) => [s.ligne, s.classe, s.jeton]), [[1, 'romain-seul', 'II'], [3, 'folio-nu', '25']])
 })
 
+test('un folio seul se lit sous son gras et son ancre, par le folio de l’ancre, sans onglet déclaré ; une colonne de chiffres n’en porte pas', () => {
+  const texte = ['<span id="page-99-0" data-folio="98"></span>Texte', '**98**', '<span id="page-100-0" data-folio="99"></span>99', '# II', 'fin', '98', '', '98', '99', '12 mots'].join('\n')
+  const sites = sitesDuFichier(texte, { page: 100, pageFin: 101 }, null)
+  assert.deepEqual(sites.map((s) => [s.ligne, s.classe, s.jeton, s.debut]), [[2, 'folio-nu', '**98**', 0], [3, 'folio-nu', '99', 45]])
+})
+
 test('exempter : même fichier et ancre sur une seule ligne hors balises', () => {
   const fichier = 'S/004 - X.md'
   const exemption = { fichier, ancre: /^I am no stranger/, jetons: 1 }

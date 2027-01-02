@@ -339,7 +339,7 @@ export const TABLES = {
     /** La rangée de la suite jouée pour le héros de l'étape (`etapeDeLaSuite`). ADE3 18 l.31 */
     suiteDEvenement: (get, set, step, hero) => {
       const id = step.meta?.rangeeDeSuite;
-      if (!hero || typeof id !== 'string') return;
+      if (!hero || id === undefined) return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
       return { applique: jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') };
     },

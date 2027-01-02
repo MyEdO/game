@@ -3,7 +3,7 @@ import { combatantAtTile } from './combatGeometry';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import type { Pt } from './path';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * `combatantAtTile` — source UNIQUE z-aware de « qui est sous cette tuile » pour l'interaction
@@ -11,7 +11,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
  * case de rempart z1 de mêmes (x,y) — c'est le « hors de portée » fantôme du rempart que la refacto corrige.
  */
 const C = (id: string, pos: Pt, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, pos, conditions: [], dead: false, wounds: blessuresDeBase(10), ...over })) as unknown as Combatant;
+  combattantDeTest({ id, pos, conditions: [], dead: false, wounds: blessuresDeBase(10), ...over });
 
 const big = (id: string, pos: Pt, size: SizeCategory): Combatant => C(id, pos, { size });
 

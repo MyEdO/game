@@ -6,6 +6,7 @@ import { devisDeTrajet } from './devisDeTrajet';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { activitiesFor, activityById } from '../engine/activities';
+import { testLibre } from '../engine/resolutionDActivite';
 import {
   activitesDeVoyage,
   activitesDuPoste,
@@ -66,7 +67,7 @@ const libelleDuPoste = (poste: StagePosting, cat: Catalogue): string => {
  *  son accès réservé ou par la raison qui empêche `hero` de le tenter, ses `compagnons` compris à l'accès (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 053 l.5, l.46, l.50 ; DSLF 121 l.13-15 */
 export function postesOfferts(hero: Combatant, gibier: readonly string[], activites: readonly ActivityDef[], compagnons: readonly Combatant[], cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
   return activites.flatMap((def): ReturnType<typeof postesOfferts> => {
-    if (!def.freeSkill) {
+    if (!testLibre(def)) {
       const refus = refusCandidatActivite(hero, def, cat, compagnons) ?? null;
       return [
         { poste: { activityId: def.id }, label: dataLabel(def.label), refus },
@@ -84,7 +85,7 @@ export function postesOfferts(hero: Combatant, gibier: readonly string[], activi
 
 /** Les familles des rôles de marche : trouver à manger, exercer une Compétence, aider le groupe à avancer. */
 export type FamilleDeRole = 'marche' | 'vivres' | 'exercice';
-const familleDuRole = (def: ActivityDef): FamilleDeRole => (def.freeSkill ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
+const familleDuRole = (def: ActivityDef): FamilleDeRole => (testLibre(def) ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
 /** Ce que rapporte l'Activité `def` selon son enjeu : sa réussite, sinon ce qu'il dit d'abord hors de son échec, sous son titre. */
 export function effetDuRole(def: ActivityDef | undefined): string | null {
   const enjeu = def?.stake;

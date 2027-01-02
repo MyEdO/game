@@ -501,7 +501,7 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 export const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 3 s ou plus, lignes de module du reporter Vitest des
- *  jobs `suite` de la PR #8121, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
+ *  jobs `suite` de la PR #8142, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
  *  Paramètre de BANC (#5037).
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */

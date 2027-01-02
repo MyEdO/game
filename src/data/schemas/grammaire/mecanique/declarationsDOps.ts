@@ -107,7 +107,7 @@ export const DECLARATIONS_D_OPS = {
   /** Le lanceur d'un Sort échoué perd jusqu'à `plafond` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
    *  ADE II 21 l.450 */
   blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
-  /** `domaines` et `familles` nomment les Sorts affaiblis ; sans eux, tous. HEPG 09 l.184
+  /** `domaines` et `familles` nomment les Sorts affaiblis ; sans eux, tous. HEPG 09 l.182
    *  `auTest` : le modificateur frappe le Test qui lance le Sort (`lignesDeResistance`), jamais une Prière. `plusForte` : une seule
    *  fois, quel que soit le nombre de cibles qui le portent ; `nuisible` : pour chaque porteur que vise un Sort nuisible. LDB 85 l.302 ; LDB 10 l.1022 ;
    *  CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 */
@@ -189,7 +189,7 @@ export const DECLARATIONS_D_OPS = {
     competenceDeGain: z.literal(true).optional(),
     competenceDuTest: z.literal(true).optional(),
     cessible: z.literal(true).optional(),
-    /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 47 l.217 */
+    /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 47 l.209 */
     coutEnChance: z.number().int().min(1).optional(),
     ...champsDeCible,
     ...champsDuModExecute,
@@ -213,7 +213,7 @@ export const DECLARATIONS_D_OPS = {
     difficultyShift: z.number().optional(),
     incubation: z.literal('instant').optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
-  // LDB 20 l.27, l.194 ; EDOC 052 l.45, l.75
+  // LDB 20 l.27, l.194 ; EDOC 052 l.43, l.73
   contractDisease: nommerChamps(z.strictObject({
     op: z.literal('contractDisease'),
     disease: ref('maladie').optional(),
@@ -374,6 +374,9 @@ export const DECLARATIONS_D_OPS = {
     ciblesDistinctes: z.literal(true).optional(),
     /** Ses Traits sans effet le temps du Sort, qu'elle lui survit. EDOC 103 l.60 */
     traitsSuspendus: refs('trait', { min: 1 }).optional(),
+    /** Chaque créature est un corps de l'aire du Sort, relevé une seule fois : un combattant mort, ou l'un de ces décors (`corpsALever`,
+     *  `noyau/summonFlow.ts`). LDB 50 l.94 */
+    corps: refs('prop', { min: 1 }).optional(),
     /** Sa vie s'écoule à demi tant qu'elle se tient en un lieu qui remplit la Condition. VDM 12 l.297, l.394 */
     dureeDouble: z.lazy(() => conditionSchema).optional(),
     /** Elle ne repart pas avec le Sort. HEPG 46 l.173 */
@@ -389,7 +392,7 @@ export const DECLARATIONS_D_OPS = {
       if (envers && !ciblage.varianteAdmise(envers.id, 'individu')) ctx.addIssue({ code: 'custom', path: ['envers'], message: `« ${envers.id} » ne vise pas un individu : voir ses « targets » (psychology.json).` });
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, acquis: { label: 'Caractéristiques, Blessures, Compétences, Talents et Sorts du lanceur' }, demeure: { label: 'reste après le Sort' }, dansLaZone: { label: 'naît dans la zone du Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, facultatifs: { label: "Traits facultatifs", hint: "Une Taille remplace celle de sa fiche" }, size: { label: "Taille"  }, camp: { label: "camp", neuve: 'lanceur' }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, acquis: { label: 'Caractéristiques, Blessures, Compétences, Talents et Sorts du lanceur' }, demeure: { label: 'reste après le Sort' }, dansLaZone: { label: 'naît dans la zone du Sort' }, corps: { label: 'relève les corps présents', hint: 'Les morts de l’aire du Sort, et ces décors ; chacun ne se relève qu’une fois', texte: { regime: "technique" } }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, facultatifs: { label: "Traits facultatifs", hint: "Une Taille remplace celle de sa fiche" }, size: { label: "Taille"  }, camp: { label: "camp", neuve: 'lanceur' }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
    *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
    *  manœuvre sur la route du véhicule les porte (`defs/creatures/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au

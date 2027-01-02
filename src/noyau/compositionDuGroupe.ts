@@ -372,7 +372,7 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
   const { objets, sommes } = resoudreLesDotations([ref], (de) =>
     totalDuDe(de, restantes.splice(0, estDotationDArgent(ref) ? de.n : 1).reduce((a, f) => a + f, 0)));
   const { patch, faits } = patchDeLaRemise(get(), objets.length
-    ? { [heros.id]: inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(heros, cat), undefined, cat) } : {}, undefined, cat);
+    ? { [heros.id]: inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(heros, cat), undefined, cat, heros) } : {}, undefined, cat);
   set(patch);
   return [...faits, ...sommes.flatMap((montant) => [...(volee ? volerUnCompagnon(get, set, heros, montant) : []), ...verserLaRichesse(get, set, heros, montant)])];
 }
@@ -556,7 +556,7 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
  *  Possessions du héros retiré ET sa Bourse passent à un héritier VIVANT de SA compagnie (`effectifDeLaCompagnie`,
  *  MyEdO/game#5251), défaut = le DOYEN (1er membre RESTANT qui n'est PAS mort — un héros mort reste dans `party`,
  *  idiome `party.filter(h => !h.dead)` du repo : un cadavre n'hérite pas). Une bête qui lui est liée (`estLieeAuMaitre`) part
- *  avec lui ; s'il est mort, celle qui lui survit (`partageLaVie`) passe à l'héritier sans ce lien (ADE3 70 l.49 ; VDM 83 l.15 ;
+ *  avec lui ; s'il est mort, celle qui lui survit (`partageLaVie`) passe à l'héritier sans ce lien (ADE3 70 l.47 ; VDM 83 l.15 ;
  *  MyEdO/game#7465). Aucun vivant restant
  *  (groupe vidé ou tout-morts) → repli : rien à hériter, la Bourse/les Possessions du partant
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
@@ -613,7 +613,7 @@ export function renvoyerLesHeros(
 }
 
 /** La possession `p` de `partant` passée à `heritier`, l'armure qu'elle porte restée faite pour son propriétaire d'avant ; `null` : liée à
- *  son maître (`estLieeAuMaitre`), elle ne survit pas à son départ. PUR. ADE3 22 l.11 ; ADE3 70 l.49 ; AA 70 l.21 */
+ *  son maître (`estLieeAuMaitre`), elle ne survit pas à son départ. PUR. ADE3 22 l.11 ; ADE3 70 l.47 ; AA 70 l.21 */
 export function leguerLaPossession(p: Possession, partant: Combatant, heritier: string, cat: Catalogue): Possession | null {
   if (estLieeAuMaitre(p, cat) && !(partant.dead && partageLaVie(p, cat))) return null;
   const leguee = estLieeAuMaitre(p, cat) ? sansLeLienDeVie(p, cat) : p;

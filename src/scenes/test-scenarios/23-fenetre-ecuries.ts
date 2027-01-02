@@ -7,7 +7,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « La fenêtre sur les écuries » — recette de la croisée FRANCHISSABLE et de la porte SECRÈTE (#700) :
- * EDO 09 l.151-153, EDO 58 l.241.
+ * EDO 09 l.149-151, EDO 58 l.239.
  *  - ÉTAGE (z1, plancher à 4 m) : couloir, bureau, cachette ; croisée E de (7,2) sur les écuries, au rez.
  *  - Porte secrète E de (3,2), face porteuse dans le bureau, Complexe ; la cachette et son coffre derrière.
  *  - REZ (z0) : salle basse, volée d'escalier (2..5,6) qui remonte au couloir ; porte E de (7,5) sur les écuries.
@@ -160,10 +160,10 @@ export const scenario: TestScenario = {
   icon: 'scenario/hameau',
   title: 'La fenêtre sur les écuries',
   tests:
-    // EDO 09 l.151-153
+    // EDO 09 l.149-151
     'Croisée franchissable d’étage (4 m, se suspendre = 2 m) : sauter en exploration puis EN COMBAT ' +
     '(rencontre `enc-homme-de-main`, ouverte par le dialogue de l’homme de main) ; remonter par l’escalier. Porte secrète ' +
-    // EDO 58 l.241
+    // EDO 58 l.239
     'Complexe du bureau : découverte à l’approche, ou « Fouiller la pièce » ; la cachette et son coffre derrière.',
   partyNote:
     'Pré-tirés, à l’étage. Gestes : sauter/se suspendre à la croisée (hors combat, puis en combat via l’homme de main) · ' +

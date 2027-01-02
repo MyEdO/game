@@ -11,7 +11,7 @@ export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides
 export const regainDeCaracteristiqueSchema = nommerChamps(z.strictObject({ parJourDeRepos: z.number().int().positive().optional(), soinDeCritique: diceSpecSchema.optional() }), { parJourDeRepos: { label: "par jour de repos complet" }, soinDeCritique: { label: "au soin d’une Blessure critique" } });
 export type RegainDeCaracteristique = z.infer<typeof regainDeCaracteristiqueSchema>;
 
-/** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 052 l.75 */
+/** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 052 l.73 */
 export const delaiDeMaladieSchema = nommerChamps(z.strictObject({
   dice: diceSpecSchema,
   unite: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),

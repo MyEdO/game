@@ -124,6 +124,12 @@ export function objetDuCatalogue(id: string, cat: Catalogue): Omit<ObjetAuCompto
   return objet && { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat) };
 }
 
+/** L'objet `id` du catalogue est-il une munition qu'aucune arme de `h` ne charge ? */
+export function munitionSansArme(s: Jeu, h: Combatant, id: string, cat: Catalogue): boolean {
+  const objet = objetALEtal({}, id, cat);
+  return objet?.kind === 'ammo' && chargeUneArme(s, h, objet, cat) === undefined;
+}
+
 /** L'article `id` de l'étal `m` (`ObjetAuComptoir`), `null` s'il n'est pas un objet. */
 export function objetAuComptoir(s: Jeu, m: MerchantState, id: string, cat: Catalogue): ObjetAuComptoir | null {
   const objet = objetALEtal(m, id, cat);

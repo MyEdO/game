@@ -68,12 +68,12 @@ Tenue par Georg Mikael, son propriétaire, La Chute du Templier est un lieu noct
 Les cocktails de La Chute du Templier sont extraordinaires. Vendu à 4 sous de cuivre, le « *Quel vœu de chasteté ?* » offre un bon rapport qualité-prix, mais la pièce de résistance (qui fait fureur chez les jeunes débauchés) est l'épouvantable « *Toutou flingueur* », qui coûte 2 pistoles et est composé d'un nombre
 
 
-### LUTTES D'INTÉRÊTS
+### <span id="page-83-0" data-folio="81"></span>LUTTES D'INTÉRÊTS
 
 - Les nobles Helstein ont ajouté plus de soldats armés à leur suite que ce que la loi ne les y autorise, et risquent à présent de se voir condamner par le Graf. Aussi longtemps qu'Astrid s'efforce d'apaiser les prêtres d'Ulric, ceux-ci acceptent de fermer les yeux. Cependant, si la Komission continue à autoriser l'École Gragh Mar à décider de son propre programme, un prêtre d'Ulric un peu politicien pourrait envisager de forcer la situation en se servant des activités privées et professionnelles d'Astrid. Bien entendu, ce prêtre ne souhaiterait pas proférer ces menaces en personne, mais pourrait se tourner vers les Personnages pour leur demander d'agir en son nom.
 - L'aide peut parfois venir d'où on l'attend le moins. La Communauté Tinéenne verse régulièrement des donations à la Komission et n'apprécierait guère de voir celle-ci confrontée à des difficultés inacceptables. Après tout, sans leur bonne réputation, le fait que leurs dirigeants vénèrent Nurgle pourrait finir par se savoir. Si un Personnage semble menacer la Komission, il se retrouvera visé par ce culte inhabituel.
 
-<span id="page-83-0" data-folio="81"></span>incalculable d'alcools infusés dans l'estomac d'un petit chien autrefois féroce mais à présent éviscéré. Si les cocktails sont clairement l'attraction principale en termes de boissons, et si l'on récompense même d'une boisson offerte quiconque invente une nouvelle recette, La Chute du Templier possède également une petite réserve de vins mal entretenue. Quiconque ose demander de la bière ou de l'hydromel ici est immédiatement ostracisé.
+incalculable d'alcools infusés dans l'estomac d'un petit chien autrefois féroce mais à présent éviscéré. Si les cocktails sont clairement l'attraction principale en termes de boissons, et si l'on récompense même d'une boisson offerte quiconque invente une nouvelle recette, La Chute du Templier possède également une petite réserve de vins mal entretenue. Quiconque ose demander de la bière ou de l'hydromel ici est immédiatement ostracisé.
 
 ### **Le Trou du Loup**
 

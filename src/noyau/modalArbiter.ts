@@ -201,7 +201,7 @@ export function autoPolicyOf(s: ArbiterState): AutoPolicy | null {
  *  d'action, menu système), DISTINCT de l'élection d'une fenêtre (`pickActiveModalKey`) : une modale
  *  qui a délégué son geste à la CARTE n'a plus de fenêtre à rendre et tient pourtant la main
  *  (`tientLaMain`). (Le verdict « la carte est-elle inerte ? » y ajoute l'exception des interludes
- *  pilotés par la carte : `state/mapHover.ts`.) */
+ *  pilotés par la carte.) */
 export function modalHolds(s: ArbiterState): boolean {
   return (MODAL_DEFS as readonly ModalDef[]).some((d) => (d.tientLaMain ?? d.when)(s));
 }
@@ -241,7 +241,7 @@ export const HORS_MODAL = [
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
   { key: 'zoneADeplacer', pendingKey: 'pendingZoneADeplacer', tientLaMain: true, owner: (s) => s.pendingZoneADeplacer?.casterId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Case où va la zone d'un Sort en cours. LDB 48 l.100
   { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
-  { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase', 'poserLeCombattant'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
+  { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase', 'poserLeCombattant', 'poserUnPiege'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
   { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine
   { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 78-81) : décision de groupe
   { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu, avant tout siège : son lancement passe par `Partie.lancer`

@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -55,11 +56,11 @@ const CAT = catalogueDeTest({
   },
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' },
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }),
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, fourrage: 'chasse', source,
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }), fourrage: 'chasse', source,
   }],
   'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
@@ -163,7 +164,7 @@ const CAT = catalogueDeTest({
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', cn: 5,
     range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{

@@ -4,7 +4,7 @@ import { type Catalogue, coeurDeLaPartie } from '../../../../data/schemas/catalo
 import { deElide, listeEt, t } from '../../../../i18n';
 import { type ArmourBypass, CHAR_LABELS, libelleDeDifficulte, montantAffiche } from '../../../../engine/types';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { deFormule, humanizeFormula, plural } from '../nombres';
+import { deFormule, humanizeFormula } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { armourBypassCategorieSchema, metalOuGemmeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
 import { groupesLabel, qualityRefLabel, refLabel } from '../../../../data/schemas/catalogue/libelles';
@@ -79,7 +79,7 @@ export const MOTS_DES_PASSIFS = {
   decalageDeMeteo: (o) => t('codex.op.decalageDeMeteo', { modSigne: avecSigne(o.mod) }),
   decalageDeSite: (o) => t('codex.op.decalageDeSite', { modSigne: avecSigne(o.mod) }),
   disponibilite: (o) => t('codex.op.disponibilite', { modSigne: avecSigne(o.mod) }),
-  statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),
+  statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),
   traitSuspendu: (o, cat) => t('codex.op.traitSuspendu', { trait: refLabel('traits', o.trait, undefined, cat) }),
   issueDeSeance: (o, cat) => t('codex.op.issueDeSeance', {
     moment: libelleDeValeur(momentDeLUsageSchema, o.moment).toLowerCase(),

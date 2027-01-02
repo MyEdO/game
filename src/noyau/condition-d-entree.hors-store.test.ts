@@ -31,7 +31,7 @@ const CAT = catalogueAvec({
   ...livre,
   'careerLevels.json': livre['careerLevels.json'].map((n) => (RESERVES.includes(n.id) ? { ...n, when: QUATRE_SORTS, refus: { texte: REFUS, adapteDe: SOURCE } } : n)),
   'spells.json': [A, B, C, D, E, HORS_LISTE].map((id) => ({
-    id, type: 'spells', label: id, famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
+    id, type: 'spells', label: id, famille: 'mineure', cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
   })),
 } as never);
 

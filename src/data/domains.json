@@ -3,6 +3,14 @@
     "id": "feu",
     "type": "domains",
     "label": "Feu",
+    "presentation": {
+      "rang": 1,
+      "gravure": "vent-feu",
+      "propos": "Aqshy, le Vent rouge, se hurle plus qu’il ne se récite. Vos Sorts mettent le feu à ceux qu’ils touchent, et chaque brasier alentour attise le suivant."
+    },
+    "embleme": {
+      "id": "flamme-d-aqshy"
+    },
     "foundry": "fire",
     "couleur": "#ff5a2a",
     "rendu": {
@@ -190,6 +198,14 @@
     "id": "lumiere",
     "type": "domains",
     "label": "Lumière",
+    "presentation": {
+      "rang": 8,
+      "gravure": "vent-lumiere",
+      "propos": "Hysh, le Vent blanc, ne laisse aucune ombre. Vos Sorts aveuglent vos ennemis, et frappent plus fort encore les Démons et les Morts-vivants."
+    },
+    "embleme": {
+      "id": "rayons-de-hysh"
+    },
     "foundry": "light",
     "couleur": "#fff6d0",
     "rendu": {
@@ -486,6 +502,14 @@
     "id": "mort",
     "type": "domains",
     "label": "Mort",
+    "presentation": {
+      "rang": 6,
+      "gravure": "vent-mort",
+      "propos": "Shyish, le Vent pourpre, a le bruit du sable dans un sablier. Vos Sorts boivent la force des vivants et les laissent à bout de souffle."
+    },
+    "embleme": {
+      "id": "sablier-de-shyish"
+    },
     "foundry": "death",
     "couleur": "#a77bd6",
     "rendu": {
@@ -791,6 +815,14 @@
     "id": "vie",
     "type": "domains",
     "label": "Vie",
+    "presentation": {
+      "rang": 3,
+      "gravure": "vent-vie",
+      "propos": "Ghyran, le Vent de jade, coule avec la sève et les rivières. Vos Sorts relèvent les vivants, brisent les morts qui marchent, et gagnent en force loin des villes."
+    },
+    "embleme": {
+      "id": "feuille-de-ghyran"
+    },
     "foundry": "life",
     "couleur": "#5fd35f",
     "rendu": {
@@ -1237,6 +1269,14 @@
     "id": "cieux",
     "type": "domains",
     "label": "Cieux",
+    "presentation": {
+      "rang": 4,
+      "gravure": "vent-cieux",
+      "propos": "Azyr, le Vent bleu, lit l’avenir dans les étoiles et répond par la foudre. Vos éclairs traversent le métal et bondissent d’un ennemi à l’autre."
+    },
+    "embleme": {
+      "id": "eclair-d-azyr"
+    },
     "foundry": "heavens",
     "couleur": "#5fb8ff",
     "rendu": {
@@ -1471,6 +1511,14 @@
     "id": "metal",
     "type": "domains",
     "label": "Métal",
+    "presentation": {
+      "rang": 2,
+      "gravure": "vent-metal",
+      "propos": "Chamon, le Vent d’or, s’accroche au fer et le fait fondre. Plus votre ennemi se couvre de métal, plus vos Sorts le blessent."
+    },
+    "embleme": {
+      "id": "creuset-de-chamon"
+    },
     "foundry": "metal",
     "couleur": "#ffd23f",
     "rendu": {
@@ -1605,6 +1653,14 @@
     "id": "ombres",
     "type": "domains",
     "label": "Ombres",
+    "presentation": {
+      "rang": 5,
+      "gravure": "vent-ombres",
+      "propos": "Ulgu, le Vent gris, se chuchote. Vos Sorts passent à travers les armures, et la brume vous cache quand les lames vous cherchent."
+    },
+    "embleme": {
+      "id": "lame-d-ulgu"
+    },
     "foundry": "shadow",
     "couleur": "#9a9aa8",
     "rendu": {
@@ -1828,6 +1884,14 @@
     "id": "bete",
     "type": "domains",
     "label": "Bête",
+    "presentation": {
+      "rang": 7,
+      "gravure": "vent-bete",
+      "propos": "Ghur, le Vent d’ambre, sent le cuir et la neige. Il n’aime ni les villes ni les foules : à chaque Sort, c’est une bête que l’on croit voir, et l’on recule."
+    },
+    "embleme": {
+      "id": "griffe-de-ghur"
+    },
     "foundry": "beasts",
     "couleur": "#b5651d",
     "rendu": {
@@ -2074,6 +2138,14 @@
     "id": "gueule",
     "type": "domains",
     "label": "Gueule",
+    "presentation": {
+      "rang": 14,
+      "gravure": "moment-camp",
+      "propos": "La magie des Entrailles, celle des bouchers ogres : on mord, on avale, et la faim de la Gueule fait le reste."
+    },
+    "embleme": {
+      "id": "gueule-beante"
+    },
     "couleur": "#c0392b",
     "rendu": {
       "id": "sort-de-la-gueule"
@@ -2113,6 +2185,14 @@
     "id": "sorcellerie",
     "type": "domains",
     "label": "Sorcellerie",
+    "presentation": {
+      "rang": 10,
+      "gravure": "vent-interdit",
+      "propos": "Celle des haies et des greniers, apprise sans maître. Elle boit à tous les Vents à la fois, fait couler le sang, et corrompt qui s’y trompe."
+    },
+    "embleme": {
+      "id": "etoile-a-huit-branches"
+    },
     "foundry": "witchcraft",
     "couleur": "#7a3fbf",
     "rendu": {
@@ -2211,6 +2291,14 @@
     "id": "dhar",
     "type": "domains",
     "label": "Dhar",
+    "presentation": {
+      "rang": 17,
+      "gravure": "vent-interdit",
+      "propos": "Tous les Vents mêlés jusqu’au noir. Une puissance immense, facile à saisir, et qui ne rend jamais intact celui qui l’a tenue."
+    },
+    "embleme": {
+      "id": "etoile-a-huit-branches"
+    },
     "couleur": "#5a1a6a",
     "rendu": {
       "id": "sort-de-dhar"
@@ -2500,6 +2588,14 @@
     "id": "necromancie",
     "type": "domains",
     "label": "Nécromancie",
+    "presentation": {
+      "rang": 15,
+      "gravure": "moment-mort",
+      "propos": "Relever les morts, et refuser d’en être un. La plus infâme des hérésies, et le bûcher pour qui s’y fait prendre."
+    },
+    "embleme": {
+      "id": "crane-couronne"
+    },
     "foundry": "necromancy",
     "grantGroups": [
       "necromancien"
@@ -2557,6 +2653,14 @@
     "id": "demonologie",
     "type": "domains",
     "label": "Démonologie",
+    "presentation": {
+      "rang": 16,
+      "gravure": "vent-interdit",
+      "propos": "Ils répondent toujours à qui sait les nommer. Reste à savoir lequel des deux, à la fin, tient la chaîne de l’autre."
+    },
+    "embleme": {
+      "id": "oeil-corrompu"
+    },
     "foundry": "daemonology",
     "couleur": "#c02060",
     "rendu": {
@@ -2615,6 +2719,14 @@
     "id": "magie-naturelle",
     "type": "domains",
     "label": "Magie naturelle",
+    "presentation": {
+      "rang": 9,
+      "gravure": "temple-rhya",
+      "propos": "Un brin de sorbier, un bol de lait sur le seuil, un mot aux esprits. C’est la magie des lisières : discrète, utile, et aimée des villages."
+    },
+    "embleme": {
+      "id": "rameau-de-sorbier"
+    },
     "foundry": "hedgecraft",
     "couleur": "#7fb35a",
     "rendu": {
@@ -2654,6 +2766,14 @@
     "id": "magie-des-mers-de-triton",
     "type": "domains",
     "label": "Magie des mers de Triton",
+    "presentation": {
+      "rang": 11,
+      "gravure": "temple-manann",
+      "propos": "Le souffle du large, le chant des profondeurs, le coup de trident dans la vague. La mer obéit, le temps d’un mot."
+    },
+    "embleme": {
+      "id": "trident-et-vague"
+    },
     "couleur": "#3fa0bf",
     "rendu": {
       "id": "sort-de-vie"
@@ -2668,6 +2788,14 @@
     "id": "magie-du-marais-de-mona",
     "type": "domains",
     "label": "Magie du marais de Mòna",
+    "presentation": {
+      "rang": 12,
+      "gravure": "temple-marais",
+      "propos": "La brume se lève quand vous l’appelez, et la vase se souvient de tout ce qu’elle a pris."
+    },
+    "embleme": {
+      "id": "roseaux-du-marais"
+    },
     "couleur": "#6b8e23",
     "rendu": {
       "id": "sort-de-dhar"
@@ -2686,6 +2814,14 @@
     "id": "ruine",
     "type": "domains",
     "label": "Ruine",
+    "presentation": {
+      "rang": 18,
+      "gravure": "fouille-lueur-verte",
+      "propos": "La malepierre, libérée d’un coup. Tout ce qu’elle touche se consume, et sa brûlure donne envie de recommencer."
+    },
+    "embleme": {
+      "id": "trois-griffes"
+    },
     "couleur": "#6ee03a",
     "rendu": {
       "id": "sort-de-feu"
@@ -2770,6 +2906,14 @@
     "id": "peste",
     "type": "domains",
     "label": "Peste",
+    "presentation": {
+      "rang": 19,
+      "gravure": "fouille-lueur-verte",
+      "propos": "L’art de faire pourrir. Ceux qui le maîtrisent portent ses plaies avec fierté, et nul n’ose plus les approcher."
+    },
+    "embleme": {
+      "id": "croissant-et-dard"
+    },
     "couleur": "#9a9a3a",
     "rendu": {
       "id": "sort-de-dhar"
@@ -2844,6 +2988,14 @@
     "id": "ruse",
     "type": "domains",
     "label": "Ruse",
+    "presentation": {
+      "rang": 20,
+      "gravure": "fouille-lueur-verte",
+      "propos": "Un pas de fumée, un signe brûlé, et il n’y a plus personne. La magie des assassins que l’on ne voit jamais venir."
+    },
+    "embleme": {
+      "id": "trois-griffes"
+    },
     "couleur": "#4a4658",
     "rendu": {
       "id": "sort-des-ombres"
@@ -2879,7 +3031,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.413-419"
+      "note": "LRCC 23 l.411-417"
     },
     "casterOps": [
       {
@@ -2895,7 +3047,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.586). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.413), comme les volutes de fumée des Ombres (LDB 48 l.586). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
     "focalisation": [
       "dhar"
     ],
@@ -2918,6 +3070,14 @@
     "id": "waaagh-mineure",
     "type": "domains",
     "label": "Petite Waaagh !",
+    "presentation": {
+      "rang": 21,
+      "gravure": "moment-camp",
+      "propos": "Ça grouille, ça ricane, ça pique dans le dos. Les petits dieux verts aiment les coups en douce."
+    },
+    "embleme": {
+      "id": "hure-de-peau-verte"
+    },
     "couleur": "#5aa02c",
     "rendu": {
       "id": "sort-de-la-waaagh"
@@ -3072,6 +3232,14 @@
     "id": "waaagh-majeure",
     "type": "domains",
     "label": "Waaagh majeure",
+    "presentation": {
+      "rang": 22,
+      "gravure": "moment-camp",
+      "propos": "Plus les Peaux-Vertes crient, plus la tête du chamane gonfle. Et quand elle éclate, c’est sur l’ennemi."
+    },
+    "embleme": {
+      "id": "hure-de-peau-verte"
+    },
     "couleur": "#3f8a1e",
     "rendu": {
       "id": "sort-de-la-waaagh"
@@ -3229,6 +3397,14 @@
     "id": "haute-magie",
     "type": "domains",
     "label": "Haute Magie",
+    "presentation": {
+      "rang": 13,
+      "gravure": "vent-cieux",
+      "propos": "Les huit Vents tressés sans un nœud. Les Elfes y consacrent des siècles, et les Humains n’en ont pas le temps."
+    },
+    "embleme": {
+      "id": "rayons-de-hysh"
+    },
     "descRef": {
       "book": "lustria",
       "ch": "53",

@@ -26,7 +26,7 @@ import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { peutLancerLeTest } from '../engine/structures';
@@ -55,7 +55,7 @@ import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/lineOfSight';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { LancerRetenu, OpposedFreeze } from './pendings/gels';
 import { choiceStep, idDansLaSequence, pushBand, pushMono, type MonoSpec } from './rollSeam';
 import { type BandLigne } from './jetMonte';
@@ -77,7 +77,7 @@ function modificateursDuContact(get: Get, lanceur: Combatant, cible: Combatant, 
   const m: ModificateursDuTest = { mods: [...propres], modsDR: [], sources: [] };
   const { env, flankRear } = attackEnv(get, lanceur, cible, arme);
   verser(m, ...env, ...incomingAttackLines(cible, 'melee', { attaquant: lanceur, flankRear, deja: env }, cat), weaponReachPenalty(arme, cible.weapons.find((w) => w.type === 'melee'), cat), ...cibleSansVue(cible)); // LDB 62 l.170 ; CRB 038 l.268
-  if (!lanceur.swarm && !cible.swarm && sizeGap(lanceur.size, cible.size, cat) < 0) verser(m, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
+  if (!lanceur.swarm && !cible.swarm && sizeGap(tailleCourante(lanceur), tailleCourante(cible), cat) < 0) verser(m, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   return { surLaCible: m.mods, surLeDR: m.modsDR, sources: m.sources, plafond: 'difficultes' as const };
 }
 
@@ -139,11 +139,11 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: contre.parryWeapon } : {}) } as const;
   const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true, issueDuFige: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), ...deLaDefense, montee: enDefense,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty, issueDuFige: true }), ...deLaDefense, montee: enDefense,
   });
 }
 

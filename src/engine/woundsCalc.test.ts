@@ -68,7 +68,7 @@ describe('woundsFromHit — Inoffensive (LDB 62 l.325)', () => {
   });
 });
 
-/** L'Armure draconique de la donnée réelle. HEPG 09 l.80-85 */
+/** L'Armure draconique de la donnée réelle. HEPG 09 l.78-83 */
 describe('Coups retenus : le DR n’ajoute aucun Dégât (EDO 44 l.21)', () => {
   it('le DR du coup s’ôte des Dégâts de qui porte l’atténuation, d’elle seule', () => {
     const arme = mkWeapon({ qualities: [] });
@@ -79,7 +79,7 @@ describe('Coups retenus : le DR n’ajoute aucun Dégât (EDO 44 l.21)', () => {
   });
 });
 
-describe('Armure draconique (HEPG 09 l.80-85)', () => {
+describe('Armure draconique (HEPG 09 l.78-83)', () => {
   const porteur = (...pieces: string[]): Combatant => {
     const c = blesseDeTest(40, { ...target(0), items: pieces.map((id) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true })) });
     recomputeLoadout(c);

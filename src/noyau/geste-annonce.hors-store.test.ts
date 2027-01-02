@@ -304,7 +304,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm', targetId: 'f' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max', source: { entite: act('desengagement') } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
     ]);
   });
 
@@ -312,7 +312,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'm', targetId: 'f' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz', source: { entite: act('desengagement') } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
     ]);
   });
 });
@@ -424,7 +424,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
   });
 });
 
-describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 58 l.9)', () => {
+describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 57 l.9)', () => {
   const h = () => combattant({ id: 'h', label: 'Hans', items: [objet('e', EPEE, 'melee')] });
   const avec = (destinataire: object) => banc.setState({ mode: 'exploration', battle: null, ...destinataire });
 

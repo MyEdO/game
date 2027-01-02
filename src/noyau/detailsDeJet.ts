@@ -48,6 +48,8 @@ import {
 import type { SensDuPrix } from '../engine/bargain';
 import { type CodexTarget } from '../engine/ruleRefs';
 import type { RaisonDeLEntree, RaisonDuRetrait } from '../engine/raisonsDePresence';
+import { type SeuilDeSauvegarde } from '../engine/traits/dispatch';
+import { type DiceSpec } from '../engine/dice';
 
 export interface DeDuTest {
   d100: number;
@@ -85,10 +87,16 @@ export interface CompositionDeJet {
   clamped?: number;
 }
 
+/** Ce qui motive un Test : l'activité du voyage ou le rôle tenu à bord, `essentiel` à son Test d'équipage. MDG 72 l.9-15 */
+export interface PosteDeLigne { nom: string; essentiel?: true; enjeux?: Readonly<IssuesDuJet> }
+
+/** Ce que mesure un dé nu : l'unité de son total, ou le seuil auquel il se confronte. */
+export interface MesureDUnDe { unite?: string; seuil?: SeuilDeSauvegarde }
+
 type DonneesDeLigne =
-  | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
+  | { genre: 'test'; qui: string | null; poste?: PosteDeLigne; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
   | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; /** Ce que dit la rangée, ou la fiche de Codex qui porte sa prose (`ditDeLaRangee`). */ ligne: string | CodexTarget; issueDuPot?: SequencePotOutcome } | null }
-  | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
+  | ({ genre: 'de'; qui: string | null; de: string; des?: DiceSpec; jet: { naturel: number; total: number } | null } & MesureDUnDe);
 
 /**
  * Le détail d'une conséquence de genre `blessures`.
@@ -330,7 +338,7 @@ export interface DetailDeSequelle {
 }
 
 /**
- * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 052 l.75
+ * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 052 l.73
  */
 export interface DetailDeMaladie {
   /** L'id de la maladie (`maladies.json`). */
@@ -341,7 +349,7 @@ export interface DetailDeMaladie {
   echecs?: number;
   /** La Localisation perdue à la Gangrène. LDB 20 l.170 */
   perdue?: true;
-  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.75 */
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.73 */
   vers?: string;
 }
 
@@ -390,7 +398,7 @@ export interface DetailDeMort {
 export interface DetailDePresence {
   /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `abordage`, `renfort`, `assailli` ou `rejoint` ; de la
    *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
-   *  `finDInvocation`, `damnation`, `retourABord`, `poursuite` ou `perche`. */
+   *  `finDInvocation`, `damnation`, `retourABord`, `poursuite`, `perche` ou `parDessusBord`. */
   raison: RaisonDeLEntree | RaisonDuRetrait;
 }
 

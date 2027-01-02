@@ -38,19 +38,19 @@
 
 ## Possessions — ce que le Guide de l'équipement range sous ce nom
 
-**Source : LDB 58 l.9-27**
+**Source : LDB 57 l.9-27**
 
-Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acquiert d'autres en jeu (LDB 58 l.9). Les listes du chapitre rangent sous ce nom les objets, mais aussi les animaux, les véhicules et les mercenaires (LDB 58 l.11-27).
+Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acquiert d'autres en jeu (LDB 57 l.9). Les listes du chapitre rangent sous ce nom les objets, mais aussi les animaux, les véhicules et les mercenaires (LDB 57 l.11-27).
 
-> Verbatim LDB 58 l.9 : « Les Possessions que vous recevez grâce à votre Classe et votre Carrière (voir Chapitre 2 : Personnages) sont suffisantes pour vous lancer, mais vous pouvez désirer plus d'équipement. »
+> Verbatim LDB 57 l.9 : « Les Possessions que vous recevez grâce à votre Classe et votre Carrière (voir Chapitre 2 : Personnages) sont suffisantes pour vous lancer, mais vous pouvez désirer plus d'équipement. »
 
-> Verbatim LDB 58 l.11, l.23, l.27 : « LISTES DES POSSESSIONS » · « Animaux et véhicules : page 306 Drogues et poisons : page 306 Herbes et potions : page 307 » · « Possessions diverses : page 308 Mercenaires : page 309 »
+> Verbatim LDB 57 l.11, l.23, l.27 : « LISTES DES POSSESSIONS » · « Animaux et véhicules : page 306 Drogues et poisons : page 306 Herbes et potions : page 307 » · « Possessions diverses : page 308 Mercenaires : page 309 »
 
 ---
 
 ## Monnaie — conversions et nomenclature
 
-**Source : LDB 57 l.3-26**
+**Source : LDB 58 l.3-26**
 
 ### Règle
 
@@ -62,23 +62,23 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 | Pistole d'argent (/–) | 12 sous | Lune, Radis, Blafarde |
 | Sou de cuivre (sc) | | Pfennig, Cliquet, Mitraille |
 
-(LDB 57 l.11-13, LDB 57 l.42-44)
+(LDB 58 l.11-13, LDB 58 l.42-44)
 
-- **Lire un prix** : 6/8 veut dire 6 pistoles et 8 sous. 5/– veut dire 5 pistoles. (LDB 57 l.15-21)
-- **Le noble**, une pièce courante, vaut 80 sous. (LDB 57 l.21)
-- **Une pièce étrangère** vaut son poids, environ 30 grammes d'habitude. Elle attire les soupçons. (LDB 57 l.7)
+- **Lire un prix** : 6/8 veut dire 6 pistoles et 8 sous. 5/– veut dire 5 pistoles. (LDB 58 l.15-21)
+- **Le noble**, une pièce courante, vaut 80 sous. (LDB 58 l.21)
+- **Une pièce étrangère** vaut son poids, environ 30 grammes d'habitude. Elle attire les soupçons. (LDB 58 l.7)
 
 #### L'argent › Fausse monnaie
 
-**La repérer.** Test d'Évaluation, sur le poids et la dureté de la pièce, le plus souvent opposé aux DR du faussaire. (LDB 57 l.52, LDB 09 l.243)
+**La repérer.** Test d'Évaluation, sur le poids et la dureté de la pièce, le plus souvent opposé aux DR du faussaire. (LDB 58 l.52, LDB 09 l.243)
 
-**En fabriquer :** (LDB 57 l.54)
+**En fabriquer :** (LDB 58 l.54)
 
-1. **Test d'Art (Gravure)** pour la matrice. (LDB 57 l.54)
-2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 57 l.54)
+1. **Test d'Art (Gravure)** pour la matrice. (LDB 58 l.54)
+2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 58 l.54)
 
-- **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 57 l.54)
-- **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 57 l.58)
+- **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 58 l.54)
+- **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 58 l.58)
 
 ### Preuves
 
@@ -87,7 +87,7 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 1 pistole (/)         =  12 sous de cuivre (sc)
 ```
 
-> Verbatim LDB 57 : « 1 pistole d'argent (1/–) = 12 sous de cuivre (12sc). 1CO = 20/– = 240sc »
+> Verbatim LDB 58 : « 1 pistole d'argent (1/–) = 12 sous de cuivre (12sc). 1CO = 20/– = 240sc »
 
 Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièces étrangères s'évaluent à la balance mais attirent les soupçons.
 
@@ -101,27 +101,27 @@ Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièc
 
 ## Le coût de la vie
 
-**Source : LDB 57 l.26-36**
+**Source : LDB 58 l.26-36**
 
 ### Règle
 
 #### Train de vie › Ce qu'il coûte
 
-**Environ la moitié de ton Standing chaque jour**, dans la monnaie de ton Échelon. À Argent 4, 2 pistoles par jour pour le gîte et le couvert. À Bronze 2, 1 sou. (LDB 57 l.36)
+**Environ la moitié de ton Standing chaque jour**, dans la monnaie de ton Échelon. À Argent 4, 2 pistoles par jour pour le gîte et le couvert. À Bronze 2, 1 sou. (LDB 58 l.36)
 
-- **Bronze** : une nourriture simple, une chambre partagée. (LDB 57 l.32)
-- **Argent** : de bons repas, un lit confortable, de bons vêtements. (LDB 57 l.33)
-- **Or** : ce qu'il y a de mieux, et que cela se voie. (LDB 57 l.34)
+- **Bronze** : une nourriture simple, une chambre partagée. (LDB 58 l.32)
+- **Argent** : de bons repas, un lit confortable, de bons vêtements. (LDB 58 l.33)
+- **Or** : ce qu'il y a de mieux, et que cela se voie. (LDB 58 l.34)
 
 ### Preuves
 
-> « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 57 l.36
+> « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 58 l.36
 
-Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 57 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 57 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
+Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 58 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 58 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
 
 Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatims datés au champ `maison`) : les achats, réparations, Composants, auberges, soins et passages du héros comptent, répartis sur leurs bénéficiaires ; la semaine compte 8 jours (EDO 84 l.13-22) ; le seuil est la moitié du Standing tenu par jour compté, arrondie au sou supérieur ; l'interlude est neutre sous la règle `argent-a-gaspiller` (LDB 23 l.15-17) ; « Tenir les comptes » tient chaque jour (LDB 59 l.11). En fin de semaine, le héros peut compléter ce qui manque.
 
-**Preuve d’implémentation :** LDB 57 l.36
+**Preuve d’implémentation :** LDB 58 l.36
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiele-cout-de-la-vie)
 
@@ -150,7 +150,7 @@ Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatim
 - **Exotique** : le MJ dit si on en trouve. Sinon, fais-le faire ou fabrique-le. (LDB 59 l.21)
 - **Tu cherches bien** : ajoute 10 ou 20 au chiffre du tableau. Il faut une journée entière d'achats et de Tests de Ragot, ou une Carrière qui s'y prête, comme Marchand ou Receleur. (LDB 59 l.50)
 - **Le lieu compte** : dans un village de pêcheurs, une barque se trouve toujours. (LDB 59 l.49)
-- **Pendant la création** de ton Personnage, tu achètes sans restriction. (LDB 58 l.9)
+- **Pendant la création** de ton Personnage, tu achètes sans restriction. (LDB 57 l.9)
 
 **Combien en stock ?** Un au village, 1d10 en ville, autant que le MJ veut dans une cité. Le double pour un objet Commun, la moitié pour un Rare, arrondie au-dessus. (LDB 59 l.34)
 
@@ -483,23 +483,23 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 
 ## Commerce de cargaison (MSRC Compagnon ch.11)
 
-**Source : MSRC Compagnon 13 l.1-350** (Chapitre 11 — Règles du commerce)
+**Source : MSRC 40 l.1-293** (Chapitre 11 — Règles du commerce)
 
 ### Règle
 
 #### Acheter › Une cargaison, pas à pas
 
-1. **Y a-t-il quelque chose à vendre ?** Lance 1d100. Oui, si tu fais au plus (Taille + Richesse) × 10. (MSRC 40 l.25)
-2. **Quoi ?** Un des produits du lieu, au hasard. S'il n'en a pas, lance sur la table des cargaisons. (MSRC 40 l.31, MSRC 40 l.33)
-3. **Combien ?** Lance 1d100, arrondis à la dizaine du dessus, et multiplie par Taille + Richesse : c'est l'Encombrement disponible. (MSRC 40 l.37)
-4. **À quel prix ?** Encombrement ÷ 10 × prix de base. (MSRC 40 l.89)
-5. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MSRC 40 l.124)
+1. **Y a-t-il quelque chose à vendre ?** Lance 1d100. Oui, si tu fais au plus (Taille + Richesse) × 10. (MSRC 40 l.23)
+2. **Quoi ?** Un des produits du lieu, au hasard. S'il n'en a pas, lance sur la table des cargaisons. (MSRC 40 l.29, MSRC 40 l.31)
+3. **Combien ?** Lance 1d100, arrondis à la dizaine du dessus, et multiplie par Taille + Richesse : c'est l'Encombrement disponible. (MSRC 40 l.35)
+4. **À quel prix ?** Encombrement ÷ 10 × prix de base. (MSRC 40 l.87)
+5. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MSRC 40 l.122)
 
-- **Un lieu de « Commerce »** : fais l'étape 1 deux fois, la seconde pour une cargaison au hasard. À l'étape 3, inverse le jet et garde le plus grand des deux. (MSRC 40 l.27, MSRC 40 l.33, MSRC 40 l.41)
-- **« Subsistance »** : il n'y a presque rien à vendre. (MSRC 40 l.23, MSRC 40 l.116)
-- **N'en prendre qu'une partie** : 10 % plus cher, et jamais moins de 10 Enc. (MSRC 40 l.128)
+- **Un lieu de « Commerce »** : fais l'étape 1 deux fois, la seconde pour une cargaison au hasard. À l'étape 3, inverse le jet et garde le plus grand des deux. (MSRC 40 l.25, MSRC 40 l.31, MSRC 40 l.39)
+- **« Subsistance »** : il n'y a presque rien à vendre. (MSRC 40 l.21, MSRC 40 l.114)
+- **N'en prendre qu'une partie** : 10 % plus cher, et jamais moins de 10 Enc. (MSRC 40 l.126)
 
-**Le marchand** a 2d10 + 30 en Marchandage. (MSRC 40 l.126)
+**Le marchand** a 2d10 + 30 en Marchandage. (MSRC 40 l.124)
 
 #### Acheter › Taille et Richesse d'un lieu
 
@@ -510,19 +510,19 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 | Ville | jusqu'à 10 000 | 3 |
 | Grande ville | plus de 10 000 | 4 |
 
-(MSRC 40 l.45-49)
+(MSRC 40 l.43-47)
 
-**Richesse.** Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (MSRC 40 l.53-59)
+**Richesse.** Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (MSRC 40 l.51-57)
 
 #### Vendre › Trouver un acheteur
 
-**Lance 1d100.** Oui, si tu fais au plus Taille × 10, ou Taille × 10 + 30 dans un lieu de « Commerce ». Raté : relance une fois en proposant la moitié. (MSRC 40 l.142)
+**Lance 1d100.** Oui, si tu fais au plus Taille × 10, ou Taille × 10 + 30 dans un lieu de « Commerce ». Raté : relance une fois en proposant la moitié. (MSRC 40 l.140)
 
-**Où ça ne marche pas :** (MSRC 40 l.136-140)
+**Où ça ne marche pas :** (MSRC 40 l.134-138)
 
-- **Là où tu l'as achetée**, avant une semaine. (MSRC 40 l.140)
-- **Là où on en produit**, sauf un vin ou une eau-de-vie supérieurs : il y a toujours preneur pour 1d10 Enc. (MSRC 40 l.138)
-- **Dans un hameau**, sauf des vivres au printemps. Dans un village, le MJ peut accepter 1d10 Enc d'autre chose. (MSRC 40 l.136)
+- **Là où tu l'as achetée**, avant une semaine. (MSRC 40 l.138)
+- **Là où on en produit**, sauf un vin ou une eau-de-vie supérieurs : il y a toujours preneur pour 1d10 Enc. (MSRC 40 l.136)
+- **Dans un hameau**, sauf des vivres au printemps. Dans un village, le MJ peut accepter 1d10 Enc d'autre chose. (MSRC 40 l.134)
 
 #### Vendre › L'offre
 
@@ -534,21 +534,21 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 | 4 | 5 % de plus |
 | 5 | 10 % de plus |
 
-(MSRC 40 l.146-152)
+(MSRC 40 l.144-150)
 
-**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MSRC 40 l.154)
+**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MSRC 40 l.152)
 
-**Du métal, là où on le travaille** : 10 % de plus. (MSRC 40 l.112)
+**Du métal, là où on le travaille** : 10 % de plus. (MSRC 40 l.110)
 
-**S'en débarrasser.** La moitié du prix de base, sans chercher, dans un lieu de « Commerce ». (MSRC 40 l.156)
+**S'en débarrasser.** La moitié du prix de base, sans chercher, dans un lieu de « Commerce ». (MSRC 40 l.154)
 
 #### Vendre › Suivre une rumeur
 
-1. **Dans une auberge**, Test de Ragot (−10). (MSRC 40 l.176)
-2. **Réussi** : le MJ choisit un lieu au hasard, puis lance sur la table. (MSRC 40 l.176)
-3. **Vends là-bas la bonne marchandise** : autant que tu veux, au double du prix de base. (MSRC 40 l.176)
+1. **Dans une auberge**, Test de Ragot (−10). (MSRC 40 l.174)
+2. **Réussi** : le MJ choisit un lieu au hasard, puis lance sur la table. (MSRC 40 l.174)
+3. **Vends là-bas la bonne marchandise** : autant que tu veux, au double du prix de base. (MSRC 40 l.174)
 
-Table : MSRC 40 l.276-295
+Table : MSRC 40 l.274-293
 
 #### Marchandises › Prix de base
 
@@ -561,7 +561,7 @@ Table : MSRC 40 l.276-295
 | Produits de luxe | 50 | 50 | 50 | 50 |
 | Vivres | 1 | 0,5 | 0,25 | 0,5 |
 
-(MSRC 40 l.82-87, MSRC 40 l.89)
+(MSRC 40 l.80-85, MSRC 40 l.87)
 
 #### Marchandises › Prix de base des denrées de Tilée
 
@@ -587,11 +587,11 @@ Agrumes, olives et poisson salé peuvent remplacer les vivres, et la pierre le m
 | 8–9 | Excellent | 6 |
 | 10 | Supérieur | 12 |
 
-(MSRC 40 l.95-102, MSRC 40 l.162)
+(MSRC 40 l.93-100, MSRC 40 l.160)
 
-**Le MJ lance en secret.** Un marchand malhonnête annonce mieux que ce qu'il vend. Test d'Évaluation (+0) pour connaître la vraie qualité, ou (+20) avec 50 ou plus en Résistance à l'alcool. Raté : le MJ te trompe, d'autant plus que tu as raté. (MSRC 40 l.93)
+**Le MJ lance en secret.** Un marchand malhonnête annonce mieux que ce qu'il vend. Test d'Évaluation (+0) pour connaître la vraie qualité, ou (+20) avec 50 ou plus en Résistance à l'alcool. Raté : le MJ te trompe, d'autant plus que tu as raté. (MSRC 40 l.91)
 
-**Une région renommée**, comme Kemperbad : deux lignes plus bas dans la table. (MSRC 40 l.93)
+**Une région renommée**, comme Kemperbad : deux lignes plus bas dans la table. (MSRC 40 l.91)
 
 #### Marchandises › Une cargaison au hasard
 
@@ -605,7 +605,7 @@ Agrumes, olives et poisson salé peuvent remplacer les vivres, et la pierre le m
 | Vin, eau-de-vie | 56–75 | 75–85 | 81–95 | 61–95 |
 | Laine | 76–00 | 86–00 | 96–00 | 96–00 |
 
-(MSRC 40 l.71-76)
+(MSRC 40 l.69-74)
 
 #### Marchandises › Ce que vend chaque lieu du Reikland
 
@@ -681,7 +681,7 @@ Agrumes, olives et poisson salé peuvent remplacer les vivres, et la pierre le m
 | Wörlitz | 2 | 2 | Vivres |
 | Wurfel | 1 | 2 | Vivres |
 
-(MSRC 40 l.180-211, MSRC 40 l.213-240, MSRC 40 l.244-251, MSRC 40 l.255-263)
+(MSRC 40 l.178-209, MSRC 40 l.211-238, MSRC 40 l.242-249, MSRC 40 l.253-261)
 
 ### Preuves
 
@@ -711,7 +711,7 @@ Ces règles s'appliquent principalement dans le contexte du **voyage en barge su
 | Ville | Jusqu'à 10 000 | 3 |
 | Grande ville | > 10 000 | 4 |
 
-> Les prix du commerce de cargaison sont exprimés entièrement **en Couronnes d'or** pour simplifier les calculs (convertir avec LDB 57 si nécessaire).
+> Les prix du commerce de cargaison sont exprimés entièrement **en Couronnes d'or** pour simplifier les calculs (convertir avec LDB 58 si nécessaire).
 
 ### Étape 1 — Disponibilité d'une cargaison
 
@@ -778,11 +778,11 @@ Taille disponible = **(Taille + Richesse) × résultat 1d100**, arrondi à la di
 
 ### Étape 4 — Marchandage à l'achat
 
-Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages peuvent négocier le prix », MSRC 40 l.124) : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 40 l.124) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
+Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages peuvent négocier le prix », MSRC 40 l.122) : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 40 l.122) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
 
 **Compétence Marchandage d'un marchand classique** : 32–50 (lancer 2d10+30 ou choisir).
 
-**Achat partiel** (< 10 PE refusé) : le prix de base par 10 PE est augmenté de **+10 %** pour compenser (MSRC 40 l.128). Ordre de composition : la base est majorée, puis le prix est négocié (`(1 + 10 %) × (1 + variation du Marchandage)`, `prixDuLotDeCargaison`).
+**Achat partiel** (< 10 PE refusé) : le prix de base par 10 PE est augmenté de **+10 %** pour compenser (MSRC 40 l.126). Ordre de composition : la base est majorée, puis le prix est négocié (`(1 + 10 %) × (1 + variation du Marchandage)`, `prixDuLotDeCargaison`).
 
 ### Vente de la cargaison
 
@@ -791,7 +791,7 @@ Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages p
 - Un emplacement **ne demande pas** ce qu'il produit lui-même (exception : vin/eau-de-vie Supérieur → toujours d10 PE d'acheteurs).
 - Interdiction de vendre à l'emplacement d'achat (attendre 1 semaine minimum, ou se déplacer).
 
-**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : au choix, proposer la moitié de la cargaison et relancer (MSRC 40 l.142).
+**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : au choix, proposer la moitié de la cargaison et relancer (MSRC 40 l.140).
 
 **Offre de l'acheteur (Mise à prix)** selon la Richesse de l'emplacement :
 
@@ -803,11 +803,11 @@ Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages p
 | 4 — Prospère | +5 % |
 | 5 — Florissant | +10 % |
 
-La colonne « Description » est décalée d’un rang dans la table de Mise à prix (MSRC 40 l.146-152), et l’exemple de Kemperbad (Prospère, indice 4, +5 %, MSRC 40 l.170) confirme la lecture par indice avec les libellés de la table d’Indice de richesse (MSRC 40 l.51-59). [#1664](https://github.com/MyEdO/game/issues/1664)
+La colonne « Description » est décalée d’un rang dans la table de Mise à prix (MSRC 40 l.144-150), et l’exemple de Kemperbad (Prospère, indice 4, +5 %, MSRC 40 l.168) confirme la lecture par indice avec les libellés de la table d’Indice de richesse (MSRC 40 l.49-57). [#1664](https://github.com/MyEdO/game/issues/1664)
 
-Puis Test opposé de **Marchandage**, facultatif (MSRC 40 l.154), pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
+Puis Test opposé de **Marchandage**, facultatif (MSRC 40 l.152), pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
 
-**Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 40 l.154).
+**Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 40 l.152).
 
 **Vente d'urgence** (cargaison invendable, lieu Commerce) : toujours possible pour **½ prix de base**.
 
@@ -1616,9 +1616,9 @@ Une bouteille d'alcool fait 8 doses, une bouteille de vin 5 verres. (TAV 16 l.31
 | Belle carte, repas de qualité | Le double |
 | Grande carte | Le triple |
 
-(TAV 16 l.95, TAV 16 l.105, TAV 16 l.113, TAV 16 l.123, TAV 16 l.133, TAV 16 l.139)
+(TAV 16 l.95, TAV 16 l.105, TAV 16 l.113, TAV 16 l.123, TAV 16 l.131, TAV 16 l.137)
 
-- **Une carte** propose ragoûts, plats simples et repas aux prix normaux. (TAV 16 l.127-129)
+- **Une carte** propose ragoûts, plats simples et repas aux prix normaux. (TAV 16 l.127-127)
 - **Vivre d'en-cas** : autant de jours que ton Bonus d'Endurance, puis des Tests contre la faim. Le ragoût, lui, nourrit. (TAV 16 l.89, TAV 16 l.99)
 
 #### Boire, manger, dormir › Dormir
@@ -1662,9 +1662,9 @@ Chaque boisson a son prix et son Test de Résistance à l'alcool (`TAV 16 l.7-77
 | Ragoût | 4 sc | oui | `TAV 16 l.97-105` |
 | Plat simple | 10 sc | oui | `TAV 16 l.107-113` |
 | Repas | 1/– | oui | `TAV 16 l.115-123` |
-| Menu | ragoût, plat simple ou repas au prix normal | oui | `TAV 16 l.125-129` |
-| Menu fin | repas fins au double du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.131-135` |
-| Menu somptueux | le triple du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.137-141` |
+| Menu | ragoût, plat simple ou repas au prix normal | oui | `TAV 16 l.125-127` |
+| Menu fin | repas fins au double du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.129-133` |
+| Menu somptueux | le triple du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.135-139` |
 
 **En-cas et faim** (`TAV 16 l.89`) : « could do so for a number of days equal to their Toughness Bonus but have to test for Starvation if they persist beyond this time without proper food ». **Lecture du jeu** : passé ce nombre de journées de suite, un en-cas ne couvre plus la journée ; la faim commence, et son premier Test vient après deux jours sans nourriture (`LDB 18 l.340`, [Faim et Soif](traumatisme.md#13-faim-et-soif)). Un en-cas ne lève pas une faim commencée ; un vrai repas ou une ration remet le compte à zéro.
 
@@ -1723,11 +1723,11 @@ Fair Price: 1/- : `TAV 16 l.123`.
 
 > « A menu consists of a variety of food, enabling patrons to buy » — TAV 16 l.127
 
-> « either stews, simple meals, or meals at normal prices. » — TAV 16 l.129
+> « either stews, simple meals, or meals at normal prices. » — TAV 16 l.127
 
-> « Prepared by a trained cook, a fine menu consists of fine quality meals at double the normal price. Not only will the food be expertly prepared, but it will be served with side dishes and a sweet dessert. Fine quality snacks and stews will also be available. » — TAV 16 l.133
+> « Prepared by a trained cook, a fine menu consists of fine quality meals at double the normal price. Not only will the food be expertly prepared, but it will be served with side dishes and a sweet dessert. Fine quality snacks and stews will also be available. » — TAV 16 l.131
 
-> « A lavish menu consists of dishes prepared from the finest ingredients and cooked by some of the best chefs in the Empire. This food is excellent but costs three times the usual price. Fine quality snacks and stews will also be available, though the proprietors may expect them to be consumed as part of a meal and may regard a guest who lives on such food as tight-fisted and déclassé. » — TAV 16 l.139
+> « A lavish menu consists of dishes prepared from the finest ingredients and cooked by some of the best chefs in the Empire. This food is excellent but costs three times the usual price. Fine quality snacks and stews will also be available, though the proprietors may expect them to be consumed as part of a meal and may regard a guest who lives on such food as tight-fisted and déclassé. » — TAV 16 l.137
 
 > « Poor meals tend to be the same sort of food as regular meals but may be noticeably stale, made with fewer ingredients, or served undercooked or burned. Bacteria and mould can propagate in such food and make people ill. Poor quality drinks do not tend to harbour infection due to their alcoholic content but may still cause illness due to poisonous chemicals or a nauseating taste. » — TAV 17 l.7
 
@@ -1743,7 +1743,7 @@ Fair Price: 1/- : `TAV 16 l.123`.
 
 > « **Fair Price:** 14/- per night per room. » — TAV 18 l.27
 
-**Sources RAW** : `TAV 16 l.5-141`, `TAV 17 l.7-11`, `TAV 18 l.11-35`.
+**Sources RAW** : `TAV 16 l.5-139`, `TAV 17 l.7-11`, `TAV 18 l.11-35`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomieboissons-plats-et-lits-d-une-taverne-tav)
 

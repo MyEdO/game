@@ -70,7 +70,7 @@ import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import type { DefenseDue } from './pendings/defense';
 import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
-import { effectiveSize } from '../engine/size';
+import { tailleCourante } from '../engine/size';
 import { feinteDe } from '../engine/combatFeatures/dispatch';
 import { type RefDesignee } from '../data/schemas/grammaire/ref';
 
@@ -135,7 +135,6 @@ import {
   sansLElanEngage,
   testDeCombatBrut,
 } from './battement';
-import { plural } from './codex/mots/nombres';
 import { humanizeFlow } from './codex/mots/flux';
 import { humanizeOp } from './codex/humanize';
 import { immunityTypes } from '../engine/traits/dispatch';
@@ -198,7 +197,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
 function measureMeters(spec: ManeuverMeasure | null | undefined, ref: Combatant, cat: Catalogue): number | null {
   if (!spec) return null;
   const m = (spec.bonusOf ? bonusDe(ref, spec.bonusOf, undefined, cat) : 0) + (spec.charOf ? effectiveChar(ref, spec.charOf, cat) : 0)
-    + (spec.parTaille?.[effectiveSize(ref.size)] ?? spec.plus ?? 0);
+    + (spec.parTaille?.[tailleCourante(ref)] ?? spec.plus ?? 0);
   return m > 0 ? m : null;
 }
 
@@ -503,7 +502,7 @@ export function resolveManeuver(
 function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: number, projectile: IncantationDuProjectile | undefined, hero: Combatant, cat: Catalogue): Record<string, string> | undefined {
   if (!trousDeLEnjeu({ dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: def.id }, cat)?.length) return undefined;
   const contre = indiceContre(attacker, indice, projectile, hero, cat);
-  const immunites = immunityTypes(hero.traits, cat);
+  const immunites = immunityTypes(hero, cat);
   const rounds = roundsDeLaFumee(attacker, def, cat);
   const subi = maneuverEffects(def).map((e) => humanizeFlow(reecrireFlow(
     reecrireLesOps(e.flow, (o) => (o.op === 'wounds' ? { ...o, amount: resolveFormula(o.amount, attacker, undefined, contre, undefined, undefined, undefined, undefined, cat) } : o)),
@@ -515,7 +514,7 @@ function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: nu
   return {
     consequence: subi || t('manv.enjeu.sansEffet'),
     fumee: rounds ? t('manv.enjeu.fumee', {
-      rounds, unite: plural(rounds, t('codex.unite.round'), t('codex.unite.rounds')),
+      rounds,
       suffocation: def.suffocation ? t('manv.enjeu.suffocation', { effet: humanizeOp({ op: 'suffocate' }, cat) }) : '',
     }) : '',
   };

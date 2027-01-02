@@ -68,6 +68,7 @@
       "produits-de-luxe-mer": 1
     },
     "cosmopolite": true,
+    "taxeDesVentesPct": 2,
     "dirigeant": "Le Directorat",
     "descRef": {
       "book": "mer-des-griffes",

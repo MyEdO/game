@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-/** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.43-49 */
+/** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.41-47 */
 
 const MARCHE: MarcheDAuteur = { produits: ['vivres'] };
 const lieu = (over: Partial<MapPlace>): MapPlace => ({ id: lieuDeTest('l'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's' }, ...over });
@@ -25,8 +25,8 @@ function marcheAuLieu(place: MapPlace) {
 /** Les chemins des refus que le schéma du lieu oppose à `place`. */
 const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
-describe('Taille du lieu (MSRC 40 l.43-49)', () => {
-  it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 40 l.23-25)', () => {
+describe('Taille du lieu (MSRC 40 l.41-47)', () => {
+  it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 40 l.21-23)', () => {
     const market = marcheAuLieu(lieu({ taille: 3, richesse: 2, market: MARCHE }));
     expect([market?.taille, market && availabilityPct(market)]).toEqual([3, 50]);
   });

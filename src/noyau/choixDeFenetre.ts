@@ -123,7 +123,7 @@ import { battleSceneById, refusDAlea, refusDeMelee } from './chocDeBataille';
 import { herosQuiSePostent, postesDeBataille, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
-import { actFirstIds } from './turnEconomy';
+import { actAfterIds, actFirstIds, precedentDuPlace } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { libelleDeDifficulte, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -154,7 +154,6 @@ import {
   aCommander,
   aComposer,
   aCout,
-  activiteChoisie,
   activitesComposables,
   aDicter,
   aBrasser,
@@ -210,6 +209,7 @@ import {
   bornesDeLApport,
   creanceAReglerPar,
   sourcesDeLaComposition,
+  travailChoisi,
 } from './vocabulaireDesChoix';
 import {
   cleDEntrainement,
@@ -325,7 +325,7 @@ const qualite = (id: string, cat: Catalogue, refus: RaisonDuRefus | null = null)
 interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue, h: Combatant, def: ActivityDef) => readonly string[] }
 /** L'Artisanat vise les Atouts, les Défauts, les capacités magiques (`capacitesDeLOuvrage`) et les matières (`matieresDeLObjet`) ; une gravure, une des runes
  *  apprises, l'objet choisi (`runesApprises`) ; une commande, celles que son artisan sait forger (`capacitesACommander`) ; l'objet à composer, les Atouts seuls.
- *  LDB 23 l.93 ; ADE II 21 l.25-36, l.83 ; AA 85 l.54 ; ZI 48 l.11-21, l.55-65 ; DPG 33 l.7 */
+ *  LDB 23 l.93 ; ADE II 21 l.25-36, l.83 ; AA 85 l.54 ; ZI 48 l.11-19, l.53-63 ; DPG 33 l.7 */
 const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts), ...matieresDeLObjet(entreeDe('trappings', c.ouvrage, cat), cat)]; } },
   { lue: aGraver, offertes: (c, cat, h) => (c.cibles.itemUid !== undefined && !c.atouts.length ? runesApprises(h, cat) : []) },
@@ -463,10 +463,10 @@ export const OUVERTS_DU_CHOIX = {
       if (!s.pendingSeaActivities || activitesDuNavireEnResolution(s.pendingSeaActivities) || (pid !== undefined && !hero)) return [];
       return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale, cat).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(s, hero, def)) ?? null))];
     }, (s, pid) => choixDuHeros(s, pid)?.activityId ?? null),
-    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid, cat)?.resolver === 'opportunityTrade' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
+    investir: quantite('activitesEnMer', 'investir', (s, pid, cat) => (herosDeLaSemaine(s, pid) && travailChoisi(s, pid, cat) === 'commerceDOpportunite' ? { min: 0, max: plafondDeMiseDOpportunite(s, pid) } : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
     cacher: quantite('activitesEnMer', 'cacher', (s, pid, cat) => {
       const hero = herosDeLaSemaine(s, pid);
-      return hero && activiteChoisie(s, pid, cat)?.resolver === 'seaChart' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
+      return hero && travailChoisi(s, pid, cat) === 'cartographierLaMer' ? { min: 0, max: plafondDePlanque(s, hero) } : null;
     }, (s, pid) => choixDuHeros(s, pid)?.stashGold ?? 0),
   },
   // LDB 59 l.43-60
@@ -569,6 +569,7 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 17 l.25, LDB 11 l.97-103
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
+    agirApres: reglage('debutDuRound', 'agirApres', (s) => actAfterIds(s).map((id) => combattant(s, id)), precedentDuPlace),
     viser: reglage('debutDuRound', 'viser', (s, _pid, cat) => {
       if (s.preemptAiming) return [ouverte(null, t('valeur.viser.aucun', { nom: nomDuPorteur(s, s.preemptAiming) }))];
       const declares = s.battle?.tirsRapides ?? [];
@@ -643,11 +644,11 @@ export const OUVERTS_DU_CHOIX = {
       liste: (h, def, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).traitsPsy,
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),
     }),
-    // LDB 23 l.128 ; ADE3 70 l.17 ; VDM 13 l.19
+    // LDB 23 l.128 ; ADE3 70 l.15 ; VDM 13 l.19
     animal: (s, pid, cat) => {
       const lu = composee(s, pid, duCatalogue, cat);
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
-      const auFamilier = lu && opsDeReussite(lu.def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier);
+      const auFamilier = lu && opsDeReussite(lu.def).some((o) => o.op === 'activiteOfferte' && o.auFamilier);
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
         lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {
@@ -732,7 +733,7 @@ export const OUVERTS_DU_CHOIX = {
     creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
       const lu = financee(s, pid, cat);
       const etat = { ...s, catalogue: cat };
-      return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
+      return lu ? lu.niveau.creanciers.map(({ nom, qualite }) => ouverte(nom, t('valeur.creancier', { nom, qualite }), refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
     // ADE3 11 l.19
     competence: reglage('interlude', 'competence', (s, pid, cat) => {
@@ -782,7 +783,7 @@ export const OUVERTS_DU_CHOIX = {
       ];
     }),
   },
-  // MDG 81 l.13-92, MSRC 40 l.126-156
+  // MDG 81 l.13-92, MSRC 40 l.124-154
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   preparatifs: {

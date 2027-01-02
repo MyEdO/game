@@ -2,6 +2,7 @@
  * Ce qu'un coup fait aux AUTRES attend le Destin de sa victime : « Comment ça a pu rater ? » (LDB 17 l.32) le fait tomber
  * avec le coup ; « Meurs un autre jour » (l.31), le refus, ou un porteur sans Destin le gardent. #2965
  */
+import { applyOps } from '../engine/ops';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroDuDuel, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
@@ -24,6 +25,7 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -94,6 +96,15 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     });
   }
 
+  it.each([['eviter', 4], ['survivre', 4], ['accepter', 3]] as const)('l’attaquant au Cœur de traître gagne le Destin que son coup fait perdre : %s (LDB 46 l.79)', (issue, attendu) => {
+    const { banc, H, E } = duel();
+    E.fate = 3;
+    applyOps(E, [{ op: 'regainDeFortune', jusqua: 'intermedeOuTrahison', rendTout: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue });
+    coupLetal(banc, H, E);
+    trancher(banc, H, issue);
+    expect(vivant(banc, E.id).fate).toBe(attendu);
+  });
+
   for (const groupe of [false, true]) {
     it.each([['eviter', 1], ['survivre', 0], ['accepter', 1]] as const)(`l’échange perdu par E, dont le Critique tue H, garde son issue${groupe ? ', réserves de camp' : ''} (LDB 14 l.3, l.217) : %s`, (issue, deH) => {
       const { banc, H, E } = duel({ 'combat-aa-avantage-groupe': groupe });
@@ -138,7 +149,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.769 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
     const { banc, H, E } = duel({ 'combat-cible-inconsciente': 'mort-auto' }, fate);
     poserLEtat(H, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
-    const res = { hit: true, autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
+    const res = naitreLaTouche({ autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, MELEE, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
     if (issue) trancher(banc, H, issue);
     expect(elanDe(vivant(banc, E.id))).toBe(gagne);

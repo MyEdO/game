@@ -24,7 +24,6 @@ const AUTHORE = 'libellé AUTHORÉ optionnel : un défaut d’affichage de donn�
 const SANS_ARME = 'arme absente : l’absence EST l’état affiché (mains nues, arme non désignée), pas une identité masquée';
 const CHOIX_OUVERT = 'création en cours : le choix reste OUVERT et l’écran le dit — aucune entité absente';
 const PRIMITIVE = 'corps d’une primitive d’absence : le repli nommé EST sa définition, tout lecteur passe par elle';
-const OUTILLAGE = 'outillage (recette `__wfrp`, galerie QC, diagnostic dev, relais réseau) : aucun flux de jeu';
 
 /** `fichier|texte du site` → raison. */
 const EXEMPTES = new Map<string, string>([
@@ -32,12 +31,11 @@ const EXEMPTES = new Map<string, string>([
   ["src/noyau/effets/effetsDuCorps.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/editeur/pion.ts|enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`)', AUTHORE],
-  ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
   ['src/noyau/combat/testsSubis.ts|step.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/combat/etapesDeLaCasse.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
+  ['src/noyau/jetsEnVue.ts|step.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/tiragesDuBrouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
   ['src/noyau/piloteDeCascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
 ]);

@@ -23,6 +23,7 @@ import { lameLedCapKmh } from '../engine/mountTravel';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { TABLES_D_ETAPE } from '../engine/profilsDeVoyageDeTest.testkit';
+import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
 import { banc, BOURG_B, hero, jalonsDe, map, poserLeBanc, ration, setup, sleepThroughHalt } from './voyage.testkit';
 
 poserLeBanc();
@@ -120,9 +121,10 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
     expect(exposed).toBe(true);
   });
 
-  it('saison froide + Exposition RATÉE : le Rhume commun contracté en route se DÉCLARE à la Phase d’arrivée (EDOC 052 l.45, EDOC 055 l.13)', () => {
+  it('saison froide + Exposition RATÉE : la maladie contractée en route se DÉCLARE à la Phase d’arrivée (EDOC 052 l.43, EDOC 055 l.13)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
+    banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
     let sick: { id: string; phase: string; minutesLeft: number; durationMinutes: number } | undefined;
     for (let seed = 1; seed <= 40 && !sick; seed++) {
       seedBattleRng(seed);
@@ -130,7 +132,7 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
       banc.setState({ gameTime: campaignStart() }); // fin Jahrdrung = printemps, saison froide
       banc.getState().partirEnVoyage('r1', 'pied');
       draineCascade(banc.getState);
-      sick = (banc.getState().party[0].diseases ?? []).find((d) => d.id === 'rhume-commun');
+      sick = (banc.getState().party[0].diseases ?? []).find((d) => d.id === MALADIE_DE_TEST.id);
     }
     expect(sick, 'aucune Exposition ratée en saison froide sur 40 graines').toBeDefined();
     // Le trajet (12 km à pied) tient dans la journée : le groupe est ARRIVÉ à destination…
@@ -139,24 +141,25 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
     // en place du reste d'incubation, ligne au journal.
     expect(sick!.phase).toBe('active');
     expect(sick!.minutesLeft).toBe(sick!.durationMinutes);
-    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: banc.getState().party[0].id, camp: 'groupe', id: 'rhume-commun', issue: 'declaree', valeur: 1 });
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: banc.getState().party[0].id, camp: 'groupe', id: MALADIE_DE_TEST.id, issue: 'declaree', valeur: 1 });
   });
 
-  it('ré-exposition d’un héros déjà enrhumé : la durée du Rhume est PROLONGÉE de 1d10 jours (EDOC 052 l.75)', () => {
+  it('ré-exposition d’un héros déjà malade : la durée de la maladie est PROLONGÉE de 1d10 jours (EDOC 052 l.73)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
+    banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
     const JOUR = 24 * 60;
     let mesure: { avant: number; apres: number } | undefined;
     for (let seed = 1; seed <= 40 && !mesure; seed++) {
       seedBattleRng(seed);
-      // Rhume DÉJÀ actif au départ (5 jours restants) : il ne se re-contracte pas, il s'allonge.
+      // La maladie DÉJÀ active au départ (5 jours restants) : il ne se re-contracte pas, il s'allonge.
       const porteur = hero({ travelRole: { activityId: 'recuperer' } });
-      porteur.diseases = [{ id: 'rhume-commun', symptoms: [], phase: 'active', minutesLeft: 5 * JOUR, durationMinutes: 5 * JOUR }];
+      porteur.diseases = [{ id: MALADIE_DE_TEST.id, symptoms: [], phase: 'active', minutesLeft: 5 * JOUR, durationMinutes: 5 * JOUR }];
       setup(map({ km: 12, perilDie: 0 }), [porteur]);
       banc.setState({ gameTime: campaignStart() });
       banc.getState().partirEnVoyage('r1', 'pied');
       draineCascade(banc.getState);
-      const dz = (banc.getState().party[0].diseases ?? []).find((d) => d.id === 'rhume-commun')!;
+      const dz = (banc.getState().party[0].diseases ?? []).find((d) => d.id === MALADIE_DE_TEST.id)!;
       if (dz.durationMinutes > 5 * JOUR) mesure = { avant: 5 * JOUR, apres: dz.durationMinutes };
     }
     expect(mesure, 'aucune Exposition ratée sur 40 graines').toBeDefined();
@@ -164,7 +167,7 @@ describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
     expect(jours).toBeGreaterThanOrEqual(1);
     expect(jours).toBeLessThanOrEqual(10);
     expect(Number.isInteger(jours)).toBe(true);
-    expect(banc.getState().journal.map(donneeDe)).toContainEqual(expect.objectContaining({ genre: 'dureeDeMaladie', id: 'rhume-commun', valeur: jours }));
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(expect.objectContaining({ genre: 'dureeDeMaladie', id: MALADIE_DE_TEST.id, valeur: jours }));
   });
 
   it('porte « Plein air » : un héros réussit Plein air → le groupe SAUTE le Test d’Exposition (EDOC 053 l.15)', () => {

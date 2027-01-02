@@ -132,7 +132,7 @@ function vendreCeQuiEncombre(actions: ActionsDuNoyau, get: Get, compagnie: IdDeC
 
 /** Le membre `heroId`, qui tient sa bourse (`tientSaBourse`), porte et prend en main ce qu'il possède (`porterSiPossible`, `tenirSiMieux`), vend ce qui l'encombre (`vendreCeQuiEncombre`), fait
  *  réparer ce qu'il a d'abîmé (`faireReparer`) puis achète aux étals du lieu chaque objet qui manque à son plan (`objetsManquants`), une munition sous son lot plein comprise (`sansLotEntame`), ceux de son niveau puis des suivants (`niveauxAEquiper`), porté ou tenu, puis, équipé pour son niveau, chaque dotation du suivant qui lui cocherait une case (`objetsACocher`), la moins chère d'abord, tant que sa bourse
- *  garde une semaine de vie (`coutDUneSemaine`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 57 l.36 ; CRB 018 l.25 ; MyEdO/game#7875 */
+ *  garde une semaine de vie (`coutDUneSemaine`) ; un objet absent ou trop cher attend, comme ce que paie la réserve de la bande (`LigneDAchat.coffre`), où seul le pilote puise. LDB 58 l.36 ; CRB 018 l.25 ; MyEdO/game#7875 */
 export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: string): void {
   const membre = () => garanti(membreParId(get(), heroId), heroId, 'membre à gages');
   const { catalogue } = get();
@@ -286,7 +286,7 @@ export const TABLES = {
     [DE_DU_PLAN]: (get, set, step) => {
       const [suite] = step.meta?.planSuivi ?? [];
       if (!suite || !get().pendingCascade?.participants.some((x) => x.id === step.id)) return;
-      const cle = String(garanti(step.meta?.opsDeCle, step.id, 'clé du dé'));
+      const cle = garanti(step.meta?.opsDeCle, step.id, 'clé du dé');
       const { roll } = garanti(step.de?.result, step.id, 'dé tombé');
       confierLaSuite(set, [{ ...suite, reprise: { ...suite.reprise, faces: { ...suite.reprise.faces, [cle]: roll } } }]);
     },

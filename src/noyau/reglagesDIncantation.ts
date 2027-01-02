@@ -72,10 +72,20 @@ const LANCEUR_AU_CHOIX = [
   { id: 'tous', affects: undefined },
 ] satisfies readonly { id: 'sansLanceur' | 'tous'; affects: Condition | undefined }[];
 
-/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`). */
+/** HEPG 36 l.61 */
+const UNE_OU_ZONE = [
+  { id: 'zone', affects: undefined },
+  { id: 'une', affects: undefined, auCentre: true },
+] satisfies readonly { id: 'zone' | 'une'; affects: undefined; auCentre?: true }[];
+
+const CHOIX_DE_CIBLES: Record<NonNullable<Extract<SpellData['target'], { kind: 'area' }>['choixDeCibles']>, readonly { id: 'allies' | 'ennemis' | 'sansLanceur' | 'tous' | 'zone' | 'une'; affects: Condition | undefined; auCentre?: true }[]> = {
+  camp: CAMPS_AU_CHOIX, lanceur: LANCEUR_AU_CHOIX, uneOuZone: UNE_OU_ZONE,
+};
+
+/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`) ; `auCentre` : celui seul qui se tient sur la case visée. */
 export function choixDeCiblesDuSort(cible: SpellData['target']) {
   if (cible?.kind !== 'area' || !cible.choixDeCibles) return [];
-  return (cible.choixDeCibles === 'camp' ? CAMPS_AU_CHOIX : LANCEUR_AU_CHOIX).map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
+  return CHOIX_DE_CIBLES[cible.choixDeCibles].map(({ id, ...choix }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), ...choix }));
 }
 
 /** Options désignables de l'incantation en combat. */
@@ -127,7 +137,7 @@ export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: 
   const pc = incantationCourante(s);
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
   const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
-  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? garanti(etape.meta?.sort, etape.id, 'Sort de l’étape') : undefined), cat);
   if (!lanceur || !sort) return [];
   const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : canauxDeFocalisation(lanceur, sort, cat);
   return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));

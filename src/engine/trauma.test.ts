@@ -29,7 +29,7 @@ const fiche = (id: string, label: string, opt: Partial<Fiche> = {}): Fiche => ({
   id, type: 'traumas', label, desc: `Séquelle de test : ${label}.`, source, ...opt,
 });
 const fracture = (zone: string, severity: 'mineur' | 'majeur', ops: Fiche['ops'] = []): Fiche =>
-  fiche(`fracture-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Fracture témoin ${zone}`, { kind: 'fracture', gravite: severity, ops });
+  fiche(`fracture-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Fracture témoin ${zone}`, { kind: 'fracture', gravite: severity, difficulteDeGuerison: severity === 'mineur' ? 'accessible' : 'intermediaire', ops });
 const dechirure = (zone: string, severity: 'mineur' | 'majeur', ops: Fiche['ops'] = []): Fiche =>
   fiche(`dechirure-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Déchirure témoin ${zone}`, { kind: 'dechirure', gravite: severity, ops });
 const demiMouvement = { op: 'moveScale', num: 1, den: 2 } as const;

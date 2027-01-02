@@ -188,25 +188,20 @@
       "y": 6
      },
      "decor": {
-      "id": "tonneau"
+      "id": "bitte-d-amarrage"
      },
      "label": "Appareiller vers l’îlot",
      "usable": {
       "actions": [
        {
-        "id": "fouiller",
+        "id": "larguer-les-amarres",
+        "label": "Larguer les amarres",
         "flow": {
-         "kind": "sequence",
-         "etapes": [
-          {
-           "kind": "effet",
-           "effet": {
-            "type": "openWorldMap"
-           }
-          }
-         ]
-        },
-        "unique": true
+         "kind": "effet",
+         "effet": {
+          "type": "openWorldMap"
+         }
+        }
        }
       ]
      }

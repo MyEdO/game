@@ -11,7 +11,7 @@ import type { Applique } from '../../engine/faits';
 import { trancherLaRelache } from './journee';
 import { reparerPourDeBon } from './reparationPermanente';
 import { reparerAuPort } from './reparationAuPort';
-import { reparerParLeGroupe, portCareenVessel, installerLAmelioration } from './chantier';
+import { reparerParLeGroupe, reparerAvecLEquipage, portCareenVessel, installerLAmelioration } from './chantier';
 import type { IdDePossession, IdDeTraitNaval, IdDeVehicule } from '../designations';
 import type { GestesDe } from '../classesDesActions';
 
@@ -28,6 +28,8 @@ export interface ActionsDuVoyageEnMer {
   reparerLeNavire: (vehiculeUid?: IdDePossession) => void;
   /** Le groupe répare lui-même la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu, par un Test de Métier. MDG 69 l.5-7 ; MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
   reparerParLeGroupe: (vehiculeUid?: IdDePossession) => void;
+  /** L'équipage répare la coque du navire de campagne au chantier du port, par un Test d'équipage d'Entretien. MDG 73 l.61-67 */
+  reparerAvecLEquipage: () => void;
   /** Le groupe répare son appareil avec les moyens du bord, ou les avaries du véhicule possédé `vehiculeUid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 044 l.72-105, EDOC 047 l.46 */
   reparerEnRoute: (vehiculeUid?: IdDePossession) => void;
   /** Carène en cale sèche (Salissures, MDG 62 l.40-49). */
@@ -40,6 +42,7 @@ export interface ActionsDuVoyageEnMer {
 export const gestes = {
   reparerLeNavire: { classe: 'monde', sujets: [] },
   reparerParLeGroupe: { classe: 'monde', sujets: [] },
+  reparerAvecLEquipage: { classe: 'monde', sujets: [] },
   reparerEnRoute: { classe: 'monde', sujets: [] },
   carenerLeNavire: { classe: 'monde', sujets: [] },
   installerLAmelioration: { classe: 'monde', sujets: [] },
@@ -54,6 +57,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
       else reparerAuPort(get, set);
     },
     reparerParLeGroupe: (vehiculeUid) => (vehiculeUid === undefined ? reparerParLeGroupe(get, set) : reparerPourDeBon(get, set, 'groupe', vehiculeUid)),
+    reparerAvecLEquipage: () => reparerAvecLEquipage(get, set),
     reparerEnRoute: (vehiculeUid) => reparerEnRoute(get, set, vehiculeUid),
     carenerLeNavire: () => portCareenVessel(get, set).forEach((l) => get().ecrireAuJournal(l)),
     installerLAmelioration: (traitId, units, modele, vehicule, parLeGroupe) => installerLAmelioration(get, set, traitId, units, modele, vehicule, parLeGroupe),

@@ -17,7 +17,6 @@ import { projetEdite, sceneEditee, type Segment, type SessionDEdition } from './
 import { zonesDeLEditeur } from './hote/editeur/vues';
 import {
   memePartie,
-  uneFoisParPartie,
 } from './formulaireJoue.testkit';
 import { careers, creatureTemplates, psychologies } from './data';
 import { estUnAeronef } from './engine/airNavigation';
@@ -409,6 +408,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   const flow = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLeModificateur(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
+  jouerLeTestCombine(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
   const sousEffet = EFFET_DU_DECOR.slice(0, -'type'.length);
   const references = [
     ['poserEtat', ['etat', 'value']],
@@ -474,6 +474,17 @@ function jouerLeModificateur(s: SessionDEdition, flux: string, out: EcritureJoue
   const test = jouer(s, gesteDuChoix(s, `${flux}kind`, (v) => estObjet(v) && v.kind === 'test'));
   const modificateurs = `${flux}test/modificateurs/`;
   jouerLEtatLu(presser(test, premierBouton(test, `${modificateurs}ajouter`)), `${modificateurs}0/when/`, out);
+}
+
+/** Les branches partielles du Test du flux d'id `flux`, puis du Test d'une étape de sa séquence, offertes à un Test combiné. LDB 12 l.206 */
+function jouerLeTestCombine(s: SessionDEdition, flux: string, out: EcritureJouee[]): void {
+  const auGenre = (x: SessionDEdition, id: string, genre: string) => jouer(x, gesteDuChoix(x, `${id}kind`, (v) => estObjet(v) && v.kind === genre));
+  const sequence = auGenre(s, flux, 'sequence');
+  const avecEtape = presser(sequence, premierBouton(sequence, `${flux}etapes/ajouter`));
+  for (const [hote, id] of [[s, flux], [avecEtape, `${flux}etapes/0/`]] as const) {
+    const test = auGenre(hote, id, 'test');
+    jouerLInspecteur(presser(test, premierBouton(test, `${id}test/combined/ajouter`)), out, [`${id}premiereSeule/ajouter`, `${id}secondeSeule/ajouter`]);
+  }
 }
 
 /** L'offre ajoutée au premier établissement d'un lieu, son flux, joué (`ecrituresDuFlux`), et le formulaire qui change son identifiant. */
@@ -555,25 +566,21 @@ function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string, out
   }
 }
 
-/** L'Effet d'id `effet` : chacun de ses types (`jouerLesVariantes`), les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), les opérations d'un
- *  souffle jouées dans leur propre partie, chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal (`composerLAdresse`), dans la partie `out`. */
+/** L'Effet d'id `effet` : chacun de ses types (`jouerLesVariantes`), les charges de sa feuille `ops`
+ *  (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal (`composerLAdresse`), dans la partie `out`. */
 function ecrituresDeLEffet(s: SessionDEdition, effet: string, out: EcritureJouee[]): void {
   const auType = (type: string) => jouer(s, gesteDuChoix(s, `${effet}type`, (v) => estObjet(v) && v.type === type));
-  const souffle = auType('zoneBlast');
-  uneFoisParPartie(out, 'souffle', () => {
-    jouerLInspecteur(souffle, out, [`${effet}ops/`]);
-    jouerLesChargesEnContexte(souffle, `${effet}ops/`, out);
-  });
   jouerLesVariantes(s, `${effet}type`, out);
   jouerLesChargesDeLaFeuille(s, effet, out);
   jouerLesVariantes(auType('extendedTest'), `${effet}stake/forme`, out);
   composerLAdresse(jouerLInspecteur(auType('journal'), out, [`${effet}descRef/`]), `${effet}descRef/`, out);
 }
 
-/** Le flux d'id `flux` : chacune de ses branches (`jouerLesVariantes`), le modificateur de son Test (`jouerLeModificateur`) et son Effet (`ecrituresDeLEffet`), dans la partie `out`. */
+/** Le flux d'id `flux` : chacune de ses branches (`jouerLesVariantes`), le modificateur de son Test (`jouerLeModificateur`), ses branches partielles (`jouerLeTestCombine`) et son Effet (`ecrituresDeLEffet`), dans la partie `out`. */
 function ecrituresDuFlux(s: SessionDEdition, flux: string, out: EcritureJouee[]): void {
   jouerLesVariantes(s, `${flux}kind`, out);
   jouerLeModificateur(s, flux, out);
+  jouerLeTestCombine(s, flux, out);
   ecrituresDeLEffet(jouer(s, gesteDuChoix(s, `${flux}kind`, (v) => estObjet(v) && v.kind === 'effet')), `${flux}effet/`, out);
 }
 
@@ -765,7 +772,7 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
-/** Un décalage de météo admis, au nord. EDOC 052 l.17-21 */
+/** Un décalage de météo admis, au nord. EDOC 052 l.17 */
 const DECALAGE_AU_NORD = 10;
 
 /** Les écritures des régions de la carte du monde de la session `s`, dans des coins du plan sans lieu ni décor : une
@@ -891,10 +898,6 @@ export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] 
   const objet = ajouter(s, 'objets', out);
   ecrire(objet, { geste: 'valeur', porteur: porteurChoisi(objet)!, chemin: ['difficulteDesIngredients'], valeur: DIFFICULTE_DES_INGREDIENTS }, 'saisieNombre', out);
   for (const { boutons, choix } of UNIONS_DE_L_OBJET) jouerLesVariantes((boutons as readonly string[]).reduce(presser, objet), choix, out);
-  const auToucher = presser(objet, 'valeur/onHitEffects/ajouter');
-  const flux = jouer(auToucher, gesteDuChoix(auToucher, 'valeur/onHitEffects/0/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
-  ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
-  jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLaGeoleDuConsommable(objet, out);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);

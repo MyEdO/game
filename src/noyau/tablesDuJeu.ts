@@ -40,6 +40,8 @@ import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as influenceAuCombat } from './influenceAuCombat';
 import { TABLES as coupsDAvantage } from './combat/coupsDAvantage';
+import { TABLES as testOppose } from './combat/testOppose';
+import { TABLES as protection } from './combat/protection';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
@@ -61,6 +63,7 @@ import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as tourbillon } from './combat/tourbillon';
+import { TABLES as tiragesDuLancement } from './combat/tiragesDuLancement';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
@@ -77,6 +80,7 @@ import { TABLES as corruptionDesRegions } from './corruptionDesRegions';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
+import { TABLES as testDeBarre } from './testDeBarre';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as verrous } from './verrous';
 import { TABLES as seaActivities } from './seaActivities';
@@ -164,6 +168,7 @@ import { gestes as gestesMarcheDuGroupe } from './marcheDuGroupe';
 import { gestes as gestesLieutenantsFlow } from './lieutenantsFlow';
 import { gestes as gestesPrime } from './prime';
 import { gestes as gestesDeploiement } from './deploiement';
+import { gestes as gestesDesPieges } from './pieges';
 import { gestes as gestesProgressionDOffice } from './progressionDOffice';
 import { gestes as gestesReseau } from './reseau';
 import { gestes as gestesContenuDuProjet } from './contenuDuProjet';
@@ -271,6 +276,7 @@ const gestesDuJeu = () => gestesDisjoints(
   gestesLieutenantsFlow,
   gestesPrime,
   gestesDeploiement,
+  gestesDesPieges,
   gestesProgressionDOffice,
   gestesReseau,
   gestesContenuDuProjet,
@@ -338,6 +344,8 @@ function assembler() {
     combatManeuvers.appliers,
     influenceAuCombat.appliers,
     coupsDAvantage.appliers,
+    testOppose.appliers,
+    protection.appliers,
     bordee.appliers,
     conduiteDeCoque.appliers,
     manoeuvreDuNavire.appliers,
@@ -375,6 +383,7 @@ function assembler() {
     lieuFlow.appliers,
     maladiesALaPorte.appliers,
     noyade.appliers,
+    testDeBarre.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
     etalLotFlow.appliers,
@@ -429,6 +438,7 @@ function assembler() {
     turnHooks.appliers,
     usureDArmure.appliers,
     ventVariable.appliers,
+    tiragesDuLancement.appliers,
     vortex.appliers,
   );
   const clotures = disjointes('clotures',

@@ -38,6 +38,7 @@ import {
   type ConditionInstance,
   ETATS_HORS_DE_COMBAT,
 } from '../../../../src/noyau';
+import { pluriel } from '../../../../src/i18n';
 
 /** La spécialisation `spec` de la Compétence `id` désignée à l'emplacement « (Au choix) » du niveau `niveau`. */
 export interface Designation { niveau: number; id: string; spec: string }
@@ -220,10 +221,10 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
     ...(verrou ? [verrou] : []),
     ...[...new Set(rounds)].map((r) => {
       const n = e.roundsLeft != null ? e.value : rounds.filter((x) => x === r).length;
-      return `${n === e.value ? 'Encore' : `${n} sur ${e.value} pour encore`} ${r} Round${r > 1 ? 's' : ''}.`;
+      return `${n === e.value ? 'Encore' : `${n} sur ${e.value} pour encore`} ${r} Round${pluriel(r)}.`;
     }),
     ...(c.activeEffects ?? []).filter((x) => x.opsPerRound?.some((o) => o.op === 'condition' && o.id.id === e.id))
-      .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${x.duration.left > 1 ? 's' : ''}` : ''}.`),
+      .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${pluriel(x.duration.left)}` : ''}.`),
     ...(e.id === ETATS_HORS_DE_COMBAT.personne && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),
   ];
 }

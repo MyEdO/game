@@ -32,6 +32,7 @@ import {
   type De,
   type Jeteur,
 } from './tests';
+import { issuesDistinctes, partDesPaires, type IssuePesee } from './probabilitesDeTest';
 import { resolveOpposed, type OpposedResult, opposedReasons } from './testOppose';
 import { jeterDOffice } from './relanceTenue';
 import {
@@ -81,6 +82,7 @@ import {
   stepSize,
   forceOpposedOutcome,
   type IssuesSelonLaTaille,
+  tailleCourante,
 } from './size';
 import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
 import { activeLoadout, armeTenueDe } from './items/lots';
@@ -142,6 +144,7 @@ import {
   testDeDefenseArmee,
   type ToucheDuCoup,
   testeSubstitue,
+  naitreLaTouche,
 } from './modeDeCombat';
 import {
   type AttackComposition,
@@ -342,7 +345,7 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
  *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 49 l.81 */
 export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
-  const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
+  const [a, d] = [attaquant, defenseur].map((c) => stepSize(tailleCourante(c), passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
   const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
   return issues.attaquant === 'normal' && issues.defenseur === 'normal' ? undefined : issues;
 }
@@ -427,7 +430,7 @@ export function finishMelee(
   withhold = false, // LDB 18 l.30 ; AA 45 l.37, l.39
   sub: SubstitutionJetee | undefined = undefined, // la Compétence substituée, et qui la jette
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par la résolution d'origine (#1153 L4) ; absente = composée ici
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.53
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -449,16 +452,51 @@ function drDeLaDefense(
   ];
 }
 
+/** Ce que le départage d'un coup lit de l'échange, hors des jets : qui se défend (`jeteur`), comment et de quoi. */
+export interface DefenseDuDepartage { jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined }
+
+/** Le jet `atk` d'un coup et sa ligne, les DR de l'échange comptés (`drDeLAttaque`). */
+const attaqueComptee = (attacker: Combatant, defender: Combatant, weapon: Weapon, atk: TestResult, atkBd: RollBreakdown, cat: Catalogue) =>
+  avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat);
+
+/** Le jet `def` qui s'oppose à un coup et sa ligne, les DR de l'échange comptés (`drDeLaDefense`). */
+const defenseComptee = (attacker: Combatant, defender: Combatant, weapon: Weapon, d: DefenseDuDepartage, def: TestResult, defBd: RollBreakdown, cat: Catalogue) =>
+  avecLesDR(def, defBd, drDeLaDefense({ attacker, defender, weapon, ...d }, defBd.success, cat), cat);
+
 /** Le départage du Test opposé d'un coup, et la ligne de chaque camp au DR qui le décide. LDB 12 l.160 */
 function departagerLeCoup(
   attacker: Combatant, defender: Combatant, weapon: Weapon,
-  { atk, atkBd, def, defBd, jeteur, mode, parryWeapon, bouclierDuBinome }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown; jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
+  { atk, atkBd, def, defBd, ...d }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown } & DefenseDuDepartage,
   cat: Catalogue,
 ): { opp: OpposedResult; atkLine: RollBreakdown; defLine: RollBreakdown } {
-  const [[attaque, atkLine], [defense, defLine]] = emporterLeResultatChoisi(
-    avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat),
-    avecLesDR(def, defBd, drDeLaDefense({ attacker, defender, jeteur, weapon, mode, parryWeapon, bouclierDuBinome }, defBd.success, cat), cat), cat);
+  return opposerLesCamps(attaqueComptee(attacker, defender, weapon, atk, atkBd, cat), defenseComptee(attacker, defender, weapon, d, def, defBd, cat), cat);
+}
+
+/** Le Test opposé de deux camps déjà comptés (`attaqueComptee`, `defenseComptee`). LDB 12 l.160 ; LDB 17 l.68 */
+function opposerLesCamps(a: ReturnType<typeof attaqueComptee>, d: ReturnType<typeof defenseComptee>, cat: Catalogue): { opp: OpposedResult; atkLine: RollBreakdown; defLine: RollBreakdown } {
+  const [[attaque, atkLine], [defense, defLine]] = emporterLeResultatChoisi(a, d, cat);
   return { opp: resolveOpposed(attaque, defense, getTestPolicy(cat)), atkLine, defLine };
+}
+
+/** Un camp d'un coup avant le départage : les issues de son jet, et les DR qu'il compte après son dé. */
+export interface CampDuCoup { readonly issues: readonly IssuePesee[]; readonly modsDR?: readonly LigneDeDR[] }
+
+/** La part (0 à 1) des dés où le coup `attaque` de `attacker` contre `defense` est emporté par chaque camp, sur toutes les paires
+ *  de dés et par le départage même du coup (`opposerLesCamps`). LDB 12 l.160 ; CRB 024 l.50-63, l.81-83 */
+export function chancesDuCoupOppose(
+  attacker: Combatant, defender: Combatant, weapon: Weapon, attaque: CampDuCoup, defense: CampDuCoup & DefenseDuDepartage, cat: Catalogue,
+): { attaquant: number; defenseur: number } {
+  const ligneDe = (t: TestResult, modsDR: readonly LigneDeDR[] | undefined): RollBreakdown =>
+    bd('', 0, t, { mods: [], difficulty: 'intermediaire', circCombined: 0, ...(modsDR?.length ? { modsDR: [...modsDR] } : {}) }, cat);
+  const camp = ({ issues, modsDR }: CampDuCoup, arme: Weapon | undefined, jeteur: Combatant, compter: (t: TestResult, ligne: RollBreakdown) => ReturnType<typeof attaqueComptee>) =>
+    issuesDistinctes(issues.map(({ jet, paires }) => {
+      const compte = compter(...sansEchecDeLArme(arme, jeteur, jet, ligneDe(jet, modsDR), cat));
+      return { jet: compte[0], paires, compte };
+    }));
+  const a = camp(attaque, weapon.type === 'melee' ? weapon : undefined, attacker, (t, l) => attaqueComptee(attacker, defender, weapon, t, l, cat));
+  const d = camp(defense, defense.mode === 'parade' ? defense.parryWeapon : undefined, defense.jeteur, (t, l) => defenseComptee(attacker, defender, weapon, defense, t, l, cat));
+  const part = (camp: 'attaquant' | 'defenseur') => partDesPaires(a, d, (x, y) => opposerLesCamps(x.compte, y.compte, cat).opp.winner === camp);
+  return { attaquant: part('attaquant'), defenseur: part('defenseur') };
 }
 
 /** Le jet d'attaque de l'échange `res` rejoué sans la ligne `ligne` (`rejeuSansLaLigne`), s'il touche alors `defender`, sa
@@ -554,7 +592,7 @@ export function combineOpposed(
     };
   }
   const critical = atk.isDouble && atkLine.success;
-  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.55
+  // LDB 62 l.294 ; CRB 087 l.34 ; ZI 44 l.53
   const bouclierNul = assautFausse(defender, weapon.type, 'bouclierSansEffet', cat); // HEPG 42 l.69
   const protectrice = defenseMode === 'parade' && !bouclierNul ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
   const bouclier = defenseMode === 'substituee' || bouclierNul ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, weapon.type, cat);
@@ -738,7 +776,7 @@ export function sansEchecDeLArme<L extends RollBreakdown>(w: Weapon | undefined,
  *  MDG 68 l.51 */
 export function partDeTailleDuCoup(attacker: Combatant, defender: Combatant, weapon: Weapon, coup: { sb: number; size: Combatant['size']; gratuite: boolean | undefined }, cat: Catalogue): PartDeTaille {
   if (attacker.swarm || defender.swarm || hullHitAdjust(coup.size, weapon, defender, cat)) return SANS_PART_DE_TAILLE;
-  return partDeTaille(coup.size, defender.size, { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
+  return partDeTaille(coup.size, tailleCourante(defender), { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
 }
 
 /** Un passif de `defender`, ou d'une zone qui le couvre, fait-il un Coup critique du coup que lui porte `attacker` au jet `roll`
@@ -783,27 +821,27 @@ export function applyHit(
   const isCritical = (critical || empale || auPalier || critiqueSubi(attacker, defender, atkBd.roll, cat) || !!weapon.critiqueChoisi) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 45 l.37 ; DPG 21 l.203
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
-  const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
+  const dmgSize = dmgProxy?.size ?? tailleCourante(attacker); // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
   // MDG 68 l.41, l.49, l.51, l.53-72.
   const hullAdj = hullHitAdjust(dmgSize, weapon, defender, cat);
   const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // AA 77 l.7
-  const beMult = structureEnduranceMult(weapon, defender, attacker.size, cat);
+  const beMult = structureEnduranceMult(weapon, defender, tailleCourante(attacker), cat);
   const siege = siegeMultiplier(weapon, defender, cat);
   const mitigation = mitigationDuCoup(weapon, defender, loc, attacker, cat);
   const touche: ToucheDuCoup = {
     genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation,
-    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
+    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: tailleCourante(attacker) } } : {}),
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
     ...(immunite ? { immunite } : {}),
   };
   if (incomingDamageNullified(defender, sourceDuCoup(weapon, attacker, cat), cat)) {
-    return jugerLaLocalisation({
-      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
+    return jugerLaLocalisation(naitreLaTouche({
+      attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       issue: touche,
-    }, attacker, defender, cat);
+    }, 'gardee'), attacker, defender, cat);
   }
   // Charge montée (LDB 14 l.181) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
   let sb = dmgProxy?.sb ?? bonusDeForce(attacker, cat);
@@ -831,7 +869,7 @@ export function applyHit(
   const paExterne: PaExterne[] = [...(paDOpposition ? [paDOpposition] : []), ...(sureShot ? [{ montant: -sureShot }] : [])];
   // Coque bloquée (MDG 68) : petites armes (l.605) / case « – » du tableau des Tailles (l.614) →
   // AUCUNE Blessure ni Critique de navire ; sinon plancher 0 pour une coque (un coup faible ricoche).
-  // LDB 62 l.76 ; AA 78 l.58 ; #4202.
+  // LDB 62 l.76 ; AA 78 l.56 ; #4202.
   const sansDegats = 'aucun' in weapon.damage;
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : immunite ? 'immunite'
@@ -851,14 +889,12 @@ export function applyHit(
   // LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544.
   const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise, ...(auPalier ? { critiqueAuPalier: true } : {}) });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current }, undefined, cat);
-  return jugerLaLocalisation({
-    hit: true,
+  return jugerLaLocalisation(naitreLaTouche({
     attackerRoll: atkBd.roll,
     ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
     ...(emplacement ? { emplacement } : {}),
-    ...(relance ? { critLocation: derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') } : {}),
     damage: sansDegats ? 0 : damage,
     woundsLost,
     ...(paExterne.length ? { paExterne } : {}),
@@ -872,7 +908,7 @@ export function applyHit(
     advantageTo: 'attaquant',
     defenderDefeated: defeated,
     issue: touche,
-  }, attacker, defender, cat);
+  }, relance ? derivation.fige ?? (weapon.critiqueChoisi && loc ? loc : 'aTirer') : 'gardee'), attacker, defender, cat);
 }
 
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.

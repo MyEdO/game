@@ -25,7 +25,7 @@ Divisant en deux les Principautés frontalières, la Route khyprienne est connue
 Évidemment, voyager par la route est parfois la seule option, en particulier quand on se rend à l'une des nombreuses fortifications des hautes terres ou des villes minières. Dans de telles circonstances, je vous recommande de voyager en diligence. Celles-ci offrent non seulement des conditions de voyage confortables entre toutes les principales destinations, mais leurs itinéraires sont surveillés par des patrouilleurs routiers, les rendant relativement sûres. L'Empire est aussi bien plus civilisé que les Principautés frontalières, et peut s'enorgueillir de nombreux relais de diligences fiables. ~ ~
 
 
-#### Patrouilles
+#### <span id="page-24-0" data-folio="23"></span>Patrouilles
 
 Conscients de la menace que représentent les bandits de grand chemin, les principales routes du Reikland sont surveillées par des escouades montées de patrouilleurs des routes. La plupart sont des cavaliers de l'Armée, mis à la disposition des nobles locaux en temps de paix, mais certains sont engagés à titre privé, souvent par des marchands ou des relais de diligences, afin de maintenir au mieux la paix et de protéger les possessions de valeur. Quand on s'éloigne des voies commerciales principales, les routes ne sont pas aussi bien entretenues, et peu ont la chance de voir un patrouilleur routier. Je suggère donc d'éviter ces coins sombres de l'Empire, car les populations locales sont souvent promptes à s'en prendre à votre équipement et peut-être même à votre vie. Les fleuves sont surveillés de manière similaire, mais par des patrouilleurs fluviaux soutenus par divers types d'embarcation allant de petits bateaux de patrouille aux petits navires de guerre appelés éperonneurs. Ces patrouilleurs peuvent compter sur le soutien de la Marine impériale, qui est, contre toutes les attentes des étrangers, basée au Reiksport à Altdorf, à des centaines de kilomètres en amont de la mer. Les grands navires de guerre de la marine patrouillent les eaux jusqu'à Marienburg, où le fleuve Reik est souvent large de plusieurs kilomètres et très profond.
 
@@ -45,7 +45,7 @@ J'ai hâte de vous voir lorsque vous comprendrez. Soyez prudent.
 
 Loyalement,
 
-<span id="page-24-0" data-folio="23"></span>Magister Alanna Graumann
+Magister Alanna Graumann
 
 Votre servante et gardienne.
 

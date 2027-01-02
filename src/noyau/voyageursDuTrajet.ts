@@ -43,14 +43,14 @@ import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs
  *  (`effectifDesVoyageurs`, `isOutOfAction`), qui portent ceux qui sont hors de combat (MyEdO/game#6081). */
 export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDesVoyageurs(s, voyageurs).filter((h) => !isOutOfAction(h, catalogueDu(s))));
 
-/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.43 ;
+/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.41 ;
  *  EDOC 055 l.13 */
 export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'etapesDeMarche' | 'evenementDu' | 'extendedProgress' | 'moindreDR' | 'auteurs' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
@@ -327,11 +327,11 @@ export function tenirLExpositionDesEtapes(s: Jeu & CatalogueDeLaPartie, minute: 
 }
 
 /** Le `meta` qui nomme les `voyageurs` d'une étape de la chaîne d'Étape : rien pour le groupe, sa compagnie sinon. */
-export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta => (voyageurs === 'groupe' ? {} : { compagnie: voyageurs.compagnie });
+export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): Pick<CascadeStepMeta, 'compagnie'> => (voyageurs === 'groupe' ? {} : { compagnie: voyageurs.compagnie });
 
 /** Les voyageurs que nomme le `meta` d'une étape (`metaDesVoyageurs`). */
 export const voyageursDuMeta = (meta: CascadeStepMeta | undefined): VoyageursDuTrajet =>
-  (typeof meta?.compagnie === 'string' ? { compagnie: meta.compagnie } : 'groupe');
+  (meta?.compagnie !== undefined ? { compagnie: meta.compagnie } : 'groupe');
 
 /** Les Étapes du trajet `plan`, ou `etapes` d'elles, en durée (`dureeEnEtapes`). */
 export const dureeDuPlan = (plan: TrajetDEtape, etapes: number = garanti(plan.etapes, plan.routeId, 'Étapes du trajet')): number =>
@@ -350,6 +350,6 @@ export const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: 
   index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
- *  la dernière ? EDOC 048 l.9, EDOC 052 l.43 */
+ *  la dernière ? EDOC 048 l.9, EDOC 052 l.41 */
 export const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);

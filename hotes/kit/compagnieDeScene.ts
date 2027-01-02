@@ -12,9 +12,28 @@ import { enLettres } from './enLettres';
 import { modesDeLaBande } from './besoinsDeScene';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
+import { pluriel } from './textes';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, listeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, placesDeLieutenantDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
+  membreDeScene,
+  blessuresDeScene,
+  appelDeScene,
+  bourseDeScene,
+  chargeDeScene,
+  familleDeScene,
+  jaugeDeScene,
+  ligneDeScene,
+  mesureDeScene,
+  modesDeScene,
+  outilsDeScene,
+  pageDeScene,
+  panneauDeScene,
+  piedDeScene,
+  placesDeLieutenantDeScene,
+  pxDeScene,
+  scoresDeScene,
   type OutilDeScene,
+  chosesDeScene,
+  chosesLuesDeScene,
 } from './piecesDeScene';
 
 export interface VueDeLaCompagnie {
@@ -66,7 +85,7 @@ const FAMILLES = [['marche', 'Aider le groupe'], ['vivres', 'Trouver à manger']
 const sousLeNom = ({ rang, vie, qui }: Pick<MarcheurEnScene, 'rang' | 'qui'> & { vie: MarcheurEnScene['vie'] | null }): string | null => (!rang ? qui : vie && vie[0] < vie[1] ? MOTS.blesse : MOTS[rang]);
 /** Un membre du groupe en pied, son nom, ce qu'il est, ses PX à dépenser, ses Blessures (`null` hors d'une partie) et ses États. */
 export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, nommable, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px' | 'nommable'>> & { vie: MarcheurEnScene['vie'] | null }, d: DessinsDeLHote): string =>
-  `${piedDeScene(id, rang ?? (nommable ? 'nommable' : undefined), d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
+  `${piedDeScene(id, rang ?? (nommable ? 'nommable' : undefined), d)}<b style="--lettres:${nom.length}">${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? blessuresDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene({ ...m.charge, cout: null, bulle: m.charge.cout ?? m.charge.bulle })}</button>`;
@@ -99,12 +118,15 @@ function rolesDe(roles: MarcheurEnScene['roles']): string {
     }).join('')}`;
 }
 
+/** Les Blessures de `membres` ensemble. */
+export const viesEnsemble = (membres: readonly { vie: Readonly<MarcheurEnScene['vie']> }[]): [number, number] => [membres.reduce((n, m) => n + Math.max(0, m.vie[0]), 0), membres.reduce((n, m) => n + m.vie[1], 0)];
+
 type Troupe = readonly MarcheurEnScene[];
 const blesses = (hommes: Troupe): number => hommes.filter((m) => m.vie[0] < m.vie[1]).length;
 const nomDeTroupe = ([premier]: Troupe): string => premier.qui ?? premier.nom;
 const etatDeTroupe = (hommes: Troupe): string => {
   const n = blesses(hommes);
-  return hommes.length > 1 ? `${enLettres(hommes.length, true)}, ${n ? `${enLettres(n)} blessé${n > 1 ? 's' : ''}` : 'tous prêts'}` : `Un seul, ${n ? 'blessé' : 'indemne'}`;
+  return hommes.length > 1 ? `${enLettres(hommes.length, true)}, ${n ? pluriel(n, 'blessé', enLettres(n)) : 'tous prêts'}` : `Un seul, ${n ? 'blessé' : 'indemne'}`;
 };
 
 const estTropCharge = ({ charge: { porte, limite } }: MarcheurEnScene): boolean => porte > limite;
@@ -114,21 +136,21 @@ function chargeDeTroupe(hommes: Troupe): string {
   const trop = hommes.filter(estTropCharge);
   return mesureDeScene({
     nom: MOTS.charge, valeur: `${porte} / ${limite}`, barre: jaugeDeScene(porte, limite), passee: trop.length > 0,
-    cout: trop.length ? `${enLettres(trop.length, true)} porte${trop.length > 1 ? 'nt' : ''} trop` : null, bulle: trop.map((m) => `${m.nom} ${m.charge.porte} / ${m.charge.limite} : ${m.charge.cout}`).join('\n'),
+    cout: trop.length ? pluriel(trop.length, 'surchargé', enLettres(trop.length, true)) : null, bulle: trop.map((m) => `${m.nom} ${m.charge.porte} / ${m.charge.limite} : ${m.charge.cout}`).join('\n'),
   });
 }
 
 /** Une troupe : ses hommes debout derrière son nom, leurs Blessures et leur Encombrement ensemble. */
 const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-troupe" style="--hommes:${hommes.length}" data-troupe-en-scene="${esc(hommes[0].troupe!)}" aria-pressed="${tenue}"><span class="gs-foule">${hommes.map((m) => piedDeScene(m.id, undefined, d)).join('')}</span><b>${esc(nomDeTroupe(hommes))}</b><small>${esc(etatDeTroupe(hommes))}</small>${
-    vieDeScene([hommes.reduce((n, m) => n + Math.max(0, m.vie[0]), 0), hommes.reduce((n, m) => n + m.vie[1], 0)])}${chargeDeTroupe(hommes)}</button>`;
+    blessuresDeScene(viesEnsemble(hommes))}${chargeDeTroupe(hommes)}</button>`;
 
-/** Ce que `commun` dit de qui est choisi : ses scores, ce qu'il porte, sa `charge`, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
-function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
-  return scoresDeScene(scores, scores.length === 4 ? 2 : 3)
-    + listeDeScene({ titre: mots.porte, lignes: porte }, d)
-    + charge + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
-    + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
+/** Ce que `commun` dit de qui est choisi : ses scores, ses `mesures`, ce qu'il porte, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
+function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, mesures: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
+  return scoresDeScene(scores, Math.max(3, scores.length)) + mesures
+    + (porte.length ? `<h3>${mots.porte}</h3>${chosesLuesDeScene(porte.map((x) => ({ dessin: typeof x.icone === 'string' ? x.icone : undefined, nom: x.nom, valeur: x.valeur, mal: x.mal, apercu: apercuDe(x.apercu) })), d)}` : '')
+    + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
+    + (distingue.length ? `<h3>${mots.distingue}</h3>${chosesDeScene(distingue.map((x) => ({ dessin: x.icone, nom: x.nom, apercu: apercuDe(x.apercu) })), d)}` : '');
 }
 
 /** Le panneau du membre `m`. */
@@ -141,7 +163,7 @@ function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLH
     ? `<h3>Renvoyer ${esc(m.nom)} ?</h3>${ligneDeScene({ nom: 'Renvoyer', precision: 'Ce départ est sans retour.', attrs: joue(m.renvoi.jeu) })}${ligneDeScene({ nom: MOTS.garder, attrs: 'data-renvoyer' })}` : '';
   return panneauDeScene({
     titre: m.nom, rang: m.rang, sousTitre: [m.qui, m.rang && (m.qui ? MOTS[m.rang].toLowerCase() : MOTS[m.rang])].filter(Boolean).join(', ') || null, cle: `${m.id}/${v.route}/${v.renvoyer}`,
-    corps: conge + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, chargeDeScene(m.charge), MOTS.un, milieu, d)),
+    corps: conge + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, blessuresDeScene(m.vie) + chargeDeScene(m.charge), MOTS.un, milieu, d)),
     pied: outilsDeScene(v.gestes) + (v.suite ? appelDeScene(v.suite) : ''),
   }, d);
 }
@@ -149,7 +171,7 @@ function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLH
 /** Le panneau de la troupe `hommes` : ce qu'ils ont tous, puis chacun d'eux. */
 const panneauDeLaTroupe = (hommes: Troupe, v: VueDeLaCompagnie, d: DessinsDeLHote): string => panneauDeScene({
   titre: nomDeTroupe(hommes), sousTitre: etatDeTroupe(hommes), cle: hommes[0].troupe!, pied: v.suite ? appelDeScene(v.suite) : '',
-  corps: affairesDe(v.commun, chargeDeTroupe(hommes), MOTS.tous, '', d) + `<h3>${MOTS.hommes}</h3>${hommes.map((m) => ligneDeScene({ nom: m.nom, marques: `${estTropCharge(m) ? `<em class="mal">${MOTS.tropCharge}</em>` : ''}<em>${m.vie.join('/')}</em>`, precision: [...m.etats, `${MOTS.charge} ${m.charge.porte} / ${m.charge.limite}`].join(', '), attrs: `data-membre-en-scene="${esc(m.id)}"` })).join('')}`,
+  corps: affairesDe(v.commun, blessuresDeScene(viesEnsemble(hommes)) + chargeDeTroupe(hommes), MOTS.tous, '', d) + `<h3>${MOTS.hommes}</h3>${hommes.map((m) => membreDeScene({ id: m.id, nom: m.nom, dits: m.etats, mesure: blessuresDeScene(m.vie) + chargeDeScene(m.charge), attrs: `data-membre-en-scene="${esc(m.id)}"` }, d)).join('')}`,
 }, d);
 
 /** Les troupes de `membres`, dans leur ordre ; aucune quand tous tiennent sur un rang. */

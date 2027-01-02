@@ -5,13 +5,17 @@ import { dataLabel } from '../../../data/schemas/dataLabel';
 import type { CreneauHoraire } from '../../../engine/clock';
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
-import { type DitEnClair, pluriel, t } from '../../../i18n';
+import {
+  type DitEnClair,
+  t,
+} from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { type ActorRef, type CompareOp, type CompareSubject, type PartySelector, designeLArgument } from '../../../engine/conditionsDuFlux';
 import { type Condition, type NoeudDeRepartition } from '../../../engine/flowCore';
-import { type EcartDeStatut, abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../../../data/schemas/grammaire/valeurs/recolte';
 import {
   effetDesigne,
   factionEcrite,
@@ -33,15 +37,20 @@ import { libelleDEtat } from '../libellesNarratifs';
 import { formatMoney, fromBrass, libelleDuStatut, libelleDEchelon } from '../../../engine/money';
 import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
-import { humanizeFormula, nombreEtParDR, plural } from './nombres';
+import {
+  humanizeFormula,
+  nombreEtParDR,
+} from './nombres';
 import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
   attackKindSchema,
-  environnementDeSceneSchema,
-  factureSchema,
-  ouvrageSchema,
   campSchema,
+  environnementDeSceneSchema,
+  natureSchema,
+  ouvrageSchema,
+  factureSchema,
+  faitDeBatailleSchema,
 } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { sexeSchema } from '../../../data/schemas/grammaire/valeurs/apparence';
@@ -57,7 +66,7 @@ import { marqueDeLaSorte } from '../../../engine/croissances';
  *  cases, en cases sinon. LDB 15 l.12 */
 export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText => (estContinue(echelle)
   ? t('distance.metres', { m: (Math.round(distance * echelle.metresParUnite * 10) / 10).toLocaleString('fr-FR') })
-  : t('distance.cases', { n: distance, s: pluriel(distance) }));
+  : t('distance.cases', { n: distance }));
 
 /** L'objet `id` et l'article indéfini de son `accord`. */
 const nomAvecArticle = (id: string, cat: Catalogue): string =>
@@ -187,7 +196,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'testReussi': return t(c.critique ? (neg ? 'codex.c.testCritique.non' : 'codex.c.testCritique') : neg ? 'codex.c.testReussi.non' : 'codex.c.testReussi');
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
     case 'activitesDuGroupe':
-      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast, s: plural(c.atLeast, '', 's') });
+      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast });
       return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
@@ -232,6 +241,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'environnement': return t(neg ? 'codex.c.environnement.non' : 'codex.c.environnement', { est: libelleDeValeur(environnementDeSceneSchema, c.est) });
     case 'activiteDEtape': return t(neg ? 'codex.c.activiteDEtape.non' : 'codex.c.activiteDEtape', { activite: refLabel('activities', c.activite, undefined, cat) });
     case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
+    case 'unAdversaire': return t(neg ? 'codex.c.unAdversaire.non' : 'codex.c.unAdversaire', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
     case 'testDActivite': {
@@ -243,10 +253,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.testDActivite.gibier.non' : 'codex.c.testDActivite.gibier', { activite, gibier, terrain });
     }
     case 'forceDuCamp': return t(neg ? 'codex.c.forceDuCamp.non' : 'codex.c.forceDuCamp', { camp: libelleDeValeur(campSchema, c.camp), n: c.atOrBelowPercent });
+    case 'deDuTest': return t(neg ? 'codex.c.deDuTest.non' : 'codex.c.deDuTest', { n: c.value });
+    case 'faitDeBataille': return t(neg ? 'codex.c.faitDeBataille.non' : 'codex.c.faitDeBataille', { fait: libelleDeValeur(faitDeBatailleSchema, c.fait) });
     case 'lieuTenu': return t(neg ? 'codex.c.lieuTenu.non' : 'codex.c.lieuTenu', { camp: libelleDeValeur(campSchema, c.camp), zone: c.zone.id, n: c.rounds });
     case 'surLesEaux': return t(neg ? 'codex.c.surLesEaux.non' : 'codex.c.surLesEaux', { eaux: c.voie ? t('codex.c.surLesEaux.voie', { voie: refLabel('voiesDeDeplacement', c.voie, undefined, cat).toLowerCase() }) : t('codex.c.surLesEaux.toutes'), connues: c.connues ? t('codex.c.surLesEaux.connues') : '' });
     case 'nearestAlly': return t('codex.c.nearestAlly', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
+    case 'nature': return t(neg ? 'codex.c.nature.non' : 'codex.c.nature', { qui: who(c.who), nature: libelleDeValeur(natureSchema, c.est) });
     case 'capability': return `${t(neg ? 'codex.c.capability.non' : 'codex.c.capability', { qui: who(c.who), id: libelleDeValeur(capaciteDeCombatSchema, c.id) })}${c.value != null ? ` (${c.op ?? '>='} ${c.value})` : ''}`;
     case 'relation': return t(neg ? 'codex.c.relation.non' : 'codex.c.relation', { qui: who(c.who), rel: t(`codex.relation.${c.is}`) });
     case 'has': {
@@ -391,7 +404,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });
-    case 'factionDuGroupe': return t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
+    case 'factionDuGroupe': return c.faction === null ? t(neg ? 'codex.c.factionDuGroupe.sans.non' : 'codex.c.factionDuGroupe.sans') : t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
     case 'lieuxTenus': return c.min === undefined
       ? t(neg ? 'codex.c.lieuxTenus.enTete.non' : 'codex.c.lieuxTenus.enTete', { faction: factionEcrite(c.faction, cat) })
       : t(neg ? 'codex.c.lieuxTenus.non' : 'codex.c.lieuxTenus', { faction: factionEcrite(c.faction, cat), min: c.min });

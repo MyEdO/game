@@ -212,7 +212,7 @@ describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
     const etats = Object.fromEntries(carte(banc).lieux.map((l) => [l.nom, [l.etat, l.dessous]]));
     const { jours } = departVers(partie(banc), RUINE)!;
     expect(etats['Le Port']).toEqual(['camp', t('ecran.voyage.ici')]);
-    expect(etats['La Ruine']).toEqual(['offert', t('ecran.carte.jours', { n: jours, s: 's' })]);
+    expect(etats['La Ruine']).toEqual(['offert', t('ecran.carte.jours', { n: jours })]);
     expect(etats['La Ville haute']?.[0] ?? 'loin').toBe('loin');
   });
 
@@ -232,7 +232,7 @@ describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
       places: CARTE.places.map((p) => (p.id === RUINE ? { ...p, region: { id: BOURG } } : p)),
     } as unknown as WorldMap);
     const bourg = carte(banc).lieux.find((l) => l.nom === 'Le Bourg')!;
-    expect([bourg.etat, bourg.dessous]).toEqual(['offert', t('ecran.carte.jours', { n: departVers(partie(banc), RUINE)!.jours, s: 's' })]);
+    expect([bourg.etat, bourg.dessous]).toEqual(['offert', t('ecran.carte.jours', { n: departVers(partie(banc), RUINE)!.jours })]);
     expect(carte(banc, bourg.id).choisi.gestes).toMatchObject([{ partir: RUINE, nom: t('ecran.enScene.partir', { lieu: 'La Ruine' }) }, { id: 'ville' }]);
     jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
     expect(carte(banc).choisi.titre).toBe('Le Bourg');
@@ -274,7 +274,7 @@ describe('où mène l’objectif', () => {
     expect(preparatifsEnScene(banc.getState())!.besoins.filter((b) => b.id === 'gages')).toEqual([]);
   });
 
-  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 58 l.36 (MyEdO/game#7875)', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
     const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, groupeEnScene(s).bourse]; };

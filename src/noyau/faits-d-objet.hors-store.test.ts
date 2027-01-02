@@ -19,7 +19,7 @@ import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { seedBattleRng } from './battleRng';
 import { pushDisplay } from './rollSeam';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { jetsEnVue } from './jetsEnVue';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -34,6 +34,7 @@ import { OUPS_DE_TEST } from '../engine/oups.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,14 +42,14 @@ const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -76,7 +77,7 @@ describe('la Déviation de l’automate (LDB 63 l.30)', () => {
     const h = mk('groupe', 'h1', { aiControlled: true, armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
     setBattle([e, h]);
     applyAttackResult(g, banc.setState, e, h, gourdin,
-      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
+      naitreLaTouche({ attackerRoll: 44, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'corps'), { suite: { passe: PASSE } });
     const armure = { genre: 'objet', cible: 'h1', camp: 'groupe', objet: { armure: 'corps' }, forme: 'humanoide', valeur: -1, issue: 'usee' };
     const revelation = etapes().find((s) => s.reveal?.kind === 'critique' && s.faits?.some((f) => f.genre === 'objet'));
     expect(revelation?.faits).toEqual([{ genre: 'localisation', cible: 'h1', camp: 'groupe', valeur: 'corps' }, armure]);
@@ -93,7 +94,7 @@ describe('l’Atout Taille (LDB 62 l.305)', () => {
     const e = mk('ennemis', 'e1', { weapons: [hache], pos: { x: 1, y: 0 } });
     const h = mk('groupe', 'h1', { armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
     setBattle([e, h]);
-    const res = { hit: true, attackerRoll: 45, netSL: 2, location: 'corps', damage: 9, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
+    const res = naitreLaTouche({ attackerRoll: 45, netSL: 2, location: 'corps', damage: 9, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     const prevu = faitsAuJet(g(), res as never, hache, e, h, false, false).filter((f) => f.genre === 'objet');
     applyAttackResult(g, banc.setState, e, h, hache, res as never, { suite: { passe: PASSE } });
     const armure = { genre: 'objet', cible: 'h1', camp: 'groupe', objet: { armure: 'corps' }, forme: 'humanoide', valeur: -1, issue: 'usee' };

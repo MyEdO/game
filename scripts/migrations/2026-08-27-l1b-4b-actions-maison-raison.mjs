@@ -5,7 +5,7 @@
  * MOTIF MESURÉ : l'enveloppe de `document()` (`src/data/schemas/grammaire/document.ts`) porte
  * `maison` comme la RAISON EN CLAIR d'un arbitrage — jamais un booléen. `actions.json` en tenait la
  * forme dédoublée : un drapeau + une note à côté, liés par un `superRefine` bidirectionnel
- * (`defs/actions.ts`, « coût maison sans costNote » / « costNote sans maison »). Le texte de
+ * (`src/data/schemas/defs/combat/actions.ts`, « coût maison sans costNote » / « costNote sans maison »). Le texte de
  * `costNote` EST la raison : la migration le recopie tel quel dans `maison` et retire le drapeau et la
  * note ; le contrat que le refine gardait est porté par le TYPE seul (`z.string().min(1)`).
  *

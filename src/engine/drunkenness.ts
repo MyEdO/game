@@ -41,14 +41,14 @@ type DrunkEntry = RangeeDe<typeof ivresse>;
 /** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
 const tableauDIvresse = (cat: Catalogue) => datasetDe<typeof ivresse>(garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json'));
 
-/** La table que tire le verre `o` : celle qu'il nomme (`tables.json`), sinon le Tableau d'Ivresse. HEPG 09 l.139 */
+/** La table que tire le verre `o` : celle qu'il nomme (`tables.json`), sinon le Tableau d'Ivresse. HEPG 09 l.137 */
 function tableDuVerre(o: VerreBu, cat: Catalogue): { de: DiceSpec; rangees: readonly RangeeDuVerre[] } {
   if (!o.table) return { de: deDeTirageDe<typeof ivresse>(tableauDIvresse(cat)), rangees: rangeesDe<typeof ivresse>(tableauDIvresse(cat)) };
   const table = garanti(entreeDe('effectTables', o.table.id, cat), o.table.id, 'table d’ivresse');
   return { de: garanti(table.die, table.id, 'dé de la table'), rangees: tableOuverte(table.entries) };
 }
 
-/** La rangée d'ivresse `id` au catalogue `cat` : du Tableau d'Ivresse, sinon d'une table que nomme un verre. HEPG 09 l.139 */
+/** La rangée d'ivresse `id` au catalogue `cat` : du Tableau d'Ivresse, sinon d'une table que nomme un verre. HEPG 09 l.137 */
 export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): Pick<DrunkEntry, 'desc' | 'label'> {
   const r = garanti(entreeDe('drunkenness', id, cat) ?? collectionDuCatalogue('effectTables', cat).flatMap((x) => x.entries).find((r) => r.id === id), id, 'rangée d’ivresse');
   return { desc: r.desc, label: garanti(r.label, id, 'libellé de la rangée d’ivresse') };

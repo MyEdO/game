@@ -23,8 +23,9 @@ import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
 import { emptyScene } from './sceneNeuve';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
-const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x, y }, size }) as unknown as Combatant;
+const C = (x: number, y: number, size?: SizeCategory): Combatant => combattantDeTest({ pos: { x, y }, size });
 
 const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 const catalogueDesEmpreintes = (footprintSide = cotes) => catalogueDeTest({
@@ -169,6 +170,17 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
     expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'N' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 4, y: 2 }]);
     expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'E' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
     expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'O' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
+  });
+
+  it('la même recette couvre d’autant plus de cases que l’échelle de la scène est fine', () => {
+    const cases = (mParCase: number) => propFootTiles('table-2x1', { x: 0, y: 0 }, { facing: 'S' }, mParCase, catDecors).length;
+    expect([3, 2, 1].map(cases)).toEqual([1, 2, 3]);
+  });
+
+  it('un décor posé couvre les cases de son type : ses deux cases bloquent, la troisième non', () => {
+    const cat = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...decorDeTest('charrette', 3, 1), solid: true }] });
+    const scene: Scene = { ...emptyScene('scene-test', 8, 8, cat), entities: [{ id: 'c', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'charrette' } }] };
+    expect([2, 3, 4].map((x) => entityBlockedAt(scene, x, 2, 0, cat))).toEqual([true, true, false]);
   });
 
   /**

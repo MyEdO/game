@@ -46,7 +46,7 @@ export const OPS_DU_COUP = {
   /** `saufGroupes` : elle arrête tout tir, hors de ceux des armes de ces Groupes ; sans eux, les seuls projectiles organiques. DSLF 079 l.61 */
   arrowWard: nommerChamps(z.strictObject({ op: z.literal('arrowWard'), saufGroupes: refs('weaponGroup', { min: 1 }).optional() }), { op: { label: "opération" }, saufGroupes: { label: 'tout tir, sauf ceux des Groupes', hint: 'Vide : les seuls projectiles organiques', texte: { regime: 'technique' } } }),
   /** `trait` : la garde ne vaut que contre un attaquant qui le porte. LDB 41 l.142 ; ADE II 21 l.238 */
-  attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM'), difficulty: difficultySchema, trait: ref('trait').optional(), skill: ref('skill').optional() }), { skill: { label: 'Compétence testée', hint: 'Absente : la Force Mentale' }, op: { label: "opération" }, difficulty: { label: 'difficulté', neuve: 'accessible' }, trait: { label: 'Trait de l’attaquant' } }),
+  attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM'), difficulty: difficultySchema, trait: ref('trait').optional(), skill: ref('skill').optional() }), { skill: { label: 'Compétence testée', hint: 'Absente : la Force Mentale' }, op: { label: "opération" }, difficulty: { label: 'difficulté', neuve: 'intermediaire' }, trait: { label: 'Trait de l’attaquant' } }),
   /** Jamais plus de `n` Activités entre deux aventures, les Activités dues en sus. HEPG 20 l.24 */
   plafondDActivites: nommerChamps(z.strictObject({ op: z.literal('plafondDActivites'), n: z.number().int().min(0) }), { op: { label: 'opération' }, n: { label: 'Activités au plus', hint: 'Les Activités dues ne comptent pas', neuve: 1 } }),
   /** La part de son prix en PX qu'un achat d'Apprentissage perd : les Talents nommés, les Sorts. HEPG 19 l.23-25 */
@@ -301,7 +301,10 @@ export const OPS_DU_COUP = {
     coutEnAvantage: z.number().optional(),
     /** DPG 21 l.99 */
     coutEnChance: z.number().int().min(1).optional(),
-    avantageOuMouvement: z.boolean().optional(),
+    /** Au prix du Mouvement du tour, encore entier. LDB 10 l.78 */
+    coutEnMouvement: z.literal(true).optional(),
+    /** Une seule par Round, quel que soit le niveau de ce qui l'accorde. LDB 10 l.78 */
+    uneFoisParRound: z.literal(true).optional(),
     perChargerOncePerRound: z.boolean().optional(),
     /** La cible est le plus proche membre du Groupe, ami compris, que le frappeur rejoint. TOS 21 l.25 */
     versLePlusProche: ref('groupe').optional(),
@@ -323,7 +326,8 @@ export const OPS_DU_COUP = {
     when: { label: "moment", neuve: 'immediate' },
     coutEnAvantage: { label: "coût en Avantage" },
     coutEnChance: { label: "coût en Points de Chance" },
-    avantageOuMouvement: { label: "Avantage ou Mouvement", neuve: true },
+    coutEnMouvement: { label: "au prix du Mouvement" },
+    uneFoisParRound: { label: "une fois par Round" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     versLePlusProche: { label: "vers le plus proche" },
     frappeurs: { label: "frappeurs" },
@@ -539,7 +543,7 @@ export const OPS_DU_COUP = {
       caracteristiqueDInitiative: 'Caractéristique d’Initiative en combat',
       /** ADE II 21 l.168 */
       toutTest: 'tout Test fait avec l’objet',
-      /** ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 */
+      /** ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.59 */
       critique: 'Blessure critique infligée',
       /** AA 64 l.15 */
       rechargement: 'Test de recharge',

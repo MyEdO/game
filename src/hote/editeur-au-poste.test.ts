@@ -189,14 +189,14 @@ describe('l’éditeur de carte au poste, les zones', () => {
     const choisie = posee.surcouche.zones.filter((z) => z.choisi);
     expect(choisie).toEqual([{ sorte: 'piece', nom: 'Pièce', cases: [{ x: 2, y: 2, z: 0 }, { x: 3, y: 2, z: 0 }, { x: 2, y: 3, z: 0 }, { x: 3, y: 3, z: 0 }], choisi: true }]);
     expect(posee.surcouche.poignee, 'la poignée, au coin sud-est').toEqual({ x: 3, y: 3, z: 0 });
-    expect(posee.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce » · 2 × 2 cases depuis 2, 2 · couche 0');
+    expect(posee.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce », en cases : 2 × 2 depuis 2, 2 · couche 0');
     expect(boutonDe(posee, 'zone/nature/interior').presse).toBe(true);
 
     presser(boutonDe(posee, 'outil/select'));
     jouer({ geste: 'appui', point: point(3, 3) });
     jouer({ geste: 'glisse', point: point(5, 4) });
     const agrandie = jouer({ geste: 'relache', point: point(5, 4) });
-    expect(agrandie.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce » · 4 × 3 cases depuis 2, 2 · couche 0');
+    expect(agrandie.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce », en cases : 4 × 3 depuis 2, 2 · couche 0');
     expect(agrandie.surcouche.poignee).toEqual({ x: 5, y: 4, z: 0 });
     expect(presser(boutonDe(agrandie, 'annuler')).surcouche.zones.find((z) => z.nom === 'Pièce')?.cases, 'annuler défait le redimensionnement').toHaveLength(4);
   });
@@ -535,7 +535,7 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee']]).toEqual([[], [], [], [], []]);
     expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false], ['outil/region', false]]);
     expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace|region)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
-    const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.libelle);
+    const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.id.slice('logique/lieu/'.length));
     const plan = planDe(carte);
     expect([plan.id, plan.unites], 'le plan publie les unités de son pointeur').toEqual(['carte/plan', UNITES_DU_PLAN_DE_CARTE]);
     expect(plan.points.map((p) => p.id), 'chaque lieu de la liste est un point du plan').toEqual(lieux);
@@ -649,6 +649,22 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     const zone = /^<path d="([^"]+)"/.exec(planDe(tracee).decor.fragments.find((f) => f.includes('var(--carte-encre)') && f.includes('fill="none"'))!)![1];
     expect(planDe(tracee).surligne).toMatch(/^<path d="[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
     expect(planDe(tracee).surligne).toContain(`d="${zone}"`);
+  });
+
+  it('la zone Logique nomme chaque porteur : le libellé d’un lieu et d’une région, les deux lieux d’une route, le motif d’une pose, l’identifiant départageant les homonymes (#5671)', () => {
+    const { editer } = auPoste(contenuDeLEditeur);
+    const presser = (b: Bouton) => editer(b.jeu);
+    const carte = presser(boutonDe(editer({ ouvrir: CAMPAGNE }), 'document/carte'));
+    const noms = (x: Edition, sorte: string) => Object.fromEntries(((x.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => [b.id.slice(`logique/${sorte}/`.length), b.libelle]));
+    const lieux = noms(carte, 'lieu');
+    expect(lieux).toEqual(Object.fromEntries(planDe(carte).points.map((p) => [p.id, p.nom])));
+    const [route, trait] = [Object.values(noms(carte, 'route'))[0], planDe(carte).traits[0]];
+    expect(route).toBe(`${lieux[trait.de]} – ${lieux[trait.vers]}`);
+    presser(valeursDe(presser(boutonDe(carte, 'outil/motif')), 'motifs')[0]);
+    const motif = valeursDe(editer(surLePlan('appui', 0.9, 0.9)), 'motifs')[0].libelle;
+    expect(Object.values(noms(editer(surLePlan('relache', 0.9, 0.9)), 'pose'))).toEqual([motif]);
+    editer(surLePlan('appui', 0.8, 0.8));
+    expect(Object.entries(noms(editer(surLePlan('relache', 0.8, 0.8)), 'pose')).every(([id, nom]) => nom === `${motif} (${id})`)).toBe(true);
   });
 
   it('une pose qu’un lieu glissé recouvre, que l’appui au plan ne désigne plus, se choisit à la zone Logique, s’inspecte et se supprime (#5630)', () => {

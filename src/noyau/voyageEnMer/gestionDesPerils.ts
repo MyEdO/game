@@ -62,7 +62,9 @@ export function jouerLEvitement(get: Get, set: Set, step: CascadeStep): Croiseme
   return { applique: [...rompu, ...applique], ...suite };
 }
 
-const perilDeLEtape = (step: CascadeStep) => ({ perilId: String(step.meta?.perilId), rang: Number(step.meta?.chanceDuPeril) });
+const perilDeLEtape = (step: CascadeStep) => ({
+  perilId: garanti(step.meta?.perilId, step.id, 'péril'), rang: garanti(step.meta?.chanceDuPeril, step.id, 'rang du péril'),
+});
 
 /** Le navire a croisé le péril `perilId`, `heurte` ou non : il a dévié, et son navigateur le remet sur sa route. MDG 66 l.19 */
 function apresLePeril(get: Get, set: Set, perilId: string, heurte: boolean): Croisement {

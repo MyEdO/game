@@ -350,6 +350,56 @@
     ]
   },
   {
+    "id": "points-d-armure",
+    "type": "regles",
+    "label": "Points d’Armure",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "4-appliquer-les-degats",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "213af7301b440d1d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 159,
+      "note": "LDB 13 l.159"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "4-apply-damage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "73639b54a262dad3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 164,
+          "note": "CRB 036 l.46"
+        }
+      }
+    ]
+  },
+  {
     "id": "viser",
     "type": "regles",
     "label": "Viser",
@@ -656,7 +706,7 @@
       "page": 99,
       "note": "DPG 27 l.38"
     },
-    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.35, l.37). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.33, l.35). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
     "rangees": [
       {
         "id": "cible-hors-de-vue",
@@ -1377,6 +1427,23 @@
           "page": 169,
           "note": "CRB 037 l.33"
         },
+        "tests": [
+          {
+            "id": "un-groupe",
+            "label": "Intimider un groupe",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 169,
+              "note": "CRB 037 l.35"
+            },
+            "test": {
+              "skill": {
+                "id": "intimidation"
+              },
+              "difficulty": "difficile"
+            }
+          }
+        ],
         "peurInfligee": {
           "indice": 1,
           "parDRApresLePremier": 1
@@ -3167,7 +3234,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.31"
+      "note": "EDOC 052 l.29"
     },
     "rangees": [
       {
@@ -3235,7 +3302,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.35"
+      "note": "EDOC 052 l.33"
     },
     "rangees": [
       {
@@ -4860,7 +4927,8 @@
           "skill": {
             "id": "charme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "plaidoirie"
         }
       },
       {
@@ -4959,7 +5027,7 @@
             "id": "charme"
           },
           "difficulty": "accessible",
-          "contexte": "foule",
+          "contexte": "plaidoirieEnPublic",
           "opposed": {
             "attacker": "force-mentale",
             "defenderMustWin": true
@@ -4988,7 +5056,7 @@
                 "id": "charme"
               },
               "difficulty": "accessible",
-              "contexte": "foule",
+              "contexte": "plaidoirieEnPublic",
               "opposed": {
                 "attacker": "force-mentale",
                 "attackerSkill": {
@@ -5651,6 +5719,32 @@
         "value": 20,
         "famille": "circonstance"
       }
+    ],
+    "tests": [
+      {
+        "id": "reparer-un-critique",
+        "label": "Réparer une Blessure Critique du navire",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 134,
+          "note": "MDG 80 l.43"
+        },
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier"
+          },
+          "difficulty": "difficile",
+          "ou": [
+            {
+              "skill": {
+                "id": "metier",
+                "spec": "constructeur-de-navires"
+              }
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -5768,6 +5862,21 @@
           },
           "difficulty": "intermediaire"
         }
+      },
+      {
+        "id": "recuperer",
+        "label": "Récupération",
+        "source": {
+          "book": "livre-de-base",
+          "page": 181,
+          "note": "LDB 18 l.294"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        }
       }
     ],
     "variants": [
@@ -5799,7 +5908,100 @@
         "momentDeLaRecuperation": "finDuJour",
         "soinDesAnimauxParSoinAuxAnimaux": true,
         "maladresseDuSoin": true,
-        "plaiesOuvertes": true
+        "plaiesOuvertes": true,
+        "tests": [
+          {
+            "id": "aide-medicale",
+            "label": "Aide Médicale",
+            "source": {
+              "book": "livre-de-base",
+              "page": 181,
+              "note": "LDB 18 l.304-310"
+            },
+            "maison": "LDB 18 l.304-310 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+            "test": {
+              "skill": {
+                "id": "guerison"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "recuperer",
+            "label": "Récupération",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 170,
+              "note": "CRB 038 l.13"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "traiter-l-infection",
+            "label": "Traiter l’infection d’une plaie",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 171,
+              "note": "CRB 038 l.31"
+            },
+            "test": {
+              "skill": {
+                "id": "guerison"
+              },
+              "difficulty": "complexe"
+            }
+          },
+          {
+            "id": "plaie-ouverte",
+            "label": "Plaie laissée ouverte",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 171,
+              "note": "CRB 038 l.31"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "infection",
+            "label": "Infection d’une plaie",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 182,
+              "note": "CRB 039 l.173"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "tresFacile"
+            }
+          },
+          {
+            "id": "infection-purulente",
+            "label": "Infection d’une blessure purulente",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 182,
+              "note": "CRB 039 l.173"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "facile"
+            }
+          }
+        ]
       }
     ]
   },
@@ -5943,7 +6145,39 @@
       "book": "livre-de-base",
       "page": 191,
       "note": "LDB 21 l.93-95"
-    }
+    },
+    "tests": [
+      {
+        "id": "cauchemars",
+        "label": "Nuit de cauchemars",
+        "source": {
+          "book": "livre-de-base",
+          "page": 191,
+          "note": "LDB 21 l.95"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "ambition-aneantie",
+        "label": "Ambition anéantie",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 92,
+          "note": "ADE II 33 l.7"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
   },
   {
     "id": "temps-de-voyage",
@@ -9066,6 +9300,57 @@
       "page": 174,
       "note": "LDB 18 l.53"
     },
+    "tests": [
+      {
+        "id": "chirurgie",
+        "label": "Chirurgie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 134,
+          "note": "LDB 10 l.182"
+        },
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "reeducation",
+        "label": "Remise en place d’un membre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 176,
+          "note": "LDB 18 l.120, l.179"
+        },
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "infection-apres-chirurgie",
+        "label": "Infection après la Chirurgie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 134,
+          "note": "LDB 10 l.182"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "mainEnsanglantee": {
+      "characteristic": "dexterite",
+      "difficulty": "accessible"
+    },
     "variants": [
       {
         "when": {
@@ -9470,7 +9755,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.62-64"
+      "note": "ZI 46 l.60-62"
     }
   },
   {
@@ -10393,7 +10678,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.21-25"
+      "note": "MSRC 40 l.19-23"
     }
   },
   {
@@ -17589,5 +17874,468 @@
       }
     },
     "maison": "AA 77 l.39 dit les heures d’un Test réussi, et tait celles d’un échec : le travail manqué prend le même temps, sans rendre de Blessure."
+  },
+  {
+    "id": "ignorer-la-peur",
+    "type": "regles",
+    "label": "Ignorer la peur d’un ennemi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sans-peur-ennemi",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fd153e7819f6dbb1"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 145,
+      "note": "LDB 10 l.1047"
+    },
+    "tests": [
+      {
+        "id": "ignorer",
+        "label": "Sans peur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1047"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
+    "id": "reperer-les-vents",
+    "type": "regles",
+    "label": "Vents tourbillonnants",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-vents-tourbillonnants",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0510b8bb6b59f0ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 46 l.182-184"
+    },
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer la force des Vents",
+        "source": {
+          "book": "livre-de-base",
+          "page": 238,
+          "note": "LDB 46 l.184"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "facile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "double-journee",
+    "type": "regles",
+    "label": "Une Activité en route et une au camp",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "116",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "travel-endeavours-and-camp-endeavours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "87b243082210ba6b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 116 l.7"
+    },
+    "tests": [
+      {
+        "id": "tenir",
+        "label": "Tenir la double journée",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 122,
+          "note": "DSLF 116 l.7"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "difficile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "prevenir-le-scorbut",
+    "type": "regles",
+    "label": "Prévenir le scorbut",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "scorbut",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "46b93ca111dccbdc"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 75 l.29"
+    },
+    "tests": [
+      {
+        "id": "a-la-soupe-de-chou",
+        "label": "À la soupe de chou fermenté",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "MDG 75 l.29"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "facile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pieges",
+    "type": "regles",
+    "label": "Pièges",
+    "icon": "scenario/piege",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "setting-a-trap",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ee24b641494d8346"
+        },
+        {
+          "kind": "blocs",
+          "sec": "spotting-a-trap",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ad5ea9f4256b28fd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "triggering-a-trap",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "831a96b3e8070ec2"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 136,
+      "note": "CRB 027 l.100-180"
+    },
+    "pieges": {
+      "pose": {
+        "id": "piegeage"
+      },
+      "reperer": {
+        "id": "perception"
+      },
+      "reperage": [
+        {
+          "drMin": 5,
+          "difficulty": "tresDifficile"
+        },
+        {
+          "drMin": 3,
+          "difficulty": "difficile"
+        },
+        {
+          "drMin": 1,
+          "difficulty": "complexe"
+        },
+        {
+          "drMin": 0,
+          "difficulty": "intermediaire"
+        }
+      ],
+      "fouilleM": 4,
+      "crans": 1,
+      "declenche": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "surpris"
+          },
+          "value": 1
+        }
+      ],
+      "sortes": [
+        {
+          "id": "seau-d-ordures",
+          "label": "Seau d’ordures sur une porte",
+          "difficulty": "facile",
+          "aLaPorte": true,
+          "maladresse": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "besmirched"
+              },
+              "value": 1
+            }
+          ],
+          "declenche": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "besmirched"
+              },
+              "value": 1
+            }
+          ],
+          "poids": 1
+        },
+        {
+          "id": "fosse-couverte",
+          "label": "Fosse couverte",
+          "difficulty": "accessible",
+          "maladresse": [
+            {
+              "op": "fall",
+              "hauteur": {
+                "metres": 2
+              }
+            }
+          ],
+          "declenche": [
+            {
+              "op": "fall",
+              "hauteur": {
+                "metres": 2
+              }
+            }
+          ],
+          "poids": 2
+        },
+        {
+          "id": "piege-a-homme",
+          "label": "Piège à homme",
+          "difficulty": "facile",
+          "objet": {
+            "id": "piege-a-homme"
+          },
+          "maladresse": [
+            {
+              "op": "rollTable",
+              "die": {
+                "n": 1,
+                "sides": 100
+              },
+              "entries": [
+                {
+                  "min": 1,
+                  "max": 50,
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 6,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "localisation": "brasG"
+                    }
+                  ]
+                },
+                {
+                  "min": 51,
+                  "max": 100,
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 6,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "localisation": "brasD"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "declenche": [
+            {
+              "op": "rollTable",
+              "die": {
+                "n": 1,
+                "sides": 100
+              },
+              "entries": [
+                {
+                  "min": 1,
+                  "max": 50,
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10,
+                          "plus": 5
+                        }
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "localisation": "jambeG"
+                    }
+                  ]
+                },
+                {
+                  "min": 51,
+                  "max": 100,
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10,
+                          "plus": 5
+                        }
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "localisation": "jambeD"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "empetre"
+              },
+              "value": 1,
+              "escapeStrength": 55
+            }
+          ],
+          "poids": 6
+        },
+        {
+          "id": "pierre-suspendue",
+          "label": "Pierre suspendue",
+          "difficulty": "intermediaire",
+          "maladresse": [
+            {
+              "op": "wounds",
+              "amount": 4,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisationAuHasard": true
+            }
+          ],
+          "declenche": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10,
+                  "plus": 5
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisation": "tete"
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ],
+          "poids": 3
+        },
+        {
+          "id": "lame-a-ressort",
+          "label": "Lame à ressort",
+          "difficulty": "complexe",
+          "lame": true,
+          "autourM": 2,
+          "maladresse": [
+            {
+              "op": "wounds",
+              "amount": 5,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisationAuHasard": true
+            }
+          ],
+          "declenche": [
+            {
+              "op": "wounds",
+              "amount": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisationAuHasard": true
+            }
+          ],
+          "poids": 3
+        }
+      ],
+      "maison": "Le livre compte de cinq minutes à trois heures par piège : qui tient un lieu ou tend une embuscade a eu le temps d’en poser un par piégeur. La fosse fait 2 mètres. Le petit espace que l’on fouille fait 4 mètres autour de soi. La lame ajoute ses Dégâts sans la Force du piégeur."
+    }
   }
 ]

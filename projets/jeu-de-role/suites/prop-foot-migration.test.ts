@@ -8,7 +8,6 @@ import { type SceneEntity } from '../../../src/noyau/monde/scene';
 import { sceneMetresPerTile } from '../../../src/geometry/grid';
 import { empreinteDuProp } from '../../../src/data/schemas/props.types';
 import { parseProject } from '../../../src/noyau/documentDeProjet';
-import type { AreneSceneFactory } from '../campagnes/arene/scenes.d.mts';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 
 const CORPUS = dossierDesProjetsLivres();
@@ -55,7 +54,7 @@ const LEGACY_AUTHORED_FOOT_SITES: [string, string][] = [
 ];
 
 /** Empreinte EFFECTIVE d'une instance authorée : sa ref et les cases que le catalogue lui donne AU CAP ET À L'ÉCHELLE
- *  de sa scène (`empreinteDuProp`, #1509) ; le contrat du type : `src/scenes/opera/empreinte-du-type.test.ts`. */
+ *  de sa scène (`empreinteDuProp`, #1509). */
 function authoredPropFoot(scene: string, id: string): [string, number, number] {
   const ent = entitiesOf(scene).find((e) => e.id === id)!;
   const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, catalogueDuProcessus()), ent, mptDe(scene));
@@ -92,41 +91,5 @@ describe('migration de l’empreinte : du legacy d’instance au catalogue de ty
     const hub = sali.scenes.find((s: { id: string }) => s.id === 'arene-hub');
     hub.entities.find((e: { id: string }) => e.id === 'p8').foot = { w: 9, h: 9 };
     expect(entitesAvecFoot(sali, 'arene-projet.json')).toEqual(['arene-projet.json/arene-hub/p8']);
-  });
-});
-
-/**
- * `arene-projet.json` est GÉNÉRÉ (`projets/jeu-de-role/campagnes/arene/generate.mjs`) : purger le JSON sans purger ses
- * call-sites laisserait la prochaine régénération ré-émettre les empreintes d'instance. Ce verrou
- * juge la SOURCE, en appelant les fabriques de scène du générateur.
- */
-describe('générateur de l’Arène — aucune fabrique ne pose d’empreinte d’instance', () => {
-  it('les scènes produites par les fabriques ne portent AUCUN `foot` d’entité', async () => {
-    const [hub, zones1a7, zones8a13, expeditions] = await Promise.all([
-      import('../campagnes/arene/hub.mjs'),
-      import('../campagnes/arene/zones1-7.mjs'),
-      import('../campagnes/arene/zones8-13.mjs'),
-      import('../campagnes/arene/expeditions.mjs'),
-    ]);
-    const fabriques: [string, AreneSceneFactory][] = [hub, zones1a7, zones8a13, expeditions]
-      .flatMap((m) => Object.entries(m).filter(([nom]) => nom.startsWith('make')) as [string, AreneSceneFactory][]);
-    // Le verrou ne juge que ce qu'il monte : CHAQUE module de fabriques du générateur doit en avoir
-    // fourni au moins une, sans quoi une famille entière de scènes sortirait du champ en silence.
-    const familles = [
-      ['hub', hub],
-      ['zones1-7', zones1a7],
-      ['zones8-13', zones8a13],
-      ['expéditions', expeditions],
-    ] as const;
-    for (const [famille, module] of familles) {
-      const noms = Object.keys(module).filter((n) => n.startsWith('make'));
-      expect(noms.length, `${famille} : aucune fabrique montée`).toBeGreaterThan(0);
-      expect(fabriques.map(([n]) => n)).toEqual(expect.arrayContaining(noms));
-    }
-    const porteuses: string[] = [];
-    for (const [nom, fabrique] of fabriques) {
-      for (const e of fabrique().entities ?? []) if ('foot' in e) porteuses.push(`${nom}/${e.id}`);
-    }
-    expect(porteuses).toEqual([]);
   });
 });

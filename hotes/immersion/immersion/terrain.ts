@@ -2,7 +2,8 @@
 import type { Apports, Lieu } from './lieu';
 import type { espaceDeLaScene } from '../../../src/noyau/index';
 import { Box3, type Group, Mesh, Vector3 } from 'three';
-import { champDuSol } from '../champDuSol';
+import { champDuSol, type ChampDuSol } from '../champDuSol';
+import { interroger } from '../../kit/filDeTravail';
 import { type TerrainPeint, matiereDuSol } from '../matiereDuSol';
 import { imagesDuVolume } from '../matieres';
 import { NATURES, prairie } from '../prairie';
@@ -14,8 +15,21 @@ import { volDesOiseaux } from '../volDesOiseaux';
 /** Ce que le sol dessiné déborde des tracés, en mètres. */
 const BORD_DU_SOL_M = 80;
 
+/** Le relevé du sol, hors du fil de l’image pendant la visite d’une ville. */
+export async function releverLeSol(signal: AbortSignal | undefined, ...demande: Parameters<typeof champDuSol>): Promise<ChampDuSol> {
+  signal?.throwIfAborted();
+  if (!signal || typeof Worker === 'undefined') return champDuSol(...demande);
+  const fin = new AbortController();
+  const fil = new Worker(new URL('../filDuSol.ts', import.meta.url), { type: 'module' });
+  try {
+    return await interroger<Parameters<typeof champDuSol>, ChampDuSol>(fil, 'Le sol de la ville n’a pas pu être relevé.', AbortSignal.any([signal, fin.signal]))(demande);
+  } finally {
+    fin.abort();
+  }
+}
+
 /** Pose dans `ensemble` le sol plat hors du volume, rangé par `ranger` : il couvre les tracés, la marche (`bornes`) et le plan d'eau, moins le lit du fleuve. Rend sa prairie. */
-export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, altitude, portes, matieres, lire }: Lieu, { sceneDuVolume, poserLeSol }: Pick<Apports, 'sceneDuVolume' | 'poserLeSol'>, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => void) {
+export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, altitude, portes, matieres, lire }: Lieu, { sceneDuVolume, poserLeSol }: Pick<Apports, 'sceneDuVolume' | 'poserLeSol'>, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => Promise<void>, signal?: AbortSignal) {
   const etendue = new Box3();
   for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
   etendue.expandByScalar(BORD_DU_SOL_M);
@@ -37,7 +51,7 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, 
   const auReleve = (contour: readonly { x: number; z: number }[]) => contour.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }));
   const solDeVille = sceneDuVolume.layers[0].tiles[0];
   const traces = (scene3d.sols ?? []).map((s) => ({ ...s, terrain: s.terrain.id, contour: auReleve(s.contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))) }));
-  const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id },
+  const champ = await releverLeSol(signal, milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id },
     eau && [...eau.fleuve.map(({ x, nord }) => ({ x, z: nord })), ...eau.fleuve.map(({ x, sud }) => ({ x, z: sud })).reverse()]);
   const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
     const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
@@ -48,12 +62,12 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, 
   // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
   for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
   const cadre = { x0: min.x, z0: min.z, x1: max.x, z1: max.z };
-  const detail = poserLeSol(solDeLaVille(cadre, lit).translate(0, -0.02, 0));
+  const detail = await poserLeSol(solDeLaVille(cadre, lit).translate(0, -0.02, 0));
   const campagne = solDeCampagne(cadre).translate(0, -0.02, 0);
   for (const geometrie of [detail, campagne]) {
     const sol = new Mesh(geometrie, sous);
     sol.receiveShadow = true;
-    if (geometrie === detail) ranger(sol);
+    if (geometrie === detail) await ranger(sol);
     rendreSesTableaux(geometrie);
     ensemble.add(sol);
   }

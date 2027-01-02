@@ -22,16 +22,17 @@ import { reserveOuVerse } from '../engine/advantagePool';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, distraitDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/modeDeCombat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
-import { idDeLaDefense } from './defenseReactive.testkit';
+import { defensePosee, idDeLaDefense } from './defenseReactive.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,24 +45,24 @@ const HACHE: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, f
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', qualities: [{ id: 'protectrice', value: 2 }] } as Weapon;
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
     weapons: [], items: [], criticalWounds: 0, fate: 0, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 /** Hardi (héros, 1 Avantage, Hache) contre la Brute (ennemi, 2 Avantages, 2 PA de statbloc au Corps). */
 const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'groupe', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });
 const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemis', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
 
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
   advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: { target: 45, roll: 23, sl: 2, success: true } as never,
   defenderDetail: { target: 45, roll: 75, sl: -3, success: false } as never,
-};
+}, 'gardee');
 
 /** L'attaque de `attaquant` sur `cible` en attente de validation, son coup `res` tombé ; `autres` au combat. */
 function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult, pools?: BattleState['advantagePools'], autres: Combatant[] = []): void {
@@ -247,6 +248,43 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
     const { faits, applique } = preverPuisValider();
     expect(faits).toEqual([LOC('corps'), { genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -12 }]);
     expect(applique).toEqual(annonces(faits, false));
+  });
+});
+
+describe('l’issue annoncée au jet est celle que l’application suivra (LDB 63 l.30, l.32)', () => {
+  const PA_AU_CORPS = { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 };
+  const annoncee = (issue: { genre: string; coup: { sorte: string } } | null | undefined) => {
+    const { chiffres } = issue!.coup as unknown as { chiffres: { critique: boolean; blessures: number } };
+    return [issue!.genre, chiffres.critique, chiffres.blessures];
+  };
+
+  it('le Critique que l’automate dévie n’est pas annoncé, ses Blessures le sont recomptées, à l’attaque', () => {
+    poserLAttaque(hardi(), brute(), { ...AU_DOUBLE, woundsLost: 1 });
+    const dite = annoncee(fenetreDAttaque(g())!.issue);
+    const { applique } = preverPuisValider();
+    expect(dite).toEqual(['degats', false, 2]);
+    expect(applique.blessures).toEqual({ e1: -2 });
+  });
+
+  it('tenue par un humain, la cible choisira : le Critique reste annoncé', () => {
+    poserLAttaque(brute({ weapons: [HACHE] }), hardi({ armour: PA_AU_CORPS }), { ...AU_DOUBLE, woundsLost: 1 });
+    expect(annoncee(fenetreDAttaque(g())!.issue)).toEqual(['critique', true, 1]);
+  });
+
+  it.each([['tenue, elle choisira', undefined, 'critique'], ['que nul ne tient, elle dévie', true, 'degats']] as const)('à la fenêtre de Défense, une cible %s', (_nom, aiControlled, genre) => {
+    const atk = { roll: 22, target: 90, sl: 7, success: true, isDouble: true } as never;
+    poserLAttaque(brute({ weapons: [HACHE] }), hardi({ armour: PA_AU_CORPS, ...(aiControlled ? { aiControlled } : {}) }), TOUCHE);
+    banc.setState(defensePosee({
+      attackerId: 'e1', defenderId: 'h1', weapon: HACHE, location: 'corps', atk, critLocation: 'corps', mode: 'parade',
+      suite: { mode: 'pilotee', pa: { passe: PASSE, attackerId: 'e1', targetId: 'h1', location: 'corps', result: TOUCHE, defenseEnv: { parade: [], esquive: [] } } },
+    }, { roll: 75, target: 45, sl: -3, success: false } as never));
+    const { issue } = fenetreDeDefense(g())!;
+    expect([issue!.genre, annoncee(issue)[1]]).toEqual([genre, genre === 'critique']);
+  });
+
+  it('sans armure à sacrifier, le Critique reste annoncé', () => {
+    poserLAttaque(hardi(), brute({ armour: { ...PA_AU_CORPS, corps: 0 } }), { ...AU_DOUBLE, woundsLost: 3 });
+    expect(annoncee(fenetreDAttaque(g())!.issue)).toEqual(['critique', true, 3]);
   });
 });
 

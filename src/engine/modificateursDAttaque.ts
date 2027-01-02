@@ -55,7 +55,7 @@ import { effectivelyHostile } from './relations';
 import { amputationCombatPenalty } from './evolutionDesTraumas';
 import { passiveMods } from './trauma';
 import { porteHorsDeSaTaille } from './wearPenalty';
-import { possessionASaTaille, sizeGap, effectiveSize } from './size';
+import { possessionASaTaille, sizeGap, tailleCourante } from './size';
 import { porteeDeTir } from './items/munitions';
 import { isUnarmed } from './items/arme';
 import { isOffHandEligible } from './items/maniement';
@@ -324,7 +324,7 @@ export function ligneDeLocalisationVisee(
   attacker: Combatant, target: Combatant | null, weapon: Weapon, lieu: string | undefined, solde: number | undefined, cat: Catalogue,
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && weapon.type === 'melee' && estNavire(target, cat) && !defenseurImmobile(target, cat))) return null;
-  if (target && !isVehicle(target) && (sizeGap(target.size, attacker.size, cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
+  if (target && !isVehicle(target) && (sizeGap(tailleCourante(target), tailleCourante(attacker), cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
   if (lieu && target && isVehicle(target) && hullNavalTraits(target, cat).some(({ id }) => entreeDe('navalTraits', id, cat)?.viseeLevee?.id === lieu)) return null;
   const l = ligneDeRegle('viser-une-localisation', lieu ? 'localisation' : 'vehicule-en-marche', {
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
@@ -410,7 +410,7 @@ export function attackModifiers(
   }
   // Le plus petit, mêlée ET tir (LDB 85 l.366), sauf le tir sur une coque dont la Taille est déclarée (EW 19 l.118).
   // Une Nuée ignore TOUTES les règles de Taille (l.253).
-  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
+  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(tailleCourante(attacker), tailleCourante(target), cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat));
   if (getTestPolicy(cat).inversion === 'avantage') verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
   verser(out, ...lignesDuService(weapon, cat));
@@ -424,7 +424,7 @@ export function attackModifiers(
   // AA 55 l.15 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
   if (!weapon.resolveChar) out.modsDR.push(...activeCharTestDRParts(attacker, opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', { weaponHand: weapon.hand, deuxMains: weapon.hands === 2 }, cat));
   const tested = combatSkillPick(attacker, opts.kind, weapon, { cat }); // LDB 62 l.178
-  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(attacker.ciel, { ck: opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat', skill: tested.skill }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
   const groupe = groupeDeLArme(weapon, cat);
   if (tested.consequence?.dr && groupe) out.modsDR.push({ label: libelleDe('weaponGroups', groupe, cat), dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
@@ -439,11 +439,11 @@ export function attackModifiers(
 /** La ligne de Taille de la cible d'un tir : celle de sa catégorie quand la fiche en vigueur la chiffre, sinon celle de
  *  sa Taille Monstrueuse ou comparée à celle du tireur. LDB 14 l.116-129 ; CRB 036 l.157 ; CRB 115 l.206-216 */
 function ligneDeTailleAuTir(attacker: Combatant, target: Combatant, cat: Catalogue): LigneDeModificateur | null {
-  const taille = effectiveSize(target.size);
+  const taille = tailleCourante(target);
   const absolue = ligneDeRegle('taille-cible-au-tir', taille, undefined, cat);
   if (absolue) return montantDe(absolue) ? absolue : null;
   if (taille === 'monstrueuse') return ligneDeRegle('taille-cible-au-tir', 'monstrueux', undefined, cat);
-  const ecart = sizeGap(target.size, attacker.size, cat);
+  const ecart = sizeGap(tailleCourante(target), tailleCourante(attacker), cat);
   return ecart > 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-grand', undefined, cat)
     : ecart < 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-petit', undefined, cat) : null;
 }
@@ -562,7 +562,7 @@ export function defenseModifiers(
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.769
-  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(defender, mode, cat), skill: defenseTestSkill(defender, mode, cat) }, cat)); // EDOC 052 l.35 ; MDG 63 l.26
+  out.mods.push(...lignesDuCiel(defender.ciel, { ck: defenseTestChar(defender, mode, cat), skill: defenseTestSkill(defender, mode, cat) }, cat)); // EDOC 052 l.33 ; MDG 63 l.26
   return out;
 }
 
@@ -581,7 +581,7 @@ export function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolea
 }
 
 /** Caractéristique RÉELLE d'un mode de défense (Parade = Test de CC, Esquive = Agilité) — pour le canal météo
- *  « Tests physiques » (EDOC 052 l.35). Une Compétence substituée n'en désigne aucune : `null`. */
+ *  « Tests physiques » (EDOC 052 l.33). Une Compétence substituée n'en désigne aucune : `null`. */
 export function defenseTestChar(c: Combatant, mode: 'esquive', cat: Catalogue): CharKey;
 export function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null;
 export function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null {
@@ -636,7 +636,7 @@ export function baseTestModLines(c: Combatant, ck: CharKey | undefined = undefin
 }
 
 /** Les lignes de `baseTestModLines` hors des États, qu'un canal de valeur qui les compte déjà (`RollLineCombat` `test`) ne
- *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.35 ; MDG 63 l.26 */
+ *  porte pas : Avantage, météo, Précipitations. LDB 14 l.213 ; EDOC 052 l.33 ; MDG 63 l.26 */
 export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: RefDesignee | undefined, cat: Catalogue): ModLine[] {
   const elan = advantageModLine(c, cat, avantageCompteAuTest(c, { skill: skill?.id }, cat));
   return [...(elan ? [elan] : []), ...lignesDuCiel(c.ciel, { ck, skill }, cat)];

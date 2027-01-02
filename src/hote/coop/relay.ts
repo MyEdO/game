@@ -13,6 +13,7 @@
 import type { Transport } from './transport';
 import type { VerrouDesMots } from '../../noyau/index';
 import { estObjet } from '../../lib/objet.mjs';
+import { enTexte } from '../../lib/enTexte';
 
 /** L'URL WebSocket de la room `code` sur le relay d'URL HTTP `base`. */
 export function roomWsUrl(base: string, code: string, params: Record<string, string>): string {
@@ -281,11 +282,11 @@ export class RoomHost {
 
   private handle(env: Record<string, unknown>): void {
     if (env.evt === 'join') {
-      this.onJoin?.(Number(env.seat), String(env.name ?? ''));
+      this.onJoin?.(Number(env.seat), enTexte(env.name));
       return;
     }
     if (env.evt === 'resume') {
-      this.onResume?.(Number(env.seat), String(env.name ?? ''));
+      this.onResume?.(Number(env.seat), enTexte(env.name));
       return;
     }
     if (env.evt === 'gone') {
@@ -368,7 +369,7 @@ export class RoomGuest implements Transport {
     if (this.quitte) return;
     if (env.evt === 'seated') {
       this.seat = Number(env.seat);
-      this.token = String(env.token ?? '');
+      this.token = enTexte(env.token);
       this.onSeated?.(this.seat);
       return;
     }

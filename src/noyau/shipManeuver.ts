@@ -99,6 +99,7 @@ import { nomDe } from '../engine/nom';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { openPartyTest, choiceStep, idDansLaSequence, jouerLaSequence, monoStep} from './rollSeam';
 import { type GroupeDuTest, testeurPrevu } from './jetDeGroupe';
+import { accompagneALaBarre } from './testDeBarre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 import { eauxProfondes } from '../engine/nage';
@@ -343,13 +344,13 @@ export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR, CONSIGNE_DU_CHOC, MANOEUVRE
 export const TABLES = {
   appliers: {
     /** MDG 61 l.32-39, MDG 62 l.5-9 */
-    [MANOEUVRE_DU_BARREUR]: (get, set, step) => {
+    [MANOEUVRE_DU_BARREUR]: accompagneALaBarre((get, set, step) => {
       const { battle, catalogue, travelPlan } = get();
-      const ship = inBattleId(battle, String(step.meta?.hullId));
+      const ship = inBattleId(battle, step.meta?.hullId);
       if (!ship || !step.result) return;
-      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), garanti(step.meta?.turnSteps, step.id, 'crans de virage'), step.meta?.distance);
       journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', step.result), 'etat', { actorId: ship.id });
-    },
+    }),
     [CONSIGNE_DU_CHOC]: (get, set, step) => {
       const choc = garanti(step.meta?.choc, step.id, 'choc');
       const { barre, hull } = barreDuChoc(get, choc);
@@ -359,19 +360,19 @@ export const TABLES = {
         id: idDansLaSequence(get, `${MANOEUVRE_DU_CHOC}-${hull.id}`, 'combat'), kind: MANOEUVRE_DU_CHOC, icon: 'voyage/navire-a-voile',
         label: t(step.chosen === 'limiter' ? 'opt.choc.limiter' : 'opt.choc.aggraver'),
         groupe: aLaBarre(get(), hull), test: { skill: navigationDuNavire(get, hull) }, ligne: { surLaCible: lignesDeLaBarre(hull, cat), surLeDR: () => drDuNavireALaManoeuvre(get, hull) },
-        difficulty: 'intermediaire', stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { choc: { ...choc, sens: step.chosen } },
+        difficulty: 'intermediaire', stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { hullId: hull.id, choc: { ...choc, sens: step.chosen } },
       }, cat);
       return { insert: etape ? [etape] : etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: 0 } }) };
     },
     /** « Le nombre de DR générés » : un Test manqué n'en génère aucun. MDG 66 l.37-40 */
-    [MANOEUVRE_DU_CHOC]: (get, set, step) => {
+    [MANOEUVRE_DU_CHOC]: accompagneALaBarre((get, set, step) => {
       if (!step.result) return;
       const { sens, ...choc } = garanti(step.meta?.choc, step.id, 'choc');
       const { barre, hull } = barreDuChoc(get, choc);
       journaliser(get, set, rompreAuTestManque(get, set, hull, 'manoeuvre', step.result), 'etat', { actorId: hull.id });
       const dr = step.result.success ? Math.max(0, step.result.sl) : 0;
       return { insert: etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: sens === 'limiter' ? -dr : dr } }) };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
 

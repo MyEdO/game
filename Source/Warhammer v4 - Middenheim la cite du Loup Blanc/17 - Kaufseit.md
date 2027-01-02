@@ -14,11 +14,9 @@ Ce hangar ressemble à tous les autres entrepôts du quartier marchand : il mesu
 
 Brunhilde a passé des accords avec de nombreux négociants en bois de Middenheim. Bien que l'entrepôt serve principalement à stocker du bois, son sol est percé d'une grande fosse qui sert à scier les troncs en planches sur un côté.
 
-Il est déjà arrivé à Brunhilde d'entreposer de la contrebande dans son hangar, mais elle l'a généralement fait pour aider un ami, et pas pour le compte de criminels comme les Petits Rois. Le mur du fond de son hangar est factice, et cache une petite pièce sans 
+Il est déjà arrivé à Brunhilde d'entreposer de la contrebande dans son hangar, mais elle l'a généralement fait pour aider un ami, et pas pour le compte de criminels comme les Petits Rois. Le mur du fond de son hangar est factice, et cache une petite pièce sans fenêtre d'à peine plus de 3 m² avec un matelas de paille et une paire de menottes en fer. Hettie Pâtebrisée, l'amie de Brunhilde, travaille souvent avec des ogres de visite à Middenheim, et il arrive que l'un d'entre eux fasse illégalement entrer ses serviteurs à peau verte dans la cité. Afin d'éviter toute confrontation entre le visiteur et la Garde, Brunhilde peut enfermer les gnoblars dans son entrepôt le temps du séjour de l'ogre.
 
-<span id="page-63-0" data-folio="61"></span>fenêtre d'à peine plus de 3 m² avec un matelas de paille et une paire de menottes en fer. Hettie Pâtebrisée, l'amie de Brunhilde, travaille souvent avec des ogres de visite à Middenheim, et il arrive que l'un d'entre eux fasse illégalement entrer ses serviteurs à peau verte dans la cité. Afin d'éviter toute confrontation entre le visiteur et la Garde, Brunhilde peut enfermer les gnoblars dans son entrepôt le temps du séjour de l'ogre.
-
-### LE PROBLÈME GNOBLAR
+### <span id="page-63-0" data-folio="61"></span>LE PROBLÈME GNOBLAR
 
 - Pour l'instant, Brunhilde a eu la chance de ne pas attirer l'attention de « l'Homme », qui cherche à ajouter un nouvel entrepôt à son réseau pour étendre son territoire. Mais si l'un des nombreux criminels qui travaillent pour « l'Homme » venait à apprendre qu'elle cache occasionnellement des peaux-vertes dans son hangar, cela conférerait au Petit Roi un moyen de faire pression sur Brunhilde afin de s'emparer de l'entrepôt.
 

@@ -1,7 +1,7 @@
 /** La journée de mer suspendue sur une bande ou une décision, puis reprise. */
 import { rangeeDeVoyage } from '../engine/travelTables';
 import { sansReperage } from '../engine/seaPerils.testkit';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { creatures, type CreatureData } from '../data';
@@ -58,6 +58,9 @@ import {
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 poserLeBancDeMer();
 
@@ -653,7 +656,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   describe('péril d’AUTEUR en traversée COMMANDÉE : ce que son effet ouvre passe avant le reste du jour', () => {
-    const MALADIE = 'blessure-purulente';
+    const MALADIE = 'purulence-de-test';
     const perilMap = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']): WorldMap => ({
       ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chance: 100, effects }] }],
     });
@@ -663,7 +666,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       runSeaDay(get, set);
     };
     const porteurs = () => get().party.filter((h) => (h.diseases ?? []).some((d) => d.id === MALADIE));
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Purulence de test' });
 
     it('[inflictDisease, exposureNight] : la maladie, son dé, puis le Test passent avant le jour, qui se dénoue une fois', () => {
       set({ worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]) } as never);
@@ -848,8 +851,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   describe('péril d’auteur à maladie en jour par jour, le jour tenu au slot : la carte de maladie se montre (#4075)', () => {
-    const MALADIE = 'blessure-purulente';
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
+    const MALADIE = 'purulence-de-test';
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Purulence de test' });
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     /** Le jour de mer au slot, son péril d'auteur en tête. */
     const jourAuSlot = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']) => {

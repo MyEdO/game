@@ -147,7 +147,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     lines: [] as LigneDEntretien[],
     /** Les notes de logement. LDB 66 l.12-16 ; MyEdO/game#5906 */
     notes: new Map() as Carnet,
-    /** Les couverts. LDB 57 l.36 ; MyEdO/game#7129 */
+    /** Les couverts. LDB 58 l.36 ; MyEdO/game#7129 */
     couverts: new Map() as Carnet,
     /** La pitance des bêtes. AA 70 l.29 */
     pitances: new Map() as Carnet,
@@ -180,7 +180,7 @@ export const recuperer = (ent: Entretien, c: Combatant, d: number, defer: Upkeep
   if (!ent.quotidien || ent.recuperations.has(cle) || !needsRecoveryRoll(c, ent.cat)) return;
   ent.recuperations.add(cle);
   (c.recuperationsEnAttente ??= []).push({ jour: d, manque: c.wounds.max - c.wounds.current });
-  defer({ ...testDeRecuperation(c, d - 1), meta: { journee: { jour: d - 1, reposDepuis } } });
+  defer({ ...testDeRecuperation(c, d - 1, undefined, ent.cat), meta: { journee: { jour: d - 1, reposDepuis } } });
 };
 export const entretienDesPlaies = (ent: Entretien, h: Combatant, d: number, defer: UpkeepDeferTest): void => {
   if (ent.plaiesVues.has(h.id)) return;

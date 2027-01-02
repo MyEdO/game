@@ -22,6 +22,7 @@ import {
   LOCALISATIONS,
   options,
   reglage,
+  repartirLeReglage,
   sensDuJet,
   silhouette,
   testeurs,
@@ -141,7 +142,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS_DU_COMBAT.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
     objectif.length ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif[0].detail ? ` data-bulle="${esc(objectif[0].detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.map((l) => l.texte).join(' '))}</p>` : '',
-    evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${d.icone(evenement.icone!)}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
+    evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${picto(d.icone(evenement.icone!))}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: `${gesteDuBouton(fin)} data-touche="F"`, ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
@@ -374,10 +375,10 @@ const reglagesDIncantation = reglagesDuJet('incantation');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
 /** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, la cible d'un cavalier,
- *  qui agit en premier et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
+ *  qui agit en premier, après qui, et la visée préemptée au début du round, l'alternative qu'une étape pose, l'usage de la Détermination, la voie du désengagement, du
  *  Contre-sort, le Sort à dissiper, l'effet d'une Incantation Critique. */
 const CHOIX_EN_CARTES = [
-  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
+  'fenetreChoisir@destin#issue', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir', 'fenetreChoisir@debutDuRound#agirApres',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
   'fenetreChoisir@dissipation#sort', ...reglagesDIncantation('effetCritique'), 'jetRegler@cascade#choix',
 ];
@@ -599,7 +600,7 @@ function heroDuTest(b: Bouton, d: DessinsDeLHote): Testeur {
   const visage = b.page?.elements.find((e) => e.type === 'portrait');
   return {
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu', b.presse) : esc(b.libelle), choisi: b.presse,
-    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
+    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.detail, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
   };
 }
 
@@ -864,7 +865,10 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
   // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
   const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
-  const menu = replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '';
+  const auCentre = repartirLeReglage([...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
+    LIGNES_DU_REGLAGE.map((l, k) => [...l.flatMap((p) => pieces[p]), ...(k || html('reglages') ? [] : pieces.notes)]));
+  const autres = dessinerLesElements(replies, d) + auCentre.replies.join('');
+  const menu = autres && menuDeGestes(AUTRES_MOYENS, autres);
   // La bande tient tout le large : le menu se pose au bout de sa tête.
   const enTete = !!html('large');
   const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d) + (enTete ? '' : menu);
@@ -884,8 +888,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
       })
       : sous || sort || html('figure') || html('sorte') || html('phrase')
       ? reglage({
-        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
-        lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
+        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: auCentre.cartes, lignes: auCentre.lignes,
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),

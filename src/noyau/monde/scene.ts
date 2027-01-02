@@ -121,20 +121,20 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
-  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant
-   *  (`Combatant.station`). #7491 */
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant (`Combatant.station`). #7491 */
   station?: { id: Id<'station'> };
   /** PERSONNAGE : la hauteur de vol de son véhicule, en pieds, recopiée sur son combattant (`Combatant.altitude`) et portée à
    *  son équipage (`poserLAltitude`) ; absente ou 0 = au sol. #7421 */
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : la Mort subite le tue, recopié sur son combattant (`Combatant.meurtSubitement`). LDB 18 l.46 */
+  meurtSubitement?: true;
   /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.205 */
   nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
-  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
-   *  son parcours de carrière y vit (`heros.carrieres`). #5704 */
+  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ; son parcours de carrière y vit (`heros.carrieres`). #5704 */
   heros?: FicheDeHerosEcrite;
   /** PERSONNAGE : les mutations que l'auteur lui choisit (`mutations.json`), posées au spawn après celles de son
    *  statbloc (`spawnEnemy`). #5704 */
@@ -192,10 +192,10 @@ export interface SceneEntity {
    *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
-   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de
+   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.82` — « Elle jouera une partie de
    *  L'Impératrice écarlate avec quiconque lui propose, la mise de départ étant d'1 pistole par
    *  partie. » Un jeu, une mise de départ : c'est exactement ce que ces deux champs portent.
-   *  `EDO 09 l.125` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
+   *  `EDO 09 l.123` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
    *  considère comme une perte de temps de jouer pour moins de 2/- »).
    *
    *  `id` = id d'une entrée de `tavernGames.json`, résolu au parse (`ref('tavernGame')`). `stakeBrass` = mise de DÉPART en sous de
@@ -338,6 +338,8 @@ export interface SceneEffectZone {
   etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). */
+  auCombat?: true;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -713,13 +715,13 @@ export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): b
   !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
 
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
- *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.241`. */
+ *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.239`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_${x}_${y}_${side}_${z}`;
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.241`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.239`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }
@@ -737,7 +739,7 @@ export function porteAuteur(seg: WallSeg): boolean {
 }
 
 /** Porte SECRÈTE authorée — lecture du DOCUMENT : sa définition (`wallSecretSchema`), ou undefined.
- *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.241`. */
+ *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.239`. */
 export function secretAuteur(seg: WallSeg): WallSecret | undefined {
   return seg.secret;
 }

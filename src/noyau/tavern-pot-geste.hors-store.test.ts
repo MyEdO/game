@@ -79,6 +79,9 @@ function lancer(n: number): EntreeDuJournal[] {
   return get().journal.slice(avant);
 }
 
+/** Ce que chaque siège gagne ou perd à une manche rejouée d'une mise de 10 sous, raflée par le premier. */
+const SOLDES = [{ joueur: { id: 's0', nom: 'Siège zéro' }, montant: 10 }, { joueur: { id: 's1', nom: 'Siège un' }, montant: -10 }];
+
 describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, C18, C18b ; NADJ 55 l.7)', () => {
   it('l’ouverture dit la mise et le pot, puis le nombre cible annoncé par le premier joueur', () => {
     const { s0, ouverture } = tableDeTrois();
@@ -181,7 +184,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     get().jetValider('cascade');
     const cloture = {
       flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
-      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
+      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10, soldes: SOLDES },
     } as const;
     expect({ journal: get().journal.slice(-5), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
       journal: [
@@ -225,7 +228,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
   }
   const cloturePot = entreeDeJalon({
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
-    adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10 },
+    adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10, soldes: SOLDES },
   });
   const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel(garanti(entreeDe('tavernGames', POT, catalogue), POT, 'jeu de taverne').label) });
 
@@ -253,7 +256,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);
     }
-    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), s: '' })}`);
+    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), soldes: `Siège zéro gagne ${formatMoney(fromBrass(10))} et Siège un perd ${formatMoney(fromBrass(10))}` })}`);
   });
 
   it('C24 — fin de manche avec un gagnant : rien n’est dit du pot', () => {

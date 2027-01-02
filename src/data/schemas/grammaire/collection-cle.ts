@@ -59,6 +59,7 @@ import {
 } from './ref';
 import { porteeDuJugementLocal, refusDeLaRefLocale } from './lectures-d-ids';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeCatalogue, type SourceDeSpecs } from './sourcesDeSpecs';
+import { enTexte } from '../../../lib/enTexte';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou
  *  l'élément SCALAIRE lui-même (`scalaire` : `couvre`, liste de chaînes). */
@@ -191,12 +192,12 @@ export function refusDeCharge(
     const cas = entree[champ];
     const charge = typeof cas === 'string' ? table[cas] : undefined;
     if (!charge) return;
-    const nom = `« ${String(entree.id)} » (${champ} « ${cas} »)`;
+    const nom = `« ${enTexte(entree.id)} » (${champ} « ${enTexte(cas)} »)`;
     for (const cle of requises[cas as string] ?? charge)
       if (entree[cle] === undefined) ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : ${nom} exige « ${cle} ».` });
     for (const cle of toutes)
       if (!charge.includes(cle) && entree[cle] !== undefined)
-        ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : « ${cle} » n’appartient qu’au(x) cas ${champ} « ${porteurs(cle)} » — refusée sur ${nom}.` });
+        ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : « ${cle} » n’appartient qu’au cas ${champ} « ${porteurs(cle)} » — refusée sur ${nom}.` });
   };
 }
 

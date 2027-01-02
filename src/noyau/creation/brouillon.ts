@@ -51,6 +51,7 @@ import {
   baseDEspece,
   variationDEspece,
   octroisDeNaissance,
+  traitsDesOptions,
   caracteristiquesDeLEspece,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
@@ -63,6 +64,7 @@ import {
   talentMaxReached,
   acquerirTalent,
   incompatibiliteDe,
+  horsDuCulte,
   interditALEspece,
   refusDeLaPrise,
   type PorteurDeTalents,
@@ -74,9 +76,9 @@ import { offreDuJet } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
 import { MODELES_DE_PROGRESSION, modeleDe } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
-import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation, refCouvre } from '../../data/schemas/grammaire/ref';
 import { trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -446,7 +448,7 @@ export function withRandomTalentSpec(d: CreatorDraft, adresse: AdresseDeCreation
  *  retire les jets, les spécialisations et l'abandon des tirages de CETTE entrée (`jetsDesTalents`, `randomSpecPicks`,
  *  `talentsAbandonnes`). */
 export function withSpeciesTalentChoice(d: CreatorDraft, adresse: AdresseDeCreation, option: AdvancementRef): CreatorDraft {
-  const speciesTalentChoices = { ...d.speciesTalentChoices, [adresse]: option };
+  const speciesTalentChoices = { ...d.speciesTalentChoices, [adresse]: structuredClone(option) };
   const avant = d.speciesTalentChoices[adresse];
   if (avant != null && cleDOption(avant) === cleDOption(option)) return { ...d, speciesTalentChoices };
   return { ...d, speciesTalentChoices, jetsDesTalents: horsAdresses(d.jetsDesTalents, (a) => tirageSous(a, adresse)), randomSpecPicks: horsAdresses(d.randomSpecPicks, (a) => tirageSous(a, adresse)), talentsAbandonnes: sansLesTalentsAbandonnes(d, (a) => tirageSous(a, adresse)) };
@@ -502,7 +504,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   });
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], traits: traitsDesOptions(prisesDuBrouillon(d, cat)), movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 const competencesRetenues = memoParIdentiteEtDeps<CreatorDraft, readonly CompetenceDeCarriere[]>();
@@ -624,12 +626,12 @@ export function withSortChoisi(d: CreatorDraft, id: string, cat: Catalogue = cat
   return sortsChoisis.includes(id) ? { ...d, sortsChoisis } : d;
 }
 
-/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
+/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon `d` (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
  *  l'étape et par son offre. LDB 10 l.18 ; CRB 021 l.394 */
-export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+export function refusDuTalentVise(d: CreatorDraft, probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
   const raison = refusDeLaPrise(probe, talent, cat);
   if (!raison) return null;
-  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: nomDe(probe), quoi: { talent }, raison };
+  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: dataLabel(garanti(draftSpecies(d, cat), d.speciesId, 'espèce du brouillon').label), quoi: { talent }, raison };
 }
 
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
@@ -646,17 +648,17 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
+  return refusDuTalentVise(d, probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
-/** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
- *  (`choices`, sinon `null`), la désignation portée par CET emplacement (`selected` : la sienne pour un
+/** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker,
+ *  ni interdites à l'espèce ni hors de son culte (`choices`, sinon `null`), la désignation portée par CET emplacement (`selected` : la sienne pour un
  *  emplacement fixe, le Talent de carrière qu'il couvre pour un joker) et son Maxi. */
 export function careerTalentOptions(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { ref: RefASpecialisation; choices: RefDesignee[] | null; selected: RefDesignee | null; maxed: boolean }[] {
   const probe = probeHero(d, false, undefined, cat);
   return (draftLevel(d, undefined, cat)?.talents ?? []).flatMap((ref) => {
     if (!('id' in ref)) return [];
-    const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec }));
+    const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec })).filter((r) => !interditALEspece(probe, 'talent', r, cat) && !horsDuCulte(probe, r, cat));
     const t = d.careerTalent;
     const selected = !choices ? designer('talent', ref, undefined, undefined, undefined, cat) : t && choices.some((c) => refKey(c.id, c.spec) === refKey(t.id, t.spec)) ? t : null;
     return [{ ref, choices, selected, maxed: !!selected && refusDeLaPrise(probe, selected, cat) !== null }];

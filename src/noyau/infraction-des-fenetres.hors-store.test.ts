@@ -187,7 +187,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
     g().cliquerLeCombattant('nain', { confirm: true });
     let portes = 0;
     for (let i = 0; i < 60 && (g().pendingCascade || attaqueEnCours(g())); i++) {
-      if (attaqueEnCours(g())) avanceEtapeCascade(g); else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'oui' }), porte);
+      if (attaqueEnCours(g())) avanceEtapeCascade(g); else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'avantage' }), porte);
       banc.avancer(1);
     }
     expect([portes, Object.values(vif().freeAttacksThisRound ?? {}).some((n2) => !!n2), vif().sinPoints ?? 0]).toEqual([1, true, tenu === 'pretre' ? 2 : 0]);
@@ -300,7 +300,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     bataille(mage('shallya'), nain({ pos: { x: 20, y: 20 } }));
     deDeCombat(5);
     g().incanterLeSort('h', 'arme-aethyrique');
-    g().cliquerLeCombattant('h', { confirm: true });
     expect([kinds(), incanter(cle), etat()]).toEqual([['infraction'], 1, attendu]);
   });
 
@@ -313,7 +312,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
 
   it.each([['shallya', 'arme-aethyrique', [undefined]], ['verena', 'carreau', [undefined]], ['verena', 'fauche-demon', []]])('inscrit sur un parchemin, il n’est pas lancé : ni avertissement ni Péché : %s, %s (VDM 74 l.27)', (dieu, spec, ecrits) => {
     const parchemin = itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, CAT)!;
-    const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] } as never as Combatant;
+    const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true as const }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] };
     horsCombat(h);
     deDeCombat(5);
     g().incanterLeSort('h', spec, 'h', 'p');
@@ -325,7 +324,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     bataille(mage('shallya', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
     deDeCombat(5);
     g().incanterLeSort('h', 'arme-aethyrique');
-    g().cliquerLeCombattant('h', { confirm: true });
     expect(kinds()).not.toContain('infraction');
     expect([incanter('persister', forme), etat()]).toEqual([portes, [1, peche, 0]]);
   });
@@ -350,7 +348,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
       bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
       deDeCombat(5);
       g().incanterLeSort('h', 'arme-aethyrique');
-      g().cliquerLeCombattant('h', { confirm: true });
       expect([incanter('persister', 'arme-simple'), etat(), tenue()]).toEqual([1, [1, 2, 0], expect.stringContaining('Arme simple')]);
     });
 
@@ -358,7 +355,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
       bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
       deDeCombat(5);
       g().incanterLeSort('h', 'arme-aethyrique');
-      g().cliquerLeCombattant('h', { confirm: true });
       g().jetRegler('cascade', 'formeConjuree', 'arme-simple', idDeLIncantation(g()));
       expect([kinds()[0], incantationEnCours(g())!.result]).toEqual(['infraction', null]);
       avanceEtapeCascade(g, undefined, () => 'renoncer');
@@ -468,6 +464,11 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
 
   it('une cible permise hors d’atteinte, il se désengage vers elle, sans pécher', () => {
     tour({ chars: { agilite: 95 }, de: 3 });
+    const [adverse] = g().pendingCascade!.participants.filter((x) => !x.committed);
+    expect([adverse.kind, adverse.actorId]).toEqual(['adverseDuTestOppose', 'nain']);
+    g().jetLancer('cascade', adverse.id);
+    g().jetValider('cascade');
+    banc.jusquA((s) => !!defenseEnCours(s) || s.battle?.turn !== 0);
     expect([vise(), vif().pos, vif().sinPoints ?? 0, vif('nain').wounds.current]).toEqual([undefined, expect.not.objectContaining({ x: 2, y: 2 }), 0, 30]);
   });
 
@@ -544,7 +545,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     engage(vif(), vif('nain'));
     applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
     if (ia && protege && de === 95) expect(reste()).toEqual(VIDE);
-    expect([terme(de, { choixDeclenche: 'oui' }), Object.values(vif().freeAttacksThisRound ?? {}).some((x) => !!x), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, !protege || de === 5, false, VIDE]);
+    expect([terme(de, { choixDeclenche: 'avantage' }), Object.values(vif().freeAttacksThisRound ?? {}).some((x) => !!x), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, !protege || de === 5, false, VIDE]);
   });
 
   it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {

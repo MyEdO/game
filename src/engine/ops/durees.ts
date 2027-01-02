@@ -353,7 +353,7 @@ export const OPS_DE_LA_DUREE = {
     retirerLesPions(target, pionVise(o, target, ctx, cat), portes, cat);
     absorber(portes);
   },
-  // ZI 47 l.203
+  // ZI 47 l.195
   prolongerLEffet: (o, { target, ctx, cat, sujets, appliquer }) => {
     const deLui = vientDeLObjet(o.origine.id, cat);
     const durees = (target.activeEffects ?? []).flatMap((e) => (!e.enchantRef && deLui(e) && e.duration.scale === 'clock' ? [e.duration] : []));

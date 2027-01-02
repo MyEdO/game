@@ -29,7 +29,7 @@ import { libelleDuReglage } from '../libelles';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { inBattleId } from '../monde/combatants';
 import { estAuMonde, type CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
 import { buildBand } from '../bandes';
 import { displayStep } from '../etapesSansTest';
@@ -50,6 +50,7 @@ import {
   type ManeuverResult,
 } from '../shipManeuver';
 import { tenuParUnHumain } from '../sieges';
+import { accompagneALaBarre } from '../testDeBarre';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { gacherLaVisee } from '../visee';
@@ -115,8 +116,8 @@ export function manoeuvreCourante(s: Pick<Jeu, 'pendingCascade' | 'battle'>): { 
   return etape && ship && { etape, ship };
 }
 
-const viragePris = (etape: CascadeStep): number => Number(etape.meta?.turnSteps ?? 0);
-const distancePrise = (etape: CascadeStep): number | undefined => (etape.meta?.distance === undefined ? undefined : Number(etape.meta.distance));
+const viragePris = (etape: CascadeStep): number => etape.meta?.turnSteps ?? 0;
+const distancePrise = (etape: CascadeStep): number | undefined => etape.meta?.distance;
 
 /** La manœuvre courante a-t-elle une distance à choisir ? DPG 28 l.19 */
 export function distanceAChoisir(s: Pick<Jeu, 'pendingCascade' | 'battle'>): boolean {
@@ -212,9 +213,9 @@ export const GENRES_D_ETAPE = [MANOEUVRE_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [MANOEUVRE_KIND]: (get, set, step) => {
+    [MANOEUVRE_KIND]: accompagneALaBarre((get, set, step) => {
       jouerLaManoeuvre(get, set, step);
       return {};
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

@@ -15,7 +15,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import type { AttackResult } from '../engine/modeDeCombat';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 
@@ -67,8 +67,8 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     return undefined;
   }
 
-  const touche = (over: Partial<AttackResult>): AttackResult => ({
-    hit: true, attackerRoll: 44, netSL: 4, location: 'corps',
+  const touche = (over: Partial<AttackResult>): AttackResult => coupDeTest(true, {
+    attackerRoll: 44, netSL: 4, location: 'corps',
     damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
 

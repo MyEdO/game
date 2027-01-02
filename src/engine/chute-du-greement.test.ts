@@ -18,7 +18,7 @@ import type * as tablesDeCoqueDef from '../data/schemas/defs/mer/tables-de-coque
 import tablesDeCoqueJson from '../data/tables-de-coque.json';
 import { datasetDe } from '../data/schemas/datasets';
 import { datasetArray, setDataset } from '../data/overrides';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opsAuxDes } from './opsAuxDes.testkit';
@@ -48,16 +48,16 @@ import { makeRNG } from './dice';
 
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'neutre',
+  combattantDeTest({
+    id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-    armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
-  })) as unknown as Combatant;
+   wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
+  });
 
 /** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 56 l.103). */
 const coque = (vehicleId: string, upgrades: { id: string }[] = []): Combatant =>
-  ({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades } as unknown as Combatant);
+  (combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades }));
 
 /** Une rangée RÉELLE du gréement, tirée par le producteur avec son dé FORCÉ — jamais un littéral. */
 const rangee = (min: number) => critiqueLu('navire', 'greement', min);

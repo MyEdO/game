@@ -367,7 +367,7 @@ describe('les Domaines', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8)]);
     lancer(b, 'l-egide-d-aqshy');
     for (const id of ['mage', 'e']) applyOps(lu(b, id), [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) } as never);
-    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c.traits, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
+    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
   });
 
   it('Purification embrase la zone, décor compris, et rien au-delà', () => {

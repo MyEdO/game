@@ -134,7 +134,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'regarde': return cond.who ? undefined : 'corps';
     case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 12 l.211
     case 'compare': return luDuLanceurSeul(cond.subject) && luDuLanceurSeul(cond.value) ? undefined : 'corps';
-    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': case 'nature': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }
@@ -176,6 +176,13 @@ function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undef
 /** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
 export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
 
+/** La condition `cond` demande-t-elle une faction au groupe ? Une faction qu'elle écarte n'en demande aucune. */
+const demandeUneFaction = (cond: Condition): boolean =>
+  (cond.kind === 'all' || cond.kind === 'any' ? cond.of.some(demandeUneFaction) : cond.kind === 'factionDuGroupe');
+
+/** L'accès `acces` est-il propre à des factions ? PUR. MyEdO/game#7875 */
+export const propreAUneFaction = ({ when }: Pick<Offre, 'when'>): boolean => when !== undefined && demandeUneFaction(when);
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {
@@ -196,10 +203,12 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
+   *  EDOC 050 l.9 ; ZI 46 l.62 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** Le Savoir du lieu : la Compétence nue du Test se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
   duLieu?: z.output<typeof flowTestDeSceneSchema>['duLieu'];
+  /** La seconde Compétence que lit le même dé. LDB 12 l.202-208 */
+  combined?: z.output<typeof testDeSceneSchema>['combined'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Le dé que le Test vaut, sans jet ni relance, quand sa Condition est vraie. SWC 05 l.125 */
@@ -238,7 +247,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
- *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
+ *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec`, ou, combiné, `premiereSeule` / `secondeSeule` ;
  *  - `choix`    : DÉCISION du joueur (≠ `test` aléatoire, ≠ `si` état) → le `flow` de l'une de ses `options`,
  *    nommées par id, son coût payé. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
@@ -537,7 +546,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some(pred); }
     case 'sequence': return flow.etapes.some((s) => flowPorteUneOp(s, pred));
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
-    case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
+    case 'test': return branchesDuTest(flow).some(([, branche]) => flowPorteUneOp(branche, pred));
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
     case 'repartition': return !!flow.effects && flowPorteUneOp(flow.effects, pred);
     case 'pourChaque':
@@ -560,6 +569,11 @@ export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flo
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
 export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat?: Catalogue): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o, cat));
+
+/** Les branches d'un nœud `test`, chacune sous sa clé : ses deux issues, puis celles d'un Test combiné dont une seule lecture
+ *  réussit. LDB 12 l.206 */
+export const branchesDuTest = <F>(noeud: { reussite: F; echec: F; premiereSeule?: F; secondeSeule?: F }) =>
+  (['reussite', 'echec', 'premiereSeule', 'secondeSeule'] as const).flatMap((cle) => { const branche = noeud[cle]; return branche === undefined ? [] : [[cle, branche] as const]; });
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
@@ -609,7 +623,7 @@ export function carriedFlows<E>(effect: E): { flow: Flow<E>; chemin: CheminDeFlo
 export type CheminDeFlow = readonly (string | number)[];
 
 /** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option sans source, celle d'une répartition. */
-export const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
+export const conditionsDuNoeud = <E, T, C>(n: ArbreDeFlow<E, T, C>): Condition[] =>
   n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => (o.parmi ? [] : o.when ?? [])) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
 /** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */
@@ -663,7 +677,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       if (suite !== 'sinon' && !walkFlow(flow.alors, visit, [...chemin, 'alors'])) return false;
       return suite === 'alors' || !flow.sinon || walkFlow(flow.sinon, visit, [...chemin, 'sinon']);
     case 'test':
-      return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
+      return branchesDuTest(flow).every(([cle, branche]) => walkFlow(branche, visit, [...chemin, cle]));
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
     case 'repartition': return !flow.effects || walkFlow(flow.effects, visit, [...chemin, 'effects']);

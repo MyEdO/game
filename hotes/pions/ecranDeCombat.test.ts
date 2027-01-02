@@ -310,7 +310,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
-    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-but')];
+    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-repere')];
     const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
     expect(fleches().filter((f) => f.dataset.bulle === 'Le coffre').map((f) => f.dataset.camp)).toEqual(['groupe']);
     fleches().find((f) => f.dataset.bulle === 'Le coffre')!.click();
@@ -542,6 +542,19 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), !!ecran.querySelector(GESTE_DU_RECIT), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
     fermerLeCombat();
     expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+  });
+
+  it('un défilement du champ encore à dire quand la scène finit ne lit plus cette scène (MyEdO/game#7875)', () => {
+    vi.useFakeTimers();
+    const ecran = document.createElement('div'), vie = new AbortController(), erreurs: string[] = [];
+    const relever = (ev: ErrorEvent) => { erreurs.push(ev.message); ev.preventDefault(); };
+    addEventListener('error', relever);
+    ouvrirLeCombat(ecran, { ...projet, vie: vie.signal });
+    const champ = ecran.querySelector('.champ-de-bataille')!;
+    vie.abort();
+    champ.dispatchEvent(new Event('scroll'));
+    removeEventListener('error', relever);
+    expect(erreurs).toEqual([]);
   });
 
   it.each([

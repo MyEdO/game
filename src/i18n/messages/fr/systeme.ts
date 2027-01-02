@@ -4,7 +4,6 @@ export const systeme = {
   // Menu principal (UI) — Phase D.
   'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.sansAuxArmes': 'Les règles de Blessures d’Aux Armes sont indisponibles dans cette partie.',
-  'houseRules.refus.sansBlessuresCrb': 'Ce choix exige les règles de Blessures du CRB.',
   'houseRules.refus.livreEcarte': 'Le livre de la règle « {id} » n’est pas proposé dans cette partie.',
   'houseRules.livres': 'Livres',
   'houseRules.livre.aide': 'Proposé, ce livre apporte {liste}. Écarté, il ne propose plus rien : ce que la partie a déjà reste, et la campagne garde ses personnages.',
@@ -25,7 +24,7 @@ export const systeme = {
   'saveload.slot.auto.remplacer': 'Remplacer la partie',
   'saveload.moment.instant': 'À l’instant',
   'saveload.moment.uneMinute': 'Il y a une minute',
-  'saveload.moment.minutes': 'Il y a {n} minutes',
+  'saveload.moment.minutes': 'Il y a {n} {n:minute|minutes}',
   'saveload.moment.aujourdhui': 'Aujourd’hui',
   'saveload.moment.hier': 'Hier',
   'saveload.moment.avantHier': 'Avant-hier',
@@ -88,7 +87,7 @@ export const systeme = {
   'store.cargoRaidBroken': 'le convoi est enfoncé',
   'store.leConvoi': 'Le convoi',
   'store.forceDoorTitle': 'Enfoncer la porte',
-  // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
+  // ── #1318 V8c₄ — COOP EN LIGNE (`coop.*` — le namespace du salon, déjà posé).
   'coop.relais.fermee': 'L’hôte a fermé la partie.',
   'coop.relais.remplacee': 'Votre place est reprise depuis une autre fenêtre.',
   'coop.relais.jetonInvalide': 'Cette partie appartient à un autre hôte.',
@@ -113,7 +112,7 @@ export const systeme = {
   'coop.table.siegeFerme': 'Ce joueur n’est plus à la table.',
   'coop.participant.local': 'Joueur de la partie solo',
   'coop.participant.offre': 'Participant {id} · {nom}',
-  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`state/clavier/keybindings.ts`, `key.*`) : sections et libellés de
+  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`key.*`) : sections et libellés de
   // l'écran Options (remap), plus les noms de touches lisibles. Le registre porte des CLÉS
   // (`labelKey`), résolues à l'AFFICHAGE — le tableau est construit au chargement du module.
   'raccourci.finDeTour': 'Fin du tour',

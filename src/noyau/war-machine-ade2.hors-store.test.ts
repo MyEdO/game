@@ -10,7 +10,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { BattleState } from './etatDeBataille';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
@@ -32,7 +32,7 @@ const rangedMachine = (minRangeBand: 'courte' | 'moyenne'): Weapon =>
 
 const gunner = (w: Weapon): Combatant =>
   combattantDeTest({ id: 'gunner', label: 'Servant', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [w], characteristics: { 'capacite-de-tir': 40 } });
-const enemyAt = (x: number): Combatant => ({ id: `e${x}`, name: 'cible', camp: 'ennemis', pos: { x, y: 0 }, conditions: [], weapons: [] }) as unknown as Combatant;
+const enemyAt = (x: number): Combatant => combattantDeTest({ id: `e${x}`, label: 'cible', camp: 'ennemis', pos: { x, y: 0 }, conditions: [], weapons: [] });
 
 const battle = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), turn: 0, movementUsed: 0, action: null, acted: false, over: null }) as unknown as BattleState;
@@ -60,9 +60,9 @@ describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 29 l.
 
 // ── Canon à flammes nain : 2 + DR En flammes à la touche, ZONE incluse (ADE II 29 l.161) ──────────────────────────
 const foe = (id: string, x: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
 const miniScene = () =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, metresPerTile: 2, ambiance: 'jour',
@@ -79,7 +79,7 @@ function mountBattle(combatants: Combatant[]) {
 /** L'arme RÉELLE du catalogue, construite par le chemin de production (engin → poste → arme servie). */
 const flameCannon = (): Weapon => {
   const poste = { ...hydratePoste({ engin: { id: 'canon-a-flammes-nain-ade2' }, side: 'proue' }, 'flammes'), crewIds: ['crew'] };
-  const carrier = { id: 'crew', name: 'Servant', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } } as unknown as Combatant;
+  const carrier = combattantDeTest({ id: 'crew', label: 'Servant', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } });
   const w = mannedPosteWeapon(carrier, poste);
   expect(w).toBeDefined();
   return w!;

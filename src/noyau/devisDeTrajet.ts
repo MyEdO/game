@@ -223,7 +223,7 @@ export interface TravelPlan {
   /** État AÉRIEN du trajet (voie de procédure `air`). EER 014 l.7-45 */
   air?: import('./airVoyageFlow').AirVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
-   *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 048 l.9, EDOC 052 l.43 */
+   *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 048 l.9, EDOC 052 l.41 */
   stage?: StageContext;
   /** CONTEXTE TRANSITOIRE du JOUR terrestre EN COURS (posé par `buildTravelDayCascade`, lu et effacé par
    *  `continueTravelDayAfterCascade`) : ce que la clôture de la cascade `travelDay` relit pour enchaîner
@@ -338,7 +338,7 @@ export function attendreLAube(get: Get, set: Set): void {
 }
 
 /** Halte de NUIT sur la route (fenêtre `repos`, voyage suspendu jusqu'au matin). `travelDay` = le
- *  jour qu'elle clôt. Qui voyage sur l'eau peut dormir à bord (MDG 15 l.9). */
+ *  jour qu'elle clôt. Qui voyage sur l'eau peut dormir à bord. MDG 15 l.9 ; MSRC 37 l.91 */
 export function openRouteHalt(get: Get, set: Set, route: MapRoute, travelMarch: string[], travelDay?: TravelRecapDay): void {
   const { travelPlan, catalogue } = get();
   const aFlot = ['fleuve', 'mer'].includes(procedureDeLaVoie(premiereVoie(travelPlan!.mode, catalogue), catalogue));
@@ -390,7 +390,7 @@ export interface DevisDeTrajet {
   etapes?: number;
   /** Ses Étapes de marche, sans arrondi, là où une Étape est une marche (`TravelPlan.etapesDeMarche`). DSLF 108 l.5 */
   etapesDeMarche?: number;
-  /** Passage payant (EDO 09 l.67 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
+  /** Passage payant (EDO 09 l.65 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
    *  billet en main, la classe, le prix du groupe et sa couverture par les bourses ; `billet` : celui qui leur reste en main une fois
    *  partis. `null` : pas de passage. */
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean; billet?: BilletEnMain } | null;
@@ -481,15 +481,17 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
   const passagers = passagersDuTrajet(s, voyageurs);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol && !possede && !bateau;
-  const dus = routeEnMer(route, cat) ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
-    voyageurs: passagers, coque: coqueFluviale, passage: passagePayant, faction: compagnie?.faction,
+  const navire = bateau ?? (mode === 'mer' && routeEnMer(route, cat) ? s.vessel : null);
+  const dus = peagesDuTrajet(s, route, fromId, mode, {
+    voyageurs: passagers, coque: coqueFluviale ?? (navire && { creatureId: navire.vehicleId }),
+    passage: passagePayant, faction: compagnie?.faction,
   });
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const aSec = (!cost || !toBrass(cost)) && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
-  const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 059 l.7
+  const attele = aSec && (!!bateau || partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule')); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;
   const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : enMer ? millesDeCroisiere(mouvementEnMer, bateau ? bateauVogueDeNuit(bateau.vehicleId, marcheurs.length, cat) : regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? auCourant(vitesseDeDescente(route, mode, coqueFluviale, cat), route, fromId, cat, surchargeDuBateau(s, coqueFluviale, cat))
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), fromId, marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied));

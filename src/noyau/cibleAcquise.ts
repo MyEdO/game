@@ -4,7 +4,8 @@
  * Terreurs subies s'y mémorisent, le Trait d'un Trauma s'y choisit (ADE II 33 l.7), et le Trait s'y pose, à
  * l'étape comme d'office. Le Test de Calme qu'une acquisition demande passe par la porte des jets. #1463 #3045 #4056 #1474
  */
-import type { Combatant, Difficulty } from '../engine/types';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import {
   acquisitionPsychoActive,
@@ -121,11 +122,11 @@ function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, '
 
 /** Le Calme de `c`, qui vient de sacrifier un Point de Destin contre la mort, face aux `cibles` de son Animosité. ADE II 32 l.5 */
 export const testerLAnimosite = (get: Get, set: Set, c: Combatant, cibles: CiblesAcquises): void =>
-  testerLeCalme(get, set, c, { kind: CALME_D_ANIMOSITE, label: t('step.calmeDAnimosite'), difficulty: 'intermediaire', enjeu: 'acquisition-animosite-test', meta: { ciblesAcquises: cibles } });
+  testerLeCalme(get, set, c, { kind: CALME_D_ANIMOSITE, label: t('step.calmeDAnimosite'), difficulty: DIFFICULTE_PAR_DEFAUT, enjeu: 'acquisition-animosite-test', meta: { ciblesAcquises: cibles } });
 
 /** Le Calme de `c`, dont une Ambition vient d'être anéantie. ADE II 33 l.7 */
 export const testerLeTrauma = (get: Get, set: Set, c: Combatant): void =>
-  testerLeCalme(get, set, c, { kind: CALME_D_AMBITION, label: t('step.calmeDAmbition'), difficulty: 'accessible', enjeu: 'acquisition-trauma-test' });
+  testerLeCalme(get, set, c, { kind: CALME_D_AMBITION, label: t('step.calmeDAmbition'), difficulty: testDeRegle('trauma', 'ambition-aneantie', get().catalogue).difficulty, enjeu: 'acquisition-trauma-test' });
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [CALME_D_ANIMOSITE, CALME_D_AMBITION] as const;

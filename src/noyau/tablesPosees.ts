@@ -47,6 +47,7 @@ import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as testsSubis from './combat/testsSubis';
 import type * as turnHooks from './combat/turnHooks';
 import type * as tourbillon from './combat/tourbillon';
+import type * as tiragesDuLancement from './combat/tiragesDuLancement';
 import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
@@ -60,11 +61,14 @@ import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
+import type * as testDeBarre from './testDeBarre';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
+import type * as testOppose from './combat/testOppose';
+import type * as protection from './combat/protection';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
@@ -192,6 +196,7 @@ export type GenreDEtape =
   | (typeof agonie.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
+  | (typeof tiragesDuLancement.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]
   | (typeof effets.GENRES_D_ETAPE)[number]
   | (typeof etapesDuDuel.GENRES_D_ETAPE)[number]
@@ -203,11 +208,14 @@ export type GenreDEtape =
   | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
+  | (typeof testDeBarre.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
+  | (typeof testOppose.GENRES_D_ETAPE)[number]
+  | (typeof protection.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]

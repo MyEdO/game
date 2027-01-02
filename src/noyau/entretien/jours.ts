@@ -104,7 +104,7 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
   for (const { h, compagnie } of engages) {
     if (absent(ent, h)) continue;
     const couvert = (compagnie === ent.etat.compagnieDuGroupe ? ent.opts.fedDaily : undefined) ?? ent.couvertDuTour;
-    // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
+    // LDB 23 l.17 ; LDB 58 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
     if (couvert === 'offert' || nourriParSonTravail(ent, h.id, minuit) || (couvert === 'paye' && servi(h))) {
       ent.lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
     }
@@ -215,7 +215,7 @@ export const journeesDesGardes = (ent: Entretien) => {
       if (sceneId !== undefined && fiche.hunger) dailyFoodUpkeep(fiche, AUCUNS_VIVRES, testValue(fiche, RESISTANCE, undefined, ent.cat), defer, ent.cat); // LDB 18 l.340 ; TT 10 l.195
       reposDesGardes.push(...journeeDuCorps(fiche, d, ent.gameTime, defer, false, undefined, ent.cat, ent.perdre));
       if (ent.quotidien) recuperer(ent, fiche, d, defer, undefined);
-      else if (horsBataille && needsRecoveryRoll(fiche, ent.cat)) defer({ ...testDeRecuperation(fiche, d - 1), meta: { journee: { jour: d - 1 } } });
+      else if (horsBataille && needsRecoveryRoll(fiche, ent.cat)) defer({ ...testDeRecuperation(fiche, d - 1, undefined, ent.cat), meta: { journee: { jour: d - 1 } } });
       else if (dusDuPnj.length) dusDuPnj.push((enJeu) => applyRecoveryDay(enJeu, null, reposDesGardes, ent.cat));
       else applyRecoveryDay(fiche, null, reposDesGardes, ent.cat);
     }

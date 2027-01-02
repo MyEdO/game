@@ -28,6 +28,7 @@ import {
   type EntreeDuDataset,
   ligneDuHeros,
   collectionDuCatalogue,
+  natureDuSort,
   refLabelSousCatalogue,
   memeSpecialisation,
   buildAdvancementView,
@@ -194,8 +195,8 @@ export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'e
 type CapacitesDUnTalent = NonNullable<EntreeDuDataset<'talents'>['combat']>;
 /** Les capacités d'un Talent qui ne jouent que hors du combat : métier, Statut, revenus, études, commerce et équipage. */
 const CAPACITES_HORS_DU_COMBAT: ReadonlySet<string> = new Set([
-  'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'dosesEnPlus',
-  'doubleLeProgresEtendu', 'echelonAuDessusSauf', 'entreeEnCarriere', 'grimpeLesParoisReservees', 'relanceAdverseSurDouble', 'revenus', 'voitLesVents',
+  'auDessusDesAutres', 'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'dosesEnPlus',
+  'doubleLeProgresEtendu', 'entreeEnCarriere', 'grimpeLesParoisReservees', 'relanceAdverseSurDouble', 'revenus', 'voitLesVents',
 ] satisfies (keyof CapacitesDUnTalent)[]);
 /** L'une des capacités `capacites`, par prise comprises, joue-t-elle en combat ? */
 const agitEnCombat = ({ parPrise = [], ...capacites }: CapacitesDUnTalent): boolean =>
@@ -222,7 +223,8 @@ export const nomDeTalent = (ref: { id: string; spec?: string }, cat: Catalogue):
 /** Ce qu'un sort ou une prière est sous le catalogue `cat` (`spells.json`) : son libellé, sa nature (école, dieu, NI). */
 export function ficheDuSort(id: string, cat: Catalogue): { label: string; nature: string } {
   const s = entreeDe('spells', id, cat);
-  const nature = s ? [`${s.ecole}${s.subType ? ` (${s.subType})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
+  const [famille, rangement] = s ? natureDuSort(s, cat) : [];
+  const nature = s ? [`${famille}${rangement ? ` (${rangement})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
   return { label: s?.label ?? id, nature };
 }
 

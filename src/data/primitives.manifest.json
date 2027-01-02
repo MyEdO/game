@@ -1055,7 +1055,7 @@
   {
     "id": "perimetreDUneDeclaration",
     "type": "primitives.manifest",
-    "label": "sAppliqueA/estRetenu",
+    "label": "sAppliqueA/sitesHorsFoyer/estRetenu",
     "fichier": "scripts/guards/lib/sourceCorpus.mjs",
     "concept": "périmètre d'une déclaration gardée (hors de son foyer, dans son domaine) ; fichier retenu par un corpus",
     "perimetre": "toute construction réservée, recopie d'un canon, famille d'un garde-fou ; readCorpus",
@@ -1595,9 +1595,9 @@
   {
     "id": "hash32",
     "type": "primitives.manifest",
-    "label": "hash32/hash32AuMillieme",
+    "label": "hash32/continuerHash32/hash32AuMillieme",
     "fichier": "src/lib/hash.ts",
-    "concept": "empreinte FNV-1a 32 bits déterministe (Math.imul) : de parts textuelles ou numériques, séparées ; d’un tableau numérique pris au millième, sa longueur comprise, poursuivie depuis une empreinte de départ, sans passer par son texte",
+    "concept": "empreinte FNV-1a 32 bits déterministe (Math.imul) sur des parts textuelles ou numériques séparées. continuerHash32 poursuit la dernière part textuelle par fragments sans ajouter de séparateur. hash32AuMillieme traite un tableau numérique au millième, longueur comprise, depuis une empreinte de départ et sans passer par son texte",
     "perimetre": "toute couche : empreintes des morceaux, nappes et couronnes du volume du monde (src/noyau/monde/volume/volume.ts), clés du plateau (src/noyau/monde/aretes.ts)",
     "verrou": "src/lib/hash.test.ts"
   },

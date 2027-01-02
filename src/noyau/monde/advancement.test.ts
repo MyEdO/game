@@ -7,7 +7,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import { autresCarrieres, buildAdvancementView } from './advancement';
 import { refKey, parseRefKey } from '../../engine/careerSlots';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { HORS_COMBAT } from './planDuNiveau';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -22,9 +22,9 @@ const specialiseDe = (key: string, id: string): boolean => {
  *  Caractéristiques de carrière = CT/Int/Soc ; Compétences incluent Charme, Ragot ;
  *  Talents incluent Sociable). */
 const hero = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'h',
-    name: 'H',
+    label: 'H',
     camp: 'groupe',
     species: 'humains-reiklander',
     career: 'agitateur',
@@ -44,7 +44,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
     xp: 1000,
     charAdvances: {},
     ...over,
-  })) as unknown as Combatant;
+  });
 
 describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.json', () => {
   it('méta : PX, carrière, niveau, libellé du niveau', () => {
@@ -271,7 +271,7 @@ describe('remise « 5 PX de moins par Augmentation » sur une Compétence ajout�
     expect(metier.nextCost).toBe(5);
   });
 
-  it('Voyageur aguerri (spec EXACTE `region`) : aucune remise sur Savoir (Politique)', () => {
+  it('Voyageur aguerri (une région) : aucune remise sur Savoir (Politique)', () => {
     const v = buildAdvancementView(ETAT, hero({
       skills: [{ id: 'savoir', spec: 'politique', characteristic: 'intelligence', advances: 0 }],
       talents: [{ talentId: 'voyageur-aguerri', times: 1 }],

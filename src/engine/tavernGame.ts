@@ -62,7 +62,7 @@ export interface TavernGameResult {
   rounds: number;
 }
 
-/** Difficulté du Test de jeu de taverne (variante rapide, NADJ 54 l.9-11 / Bras de fer NADJ 57 l.7) — Intermédiaire (+0). */
+/** Difficulté du Test de jeu de taverne (variante rapide, bras de fer). NADJ 54 l.9-11 ; NADJ 57 l.7 */
 export const TAVERN_TEST_DIFFICULTY: Difficulty = 'intermediaire';
 
 /** DR d'une manche, plafonné par `drCap` sur une réussite (Boules : « Le DR maximal est de 6 DR »). */
@@ -114,7 +114,7 @@ export function difficulteDeBase(game: TavernGame, choix?: number): Difficulty {
  *  Spéciaux dans leur ordre de déclaration (NADJ 60 l.19). PUR. */
 export function difficulteDuJoueur(base: Difficulty, specials: readonly TavernSpecial[]): Difficulty {
   return specials.reduce<Difficulty>(
-    (d, s) => (s.effet === 'cran' ? easeDifficulty(d, s.steps) : s.difficulty),
+    (d, s) => (s.effet === 'cran' ? easeDifficulty(d, s.steps) : s.effet === 'difficulte' ? s.difficulty : d),
     base,
   );
 }

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { catalogueDuDestin } from './destin.testkit';
+import { catalogueDuDestin, DESTIN_GARDE } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant } from './combat/arme';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
@@ -14,7 +14,7 @@ import { frapper } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/scene.testkit';
 import { elanDe } from '../engine/elan';
 import { coupAApplique, toucheNonIgnoree } from '../engine/toucheResolue';
-import { type AttackResult } from '../engine/modeDeCombat';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -75,6 +75,16 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(elanDe(vivant(banc, E.id)), 'l’attaquant gagne au titre de la touche').toBeGreaterThan(elan);
   });
 
+  it('cœur 5e, le seul Destin que le jeu garde au chef n’évite aucun coup, et lui revient quand il le sauve de la mort', () => {
+    const { banc, H, E } = duel('5e');
+    banc.setState({ reglageDuTour: DESTIN_GARDE });
+    const res = frapper(banc, E, H, TOUCHE, MELEE);
+    expect([banc.getState().pendingFateSave, vivant(banc, H.id).wounds.current], 'le coup porte, sans question').toEqual([null, 12 - res.woundsLost!]);
+    vivant(banc, H.id).fate = 0;
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => ({ ...c })) } }));
+    expect(vivant(banc, H.id).fate).toBe(1);
+  });
+
   it('cœur 4e : aucune fenêtre avant les Dégâts', () => {
     const { banc, H, E } = duel('4e');
     const res = frapper(banc, E, H, TOUCHE, MELEE);
@@ -133,10 +143,10 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
 });
 
 describe('une touche sans prise n’empoigne pas : LDB 14 l.157 ; LDB 85 l.98 ; CRB 025 l.25', () => {
-  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => ({
-    hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
+  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => (naitreLaTouche({
+    attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
     issue: MANQUE_DE_TEST,
-  });
+  }, 'gardee'));
   it.each(['sauvegarde', 'destin'] as const)('l’Empoignade déclarée garde la touche %s ignorée', (sansPrise) => {
     const res = coupAApplique(TOUCHE_SANS_PRISE(sansPrise), true, { bodyShape: undefined, inert: undefined });
     expect([res.sansPrise, toucheNonIgnoree(res)]).toEqual([sansPrise, false]);

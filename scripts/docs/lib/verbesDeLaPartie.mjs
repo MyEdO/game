@@ -15,6 +15,7 @@ import * as ts from 'typescript/ast'
 import { SignatureKind, SymbolFlags, TypeFlags } from 'typescript/sync'
 import { repoProgram, libererSessions } from '../../guards/lib/tsProgram.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
+import { AMORCES_DES_TYPES } from './cibles-registres.mjs'
 
 const SOURCE = 'src/noyau/actionsDuNoyau.ts'
 const INTERFACE = 'ActionsDuNoyau'
@@ -561,7 +562,7 @@ export function litterauxDuLexique(verbes, formes, lexique, espaces) {
  *  types lève (`unNomUnTypeDesigne`), un littéral de paramètre hors du lexique aussi (`litterauxDuLexique`). */
 export function partieLue(racine = process.cwd(), noms = null) {
   const fichier = path.resolve(racine, SOURCE).replaceAll('\\', '/')
-  const session = repoProgram(racine, () => [fichier, ...[SOURCE_LEXIQUE, SOURCE_IDS].map((f) => path.resolve(racine, f).replaceAll('\\', '/'))])
+  const session = repoProgram(racine, () => [fichier, ...[SOURCE_LEXIQUE, SOURCE_IDS].map((f) => path.resolve(racine, f).replaceAll('\\', '/'))], AMORCES_DES_TYPES)
   try {
     const decl = interfaceDe(session, racine, SOURCE, INTERFACE)
     const { checker } = session

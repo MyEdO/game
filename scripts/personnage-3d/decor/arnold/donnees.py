@@ -6,7 +6,7 @@ d Ulric et de magnum ainsi que les autres statues sont de codex »), les pièces
 
 REFERENCES = ("AU1 22 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# BIU 10 l.27
+# BIU 10 l.25
 PIERRES = {"blonde": ("corps", "gres-blond"), "noircie": ("corps", "pierre-atre")}
 FEUX = {"cire": ("vet2", "cire"), "flamme": ("accent", "braises")}
 MATERIAUX = {

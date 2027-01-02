@@ -186,7 +186,7 @@ function sentirLaLimite(get: Get, set: SetFn, coque: Combatant): void {
 }
 
 const coqueDeLEtape = (get: Get, step: CascadeStep): Combatant | undefined =>
-  inBattleId(get().battle, String(step.meta?.hullId)) ?? [get().travelPlan?.vehicle, get().travelPlan?.aLEau].find((c) => c?.id === step.meta?.hullId);
+  inBattleId(get().battle, step.meta?.hullId) ?? [get().travelPlan?.vehicle, get().travelPlan?.aLEau].find((c) => c?.id === step.meta?.hullId);
 
 /** Les deux Tests réussis disent la limite et offrent de remonter avant le premier Test de la coque. DPG 30 l.119 */
 function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeStep | undefined {

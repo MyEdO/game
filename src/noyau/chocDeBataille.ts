@@ -16,7 +16,6 @@ import { stepDetail } from './libellesDeJet';
 import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import { applyOps } from '../engine/ops';
 import { blessuresPosees } from '../engine/characteristics';
 import { adverseAuGroupe, campOf, type Equipe } from '../engine/relations';
@@ -29,15 +28,14 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import {
   activityById,
-  type BattleTestModPool,
   activityModLines,
-  matchBattleOutcomes,
   battleOutcomeAmount,
   campDeLIssue,
   type BattleResolution,
-  type BattleOutcome,
   type BattleMeasure,
+  faitsDeLaScene,
 } from '../engine/activities';
+import { feuillesDeLaResolution, issueDActivite, type BattleTestModPool, type BattleOutcome } from '../engine/resolutionDActivite';
 import { type ActivityDef, voiesDeclarees } from '../engine/equipageDEtape';
 import {
   estUneSceneDeCombat,
@@ -70,6 +68,8 @@ import {
   BATTLE_ROUND_END_KIND,
   BATTLE_ROUT_KIND,
 } from './genresDeLaBataille';
+import { issueSansJet } from './massBattleFlow';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Une armée engagée dans la Puissance de Bataille, modélisée comme un COMBATTANT INANIMÉ à Blessures
  *  (même patron que les structures de siège `structureCombatant`) : `combatant.wounds.current` = Puissance
@@ -291,7 +291,7 @@ function battleTestModPool(mb: MassBattleState, pool: BattleTestModPool): number
 
 /** La ligne du réservoir `pool`, à la fiche de l'Activité qui l'a alimenté quand une seule des Activités menées le pouvait. */
 export function lignesDePreparation(mb: MassBattleState, pool: BattleTestModPool, cat: Catalogue): ModLine[] {
-  const [source, ...autres] = mb.activitiesDone.filter((id) => activityById(id, cat)?.issues?.some((bande) => bande.battle?.some((o) => o.target === pool)));
+  const [source, ...autres] = mb.activitiesDone.filter((id) => feuillesDeLaResolution(activityById(id, cat)?.resolution).some(({ effet }) => effet.type === 'peserSurLaBataille' && effet.target === pool));
   return activityModLines(battleTestModPool(mb, pool), t('mbf.modPrep'), source !== undefined && !autres.length ? { category: 'activities', id: source } : undefined);
 }
 
@@ -321,7 +321,7 @@ export function etapeDeBataille(
   const cat = get().catalogue;
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, { entryId: def.id }, cat), meta: { activite: def.id, ...meta },
-    groupe, test: voiesDeBataille(def, mb), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, ...(second ? { second } : {}),
+    groupe, test: voiesDeBataille(def, mb), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, cadreDuTest: { activite: { id: def.id, milieux: [] } }, ...(second ? { second } : {}),
   }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }
@@ -434,42 +434,43 @@ export function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount
   }
 }
 
-/** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
- *  met à jour situation/menaces/agissants pour une Scène. */
-export function applyBattleBands(
+/** Ce que l'issue `res` de l'Activité `def` pèse sur la bataille `mb` : chaque effet non nul, à son échelle, et les Scènes qu'elle impose (`scenes`). */
+export function peserLIssue(mb: MassBattleState, def: ActivityDef, res: BattleResolution, idNeuf: FabriqueDId, cat: Catalogue) {
+  const { bataille, scenes } = issueDActivite(def, { issue: res.issue, roll: res.roll, faits: faitsDeLaScene(res) }, cat);
+  let next = mb;
+  const effets: EffetDeBataille[] = [];
+  const lignes: EntreeDuJournal[] = [];
+  for (const o of bataille) {
+    const amount = battleOutcomeAmount(o, res);
+    if (amount === 0) continue;
+    const r = applyBattleOutcome(next, o, amount, idNeuf, cat);
+    next = r.mb;
+    effets.push(r.effet);
+    lignes.push(...r.lignes);
+  }
+  return { mb: next, effets, lignes, scenes: uniq(scenes) };
+}
+
+/** Applique l'issue `res` de l'Activité `def` à la bataille (`peserLIssue`), met à jour situation/menaces/agissants pour une Scène. */
+export function appliquerLIssue(
   mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
-  let next = mb;
-  const bands = matchBattleOutcomes(def, res, cat);
-  const chains: string[] = [];
-  const effets: EffetDeBataille[] = [];
-  const lignesDesEffets: EntreeDuJournal[] = [];
-  for (const b of bands) {
-    for (const o of (b.battle ?? [])) {
-      const amount = battleOutcomeAmount(o, res);
-      if (amount === 0) continue;
-      const r = applyBattleOutcome(next, o, amount, idNeuf, cat);
-      next = r.mb;
-      effets.push(r.effet);
-      lignesDesEffets.push(...r.lignes);
-    }
-    chains.push(...(b.chains ?? []));
-  }
+  const { mb: pesee, effets, lignes: lignesDesEffets, scenes: chains } = peserLIssue(mb, def, res, idNeuf, cat);
   const ref = { category: 'activities', id: def.id } as const;
   const lines: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'batailleDeMasse', quoi: 'resolution', ...(isScene ? { scene: ref } : { activite: ref }),
     ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.issue.reussi }),
-    enchaine: uniq(chains).map((id) => ({ category: 'activities', id })),
+    enchaine: chains.map((id) => ({ category: 'activities', id })),
   }), ...lignesDesEffets];
-  next = {
-    ...next,
+  const next: MassBattleState = {
+    ...pesee,
     ...(res.generalDown ? { generalAbattu: true } : {}),
     ...(isScene ? {
-      resolvedScenes: uniq([...next.resolvedScenes, def.id]),
-      actedHeroes: uniq([...next.actedHeroes, ...heroes]),
-      imposed: uniq([...next.imposed, ...chains]),
+      resolvedScenes: uniq([...pesee.resolvedScenes, def.id]),
+      actedHeroes: uniq([...pesee.actedHeroes, ...heroes]),
+      imposed: uniq([...pesee.imposed, ...chains]),
       // ADE II 29 l.110-112
-      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
+      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? pesee.activeThreats.filter((id) => id !== def.id) : pesee.activeThreats,
     } : {}),
   };
   return { mb: next, lines };
@@ -513,9 +514,9 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // ADE II 29 l.116
-      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: scene.contre === 'chef', intervention: cs.hitters.length > 1, combat: true }
-      : { issue: { reussi: false, sl: 0 }, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
-    const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
+      ? { issue: issueSansJet(true, 0, cat), roll: null, hits: cs.hits, kills, generalDown: scene.contre === 'chef', intervention: cs.hitters.length > 1, combat: true }
+      : { issue: issueSansJet(false, 0, cat), roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
+    const applied = appliquerLIssue(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(entreeDeJalon({
       flux: 'sceneDeBataille', moment: 'cloture', scene: { category: 'activities', id: scene.id },
@@ -648,7 +649,7 @@ export const jouerPourLesHeros = (get: Get, set: Set, rangee: HazardRow, flow: F
   jouerLeFlowDeLaCompagnie(get, set, get().party.find((h) => !h.dead), flow, rangee.label);
 
 /** Le facteur que joue l'étape `step` de la fin du Round. */
-export const aleaDeLEtape = (get: Get, step: CascadeStep): HazardRow => garanti(entreeDe('massBattleHazards', String(step.meta?.alea), get().catalogue), step.id, 'aléa de bataille');
+export const aleaDeLEtape = (get: Get, step: CascadeStep): HazardRow => garanti(entreeDe('massBattleHazards', step.meta?.alea, get().catalogue), step.id, 'aléa de bataille');
 
 /** Une armée de la bataille `mb` est-elle détruite ? ADE II 27 l.5, ADE II 29 l.15 */
 const uneArmeeDetruite = (mb: MassBattleState): boolean => isDestroyed(armyMight(mb.allie)) || isDestroyed(armyMight(mb.ennemi));

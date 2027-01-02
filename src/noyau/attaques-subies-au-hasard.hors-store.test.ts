@@ -1,4 +1,6 @@
 /** Une série d'attaques subies : sur un membre tiré au hasard, au bout d'une victoire. */
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { membreDuBord } from './registresDuBord';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';
@@ -7,7 +9,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyEffects } from './effets/effets';
 import { rendreALEquipage } from './effets/equipage';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc, type EntreesDuBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { flowFromEffects } from './monde/flow';
@@ -27,24 +29,25 @@ import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { CampaignVessel } from './etat';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { sourceDeLaGraine } from './rollSeam';
-import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { attaques, etatTouche, op, rats } from './attaquesSubies.testkit';
 import { COND } from '../engine/etatsNommes';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
-  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
+  const ratsGeants = jugerSousCatalogue(catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
     op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
-    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
+    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-de-test' }] } },
   }));
   /** Une coque sans voile : la Navigation d'un marin y reste au choix de son profil. */
   const SANS_VOILE = 'barque-fluviale';
@@ -62,8 +65,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   /** Le héros du groupe à bord d'une Cogue aux `registres` ; l'op `o` sur `membreAuHasard`, le membre tiré
    *  à la plus haute face (le dernier inscrit), puis le dé `nombre` posé à `nombre` et les d100 de la série
    *  imposés. Rend le banc, le héros et le membre à son dernier état dans la série. */
-  function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue }: { catalogue?: EntreesDuBanc['catalogue'] } = {}) {
-    const { banc, H } = horsBataille(testScene(), catalogue);
+  function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { important }: Pick<Combatant, 'important'> = {}) {
+    const { banc, H } = horsBataille(testScene());
     banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
     applyEffects(banc.getState, banc.setState, [auHasard(o)]);
     avanceEtapeCascade(banc.getState, poseLeMaximum);
@@ -71,7 +74,11 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(etape).toMatchObject({ kind: 'nombreDAttaquesSubies', worldOwner: true });
     expect(etape.actorId).toBeUndefined();
     let membre: Combatant | undefined;
-    banc.subscribe((e) => { if (e.serieSubie?.membre) membre = structuredClone(e.serieSubie.membre.combattant); });
+    banc.subscribe((e) => {
+      if (!e.serieSubie?.membre) return;
+      if (important) e.serieSubie.membre.combattant.important = true;
+      membre = structuredClone(e.serieSubie.membre.combattant);
+    });
     imposerLesD100(...des);
     banc.getState().jetImposerLeResultat('cascadeTirage', nombre, etape.id);
     banc.getState().jetValider('cascade');
@@ -170,7 +177,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(courante(banc)).toMatchObject({ kind: 'nombreDAttaquesSubies', actorId: H.id });
   });
 
-  it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, l’effectif du registre inchangé, sa Blessure inscrite (LDB 18 l.46)', () => {
+  it('sous la Mort subite, le membre tombe Inconscient et revient à l’équipage, l’effectif du registre inchangé, sa Blessure inscrite (LDB 18 l.46)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 10);
     expect(membre().conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: expect.stringMatching(/^assaillant-/) });
     expect(membre().dead).toBeFalsy();
@@ -180,8 +187,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   });
 
   // Navigateur : profil « Officier » sans Armure, MDG 77 l.59-70 ; LDB 63 l.30.
-  it('`combat-mort-subite` désactivée, Critique mortel : l’effectif perd un membre, son rôle au registre aussi (LDB 18 l.34)', () => {
-    const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
+  it('membre hors de la Mort subite, Critique mortel : l’effectif perd un membre, son rôle au registre aussi (LDB 18 l.34)', () => {
+    const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { important: true });
     const cascade = garanti(banc.getState().pendingCascade, 'pendingCascade', 'séquence du Critique');
     expect(cascade.participants[cascade.cursor]).toMatchObject({ kind: 'deviation', actorId: membre().id, table: { result: { roll: 100 } } });
     expect(cascade.participants[cascade.cursor].options).toBeUndefined();
@@ -219,7 +226,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 79 l.176)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 2 }], recueillisSansSolde: [{ role: 'navigateur', count: 1 }] },
-      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
+      [11, 99, 100, 100, 100], 3, op, { important: true });
     expect(membre()).toMatchObject({ label: 'Navigateur' });
     expect(draineCascade(banc.getState)).toEqual(['deviation']);
     expect(membre().dead).toBe(true);
@@ -228,7 +235,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 79 l.65 ; LDB 20 l.25)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1, ratsGeants);
-    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
+    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-de-test', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
     const bande = bandeDeLEquipage(banc);
     expect(bande?.meta).toEqual(membre().diseaseExposure![0]);
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);

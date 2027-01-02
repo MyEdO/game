@@ -40,22 +40,22 @@ export function minutesParSemaine(cat: Catalogue = catalogueDuProcessus()): numb
   return joursParSemaine(cat) * MINUTES_PER_DAY;
 }
 
-/** L'année impériale de la minute 0 de l'horloge. */
-export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de config)
+/** L'année impériale de la minute 0 de l'horloge, quand le jour qui ouvre l'année ne dit pas la sienne (`annee`). */
+export const EPOCH_YEAR = 2512;
 
-/** Un « slot de jour » de l'année : soit un jour intercalaire (par id), soit un (index de mois, jour). */
-type YearSlot = { intercalaire: string } | { mois: number; jour: number };
+/** Un « slot de jour » de l'année : soit un jour intercalaire (par id), soit un mois (par id) et son jour. */
+type YearSlot = { intercalaire: string } | { mois: string; jour: number };
 
 /** Recalcule la structure de l'année depuis les tables de DONNÉE (mois + intercalaires). */
 const yearData = memoParIdentite((cat: Catalogue) => {
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const intercalaires = collectionDuCatalogue('calendarIntercalary', cat);
   const slots: YearSlot[] = [];
-  const inter = (after: number) => intercalaires.filter((i) => i.afterMonth === after);
-  for (const i of inter(-1)) slots.push({ intercalaire: i.id });
-  for (let m = 0; m < mois.length; m++) {
-    for (let d = 1; d <= mois[m].jours; d++) slots.push({ mois: m, jour: d });
-    for (const i of inter(m)) slots.push({ intercalaire: i.id });
+  const inter = (after?: string) => intercalaires.filter((i) => i.afterMonth === after);
+  for (const i of inter()) slots.push({ intercalaire: i.id });
+  for (const { id, jours } of mois) {
+    for (let d = 1; d <= jours; d++) slots.push({ mois: id, jour: d });
+    for (const i of inter(id)) slots.push({ intercalaire: i.id });
   }
   // EDO 84 l.51-229
   const monthDaysBeforeSlot: number[] = [];
@@ -63,6 +63,7 @@ const yearData = memoParIdentite((cat: Catalogue) => {
   for (const slot of slots) { monthDaysBeforeSlot.push(c); if (!('intercalaire' in slot)) c++; }
   return {
     slots,
+    epoque: inter().find((i) => i.annee !== undefined)?.annee ?? EPOCH_YEAR,
     monthDaysBeforeSlot,
     daysPerYear: slots.length,
     monthDaysPerYear: mois.reduce((s, m) => s + m.jours, 0),
@@ -78,11 +79,11 @@ export interface NomDuCalendrier { id: string; nom: string }
 /** Date impériale : un jour intercalaire est hors du mois et du cycle hebdomadaire (EDO 84 l.51-229). */
 export type ImperialDate = { annee: number; heure: number; minute: number } & (
   | { intercalaire: NomDuCalendrier; mois: null; jour: null; semaine: null }
-  | { intercalaire: null; mois: NomDuCalendrier & { index: number }; jour: number; semaine: NomDuCalendrier }
+  | { intercalaire: null; mois: NomDuCalendrier; jour: number; semaine: NomDuCalendrier }
 );
 
-/** Forme d'entrée de `fromDate` : index 0-based du mois et jour 1-based, ou id d'intercalaire. */
-export type DateDuCalendrier = { annee: number; heure: number; minute: number } & ({ mois: number; jour: number } | { intercalaire: string });
+/** Forme d'entrée de `fromDate` : id du mois et jour compté de 1, ou id d'intercalaire. */
+export type DateDuCalendrier = { annee: number; heure: number; minute: number } & ({ mois: string; jour: number } | { intercalaire: string });
 
 const nomDuCalendrier = (e: { id: string; label: string }): NomDuCalendrier => ({ id: e.id, nom: e.label });
 
@@ -95,7 +96,7 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   const yd = yearData(cat);
   const totalDays = Math.floor(minutes / MINUTES_PER_DAY);
   const minOfDay = minutes - totalDays * MINUTES_PER_DAY;
-  const annee = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
+  const annee = yd.epoque + Math.floor(totalDays / yd.daysPerYear);
   const dayOfYear = jourDeLAnnee(minutes, yd);
   const slot = yd.slots[dayOfYear];
   const base = { annee, heure: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
@@ -105,10 +106,10 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   }
   const weekdays = collectionDuCatalogue('calendarWeekdays', cat);
   const week = weekdays.length;
-  const monthDaysElapsed = (annee - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
+  const monthDaysElapsed = (annee - yd.epoque) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
   const semaine = nomDuCalendrier(weekdays[((monthDaysElapsed % week) + week) % week]);
-  const mois = collectionDuCatalogue('calendarMonths', cat)[slot.mois];
-  return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, jour: slot.jour, semaine };
+  const mois = garanti(entreeDe('calendarMonths', slot.mois, cat), slot.mois, 'mois du calendrier');
+  return { ...base, intercalaire: null, mois: nomDuCalendrier(mois), jour: slot.jour, semaine };
 }
 
 /** Le rang du mois impérial des minutes `minutes`, un de plus à chaque mois qui commence ; un jour intercalaire est du mois
@@ -116,8 +117,9 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
 export function rangDuMois(minutes: number, cat: Catalogue = catalogueDuProcessus()): number {
   const { slots } = yearData(cat);
   const { annee } = toDate(minutes, cat);
-  const mois = slots.slice(0, jourDeLAnnee(minutes, yearData(cat)) + 1).flatMap((slot) => ('mois' in slot ? [slot.mois] : [])).pop() ?? -1;
-  return annee * collectionDuCatalogue('calendarMonths', cat).length + mois;
+  const ouvert = slots.slice(0, jourDeLAnnee(minutes, yearData(cat)) + 1).flatMap((slot) => ('mois' in slot ? [slot.mois] : [])).pop();
+  const mois = collectionDuCatalogue('calendarMonths', cat);
+  return annee * mois.length + mois.findIndex((m) => m.id === ouvert);
 }
 
 /** Date impériale → minutes depuis l'époque (inverse de toDate). */
@@ -127,7 +129,7 @@ export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProces
     'intercalaire' in d ? 'intercalaire' in s && s.intercalaire === d.intercalaire
       : 'mois' in s && s.mois === d.mois && s.jour === d.jour,
   );
-  const totalDays = (d.annee - EPOCH_YEAR) * yd.daysPerYear + dayOfYear;
+  const totalDays = (d.annee - yd.epoque) * yd.daysPerYear + dayOfYear;
   return totalDays * MINUTES_PER_DAY + d.heure * 60 + d.minute;
 }
 
@@ -170,7 +172,7 @@ export function formatJourImperial(minutes: number, cat: Catalogue = catalogueDu
 export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const jahrdrung = mois[1];
-  return jahrdrung ? fromDate({ annee: EPOCH_YEAR, mois: 1, jour: jahrdrung.jours, heure: 8, minute: 0 }, cat) : 0;
+  return jahrdrung ? fromDate({ annee: yearData(cat).epoque, mois: jahrdrung.id, jour: jahrdrung.jours, heure: 8, minute: 0 }, cat) : 0;
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
@@ -257,12 +259,12 @@ export function minutesDeCalendrier(now: number, unite: 'weeks' | 'months' | 'ye
   const { heure, minute } = date;
   if (unite === 'years') {
     const an = { annee: date.annee + n, heure, minute };
-    return fromDate(date.intercalaire ? { ...an, intercalaire: date.intercalaire.id } : { ...an, mois: date.mois.index, jour: date.jour }, cat) - now;
+    return fromDate(date.intercalaire ? { ...an, intercalaire: date.intercalaire.id } : { ...an, mois: date.mois.id, jour: date.jour }, cat) - now;
   }
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const rang = rangDuMois(now, cat) + n;
   const index = ((rang % mois.length) + mois.length) % mois.length;
-  return fromDate({ annee: Math.floor(rang / mois.length), mois: index, jour: Math.min(date.jour ?? mois[index].jours, mois[index].jours), heure, minute }, cat) - now;
+  return fromDate({ annee: Math.floor(rang / mois.length), mois: mois[index].id, jour: Math.min(date.jour ?? mois[index].jours, mois[index].jours), heure, minute }, cat) - now;
 }
 
 /** Minutes jusqu'au début du prochain des jours intercalaires `fetes` ; le jour même, celui qui suit. EDO 84 l.51-229 */

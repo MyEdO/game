@@ -20,7 +20,9 @@ import {
   faitsDeScene,
   outilsDeScene,
   type GesteDeScene,
+  auSurvol,
 } from './piecesDeScene';
+import { pluriel } from './textes';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Offre = Bouton | Choix;
@@ -28,7 +30,7 @@ type Offre = Bouton | Choix;
 /** Les mots du combat. */
 export const MOTS_DU_COMBAT = {
   round: (n: number) => `Round ${n}`,
-  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  cases: (n: number) => pluriel(n, 'case'),
   gestes: 'Gestes',
   changer: 'Appui long ou clic droit : changer',
   garnir: 'Choisir ce que porte cette case',
@@ -54,9 +56,10 @@ const vieDe = (e: Entite) => e.elements.find((x) => x.type === 'jauge');
 /** Ce que dessine une offre : son sort, sinon son action ; rien sans l'un ni l'autre. */
 const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinture(o.icone, d) : '');
 
+const motLePlusLong = (nom: string): number => Math.max(...nom.split(/[\s-]+/).map((m) => m.length));
 /** Un geste en médaillon : son objet peint, son nom dessous ; ce que `dit` sa bulle au survol ou à l'appui long. */
 const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null, cout }: { tenu?: boolean; dit?: string | null; cout?: string } = {}): string =>
-  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span>${esc(nom)}</span>${cout ? `<small>${esc(cout)}</small>` : ''}</button>`;
+  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span style="--lettres:${motLePlusLong(nom)}">${esc(nom)}</span>${cout ? `<small>${esc(cout)}</small>` : ''}</button>`;
 
 const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
 
@@ -80,9 +83,9 @@ function fin(z: Zones, jouee: boolean, d: DessinsDeLHote): string {
   return `<div id="fin"${jouee ? ' class="pleine"' : ''}><button type="button" ${gesteDuBouton(b)}${b.refus ?? b.detail ? ` data-bulle="${esc(b.refus ?? b.detail)}"` : ''} data-touche="F"><i class="gs-medaillon">${peinture(ICONES.fin, d)}<kbd class="gs-touche">F</kbd></i><span>${esc(b.libelle)}</span></button>${avis ? bulle(esc(avis.texte)) : ''}</div>`;
 }
 
-/** Le journal ouvert : une rubrique par round, le dernier en bas. */
+/** Le journal ouvert : une rubrique par round, le dernier en bas ; sous chaque fait, son détail (ses dés, ce qui en découle). */
 function journalEntier(titre: string, lignes: readonly Ligne[], d: DessinsDeLHote): string {
-  const corps = lignes.map((l, k) => (l.ton === 'alerte' ? `<h3>${texteSurvole(l)}</h3>` : `<p data-texte="journal ${k}">${texteDeLigne(l)}</p>`)).join('');
+  const corps = lignes.map((l, k) => (l.ton === 'alerte' ? `<h3>${texteSurvole(l)}</h3>` : `<p data-texte="journal ${k}">${texteDeLigne(l)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</p>`)).join('');
   return `<div class="gs-chronique" data-piece="journal-entier">${panneauDeScene({ titre, corps: `<div class="defile au-pied">${corps}</div>` }, d)}</div>`;
 }
 
@@ -100,7 +103,7 @@ function feuilleDeRoute(deLaBataille: readonly Ligne[], d: DessinsDeLHote): stri
   const de = (id: string) => deLaBataille.find((l) => l.id === id);
   const objectif = de('objectif'), evenement = de('evenement'), comptes = deLaBataille.filter((l) => l.jetons || l.reste !== undefined);
   if (!objectif && !evenement && !comptes.length) return '';
-  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
+  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3${auSurvol(objectif.detail)}>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
     comptes.length ? `<ul class="gs-compteurs">${comptes.map((l) => compteDeBataille(l, d)).join('')}</ul>` : ''}${
     evenement ? `<p class="evenement${evenement.ton === 'alerte' ? ' neuf' : ''}"${evenement.detail ? ` data-bulle="${esc(evenement.detail)}"` : ''}>${evenement.icone ? peinture(evenement.icone, d) : ''}${esc(evenement.texte)}</p>` : ''}</div>`;
 }
@@ -151,7 +154,7 @@ const rapide = (e: Bouton | Ligne, k: number, garnie: string | undefined, d: Des
 /** Ce que le geste armé ferait à la cible `p` : sa vie, l'arme et le jet qu'il prépare, chaque modificateur, ce qu'il coûte à la foi de l'attaquant ; sa note, et le clic qui confirme. */
 export function cibleDeScene(p: Entite, d: DessinsDeLHote): string {
   const vie = vieDe(p), ligne = (id: string) => p.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === id)?.texte;
-  const faits = p.elements.flatMap((e) => (e.type === 'jet' ? [{ libelle: e.libelle, valeur: e.cible ?? '' }, ...e.modificateurs.map((m) => ({ libelle: m.libelle, valeur: m.valeur ?? '' }))]
+  const faits = p.elements.flatMap((e) => (e.type === 'jet' ? [{ libelle: e.libelle, valeur: e.chances ? `${e.chances.pourcent} %` : e.cible ?? '' }, ...e.modificateurs.map((m) => ({ libelle: m.libelle, valeur: m.valeur ?? '' }))]
     : e.type === 'puce' ? [{ libelle: e.libelle, valeur: e.valeur ?? '' }] : []));
   const infraction = ligne('infraction'), note = ligne('note');
   return `<div id="apercu-cible">${panneauDeScene({ titre: p.nom, sousTitre: ligne('arme'), corps: `${vie ? `<div class="gs-vie-visee">${jaugeDeScene(vie.courant, vie.max)}<small>${esc(comptee(vie))}</small></div>` : ''}${faitsDeScene(faits)}${
@@ -188,12 +191,12 @@ export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, r
     ...aLaPlace('outils').filter((o) => !fermee(o)).map((o) => enMedaillon(o)),
   ].join('');
   const ouverte = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
-  const pied = actif ? `<div data-piece="socle" class="gs-console${offres.length ? '' : ' adverse'}">
-    <div class="gs-actif"><h2${actif.ton === 'echec' ? ' class="ennemi"' : ''}>${esc(actif.nom)}</h2><div class="gs-reste">${offres.length ? reste(actif, surLesEtats, d, pressee) : vie ? `<span class="jeton">${esc(comptee(vie))}</span>` : ''}</div></div>
-    ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}${panoplie ? jeuxDArmes(panoplie, visage?.combattant, d) : ''}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
   const tenue = [...cases, ...offres.filter((o) => o !== panoplie).flatMap((o) => ('valeurs' in o ? o.valeurs : [o]))].find((b) => b.type === 'bouton' && b.presse);
   const dit = refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : consigne || tenue ? `<p class="gs-dit" role="status">${esc(consigne || (tenue as Bouton).libelle)}</p>` : '';
-  return `<div class="gs-chrome gs-combat">${cible ? cibleDeScene(cible, d) : ''}${dit}${garniture ? garnitureDeScene(garniture, d)
+  const pied = actif ? `<div data-piece="socle" class="gs-console${offres.length ? '' : ' adverse'}">${dit}
+    <div class="gs-actif"><h2${actif.ton === 'echec' ? ' class="ennemi"' : ''}>${esc(actif.nom)}</h2><div class="gs-reste">${offres.length ? reste(actif, surLesEtats, d, pressee) : vie ? `<span class="jeton">${esc(comptee(vie))}</span>` : ''}</div></div>
+    ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}${panoplie ? jeuxDArmes(panoplie, visage?.combattant, d) : ''}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
+  return `<div class="gs-chrome gs-combat">${cible ? cibleDeScene(cible, d) : ''}${actif ? '' : dit}${garniture ? garnitureDeScene(garniture, d)
     : pressee === AUTRES ? liste(MOTS_DU_COMBAT.gestes, `<div class="gs-autres">${autres.map((o) => enMedaillon(o)).join('')}</div>`, designe('choix', AUTRES), d)
       : ouverte ? liste(ouverte.page?.nom ?? ouverte.libelle, ouverte.valeurs.map((b) => {
         const stock = b.page?.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'nombre');

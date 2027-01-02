@@ -72,7 +72,7 @@ it('résout le registre, le profil passif, la protection et la cible du Trait pr
   const lire = (cat: typeof catA) => ({
     registre: TRAITS(cat)[TRAIT],
     profil: traitCharMods(pose, cat),
-    protections: wardSaves(pose, cat),
+    protections: wardSaves({ traits: pose }, cat),
     psychologie: parsePsychTraits(pose, cat),
   });
   const actif = {

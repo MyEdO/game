@@ -9,7 +9,9 @@
  */
 import { argentEnPieces, enPieces, SOMME } from './argent';
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
+import type { DessinsDeLHote } from './elements';
 import { lignesDApercu, prose, type LecteurDeTable } from './pages';
+import { chosesLuesDeScene, regardeeDeScene } from './piecesDeScene';
 
 /** L'espace d'une ponctuation haute ou d'un guillemet de `texte`, insécable : la ligne ne se coupe ni avant l'une, ni à
  *  l'intérieur des autres. */
@@ -87,7 +89,7 @@ export function gloserUneFois(gloser: (ligne: HTMLElement) => void): (ligne: HTM
 }
 
 /** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, ce qui lit les tables du texte d'un aperçu, et ce qu'ils qualifient, là où il était quand ils l'ont montré. */
-interface Survols { bulle: HTMLElement; apercu: HTMLElement; table?: LecteurDeTable; montre?: { porteur: HTMLElement; ou: DOMRect } }
+interface Survols { bulle: HTMLElement; apercu: HTMLElement; table?: LecteurDeTable; dessins?: DessinsDeLHote; montre?: { porteur: HTMLElement; ou: DOMRect } }
 
 function cacher({ bulle, apercu }: Survols) {
   bulle.hidden = true;
@@ -109,9 +111,16 @@ function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
   bulle.style.setProperty('--pointe', `${Math.max(-course, Math.min(course, r.left + r.width / 2 - (x + q.width / 2)))}px`);
 }
 
-function poserLApercu({ apercu, table }: Survols, porteur: HTMLElement, a: Apercu) {
+/** L'aperçu `a` d'une chose du livre en scène : elle, ses faits à leur dessin, son texte, sa source. */
+function apercuEnScene(a: Apercu, d: DessinsDeLHote): string {
+  const lignes = a.lignes ?? [], faits = lignes.filter((l) => l.icone), comptes = lignes.filter((l) => !l.icone);
+  return `<div class="gs-apercu">${regardeeDeScene({ dessin: a.icone, nom: a.nom, sous: a.nature }, d)}${chosesLuesDeScene(faits.map((l) => ({ dessin: l.icone, nom: l.nom, valeur: l.valeur })), d)}${comptes.length ? lignesDApercu(comptes) : ''}${
+    a.faits || a.texte ? `<div class="corps-apercu">${prose([[a.faits, a.texte].filter(Boolean).join('\n\n')], 'aperçu', { table: d.table })}</div>` : ''}${a.pied ? `<div class="pied">${esc(a.pied)}</div>` : ''}</div>`;
+}
+
+function poserLApercu({ apercu, table, dessins }: Survols, porteur: HTMLElement, a: Apercu) {
   const dits = [a.faits, a.texte].filter(Boolean).join('\n\n');
-  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? `<div class="corps-apercu">${prose([dits], 'aperçu', { table })}</div>` : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
+  const rendu = element(dessins && !a.corps && !a.planche ? apercuEnScene(a, dessins) : apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? `<div class="corps-apercu">${prose([dits], 'aperçu', { table })}</div>` : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
   mettreEnForme(apercu);
@@ -194,13 +203,13 @@ function brancherLeToucher(survols: Survols, vie: AbortSignal | undefined): () =
 }
 
 /** Pose les survols une fois pour toute la page, le temps de `vie`, sans elle celui du document ; `table` lit les tables du
- *  texte d'un aperçu (`prose`). */
-export function installerLesSurvols({ table, vie }: { table?: LecteurDeTable; vie?: AbortSignal } = {}): void {
+ *  texte d'un aperçu (`prose`) ; avec `dessins`, l'aperçu est celui des écrans en scène. */
+export function installerLesSurvols({ table, dessins, vie }: { table?: LecteurDeTable; dessins?: DessinsDeLHote; vie?: AbortSignal } = {}): void {
   const bulle = element(bulleDuKit(''));
   bulle.classList.add('bulle-du-jeu');
   const apercu = element(apercuDuKit({ nom: '' }));
   apercu.classList.add('apercu-du-jeu');
-  const survols: Survols = { bulle, apercu, table };
+  const survols: Survols = { bulle, apercu, table, dessins };
   const cacherLesSurvols = () => cacher(survols);
   cacherLesSurvols();
   document.body.append(bulle, apercu);

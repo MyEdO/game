@@ -19,6 +19,10 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { checkPartyWiped } from './partyWipe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
 
@@ -59,7 +63,7 @@ const CAUSES: { nom: string; genre: string; fiche: Partial<Combatant>; coeur5e?:
       passer(banc, 3);
     } },
   { nom: 'maladie', genre: 'maladie', fiche: {},
-    mourir: (banc, h) => { applyOps(h, [{ op: 'kill' }], { idNeuf: banc.getState().forgerUnId, auteurId: null, source: { kind: 'maladie', id: 'peste-noire' }, label: 'Peste', catalogue: banc.getState().catalogue }); } },
+    mourir: (banc, h) => { applyOps(h, [{ op: 'kill' }], { idNeuf: banc.getState().forgerUnId, auteurId: null, source: { kind: 'maladie', id: 'grande-peste-de-test' }, label: 'Peste', catalogue: banc.getState().catalogue }); } },
   { nom: 'agonie', genre: 'agonie', fiche: { conditions: [{ id: 'inconscient', value: 1 }], criticalWounds: 9 }, mourir: (banc) => passer(banc, 5) },
   { nom: 'suffocation', genre: 'suffocation', fiche: { suffocationCountdown: 0, conditions: [{ id: 'inconscient', value: 1 }], activeEffects: [etouffe] }, mourir: (banc) => passer(banc, 5) },
   { nom: 'suffocation au cœur 5e', genre: 'suffocation', coeur5e: true, fiche: { suffocationCountdown: 0, conditions: [{ id: 'inconscient', value: 1 }], activeEffects: [etouffe] }, mourir: (banc) => passer(banc, 5) },

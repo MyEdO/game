@@ -10,7 +10,7 @@ import { resetCadence, setCadence } from '../engine/cadence';
 import { chebyshev } from '../engine/grid';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../engine/types';
@@ -56,10 +56,10 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': catalogue('4e'), '5e': cata
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: object = {}): Combatant => (combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
-}) as unknown as Combatant);
+}));
 const avec = (...ids: string[]) => ({ talents: ids.map((talentId) => ({ talentId, times: 1 })) });
 const contre = (...ids: string[]) => ({ engagedWith: ids });
 

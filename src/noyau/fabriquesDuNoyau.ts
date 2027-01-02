@@ -1,6 +1,6 @@
 /**
  * Les actions du noyau (#2817 D5, D9) : la composition UNIQUE des fabriques `(get, set) => actions`, que
- * lisent chaque propriétaire de l'état, le store web (`src/state/store.ts`) comme la partie
+ * lisent chaque propriétaire de l'état, le store web comme la partie
  * (`partie.ts`). Une fabrique ajoutée ici sert les deux.
  */
 import type { Get, SetDesClesReservees } from './flowTypes';
@@ -62,6 +62,7 @@ import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
 import { creerActionsDeLaPrime } from './prime';
 import { creerActionsDuDeploiement } from './deploiement';
+import { creerActionsDesPieges } from './pieges';
 import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
@@ -215,6 +216,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesLieutenants(get, set),
     ...creerActionsDeLaPrime(get, set),
     ...creerActionsDuDeploiement(get, set),
+    ...creerActionsDesPieges(get, set),
     ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),

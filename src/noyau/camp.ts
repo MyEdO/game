@@ -8,7 +8,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
 import { testDeLInfection } from './entretien/tests';
-import { fixerLEcheanceDExposition, heaviestPossession, type ExposureKind } from '../engine/exposure';
+import { fixerLEcheanceDExposition, heaviestPossession } from '../engine/exposure';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { type NightRowApplier, bandeDeNuit, nextExposureWave } from './nightBands';
 import { monoStep, choiceStep } from './rollSeam';
@@ -26,11 +26,13 @@ import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t, type MsgKey } from '../i18n';
 import { SKILL_RESISTANCE } from './nuitAuCamp';
+import { garanti } from '../lib/garanti';
 
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.328-332 */
 export const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   if (hero.dead) return;
-  const kind = band.meta?.kind as ExposureKind;
+  const volet = band.meta?.kind;
+  const kind = garanti(volet === 'froid' || volet === 'chaleur' ? volet : undefined, band.id, 'volet de l’Exposition');
   fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (row.result!.success) return { applique: [] };
   const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
@@ -47,8 +49,8 @@ export const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     return { applique: [], insert: [drop] };
   }
   // L'horloge est déjà à l'aube. CRB 037 l.55-59 et #6164 c.7652158286.
-  const vagues = Number(band.meta?.waves ?? 1);
-  const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
+  const vagues = band.meta?.waves ?? 1;
+  const restantes = vagues - (band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, issue, ecoulees);
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
@@ -99,7 +101,7 @@ export const TABLES_DE_LA_NUIT = {
 } as const satisfies Record<string, { label: MsgKey; icon: IconId }>;
 
 /** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le `ciel` qu'il subit (`cielSubiPar`), étape de
- *  nuit. LDB 51 l.195 ; EDOC 052 l.35 */
+ *  nuit. LDB 51 l.195 ; EDOC 052 l.33 */
 export function etapeDeMarcheForcee(h: Combatant, ciel: Ciel | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',

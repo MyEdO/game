@@ -42,7 +42,7 @@ Malheureusement, les sécrétions des amibes deviennent rapidement inertes lorsq
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 3   | 40  | -   | 35  | 50  | 23  | 22  | 10  | 30  | 40  | 20  | 34  |
 
-**Compétences :** Calme 50, Discrétion (Urbaine) 37 (+2 DR grâce au Trait Furtif ), Évaluation 40, Intimidation 45, Intuition 33, Pari 35, Ragot 35, Signes secrets (Voleurs) 45
+**Compétences :** Calme 50, Discrétion (Urbaine) 37 (+2 DR grâce au Trait Furtif), Évaluation 40, Intimidation 45, Intuition 33, Pari 35, Ragot 35, Signes secrets (Voleurs) 45
 
 **Talents :** Lire/Écrire, Numismate 2, Savoir-vivre (Criminels), Sociable
 

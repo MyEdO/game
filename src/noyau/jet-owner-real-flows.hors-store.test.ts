@@ -29,9 +29,10 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/scene.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 
@@ -43,9 +44,9 @@ const NET0 = initialNet();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18), corruption: 0,
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }));
 
 const arena = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
@@ -108,7 +109,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
 });
 
 describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MOVER', () => {
-  it('le siège du fuyard dépense ; le siège de son ADVERSAIRE (MJ) est refusé', () => {
+  it('le siège de l’ADVERSAIRE (MJ) dépense sur son jet, celui du fuyard sur le sien (LDB 12 l.160)', () => {
     seedBattleRng(3);
     // Le mover est le héros de l'HÔTE (`rompreLEngagement` exige le contrôle LOCAL de l'actif) ; son foe
     // est l'ennemi conduit par le siège MJ — deux sièges DIFFÉRENTS, ce qui rend la sonde discriminante.
@@ -117,6 +118,10 @@ describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MO
     banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().rompreLEngagement();
     prendreLaVoie(g, 'esquive');
+    const adverse = etapeTenue(g(), 'adverseDuTestOppose')!;
+    expect(adverse.actorId).toBe('e');
+    for (const i of RUN_VERBS) expect(seats(i, adverse.id), `${i} : la Chance du jet adverse appartient à l’adversaire`).toEqual([false, false, true]);
+    avanceEtapeCascade(g);
     const { id, actorId, meta } = etapeTenue(g(), 'esquiveDuDesengagement')!;
     expect([actorId, meta?.opposed?.attackerId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
     for (const i of RUN_VERBS) {

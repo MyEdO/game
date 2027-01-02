@@ -5,7 +5,7 @@ import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { Combatant, Difficulty, DiseaseExposure } from '../../engine/types';
+import type { Combatant, Difficulty } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { IssuesDesCamps } from '../../engine/toucheResolue';
 import { expositionDesDecors } from '../monde/footprint';
@@ -22,8 +22,8 @@ import { actorIn, ecrireActeur, porteurParId, possessionEnJeu } from '../monde/c
 import { followsCharacterRules } from '../../engine/relations';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { partiDebout } from '../../engine/conditions';
-import { diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
-import { expositionDue, trierLesExpositions } from '../../engine/expositionDeMaladie';
+import { diseaseDefs, epreuveDeContraction, tireSonEpreuve } from '../../engine/disease';
+import { expositionDue, trierLesExpositions, type DiseaseExposure } from '../../engine/expositionDeMaladie';
 import type { EpreuveDeMaladie, PorteurDeMaladies } from '../../engine/disease';
 import { prendreAmputationsDifferees } from '../../engine/critical';
 import { dayIndex } from '../../engine/clock';
@@ -99,12 +99,11 @@ function decideCombatEndHeroTests(
 ): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null; contenue?: Difficulty } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
-  // Infection Mineure post-critique (LDB 20 l.86) : Résistance Très Facile (+60) — sauf blessure PANSÉE
-  // (LDB 18 l.296). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
+  // LDB 20 l.35, l.86 ; LDB 18 l.296
   if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && expositionDue(c, 'infection-mineure', jour, cat))
-      diseases.push({ entry: 'infection', disease: 'infection-mineure', sujet: sujetDeContraction('infection-mineure', cat), difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
+      diseases.push({ entry: 'infection', disease: 'infection-mineure', ...epreuveDeContraction('infection-mineure', c, cat), label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
   }
   c.tookCriticalThisFight = false; // consommé (idempotent)
   c.woundDressed = false;
@@ -281,7 +280,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
     if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue, ...(affrontee?.niveau === decided.corruption ? { auteurId: affrontee.auteurId } : {}) });
   }
-  // ADE3 70 l.47
+  // ADE3 70 l.45
   for (const { c, niveau, contenue, auteurId } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue, ...(auteurId === undefined || auteurId === lie.id ? {} : { auteurId }) });
   for (const { c, niveau, contenue, auteurId } of exposes.values()) {
     pousseSi(monos, etapeDExposition(c, { niveau, auteurId }, 'physique', contenue, undefined, get().catalogue));
@@ -292,7 +291,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
   const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue)); };
   // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13), celui d'une
-  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.47).
+  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.45).
   const pilote = (id: string) => {
     const c = porteurParId(get(), id);
     return !!c && surfaceOf(get, id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue));

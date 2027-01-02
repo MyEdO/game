@@ -37,7 +37,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     };
     const porteurDe = (id: string) => ((boutonDe(e, id).jeu as { edition: { porteur: { sorte: string; id: string } } }).edition.porteur);
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     expect(validation()).toMatch(sansErreur);
 
     presser('scenes/ajouter');
@@ -192,7 +192,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
         saisir(`${nuit}/ops/0/amount`, 1);
       }, 'rats');
     }, 'braise');
-    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur\(s\))/);
+    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur)/);
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);
     const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.entities?.some((en) => en.usable))!;
@@ -253,7 +253,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
       e = editer({ type: 'valeur', args: [porteur, chemin, ...valeur] });
     };
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     presser('scenes/ajouter');
 
     const piste = liste('scene/musique/ambient').find((b) => !['scene/musique/ambient/auto', 'scene/musique/ambient/silence'].includes(b.id))!;
@@ -378,7 +378,7 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
     return { editer, presser, ouverte, narratif: presser(boutonDe(ouverte, 'document/narratif')) };
   }
   const inspecte = (e: Edition, id: string) => e.vue.zones['editeur.inspecteur'].find((el) => el.id === id);
-  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.libelle);
+  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.id.slice(`logique/${sorte}/`.length));
   /** Le déclencheur `t-pont` du projet que rend l'enregistrement de l'édition `e`. */
   function revele(presser: (b: Bouton) => Edition, e: Edition): unknown {
     const depot = presser(boutonDe(e, 'enregistrer')).depot!;

@@ -37,7 +37,7 @@ import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, sec
 import { garanti } from '../../../lib/garanti';
 import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
 import { consignerLeGesteGratuit } from '../../../engine/gesteOffert';
-import { prendreToutLeMouvement } from '../../mount';
+import { crochetDuTourPerdu, prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
 import { pnjsEnVue } from '../../visionDuGroupe';
 import { lancerLeGesteOffert } from '../../consumableFlow';
@@ -50,6 +50,7 @@ import { drainPendingLog } from '../../effets/journal';
 import { checkBattleOver } from '../finDeCombat';
 import type { Combatant } from '../../../engine/types';
 import type { GestesDe } from '../../classesDesActions';
+import { isOutOfAction } from '../../../engine/poseDesEtats';
 
 /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
  *  joueur tranche. Faux quand rien n'a bougé. AA 67 l.48 ; LDB 15 l.43-49 */
@@ -211,7 +212,7 @@ export function gestesDuTour(get: Get, set: Set) {
      *  l'immunité `refusDImmunite`, dit au siège qui pilote le porteur (`controlsCombatant`), muet pour un acteur de
      *  l'IA ; les Critiques et l'ivresse ignorés durent des Rounds, et se refusent hors combat, sauf les Critiques au Test étendu
      *  de qui le peut (`testEtenduSansCritiques`, HEPG 45 l.73). L'immunité frappe le jet de
-     *  Psychologie ouvert du porteur (`jetImmunise`). */
+     *  Psychologie ouvert du porteur (`jetImmunise`). Qui s'éveille à son tour y prend ce que `loseTurn` lui doit (`crochetDuTourPerdu`). */
     depenserLaDetermination: (combattantId: string, option: OptionDeDetermination, etat?: string) => {
       const s = get();
       const porteur = actorIn(s, combattantId);
@@ -221,6 +222,7 @@ export function gestesDuTour(get: Get, set: Set) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
+      const horsDeCombat = isOutOfAction(porteur, s.catalogue);
       const etendu = option === 'ignorerLesCritiques' ? testEtenduSansCritiques(s, porteur) : null;
       const lignes = depenseDeDetermination(porteur, option, etat, s.gameTime, s.catalogue, !!etendu);
       if (!lignes) return; // rien à lever : le point n'est pas débité
@@ -229,6 +231,8 @@ export function gestesDuTour(get: Get, set: Set) {
       set({ ...jet?.patch, ...etendu, ...touchActors(get()) });
       journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
       for (const l of lignes) if (l.sorte === 'fait' && l.fait.genre === 'reserve') corrompreParLaChance(get, set, porteur, l.fait);
+      const eveille = horsDeCombat ? inBattleId(get().battle, porteur.id) : undefined;
+      if (eveille && !isOutOfAction(eveille, s.catalogue)) crochetDuTourPerdu(get, set).onTourPerdu(eveille); // VDM 10 l.139
       passerLeTestSansObjet(get, set);
       bus.emit(EVT.SCENE_DIRTY);
     },

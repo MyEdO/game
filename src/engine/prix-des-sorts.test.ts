@@ -21,7 +21,7 @@ const source = { book: 'core-rulebook-5e', page: 1 };
 const ids = (nom: string, n: number) => Array.from({ length: n }, (_, i) => idDeFixture('spell', `${nom}-${i}`));
 const [FEU, METAL, NOIR, MINEURS, MIRACLES, PACTES, COMMUNS] = ['feu', 'metal', 'dhar', 'mineur', 'miracle', 'pacte', 'commun'].map((n) => ids(n, 27));
 const sort = (id: string, famille: Sort['famille'], domaine?: string): Sort => ({
-  id, type: 'spells', label: id, ecole: 'sort', famille, subType: null, ...(domaine ? { domain: { id: domaine } } : {}), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
+  id, type: 'spells', label: id, famille, ...(domaine ? { domain: { id: domaine } } : {}), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
 } as Sort);
 const talent = (id: string, castingKind: NonNullable<Talent['combat']>['castingKind'], apprentissage: Bareme): Talent =>
   ({ id, type: 'talents', label: id, source, max: null, combat: { castingKind, apprentissage } });

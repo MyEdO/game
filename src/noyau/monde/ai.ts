@@ -92,7 +92,7 @@ function choisir(ia: Choix): DecisionDeLIA {
   const jouables = ia.candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && !input.cibleInterdite?.(c.targetId)
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
-  const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, ia.spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;
+  const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, ia.spells, hasAutoClimb(enemy, input.catalogue))) : jouables;
   compterLesAppuis(ia, permis);
   compterLesPerils(ia);
   tracerLeClassement(ia.candidates);

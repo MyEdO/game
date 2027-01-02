@@ -1,5 +1,5 @@
 import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
-import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -35,6 +35,9 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { moralDe, moralDeTest, semaineDuMoral } from '../engine/moralDeTest.testkit';
 import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -160,7 +163,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   }
 
   it('un Personnage porte une maladie contagieuse déclarée → le recalcul compte −2d10, jamais persisté', () => {
-    uneSemaineMalade('verole-urticante', 0);
+    uneSemaineMalade('verole-de-test', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     const v = banc.getState().vessel!;
     expect(semaineDuMoral(v)).toBe(1);
@@ -170,7 +173,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   });
 
   it('maladie non contagieuse → aucun facteur de maladie', () => {
-    uneSemaineMalade('courante-galopante', 0);
+    uneSemaineMalade('courante-de-test', 0);
     expect(banc.getState().party[0].diseases).toHaveLength(1);
     expect(contagiousDiseases(banc.getState().party[0])).toEqual([]);
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
@@ -178,7 +181,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   });
 
   it('maladie contagieuse encore en incubation → aucun facteur de maladie', () => {
-    uneSemaineMalade('verole-urticante', 20);
+    uneSemaineMalade('verole-de-test', 20);
     expect(banc.getState().party[0].diseases?.[0]?.phase).toBe('incubation');
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -186,7 +189,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
 
   it('règle désactivée → aucun facteur de maladie', () => {
     desactiverLeMoralDeLaContagion();
-    uneSemaineMalade('verole-urticante', 0);
+    uneSemaineMalade('verole-de-test', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -233,18 +236,18 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
     jouerLEntretien();
   }
 
-  it('scorbut déclaré du collectif → −2d10 au procès-verbal de la semaine, règle des Personnages désactivée comprise', () => {
+  it('maladie déclarée du collectif → −2d10 au procès-verbal de la semaine, règle des Personnages désactivée comprise', () => {
     desactiverLeMoralDeLaContagion();
-    equipageMalade('scorbut');
+    equipageMalade('carence-de-test');
     const v = banc.getState().vessel!;
-    expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['scorbut/active']);
+    expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['carence-de-test/active']);
     expect(semaineDuMoral(v)).toBe(1);
     expect(facteursJoues()).toContain(MALADIE);
     expect(moralDe(v)).not.toHaveProperty('notes');
   });
 
   it('maladie du collectif encore en incubation → aucun facteur de maladie', () => {
-    equipageMalade('verole-urticante', 30);
+    equipageMalade('verole-de-test', 30);
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases?.[0]?.phase).toBe('incubation');
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -253,7 +256,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ role: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, auxDes(makeRNG(1)), 0);
+    applyContraction(e.porteur, 'carence-de-test', false, auxDes(makeRNG(1)), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, { postes: postesPerdus(banc.getState(), 1000) }, 'perte');

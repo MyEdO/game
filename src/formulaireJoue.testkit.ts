@@ -390,22 +390,11 @@ const discriminantsJoues = new WeakMap<EcritureJouee[], Set<string>>();
 /** L'ensemble de la partie `out` dans `table`, créé vide. */
 const deLaPartie = <T>(table: WeakMap<EcritureJouee[], Set<T>>, out: EcritureJouee[]): Set<T> => table.get(out) ?? table.set(out, new Set()).get(out)!;
 
-/** Les jeux entiers déjà joués de chaque partie (`uneFoisParPartie`), par son `out`. */
-const jeuxJoues = new WeakMap<EcritureJouee[], Set<string>>();
-
-/** Joue `jeu`, de nom `nom`, une fois dans la partie `out`. */
-export function uneFoisParPartie(out: EcritureJouee[], nom: string, jeu: () => void): void {
-  const joues = deLaPartie(jeuxJoues, out);
-  if (joues.has(nom)) return;
-  joues.add(nom);
-  jeu();
-}
-
 /** Les écritures d'un nouveau document, jouées dans la même partie que `out` : ce qu'elle a déjà joué d'un formulaire que les deux documents
  *  portent ne s'y rejoue pas. */
 export function memePartie(out: EcritureJouee[]): EcritureJouee[] {
   const suite: EcritureJouee[] = [];
-  for (const table of [empreintesJouees, variantesJouees, unionsPosees, clesPosees, discriminantsJoues, jeuxJoues]) table.set(suite, deLaPartie(table, out));
+  for (const table of [empreintesJouees, variantesJouees, unionsPosees, clesPosees, discriminantsJoues]) table.set(suite, deLaPartie(table, out));
   return suite;
 }
 
@@ -620,27 +609,46 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     const deja = deLaPartie(empreintesJouees, out);
     const rejoueLesStructures = !fort && branches.some(Boolean);
     const ouvreDesChamps = (valeur: unknown) => estObjet(valeur) || Array.isArray(valeur);
-    /** Les champs que les gestes joués viennent d'ouvrir : les offres du dernier se jouent avant que le reste se redessine. */
+    /** Les champs que les gestes joués viennent d'ouvrir : les offres du dernier se jouent avant les autres. */
     const ouverts: string[] = [];
-    tour: for (let n = 0; n < GESTES_AU_PLUS; n++) {
-      const dessines = ouverts.length ? ouverts.slice(-1) : branches;
+    /** Les offres de chaque dessin qui restent à jouer, par champ ouvert, et la session dessinée : un geste joué sous un
+     *  champ laisse les offres des autres, chacune relue à sa session ; le dessin ne se refait qu'épuisé. */
+    const attentes = new Map<string, { dessinee: S; zones: Z; file: Offre[] }>();
+    const dessiner = (dessines: readonly string[]): { dessinee: S; zones: Z; file: Offre[] } => {
       const zones = banc.zones(s, dessines);
       const offertes = offres(banc, banc.elements(zones)).filter((o) => [branches, dessines].every((d) => d.some((b) => o.id.startsWith(b))));
-      const restantes = offertes.filter((o) => {
-        const repetition = repetitionDe(s, o);
-        if (repetition === undefined) return true;
-        if (repetition < (tronquee.avant ?? Infinity)) tronquee.oui = true;
-        return false;
-      });
-      const dessinee = s;
-      for (const offre of dansLOrdre(restantes.filter((o) => !jouees.has(marqueDe(o))))) {
-        if (jouees.has(marqueDe(offre))) continue;
+      return { dessinee: s, zones, file: dansLOrdre(offertes.filter((o) => !jouees.has(marqueDe(o)))) };
+    };
+    /** Le champ de l'offre `o`, ouvert : ses offres se dessinent à neuf. */
+    const ouvrir = (o: Offre): void => {
+      ouverts.push(sousLeChamp(o));
+      attentes.delete(sousLeChamp(o));
+    };
+    tour: for (let n = 0; n < GESTES_AU_PLUS; n++) {
+      const ouvert = ouverts[ouverts.length - 1] ?? '';
+      const attente = attentes.get(ouvert) ?? attentes.set(ouvert, dessiner(ouverts.length ? [ouvert] : branches)).get(ouvert)!;
+      const { dessinee, zones, file } = attente;
+      while (file.length) {
+        const attendue = file.shift()!;
+        if (jouees.has(marqueDe(attendue))) continue;
+        const zonesRelues = s !== dessinee && !estScalaire(attendue) ? banc.zones(s, [attendue.id]) : undefined;
+        const offre = zonesRelues ? offres(banc, banc.elements(zonesRelues)).find((o) => marqueDe(o) === marqueDe(attendue)) : attendue;
+        if (!offre) continue;
+        // Une offre qui retire d'autres champs attend que ceux qu'ouvrent les gestes joués depuis le dessin soient joués.
+        if (zonesRelues && (offre.emporte || offre.retrait)) {
+          attentes.delete(ouvert);
+          continue tour;
+        }
+        const repetition = repetitionDe(s, offre);
+        if (repetition !== undefined) {
+          if (repetition < (tronquee.avant ?? Infinity)) tronquee.oui = true;
+          continue;
+        }
         const scalaire = estScalaire(offre);
-        if (s !== dessinee && !scalaire) continue tour;
         jouees.add(marqueDe(offre));
         if (offre.ajoutsDeCles) {
-          s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
-          ouverts.push(sousLeChamp(offre));
+          s = jouerLesClesDuRecord(s, zonesRelues ?? zones, offre, offre.ajoutsDeCles, out);
+          ouvrir(offre);
           continue tour;
         }
         // L'élément posé au rang d'une liste est un autre champ que la liste écrite vide à son choix.
@@ -650,11 +658,11 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         // Sous un champ que dit le banc, une offre déjà jouée se lit à l'offre même : son geste ne s'en tire pas.
         if (champ !== undefined && !choixDeVariante && (!rejoueLesStructures || !ouvreDesChamps(offre.valeur)) &&
           deja.has(empreinteAuChamp(champ, offre.saisie, offre.valeur, deLaPartie(discriminantsJoues, out)))) continue;
-        const zonesDeLOffre = s === dessinee ? zones : banc.zones(s, [offre.id]);
+        const zonesDeLOffre = zonesRelues ?? (s === dessinee ? zones : banc.zones(s, [offre.id]));
         const joue = gesteDuJeu(zonesDeLOffre, s, offre.jeu);
         if (!joue && s !== dessinee) {
           jouees.delete(marqueDe(offre));
-          continue tour;
+          continue;
         }
         if (!joue) throw new Error(`l’offre ${offre.id} n’est pas offerte`);
         // Le geste d'un élément à son rang s'empreint et se consigne en écriture de sa liste (`Offre.rang`).
@@ -695,11 +703,12 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
         if (offre.retrait && !inchangee) jouees.delete(marqueDe(offre));
         s = exemplaire ? ecrireLExemplaire(s, offre, geste, exemplaire, out) : relue;
         if (!scalaire) {
-          if (offre.retrait) ouverts.length = 0;
-          else ouverts.push(sousLeChamp(offre));
+          if (offre.retrait) for (const champ of ouverts.splice(0)) attentes.delete(champ);
+          else ouvrir(offre);
           continue tour;
         }
       }
+      attentes.delete(ouvert);
       if (s === dessinee && ouverts.pop() === undefined) return s;
     }
     throw new Error(`plus de ${GESTES_AU_PLUS} offres du geste valeur`);

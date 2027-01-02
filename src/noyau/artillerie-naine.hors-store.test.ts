@@ -222,7 +222,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 });
 
-describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.35, l.37)', () => {
+describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.33, l.35)', () => {
   const TIR = refDeRegle('tir-indirect'), SOUTIEN = refDeRegle('soutien');
   /** Les lignes du tir de `engin` sur la cible, derrière un mur si `mur`, `guetteurs` alliés la voyant, à `augmentation` en Projectiles. */
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {
@@ -360,7 +360,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   /** La volée des pièces de la nef, leurs d100 à `jets`, ratée sauf `reussie`. */
   function volee(jets: number[], { merScale = false, reussie = false } = {}): boolean {
     const nef = de('nef');
-    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), { merScale }, g().catalogue)
+    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), merScale ? nef.crewIds!.map(de) : undefined, g().catalogue)
       .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: jets[i] })));
     return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
   }

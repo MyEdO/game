@@ -12,6 +12,7 @@ import { getTestPolicy } from './testPolicy';
 import { type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testDeRegle } from './reglesChiffrees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -31,7 +32,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
-import { SizeCategory, sizeGap } from './size';
+import { SizeCategory, sizeGap, tailleCourante } from './size';
 import { isInanimate } from './structures';
 import { debutDEffet, hasCondition, removeActiveEffects } from './conditions';
 import { isOutOfAction } from './poseDesEtats';
@@ -54,8 +55,7 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import {
-  effetsAgissants,
-  traitSuspendu,
+  effetsAgissants, traitsAgissants,
 } from './suspension';
 import { COND } from './etatsNommes';
 import { estLEffet } from './cibleDesignee';
@@ -277,12 +277,13 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
     // AA 86 l.25
     // LDB 85 l.383 ; EW 19 l.114
     const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
-    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(tailleCourante(foe), selfSizeForSize ?? tailleCourante(self), cat) : null;
     if (size) cands.push(size);
-    const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
+    const agissants = traitsAgissants(foe);
+    const inspire = agissants.length < (foe.traits?.length ?? 0) ? parsePsychTraits([...agissants], cat) : foe;
     if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
     const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0))) // ZI 49 l.71 ; VDM 69 l.37
-      + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
+      + agissants.reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
@@ -301,10 +302,10 @@ export function psychResolution(kind: string, cat: Catalogue = catalogueDuProces
 
 /** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
  *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
- *  `sansPeur` : Accessible. LDB 10 l.1047 */
+ *  `sansPeur` : celui de sa règle (`ignorer-la-peur`). LDB 10 l.1047 */
 export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
   const td = entreeDe('psychologies', kind, cat)?.test;
-  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? testDeRegle('ignorer-la-peur', 'ignorer', cat).difficulty : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */
@@ -338,7 +339,7 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
     if (d?.immuneToFromTarget?.includes(channel) && p.cible && vise(p.cible, s, 'appartenance', self, cat)) return true;
   }
   // CRB 115 l.19 ; CRB 021 l.258
-  if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
+  if (elanDe(self) > 0 && immunitesPsyAvecElan(self, cat).includes(channel)) return true;
   // ADE II 21 l.482 ; CRB 021 l.258 ; ZI 49 l.53
   if (passifsSubis(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psychTypes.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return !changeeEn(self, s, channel, cat);
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
@@ -574,6 +575,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
 /**
  * Immunité à la Psychologie — PRÉDICAT CENTRAL (toute source d'immunité passe par ici) :
  * - trait « Immunité (Psychologie) » (`psychImmune`, LDB 85 l.179) ;
+ * - objet inanimé (`isInanimate`) ;
  * - Frénésie active (LDB 21 l.33) ;
  * - Détermination « immunisé à Psychologie jusqu'à la fin du prochain Round » (LDB 17 l.59), via le
  *   compteur `psychImmuneRoundsLeft` (décrémenté au passage de Round) → l'immunité ne fait que RETARDER :
@@ -589,7 +591,7 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
   // Immunité par DONNÉE : trait « Immunité (Psychologie) » (`c.psychImmune`), Détermination temporaire
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
-  return !!c.psychImmune
+  return !!c.psychImmune || isInanimate(c)
     || effetsAgissants(c).some((e) => e.psychImmune)
     || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }
@@ -647,7 +649,7 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
   return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
-/** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.478 ; HEPG 09 l.154-160 */
+/** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.478 ; HEPG 09 l.152-158 */
 export function psychologiesIgnorees(c: Combatant): readonly string[] {
   return effetsAgissants(c).flatMap((e) => (e.ignoreAnimosity === true ? [PSY.animosite, PSY.prejuge] : (e.ignoreAnimosity ?? [])));
 }
@@ -656,7 +658,7 @@ export function psychologiesIgnorees(c: Combatant): readonly string[] {
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.504 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (psySuspendue(c) || psychologiesIgnorees(c).includes(PSY.frenesie)) return false;
-  return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
+  return traitCapability({ traits: traitsPortes(c, cat) }, 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
 

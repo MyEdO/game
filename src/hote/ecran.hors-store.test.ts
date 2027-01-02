@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { type CielDeMer, cielPose } from '../engine/ciel';
@@ -24,7 +25,7 @@ import { choiceStep, monoStep } from '../noyau/rollSeam';
 import { flowStakeRef } from '../data';
 import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { Bouton, Entite } from './elements';
+import type { Bouton, Entite, Ligne } from './elements';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { netDuTest } from '../noyau/contre-sort.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -229,7 +230,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
     const CHASSE = 'chasse-de-fixture';
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
-      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], fourrage: 'chasse', resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }), source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', camp: 'groupe' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
@@ -268,12 +269,20 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     }
   });
 
-  it('avant les Dégâts, la fenêtre dit qui touche le héros et ce qu’il lui reste de Blessures (MyEdO/game#7976)', () => {
+  it('avant les Dégâts, la fenêtre dit qui touche le héros, ce que le coup lui prend et ce qu’il lui reste de Blessures (MyEdO/game#7976)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const { combatants } = partie.etat().battle!;
       const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.camp === 'groupe') === (k === 'heros'))!);
-      const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
+      const frappe = (woundsLost: number, mode: 'melee' | 'manoeuvre' = 'melee') => ({ ...partie.etat(), pendingFateSave: {
+        heroId: cible.id, source: 'avantLesDegats', touche: { mode, weapon: assaillant.weapons![0], res: { hit: true, attackRoll: 21, attackTarget: 50, location: 'corps', woundsLost } },
+        cause: { genre: 'coup', assaillantId: assaillant.id },
+      } }) as unknown as Jeu;
+      const etat = frappe(1);
+      const coute = (s: Jeu) => destinEnJeu(s, 'destin').find((e): e is Ligne => e.type === 'ligne')!.detail;
+      expect(coute(etat)).toBe(`−1 Blessure · il en reste ${cible.wounds.current - 1}`);
+      expect(coute(frappe(cible.wounds.current + 20)), 'sous zéro, le coup laisse aussi une Blessure critique').toBe(`−${cible.wounds.current + 20} Blessures · à terre · Blessure critique`);
+      expect(coute(frappe(1, 'manoeuvre')), 'une manœuvre n’a pas encore jeté ses Dégâts').toBe('Sans sacrifice, l’attaque porte.');
       expect(destinEnJeu(etat, 'destin')).toMatchObject([
         { id: 'destin/enjeu', texte: t('ecran.destin.avantLesDegats.melee', { assaillant: garanti(nomEnVue(etat, assaillant.id), assaillant.id, 'nom'), cible: garanti(nomEnVue(etat, cible.id), cible.id, 'nom') }) },
         { id: 'destin/blessures', valeur: `${cible.wounds.current} / ${cible.wounds.max}` },
@@ -339,7 +348,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
       const etat: Jeu = { ...partie.etat(), battle: { ...partie.etat().battle!, pertes: { groupe: [{ heroId: a.id, pertes: [{ genre: 'mort' }] }] } }, pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], destinataires: {} } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       expect(zones['fenetre.corps'], 'la suite du titre, les pertes, puis les vaincus').toMatchObject([
-        { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: '5/– répartis entre les bourses' },
+        { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: 'Réparti entre les bourses : 5/–' },
         { id: `perte/${a.id}`, nom: nomDe(a), elements: [{ id: 'mort/0', texte: t('ecran.issue.mort') }] },
         { id: 'vaincu/0', texte: 'Gobelin ×2' }, { id: 'vaincu/1', texte: 'Chef' },
       ]);
@@ -667,7 +676,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.stringContaining('12 milles'), [
-      [expect.stringContaining('ouest (cap est)'), 'neutre'],
+      [expect.stringContaining('ouest (cap est, vent arrière)'), 'neutre'],
       [t('recap.mer.cause.affale.face', { derive: 7 }), 'neutre'], [t('recap.mer.panne', { minutes: 40, perdus: 3 }), 'alerte'],
       [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
@@ -711,7 +720,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
   it('arrêt : ce qui reste, arrondi, et la surcharge', () => {
     expect(recit({ ...base, status: 'stalled', km: 30, kmDone: 12.5, days: [] })).toEqual([
       ['recit/issue', "Le convoi s'arrête", 'alerte'],
-      ['recit/route', 'Parti d’Altdorf pour Bourg B · 30 km, à pied · 18 km restants', 'neutre'],
+      ['recit/route', 'Parti d’Altdorf pour Bourg B · 30 km, à pied · encore 18 km', 'neutre'],
       ['recit/suite', 'Le groupe est trop chargé pour avancer — allégez les sacs, puis reprenez depuis la carte.', 'neutre'],
     ]);
   });
@@ -720,7 +729,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const then = { kind: 'ambush', scene: 'bourg', encounter: 'enc', noSurprise: true } as const;
     expect(recit({ ...base, status: 'interrupted', km: 24, kmDone: 11.7, days: [jour], then })).toEqual([
       ['recit/issue', 'Embuscade en chemin !', 'echec'],
-      ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · 12 km restants', 'neutre'],
+      ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · encore 12 km', 'neutre'],
       ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Impossible de poursuivre : il faut faire face. Le voyage pourra reprendre ensuite depuis la carte.', 'neutre'],
     ]);

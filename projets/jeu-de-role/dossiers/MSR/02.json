@@ -22,8 +22,8 @@
       "id": "imp3",
       "texte": "Les deux groupes sont engagés dans une course ; la colonne « Jour » mesure la progression des adeptes vers la dernière clef de la bibliothèque secrète, et le MJ garde trace des événements et de la chronologie.",
       "ref": [
-        "MSR 19 l.68",
-        "MSR 19 l.70"
+        "MSR 19 l.66",
+        "MSR 19 l.68"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "texte": "La clef du troisième type, à récupérer dans les Collines Stériles, est nécessaire avec les cinq clefs des zombies pour ouvrir la trappe de la bibliothèque secrète.",
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.81",
+        "MSR 21 l.79",
         "MSR 23 l.12"
       ]
     },
@@ -63,14 +63,14 @@
       "texte": "La bibliothèque secrète contient des informations capitales qui conduisent au château Wittgenstein ; la dernière entrée du journal de Dagmar (Document 8) donne le dernier indice dont les aventuriers ont besoin pour s'y rendre.",
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
       "id": "imp9",
       "texte": "L'accès du couloir intérieur au hall central ne s'ouvre ou ne se ferme que par deux personnes placées en zone F ; si cet accès est fermé, ceux du hall ne sortent que par la trappe.",
       "ref": [
-        "MSR 21 l.79"
+        "MSR 21 l.77"
       ]
     },
     {
@@ -166,7 +166,7 @@
       ],
       "ref": [
         "MSR 19 l.30",
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -246,7 +246,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
@@ -262,7 +262,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -424,10 +424,10 @@
         "resume"
       ],
       "ref": [
+        "MSR 21 l.57",
         "MSR 21 l.59",
         "MSR 21 l.61",
-        "MSR 21 l.63",
-        "MSR 21 l.67"
+        "MSR 21 l.65"
       ]
     },
     {
@@ -441,7 +441,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
@@ -455,8 +455,8 @@
         "resume"
       ],
       "ref": [
-        "MSR 21 l.75",
-        "MSR 21 l.81"
+        "MSR 21 l.73",
+        "MSR 21 l.79"
       ]
     },
     {
@@ -472,7 +472,7 @@
       ],
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
@@ -565,7 +565,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -580,7 +580,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     }
   ],
@@ -663,7 +663,7 @@
       "texte": "Au retour, lieu du conflit au choix, avec PNJ combattants en aide, ou un ou deux mutants en renfort des adeptes si le groupe est puissant.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
@@ -671,7 +671,7 @@
       "texte": "Il est préférable d'éviter que les groupes se croisent à Kemperbad et de faire arriver les aventuriers les premiers à la tour ; sinon le MJ peut les retarder et la tour est aux mains des adeptes.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -679,7 +679,7 @@
       "texte": "Si les joueurs flânent, le MJ peut montrer des adeptes en surveillance, ou faire arriver Heidlemann à la tour avant eux avec la sixième clef.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -703,7 +703,7 @@
       "texte": "Le MJ n'est pas obligé de dire aux joueurs que l'encre qui les asperge en forçant le bureau est inoffensive.",
       "type": "veracite-rumeur",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
@@ -711,7 +711,7 @@
       "texte": "Bonus de +10 possible au Test d'Intelligence sur les cartes (Orientation, ou plusieurs Savoir (Magie)).",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
@@ -719,7 +719,7 @@
       "texte": "Le MJ peut faire trouver des livres d'histoire ou de théologie pour transmettre des informations sur le monde.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
@@ -727,9 +727,9 @@
       "texte": "Sorts des grimoires et Domaine des sorts « Arcane » au choix du MJ.",
       "type": "encart-optionnel",
       "ref": [
+        "MSR 21 l.85",
         "MSR 21 l.87",
-        "MSR 21 l.89",
-        "MSR 21 l.91"
+        "MSR 21 l.89"
       ]
     },
     {
@@ -737,8 +737,8 @@
       "texte": "Encart pour joueurs grognards : variantes des clefs (tête ou corps de la goule, pouces des zombies, sixième clef sur un zombie compagnon de Dagmar à la place des squelettes).",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 21 l.99",
-        "MSR 21 l.101"
+        "MSR 21 l.97",
+        "MSR 21 l.99"
       ]
     },
     {
@@ -746,8 +746,8 @@
       "texte": "Encart pour joueurs grognards : clefs cousues dans l'estomac des morts-vivants, avec bonus de +10 possible (Détection d'artefact) pour repérer les cicatrices.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 21 l.103",
-        "MSR 21 l.105"
+        "MSR 21 l.101",
+        "MSR 21 l.103"
       ]
     },
     {
@@ -755,8 +755,8 @@
       "texte": "Encart pour joueurs grognards : livres ouverts remplacés par trois autres ouvrages, les livres utiles étant à chercher sur les étagères.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 21 l.107",
-        "MSR 21 l.113"
+        "MSR 21 l.105",
+        "MSR 21 l.111"
       ]
     },
     {
@@ -835,7 +835,7 @@
       "id": "ind4",
       "texte": "Un ou deux adeptes observent le groupe de loin, surveillance qui s'intensifie quand Heidlemann approche de son but.",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -856,29 +856,29 @@
       "id": "ind7",
       "texte": "Grimoire du laboratoire : recherches sur les morts-vivants et références cryptiques à la malepierre (Recherche Difficile (-20)).",
       "ref": [
-        "MSR 21 l.53",
-        "MSR 21 l.55"
+        "MSR 21 l.51",
+        "MSR 21 l.53"
       ]
     },
     {
       "id": "ind8",
       "texte": "Carnet du bureau : calculs sur l'orbite de Morrslieb.",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
       "id": "ind9",
       "texte": "Cartes (Document 5) : lignes en triangle aux Collines Stériles, extrémité sud entourée, retraçant l'orbite de Morrslieb.",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
       "id": "ind10",
       "texte": "Portraits à la ressemblance marquée de la famille Wittgenstein, reconnaissables seulement après la visite du château.",
       "ref": [
-        "MSR 21 l.65"
+        "MSR 21 l.63"
       ]
     },
     {
@@ -886,28 +886,28 @@
       "texte": "Bâton à l'aura puissante, dont le porteur n'est pas attaqué par les zombies.",
       "ref": [
         "MSR 21 l.39",
-        "MSR 21 l.67"
+        "MSR 21 l.65"
       ]
     },
     {
       "id": "ind12",
       "texte": "Hexagramme à six trous en étoile de l'épaisseur des clefs des zombies, la sixième clef manquant.",
       "ref": [
-        "MSR 21 l.81"
+        "MSR 21 l.79"
       ]
     },
     {
       "id": "ind13",
       "texte": "Archives astronomiques et Véritables oracles ouverts aux pages des Documents 6 et 7.",
       "ref": [
-        "MSR 21 l.93"
+        "MSR 21 l.91"
       ]
     },
     {
       "id": "ind14",
       "texte": "Journal de Dagmar, année 2405 : la dernière entrée (Document 8) mène au château Wittgenstein.",
       "ref": [
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
@@ -975,7 +975,7 @@
       "id": "ind23",
       "texte": "Paroi intérieure en acier et deux barres à hauteur de nombril dans le couloir : le mur pivote et ouvre sur le hall central.",
       "ref": [
-        "MSR 21 l.75"
+        "MSR 21 l.73"
       ]
     },
     {
@@ -1005,14 +1005,14 @@
       "id": "sec3",
       "texte": "Les aventuriers sont engagés à leur insu dans une course avec les adeptes.",
       "ref": [
-        "MSR 19 l.68"
+        "MSR 19 l.66"
       ]
     },
     {
       "id": "sec4",
       "texte": "Les adeptes découvrent à la Cuvette du Diable que la météorite n'y est plus depuis longtemps.",
       "ref": [
-        "MSR 19 l.88"
+        "MSR 19 l.86"
       ]
     },
     {
@@ -1135,7 +1135,7 @@
       "id": "sec21",
       "texte": "La façon dont ils sont morts et la présence de malepierre ont donné au fantôme de Brunhilde et aux squelettes des pouvoirs étranges et inattendus.",
       "ref": [
-        "MSR 19 l.56"
+        "MSR 19 l.54"
       ]
     }
   ],
@@ -1169,8 +1169,8 @@
       "evenement": "Heidlemann suit son itinéraire : départ d'Altdorf, Grünburg, Kemperbad, Grissenwald puis Crêtes Noires.",
       "condition": "Jours 1, 3, 4, 7, 8 et 11 de la chronologie",
       "ref": [
-        "MSR 19 l.76",
-        "MSR 19 l.81"
+        "MSR 19 l.74",
+        "MSR 19 l.79"
       ]
     },
     {
@@ -1178,8 +1178,8 @@
       "evenement": "Herzen et Heidlemann quittent les Crêtes Noires à cheval, passent par Kemperbad et gagnent la Cuvette du Diable.",
       "condition": "Jours 13, 15, 16, 17, 20 et 23 de la chronologie",
       "ref": [
-        "MSR 19 l.82",
-        "MSR 19 l.87"
+        "MSR 19 l.80",
+        "MSR 19 l.85"
       ]
     },
     {
@@ -1187,8 +1187,8 @@
       "evenement": "Les adeptes repartent frustrés, repassent par Kemperbad et partent vers l'observatoire de Dagmar.",
       "condition": "Jours 24, 26, 29 et 31 de la chronologie",
       "ref": [
-        "MSR 19 l.88",
-        "MSR 19 l.91"
+        "MSR 19 l.86",
+        "MSR 19 l.89"
       ]
     },
     {
@@ -1196,7 +1196,7 @@
       "evenement": "Les adeptes arrivent à la tour à signaux.",
       "condition": "Jour 36, « de préférence peu de temps avant les aventuriers »",
       "ref": [
-        "MSR 19 l.92"
+        "MSR 19 l.90"
       ]
     },
     {
@@ -1204,7 +1204,7 @@
       "evenement": "La tour est aux mains des adeptes, qui tiennent les nains survivants en otage.",
       "condition": "Si le MJ retarde les aventuriers : « à leur arrivée »",
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -1262,7 +1262,7 @@
       "evenement": "Le zombie du bureau attaque.",
       "condition": "Toute personne qui ne porte pas le bâton de Dagmar",
       "ref": [
-        "MSR 21 l.59"
+        "MSR 21 l.57"
       ]
     },
     {
@@ -1295,7 +1295,7 @@
       "evenement": "Un ou deux adeptes observent le groupe de loin, et cette surveillance s'intensifie à mesure que Heidlemann approche de son but.",
       "condition": "« Si les joueurs flânent trop, ou s'ils se laissent distraire par des événements secondaires »",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -1303,7 +1303,7 @@
       "evenement": "Heidlemann arrive à la tour avant les aventuriers, déjà en possession de la sixième clef.",
       "condition": "« Si les aventuriers sont trop lents »",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -1359,7 +1359,7 @@
         "MSR 24 l.55",
         "MSR 24 l.75",
         "MSR 19 l.34",
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -1444,7 +1444,7 @@
       "motivation": "Reconnaît les adeptes comme serviteurs du Chaos ; avec les squelettes, soif de vengeance et haine des serviteurs du Chaos.",
       "ref": [
         "MSR 19 l.54",
-        "MSR 19 l.56"
+        "MSR 19 l.54"
       ]
     },
     {
@@ -1454,7 +1454,7 @@
       "motivation": "Soif de vengeance, détestent les serviteurs du Chaos.",
       "ref": [
         "MSR 19 l.54",
-        "MSR 19 l.56"
+        "MSR 19 l.54"
       ]
     },
     {
@@ -1465,7 +1465,7 @@
       "ref": [
         "MSR 19 l.40",
         "MSR 19 l.42",
-        "MSR 19 l.84"
+        "MSR 19 l.82"
       ]
     },
     {
@@ -1483,7 +1483,7 @@
       "role": "Un ou deux renforts possibles de la Couronne Rouge si le groupe est puissant.",
       "motivation": "Aucune motivation propre donnée ; recrutés par les adeptes.",
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
@@ -1553,7 +1553,7 @@
         "MSR 20 l.45",
         "MSR 20 l.61",
         "MSR 20 l.63",
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
@@ -1599,7 +1599,7 @@
       "role": "Observent le groupe de loin quand les joueurs flânent.",
       "motivation": "Surveillent pour la Couronne Rouge, de plus en plus à mesure que Heidlemann se rapproche de son but.",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -1620,7 +1620,7 @@
       "ref": [
         "MSR 19 l.5",
         "MSR 18 l.11",
-        "MSR 19 l.76"
+        "MSR 19 l.74"
       ]
     },
     {
@@ -1713,38 +1713,38 @@
       "id": "lieu13",
       "texte": "D. Bureau : secrétaire, armoire à plans, table à dessin, portraits, bâton.",
       "ref": [
-        "MSR 21 l.59",
-        "MSR 21 l.67"
+        "MSR 21 l.57",
+        "MSR 21 l.65"
       ]
     },
     {
       "id": "lieu14",
       "texte": "E. Bibliothèque aux murs couverts de livres (trois zombies).",
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
       "id": "lieu15",
       "texte": "F. Couloir intérieur au mur d'acier pivotant.",
       "ref": [
-        "MSR 21 l.75"
+        "MSR 21 l.73"
       ]
     },
     {
       "id": "lieu16",
       "texte": "G. Hall central : hexagramme luminescent et trappe vers le bas.",
       "ref": [
-        "MSR 21 l.81",
-        "MSR 21 l.79"
+        "MSR 21 l.79",
+        "MSR 21 l.77"
       ]
     },
     {
       "id": "lieu17",
       "texte": "H. Bibliothèque secrète souterraine : chambre hexagonale, six couloirs, table aux trois livres.",
       "ref": [
-        "MSR 21 l.85",
-        "MSR 21 l.93"
+        "MSR 21 l.83",
+        "MSR 21 l.91"
       ]
     },
     {
@@ -1827,7 +1827,7 @@
       "texte": "Grissenwald.",
       "ref": [
         "MSR 18 l.11",
-        "MSR 19 l.81"
+        "MSR 19 l.79"
       ]
     },
     {
@@ -1835,14 +1835,14 @@
       "texte": "Crêtes Noires, où Herzen se trouve avant de partir.",
       "ref": [
         "MSR 19 l.9",
-        "MSR 19 l.81"
+        "MSR 19 l.79"
       ]
     },
     {
       "id": "lieu30",
       "texte": "Grünburg, étape de Heidlemann.",
       "ref": [
-        "MSR 19 l.77"
+        "MSR 19 l.75"
       ]
     },
     {
@@ -1851,7 +1851,7 @@
       "ref": [
         "MSR 19 l.46",
         "MSR 19 l.48",
-        "MSR 19 l.86"
+        "MSR 19 l.84"
       ]
     },
     {
@@ -1880,14 +1880,14 @@
       "id": "lieu35",
       "texte": "Village d'Unterbaum, lieu possible du conflit au retour.",
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
       "id": "lieu36",
       "texte": "Auberge des Chutes grondantes, lieu possible du conflit au retour.",
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
@@ -2083,7 +2083,7 @@
       "texte": "Document 5 : carte ancienne avec réseau de lignes et triangle aux Collines Stériles (contenu absent des fichiers Source/ de MSR).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
@@ -2091,7 +2091,7 @@
       "texte": "Documents 6 et 7 : pages ouvertes des « Archives astronomiques, ou Compte rendu de mystérieux phénomènes dans le ciel nocturne » et des « Véritables oracles et présages du prophète Unserfrau », de Sternschau. Le livre renvoie à sa p. 28, qui en donne les textes : l'archive de 2302 (MSR 20 l.49, MSR 20 l.51, MSR 20 l.53) et le passage du parchemin (MSR 20 l.59).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 21 l.93"
+        "MSR 21 l.91"
       ]
     },
     {
@@ -2099,7 +2099,7 @@
       "texte": "Titre « Journal du sorcier Dagmar von Wittgenstein, année 2405 » et Document 8, sa dernière entrée menant au château Wittgenstein (texte de l'entrée absent des fichiers Source/ de MSR, recherche « Document 8|Journal du sorcier »).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
@@ -2115,9 +2115,9 @@
       "texte": "Titres de la variante de la bibliothèque secrète : Les Herbes communes (Esme Flaquepeton), Les Démons parmi nous, Un voyage en Bretonnie.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 21 l.109",
-        "MSR 21 l.110",
-        "MSR 21 l.111"
+        "MSR 21 l.107",
+        "MSR 21 l.108",
+        "MSR 21 l.109"
       ]
     },
     {
@@ -2312,8 +2312,8 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 21 l.51",
-        "MSR 21 l.53",
-        "MSR 21 l.55"
+        "MSR 21 l.51",
+        "MSR 21 l.53"
       ]
     },
     {
@@ -2321,7 +2321,7 @@
       "texte": "Bureau : tiroirs, encre qui asperge, carnet de calculs sur l'orbite de Morrslieb.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
@@ -2329,7 +2329,7 @@
       "texte": "Cartes et triangle retraçant l'orbite erratique de Morrslieb.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
@@ -2337,8 +2337,8 @@
       "texte": "Portraits de famille Wittgenstein (ressemblance) et bâton sculpté.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.65",
-        "MSR 21 l.67"
+        "MSR 21 l.63",
+        "MSR 21 l.65"
       ]
     },
     {
@@ -2346,7 +2346,7 @@
       "texte": "Bibliothèque : livres en toutes langues.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
@@ -2354,8 +2354,8 @@
       "texte": "Couloir d'acier pivotant, hexagramme luminescent, chute par la trappe.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.75",
-        "MSR 21 l.81"
+        "MSR 21 l.73",
+        "MSR 21 l.79"
       ]
     },
     {
@@ -2363,10 +2363,10 @@
       "texte": "Bibliothèque secrète hexagonale et ses découvertes (grimoires, fausses tranches cachant une potion).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.85",
-        "MSR 21 l.89",
-        "MSR 21 l.90",
-        "MSR 21 l.91"
+        "MSR 21 l.83",
+        "MSR 21 l.87",
+        "MSR 21 l.88",
+        "MSR 21 l.89"
       ]
     },
     {
@@ -2423,7 +2423,7 @@
       "texte": "Adeptes observant le groupe de loin quand il flâne, surveillance croissante.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -2431,7 +2431,7 @@
       "texte": "Prise d'otage des nains survivants si les adeptes atteignent la tour avant les aventuriers.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -2505,7 +2505,7 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 19 l.54",
-        "MSR 19 l.56"
+        "MSR 19 l.54"
       ]
     },
     {
@@ -2522,7 +2522,7 @@
       "texte": "Variante de la bibliothèque secrète : un livre au marque-page orné d'un ruban de soie rose attire l'attention sur la page reproduite en aide de jeu.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 21 l.113"
+        "MSR 21 l.111"
       ]
     }
   ],
@@ -2560,7 +2560,7 @@
       "competence": "Recherche",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 21 l.55"
+        "MSR 21 l.53"
       ]
     },
     {
@@ -2569,7 +2569,7 @@
       "competence": "Crochetage",
       "difficulte": "accessible (+20), DR 2",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
@@ -2578,7 +2578,7 @@
       "competence": "Force",
       "difficulte": "Facile (+40)",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
@@ -2587,7 +2587,7 @@
       "competence": "Intelligence",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
@@ -2596,7 +2596,7 @@
       "competence": "Évaluation",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
@@ -2605,7 +2605,7 @@
       "competence": "Perception",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 21 l.75"
+        "MSR 21 l.73"
       ]
     },
     {
@@ -2614,7 +2614,7 @@
       "competence": "Perception",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 21 l.81"
+        "MSR 21 l.79"
       ]
     },
     {
@@ -2623,7 +2623,7 @@
       "competence": "Initiative",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 21 l.81"
+        "MSR 21 l.79"
       ]
     },
     {
@@ -2632,7 +2632,7 @@
       "competence": "Athlétisme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 21 l.81"
+        "MSR 21 l.79"
       ]
     },
     {
@@ -2641,8 +2641,8 @@
       "competence": "Perception",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 21 l.103",
-        "MSR 21 l.105"
+        "MSR 21 l.101",
+        "MSR 21 l.103"
       ]
     },
     {
@@ -2651,7 +2651,7 @@
       "competence": "Recherche",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 21 l.109"
+        "MSR 21 l.107"
       ]
     },
     {
@@ -2660,7 +2660,7 @@
       "competence": "Recherche",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 21 l.110"
+        "MSR 21 l.108"
       ]
     },
     {
@@ -2669,7 +2669,7 @@
       "competence": "Perception",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 21 l.113"
+        "MSR 21 l.111"
       ]
     }
   ],
@@ -2704,7 +2704,7 @@
       "id": "renc4",
       "texte": "Si les aventuriers sont retardés au retour, la tour est déjà aux mains des adeptes, qui tiennent en otage les nains survivants.",
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -2752,14 +2752,14 @@
       "id": "renc10",
       "texte": "Entre la Cuvette du Diable et Kemperbad : affrontement possible près d'Unterbaum ou de l'Auberge des Chutes grondantes, avec un ou deux mutants en renfort des adeptes si le groupe est puissant.",
       "ref": [
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
       "id": "renc11",
       "texte": "Entre Kemperbad et Grissenwald (jours 29-36) : affrontement possible, de moindre tension dramatique.",
       "ref": [
-        "MSR 19 l.64"
+        "MSR 19 l.62"
       ]
     },
     {
@@ -2781,7 +2781,7 @@
       "id": "renc14",
       "texte": "Heidlemann, arrivé à la tour avant les aventuriers et en possession de la sixième clef : le groupe doit tenter de l'empêcher d'atteindre la bibliothèque secrète.",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     }
   ],
@@ -2840,53 +2840,53 @@
       "id": "rec8",
       "texte": "Tiroirs du bureau : plumes, encre, parchemin et carnet de calculs sur Morrslieb.",
       "ref": [
-        "MSR 21 l.61"
+        "MSR 21 l.59"
       ]
     },
     {
       "id": "rec9",
       "texte": "Armoire à plans : cartes anciennes, Document 5.",
       "ref": [
-        "MSR 21 l.63"
+        "MSR 21 l.61"
       ]
     },
     {
       "id": "rec10",
       "texte": "Bâton de Dagmar, à l'aura puissante, qui empêche les zombies d'attaquer son porteur.",
       "ref": [
-        "MSR 21 l.67"
+        "MSR 21 l.65"
       ]
     },
     {
       "id": "rec11",
       "texte": "2d10 livres anciens, revendables 1d10 CO chacun.",
       "ref": [
-        "MSR 21 l.71"
+        "MSR 21 l.69"
       ]
     },
     {
       "id": "rec12",
       "texte": "Bibliothèque secrète, 50 % de chance par heure de fouille : un grimoire (Lumière de guérison, Explosion ou Poussée), une potion de soin (1d10+2 Points de Blessure), un grimoire (Armure aethyrique, Perte de mémoire ou Miasme mystifiant).",
       "ref": [
+        "MSR 21 l.85",
         "MSR 21 l.87",
-        "MSR 21 l.89",
-        "MSR 21 l.90",
-        "MSR 21 l.91"
+        "MSR 21 l.88",
+        "MSR 21 l.89"
       ]
     },
     {
       "id": "rec13",
       "texte": "Archives astronomiques, Oracles d'Unserfrau et journal de Dagmar (Documents 6, 7 et 8), dernier indice menant au château Wittgenstein.",
       "ref": [
-        "MSR 21 l.93",
-        "MSR 21 l.95"
+        "MSR 21 l.91",
+        "MSR 21 l.93"
       ]
     },
     {
       "id": "rec14",
       "texte": "Grimoire du laboratoire, étudiable comme un sort : contrôle des squelettes, zombies et goules, avec une pincée de malepierre par mort-vivant.",
       "ref": [
-        "MSR 21 l.55"
+        "MSR 21 l.53"
       ]
     },
     {
@@ -2918,7 +2918,7 @@
       "id": "rec18",
       "texte": "Variante pour joueurs grognards : la lecture des Herbes communes donne, sur un Test de Recherche Intermédiaire (+0) réussi, un bonus permanent de +10 aux Tests d'Intelligence relatifs aux plantes, aux herbes et aux préparations à base de plantes.",
       "ref": [
-        "MSR 21 l.109"
+        "MSR 21 l.107"
       ]
     }
   ],
@@ -3007,7 +3007,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 19 l.70"
+        "MSR 19 l.68"
       ]
     },
     {
@@ -3036,7 +3036,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.81"
+        "MSR 21 l.79"
       ]
     },
     {
@@ -3046,7 +3046,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.81",
+        "MSR 21 l.79",
         "MSR 20 l.21"
       ]
     },
@@ -3057,7 +3057,7 @@
       "portee": "chapitre",
       "ref": [
         "MSR 21 l.39",
-        "MSR 21 l.67"
+        "MSR 21 l.65"
       ]
     },
     {
@@ -3067,7 +3067,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 21 l.17",
-        "MSR 21 l.95",
+        "MSR 21 l.93",
         "MSR 23 l.12"
       ]
     },
@@ -3077,8 +3077,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 21 l.109",
-        "MSR 21 l.110"
+        "MSR 21 l.107",
+        "MSR 21 l.108"
       ]
     },
     {
@@ -3118,7 +3118,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 19 l.64",
+        "MSR 19 l.62",
         "MSR 49 l.21"
       ]
     },
@@ -3155,16 +3155,16 @@
       "texte": "Chronologie en jours à partir du départ d'Heidlemann d'Altdorf (date libre), ajustable à la progression du groupe ; la piste court du jour 1 au jour 36, arrivée des adeptes à la tour à signaux.",
       "ref": [
         "MSR 19 l.5",
-        "MSR 19 l.76",
-        "MSR 19 l.92"
+        "MSR 19 l.74",
+        "MSR 19 l.90"
       ]
     },
     {
       "id": "dur3",
       "texte": "Course sans sentiment d'urgence pour les joueurs ; la colonne Jour mesure la progression des adeptes vers la dernière clef. Si les joueurs flânent, des adeptes les observent, et Heidlemann peut arriver le premier à la tour.",
       "ref": [
-        "MSR 19 l.68",
-        "MSR 19 l.70"
+        "MSR 19 l.66",
+        "MSR 19 l.68"
       ]
     },
     {
@@ -3213,7 +3213,7 @@
       "ref": [
         "MSR 19 l.52",
         "MSR 19 l.54",
-        "MSR 19 l.60"
+        "MSR 19 l.58"
       ]
     },
     {
@@ -3229,8 +3229,8 @@
       "ref": [
         "MSR 21 l.5",
         "MSR 21 l.51",
-        "MSR 21 l.53",
-        "MSR 21 l.87"
+        "MSR 21 l.51",
+        "MSR 21 l.85"
       ]
     }
   ],

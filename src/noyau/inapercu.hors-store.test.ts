@@ -7,7 +7,7 @@ import { ordreEnVue } from '../hote/projection';
 import { findSpellById } from '../data';
 import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
@@ -41,6 +41,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { poserLesBlessures } from '../engine/characteristics';
 import { fireTriggers } from './declenchement';
@@ -246,6 +247,10 @@ describe('le coup de l’invisible, et son repérage', () => {
     lu('h1').characteristics = { ...lu('h1').characteristics, 'force-mentale': 10 };
     deDeCombat(40);
     ouvrirLeTourSuivant(banc, 'h1', e1);
+    const sienne = s().pendingCascade!.participants[s().pendingCascade!.cursor];
+    expect([sienne.kind, sienne.actorId, sienne.stake, apercoit(lu(e1), lu('h1'), s().catalogue)])
+      .toEqual(['adverseDuTestOppose', 'h1', combatStakeRef('embuscade-rester-inapercu', undefined, s().catalogue), false]);
+    draineCascade(banc.getState, 20);
     expect(apercoit(lu(e1), lu('h1'), s().catalogue)).toBe(true);
   });
   /** `h2` porte une aura qui prête `ops` à ses alliés, `h1` compris. */
@@ -329,7 +334,7 @@ describe('se cacher', () => {
   });
 
   it('la monture Brisée n’emporte pas hors de vue le cavalier que nul n’aperçoit', () => {
-    const cheval = { ...lu('h2'), id: 'cheval', label: 'cheval', size: 'grande', movement: 8, pos: { ...lu('h1').pos! }, activeEffects: [] } as unknown as Combatant;
+    const cheval = combattantDeTest({ ...lu('h2'), id: 'cheval', label: 'cheval', size: 'grande', movement: 8, pos: { ...lu('h1').pos! }, activeEffects: [] });
     mountUp(lu('h1'), cheval, []);
     applyOps(cheval, [{ op: 'condition', id: { id: 'brise' }, value: 1 }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue });
     banc.setState({ battle: { ...s().battle!, combatants: [...s().battle!.combatants, cheval], order: [...s().battle!.order, 'cheval'] } });

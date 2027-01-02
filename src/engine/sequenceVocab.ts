@@ -7,6 +7,7 @@
  */
 import type { CharKey, Difficulty } from './types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { DiceSpec } from './dice';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import type { JetFixe } from './flowCore';
@@ -52,8 +53,8 @@ export interface SequenceRoundOps {
   attritionEvery?: number | { charBonus: CharKey };
   /** Va à qui rate le Test de la manche de `dr` ou pire. EDO 43 l.156 */
   echec?: { dr: number; ops: readonly GameOp[] };
-  /** Qui porte plus de `etat` que son Bonus s'effondre, et perd. EDO 43 l.156 */
-  effondrement?: { etat: string; charBonus: CharKey };
+  /** Qui la remplit après une manche s'effondre et perd. EDO 43 l.156 ; MyEdO/game#2876 */
+  effondrement?: Condition;
 }
 
 /** Ce qui s'ajoute au DR de chaque manche : un Bonus de Caractéristique, ou le Mouvement. EDO 43 l.155 */
@@ -196,6 +197,11 @@ export interface SequenceVolleyRules {
    *  quand le socle, lui, compte des manches. La borne effective s'en dérive (passages × lanceurs ×
    *  lancers), sous le plafond absolu du contrat. */
   manchesBorne?: number;
+  /** Un lancer peut dépenser ses DR pour réduire d'autant un lancer adverse qui ne le dépasse pas. NADJ 59 l.7 */
+  ecartage?: true;
+  /** La formule AUX POINTS, au choix du challenger : chaque lancer au-dessus du meilleur lancer adverse marque un point,
+   *  sur `manches` passages. NADJ 59 l.7 */
+  auxPoints?: { manches: number };
 }
 
 /** CE QUE VOIT un effet de lancer — le jet, son DR (plafond et Bonus déjà appliqués), ses formes
@@ -213,6 +219,8 @@ export interface SequenceThrowTurn {
   rowIndex?: number;
   rows: readonly SequenceVolleyRow[];
   libre?: { min: number; max: number };
+  /** Ce que le lanceur peut ajouter ou soustraire à son dé des unités. NADJ 62 l.9 */
+  ecartDesUnites?: number;
   /** Gain DÉJÀ calculé, quand l'effet est rappelé pour en juger (dépassement de la cible exacte). */
   gain?: number;
 }
@@ -286,8 +294,7 @@ export interface SequenceCombinedRules {
  */
 /** Ce que coûte un coup manqué au lanceur et à son camp. */
 export interface SequenceThrowerPenalty {
-  /** Le Test que doit passer le lanceur qui a manqué (« un Test de **Résistance à l'alcool
-   *  Intermédiaire (+0)** », `NADJ 64 l.7`). */
+  /** Le Test que doit passer le lanceur qui a manqué. NADJ 64 l.7 */
   test: JetFixe<'difficulty'>;
   /** Intitulé du geste qui accompagne ce Test — AFFICHAGE (« Descendre une pinte »). */
   label?: string;

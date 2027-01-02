@@ -3,7 +3,9 @@
  * sans jet : il lit l'issue (`success`, `sl`), jamais le dé (LDB 09 l.30 ; #2588 Q1). Les étapes naissent
  * des monteurs de production (`rollStep`, `monoStep`, `bandStep`) ou de leur producteur réel.
  */
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { versDisque } from '../data/schemas/grammaire/prose';
+import { testDeclare } from '../engine/resolutionDActivite';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -38,6 +40,10 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +63,7 @@ const appliquer = (step: CascadeStep, hero?: Combatant) =>
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
-const ragotSansJet = (kind: Extract<GenreDEtape, CombatStakeId>, hero: Combatant, label: PlayerText, meta: Record<string, string | number>): CascadeStep =>
+const ragotSansJet = (kind: Extract<GenreDEtape, CombatStakeId>, hero: Combatant, label: PlayerText, meta: NonNullable<CascadeStep['meta']>): CascadeStep =>
   monoStep({
     id: kind, kind, label, actor: hero, difficulty: 'intermediaire', stake: combatStakeRef(kind),
     ligne: { test: { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, refus: refusRagot(hero) },
@@ -90,13 +96,12 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
     expect(banc.getState().journal.slice(-1)[0]).toMatchObject({ sorte: 'refus', raison: { quoi: { skill: { id: 'perception' } } } });
   });
 
-  it('applyTravelActivityResult : ECHEC_SANS_JET → échec, aucun effet de réussite, Exténué', () => {
+  it('applyTravelActivityResult : ECHEC_SANS_JET → échec, Exténué, et rien de la réussite', () => {
     const def = activityById('plein-air')!;
     const r = applyTravelActivityResult(travelActivitySpec(heros(), def)!, def, ECHEC_SANS_JET);
     expect(r.success).toBe(false);
     expect(r.sl).toBe(ECHEC_SANS_JET.sl);
-    expect(r.ops).toEqual([]);
-    expect(r.extenue).toBe(true);
+    expect(r.ops).toEqual([EXTENUE]);
     expect(r.roll).toBeUndefined();
   });
 
@@ -143,20 +148,13 @@ describe('Activités en mer non tentables', () => {
   const enregistrement = () => validateDataset('activities.json', versDisque(datasetArray('activities')), catalogueDuProcessus());
 
   it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 80 l.3-37)', () => {
-    const { test: _test, difficulty: _difficulty, ...sansCompetence } = activiteMer();
     expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
-    expect(avecActivite({ ...sansCompetence, freeSkill: [{ id: 'orientation' }] }, enregistrement))
+    expect(avecActivite(activiteMer({ resolution: resolution({ libre: [{ id: 'orientation' }], difficulty: 'intermediaire' }) }), enregistrement))
       .toMatch(/veille-en-mer : une Activité de contexte mer ne déclare pas de Compétence libre/);
   });
 
-  it('Compendium : l’enregistrement refuse un résolveur hors de la mer', () => {
-    expect(avecActivite({ ...activiteMer(), contexts: ['auberge'], resolver: 'seaChart' }, enregistrement)).toMatch(/un résolveur joue un poste de mer/);
-  });
-
-  it('Compendium : l’enregistrement refuse une Activité de contexte mer qui déclare « Échec inflige Exténué » (EDOC 053 l.7 ; MDG 80 l.3-37)', () => {
-    expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
-    expect(avecActivite(activiteMer({ failExtenue: true }), enregistrement))
-      .toMatch(/veille-en-mer : une Activité de contexte mer ne déclare pas « Échec inflige Exténué »/);
+  it('Compendium : l’enregistrement refuse un travail de mer hors de la mer', () => {
+    expect(avecActivite(activiteMer({ contexts: ['auberge'], resolution: resolution(testDeclare(activiteMer())!, [{ type: 'cartographierLaMer' }]) }), enregistrement)).toMatch(/« cartographierLaMer » ne se joue que dans sa boucle \(mer\)/);
   });
 });
 
@@ -220,7 +218,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   const SONDE = 'sonde-echec-sans-jet';
   const SYMPTOMES_LIVRES = [...symptoms];
   const porteur = (): Combatant => heros({
-    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
+    diseases: [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
   } as Partial<Combatant>);
   beforeEach(() => {
     setDataset('symptoms', [...SYMPTOMES_LIVRES, {

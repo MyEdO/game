@@ -6,7 +6,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { cascadeDeTest } from './cascade.testkit';
 import { rangeeOpposee } from './oppositionAuSort.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,14 +20,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  2. le plancher de DR d'un Test OPPOSÉ (LDB 17 l.68 : « S'il s'agit d'un Test opposé, vous l'emportez
  *     avec au moins DR +1 ») se mesure contre l'incantation FIGÉE — `castT.sl + 1`.
  */
-const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (combattantDeTest({
+  id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-}) as unknown as Combatant);
+}));
 
 const T = 45;
 /** Le DR de l'incantation ENNEMIE figée, l'« attaquant » du Test opposé. */

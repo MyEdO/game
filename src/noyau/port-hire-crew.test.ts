@@ -5,7 +5,6 @@ import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import { ensureBourse, bourseInstanceOf } from '../engine/bourse';
-import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -15,6 +14,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { etatInitialDuJeu } from './etatInitial';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 77 l.11-20).
@@ -22,7 +22,7 @@ import { etatInitialDuJeu } from './etatInitial';
  * l'entretien hebdomadaire) — la bourse ne bouge donc jamais ici ; seule la solde hebdomadaire recalcule.
  */
 function mkStore(vessel: CampaignVessel | null) {
-  const hero = ensureBourse({ id: 'h1', label: 'h1', items: [] } as unknown as Combatant, idsDeTest);
+  const hero = ensureBourse(combattantDeTest({ id: 'h1', label: 'h1', items: [] }), idsDeTest);
   bourseInstanceOf(hero)!.money = fromBrass(100000);
   const worldMap = { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 } }], routes: [] };
   const initial = etatInitialDuJeu();

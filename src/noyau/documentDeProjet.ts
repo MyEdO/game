@@ -49,9 +49,6 @@ export interface ProjectDoc extends ProjectIdentite {
  * bibliothèque, export d'une entrée. Il vit ICI, avec `ProjectDoc` et la porte `parseProject` : ce
  * qu'on écrit et ce qu'on relit ont un seul propriétaire.
  *
- * Les générateurs de campagne des projets y DÉLÈGUENT aussi (`projectDoc`) : une
- * seule fabrique de la forme (credo.md:3-4).
- *
  * ORDRE D'ÉCRITURE : `id`, `type`, `label`, le reste de l'identité, `narratif`, `scenes`,
  * puis `worldMap` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
  * la suite des générateurs de chaque projet (#1601). Les clés optionnelles ne s'écrivent que FOURNIES :
@@ -115,7 +112,7 @@ export function exigerUnRefus(err: unknown): asserts err is ProjetRefuse {
   if (!(err instanceof ProjetRefuse)) throw err;
 }
 
-/** Une scène persistée HORS de son projet (filet de crash de l'éditeur, `editorAutosave.ts`), PROUVÉE
+/** Une scène persistée HORS de son projet (filet de crash de l'éditeur), PROUVÉE
  *  par la porte de `parseProject` (`validerFormeVivante`, sur `sceneSchema`), puis `normalizeScene`. Les
  *  FK intra-document de `projetSchema` (`entity.presetId` → `narratif.presetsPnj`, références narratives
  *  des Effects) restent à la porte du projet : une scène seule n'a pas de narratif. Ce qui suit la porte
@@ -145,7 +142,12 @@ function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: Refu
 export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessus()): ProjectDoc {
   const refus = validerFormeVivante(projetSchema, data, cat);
   if (refus) throw refusDeFormeVivante('Projet', refus);
-  // La porte VIENT de prouver la forme : le document se relit donc sous sa VUE TS, en une conversion
+  return lireLeProjetProuve(data, cat);
+}
+
+/** Le document `data`, que la porte a prouvé sous `cat`, tel que `parseProject` le rend. */
+export function lireLeProjetProuve(data: unknown, cat: Catalogue): ProjectDoc {
+  // La porte a prouvé la forme : le document se relit donc sous sa VUE TS, en une conversion
   // (`ProjetProuve`, ci-dessus) plutôt que par un aller-retour `unknown`. Les champs d'identité sortent
   // du RESTE, typés : rien de ce que le document porte en plus ne peut s'y glisser muet.
   const doc = data as ProjetProuve;

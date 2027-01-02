@@ -28,7 +28,7 @@ import { voyageShip } from './voyageEnMer/coque';
 import { makeRNG } from '../engine/dice';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
@@ -43,11 +43,11 @@ import { emptyScene } from './monde/sceneNeuve';
  */
 // Une coque alliée, tenue par un siège comme en jeu (`spawn.ficheDuCorps`, `combat/ouverture.ts`) : coque E45/B50, gréement « voile ».
 const ship = (): Combatant => ({ ...vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!)!, camp: 'groupe' });
-const sailor = (id: string): Combatant => (blessuresSurLeProfil({
+const sailor = (id: string): Combatant => combattantDeTest({
   id, label: fixtureText(id), camp: 'neutre', pos: { x: 5, y: 5 }, porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-  armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0),
-})) as unknown as Combatant;
+ wounds: blessuresDeBase(13), advantage: elanFixe(0),
+});
 const hache = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
 
@@ -196,15 +196,25 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     return { s: { ...ship(), id: 'nav', crewIds: marins.map((m) => m.id), ...sur }, marins };
   };
 
-  it('Équipage : le premier marin exposé encaisse le coup, la coque ne prend rien (MDG 68 l.20)', () => {
+  it('Équipage : le marin exposé que le dé désigne encaisse le coup, la coque ne prend rien (MDG 68 l.20)', () => {
     const { s, marins } = armee(2);
     const a = auteur();
     const banc = enBataille([a, s, ...marins]);
-    expect(critiquer(banc, s, { localisation: 5 }, a)).toEqual(['localisationDeNavire']);
-    expect(enJeu(banc, 'm0').wounds.current).toBeLessThan(13);
-    expect(enJeu(banc, 'm1').wounds.current).toBe(13);
+    expect(critiquer(banc, s, { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(enJeu(banc, 'm0').wounds.current).toBe(13);
+    expect(enJeu(banc, 'm1').wounds.current).toBeLessThan(13);
     expect(enJeu(banc, 'nav').criticalWounds ?? 0).toBe(0);
-    expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm0' }]);
+    expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm1' }]);
+  });
+
+  it('Équipage d’un bateau non ponté chargé : le dé peut désigner sa Cargaison, que la coque encaisse (MDG 68 l.20)', () => {
+    const { s, marins } = armee(1, { creatureId: 'barque-fluviale' });
+    const a = auteur();
+    const banc = enBataille([a, { ...s, navireDeCampagneUid: 'navire-de-test' } as Combatant, ...marins]);
+    banc.setState({ vessel: { uid: 'navire-de-test', vehicleId: 'barque-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'bois', enc: 10 }] } } as never);
+    expect(critiquer(banc, enJeu(banc, 'nav'), { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(enJeu(banc, 'm0').wounds.current).toBe(13);
+    expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque' }]);
   });
 
   it('Équipage sans marin exposé : le coup touche la Coque, et l’entrée le dit (MDG 68 l.20)', () => {

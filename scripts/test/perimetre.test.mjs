@@ -529,7 +529,7 @@ test('toolchain touchée (lectures des dépendances comprises) ⇒ toute la suit
   const parties = []
   for (const i of [1, 2, 3]) {
     const trace = join(racine, `include-${i}.json`)
-    const env = { ...envDeDepotForge(), [VARIABLE_PARTIE]: `${i}/3`, TRACE_INCLUDE: trace, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536' }
+    const env = { ...envDeDepotForge(), GITHUB_RUN_ATTEMPT: '1', [VARIABLE_PARTIE]: `${i}/3`, TRACE_INCLUDE: trace, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536' }
     assert.equal(await lancerTests({ racine, env, argv: [], verrou: { chemin: join(racine, 'geste.verrou'), libelle: 'fixture' } }), 0)
     parties.push(...JSON.parse(readFileSync(trace, 'utf8')).map((f) => f.replace(base, '')))
   }
@@ -687,7 +687,7 @@ test('gates déléguées (#3145) : un fichier sous le `lit` d’une gate marqué
 const lancerPrincipal = (racine, options = [], platform = process.platform) => {
   const module = pathToFileURL(join(import.meta.dirname, 'perimetre.mjs')).href
   const code = `import { principal } from ${JSON.stringify(module)}; process.exitCode = await principal(['--base', 'HEAD~1', '--tete', 'HEAD', ...${JSON.stringify(options)}], ${JSON.stringify(racine)}, { platform: ${JSON.stringify(platform)} })`
-  return spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), NODE_TEST_CONTEXT: undefined } })
+  return spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), NODE_TEST_CONTEXT: undefined, CI: undefined } })
 }
 
 /** Le lint d'un dépôt forgé : le script `lint` de son `package.json` (`appelDuLint`), un lanceur au rapport vide. */

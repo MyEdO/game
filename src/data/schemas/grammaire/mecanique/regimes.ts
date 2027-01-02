@@ -7,6 +7,7 @@ import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './
 import type { DeclarationsDOps } from './declarationsRecursives';
 import type { RegimeDuChamp } from './typesDesOps';
 import type { Condition } from './conditions';
+import { enTexte } from '../../../../lib/enTexte';
 
 type ChampsAChoixDe<K extends string, D> = D extends PayloadDeclare<infer F>
   ? { [C in keyof F & string]: F[C] extends ChampAChoixDeclare ? `${K}.${C}` : never }[keyof F & string]
@@ -29,12 +30,13 @@ export type ChampReserve = { [K in keyof DeclarationsDOps & string]: ChampsReser
  *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`) ; `incantationCritique` et `touches` que dans
  *  les effets d'un Sort, joués par son lancer (`ctxDuLancer`) ; `interlocuteur` et
  *  `ecartAvecLInterlocuteur` que dans les `modificateurs` d'un Test qui décrit son interlocuteur (`vsGroups`, `vsStatus`) et
- *  dans les rangées de la règle du Statut (`regles.json`) ; `objetIdentifie` et `respectDesExigences` qu'à
+ *  dans les rangées de la règle du Statut (`regles.json`), et `ecartAvecLInterlocuteur` sur la ligne « Tests » d'un Talent (`matchApplies`) ; `objetIdentifie` et `respectDesExigences` qu'à
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
  *  porteur (`matchApplies`, `conditionsTenues`) ; `lieuTenu` qu'à une rencontre, dont la scène porte la zone nommée
- *  (`conditionDeRencontreSchema`).
- *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 21 l.159-167 ; LDB 10 l.19 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu'] as const;
+ *  (`conditionDeRencontreSchema`) ; `deDuTest` et `faitDeBataille` que dans la résolution d'une Activité, lue à son jet et à
+ *  sa Scène (`resolutionDActivite.ts`) ; `unAdversaire` qu'au choix d'une doctrine de l'IA (`doctrines.json`).
+ *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 21 l.159-167 ; LDB 10 l.19, l.259, l.822 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu', 'unAdversaire', 'deDuTest', 'faitDeBataille'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -173,7 +175,7 @@ export function refusSansDuree(op: unknown): string | undefined {
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
       : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
         : op.op === 'gesteOffert' && op.sansEcheance !== true ? 'un geste offert' : undefined;
-  return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
+  return porte && `op « ${enTexte(op.op)} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
 /** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée, une

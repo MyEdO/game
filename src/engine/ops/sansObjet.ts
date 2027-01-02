@@ -68,6 +68,7 @@ import { campOf } from '../relations';
 import { bonusDe } from '../characteristics';
 import { aideOperante, cappedHealAmount, guerisonReservee, plaieAPanser, soinMagiqueOperant } from '../healing';
 import { blessuresDExposition } from '../passifsDePrivation';
+import { aLaver } from '../toilette';
 import { exemplaireSansEffet } from '../items/don';
 import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
@@ -165,7 +166,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'toilette' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 10 l.115 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Le porteur n'a pas d'ouvrage en cours, ou le sien a déjà reçu son Sort, ou l'op ne le vise pas. HEPG 45 l.87 */
@@ -231,8 +232,9 @@ export type RaisonSansObjet =
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
   /** La Blessure critique écartée : la coque n'a pas de table de Critiques (`tableDeLaCoque`), son porteur y est immunisé
    *  (EERC 030 l.17), l'armure de la `localisation` l'ignore (LDB 60 l.50 ; ADE II 21 l.341), ou son porteur n'a pas cette
-   *  `localisation` (CRB 038 l.51-53) ; `forme` absente : humanoïde. `premiereDuJour` : `eviterLePremier`. ADE II 21 l.501 */
-  | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'immunite' | 'premiereDuJour' }
+   *  `localisation` (CRB 038 l.51-53) ; `forme` absente : humanoïde. `premiereDuJour` : `eviterLePremier`. ADE II 21 l.501 ;
+   *  `mortSubite` : `usesSuddenDeath`. LDB 18 l.44 */
+  | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'immunite' | 'premiereDuJour' | 'mortSubite' }
   /** Le Critique d'Équipage que son déclencheur n'inflige pas à l'équipage. MDG 68 l.4-20 */
   | { motif: 'critiqueEcartee'; cause: 'equipageEpargne' }
   /** La rangée `rangee` d'une coque qui la relance (`relanceSi`). EW 17 l.32, l.36 */
@@ -314,7 +316,7 @@ export type RaisonSansObjet =
   | { motif: 'bourseIntacte' }
   /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 053 l.50 */
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
-  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.176 */
+  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.174 */
   | { motif: 'sansRumeurNeuve' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
@@ -323,7 +325,7 @@ export type RaisonSansObjet =
   | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
 /** Les armes que l'enchantement `o` prend à `c` : celle d'`armeAEnchanter`, puis, jusqu'à `exemplaires`, les autres que `c` a sur lui, les mêmes
- *  formes et la même matière admises. LRCC 23 l.449 */
+ *  formes et la même matière admises. LRCC 23 l.447 */
 export function armesAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, source: EffectSource | undefined, exemplaires: number, cat: Catalogue): ItemInstance[] {
   const tenue = armeAEnchanter(c, o, source, cat);
   if (o.exemplaires === undefined) return tenue ? [tenue] : [];
@@ -426,7 +428,7 @@ export const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
-  if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
+  if (estUnSoin(o) && traitCapability(c, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
     case 'condition': return !o.perRound && !o.malgreLImmunite && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
@@ -488,6 +490,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return o.enCas && (c.hunger?.enCas ?? 0) >= bonusDe(c, 'endurance', undefined, cat) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
+    case 'toilette': return aLaver(c, cat) ? null : { op: 'toilette' };
     case 'heal': {
       const rendable = (o.ouvrage || soinMagiqueOperant(c, cat)) && cappedHealAmount(c, 1, cat, limitesDuSoin(o, ctx)) > 0;
       if (o.perdues ? rendable && blessuresDExposition(c, o.perdues) > 0 : rendable || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid')) return null;

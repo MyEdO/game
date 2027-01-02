@@ -24,7 +24,8 @@ import type {
   CascadeTableDecl,
   StepEvaluation,
 } from './pendings/cascade';
-import type { CascadeRollStep, CascadeTestStep, CascadeStepMeta } from './pendings/etape';
+import type { CascadeRollStep, CascadeTestStep } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposedRowFreeze } from './pendings/gels';
 import type { ForcedPick, RollParticipant, PendingBase } from './fluxDeJet/contrat';
 import { refuserGeste } from './refusVisible';
@@ -68,6 +69,8 @@ import {
   jetPose,
   auDRRequis,
   sommeDesDRComptes,
+  type DR,
+  type Verdict,
 } from '../engine/tests';
 import { resolveOpposed, opposedBranchSuccess } from '../engine/testOppose';
 import { deciderLeTest, type IssueDecidee } from '../engine/paliersDeTest';
@@ -130,7 +133,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 /** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
  *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: DR; success: Verdict; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {
@@ -223,7 +226,7 @@ const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'm
 };
 
 /** Le cadre que range une étape ou une rangée, pour son jet. LDB 10 l.19 */
-const cadreRange = (p: Pick<RollParticipant, 'cadreDuTest'>): Pick<JetDeTest, 'cadre'> => (p.cadreDuTest ? { cadre: p.cadreDuTest } : {});
+export const cadreRange = (p: Pick<RollParticipant, 'cadreDuTest'>): Pick<JetDeTest, 'cadre'> => (p.cadreDuTest ? { cadre: p.cadreDuTest } : {});
 
 /** Une étape ou une rangée à cible de DR jette un Test étendu. LDB 12 l.174 */
 const etenduRange = (p: Pick<RollParticipant, 'extendedDrTarget'>): Pick<JetDeTest, 'etendu'> => (p.extendedDrTarget !== undefined ? { etendu: true } : {});
@@ -234,7 +237,7 @@ export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
   const elanEngage = st.meta?.avantage;
   return {
     porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...etenduRange(st), ...malusNomme(st),
-    ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}),
+    ...(elanEngage ? { elanEngage } : {}),
   };
 }
 
@@ -337,7 +340,7 @@ export function drDuJetDeCascade(
   const mod = p.meta?.modificateurDR;
   const duDe = drAuDe(t, p.modsDR);
   const lu = duDe ? bumpSL(t, duDe) : t;
-  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(lu, drCompte(lu, mod)) : lu);
+  const b = avecLeDRSiRate(p, mod !== undefined ? bumpSL(lu, drCompte(lu, mod)) : lu);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }

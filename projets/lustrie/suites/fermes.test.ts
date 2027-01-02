@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ravitaillementDuLieu, structuresVacantes } from '../../../src/engine/croissances';
 import { garanti } from '../../../src/lib/garanti';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 import { rechargerAvec, type Ouverte } from './skeggi.testkit';
 
@@ -19,7 +20,7 @@ const vacants = () => Object.keys(STRUCTURES).flatMap((id) => [...structuresVaca
 
 describe('le ravitaillement de Skeggi', () => {
   it('à l’ouverture, ses dix fermes nourrissent toute la ville : le port de la Dodvakt, l’Eureka et le Highholt sont en fonction', () => {
-    o = partie.ouvrir(1);
+    o = ouvrirAuDepartRetenu(partie)(1);
     for (const [id, structures] of Object.entries(STRUCTURES)) expect(lieu(id).services!.map((s) => s.id), 'prémisse : les structures sont bâties').toEqual(expect.arrayContaining(structures));
     expect(lieu('fermes').services!.filter((s) => s.kind.id === 'ferme')).toHaveLength(10);
     expect(vacants()).toEqual([]);
@@ -27,7 +28,7 @@ describe('le ravitaillement de Skeggi', () => {
   });
 
   it('réduites à une seule, elle ne nourrit plus qu’une des trois', () => {
-    o = rechargerAvec(partie.ouvrir(1), (data) => ({
+    o = rechargerAvec(ouvrirAuDepartRetenu(partie)(1), (data) => ({
       ...data,
       worldMap: { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === 'fermes' ? { ...p, services: p.services!.filter((s) => s.kind.id !== 'ferme' || s.id === 'ferme-1') } : p)) },
     }));

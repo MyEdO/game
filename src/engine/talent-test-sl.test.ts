@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { talents, skills } from '../data';
 import type { Combatant } from './types';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * Règle LDB 10 (« Tests » : +1 DR par acquisition d'un Talent lié, sur un Test RÉUSSI) appliquée
@@ -10,7 +11,7 @@ import { talentTestSLBonus } from './drDuPorteur.testkit';
  * `when` (Condition, couche state) sont injectés par `whenHolds` → le moteur reste pur.
  */
 const c = (talents: { talentId: string; times: number; spec?: string }[]): Combatant =>
-  ({ id: 't', name: 'T', camp: 'groupe', characteristics: {}, skills: [], talents, traits: [], conditions: [] } as unknown as Combatant);
+  (combattantDeTest({ id: 't', label: 'T', camp: 'groupe', characteristics: {}, skills: [], talents, traits: [], conditions: [] }));
 
 describe('talentTestSLBonus — règle LDB 10 universelle (matcher structuré test.matches)', () => {
   it('compétence pure : Grimpeur ×2 → +2 DR sur un Test d’Escalade, 0 ailleurs', () => {

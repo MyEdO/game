@@ -88,7 +88,7 @@ const SOURCE = { book: 'livre-de-test', page: 1 };
 const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } };
 /** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 35 l.27 */
 const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domain: { id: 'feu' } };
-const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
+const SORT = { type: 'spells', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
 /** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
 const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Projectile du Feu de test', duration: { kind: 'instant' }, missile: true, damage: 4, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] } } as unknown as Sort;
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
@@ -229,7 +229,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
     const { H } = setup();
     applyCast(banc.getState, banc.setState, PASSE, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
     draineCascade(banc.getState);
-    expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
+    expect(immunityTypes(vivant(H.id), catalogueDuBanc())).toEqual(['froid']);
   });
 
   it('le Souffle (Froid) porte le Type que cette Immunité ignore', () => {
@@ -403,7 +403,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(lignes.join()).not.toContain('sans effet');
   });
 
-  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.59-67)', () => {
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.57-65)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
     const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };
@@ -461,7 +461,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('les trois carcasses portent les trois Immunités', () => {
     for (const quoi of ['carcasse-de-vache', 'carcasse-de-mouton', 'carcasse-de-porc'])
-      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi).traits, jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
+      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi), jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
   });
 });
 
@@ -492,13 +492,14 @@ describe('Immunité à une classe de coups : retenue et mise à mort d’office'
 });
 
 /** Une victime au contact du héros, telle que le jeu la fait naître, à `pb` Blessures sur 60. */
-const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits, traits = [] }: { pb?: number; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number; matiere?: string }[] } = {}) => {
-  const cat = jeu(coeur, { ...SANS_DEROUTE, 'combat-mort-subite': 'off', 'combat-deviation-critique': false, ...regles });
+const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, important = true, regles = {}, gabarits, traits = [] }: { pb?: number; important?: boolean; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number; matiere?: string }[] } = {}) => {
+  const cat = jeu(coeur, { ...SANS_DEROUTE, 'combat-deviation-critique': false, ...regles });
   banc = ouvrirLeBanc({ catalogue: cat });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi, gabarits }, E.id, { ...E.pos! }, sourceDeLaGraine, undefined, cat);
   v.traits = [...(v.traits ?? []), ...traits] as never;
   poserLesBlessures(v, blessuresDeBase(60, pb, v));
+  if (important) v.important = true;
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   return { cat, H, v };
@@ -517,7 +518,7 @@ function doubleALEpee({ cat, H, v }: ReturnType<typeof ouvrirSur>, jet = DOUBLE)
 }
 const ecartees = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'critiqueEcartee' && e.raison.cause === 'immunite');
 const auJournal = () => banc.getState().battle!.log.map((l) => l.entree);
-const DARD = { id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
+const DARD = { id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
 /** Le Projectile magique `DARD` sur la cible, en Incantation Critique ou non. */
 function dard({ cat, H, v }: ReturnType<typeof ouvrirSur>, critique: boolean) {
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: critique, isFumble: false };
@@ -556,7 +557,7 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
   });
 
   it('sous la Mort subite, le dépassement met hors de combat le figurant immunisé (LDB 18 l.44, l.46 ; CRB 038 l.96-98)', () => {
-    const { apres } = doubleALEpee(ouvrirSur(coeur, 'orc', { pb: 1, traits: [CRITIQUES], regles: { 'combat-mort-subite': 'tous' } }), JET);
+    const { apres } = doubleALEpee(ouvrirSur(coeur, 'orc', { pb: 1, traits: [CRITIQUES], important: false }), JET);
     expect(hasCondition(apres, COND.inconscient)).toBe(true);
   });
 

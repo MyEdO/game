@@ -13,19 +13,23 @@ import { testValue } from '../engine/skills';
 import { stacks } from '../engine/pionsDEtat';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { projeterLesEtats } from '../engine/conditions';
-import { seedBattleRng } from './battleRng';
+import { seedBattleRng, poserBattleRng } from './battleRng';
 import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
-import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { entreeDeNarration } from '../engine/journal';
+import { fixtureText } from '../i18n/fixtureText';
+import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
+import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -47,10 +51,10 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endu
 const POINGS = { label: 'Poings', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 
 const mk = (id: string, camp: 'groupe' | 'ennemis'): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], items: [], advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, bodyShape: 'humanoide',
-     traumas: [], critEntriesSuffered: [] }) as unknown as Combatant);
+     traumas: [], critEntriesSuffered: [] }));
 
 /** Combat MINIMAL avec un héros TENU par le siège local — la cadence manuelle est la condition de
  *  surfaçage (`surfaceOf`), rien d'autre. */
@@ -66,6 +70,9 @@ function combat(hero: Combatant, enemy: Combatant): void {
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
 }
+
+/** Un coup au bras gauche dont les Dégâts dépassent les Blessures restantes de sa cible. LDB 18 l.17 */
+const COUP_A_ZERO = coupDeTest(true, { attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
 
 const etapeTest = (): CascadeStep | undefined =>
   banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
@@ -284,7 +291,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { suite: { passe: PASSE }, critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => expect.objectContaining({ localisation: 'brasG', rangee: crit.critique.rangee }).asymmetricMatch(e.text));
@@ -300,6 +307,92 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
       { kind: 'detail', text: { sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile', precision: { libelle: 'Plaie d’amputation' } }, roll: 1, cible: 5, dr: 1 }, reussi: true } },
     ]);
     expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.id === 'inconscient')).toEqual([{ kind: 'critique', fait: faitDEtat('e', 'inconscient') }]);
+  });
+
+  it('Main mutilée d’un porteur d’Hémorragique tombé à 0 Blessure : À Terre et Inconscient une fois chacun, avant la fin du combat (#4911)', () => {
+    seedBattleRng(1);
+    const hero = mk('h', 'groupe');
+    const enemy = mk('e', 'ennemis');
+    poserLesBlessures(enemy, { ...enemy.wounds, current: 2 });
+    enemy.important = true; // hors Mort subite : LDB 18 l.46
+    poserLEtat(enemy, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
+    combat(hero, enemy);
+    const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, COUP_A_ZERO, { suite: { passe: PASSE }, critiques: [{ crit, deviation: 'subir' }] });
+    draineEtapes(banc.getState);
+    const { log, over } = banc.getState().battle!;
+    expect(over?.groupe).toBe('victoire');
+    const rangsDe = (id: string) => log.flatMap((e, i) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === id ? [i] : []));
+    const fin = log.findIndex((e) => e.entree.sorte === 'jalon' && e.entree.jalon.moment === 'cloture');
+    for (const id of ['a-terre', 'inconscient']) { // LDB 18 l.15 ; LDB 16 l.105
+      expect(rangsDe(id), id).toHaveLength(1);
+      expect(rangsDe(id)[0], id).toBeLessThan(fin);
+    }
+  });
+
+  it('Main mutilée du dernier héros, dé posé : ses Tests se jouent avant la défaite, et chaque ligne d’État dit les pions du porteur en vue (#4911)', () => {
+    seedBattleRng(1);
+    const hero = mk('h', 'groupe');
+    poserLesBlessures(hero, { ...hero.wounds, current: 2 });
+    combat(hero, mk('e', 'ennemis'));
+    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], hero, POINGS, COUP_A_ZERO, { suite: { passe: PASSE } });
+    const issues: unknown[] = [];
+    for (let i = 0; i < 12 && banc.getState().pendingCascade; i++) {
+      const joue = avanceEtapeCascade(banc.getState, (e) => (e.table ? 95 : undefined));
+      if (joue === 'testDeclenche' && banc.getState().pendingCascade) issues.push(banc.getState().battle!.over);
+    }
+    const { log, over, combatants } = banc.getState().battle!;
+    expect(over?.groupe).toBe('defaite');
+    expect(issues, 'un Test du Critique attend encore : la défaite n’est pas dite').toEqual([null]);
+    expect(log[log.length - 1].entree).toMatchObject({ sorte: 'jalon', jalon: { moment: 'cloture', issue: 'defaite' } });
+    const enVue = combatants.find((c) => c.id === 'h')!;
+    const dits = faitsDuJournal(log, 'etat').filter(({ fait }) => fait.cible === 'h');
+    expect(dits.map(({ fait }) => fait.id)).toEqual(expect.arrayContaining(['hemorragique', 'a-terre', 'inconscient', 'sonne']));
+    for (const id of new Set(dits.map(({ fait }) => fait.id)))
+      expect(dits.filter(({ fait }) => fait.id === id).reduce((n, { fait }) => n + fait.valeur, 0), id).toBe(stacks(enVue, id));
+    const tires = log.filter((e) => e.entree.sorte === 'jet');
+    expect(tires.length, 'témoin : les Tests de fin de combat').toBeGreaterThan(0);
+    expect(tires.filter((e) => e.entree.deFixe)).toEqual([]);
+  });
+
+  it('Main mutilée d’un ennemi, dé de sévérité posé : « dé fixé » marque le Critique, ni les Tests tirés ni leurs suites (#4911)', () => {
+    seedBattleRng(1);
+    const hero = mk('h', 'groupe');
+    const enemy = mk('e', 'ennemis');
+    poserLesBlessures(enemy, { ...enemy.wounds, current: 2 });
+    enemy.important = true; // hors Mort subite : LDB 18 l.46
+    combat(hero, enemy);
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, COUP_A_ZERO, { suite: { passe: PASSE } });
+    expect(avanceEtapeCascade(banc.getState, () => 95)).toBe('deviation');
+    const { log } = banc.getState().battle!;
+    const marques = (garde: (e: (typeof log)[number]['entree']) => boolean) => log.filter((e) => garde(e.entree)).map((e) => !!e.entree.deFixe);
+    expect(marques((e) => e.sorte === 'critique')).toEqual([true]);
+    expect(marques((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'hemorragique')).toEqual([true]);
+    expect(marques((e) => e.sorte === 'jet')).toEqual([false, false]);
+    expect(marques((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne').some(Boolean)).toBe(false);
+    expect(marques((e) => e.sorte === 'fait' && e.fait.genre === 'sequelle'), 'la main perdue suit le dé posé, sans Test').toEqual([true]);
+  });
+
+  it('Défaite sur un Critique sans Test, dé de sévérité posé : les Tests de fin de combat sont tirés, sans « dé fixé », à chacun des deux journaux (#4911)', () => {
+    poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? 99 : min)))); // tout Test tiré échoue
+    const hero = mk('h', 'groupe');
+    poserLesBlessures(hero, { ...hero.wounds, current: 2 });
+    combat(hero, mk('e', 'ennemis'));
+    applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], hero, POINGS, { ...COUP_A_ZERO, location: 'corps' }, { suite: { passe: PASSE } });
+    const auJournal: unknown[] = [];
+    expect(avanceEtapeCascade(banc.getState, () => 5, undefined, () => {
+      const dite = entreeDeNarration(fixtureText('une ligne'));
+      const rang = banc.getState().journal.length;
+      banc.getState().ecrireAuJournal([dite, { ...dite, deFixe: false }]);
+      auJournal.push(...banc.getState().journal.slice(rang).map((e) => e.deFixe));
+    })).toBe('deviation');
+    expect(auJournal).toEqual([true, false]);
+    const { log, over } = banc.getState().battle!;
+    expect(over?.groupe).toBe('defaite');
+    expect(log.filter((e) => e.entree.sorte === 'critique').map((e) => e.entree.deFixe)).toEqual([true]);
+    const tires = log.filter((e) => e.entree.sorte === 'jet' || e.entree.sorte === 'de' || (e.entree.sorte === 'fait' && e.entree.fait.genre === 'maladie'));
+    expect(tires.map((e) => e.entree.sorte), 'témoin : un Test raté, sa maladie').toEqual(expect.arrayContaining(['jet', 'fait']));
+    expect(tires.filter((e) => e.entree.deFixe)).toEqual([]);
   });
 
   it('Coupure à l’orteil : le report survit à la save et une réussite écarte le Test de plaie', () => {

@@ -31,9 +31,9 @@ Avec son apparence combinant les traits les plus répugnants du crapaud, du drag
 **\***Reportez-vous à la *Chronologie* de la page 35 pour connaître combien de Blessures possède le jabberslythe et toutes les Blessures critiques dont il pourrait actuellement souffrir.
 
 
-# NOUVEAU TRAIT : AURA DE DÉMENCE
+# <span id="page-46-0" data-folio="46"></span>NOUVEAU TRAIT : AURA DE DÉMENCE
 
-<span id="page-46-0" data-folio="46"></span>Au début de chaque Round, tout Personnage à moins de 20 mètres de la créature doit faire un Test de **Calme Accessible (+20)**. En cas d'échec, lancez les dés pour tirer un résultat de la table d'Irrationnalité rampante. En cas de Maladresse, le Personnage gagne également +1 Point de Corruption ; de plus, si le Personnage devient Corrompu, cela entraîne automatiquement une Corruption mentale. De plus, tous les effets de l'Aura de démence sont cumulatifs.
+Au début de chaque Round, tout Personnage à moins de 20 mètres de la créature doit faire un Test de **Calme Accessible (+20)**. En cas d'échec, lancez les dés pour tirer un résultat de la table d'Irrationnalité rampante. En cas de Maladresse, le Personnage gagne également +1 Point de Corruption ; de plus, si le Personnage devient Corrompu, cela entraîne automatiquement une Corruption mentale. De plus, tous les effets de l'Aura de démence sont cumulatifs.
 
 | 1D10 | Irrationnalité rampante                                                                                                                                                                                                                                                                                                                     |
 |------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

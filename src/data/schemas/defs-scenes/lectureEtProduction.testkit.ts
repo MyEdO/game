@@ -1,10 +1,10 @@
 /**
  * Lecteurs et producteurs de drapeaux et d'états d'un paquet (#2219, #2539) : les sites de Condition et d'Effet de
  * l'énumérateur UNIQUE (`sitesDuPaquet`, `./sites-de-paquet.ts`), plus le `cancelFlag` d'un `delayedEffect`. Le parse de
- * `expr` est celui du moteur (`flagTerms`, `src/engine/conditionsDuFlux.ts`). Skill `adapter-une-campagne`, étape 7.
+ * `expr` est celui du moteur (`src/engine/termesDuDrapeau.ts`). Skill `adapter-une-campagne`, étape 7.
  */
 import { valeursDeclarees, type EtatDeclare } from './formes-d-etat';
-import { flagTerms } from '../../../engine/conditionsDuFlux';
+import { termesDuDrapeau } from '../../../engine/termesDuDrapeau';
 import {
   noeudsDeCondition,
   type PaquetASites,
@@ -22,7 +22,7 @@ function lectures(p: PaquetASites): Lecture[] {
   const out: Lecture[] = [];
   for (const c of conditions)
     for (const { noeud } of noeudsDeCondition(c.condition, c.chemin)) {
-      if (noeud.kind === 'flag' && typeof noeud.expr === 'string') for (const t of flagTerms(noeud.expr)) out.push({ lieu: c.lieu, genre: 'drapeau', nom: t.flag });
+      if (noeud.kind === 'flag' && typeof noeud.expr === 'string') for (const t of termesDuDrapeau(noeud.expr)) out.push({ lieu: c.lieu, genre: 'drapeau', nom: t.flag });
       if (noeud.kind === 'etat' && typeof noeud.etat === 'string') {
         out.push({ lieu: c.lieu, genre: 'état', nom: noeud.etat });
         if (typeof noeud.value === 'string') out.push({ lieu: c.lieu, genre: 'valeur', nom: `${noeud.etat}=${noeud.value}` });

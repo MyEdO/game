@@ -4,6 +4,7 @@
  * la prose et la source du cœur joué. CRB 030 l.25-27
  */
 import { describe, it, expect } from 'vitest';
+import { resolution } from '../../engine/resolution.testkit';
 import { categoryByKey, codexLookupById } from './registry';
 import { activityById } from '../../engine/activities';
 import { avecActivite } from '../../engine/activiteMer.testkit';
@@ -13,10 +14,10 @@ import { collectionDuCatalogue, composer } from '../../data/schemas/catalogue/ca
 
 const ficheDePratiquer = () => categoryByKey('activities')!.items.find((i) => i.id === 'pratiquer-competence')!;
 
-describe('Codex — Activité : la liste `freeSkill` éditée se lit sur la fiche', () => {
+describe('Codex — Activité : la liste `resolution.test.libre` éditée se lit sur la fiche', () => {
   it('Pratiquer une Compétence : la section « Compétence libre » rend la liste posée au seam `setDataset`', () => {
     const liste = [{ id: 'metier', spec: 'forgeron' }, { id: 'escalade' }];
-    const section = avecActivite({ ...activityById('pratiquer-competence')!, freeSkill: liste },
+    const section = avecActivite({ ...activityById('pratiquer-competence')!, resolution: resolution({ libre: liste, difficulty: 'intermediaire' }) },
       () => ficheDePratiquer().sections?.find((s) => s.title === 'Compétence libre'));
     expect(section?.rows).toEqual([
       { t: 'ref', category: 'skills', id: 'metier', label: refLabel('skills', liste[0]), show: refLabel('skills', liste[0]) },

@@ -1,5 +1,5 @@
 /** Le récit d’un jalon, d’une taverne et d’une bataille. */
-import { deElide, listeEt, nomEtNombre, pluriel, t } from '../i18n';
+import { deElide, listeEt, nomEtNombre, t } from '../i18n';
 import { nomDuCamp } from './nomDuCamp';
 import { garanti } from '../lib/garanti';
 import {
@@ -51,7 +51,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         ].join(' ');
         default: { const jamais: never = j; return jamais; }
       }
-    case 'interlude': return t('journal.jalon.interlude.ouverture', { semaines: j.semaines, s: pluriel(j.semaines) });
+    case 'interlude': return t('journal.jalon.interlude.ouverture', { semaines: j.semaines });
     case 'repos': return j.jours > 1 ? t('journal.jalon.repos.ouverture.jours', { jours: j.jours }) : t('journal.jalon.repos.ouverture.nuit');
     case 'voyage':
       switch (j.moment) {
@@ -101,13 +101,13 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'cloture': return texteDeLaClotureDeTaverne(j);
         case 'arret':
           switch (j.cause) {
-            case 'sousLaTable': return t('journal.jalon.jeuDeTaverne.arret.sousLaTable', { nom: j.joueur.nom });
+            case 'sousLaTable': case 'effondrement': return t(`journal.jalon.jeuDeTaverne.arret.${j.cause}`, { nom: j.joueur.nom });
             case 'plusDeMiseur': return t('tavern.potPlusDeJoueurs');
             default: { const jamais: never = j; return jamais; }
           }
         default: { const jamais: never = j; return jamais; }
       }
-    case 'detroit': return t('journal.jalon.detroit.courant', { detroit: j.detroit.nom, n: j.milles, s: pluriel(Math.abs(j.milles)) });
+    case 'detroit': return t('journal.jalon.detroit.courant', { detroit: j.detroit.nom, n: j.milles });
     case 'tourbillon': return t('journal.jalon.tourbillon.ouverture', { tourbillon: j.tourbillon.nom, cible: j.cible });
     case 'sceneDeBataille': {
       const scene = libelleDeLaCible(j.scene);
@@ -137,17 +137,20 @@ function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne
   const p = j.partie;
   let score: string;
   switch (p.forme) {
-    case 'pot': score = t('tavern.potFinal', { manches: rounds, mise: formatMoney(fromBrass(p.mise)), s: pluriel(rounds) }); break;
-    case 'torchon': score = t('tavern.torchonFinal', { mien, sien, lancers: rounds, sm: pluriel(mien), sl: pluriel(rounds) }); break;
-    case 'equipe': score = t('tavern.equipeFinal', { mien, sien, tours: rounds, sm: pluriel(mien), st: pluriel(rounds) }); break;
+    case 'pot': score = t('tavern.potFinal', {
+      manches: rounds, mise: formatMoney(fromBrass(p.mise)),
+      soldes: listeEt(p.soldes.map(({ joueur, montant }) => t(montant > 0 ? 'tavern.potSoldeGagne' : montant < 0 ? 'tavern.potSoldePerd' : 'tavern.potSoldeNul', { who: joueur.nom, montant: formatMoney(fromBrass(Math.abs(montant))) }))),
+    }); break;
+    case 'torchon': score = t('tavern.torchonFinal', { mien, sien, lancers: rounds }); break;
+    case 'equipe': score = t('tavern.equipeFinal', { mien, sien, tours: rounds }); break;
     case 'camps': case 'volee': {
-      const unite = uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
+      const unite = 'auxPoints' in p ? t('tavern.unitePoint', { n: mien }) : uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
       score = p.forme === 'camps'
-        ? t('tavern.sideFinal', { mien, sien, tours: rounds, unite, st: pluriel(rounds) })
-        : t('tavern.volleyFinal', { mien, sien, manches: rounds, unite, sm: pluriel(rounds) });
+        ? t('tavern.sideFinal', { mien, sien, tours: rounds, unite })
+        : t('tavern.volleyFinal', { mien, sien, manches: rounds, unite });
       break;
     }
-    case 'etendu': score = t('tavern.extendedDetail', { mien, sien, rounds, s: pluriel(rounds) }); break;
+    case 'etendu': score = t('tavern.extendedDetail', { mien, sien, rounds }); break;
     case 'oppose': score = p.departage
       ? t('tavern.departageDetail', { mien, sien, departage: t('sequence.departageUnites', p.departage) })
       : t('tavern.opposedDetail', { mien, sien }); break;

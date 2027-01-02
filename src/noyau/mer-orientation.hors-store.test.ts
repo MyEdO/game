@@ -464,7 +464,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
   function signalRepereEtOrientation(signal: SignalDuPort, savoirDuNavigateur = 5) {
     premierJourDeMer(1, signal);
     const [a, b] = get().party;
-    const savant = (h: Combatant, advances: number): Combatant => ({ ...h, skills: [{ id: 'orientation', characteristic: 'intelligence', advances }, ...(advances ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances }] : [])] } as Combatant);
+    const savant = (h: Combatant, advances: number): Combatant => ({ ...h, skills: [{ id: 'orientation', characteristic: 'intelligence', advances }, ...(advances ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence' as const, advances }] : [])] });
     const vigie = savant(a, 40), navigateur = savant(b, savoirDuNavigateur);
     set({ party: [vigie, navigateur] });
     const etape = (kind: GenreDeCascade, sl: number, participants?: CascadeStep['participants']): CascadeStep =>

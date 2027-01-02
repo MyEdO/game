@@ -20,7 +20,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, ModLine } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, CascadeSecondRead, PendingCascade, SeuilVerdict } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { RevealEntry, PendingDeviation } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingDeuxJets } from './pendings/incident';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
@@ -50,6 +50,7 @@ import { garanti } from '../lib/garanti';
 import { type TestDesigne, type VoieDuTest, contexteDuSujet } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { fondDOffice } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { traverseeCommandee } from './voyageCadence';
@@ -603,7 +604,7 @@ export function idDansLaSequence(get: Get, base: string, purpose?: PendingCascad
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`fondDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
  * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
@@ -631,7 +632,7 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  const dOffice = sequence.purpose === 'upkeep' && (!!get().reglageDuTour?.entretienDOffice || traverseeCommandee(get()));
+  const dOffice = sequence.purpose === 'upkeep' && (fondDOffice(get(), 'entretienDOffice') || traverseeCommandee(get()));
   if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }

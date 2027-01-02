@@ -36,7 +36,7 @@ export interface SelectionNommee<V extends string = string> {
   geste: GesteDuJeu;
   libelle: string;
   choisies: V[];
-  options: { valeur: V[]; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null }[];
+  options: { valeur: V[]; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string }[];
 }
 
 /** Une bascule d'une fenêtre : le geste qui la règle, son libellé, son état, et la note qui en dit l'effet (`null` :
@@ -77,7 +77,7 @@ const estNomme = (e: unknown): e is ChoixNomme<string | number | boolean> | Sele
  *  nomme son geste, ou chaque élément nommé d'un champ qui en liste (`FenetreDIncantation.crans`). */
 export function reglagesDesElements(fenetre: object | null): Reglage[] {
   return Object.values(fenetre ?? {}).flatMap((v: unknown) => (Array.isArray(v) ? v : [v])).filter(estNomme).map((e): Reglage => {
-    if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus })), bornes: null, note: null };
+    if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus, ...(o.detail ? { detail: o.detail } : {}) })), bornes: null, note: null };
     if ('bornes' in e) return { geste: e.geste, libelle: e.libelle, courant: e.courante, valeurs: null, bornes: e.bornes, note: null };
     return 'options' in e
       ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), ...(e.rangee === undefined ? {} : { rangee: e.rangee }), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}) })), bornes: null, note: null }

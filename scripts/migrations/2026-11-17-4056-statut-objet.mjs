@@ -4,7 +4,7 @@
  *   forme d'avant                     forme d'après
  *   `"Argent 2"`                      `{ "tier": "argent", "standing": 2 }`
  *
- * Le Statut se juge au parse (`statutSchema`, `src/data/schemas/grammaire/valeurs.ts`).
+ * Le Statut se juge au parse (`statutSchema`, `src/data/schemas/grammaire/`).
  *
  * Entrées : `src/data/careerLevels.json` (`status` de chaque Niveau), `src/data/activities.json` (Condition
  * `{ kind: 'status', atLeast }`).

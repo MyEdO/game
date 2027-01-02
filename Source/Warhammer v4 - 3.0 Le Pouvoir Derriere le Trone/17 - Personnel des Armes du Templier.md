@@ -12,7 +12,7 @@ Uli est un homme sympathique et sociable qui aime son travail. Il est fier de so
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 44 | 26 | 33 | 61 | 28 | 33 | 39  | 44  | 45 | 46  | 19 |
 
-**Compétences :** Athlétisme 43, Charme 56, Conduite d'attelage 38, Corps à corps (Bagarre 54, Base 59, Deux-mains 59), Divertissement (Chant) 56, Escalade 43, Escamotage 45, Évaluation 54, Intuition 35, Langue (Guilde 46, Tiléen 46), Marchandage 61, Pari 49, Perception 36, Ragot 51, Représentation ( Jonglage) 51, Résistance à l'alcool 55, Savoir (Middenheim 64, Tilée 64), Soin aux animaux 49, Subornation 56
+**Compétences :** Athlétisme 43, Charme 56, Conduite d'attelage 38, Corps à corps (Bagarre 54, Base 59, Deux-mains 59), Divertissement (Chant) 56, Escalade 43, Escamotage 45, Évaluation 54, Intuition 35, Langue (Guilde 46, Tiléen 46), Marchandage 61, Pari 49, Perception 36, Ragot 51, Représentation (Jonglage) 51, Résistance à l'alcool 55, Savoir (Middenheim 64, Tilée 64), Soin aux animaux 49, Subornation 56
 
 **Talents :** Ambidextre, Baratiner, Imperturbable, Lire/ Écrire, Maîtrise des dés, Négociateur, Perspicace
 

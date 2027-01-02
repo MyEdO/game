@@ -49,7 +49,7 @@ import {
   viseeDuCoup,
 } from './critique';
 import { porteUneLame } from '../../engine/items/arme';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import type { PendingBladeTrap } from '../pendings/incident';
 import { proposerLePiegeALame } from './defense';
 import { nomDe } from '../../engine/nom';
@@ -159,7 +159,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
     acquerirLesEtapesDuCoup(get, set, attacker.id);
     const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
     // CRB 086 l.270
-    if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
+    if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(tailleCourante(target), tailleCourante(attacker), get().catalogue) >= 0)) {
       const pbt: PendingBladeTrap = { defenderId: target.id, attackerId: attacker.id, weapon, parryWeaponUid: res.parryWeapon.uid!, defSL: dd.sl, roll: dd.roll };
       proposerLePiegeALame(get, set, pbt, target, attacker, res.parryWeapon);
     } else {
@@ -402,7 +402,7 @@ function appliquerLaTouche(
   if (lieuDuDouble && localisationsAbsentes(target, get().catalogue).has(lieuDuDouble)) {
     critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
   }
-  if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
+  if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || compte.critiqueEcarte || coupCritique || plaieSurDegats(target, lieu, res))) {
     // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 45 l.5 ; AA 77 l.13, l.22 ; MDG 70 l.5 ; MDG 56 l.39.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;
@@ -461,7 +461,7 @@ function appliquerLaTouche(
 
 /** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
  *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
- *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.35, l.37 ; LDB 62 l.252 ;
+ *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.33, l.35 ; LDB 62 l.252 ;
  *  LDB 14 l.19 ; DPG 27 l.115-117 */
 export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
   const cat = get().catalogue;

@@ -1,6 +1,6 @@
 /** Le récit d’un coup, d’une incantation et d’un critique. */
 import { texteDeLaCause } from './journalDesRevelations';
-import { listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { listeEt, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -58,6 +58,7 @@ import {
   type CielDeMer,
   type WindDirection,
   libelleDuCiel,
+  windAspect,
 } from '../noyau/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
@@ -66,6 +67,7 @@ import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne } from '../lib/avecSigne';
+import { windAspectSchema } from '../data/schemas/grammaire/valeurs/meteo';
 
 /** Une somme en sous de cuivre, à l'écran. */
 export const argent = (sous: number): string => formatMoney(fromBrass(sous));
@@ -112,7 +114,7 @@ export function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incant
   }
 }
 
-/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 */
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 ; VDM 85 l.103 */
 export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
@@ -120,6 +122,7 @@ export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
     case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source) });
+    case 'tempete': return t(`journal.etapeDuSort.tempete.${e.axe}`, { name: e.lanceur.nom, dr: e.dr });
   }
 }
 
@@ -168,7 +171,7 @@ export function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   return [
     ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: refLabel('localisationsDeCoque', { id: c.localisation }) })] : []),
     ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
-    ...(c.anonymes ? [t('shipCrit.anonymes', { n: c.anonymes, s: pluriel(c.anonymes) })] : []),
+    ...(c.anonymes ? [t('shipCrit.anonymes', { n: c.anonymes })] : []),
     ...(c.piece ? [t('shipCrit.pieceHorsService', { arme: c.piece.nom })] : []),
     ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('stations', { id }) })),
   ].join(' ');
@@ -205,7 +208,7 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   if (touche.immunite) return t('touche.immunite', { tete: localisee, type: refLabel('damageTypes', { id: touche.immunite }) });
   const damage = chiffres.degats * (touche.siege ?? 1);
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
-  const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures, s: pluriel(blessures) });
+  const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.157
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
@@ -361,9 +364,9 @@ export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>):
   }
 }
 
-/** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap` : le journal et l'écran du voyage. */
+/** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap`, à son allure (MDG 63 l.98-106) : le journal et l'écran du voyage. */
 export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }): string {
-  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap });
+  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap, aspect: libelleDeValeur(windAspectSchema, windAspect(cap, ventDe)) });
 }
 
 /** La phrase du vent du jour sur le fleuve, de force `force` (id de `windForces`) et de direction `direction` : le journal
@@ -403,12 +406,12 @@ export function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): str
     const min = d.minutes;
     if (min >= MINUTES_PER_DAY) {
       const jours = Math.round(min / MINUTES_PER_DAY);
-      return t('op.frag.jours', { n: jours, s: pluriel(jours) });
+      return t('op.frag.jours', { n: jours });
     }
     const heures = Math.round(min / 60);
-    return min >= 60 ? t('op.frag.heures', { n: heures, s: pluriel(heures) }) : t('op.frag.minutes', { n: min });
+    return min >= 60 ? t('op.frag.heures', { n: heures }) : t('op.frag.minutes', { n: min });
   }
-  return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
+  return t('op.frag.plafondDeRounds', { n: d.rounds });
 }
 
 /** Le fragment de la source d'un fait, vide sans elle. */
@@ -422,10 +425,10 @@ export function texteDEtat(f: FaitDEtat, name: string, source: string | undefine
     if (f.valeur <= 0) return t('cond.derivedLoss', { name, cond, src });
     return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
   }
-  if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
+  if (f.verrouLeve) return t(f.valeur < 0 ? 'cond.lockReleased' : 'cond.lockLifted', { name, cond });
   const src = fragmentDeSource(source);
   if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
-  if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: fragmentDeSource(source) });
+  if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src });
   const v = f.valeur;
   if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d), src });
   return t('op.etat', { name, v, cond, src });
@@ -433,11 +436,11 @@ export function texteDEtat(f: FaitDEtat, name: string, source: string | undefine
 
 export function texteDesBlessures(f: FaitDeBlessures, name: string, source: string | undefined): string {
   if (f.valeur === 0) return t('op.soinNul', { name });
-  if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur, s: pluriel(f.valeur) });
+  if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
   const m = f.mitigation;
   const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
     : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
-  return t('op.blessures', { name, n: -f.valeur, s: pluriel(f.valeur), mitig, src: fragmentDeSource(source) });
+  return t('op.blessures', { name, n: -f.valeur, mitig, src: fragmentDeSource(source) });
 }
 
 /** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
@@ -465,8 +468,8 @@ function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'labe
   switch (e.etape) {
     case 'remission': return t(e.crb ? 'tra.remissionCrb' : 'tra.remission', de);
     case 'reduite': return t('tra.fractureSet', de);
-    case 'raccourcie': return t('tra.recoveryShortened', { ...de, jours: e.jours, s: pluriel(e.jours), reste: e.reste });
-    case 'diagnostiquee': return t('tra.tornDiagnosed', { ...de, reste: e.reste, s: pluriel(e.reste) });
+    case 'raccourcie': return t('tra.recoveryShortened', { ...de, jours: e.jours, reste: e.reste });
+    case 'diagnostiquee': return t('tra.tornDiagnosed', { ...de, reste: e.reste });
     case 'soinManque': return t('tra.treatFailed', de);
   }
 }
@@ -523,7 +526,7 @@ export function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation';
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.75 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.73 */
 export function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
@@ -534,11 +537,11 @@ export function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, n
   }
 }
 
-/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.194 */
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.73 ; LDB 41 l.84 ; LDB 20 l.194 */
 export function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });
-  if (f.valeur < 0) return t('rest.diseaseShortened', { name, disease, days: -f.valeur, s: pluriel(-f.valeur) });
+  if (f.valeur < 0) return t('rest.diseaseShortened', { name, disease, days: -f.valeur });
   return t('rest.diseaseUnchanged', { name, disease });
 }
 

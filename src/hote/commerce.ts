@@ -165,6 +165,7 @@ function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
     puce('base', t('ecran.marche.prix'), base, t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) })),
     ...pucesDeContrebande(l),
     ...(devis ? [puce('mise', t('ecran.commerce.mise'), formatMoney(devis.estimation))] : []),
+    ...(devis?.taxePct ? [puce('taxe', t('ecran.marche.taxe'), t('codex.fiche.pourcentage', { pct: devis.taxePct }))] : []),
     choix('voies', t('ecran.commerce.leLot'), voies),
   ], t(NOTE_DU_LOT[cle])) };
 }
@@ -203,6 +204,7 @@ function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: 
   const travaux = [
     { id: 'reparer', nom: t('ecran.commerce.reparer'), dessin: 'objet/marteau', exige: t('ecran.commerce.blessures', { n: c.max - c.coque }), detail: t('ecran.commerce.aideReparer'), prix: c.reparation.prix, verbe: NOM_DE_VERBE.reparerLeNavire, args: [], refus: c.reparation.refus },
     { id: 'groupe', nom: t('port.reparationAutonome'), dessin: 'voyage/reparer', exige: t('ecran.commerce.sansOuvrier'), detail: null, prix: null, verbe: NOM_DE_VERBE.reparerParLeGroupe, args: [], refus: c.groupe },
+    { id: 'equipage', nom: t('port.reparationDeLEquipage'), dessin: 'nautique/equipage', exige: t('ecran.commerce.testDEntretien'), detail: null, prix: null, verbe: NOM_DE_VERBE.reparerAvecLEquipage, args: [], refus: c.equipage },
     { id: 'carener', nom: t('ecran.commerce.carener'), dessin: 'navigation/atelier', exige: t('ecran.commerce.caleSeche', { niveau: c.salissures }), detail: t('ecran.commerce.aideCarener'), prix: c.carenage.prix, verbe: NOM_DE_VERBE.carenerLeNavire, args: [], refus: c.carenage.refus },
     ...(poser ? [poser] : []),
   ];

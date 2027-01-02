@@ -44,7 +44,6 @@ import { testValue } from '../engine/skills';
 import { dailyFoodUpkeep, rationCount } from '../engine/provisions';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { drFixe } from '../engine/tests.testkit';
-import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { charDRBonusOf, skillDRBonusLines } from '../engine/ops/passifs';
@@ -56,6 +55,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -252,7 +252,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     const frapper = (de: string, sur: string, woundsLost: number) => {
       const avant = lu(b, sur).wounds.current;
-      applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), epee, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
+      applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), epee, naitreLaTouche({ attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'), { suite: { passe: PASSE } });
       return avant - lu(b, sur).wounds.current;
     };
     expect([frapper('e', 'h', 7), frapper('h', 'e', 3), frapper('h', 'e', 3)]).toEqual([7, 10, 3]);

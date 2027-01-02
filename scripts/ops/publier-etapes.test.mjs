@@ -247,6 +247,7 @@ test('refusDeBranche : une branche qu’aucun filtre `push.branches` de `ci.yml`
 test('preflight : une branche hors des filtres `push.branches` est ROUGE avant tout geste ; un `ci.yml` illisible aussi', () => {
   const preflight = ETAPES.find((e) => e.nom === 'preflight')
   const ctxDe = (filtres) => ({
+    racine: RACINE,
     branche: 'claude/x',
     get filtresDePush() { if (filtres instanceof Error) throw filtres; return filtres },
     questions: { rebaseEntame: () => null, brancheDe: () => 'claude/x', cheminsSales: () => assert.fail('aucune lecture après le refus') },
@@ -261,6 +262,7 @@ test('preflight #2285 fc1 : fetch refusé conserve le diagnostic et interdit le 
   const stdout = 'stdout fetch distinct\n'
   const vuFetch = classer({ status: 128, stdout, stderr })
   const ctx = {
+    racine: RACINE,
     branche: 'chantier/x',
     filtresDePush: ['chantier/**'],
     generators: GENERATORS,
@@ -314,6 +316,7 @@ test('preflight #2285 fc1 : fetch et verdict verts poursuivent les lectures', ()
 test('preflight : une fusion dont la résolution n’est pas JUGÉE est ROUGE, avec le refus de la porte de publication (#2328)', () => {
   const preflight = ETAPES.find((e) => e.nom === 'preflight')
   const ctx = {
+    racine: RACINE,
     branche: 'chantier/x',
     filtresDePush: ['chantier/**'],
     generators: GENERATORS,

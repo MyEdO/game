@@ -40,6 +40,7 @@ import {
   type ApportDuNiveau,
   type Avantage,
   type EtendueDeRegion,
+  type Creancier,
   type NiveauDEtablissement,
 } from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
@@ -121,7 +122,7 @@ export interface InventaireDEntreprise { pieces: number; perdus: number }
  *  période (`periode`) et sur le Statut de ses Sources (`relevesDeStatut`) ; les Sources que ses investisseurs ont prises
  *  à l'interlude précédent, chacune par qui, une par Revenus pris (`dernieresPrises`) ; ses Sources inventées ; le modificateur de ses
  *  Tests de gain et la rangée qui l'a posé (`modDeGain`) ; les suites de ses Événements (`suites`) ; la Compétence à
- *  Spécialisation que sert son atelier (`competence`) ; le compte de ses biens (`inventaire`). ADE3 11 l.19 ; ADE3 06 l.22, l.24, l.42, l.46 ; ADE3 07 l.13, l.23,
+ *  Spécialisation que sert son atelier (`competence`) ; le compte de ses biens (`inventaire`). ADE3 05 l.9 ; ADE3 11 l.19 ; ADE3 06 l.22, l.24, l.42, l.46 ; ADE3 07 l.13, l.23,
  *  l.29 ; ADE3 09 ; ADE3 12 l.19 ; ADE3 18 l.27, l.31 ; ADE3 19 l.25 */
 export interface Entreprise {
   investi: Record<IdDeHeros, number>;
@@ -151,7 +152,7 @@ export interface ApportsDEntreprise { apports: Record<IdDeHeros, number>; creanc
 /** Un niveau à crédit : son coût et son crédit, en sous de cuivre, les créanciers que suggère sa sorte, et l'atelier
  *  qu'il ouvre. ADE3 06 l.24 ; ADE3 07 l.7 ; ADE3 11 l.19 */
 export interface NiveauACredit {
-  cout: number; credit: NonNullable<NiveauDEtablissement['credit']>; creanciers: readonly string[]; atelier?: NonNullable<ApportDuNiveau['atelier']>;
+  cout: number; credit: NonNullable<NiveauDEtablissement['credit']>; creanciers: readonly Creancier[]; atelier?: NonNullable<ApportDuNiveau['atelier']>;
 }
 
 /** Le niveau `niveau` de la sorte `sorte` à crédit (`NiveauACredit`) ; `undefined` sans crédit ou sans coût littéral. PUR. */
@@ -169,7 +170,7 @@ export function refusDesApports(niveau: NiveauACredit, somme: number, creancier:
   if (somme > niveau.cout) return { motif: 'apportAuDela', cout: fromBrass(niveau.cout) };
   if (!conclus) return null;
   if (somme < niveau.credit.minimum) return { motif: 'apportMinimal', minimum: fromBrass(niveau.credit.minimum) };
-  return somme < niveau.cout && !niveau.creanciers.some((x) => x === creancier) ? { motif: 'choixAFaire', choix: 'creancier' } : null;
+  return somme < niveau.cout && !niveau.creanciers.some((x) => x.nom === creancier) ? { motif: 'choixAFaire', choix: 'creancier' } : null;
 }
 
 /** Les Compétences que peut choisir l'atelier `atelier` : chaque Spécialisation (`poolDeSpecs`) de celles qu'il laisse au
@@ -184,13 +185,17 @@ export function refusDeLaCompetence(niveau: NiveauACredit, competence: RefDesign
   return competence && competencesDeLAtelier(niveau.atelier, cat).some((x) => refCouvre(x, competence)) ? null : { motif: 'choixAFaire', choix: 'competence' };
 }
 
+/** Le niveau 1 à crédit d'une Entreprise de départ de la sorte `sorte` ; `undefined` : elle ne se fonde pas à crédit. PUR.
+ *  ADE3 06 l.20, l.24 */
+export const niveauDeDepart = (sorte: EntreeDuDataset<'lieuxServices'>): NiveauACredit | undefined => niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));
+
 /** Refus de l'Entreprise de départ `e` sous `cat` : un apport qui n'est pas un entier positif ou nul, une sorte dont le
  *  niveau 1 ne porte pas de crédit, son apport refusé (`refusDesApports`), ou la Compétence de son atelier
  *  (`refusDeLaCompetence`) ; `null` : elle se fonde. PUR. ADE3 06 l.20, l.24 ; ADE3 11 l.19 */
 export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
   if (!Number.isInteger(e.apport) || e.apport < 0) return { motif: 'apportInvalide' };
   const sorte = entreeDe('lieuxServices', e.sorte, cat);
-  const niveau = sorte && niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));
+  const niveau = sorte && niveauDeDepart(sorte);
   return niveau ? refusDesApports(niveau, e.apport, e.creancier) ?? refusDeLaCompetence(niveau, e.competence, cat) : { motif: 'etablissementSansCredit', sorte: { id: e.sorte } };
 }
 

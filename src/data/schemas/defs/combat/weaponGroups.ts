@@ -1,5 +1,5 @@
 /**
- * Schéma de `weaponGroups.json`, miroir de `WeaponGroupData` (`src/data/index.ts`).
+ * Schéma de `weaponGroups.json`.
  * `document()` valide les charges discriminées par `kind` ; `combat` fournit les pools de spécialisation.
  * LDB 46 l.153-155 ; VDM 10 l.169 ; LDB 62 l.99/127.
  */

@@ -25,9 +25,7 @@ Diel Ulricsson....................................... 32
 
 II BUILDINGS OF THE REIKLAND
 
-A collection of useful buildings,
-
-detailed maps, and intriguing lore
+A collection of useful buildings, detailed maps, and intriguing lore
 
 Commercial Buildings.......................... 35 Herbert Harzert
 

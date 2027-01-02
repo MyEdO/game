@@ -12,7 +12,7 @@ import { Combatant, ActiveEffect, ConditionInstance, effectRef, type ConditionId
 import { evalCondition } from './conditionsDuFlux';
 import { conditionLockCtx } from './actorView';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -21,7 +21,13 @@ import { bonusDe } from './characteristics';
 import { passiveMods, opsDuPorteur } from './trauma';
 import { settleHealedCriticals } from './evolutionDesTraumas';
 import { incomingDamageNullified } from './mitigation';
-import { effetsAgissants, memeSource, passifsPosesSur, passifsRecus, traitSuspendu } from './suspension';
+import {
+  effetsAgissants,
+  memeSource,
+  passifsPosesSur,
+  passifsRecus,
+  traitsAgissants,
+} from './suspension';
 import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -64,6 +70,7 @@ import {
   type PoseDEtat,
 } from './pionsDEtat';
 import { COND } from './etatsNommes';
+import { acteQuiLeve, actLifts, cedeA, etatsMisDeCote } from './verrousDEtat';
 
 /** Ce que dit une pose au-delà de son État et de son compte. */
 export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait; malgreLImmunite?: true };
@@ -259,7 +266,10 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.109
   const type = entreeDe('etats', inst.id, cat);
-  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
+  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) {
+    const [commun, ...autres] = new Set(inst.pionsLies.map((p) => p.unlockBy));
+    return commun && !autres.length ? { motif: 'verrouParActe', acte: commun } : { motif: 'etatVerrouille' };
+  }
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
   if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return { motif: 'etatVerrouille' };
@@ -280,39 +290,22 @@ export function soinDeDetermination(c: Combatant, conditionId: string, cat: Cata
   return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
 }
 
-/** L'acte de soin qui lève `inst` : son verrou d'acte, ou l'Aide médicale qui finit un État de rencontre. LDB 18 l.53 */
-const acteQuiLeve = (inst: ConditionInstance): import('./types').ConditionUnlock | undefined =>
-  inst.unlockBy ?? (inst.finDeRencontre ? 'medicalAid' : undefined);
-
-/** Un acte `act` LÈVE-t-il un verrou d'État `unlockBy` (LDB 18) ? Le soin magique compte AUSSI comme Aide
- *  Médicale (LDB 18 l.309) → `magic` lève `medicalAid` ET `magic` ; sinon l'acte ne lève que son homonyme
- *  (Aide Médicale ne lève pas un verrou de Chirurgie ; la Chirurgie ne lève pas un verrou magique). */
-function actLifts(unlockBy: import('./types').ConditionUnlock, act: import('./types').ConditionUnlock): boolean {
-  return unlockBy === act || (act === 'magic' && unlockBy === 'medicalAid');
-}
-
-/** `c` porte-t-il un État dont l'acte `act` lève le verrou (`releaseConditionLocks` en retirerait un) ? */
-export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionUnlock): boolean {
-  return [...c.conditions, ...etatsMisDeCote(c)].some((inst) => { const acte = acteQuiLeve(inst); return (acte != null && actLifts(acte, act)) || inst.pionsLies?.some((p) => p.unlockBy && actLifts(p.unlockBy, act)); });
-}
-
-/** Les instances d'État que les effets actifs de `c` ont mises de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
-const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?? []).flatMap((e) => (e.etatMisDeCote ? [e.etatMisDeCote] : []));
-
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne), et lève le même verrou d'une instance mise de
  *  côté (`etatsMisDeCote`). SOURCE UNIQUE appelée à chaque point de soin (`receiveMedicalAid`/soin magique →
- *  medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. CRB 042 l.137 */
+ *  medicalAid/magic ; fin de Chirurgie → surgery). `parSonTest` : l'acte est le Test réussi qui vise ces verrous (`cedeA`). Pur ;
+ *  renvoie le journal. CRB 042 l.137 */
 export function releaseConditionLocks(
-  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), critiqueId?: string | null,
+  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), { critiqueId, parSonTest = false }: { critiqueId?: string | null; parSonTest?: boolean } = {},
 ): Applique {
   const sortie: Applique = [];
   // Sans plaie sélectionnée, une seule chirurgie vise le premier critique encore verrouillé.
   const choisi = critiqueId !== undefined ? critiqueId : (act === 'surgery'
     ? c.conditions.flatMap((inst) => inst.pionsLies ?? []).find((p) => p.unlockBy === act && p.critiqueId)?.critiqueId : undefined);
+  const cede = (p: PionLie): boolean => !!p.unlockBy && actLifts(p.unlockBy, act) && cedeA(p.difficulty, parSonTest) && (choisi === undefined || p.critiqueId === choisi);
   for (const inst of [...inscriptible(c).conditions]) {
     // « cannot be removed until » débloque (l.115), « only ... through » retire le seul pion visé (l.170+172).
-    const vises = inst.pionsLies?.filter((p) => p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi));
+    const vises = inst.pionsLies?.filter(cede);
     if (vises?.length) {
       const retraits = new Set(vises.filter((p) => !p.deverrouillerSeulement));
       for (const p of vises) delete p.unlockBy;
@@ -331,7 +324,7 @@ export function releaseConditionLocks(
     sortie.push(...consequences);
   }
   for (const inst of etatsMisDeCote(c)) {
-    for (const p of inst.pionsLies ?? []) if (p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi)) delete p.unlockBy;
+    for (const p of inst.pionsLies ?? []) if (cede(p)) delete p.unlockBy;
     const acte = acteQuiLeve(inst);
     if (acte == null || !actLifts(acte, act)) continue;
     delete inst.unlockBy;
@@ -378,7 +371,7 @@ const exceptionsDesTraits = memoParIdentite((cat: Catalogue) => {
 });
 
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 83 l.151 */
-export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
+export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => traitsAgissants(c)
   .flatMap((x) => exceptionsDesTraits(cat).get(x.id) ?? [])
   .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
 
@@ -388,7 +381,7 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
  *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 83 l.151 */
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
-  if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
+  if (!inst || degatsDeLEtatIgnores(c, id, cat)) return 0;
   const epargne = !!exceptionDeLEtat(c, id, cat);
   const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
   const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre', etat: id }, cat));
@@ -613,7 +606,7 @@ export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolea
 
 /** Un Trait de `c` réserve-t-il l'État `id` aux sources magiques (`etatsDeSourceMagique`) ? VDM 83 l.155 */
 export const etatReserveALaMagie = (c: Combatant, id: string, cat: Catalogue): boolean =>
-  (c.traits ?? []).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
+  traitsAgissants(c).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
 
 /** `entite` est-elle un mal que `c` ne porte que de magie : une maladie, un symptôme, un État réservé
  *  (`etatReserveALaMagie`) ? Ses suites en viennent aussi. VDM 83 l.155, l.159 */
@@ -625,13 +618,13 @@ export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefine
 export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
   return [
     ...passiveMods(c, cat).map((m) => m.op),
-    ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
+    ...traitsAgissants(c).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
   ];
 }
 
 /** `c` est-il immunisé à l'État `id` : un objet, qui n'en subit aucun (`isObjet`), une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
- *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
+ *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.78 ; EERC 008 l.41 ; ZI 47 l.135, l.239 ; AA 40 l.57 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
   return isObjet(c) || etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
@@ -719,14 +712,8 @@ export function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat:
 /** LDB 18 l.42-46 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isInanimate(c)) return false;
-  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
-  const mode = regle('combat-mort-subite', cat);
-  if (mode === 'off') return false;
-  const { regime } = regimeDesBlessures(cat);
-  // AA 45 l.45 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
-  const protegeParTalent = regime === 'crb' || (regime === 'aa' && mode === 'figurants');
-  if (protegeParTalent && featureLevel(c, 'exclutMortSubite', cat) > 0) return false;
-  return mode === 'tous' || regime === 'aa' || !c.important; // LDB 18 l.46
+  if (estUnHeros(c) ? c.important !== false : c.important || campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
+  return regimeDesBlessures(cat).regime === 'ldb' || featureLevel(c, 'exclutMortSubite', cat) === 0; // AA 45 l.45 ; CRB 038 l.98
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 45 l.43). En
@@ -746,14 +733,14 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
-    || (c.wounds?.current <= 0 && traitCapability(c.traits?.filter((t) => !traitSuspendu(c, t.id)), 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362 ; VDM 87 l.75
+    || (c.wounds?.current <= 0 && traitCapability(c, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362 ; VDM 87 l.75
 }
 
 /** Tué : mort ; hors du régime `crb`, sorti par la Mort subite à 0 Blessure, sauf par un coup `retenu` ; renvoyé à 0 Blessure (lecture
  *  maison) ; ou détruit, pour ce qui ne meurt pas. LDB 14 l.9 ; LDB 18 l.30, l.46 ; LDB 85 l.98 ; AA 45 l.43 ; CRB 038 l.96 ; MSRC 43 l.74 */
 export function estTue(c: Combatant, cat: Catalogue, { retenu }: { retenu?: true } = {}): boolean {
   if (c.dead || isInanimate(c)) return estTerrasse(c, cat);
-  return c.wounds.current <= 0 && estTerrasse(c, cat) && (traitCapability(c.traits, 'horsDeCombatAZero', cat) || (!retenu && regimeDesBlessures(cat).regime !== 'crb' && usesSuddenDeath(c, cat)));
+  return c.wounds.current <= 0 && estTerrasse(c, cat) && (traitCapability(c, 'horsDeCombatAZero', cat) || (!retenu && regimeDesBlessures(cat).regime !== 'crb' && usesSuddenDeath(c, cat)));
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */
@@ -771,7 +758,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   if (pb != null && c.wounds.current < pb) delete c.soinJusqua; // LDB 43 l.20
   // CRB 038 l.31. Toute perte effective expose une fois dans la journée, même sans Critique.
   if (pb != null && c.wounds.current < pb && !isInanimate(c) && plaiesOuvertesActives(cat)
-    && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
+    && !traitCapability(c, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
   // CRB 038 l.17. Les coups et les pertes hors attaque passent tous par la bascule.
   // Une scène ou un combat sans perte ne rend pas un jet déjà consommé.
   if (!cause && pb != null && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {

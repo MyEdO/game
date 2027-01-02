@@ -22,6 +22,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  estDUnJoueur,
   placeDuHeros,
   type EtatDesCompagnies,
   type EtatDesCompagniesEtPlaces,
@@ -52,6 +53,13 @@ export function meneurParmi(membres: readonly Combatant[], lieutenants: readonly
 /** Le chef de la compagnie `id` (`meneurParmi`). PUR. */
 export const chefDeBande = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant | undefined => meneurParmi(effectifDeLaCompagnie(s, id), compagnieParId(s, id)?.lieutenants);
 
+/** Le Destin que le jeu garde à `id`, chef ou lieutenant d'une bande de joueur (`ReglageDesLieutenants.destin`) : il l'écarte de la mort, et aucun jet ne
+ *  s'achète avec lui ; 0 à tout autre. PUR. MyEdO/game#5215 */
+export function destinGarde(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglageDuTour'>>, id: string): number {
+  const garde = s.reglageDuTour?.lieutenants?.destin;
+  return garde && s.compagnies.some((c) => estDUnJoueur(c) && (chefDeBande(s, c.id)?.id === id || lieutenantsDe(s, c.id).some((h) => h.id === id))) ? garde : 0;
+}
+
 export type RangDuMembre = 'chef' | 'lieutenant';
 
 /** Le rang de chaque membre de la compagnie `id`, `undefined` sans rang ; aucun sans `ReglageDuTour.lieutenants`. PUR. */
@@ -65,11 +73,11 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
 /** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
  *  LDB 09 l.533 ; LDB 85 l.59, l.142 */
 export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
-  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h, cat);
 
 /** `h` ne commande personne : un franc-tireur, qui est sans raison (`sansRaison`), ou un porteur du Trait Stupide. LDB 85 l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h, cat);
 
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;

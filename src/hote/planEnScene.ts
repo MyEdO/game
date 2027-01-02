@@ -3,17 +3,16 @@
  * (`planEnVue`), et ce que l'argent lui achètera, rang par rang, avec le quartier qui le vend (`achatsEnVue`). Lecteurs PURS.
  */
 import {
-  achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, manqueASaBourse, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau, primeEnVue,
+  achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, iconeDuRenvoi, manqueASaBourse, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau, primeEnVue,
   refusDeLaBoutique, refusDEquiperLHomme, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type EtapeEnVue, type VenteEnVue, refKey,
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
 import type { Blason, Jeu as JeuDeLHote } from './elements';
-import type { Pastille } from './pastille';
+import type { MesureDUneChose } from './pastille';
 import type { MembreDeLaBande } from './enScene';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { achatsDuHeros, type AchatsDuHeros } from './enTeteDeLaFiche';
@@ -23,8 +22,8 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 /** Un rang de carrière : son niveau et le nom qu'il donne. */
 export interface RangDeCarriere { niveau: number; nom: string }
-/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : les PX qu'il a ne vont pas jusque-là. */
-export interface EtapeEnScene { cle: string; nom: string; px: number; appel: string; loin: boolean }
+/** Une étape : la chose qu'elle ouvre à la fiche, son nom, ses PX, ce que dit le bouton qui la prend ; `loin` : ses PX n'y suffisent pas, le rang à passer et ce qui le suit comptés après tout ce qui les précède. */
+export interface EtapeEnScene { cle: string; icone?: string; nom: string; px: number; appel: string; loin: boolean }
 export interface ProgressionEnScene {
   xp: number;
   rang: RangDeCarriere;
@@ -37,8 +36,6 @@ export interface ProgressionEnScene {
   passage: (EtapeEnScene & RangDeCarriere & { semaines: number }) | null;
   /** Ce que son plan garde pour après ce rang. */
   ensuite: EtapeEnScene[];
-  /** Ce qui, acheté, lui coche une case de son rang. CRB 018 l.25 */
-  objets: AchatEnScene[];
 }
 
 /** Où une chose se vend : le quartier à son signe (sa tente au camp, l'écu de qui le tient contre elle), son prix. */
@@ -49,7 +46,7 @@ export interface AchatsEnScene {
   bourse: Money;
   rangs: (RangDeCarriere & { achats: AchatEnScene[] })[];
   /** L'achat ouvert à droite : ce qu'il lui apporte, où il se trouve, le geste qui l'achète ici, ou qui s'en charge. */
-  choisi: { cle: string; nom: string; sous: string | null; chiffres: ChiffreDuMembre[]; mesures: Pastille[]; ventes: VenteEnScene[]; geste: GesteAuComptoir | null; dit: string | null } | null;
+  choisi: { cle: string; nom: string; icone: string; sous: string | null; chiffres: ChiffreDuMembre[]; mesures: MesureDUneChose[]; ventes: VenteEnScene[]; geste: GesteAuComptoir | null; dit: string | null } | null;
 }
 
 const ACHAT = 'achat/';
@@ -67,12 +64,22 @@ function choseDeLEtape({ sorts }: Pick<AchatsDuHeros, 'sorts'>, e: EtapeEnVue): 
   }
 }
 
+/** Le dessin de l'étape `e`, celui de l'entrée qu'elle donne. */
+function iconeDeLEtape(e: EtapeEnVue, cat: Catalogue): string | undefined {
+  switch (e.genre) {
+    case 'carac': return iconeDuRenvoi({ categorie: 'characteristics', id: e.id }, cat);
+    case 'competence': return iconeDuRenvoi({ categorie: 'skills', id: e.ref.id }, cat);
+    case 'talent': return iconeDuRenvoi({ categorie: 'talents', id: e.ref.id }, cat);
+    case 'sort': return iconeDuRenvoi({ categorie: 'spells', id: e.id }, cat);
+    case 'niveau': return undefined;
+  }
+}
+
 /** Le nom du rang `niveau` de `c`. */
 const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => garanti(niveauxDeLaCarriere(c, c.career ?? '', cat).find((n) => n.level === niveau && !n.alternatif), `${c.career}/${niveau}`, 'rang de sa carrière').label;
 
 /** Le membre `id` suit-il un plan de carrière, dans un jeu qui range ses bandes (`ReglageDuTour.lieutenants`). MyEdO/game#5215 */
 export const suitUnPlan = (s: Partie, id: string): boolean => { const c = s.reglageDuTour?.lieutenants ? membreParId(s, id) : null; return !!c && planDe(c, catalogueDu(s)) !== undefined; };
-const appelDe = (geste: PlayerText, px: number): string => t('ecran.achats.etape', { geste, px });
 
 /** Ce qui reste au membre `id` jusqu'à son rang suivant ; `null` sans plan, ou sans rien à y faire. */
 export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | null {
@@ -80,15 +87,14 @@ export function progressionEnScene(s: Partie, id: string): ProgressionEnScene | 
   if (!achats || !plan) return null;
   const { vue, suivant, conditions } = achats;
   let reste = vue.xp;
-  const lue = (e: (typeof plan.etapes)[number]): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), nom: dataLabel(e.label), px: e.cout, appel: appelDe(t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), e.cout), loin: reste < 0 }; };
+  const lue = (e: (typeof plan.etapes)[number], auRang: boolean): EtapeEnScene => { reste -= e.cout; return { cle: choseDeLEtape(achats, e), icone: iconeDeLEtape(e, catalogueDu(s)), nom: dataLabel(e.label), px: e.cout, appel: t(e.genre === 'carac' || e.genre === 'competence' ? 'ecran.progression.augmenter' : 'ecran.progression.apprendre'), loin: (auRang ? vue.xp - e.cout : reste) < 0 }; };
   const rang = plan.etapes.findIndex((e) => e.genre === 'niveau'), avant = rang < 0 ? plan.etapes : plan.etapes.slice(0, rang);
-  const etapes = avant.map(lue);
+  const etapes = avant.map((e) => lue(e, true));
   const faites = conditions.reduce((n, c) => n + Math.min(c.n, c.sur), 0);
-  const passage = suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, appel: appelDe(t('ecran.progression.passer', { niveau: suivant.label }), suivant.cost), loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null;
+  const passage = suivant ? { cle: 'carriere', nom: suivant.label, niveau: suivant.niveau, px: suivant.cost, appel: t('ecran.progression.passer', { niveau: suivant.label }), loin: (reste -= suivant.cost) < 0, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 } : null;
   return {
     xp: vue.xp, rang: { niveau: vue.careerLevel, nom: vue.levelLabel }, faites, toutes: faites + etapes.length, etapes, passage,
-    ensuite: rang < 0 ? [] : plan.etapes.slice(rang + 1).map(lue),
-    objets: achatsEnScene(s, id)?.rangs.flatMap((r) => r.achats.filter((a) => a.coche)) ?? [],
+    ensuite: rang < 0 ? [] : plan.etapes.slice(rang + 1).map((e) => lue(e, false)),
   };
 }
 
@@ -142,7 +148,7 @@ export function achatsEnScene(s: Partie, id: string, objet?: string): AchatsEnSc
       })),
     })),
     choisi: vise ? {
-      cle: `${ACHAT}${vise.id}`, nom: vise.nom, sous: chose?.sorte === 'armure' ? chose.groupe?.nom ?? null : null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
+      cle: `${ACHAT}${vise.id}`, nom: vise.nom, icone: iconeDeLObjet({ trappingId: vise.id }, cat), sous: chose?.sorte === 'armure' ? chose.groupe?.nom ?? null : null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
       ventes: vise.ventes.map((v) => venteEnScene(v, cat)),
       geste,
       dit: aLui && achetable ? t('ecran.achats.saSemaine', { nom: nomDuMembre(s, c) }) : vise.ventes.length ? null : t('ecran.achats.nullePart'),

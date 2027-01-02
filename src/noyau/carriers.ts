@@ -20,7 +20,7 @@ import type { NavirePossede, Possession } from '../engine/possession';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
-import { effectiveSize, sizeShipboardEnc } from '../engine/size';
+import { sizeShipboardEnc, tailleCourante } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -129,7 +129,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   const proprietaires = new Set(aBord.map((h) => h.id));
   const enc = sizeShipboardEnc(cat);
   const { crew, troupe } = shipboardSouls({ ...s, vessel });
-  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], (crew + troupe) * enc.moyenne);
+  let occupants = aBord.reduce((somme, h) => somme + enc[tailleCourante(h)], (crew + troupe) * enc.moyenne);
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
@@ -142,7 +142,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   return { occupants, portee };
 }
 
-/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.410 */
+/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.408 */
 export function occupantsDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): Combatant[] {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));

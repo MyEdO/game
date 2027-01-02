@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs';
 import { lireDocuments, RACINE_DES_DONNEES, RACINE_DES_PAQUETS } from './lib/documents-de-donnee.mjs';
 import { clesJamaisPortees, formesPosees } from './lib/entrees-des-documents.mjs';
-import { defsDeDocument, LIVRES, opsDuParse, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
+import { defsDeDocument, COMPOSITIONS, opsDuParse, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { collectionsDesDocuments } from '../../src/data/schemas/grammaire/collection-cle';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
@@ -40,7 +40,10 @@ function rendu() {
   out += '> Fichier généré par `npm run docs:structures`, jamais édité à la main.\n>\n';
   out += '> Sous quelle forme un concept est-il écrit, dans quel document, sous quel champ ? Les défauts de forme se refusent\n';
   out += '> aux gardes : `src/data/references-jugees.test.ts`, `src/data/redeclarations.test.ts`,\n';
-  out += '> `scripts/guards/lib/formesDeNotion.mts`.\n\n';
+  out += '> `scripts/guards/lib/formesDeNotion.mts`.\n>\n';
+  out += `> **Périmètre mesuré / angles morts** : les documents de ${code(RACINE_DES_DONNEES)} et les paquets de ${code(RACINE_DES_PAQUETS)}, lus à leur\n`;
+  out += '> def ; les livres des projets livrés ne comptent qu’aux clés que rien ne porte. Ne sont pas lus : la donnée écrite en\n';
+  out += '> TypeScript, et une forme que la grammaire ne pose pas (`src/data/schemas/grammaire/concepts.ts`).\n\n';
 
   out += '## 1. Documents\n\n';
   for (const [id, retenus] of [[RACINE_DES_DONNEES, 'ses `*.json`'], [RACINE_DES_PAQUETS, 'ses paquets']] as const)
@@ -100,7 +103,7 @@ function rendu() {
 /** Les données où une clé déclarée peut être portée : les documents, les paquets des projets livrés et leurs livres. */
 function corpusLivre(racine: string, brutParNom: ReadonlyMap<string, unknown>): [string, unknown][] {
   const paquets = lireDocuments(racine, [...paquetsDuCommun(racine), ...cheminsDesProjetsLivres(racine)]).brutParNom;
-  return [...new Map([...brutParNom, ...paquets]), ...[...LIVRES.values()].flatMap((livre) => Object.entries(livre))];
+  return [...new Map([...brutParNom, ...paquets]), ...[...COMPOSITIONS.values()].flatMap(({ livre = {} }) => Object.entries(livre))];
 }
 
 /** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */

@@ -11,7 +11,7 @@ import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { mouvementDeVol } from '../engine/encumbrance';
@@ -44,7 +44,7 @@ const ajouts = { talents: [PORTE_BOUCLIER], qualities: [qualiteDeFixture(PERTURB
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Un Sort qui pousse de 4 m, à l'impact de 30 Dégâts, chaque cible de sa zone autour du lanceur. LDB 47 l.477 */
 const SORT = {
-  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', famille: 'arcane', cn: 4,
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, duration: { kind: 'instant' }, desc: 'Texte.', source: SOURCE,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, impact: { damage: 30 } }] } },
 };
@@ -103,8 +103,8 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
 
   const jet = (success: boolean, roll: number): RollBreakdown => ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1) }) as RollBreakdown;
   /** Un Test opposé de Corps à corps gagné par l'attaquant (`touche`) ou par le défenseur, de `netSL`. */
-  const coup = (touche: boolean, netSL = touche ? 2 : -2): AttackResult => ({
-    hit: touche, attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL, location: 'corps',
+  const coup = (touche: boolean, netSL = touche ? 2 : -2): AttackResult => coupDeTest(touche, {
+    attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL, location: 'corps',
     damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
     issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21),
   });

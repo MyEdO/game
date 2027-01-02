@@ -122,6 +122,14 @@ describe('la fenêtre où un dé se joue', () => {
     expect([...document.querySelectorAll('.gs-issues > div')].map((e) => [...e.children].map((x) => x.textContent))).toEqual([['Réussite', 'Rien ne se passe.'], ['Échec', 'Il gagne 1 Point de Corruption.']]);
     expect(document.body.textContent).not.toMatch(/≤|Test simple/);
   });
+  it('un Test opposé attend son dé en face-à-face : les chances de l’emporter au centre, ou, l’adversaire inconnu, les siennes près de son visage, des épées et un « ? »', () => {
+    const face = (oppose: 'connu' | 'inconnu') => {
+      auDe({ id: 'defense/jet', chances: { pourcent: 39, dit: '', oppose } }, { 'fenetre.corps': [jet({ id: 'defense/jet', chances: { pourcent: 39, dit: '', oppose } }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: undefined })] });
+      return [dit('.gs-duel > .gs-chances b'), dit('.gs-duelliste .gs-chances.seules b'), !!document.querySelector('.gs-epees'), dit('.gs-face > b'), [...document.querySelectorAll('.gs-duelliste h3')].map((h) => h.textContent)];
+    };
+    expect(face('connu')).toEqual(['39 %', undefined, false, undefined, ['Skritt', 'Ratichon']]);
+    expect(face('inconnu')).toEqual([undefined, '39 %', true, '?', ['Skritt', 'Ratichon']]);
+  });
   it('dans une poursuite, l’écart se lit une fois sous le jet : qui l’on chasse, où l’on en est, ce qui la finit à chaque bout', () => {
     const course = { ...jauge('poursuite/mer', 'Les marins', [10, 30]), course: { role: 'Proie', nom: 'Les marins', issues: ['proie rejointe', 'proie échappée'] as [string, string] } };
     auDe({}, zones({ 'fenetre.corps': [jet(), course], 'fenetre.reglages': [], 'fenetre.gestes': [LANCER] }));
@@ -158,10 +166,34 @@ describe('la fenêtre où un dé se joue', () => {
     auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, dit: '' } })] });
     expect([document.querySelector('.gs-autres-jets [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-autres-jets b'), dit('.gs-autres-jets em')]).toEqual(['r', 'Ratichon', '38 %']);
   });
-  it.each([['reussite', 'réussite', 'Échec'], ['echec', 'échec', 'Réussite']] as const)('l’échange fini en %s pour qui se défend, son adversaire finit de l’autre côté, quoi qu’ait dit son propre dé', (ton, verdict, enFace) => {
+  it.each([['reussite', 'réussite', 'Réussite'], ['echec', 'échec', 'Échec']] as const)('l’échange fini en %s pour qui se défend garde les deux visages à leur place, son issue entre eux, et tait le propre dé de l’adversaire', (ton, verdict, mienne) => {
     const tombe = { resultat: '30', verdict, ton, chances: undefined } as const;
     auDe({}, { 'fenetre.corps': [jet({ id: 'defense/jet', ...tombe }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', ...tombe })], 'fenetre.gestes': [VALIDER] });
-    expect(dit('.gs-autres-jets em')).toBe(enFace);
+    expect([dit('.gs-duel > .gs-issue b'), [...document.querySelectorAll('.gs-duelliste h3')].map((h) => h.textContent), document.querySelectorAll('.gs-issue').length, document.querySelector('.gs-autres-jets')]).toEqual([mienne, ['Skritt', 'Ratichon'], 1, null]);
+  });
+  it('un coup se vise sur le corps de qui le reçoit, sans viser se choisit à côté ; un oui ou non bascule, sa valeur pour oui', () => {
+    const regler = (id: string, libelle: string, reste: Partial<Bouton>) => bouton(id, libelle, 'jetRegler', ['cascade', id], reste);
+    const tete = regler('tete', 'Tête', { localisation: 'tete', detail: '19 %' }), hasard = regler('hasard', 'Au hasard', { presse: true, detail: '39 %' });
+    const non = regler('non', 'Non', { presse: true }), oui = regler('oui', 'Oui', { detail: '41 %' });
+    auDe({}, { 'fenetre.reglages': [{ ...choix(hasard, tete), libelle: 'Localisation', corps: 'r' }, { ...choix(non, oui), libelle: 'Retenir ses coups', bascule: 'oui' }] });
+    const loquet = document.querySelector<HTMLElement>('[role="switch"]')!;
+    expect([document.querySelector('.gs-vise [data-figure]')!.getAttribute('data-figure'), dit('.gs-en-tete-de-choix h3'), dit('.gs-en-tete-de-choix button'), loquet.textContent, loquet.getAttribute('aria-checked')]).toEqual(['r', 'Localisation', 'Au hasard 39 %', 'Retenir ses coups41 %', 'false']);
+    [...document.querySelectorAll<HTMLElement>('.gs-corps-vise button')].find((b) => b.textContent!.includes('Tête'))!.click();
+    loquet.click();
+    expect(presses).toEqual([tete.jeu, oui.jeu]);
+  });
+  it.each([
+    ['toutes se valent, aucune tenue : leur chance se lit une fois, en tête', '19 %', false, 'Viser 19 %', ['Tête', 'Corps']],
+    ['toutes se valent, la tête tenue : elle se lit en tête', '19 %', true, 'Tête 19 %', ['Tête', 'Corps']],
+    ['elles diffèrent : chacune garde la sienne', '41 %', true, 'Tête 19 %', ['Tête 19 %', 'Corps 41 %']],
+  ] as const)('les Localisations : %s', (_, auCorps, presse, enTete, noms) => {
+    const regler = (id: 'tete' | 'corps', libelle: string, reste: Partial<Bouton>) => bouton(id, libelle, 'jetRegler', ['cascade', id], { localisation: id, ...reste });
+    auDe({}, { 'fenetre.reglages': [{ ...choix(regler('tete', 'Tête', { detail: '19 %', presse }), regler('corps', 'Corps', { detail: auCorps })), libelle: 'Localisation', corps: 'r' }] });
+    expect([dit('.gs-en-tete-de-choix > b'), [...document.querySelectorAll('.gs-corps-vise button')].map((b) => b.textContent)]).toEqual([enTete, noms]);
+  });
+  it('renoncer au jet se tient à côté de son lancer, pas parmi ce qui le règle', () => {
+    auDe({}, { 'fenetre.gestes': [LANCER, bouton('n', 'Annuler', 'jetAnnuler', ['cascade'])] });
+    expect([[...document.querySelectorAll('.gs-decision > *')].map((b) => b.textContent!.includes('Annuler')), lignes().length]).toEqual([[true, false], 0]);
   });
   it('une table qui porte le nom de la fenêtre ne le redit pas', () => {
     const table = { type: 'entite', id: 'table', ton: 'neutre', nom: 'Les voleurs', elements: [ligne('rangee', 'Personne ne vient.')] } as never;
@@ -188,6 +220,9 @@ describe('la fenêtre où un dé se joue', () => {
   it.each([['une frappe', { id: 'jet' }, [ligne('cible', 'Cible : Ratichon')], true], ['une Défense', { id: 'defense/jet' }, [ligne('cible', 'Cible : Anna')], false], ['un Test de Résistance', { id: 'jet' }, [], false]])('%s : le jet se dit celui d’un coup porté, ou non', (_quoi, leJet, lignesDuCoup, auCoup) => {
     auDe(leJet, { 'fenetre.corps': [jet(leJet), ...lignesDuCoup] });
     expect(document.querySelector('.gs-jet')!.classList.contains('au-coup')).toBe(auCoup);
+    const oppose = { ...leJet, chances: { pourcent: 39, dit: '', oppose: 'connu' as const } };
+    auDe(oppose, { 'fenetre.corps': [jet(oppose), jet({ id: 'defense', qui: 'Ratichon', chances: undefined }), ...lignesDuCoup] });
+    expect(document.querySelector('.gs-duel')!.classList.contains('au-coup'), 'en face-à-face aussi').toBe(auCoup);
   });
   it('plusieurs au même Test : l’origine et les issues une fois, une ligne chacun avec sa Chance, un seul geste pour tous les dés', () => {
     const rangees = [jet({ id: 'jets/0/0', reserves: [] }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', reserves: [{ id: 'chance', libelle: 'Chance', valeur: '2' }] as never })];
@@ -217,6 +252,12 @@ describe('la fenêtre où un dé se joue', () => {
     auDe({}, { 'fenetre.corps': [...tombes, enjeu], 'fenetre.gestes': [VALIDER] });
     expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector(':scope > em')!.className, l.querySelector(':scope > em')!.textContent, l.textContent!.includes('Corruption')])).toEqual([['reussite', 'Réussite', false], ['echec', 'Échec', true]]);
     expect(document.querySelector('.gs-issues')).toBeNull();
+  });
+  it('deux bandes d’un seul écran : chaque Test dit ce qu’il mettait en jeu, et la Chance d’un combattant à sa première ligne seule', () => {
+    const tombe = (id: string, objet: string) => jet({ id, objet, combattant: 'r', qui: 'Ratichon', reserves: [], resultat: '88', verdict: 'échec', ton: 'echec', chances: undefined });
+    const relancer = bouton('jetRelancer/r', 'Relancer', 'jetRelancer', ['cascadeEnBande', 'r']);
+    auDe({}, { 'fenetre.corps': [tombe('jets/0/0', 'Infection'), tombe('jets/1/0', 'Contagion')], 'fenetre.gestes': [relancer, VALIDER] });
+    expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector('small')!.textContent!.split(' · ')[0], [...l.querySelectorAll('button')].map((b) => b.textContent)])).toEqual([['Infection', ['Relancer']], ['Contagion', []]]);
   });
   it('un seul des jeteurs tient la main : son jet en grand, les autres dessous avec le DR qui les compare, ses moyens à la ligne', () => {
     const tombe = { resultat: '35', dr: 'DR +0', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;

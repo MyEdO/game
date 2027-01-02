@@ -6,6 +6,7 @@ import { CONDITIONS_RESERVEES } from '../grammaire/mecanique/regimes';
 import { conditionSchema, type Condition } from '../grammaire/mecanique/conditions';
 import { customStatblockSchema } from '../defs-scenes/communs';
 import { noeudTestNeuf } from '../grammaire/mecanique/testNeuf';
+import { resolution } from '../../../engine/resolution.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from './valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from './valeursNeuves.testkit';
 import { sceneFlowSchema } from '../defs-scenes/effets';
@@ -25,7 +26,7 @@ const CAT = catalogueDeTest({
   }],
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source,
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }), source,
   }],
   'contacts.json': [{
     id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
@@ -51,7 +52,7 @@ const CAT = catalogueDeTest({
   'qualities.json': [{ id: 'qualite-de-l-atelier', type: 'qualities', label: 'Qualité de l’atelier', polarite: 'atout', subType: 'arme', source }],
   'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', cn: null,
     range: null, target: null, duration: null, desc: 'Sort du banc.', source,
   }],
 });

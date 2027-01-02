@@ -158,7 +158,7 @@ export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr:
  * est un Test de Projectiles non opposé). Trois exceptions, indépendantes (le défenseur choisit parmi
  * les modes obtenus) :
  *  - Parade : bouclier/arme **Protectrice 2+**, projectile en Ligne de Vue (LDB 62 l.294), ou bouclier du binôme
- *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.55) ;
+ *    `bouclierDuBinome` Protectrice 2+ (ZI 44 l.53) ;
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
@@ -182,7 +182,7 @@ export function rangedDefenseModes(
   if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return los && (defender.weapons ?? []).some((w) => pareToutTir(w, cat)) ? ['parade'] : []; // CRB 086 l.212 ; HEPG 30 l.51
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (LDB 14 l.44) : toute Corps à corps
-  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.55
+  else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (LDB 62 l.294) ; ZI 44 l.53
   if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (LDB 14 l.40)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
@@ -191,7 +191,7 @@ export function rangedDefenseModes(
 }
 
 /** `defender` ne s'oppose à une Melee Attack que par l'Esquive : Bestial, ou battu. LDB 85 l.59 ; CRB 115 l.23 ; CRB 021 l.63 */
-export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => traitCapability(defender.traits, 'bestial', cat) || !!effetActif(defender, EFFET_BATTU);
+export const esquiveSeule = (defender: Combatant, cat: Catalogue): boolean => traitCapability(defender, 'bestial', cat) || !!effetActif(defender, EFFET_BATTU);
 
 /** Résout une attaque à distance (Test de Projectiles, non opposé). */
 export function resolveRanged(
@@ -278,7 +278,7 @@ export function finishRanged(
   metresPerTile: number,
   compo: AttackComposition | undefined = undefined, // Difficulté FIGÉE par le jet d'origine (#1153 L4) ; absente = composée ici
   withhold = false, // LDB 18 l.30 ; AA 45 l.37
-  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.55
+  bouclierDuBinome: Weapon | undefined = undefined, // ZI 44 l.53
   cat: Catalogue = catalogueDuProcessus(),
   compoDefense: AttackComposition | undefined = undefined, // la même, du jet du défenseur
 ): AttackResult {
@@ -417,7 +417,7 @@ export function compteDuCoup(
   const compte = critiquesDuCoup(cible, { ...coup, touche: true, relance: relancee !== undefined || aTirer, blessures }, undefined, cat);
   // CRB 038 l.57
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
-    return { compte: { ...compte, critiques: [] }, ...lieux, coupCritique: false };
+    return { compte: { ...compte, critiques: [], critiqueEcarte: undefined }, ...lieux, coupCritique: false };
   }
   // CRB 038 l.51-53 ; EDOC 084 l.51 ; PDTC 78 l.222
   if (lieuDuDouble && localisationsAbsentes(cible, cat).has(lieuDuDouble)) {
@@ -448,12 +448,12 @@ function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise
   return { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents };
 }
 
-/** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et `compteDuCoup`, sans les
+/** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et son compte `compteDuJet`, sans les
  *  `runHitModifiers` de l'application (`src/noyau/combat/hitModifiers.ts`). LDB 18 l.44 ; AA 45 l.43. */
 export function coupAuJet(
-  cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant, cat: Catalogue = catalogueDuProcessus(),
+  cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant, cat: Catalogue = catalogueDuProcessus(), compteDuJet: CompteDuCoup = compteDuCoup(res, arme, attaquant, cible, 0, cat),
 ): { entree: EntreeDuCoup; compte: CompteDesCritiques } {
-  const { compte, lieu, lieuDuDouble, lieuATirer } = compteDuCoup(res, arme, attaquant, cible, 0, cat);
+  const { compte, lieu, lieuDuDouble, lieuATirer } = compteDuJet;
   const relance = !lieuDuDouble && localisationRelanceeDe(res) !== undefined;
   const location = relance ? lieu : res.location;
   const chiffres: ChiffresDuCoup = { ...(location && !lieuATirer ? { lieu: location } : {}), relance: lieuATirer ? 'aTirer' : relance, critique: compte.critiques.length > 0, degats: res.damage ?? 0, blessures: compte.blessures };

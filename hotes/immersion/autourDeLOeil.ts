@@ -13,7 +13,7 @@ export interface Dessin { montrer(oui: boolean): void; oublier(): void }
 export const abordsM = ({ pres, dedans }: PorteesM): Readonly<Record<VueDuBati, { de: number; a: number; ouvre: number; attente: number }>> => ({
   horizon: { de: Infinity, a: Infinity, ouvre: 400, attente: 1 / 32 },
   ebauche: { de: 200, a: 230, ouvre: 200, attente: 1 / 4 },
-  detail: { de: pres + 5, a: pres + 20, ouvre: 0.75 * pres, attente: 1 },
+  detail: { de: pres + 5, a: pres + 20, ouvre: pres, attente: 1 },
   dedans: { de: dedans + 5, a: dedans + 20, ouvre: dedans, attente: 1 },
 });
 
@@ -28,13 +28,14 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
   /** Un morceau vient de paraître, ou de changer de dessin. */
   changer: () => void;
 }) {
-  const abords = abordsM(porteesM), morceaux = boites.map((boite, rang) => ({ boite, rang, distance: ecart(boite, depart), occupe: false, dessins: new Map<VueDuBati, Dessin>(), pannes: new Set<VueDuBati>() }));
+  const abords = abordsM(porteesM), morceaux = boites.map((boite, rang) => ({ boite, rang, distance: ecart(boite, depart), occupe: false, reprendreAuLoin: false, dessins: new Map<VueDuBati, Dessin>(), pannes: new Set<VueDuBati>() }));
   type Morceau = (typeof morceaux)[number];
-  let oeil = depart, coupe = 0, enCours = 0, arrete = false, auPlus = 0;
+  let oeil = depart, coupe = 0, enCours = 0, enMarche = false, arrete = false, auPlus = 0;
   /** Ce que la ville coupée au-dessus de ses dedans en ouvre à l'œil. */
   const enPlus = (vue: VueDuBati) => (vue === 'dedans' ? Math.max(0, Math.min(coupe, abords.detail.de) - abords.dedans.de) : 0);
   const detailProche = (m: Morceau) => m.dessins.has('detail') && m.distance <= abords.detail.de;
-  const manque = (m: Morceau, vue: VueDuBati, distance: number) => m.distance <= distance && !m.dessins.has(vue) && !m.pannes.has(vue)
+  const secours = (m: Morceau, vue: VueDuBati) => vue === 'ebauche' && m.dessins.has('detail') && !m.dessins.has('horizon');
+  const manque = (m: Morceau, vue: VueDuBati, distance: number) => (m.distance <= distance || secours(m, vue)) && !m.dessins.has(vue) && !m.pannes.has(vue)
     && (vue !== 'ebauche' || (!detailProche(m) && (m.distance > abords.detail.ouvre || m.pannes.has('detail'))));
   const manquants = () => morceaux.reduce((n, m) => n + VUES_DU_BATI.filter((vue) => manque(m, vue, abords[vue].ouvre)).length, 0);
   let attente: { part: number; avancer: (part: number) => void; finir: () => void; refuser: (raison: unknown) => void } | undefined;
@@ -56,10 +57,16 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
   }
   /** Une ébauche en route prend le relais du détail dès qu'elle est prête. */
   function accorder(m: Morceau, arrivee = false) {
+    if (m.distance <= abords.ebauche.de && m.pannes.has('horizon')) m.reprendreAuLoin = true;
+    if (m.reprendreAuLoin && m.distance > abords.ebauche.a) {
+      m.reprendreAuLoin = false;
+      m.pannes.clear();
+    }
     let change = arrivee;
     for (const [vue, dessin] of m.dessins) {
-      if (vue === 'detail' && manque(m, 'ebauche', abords.ebauche.de)) continue;
-      if (m.distance <= abords[vue].a + enPlus(vue) && !(vue === 'ebauche' && m.dessins.has('detail') && m.distance <= porteesM.pres)) continue;
+      if (vue === 'detail' && (manque(m, 'ebauche', abords.ebauche.de) || (!m.dessins.has('ebauche') && !m.dessins.has('horizon')))) continue;
+      if (vue === 'ebauche' && !m.dessins.has('horizon') && m.distance > abords.ebauche.a) continue;
+      if (m.distance <= abords[vue].a + enPlus(vue) && !(vue === 'ebauche' && m.dessins.has('detail') && m.distance <= 0.75 * porteesM.pres)) continue;
       m.dessins.delete(vue);
       dessin.oublier();
       change = true;
@@ -69,7 +76,7 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
   function prochain() {
     let choisi: { m: Morceau; vue: VueDuBati } | undefined, meilleur = Infinity;
     for (const m of morceaux) {
-      const vue = m.occupe ? undefined : VUES_DU_BATI.find((v) => manque(m, v, abords[v].de + enPlus(v)));
+      const vue = m.occupe ? undefined : VUES_DU_BATI.find((v) => manque(m, v, enMarche ? abords[v].de + enPlus(v) : abords[v].ouvre));
       if (!vue) continue;
       const rang = m.distance * abords[vue].attente;
       if (rang < meilleur) [choisi, meilleur] = [{ m, vue }, rang];
@@ -78,12 +85,12 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
   }
   async function avancerLe(m: Morceau, vue: VueDuBati) {
     const dessin = await dessiner(m.rang, vue);
-    if (arrete || m.distance > abords[vue].a + enPlus(vue)) return dessin.oublier();
+    if (arrete || (m.distance > abords[vue].a + enPlus(vue) && !secours(m, vue))) return dessin.oublier();
     m.dessins.set(vue, dessin);
     accorder(m, true);
   }
   function lancer() {
-    while (!arrete && enCours < travaux) {
+    while (!arrete && (attente || enMarche) && enCours < travaux) {
       const suivant = prochain();
       if (!suivant) return;
       const { m, vue } = suivant;
@@ -118,6 +125,11 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
         verifier();
         lancer();
       });
+    },
+    /** Après la préchauffe, engage aussi les vues au-delà de celles de l’ouverture. */
+    reprendre() {
+      enMarche = true;
+      lancer();
     },
     /** L'œil va en `vers` ; `dedansM`, comme `suivreLaPortee`. */
     suivre(vers: Point, dedansM = 0) {

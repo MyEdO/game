@@ -134,7 +134,7 @@ it('un décor sans corps ne refait pas le bâti, un décor plein si', () => {
 
 it('la chute se juge au corps qui tombe', () => {
   const vers = { x: PRES_DE_LA_TREMIE.x, y: PRES_DE_LA_TREMIE.y + 0.5 };
-  const chute = (corpsQui?: Partial<Combatant>) => capacitesDuPas(rue, PRES_DE_LA_TREMIE, vers, corpsQui);
+  const chute = (corpsQui?: Partial<Combatant>) => capacitesDuPas(rue, PRES_DE_LA_TREMIE, vers, undefined, corpsQui);
   expect(chute()).toEqual(chute({ size: 'moyenne' }));
   expect([chute(), chute({ size: 'enorme' })]).toEqual([['chute'], []]);
 });

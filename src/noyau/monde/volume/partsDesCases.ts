@@ -2,7 +2,7 @@
  * LE RASTER DE L'ŒIL d'une scène à emprises (MyEdO/game#7142, conception « ville » § 4.3) : les points de l'œil au pas
  * de `PAS_M`, calés sur le coin de chaque case (64 par case de 2 m), libres hors de toute emprise dilatée de
  * `RAYON_DE_L_OEIL_M`, et, pour chaque case, sa PART PRINCIPALE : la plus grande composante 4-connexe de ses points
- * libres. Le pas local de la sonde `regles-de-grille.mjs` / `cases-couvertes.mjs`. Lu par les cases couvertes. PUR.
+ * libres.  Lu par les cases couvertes. PUR.
  */
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { carreDeLaDistanceAuSegment, contourDuNiveau, dansLeContour, seCoupent } from '../../../geometry/contour';

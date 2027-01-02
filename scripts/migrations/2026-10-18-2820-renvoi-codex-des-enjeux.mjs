@@ -1,7 +1,7 @@
 /**
  * Migration #2820 — le FOYER de la règle d'une entrée (`rule` : id NU + `ruleCategory` : catégorie
  * Codex, `'regles'` par défaut) devient UNE référence typée `{ id, type }`
- * (`foyerDeRegleSchema`, `src/data/schemas/grammaire/valeurs.ts`), dont l'id résout AU PARSE dans
+ * (`foyerDeRegleSchema`, `src/data/schemas/grammaire/`), dont l'id résout AU PARSE dans
  * l'espace de son type ; `ruleCategory` disparaît.
  *
  * ENTRÉES : écrites — `src/data/actions.json`, `activities.json` (listes de racine) et

@@ -81,6 +81,7 @@ import { PartieDuRoguelite, Heros, Salle, renouvelerLesCandidats } from './etat'
 import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGestes, mouvoirLaBourse, noter, tirer } from './outils';
 import { constater, FAIT, flowDuFait, jouerLeFait } from './quete';
 import { installerLesResidents } from './sejours';
+import { pluriel } from '../../../../src/i18n';
 
 export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.niveaux.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
@@ -90,7 +91,7 @@ export const valide = (h: Heros): boolean => !isOutOfAction(h.c) && !aTerre(h);
 export const disponible = (h: Heros): boolean => valide(h) && !h.sejour;
 /** Le séjour en cours du héros, dit : le bâtiment et les jours qui restent ; `null` sans séjour. */
 export const sejourDit = (h: Heros): string | null =>
-  (h.sejour ? `${LIEUX_DE_SEJOUR[h.sejour.ou].nom} encore ${h.sejour.reste} jour${h.sejour.reste > 1 ? 's' : ''}.` : null);
+  (h.sejour ? `${LIEUX_DE_SEJOUR[h.sejour.ou].nom} encore ${h.sejour.reste} jour${pluriel(h.sejour.reste)}.` : null);
 /** Pourquoi un héros ne peut pas partir, ou `null` s'il le peut. */
 export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!valide(h) ? 'Hors de combat : il doit se remettre au hameau.' : null);
 
@@ -197,14 +198,14 @@ export function utiliserUneProvision(e: PartieDuRoguelite, id: string, uid: stri
 }
 
 /** Pourquoi le héros `h` ne peut pas se relever, ou `null` s'il le peut (`refusDeDetermination`). LDB 17 l.61 */
-export const refusDeSeRelever = (h: Heros): string | null => humanizeRefus(refusDeDetermination(h.c, 'a-terre') ?? null);
+export const refusDeSeRelever = (h: Heros): string | null => humanizeRefus(refusDeDetermination(h.c, COND.aTerre) ?? null);
 
 /** Entre deux salles, le héros `id` dépense un point de Détermination pour retirer son À Terre
  *  (`depenserLaDetermination`), ou dit pourquoi il ne le peut pas (`refusDeSeRelever`). LDB 17 l.61 */
 export function seRelever(e: PartieDuRoguelite, id: string): string {
   const h = herosDuGroupe(e).find((x) => x.c.id === id);
   if (!h) return 'Héros introuvable.';
-  return refusDeSeRelever(h) ?? auNoyau(e, h, [(s) => gesteDeDetermination(s, id, 'retirerUnEtat', 'a-terre')]);
+  return refusDeSeRelever(h) ?? auNoyau(e, h, [(s) => gesteDeDetermination(s, id, 'retirerUnEtat', COND.aTerre)]);
 }
 
 /** Le Béni `id` peut-il encore prier pour soigner pendant cette expédition ? */
@@ -521,15 +522,15 @@ function passerLaJournee(e: PartieDuRoguelite): string | null {
   return refus;
 }
 
-/** Les morts sont sortis de la compagnie par le noyau et sa succession. */
-function releverLesMorts(e: PartieDuRoguelite, annoncer = true): string[] {
+/** Sort les morts de la compagnie par le noyau et sa succession, et rend le refus qu'il y oppose ; la mort elle-même est au journal du noyau. */
+function releverLesMorts(e: PartieDuRoguelite): string[] {
   const morts = e.roster.filter((h) => h.c.dead);
   if (!morts.length) return [];
   const ids = morts.map((h) => h.c.id);
   const resultat = e.renvoyerLesHeros(ids, e.expedition ? 'groupe' : 'compagnie');
   if (resultat.refus) return [humanizeRefus(resultat.refus, e.etat.catalogue)];
   e.modifierContenu((c) => { for (const id of ids) delete c.heros[id]; });
-  return annoncer ? morts.map((h) => `${h.c.label} succombe.`) : [];
+  return [];
 }
 
 /** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
@@ -554,7 +555,7 @@ function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'iss
   }
   if (tropheesDeLExpedition(e)) auComptoir(e, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: tropheesDeLExpedition(e) }] } }, label);
   mouvoirLaBourseDuGroupe(e, gainDeLExpedition(e), -1);
-  lignes.push(...releverLesMorts(e, false));
+  lignes.push(...releverLesMorts(e));
   lignes.push(...rentrer(e, false));
   return lignes;
 }
@@ -572,7 +573,7 @@ export function rentrer(e: PartieDuRoguelite, reussie: boolean): string[] {
   const groupe = herosDuGroupe(e);
   for (const h of groupe) e.modifierLeSuivi(h.c.id, (suivi) => { suivi.expeditions++; if (reussie) suivi.victoires++; });
   const jours = x.index;
-  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
+  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${pluriel(jours)}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${pluriel(trophees)}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
   noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
   e.modifierContenu((c) => { c.expedition = null; });
   agirAuHameau(e.session, [], HAMEAU);

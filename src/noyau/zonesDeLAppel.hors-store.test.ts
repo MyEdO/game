@@ -25,7 +25,7 @@ import { testScene } from '../scenes/scene.testkit';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
@@ -56,12 +56,12 @@ function laZone(): Extract<Effet, { quoi: 'zone' }> {
 }
 
 const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id, label: id, camp, pos: { x, y, z: 0 },
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(40), advantage: elanFixe(3), conditions: [], traits: [], talents: [], skills: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  })) as unknown as Combatant;
+  });
 
 /** Le combat de `combatants` sur un pré de 40 × 40 cases, de jour, bordé des murs `murs`. */
 function monterLeCombat(combatants: Combatant[], murs: { x: number; y: number; side: 'N' | 'E' }[] = []) {
@@ -207,5 +207,31 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
     expect(vues().map((z) => z.cases.length), 'seule la fumée devant le mur, entière').toEqual([devant.tiles.length]);
     const appel = effetsDeLAppel(etat, [{ type: 'emis', evt: 'anim_aoe', payload: { de: 'e', centre: { x: 7, y: 5 }, tiles: derriere.tiles, rendu: 'souffle-de-fumee' } }]);
     expect(appel, 'la zone d’un appel lancé derrière le mur').toEqual([]);
+  });
+});
+
+describe('les gardes portées se voient autour de leur porteur (LDB 47 l.354, l.408)', () => {
+  /** L'effet du sort `sort` sur le lanceur, une garde de `radiusM` mètres. */
+  const garde = (sort: string, champ: object) => ({ label: findSpellById(sort)!.label, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: sort }, ...champ });
+  const dome = garde('dome', { domeWard: { radiusM: 4, ward: { id: 'protection', value: 6 } } });
+
+  it('le Dôme couvre son disque, à la teinte de son sort, et suit qui le porte', () => {
+    const { get } = monterLeCombat([mk('h', 'groupe', 5, 5)]);
+    const porter = (plus: object) => banc.setState({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => ({ ...c, ...plus })) } } as never);
+    expect(vues(), 'témoin : sans garde, rien').toEqual([]);
+    porter({ activeEffects: [dome] });
+    const [avant] = vues();
+    expect(avant.cases).toHaveLength(25);
+    expect(avant.centre).toMatchObject({ x: 5, y: 5 });
+    porter({ pos: { x: 8, y: 5 } });
+    expect(vues()[0].centre).toMatchObject({ x: 8, y: 5 });
+    porter({ dead: true, conditions: [{ id: 'mort' }] });
+    expect(vues()).toEqual([]);
+  });
+
+  it('le Bouclier anti-flèches aussi', () => {
+    const { get } = monterLeCombat([mk('h', 'groupe', 5, 5)]);
+    banc.setState({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => ({ ...c, activeEffects: [garde('bouclier-anti-fleches', { arrowWard: { radiusM: 2 } })] })) } } as never);
+    expect(vues().map((z) => z.cases.length)).toEqual([9]);
   });
 });

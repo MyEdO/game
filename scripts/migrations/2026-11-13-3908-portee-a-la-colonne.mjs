@@ -2,7 +2,7 @@
  * Migration #3908 L1 — la portée des seconds jets (AA 02 l.109 ; VDM 03 l.17) devient un fait de la COLONNE : une
  * colonne de `carrieres-aleatoires.json` que nomme la portée `colonnes` d'une variante reçoit `tableauDuLdb: true`,
  * et chaque variante perd `colonnes`. Une colonne hors du Livre de base (`source.book` ≠ `livre-de-base`) qui le
- * reçoit porte le tag `maison` (AA 02 l.111 ; Middenheim 09 l.51 ; #3908).
+ * reçoit porte le tag `maison` (AA 02 l.111 ; MCLB 09 l.51 ; #3908).
  *
  * Entrées : src/data/carrieres-aleatoires.json (lue et écrite).
  *
@@ -20,7 +20,7 @@ import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TABLE = join(ROOT, 'src/data/carrieres-aleatoires.json');
 const MAISON =
-  'Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)';
+  'Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (MCLB 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)';
 
 const arrets = [];
 const brut = readFileSync(TABLE, 'utf8');

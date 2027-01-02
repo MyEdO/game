@@ -7,6 +7,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeGeste } from '../engine/journal';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { locationLabel, type Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdDePlaieDeLOperation, IdDePatient } from './designations';
@@ -312,7 +313,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   reparerLaPlaie(get, patient, sg.traumaUid, log);
   finishPlayerAction(get, set, { auteur: sg.healerId }, log, 'soin');
-  if (!extraction) openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+  if (!extraction) openContractionCascade(get, set, patient, 'infection-mineure', testDeRegle('blessures-critiques', 'infection-apres-chirurgie', get().catalogue).difficulty, t('medic.afterSurgery'));
 }
 
 /** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
@@ -333,7 +334,7 @@ function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId
 function reparerLaPlaie(get: Get, patient: Combatant, traumaUid: string | undefined, log: EntreeDuJournal[]): void {
   const critiqueId = traumaUid ? patient.traumas?.find((x) => x.uid === traumaUid)?.critiqueId ?? null : undefined;
   if (traumaUid) log.push(...removeSurgicalTrauma(patient, traumaUid, get().catalogue));
-  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
+  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, { critiqueId })); // LDB 18
 }
 
 /** « Meurs un autre jour » et la mort du patient `heroId` ferment l'opération dont une passe a ouvert son Destin. LDB 17 l.29-32 */
@@ -492,8 +493,8 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
       ph.mode satisfies 'aideMedicale' | ActeDEtat | ActeOperatoire;
       log.push(...suitesDuTest(ph.mode));
   }
-  // LDB 18 l.306-309
-  if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
+  // LDB 18 l.306-309 ; LDB 46 l.41 ; VDM 10 l.225
+  if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue, { parSonTest: ph.success && ph.mode === 'aideMedicale' }));
   if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
   finirLeSoin(get, set, ph, log);
 }

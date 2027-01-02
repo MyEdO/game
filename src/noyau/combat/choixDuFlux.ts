@@ -10,25 +10,39 @@ import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';
-import { type Combatant } from '../../engine/types';
-import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { libelleDeDifficulte, type Combatant } from '../../engine/types';
+import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import type { PlayerText } from '../../i18n/playerText';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { deSaReserve, type CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
-import { evalCondition } from '../../engine/conditionsDuFlux';
-import { type Flow as FlowDuMoteur, issuesDuFlow, repartitionHorsDuLancer, spellEffectOps, type NoeudDeRepartition } from '../../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../../engine/conditionsDuFlux';
+import {
+  type ActeReconnu,
+  type Flow as FlowDuMoteur,
+  issuesDuFlow,
+  repartitionHorsDuLancer,
+  spellEffectOps,
+  type NoeudDeRepartition,
+} from '../../engine/flowCore';
+import { flowHasFreeAttack } from '../../engine/marcheDuFlux';
+import { resoudreFlowTest } from '../../engine/decisionDuTest';
+import { TEST_DE_PRIERE } from '../../engine/testDeMagie';
+import { viseLeTest } from '../../engine/talentsPossedes';
+import type { FaitAccompli } from '../../engine/actesReconnus';
+import { flowMuet, humanizeFlow } from '../codex/mots/flux';
+import { detailDeBranche } from '../effets/branches';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CumulsOpposes } from '../pendings/gels';
-import type { CascadeStepMeta } from '../pendings/etape';
 import type { Cloture } from '../pendings/cloture';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { porterOpsCtx } from '../effets/ops';
 import { jouerLesClotures } from '../effets/suites';
 import { journaliser } from '../combatLog';
-import { sortSEnPrendA } from '../infraction';
+import { agressionDe, sortSEnPrendA } from '../infraction';
 import { resoudreOppositionDeCascade } from '../jetDeLEtape';
 import { surfaceDuChoix } from '../surfaceDesJets';
 import { pushChoice } from '../rollSeam';
@@ -36,7 +50,7 @@ import { HORIZON_DE_BENEFICE } from '../monde/pesees';
 import { meilleureCible } from '../monde/valeurDUneManoeuvre';
 import { meilleurGroupe } from '../monde/vortex';
 import { faitsDuLieu } from '../faitsDuLieu';
-import { actorIn, acteursEnJeu } from '../monde/combatants';
+import { actorIn, acteursEnJeu, inBattleId } from '../monde/combatants';
 import { type Personne } from '../personneChoisie';
 import { campSpend, direAuJournal, spendableAdvantage } from './advantagePool';
 import { refusDeLaChance } from '../reserveCommune';
@@ -49,12 +63,13 @@ import { casesDansLaPortee } from '../../engine/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { resolveFormula, valeurAuDR, valeurSansTirage, type Referent } from '../../engine/formule';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
-import { t } from '../../i18n';
+import { deElide, t } from '../../i18n';
 import { depenserLaChance } from '../corruptionFlow';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsDuFlow, type ExecCtx } from './jetDuTestDeclenche';
 import { extendedTestStep } from '../../engine/testEtendu';
+import { type CascadeStepMeta } from '../pendings/metaDEtape';
 
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 export function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Extract<Cloture, { verbe: 'reprendreFlowDeCombat' }> {
@@ -222,4 +237,25 @@ export function ligneDeDesignation(cible: Combatant, personne: Pick<Personne, 'i
   return personne
     ? entreeDeFait(cible, { genre: 'designation', cible: cible.id, camp: campOf(cible), valeur: 0, designe: { quoi: 'personne', personne: { id: personne.id, nom: personne.label } } }, sourceDuLot(oc))
     : entreeDeSansObjet(dataLabel(nomDeSource(oc)), { motif: 'sansPersonneADesigner' });
+}
+
+/** Ce qu'une option offerte à `c`, celle qui décline (`decline`) ou une autre, engage : son effet `branche` en prose joueur (`detailDeBranche`), un Test
+ *  sous `cc` avec sa Difficulté et la Colère qu'il risque ; pour l'offre d'un `acte`, ce qu'elle dépense de sa période.
+ *  LDB 40 l.36, l.95 */
+export function detailDeLOffre(c: Combatant, decline: boolean, branche: Flow | undefined, cc: ConditionCtx, acte: ActeReconnu | undefined, cat: Catalogue): { detail?: string } {
+  if (branche?.kind !== 'test') return branche && !flowMuet(branche) ? detailDeBranche(branche, cat) : acte && decline ? { detail: t('offre.acte.non') } : {};
+  const { test } = branche;
+  const { difficulty } = resoudreFlowTest(test, { cc, sujet: c, catalogue: cat });
+  const dite = (f: Flow): string => (flowMuet(f) ? t('codex.flow.rien') : humanizeFlow(f, [], cat));
+  return { detail: [
+    t('offre.test', { sujet: deElide(testSkillLabel(test, cat) ?? t('codex.flow.unTest')), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)), ok: dite(branche.reussite), ko: dite(branche.echec) }),
+    ...(viseLeTest(TEST_DE_PRIERE, test, cat) && c.sinPoints ? [t('offre.colere', { n: c.sinPoints })] : []),
+    ...(acte ? [t('offre.acte.oui')] : []),
+  ].join(' ') };
+}
+
+/** Ce qu'accomplirait l'effet `flow` d'une option sous `ctx` : l'attaque gratuite qu'il accorde. LDB 40 l.25-31 */
+export function faitsDeLaGratuite(ctx: Pick<ExecCtx, 'get' | 'freeAttack'>, flow: Flow | undefined): FaitAccompli[] {
+  const cible = ctx.freeAttack && 'targetId' in ctx.freeAttack && flow && flowHasFreeAttack(flow) ? inBattleId(ctx.get().battle, ctx.freeAttack.targetId) : undefined;
+  return cible ? [agressionDe(cible)] : [];
 }

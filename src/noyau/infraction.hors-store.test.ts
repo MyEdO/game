@@ -375,7 +375,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().armerLAttaque('poste');
   }
 
-  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.35)', () => {
+  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.33)', () => {
     auMortier();
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);

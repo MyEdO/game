@@ -2,16 +2,13 @@
  * Couche `describe` du Codex — projette les données MÉCANIQUES d'une fiche (modificateurs passifs,
  * profil de manœuvre, effets déclenchés) en `CodexSection` lisibles. SOURCE UNIQUE réutilisée par
  * toutes les catégories porteuses (traits, mutations, qualités…) : enrichir une fiche = composer ces
- * sections, pas réécrire un rendu. Réutilise `opRows` (ref #495, renderer JOUEUR — chips codex-liées,
- * jamais le résumeur d'atelier `opSummary`), `humanizeCondition` (ref #495, renderer JOUEUR — jamais
- * le résumeur d'atelier `condSummary`).
+ * sections, pas réécrire un rendu. Réutilise `opRows` et `humanizeCondition`. #495
  */
 import type { CodexRow, CodexSection } from './fiche';
 import { opRows } from './opRows';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import {
   walkFlow,
@@ -25,6 +22,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
+import type { FlowADire } from './mots/feuilleDeBoucle';
 import { t } from '../../i18n';
 import {
   humanizeFlow,
@@ -35,6 +33,7 @@ import {
   precisionsDuJet,
   adversairesAuChoixDits,
   optionsDites,
+  combineDit,
 } from './mots/flux';
 import { humanizeFormula, formuleSignee } from './mots/nombres';
 import { humanizeOp } from './humanize';
@@ -63,7 +62,7 @@ export function careerGrantSection(ops: GameOp[] | undefined, title: string = t(
 }
 
 /** Résumé du détail technique d'un Flow d'effet. */
-function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): string {
+function flowSummary(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue): string {
   switch (f.kind) {
     case 'effet': return f.effet.type === 'ops' ? `${f.effet.ops.map((op) => humanizeOp(op, cat)).join(', ')}${dureeDeLaFeuille(f.effet, cat)}` : f.effet.type;
     case 'sequence': return f.etapes.map((s) => flowSummary(s, etats, cat)).filter(Boolean).join(' ; ');
@@ -74,6 +73,8 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'test': {
       const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test, etats, cat)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
+      const combine = combineDit(f, (branche) => flowSummary(branche, etats, cat), cat);
+      if (combine) return t('codex.tech.jetCombine', { ...combine, oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
@@ -120,7 +121,7 @@ export function effectsSection(effects: TriggeredEffect[] | undefined, etats: re
 
 /** Un `rollTable` se cache-t-il quelque part dans le Flow (n'importe quelle branche `effet`) ? Réutilise le
  *  walker générique `walkFlow` (ref #540) — jauge s'il y a une table à EXPANSER en rangées lisibles. */
-const flowHasRollTable = (f: Flow): boolean => {
+const flowHasRollTable = (f: FlowADire): boolean => {
   let found = false;
   walkFlow(f, (n) => {
     if (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'rollTable')) found = true;
@@ -131,7 +132,7 @@ const flowHasRollTable = (f: Flow): boolean => {
 /** Rangées structurées (chips codex-liées, tables `rollTable` EXPANSÉES) d'un Flow, branche par branche —
  *  ref #540 : seul canal de rendu Flow qui expose le CONTENU d'une table (le reste tient déjà dans la
  *  phrase humanisée `humanizeFlowSentence`, jamais dupliqué en chips pour les branches sans table). */
-function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] {
+function flowOpRows(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] {
   switch (f.kind) {
     case 'effet':
       return f.effet.type === 'ops' ? opRows(f.effet.ops, undefined, cat) : [];
@@ -151,6 +152,10 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       const rows: CodexRow[] = [];
       const succ = flowOpRows(f.reussite, etats, cat);
       if (succ.length) rows.push({ t: 'sub', label: t('codex.describe.reussite') }, ...succ);
+      for (const [voie, branche] of [[f.test, f.premiereSeule], [f.test.combined, f.secondeSeule]] as const) {
+        const seule = branche ? flowOpRows(branche, etats, cat) : [];
+        if (voie && seule.length) rows.push({ t: 'sub', label: t('codex.describe.seule', { competence: testSkillLabel({ skill: voie.skill, characteristic: voie.characteristic }, cat) ?? '' }) }, ...seule);
+      }
       const fail = flowOpRows(f.echec, etats, cat);
       if (fail.length) rows.push({ t: 'sub', label: t('codex.describe.echec') }, ...fail);
       return rows;
@@ -170,7 +175,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
 
 /** Effet MÉCANIQUE d'un Sort (`Flow` éditable : effet/si/test) → section lisible (réutilise `flowSummary`).
  *  Source unique de la projection des effets de sort au Codex (≠ desc narrative). Vide → null. */
-export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDeclare[], title: string = t('codex.describe.effetMecanique'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
+export function spellFlowSection(flow: FlowADire | undefined, etats: readonly EtatDeclare[], title: string = t('codex.describe.effetMecanique'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!flow) return null;
   const human = humanizeFlowSentence(flow, etats, cat);
   const tech = flowSummary(flow, etats, cat);

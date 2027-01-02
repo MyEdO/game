@@ -1,7 +1,7 @@
 /**
  * #1882 — UNE dérivation entité → adversaire (`noyau/monde/sceneNpc.ts`), lue par le combat (`ficheDEntite`,
  * `combat/ouverture.ts` › spawn de rencontre) et par les lecteurs hors combat (`sceneNpc` : taverne,
- * marchandage `BargainModal.tsx`, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
+ * marchandage, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
  *  · UN nom : celui que l'entité donne, sur les deux chemins.
  *  · Une réf. de personnage MORTE (scène vivante de l'éditeur, que la porte `parseProject` n'a pas vue)
  *    ne donne AUCUNE fiche : aucun lecteur ne reçoit un mannequin, chacun DIT le refus.
@@ -69,7 +69,7 @@ describe('#7426 — le PNJ que l’auteur dit important (`SceneEntity.important`
   it('enrôlé dans une rencontre, il échappe à la Mort subite ; son semblable sans le champ y est sujet (LDB 18 l.46)', () => {
     const brigand = (id: string, x: number): SceneEntity => ({ id, kind: 'personnage', pos: { x, y: 4 }, creature: { id: 'humain' } });
     const auteur = emptyScene('embuscade', 8, 8, get().catalogue);
-    auteur.entities.push({ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { ...brigand('chef', 4), important: true }, brigand('sbire', 6), { ...brigand('ennemi-jure', 5), nemesis: true });
+    auteur.entities.push({ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { ...brigand('chef', 4), important: true }, { ...brigand('sbire', 6), meurtSubitement: true }, { ...brigand('ennemi-jure', 5), nemesis: true });
     auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'chef' } }, { entityId: { id: 'sbire' } }, { entityId: { id: 'ennemi-jure' } }] }];
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) as Combatant[] });
     get().lancerLaScene(auteur);
@@ -77,6 +77,7 @@ describe('#7426 — le PNJ que l’auteur dit important (`SceneEntity.important`
     const sujet = (id: string) => usesSuddenDeath(get().battle!.combatants.find((c) => c.id === id)!, get().catalogue);
     expect([sujet('chef'), sujet('sbire'), sujet('ennemi-jure')], 'une némésis est un PNJ important (LDB 14 l.205)').toEqual([false, true, false]);
     expect(['chef', 'sbire', 'ennemi-jure'].map((id) => gainDeLaVictoire(get().battle!.combatants.find((c) => c.id === id)!))).toEqual([1, 0, 2]);
+    expect(['chef', 'sbire', 'ennemi-jure'].map((id) => get().battle!.combatants.find((c) => c.id === id)!.meurtSubitement), 'l’issue de la Mort subite se lit sur l’entité (LDB 18 l.46)').toEqual([undefined, true, undefined]);
   });
 });
 

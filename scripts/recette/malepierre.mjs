@@ -115,7 +115,7 @@ const debordements = (page) => page.evaluate(() => {
       if (horsDeSaFenetre(e, r)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
-      for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
+      for (let p = e; p !== cadre; p = p.parentElement) if (/hidden|clip/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
       textes.push({ dit, r, e: n.parentElement })
     }
   }
@@ -260,7 +260,7 @@ async function entrer(page, clic, par) {
 
 /** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
 async function fonderLaBande(page, clic, faction, due) {
-  await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
+  await clic(`${JOUEUR} .gs-offres [data-regarde="faction/${faction}"]`)
   await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]`)
   if (due) await clic('.gs-guide [data-guide="passer"]')
   await toutTient(page, 'le choix du niveau')
@@ -271,14 +271,14 @@ async function fonderLaBande(page, clic, faction, due) {
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
-  const ecus = page.locator(`${JOUEUR} .gs-rang-d-ecus button`)
+  const ecus = page.locator(`${JOUEUR} .gs-offres button`)
   await ecus.first().waitFor()
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
     await ecus.nth(i).click()
     await toutTient(page, `la faction ${i + 1}`)
   }
-  await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/bande-de-mordheim"]`)
+  await clic(`${JOUEUR} .gs-offres [data-regarde="faction/bande-de-mordheim"]`)
   await clic(`${JOUEUR} .gs-faction [data-id="choisir/bande-de-mordheim"]`)
   await page.locator('.gs-guide [data-guide="passer"]').waitFor()
   await toutTient(page, 'la carte de la semaine 0')
@@ -400,7 +400,7 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     },
     presser: (libelle) => page.locator(`${JOUEUR} .gs-table > footer`).getByRole('button', { name: libelle }).click(),
     choisir: async (faction) => {
-      await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
+      await clic(`${JOUEUR} .gs-offres [data-regarde="faction/${faction}"]`)
       await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`)
     },
     fonder: async (membres) => {
@@ -542,8 +542,8 @@ async function enLigne() {
     await marc.clic(`${JOUEUR} [data-jeu*="decouverte"]`)
     await marc.photo('difficulte')
     await marc.choisir('repurgateurs')
-    await anna.page.locator(`${JOUEUR} .gs-rang-d-ecus em`).filter({ hasText: 'Marc' }).waitFor()
-    await anna.clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${FACTION}"]`)
+    await anna.page.locator(`${JOUEUR} .gs-offres small`).filter({ hasText: 'Marc' }).waitFor()
+    await anna.clic(`${JOUEUR} .gs-offres [data-regarde="faction/${FACTION}"]`)
     await anna.ecran('faction')
     await anna.choisir(FACTION)
     await carl.choisir('soeurs-de-sigmar')

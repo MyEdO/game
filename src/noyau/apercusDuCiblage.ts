@@ -20,14 +20,14 @@ import { viseLesMorts } from '../engine/spellRange';
 import { type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { type Pt } from './monde/path';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { sceneMetresPerTile, echelleDe } from '../geometry/grid';
 import { corpsDe, directionDesCorps } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes, piecesDuBord } from './monde/shipBattery';
-import { motifDeSeparation, serveTargetPoste } from './monde/shipPostes';
+import { motifDeSeparation, serveTargetPoste, isPassengerInBattle, shipOfCrew } from './monde/shipPostes';
 import { spellAffinity } from '../engine/polariteDesOps';
 import { campOf } from '../engine/relations';
 import { inBattleId } from './monde/combatants';
@@ -46,6 +46,10 @@ import { piecesQuiTirent } from './combat/meteo';
 import { selectedAttackOption } from './combatManeuvers';
 import { type AttackOption } from './effetsDeManoeuvre';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
+import { seLargue } from '../engine/weaponGroup';
+import { equipageAbstrait } from './shipCrew';
+import { distanceEnMots } from './codex/mots/conditions';
 
 export type HoverTargeting =
   | { kind: 'none' }
@@ -61,7 +65,7 @@ export type HoverTargeting =
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
    *  (`AttackPreview.blocked` à `'temps'`) ; `cibleInattaquable` = le temps de la cible est suspendu (ADE3 47 l.57) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun
    *  soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'cibleInattaquable' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'cible-imposee' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'cibleInattaquable' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'cible-imposee' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' | 'structureInentamable' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
@@ -89,7 +93,7 @@ export type HoverTargeting =
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
- *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 052 l.31, l.35 */
+ *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 052 l.29, l.33 */
 function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
   const { battle } = get();
   const cat = catalogueDu(get());
@@ -106,21 +110,30 @@ function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], tar
  * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.196-204 ; MDG 73 l.73
  */
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', directionDesCorps(get().scene, corpsDe(ship)!, corpsDe(target)!, catalogueDu(get())))):
-  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } {
+  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps' | 'cibleInattaquable'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
+  const combattants = s.battle?.combatants ?? [];
+  if (isPassengerInBattle(target, combattants, isMerScene(s.scene), cat))
+    return { reason: 'cibleInattaquable', refus: { motif: 'bordeeSurPassager', qui: nomDe(target), navire: nomDe(garanti(shipOfCrew(combattants, target.id), target.id, 'navire du passager')) } };
   const chargees = bearingPostes(ship, side); // MDG 57 l.37
-  if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  if (!chargees.length) {
+    const montees = (ship.postes ?? []).filter((p) => p.side === side && !seLargue(p.item, cat));
+    const coincee = montees.find((p) => p.loaded !== false && p.minuterie); // DPG 30 l.165-167
+    if (coincee?.minuterie) return { reason: 'arc', refus: { motif: 'pieceCoincee', arme: dataLabel(coincee.item.label), rounds: coincee.minuterie.rounds } };
+    return { reason: 'arc', refus: { motif: montees.length ? 'bordeeDechargee' : 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  }
   const quiTirent = piecesQuiTirent(get, ship, side);
   if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
   const eaux = quiTirent.flatMap((p) => { const motif = motifDeSeparation(s.battle?.combatants ?? [], ship, target, cat, p.item.uid); return motif === 'enPlongee' || motif === 'cibleHorsDeLEau' ? [motif] : []; });
   if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
+  const abstrait = equipageAbstrait(get, ship);
   const distance = distanceDeCombat(s.scene, ship, target, cat, voileDuLieu(s, ship));
   const metres = sceneMetresPerTile(s.scene);
   const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
-    const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const portee = porteeDeLaPiece(ship, poste, crew, abstrait, cat);
     const bande = portee ? rangeBandId(distance, portee, metres, ship, target, cat) : undefined;
     return bande === null ? [] : [{ poste, tropProche: !!portee && !!poste.item.minRangeBand && belowMinRangeBand(distance, portee, poste.item.minRangeBand, metres, ship, target, cat) && rangeBandName(distance, portee, metres, ship, target, cat) }];
   });
@@ -131,18 +144,29 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 72 l.34
-  if (!piecesDuBord(s.scene, s.battle, ship, postes, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
+  if (!piecesDuBord(s.battle, ship, postes, abstrait, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
   return { postes };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
- *  du bord porte ET la cible est à portée (`batteryBlock`, même mesure qu'au commit). */
+ *  du bord porte ET la cible est à portée (`batteryBlock`, même mesure qu'au commit) ; son titre dit le bord, la distance
+ *  et la bande de portée de chaque pièce. LDB 62 l.196-204 */
 export function batteryAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if ('refus' in block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
-  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.bordee', { bord: t(`bord.${side}`) }), skill: t('fenetre.tirDeBatterie'), base: 0, mod: 0, dmg: null };
+  const s = get(), cat = catalogueDu(s);
+  const side = targetArc(capEnCombat(s, active.id) ?? 'N', directionDesCorps(s.scene, corpsDe(active)!, corpsDe(target)!, cat));
+  const crew = (s.battle?.combatants ?? []).filter((c) => active.crewIds?.includes(c.id));
+  const abstrait = equipageAbstrait(get, active);
+  const distance = distanceDeCombat(s.scene, active, target, cat, voileDuLieu(s, active));
+  const bandes = new Set(block.postes.flatMap((poste) => {
+    const portee = porteeDeLaPiece(active, poste, crew, abstrait, cat);
+    const bande = portee === null ? null : rangeBandName(distance, portee, sceneMetresPerTile(s.scene), active, target, cat);
+    return bande === null ? [] : [bande];
+  }));
+  const portee = [distanceEnMots(distance, echelleDe(s.scene)), ...bandes].join(', ');
+  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.bordee', { bord: t(`bord.${side}`), portee }), skill: t('fenetre.tirDeBatterie'), base: 0, mod: 0, dmg: null };
 }
 
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
@@ -190,8 +214,7 @@ export function castAffordance(get: Get, active: Combatant, target: Combatant): 
  *
  * PRÉDICAT UNIQUE, consommé par le réticule (`attackAffordance`) ET par l'aperçu d'attaque de la
  * projection (`apercuDuPreview`, lu par `apercuDe`) : sans lui, chacun tenait SA liste de `targeting`,
- * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait — mesuré sur l'Empoignade
- * (Test opposé de FORCE, `LDB 14 l.159`) : réticule « Empoignade · Force » sans Difficulté, aperçu « Intermédiaire (+0) ».
+ * et l'aperçu nommait une Difficulté d'arme là où le réticule se taisait (Empoignade, `LDB 14 l.159`).
  * Les gestes qui n'en sont PAS : servir une pièce (on rejoint une équipe),
  * zone (Souffle/Vomi/Langue/Regard), « Au contact » (Corps à corps opposé, `LDB 62 l.174`) et
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.

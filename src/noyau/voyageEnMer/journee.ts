@@ -63,7 +63,6 @@ import { exposureFirstFailChars } from '../../engine/exposure';
 import { JOURS_ENTRE_EVENEMENTS_DE_BORD, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
 import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
 import { enjeuDuTirage } from '../rangeesDeTable';
-import { shipHasNavalTrait, hullNavalTraits } from '../../engine/navalTraits';
 import { traverseeCommandee } from '../voyageCadence';
 import type { VoyageCadence } from '../voyageCadence';
 import { estCompetenceDePropulsion, UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
@@ -75,8 +74,8 @@ import { cloturer, confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { walkConditionLeaves } from '../../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Cloture } from '../pendings/cloture';
-import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
 import {
@@ -109,10 +108,10 @@ import { effectiveSeaM } from './perils';
 import { ECHOUE, perilDeLEtat } from './etatDePeril';
 import { patchSea, noteSeaLine, log, meteoDuJour, tell } from './journal';
 import { etapeDeDegagement } from './avaries';
-import { entrainerDansLeDetroit, poserLaDeriveSousLeVent, millesDuCourant } from './detroit';
+import { entrainerDansLeDetroit, poserLaDeriveSousLeVent, porteUneAncre, millesDuCourant } from './detroit';
 import { buildVoyageCrewStep } from './equipage';
 import { buildForcePaceStep } from './allure';
-import { buildProgressionChoiceStep, openSeaHalt } from './poursuite';
+import { buildAnchorChoiceStep, buildProgressionChoiceStep, openSeaHalt } from './poursuite';
 import {
   buildSeaPlan,
   dureeDeTraversee,
@@ -198,8 +197,7 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   const eff = effectiveSeaM(get);
   if (arrete) {
     patchSea(get, set, { milesToday: 0, effMToday: 0, causeDuJour: { cause: 'avaries' } });
-    if (eff.affaler) poserLaDeriveSousLeVent(get, set);
-    return buildPostProgressionSteps(get);
+    return eff.affaler ? etapesSousLeVent(get, set) : buildPostProgressionSteps(get);
   }
   if (eff.affaler) {
     patchSea(get, set, { sailsDown: true });
@@ -208,21 +206,14 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   }
   // 3. Progression du jour : MDG 73 l.7-11 ; MDG 78 l.77. Encalminé : MDG 63 l.132-134. Voiles
   // affalées : MDG 63 l.130.
-  const plan = get().travelPlan!;
-  const sea = plan.sea!;
-  const effAfterAffaler = effectiveSeaM(get);
-  if (sea.sailsDown || effAfterAffaler.m === null) {
-    const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
-    if (!sea.sailsDown) {
-      // MDG 63 l.134 ; sea-navigation.json `vent.encalmine.maison`
-      const cat = get().catalogue;
-      patchSea(get, set, {
-        milesToday: 0,
-        causeDuJour: anchored ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(sectionDuVent(cat).encalmine.currentM, true, 0, cat)) },
-      });
-    } else {
-      poserLaDeriveSousLeVent(get, set);
-    }
+  if (get().travelPlan!.sea!.sailsDown) return [...steps, ...etapesSousLeVent(get, set)];
+  if (effectiveSeaM(get).m === null) {
+    // MDG 63 l.134 ; sea-navigation.json `vent.encalmine.maison`
+    const cat = get().catalogue;
+    patchSea(get, set, {
+      milesToday: 0,
+      causeDuJour: porteUneAncre(get) ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(sectionDuVent(cat).encalmine.currentM, true, 0, cat)) },
+    });
     steps.push(...buildPostProgressionSteps(get));
     return steps;
   }
@@ -241,6 +232,15 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
+}
+
+/** Le jour sous le vent, voiles affalées : l'Ancre ou la dérive au choix (`buildAnchorChoiceStep`), sinon l'Ancre d'un navire qui la
+ *  porte et la dérive de qui n'en a pas, puis le reste du jour. MDG 63 l.130 */
+function etapesSousLeVent(get: Get, set: Set): BuiltCascadeStep[] {
+  const choix = buildAnchorChoiceStep(get);
+  if (choix) return [choix];
+  poserLaDeriveSousLeVent(get, set, porteUneAncre(get));
+  return buildPostProgressionSteps(get);
 }
 
 /** Appareille en TRAVERSÉE RAPIDE (MDG 78 l.21-37) : construit un plan `sea.fast` (jamais la boucle jour par
@@ -396,7 +396,7 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (vessel?.daysToEvent === undefined) {
     return dieStep({
       id: PROCHAIN_EVENEMENT, kind: PROCHAIN_EVENEMENT, worldOwner: true, icon: 'voyage/vague', label: t('step.seaNextEvent'),
-      spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: 'jour(s)',
+      spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: t('jet.unite.jours'),
     });
   }
   return vessel.daysToEvent > 0 ? undefined : calculDeLHumeur(get, SEA_BOARD_EVENT_KIND);
@@ -431,7 +431,7 @@ export function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUME
 /** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 78 l.28, MDG 79 l.11, l.50 */
 export const TIRAGES_SOUS_HUMEUR = {
   [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
-  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
+  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, meta.crewDR ?? 0),
   [EVENEMENT_DE_PORT]: (get, meta) => tirageDeLEvenementDePort(get, meta.relache === true),
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
@@ -487,7 +487,7 @@ function reprendreLaJourneeDeMer(get: Get, set: Set): BuiltCascadeStep[] {
   return etapesApresLesPerils(get, set, []);
 }
 
-/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.410 ; HEPG 46 l.83 */
+/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.408 ; HEPG 46 l.83 */
 export function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
   const faveur = reglerLesFacteursDuBord(get, set);
   return faveur ? [faveur] : buildSeaDayCascade(get, set);

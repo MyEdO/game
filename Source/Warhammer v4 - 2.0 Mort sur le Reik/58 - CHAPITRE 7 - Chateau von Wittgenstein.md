@@ -22,11 +22,9 @@ Le château Wittgenstein n'a jamais été attaqué, et ses occupants n'ont aucun
 
 Ils donnent l'alarme dès qu'ils se font attaquer. Cela pousse les gardes postés ailleurs à les rejoindre pour les assister, sous le commandement de Doppler ou de l'un des sergents. En l'absence de sergent ou d'officier, les gardes ne viendront pas en renfort, mais se prépareront à défendre leur position.
 
-Le lieutenant Doppler et ses sergents suivent une stratégie de défense classique. D'abord, ils vont renforcer les défenses la porte principale. Si cela n'est pas suffisant, ils envoient des gardes dans la barbacane pour tirer sur les attaquants par-derrière. Si la porte principale tombe, les gardes se replient vers la porte extérieure, puis dans la tour de garde, et enfin
+Le lieutenant Doppler et ses sergents suivent une stratégie de défense classique. D'abord, ils vont renforcer les défenses la porte principale. Si cela n'est pas suffisant, ils envoient des gardes dans la barbacane pour tirer sur les attaquants par-derrière. Si la porte principale tombe, les gardes se replient vers la porte extérieure, puis dans la tour de garde, et enfin vers la porte intérieure. Si la porte intérieure tombe, les gardes perdront leur résolution et fuiront. Ils ne continueront à se battre que si Doppler ou l'un des sergents arrive à les motiver.
 
-<span id="page-84-0" data-folio="85"></span>vers la porte intérieure. Si la porte intérieure tombe, les gardes perdront leur résolution et fuiront. Ils ne continueront à se battre que si Doppler ou l'un des sergents arrive à les motiver.
-
-Enfin ça, c'est la théorie. En pratique, il faut 20 Rounds après une alarme pour que les gardes qui étaient dans le donjon se rassemblent dans la lice et se dirigent vers la porte principale. Si, comme le prévoit le plan de Sigrid, les hors-la-loi et les aventuriers arrivent directement par la lice, cela désarçonnera les gardes, qui se replieront dans le donjon en attendant que Doppler jauge la situation. Doppler a deux priorités : empêcher les assaillants d'ouvrir la porte et d'atteindre la haute lice.
+<span id="page-84-0" data-folio="85"></span>Enfin ça, c'est la théorie. En pratique, il faut 20 Rounds après une alarme pour que les gardes qui étaient dans le donjon se rassemblent dans la lice et se dirigent vers la porte principale. Si, comme le prévoit le plan de Sigrid, les hors-la-loi et les aventuriers arrivent directement par la lice, cela désarçonnera les gardes, qui se replieront dans le donjon en attendant que Doppler jauge la situation. Doppler a deux priorités : empêcher les assaillants d'ouvrir la porte et d'atteindre la haute lice.
 
 ### **Position des gardes**
 

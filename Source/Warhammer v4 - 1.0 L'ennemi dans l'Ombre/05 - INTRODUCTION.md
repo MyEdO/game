@@ -100,11 +100,9 @@ Quand vous menez une campagne, votre plus grand défi est de maintenir les Perso
 
 Il peut s'agir d'un exercice délicat : préparez-vous à répondre aux attentes des joueurs s'ils font quelques détours. Cela demande de réagir vite et d'improviser, mais si vous avez une connaissance approfondie de l'univers de jeu, il peut être amusant d'organiser une session « sans filet » de temps à autre. D'autres groupes préfèrent le style « bac à sable », plutôt que celui qui consiste à suivre un parcours préétabli : ils explorent le monde à leur guise et s'arrêtent dès que quelque chose retient leur attention. Cette façon de jouer est tout aussi valable que les autres.
 
-Des options sont fournies pour gérer les joueurs vagabonds, ainsi que des moyens de les ramener à l'intrigue principale si nécessaire. Bien que la trame principale de la campagne comporte quelques éléments clés, tout comme un trajet comporte des points de passage obligés, il existe de nombreux chemins pour aller de l'un à l'autre. **L'Ennemi dans l'Ombre** commence par un voyage, mais des possibilités sont offertes pour permettre aux joueurs de l'effectuer comme bon leur
+Des options sont fournies pour gérer les joueurs vagabonds, ainsi que des moyens de les ramener à l'intrigue principale si nécessaire. Bien que la trame principale de la campagne comporte quelques éléments clés, tout comme un trajet comporte des points de passage obligés, il existe de nombreux chemins pour aller de l'un à l'autre. **L'Ennemi dans l'Ombre** commence par un voyage, mais des possibilités sont offertes pour permettre aux joueurs de l'effectuer comme bon leur semble. Par la suite, le jeu devient plus libre, ce qui permet aux Personnages de suivre leur propre voie, une fois en possession des premiers indices amorçant l'aventure.
 
-<span id="page-7-0" data-folio="7"></span>semble. Par la suite, le jeu devient plus libre, ce qui permet aux Personnages de suivre leur propre voie, une fois en possession des premiers indices amorçant l'aventure.
-
-## **Faites-en votre campagne**
+## <span id="page-7-0" data-folio="7"></span>**Faites-en votre campagne**
 
 Avant tout, ne vous sentez pas limité par le contenu de ces pages. Il n'y a pas de bonne ou de mauvaise façon de jouer cette campagne : le jeu de rôle est un média interactif, et les joueurs façonnent l'histoire tout autant que le MJ et les auteurs. La plupart des MJ expérimentés s'accordent à dire qu'il est impossible de prévoir ce que fera un groupe de joueurs, même dans les situations les plus simples. Devoir improviser en réponse à tout ce que les joueurs font faire à leurs Personnages, tout en leur faisant passer un bon moment, constitue une partie du défi, et du plaisir, du rôle de MJ.
 
@@ -162,11 +160,9 @@ Les mutants, par exemple, représentent une menace pour l'Empire comme pour tout
 
 **L'Ennemi Intérieur** fait partie du courant *low dark fantasy*, ou *fantasy sale* comme nous l'appelions avant que ces termes soient inventés. Les Personnages de **WFJDR** n'ont bien souvent pas grand-chose d'héroïque si on les compare à leurs dangereux homologues issus d'autres jeux médiévaux fantastiques. Au lieu de tours rutilantes faites de pierres enchantées, les bâtiments de l'Empire sont dotés de colombages et se serrent les uns contre les autres comme dans les villes de l'Europe du Moyen-Âge. La magie existe dans ce monde, mais elle est rare, et il est dangereux de l'utiliser. Des monstres vivent dans les zones sauvages qui séparent les îlots de civilisation, mais les ennemis les plus dangereux sont souvent les voisins d'à côté, pour des raisons bien humaines.
 
-Là où les autres aventures se déroulent d'ordinaire par un temps idéal dans un décor ressemblant à un parc, l'Empire est un endroit
+Là où les autres aventures se déroulent d'ordinaire par un temps idéal dans un décor ressemblant à un parc, l'Empire est un endroit où il pleut fréquemment, parfois pendant des heures ou des jours, et généralement aux moments les moins propices. Les routes deviennent alors des bourbiers impraticables et la boue colle aux bottes, tandis que le froid et l'humidité s'infiltrent de manière déprimante jusqu'aux os du plus courageux des aventuriers.
 
-<span id="page-9-0" data-folio="9"></span>où il pleut fréquemment, parfois pendant des heures ou des jours, et généralement aux moments les moins propices. Les routes deviennent alors des bourbiers impraticables et la boue colle aux bottes, tandis que le froid et l'humidité s'infiltrent de manière déprimante jusqu'aux os du plus courageux des aventuriers.
-
-## **Humour et horreur**
+## <span id="page-9-0" data-folio="9"></span>**Humour et horreur**
 
 Bien qu'absente de la plupart des jeux se déclarant comme appartenant à la *low* ou à la *dark fantasy,* l'humour est une composante essentielle de la *fantasy sale*. Bien avant **WFJDR**, le jeu de figurines **Warhammer** de Games Workshop en comportait déjà beaucoup, le plus souvent sous la forme de noms rigolos et de références à peine voilés à la culture pop et aux évènements du moment. **WFJDR** perpétue la tradition, et a démontré que les éléments comiques apportaient une saveur unique et un contrepoint parfait au désespoir du monde et à l'horreur cosmique que représente la lutte contre le Chaos.
 

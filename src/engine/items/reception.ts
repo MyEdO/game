@@ -13,17 +13,20 @@ import type { Applique } from '../faits';
 import type { SourceDuFait } from '../journal';
 import { unitesDeLObjet } from './inventaire';
 import { poserLInventaire } from './pose';
+import { canStow } from './contenants';
 import { defaultContainerFor } from './rangement';
 import { armuresSousLesRegles, recomputeLoadout, setCompatibleAvecSangle, objetDeSlot } from './armesDuPorteur';
 import { activeLoadout, casesDeMain, deuxMainsUtilisables, loadoutSetSlot } from './lots';
 import { mainsDuPorteur, setADeuxMains, isOffHandEligible } from './maniement';
 
-/** Auto-rangement (#204) : à l'ACQUISITION d'un objet, pose `it.inside` sur son contenant par défaut
- *  (`defaultContainerFor`) s'il y en a un — sinon `it` reste porté/en vrac. JAMAIS pour un objet ÉQUIPÉ
+/** Auto-rangement (#204) : à l'ACQUISITION d'un objet, le laisse dans le contenant de `c` où il naît (`inventaireDesDotations`),
+ *  s'il y tient (`canStow`), sinon pose `it.inside` sur son contenant par défaut (`defaultContainerFor`) s'il y en a un — sinon `it` reste porté/en vrac. JAMAIS pour un objet ÉQUIPÉ
  *  explicitement par l'appelant (le port choisi prime). SOURCE UNIQUE : à appeler juste après avoir
  *  poussé `it` dans `c.items`, avant `recomputeLoadout`. */
 export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   if (it.equipped) return;
+  const autres = { items: c.items?.filter((i) => i.uid !== it.uid) };
+  if (it.inside && canStow(autres, it, it.inside, cat)) return;
   const uid = defaultContainerFor(c, it, cat);
   if (uid) it.inside = uid;
 }
@@ -36,7 +39,7 @@ export function rangerSonVrac(c: Combatant, cat: Catalogue = catalogueDuProcessu
   for (const it of c.items ?? []) if (!it.inside && !it.horsDuMonde && !it.container && !it.money && !AU_COTE.has(it.kind)) autoStowNewItem(c, it, cat);
 }
 
-/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.449 */
+/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.447 */
 function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void {
   const restent = it.enchants?.filter((x) => !x.passager || c.activeEffects?.some((e) => e.enchantRef?.enchantId === x.id));
   if (restent?.length === it.enchants?.length) return;

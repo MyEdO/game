@@ -25,6 +25,7 @@ import type { ActionsDeMarche } from './marcheDuGroupe';
 import type { ActionsDesLieutenants } from './lieutenantsFlow';
 import type { ActionsDeLaPrime } from './prime';
 import type { ActionsDuDeploiement } from './deploiement';
+import type { ActionsDesPieges } from './pieges';
 import type { ActionsDeLaProgression } from './progressionDOffice';
 import type { ActionsDuReseau } from './reseau';
 import type { ActionsDuContenuDuProjet } from './contenuDuProjet';
@@ -77,8 +78,6 @@ import type { ActionsDuMarcheTerrestre } from './landMarketFlow';
 export type HorsDesignation<T> = T;
 /** L'Indice d'intérêts d'un placement en banque, choisi entre 1 et 10 (LDB 23 l.166). */
 export type IndiceDePlacement = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-/** Un pas relatif au cap du meneur (`avancerDUnPas`). */
-export type PasRelatif = 'avant' | 'arriere' | 'gauche' | 'droite';
 
 /** Les gestes de la BARRE de l'actif (#3610) : chacun est le verbe qu'une offre du registre déclare (`ENTREES_PAR_RUN`,
  *  `verbesDeLaBarre.ts`), et nul autre geste ne le joue. Le refus de son geste le juge (`refusDuGeste`), dont l'offre
@@ -95,14 +94,14 @@ export interface ActionsDuNoyau extends
   VerbesDeJet, VerbeDeReglage, VerbeDeChoix, VerbesDeLaBarre, GestesDEquipement, GestesDuTour, GestesDuChamp, GestesDeMagie,
   SortieDeLaBarre, SortieDeFenetre, ValidationDeFenetre, ActionsDeCampagne, ActionsDesFaveurs, ActionsDuGroupe,
   ActionsDeBatailleDeMasse, ActionsDInterlude, ActionsDeLaCreation, ActionsDeLOffre, ActionsDeMarche, ActionsDesLieutenants,
-  ActionsDeLaPrime, ActionsDuDeploiement, ActionsDeLaProgression, ActionsDuReseau, ActionsDuContenuDuProjet, ActionsDeLEcriture,
-  ActionsDuPrisme, ActionsDeLaCharge, ActionsDeLObjetPrevu, ActionsDuPlan, ActionsDInteraction, ActionsDeFranchissement,
-  ActionsDesSites, ActionsDuMarchand, ActionsDeTaverne, ActionsDeReparation, ActionsDuMecanisme, ActionsDuMedecin,
-  ActionsDuRepos, ActionsDHorloge, ActionsDuTourDeCampagne, ActionsDeLaGarde, ActionsDuChantier, ActionsDesChefsDePoste,
-  ActionsDuConseil, ActionsDesCaptifs, ActionsDuCoffre, ActionsDesAccords, ActionsDesChefs, ActionsDuSiege, ActionsDeLaSolde,
-  ActionsDeLHumeur, ActionsDuVoyage, ActionsDesSecours, ActionsDeLaSuite, ActionsDesPreparatifs, ActionsDuLieu, ActionsDuBillet,
-  ActionsDesPostesDeVoyage, ActionsDeLEquipage, ActionsDesPossessions, ActionsDuNavireDeCampagne, ActionsDeLEchangeDePiece,
-  ActionsDuPort, ActionsDesActivitesEnMer, ActionsDeLaPlongee, ActionsDuVoyageEnMer, ActionsDuMarcheTerrestre {}
+  ActionsDeLaPrime, ActionsDuDeploiement, ActionsDesPieges, ActionsDeLaProgression, ActionsDuReseau, ActionsDuContenuDuProjet,
+  ActionsDeLEcriture, ActionsDuPrisme, ActionsDeLaCharge, ActionsDeLObjetPrevu, ActionsDuPlan, ActionsDInteraction,
+  ActionsDeFranchissement, ActionsDesSites, ActionsDuMarchand, ActionsDeTaverne, ActionsDeReparation, ActionsDuMecanisme,
+  ActionsDuMedecin, ActionsDuRepos, ActionsDHorloge, ActionsDuTourDeCampagne, ActionsDeLaGarde, ActionsDuChantier,
+  ActionsDesChefsDePoste, ActionsDuConseil, ActionsDesCaptifs, ActionsDuCoffre, ActionsDesAccords, ActionsDesChefs, ActionsDuSiege,
+  ActionsDeLaSolde, ActionsDeLHumeur, ActionsDuVoyage, ActionsDesSecours, ActionsDeLaSuite, ActionsDesPreparatifs, ActionsDuLieu,
+  ActionsDuBillet, ActionsDesPostesDeVoyage, ActionsDeLEquipage, ActionsDesPossessions, ActionsDuNavireDeCampagne,
+  ActionsDeLEchangeDePiece, ActionsDuPort, ActionsDesActivitesEnMer, ActionsDeLaPlongee, ActionsDuVoyageEnMer, ActionsDuMarcheTerrestre {}
 
 /** Un geste écrit en verbe du noyau et ses arguments, tel qu'un hôte le joue. */
 export interface GesteDuNoyau {

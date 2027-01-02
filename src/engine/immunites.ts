@@ -12,7 +12,7 @@ export function immuniteAuCoup(
   cible: Pick<Combatant, 'traits'>, arme: Weapon | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | undefined {
   if (!arme) return undefined;
-  return immunityTypes(cible.traits, cat).find((type) => {
+  return immunityTypes(cible, cat).find((type) => {
     const coups = entreeDe('damageTypes', type, cat)?.coups;
     return !!coups && (
       !!coups.qualities?.some((id) => hasQuality(arme, id, cat))
@@ -23,5 +23,5 @@ export function immuniteAuCoup(
 
 /** `c` ne reçoit-il aucune Blessure critique ? EERC 030 l.17 ; EDO 82 l.57 */
 export function immuniseAuxCritiques(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return immunityTypes(c.traits, cat).some((type) => !!entreeDe('damageTypes', type, cat)?.critiques);
+  return immunityTypes(c, cat).some((type) => !!entreeDe('damageTypes', type, cat)?.critiques);
 }

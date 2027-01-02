@@ -17,12 +17,13 @@ import { conditionGating } from './porteeDUnTest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /** Un id venu d'HORS du corpus (save, `localStorage`) : le type le refuse, le registre le refuse au runtime. */
 const INCONNU = idDeFixture('regleOptionnelle', 'id-hors-registre');
 const REGLE_INCONNUE = t('refus.regleOptionnelleInconnue', { id: INCONNU });
 const ETAT_INCONNU = t('etats.inconnu', { id: INCONNU });
-const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: elanFixe(0), conditions } as unknown as Combatant);
+const porteur = (conditions: { id: string; value: number }[] = []): Combatant => (combattantDeTest({ id: 'c', label: 'C', advantage: elanFixe(0), conditions }));
 
 describe('policy — un id de règle hors du registre lève', () => {
   const connue = OPTIONAL_RULES[0];

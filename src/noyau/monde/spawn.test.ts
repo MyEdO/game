@@ -287,7 +287,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     }
   });
 
-  it('MCLB 20 l.113 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
+  it('MCLB 20 l.111-113 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
     const c = spawnEnemy({ ref: 'marta-gerbenshreiber' }, 'marta', undefined, sourceDeLaGraine, undefined, cat);
     const veste = c.items?.find((it) => it.trappingId === 'veste-de-cuir');
     const massue = c.items?.find((it) => it.trappingId === 'massue');
@@ -309,7 +309,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 });
   });
 
-  it('ZI 44 l.55 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
+  it('ZI 44 l.53 : le Technomage tient son jezaïl à l’apparition et garde la Malelame dans une autre panoplie', () => {
     const c = spawnEnemy({ ref: 'technomage' }, 'technomage', undefined, sourceDeLaGraine, undefined, cat);
     const jezail = c.items?.find((it) => it.trappingId === 'jezail-a-malepierre');
     const malelame = c.items?.find((it) => it.trappingId === 'malelame-a-une-main');
@@ -499,7 +499,7 @@ describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DS
     ])('un Trait %s confère le sien', (_cas, traits, extras) => {
       const c = ne(traits, extras);
       expect(portes(c)).toEqual([GARDE.id, TERRITOIRE.id]);
-      expect(isTerritorial(c.traits, livre)).toBe(true);
+      expect(isTerritorial(c, livre)).toBe(true);
     });
 
     it('un Trait déjà porté, ou conféré par deux voies, ne se double pas', () => {

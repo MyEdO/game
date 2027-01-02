@@ -8,14 +8,29 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  scanGraphyViolations, scanDocsRawViolations, scanImplProseViolations, BOOK_NO_CHAPTER_RE,
-  scanChDotViolations, scanBareFolioViolations, scanBookNoChapterSrcViolations, scanUnknownAbbrViolations,
-  scanChapterBoundaryFolioViolations, scanFolioSrcViolations, scanMultiFolioSplitViolations, STOCK_PATH,
-  scanSansSigleViolations, scanTout, cliquets, FAMILLES_CLIQUETEES, regenerations,
+  scanGraphyViolations,
+  scanDocsRawViolations,
+  scanImplProseViolations,
+  BOOK_NO_CHAPTER_RE,
+  scanChDotViolations,
+  scanBareFolioViolations,
+  scanBookNoChapterSrcViolations,
+  scanUnknownAbbrViolations,
+  scanChapterBoundaryFolioViolations,
+  scanFolioSrcViolations,
+  scanMultiFolioSplitViolations,
+  STOCK_PATH,
+  scanTout,
+  detecteChapitresCites,
+  chapitresMalEcrits,
+  cliquets,
+  FAMILLES_CLIQUETEES,
+  regenerations,
+  scanSansSigleViolations,
 } from './citation-graphy-guard.mjs'
 import { CHAMPS_DE_CLE, CHAMPS_D_ECHEANCE } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace, texteRegenere } from '../guards/lib/stockDeSites.mjs'
-import { allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
+import { BOOKS, allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
 import { avecAtlasFixture, foliosForges } from './atlasFixture.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { gitDe } from '../test/gitDeBanc.mjs'
@@ -524,6 +539,28 @@ test('(g) abréviation inconnue : détectée nominativement, abréviation connue
       assert.equal(v[0].abbr, 'RAW')
     },
   )
+})
+
+test('(g) une fiche qui écrit un livre par son titre devant `NN l.X` est refusée ; un mot courant, un sigle et un livre sans sigle passent (#5089)', () => {
+  const titre = BOOKS.find(([sigle]) => sigle === 'MCLB')[1].split('/')[1].split(' - ')[1].split(' ')[0]
+  withTempSrcAndRawDir(
+    {},
+    { 'combat.md': `${titre} 5 l.10\nBout portant 14 l.40, voir 12 l.3, d'${siglesDeCoeur()[0]} 14 l.4, Winds of Magic 07 l.30\n` },
+    (srcDir, rawDir) => {
+      const v = scanUnknownAbbrViolations(srcDir, ['.ts'], rawDir)
+      assert.deepEqual(v.map((x) => [x.row, x.abbr]), [[1, titre]])
+    },
+  )
+})
+
+test('(m) chapitre : le numéro écrit est celui du nom de fichier (#5097)', () => {
+  const sigle = siglesDeCoeur()[0]
+  const cites = detecteChapitresCites(`${sigle} 5 l.10, ${sigle} 05 l.10, ${sigle} 999 l.1`)
+  assert.deepEqual(auDepot((lecteur) => chapitresMalEcrits(cites, lecteur)), [{ ref: `${sigle} 5`, attendu: '05' }])
+})
+
+test('non-régression : le dépôt écrit tout chapitre comme son fichier (#5097)', () => {
+  assert.deepEqual(auDepot((lecteur) => chapitresMalEcrits(scanTout(undefined, undefined, undefined, lecteur).chapitreCite, lecteur)).map((x) => `${x.fichier}:${x.row} [${x.ref} → ${x.attendu}]`), [])
 })
 
 test('(g) abréviation inconnue : ancienne graphie ADEII (tout capitales) EST désormais une inconnue (identité stricte, #585 lot B) ; "Midd" reste hors format (casse mixte, invisible d\'UNKNOWN_ABBR_RE)', () => {

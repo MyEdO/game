@@ -34,7 +34,7 @@ import type { Get, Set } from './flowTypes';
 import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, auxDes } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { faireNaitre } from './naissances';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { PendingCascade } from './pendings/cascade';
 import { persisterLeHeros } from './plateforme';
 import { deEnSilence } from './etapesSansTest';
@@ -240,7 +240,7 @@ export const TABLES = {
       if (!effet || !step.table?.result) return;
       const cat = get().catalogue;
       const gen = generateurDe(effet, cat);
-      const etape = garanti(gen.etapes.find((e) => e.id === step.meta?.opsDeCle), String(step.meta?.opsDeCle), 'étape du générateur');
+      const etape = garanti(gen.etapes.find((e) => e.id === step.meta?.opsDeCle), step.meta?.opsDeCle, 'étape du générateur');
       const des = { ...effet.des, ...Object.fromEntries(desDeLaGrappe(step, sctx)) };
       const dite = [rangeeDite(gen, etape, des, cat)];
       journaliser(get, set, dite);

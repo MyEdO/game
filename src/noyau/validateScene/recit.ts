@@ -2,6 +2,7 @@
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
 import { idsDesActeurs } from '../monde/acteurDeScene';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
@@ -17,7 +18,7 @@ import { racinesDeFlow } from '../../engine/marcheDuFlux';
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { termeRecopie, type VocabulaireDuTag } from '../dialogueLibelle';
 import type { EffectHandler } from '../effets/contratDesEffets';
@@ -99,7 +100,7 @@ function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee
     if (node.kind !== 'test') return;
     const { test } = node;
     if (!enjeuParleSousCatalogue(test.stake, v.p.cat))
-      v.signaler('error', scope, refId, `Jet « ${test.label ?? test.skill ?? test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
+      v.signaler('error', scope, refId, `Jet « ${test.label ?? testSkillLabel(test, v.p.cat) ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
     if (test.interlocuteur && scope !== 'dialogue') v.signaler('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
   });
 }
@@ -167,7 +168,7 @@ function validerLEmpreinte({ p, vue, echelleDuPas, dedans, signaler }: SceneVali
   const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id && x.id !== bord?.id) };
   const barrees = tuiles.filter((t) => dedans(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z, undefined, p.cat));
   if (barrees.length)
-    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case(s) non marchable(s) (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
+    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case${pluriel(barrees.length)} non marchable${pluriel(barrees.length)} (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
 }
 
 export function validerLesRencontres(v: SceneValidee): void {

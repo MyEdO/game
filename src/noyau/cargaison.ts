@@ -35,7 +35,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.128), la remise de
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.126), la remise de
  *  l'offre, le Marchandage déjà consigné. */
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 
@@ -48,8 +48,8 @@ export interface DevisDeCargaison { enc: number; max: number; estimationGold: nu
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
 
 /** Estimation pour le lot entier. L'acheteur, à la cible `cible` (`null` : connu d'une rumeur), et les variations du
- *  Marchandage restent à jouer. */
-export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; braderie: Money | null }
+ *  Marchandage restent à jouer ; les prix sont nets de la taxe `taxePct` de la ville (MDG 10 l.21). */
+export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; taxePct: number; braderie: Money | null }
 
 /** Les variations non nulles parmi `pourcents`. */
 const variationsDe = (pourcents: [genre: VariationDeLAchat['genre'], pourcent: number | undefined][]): VariationDeLAchat[] =>

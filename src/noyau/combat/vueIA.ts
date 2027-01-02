@@ -107,10 +107,8 @@ import {
 } from './deplacement';
 import { contreLanceurPrevu, passeLeContreSortDe } from './dissipation';
 import {
-  runesAPortee,
   refusDIncanter,
   autrePart,
-  refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
   soutienDeLaFocalisation,
@@ -120,12 +118,14 @@ import {
   refusSelonLaCible,
   zonesDuLancer,
 } from './incantation';
+import { runesAPortee, refusDuSupport } from './supportDuSort';
 import { voisinsDeLaZone } from './apresLeLancer';
 import { meilleureZone } from './poseDuSort';
 import { counterspellCandidates } from './contreSort';
 import { jetNaturelDeFocalisation } from './etapes';
 import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } from './lancer';
 import { arriveeEsperee, estDisparu } from './crochets';
+import { corpsDuSort } from '../summonFlow';
 import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
 import { attackEnv, firedAttackBlock } from './environnement';
@@ -385,7 +385,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
           : 'single';
     spells.push({
       id: data.id, ...(supportUid !== undefined ? { supportUid } : {}), ...(prixDeLaLecture ? { prixDeLaLecture } : {}), data: typeof shape === 'object' ? sortDansSaZone(data) : data, range: porteePropreDuSort(enemy, data, echelleDe(scene), get().catalogue) ?? porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
-      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
+      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...corpsDuSort(get, enemy, data), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(get, data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0])), data) } : {}),

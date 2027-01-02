@@ -24,7 +24,8 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande, type Contrebandiers } from '../../../src/contrebande.testkit';
 import adresses from '../adresses.json';
 import { ubersreik } from '../contenu';
-import { jouerLeTour, ouvrir, partie, projeterLaPartie, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 /** La région à plan de la ville. */
@@ -41,7 +42,7 @@ const etatDuMonde = (o: PartieAuGroupe) => {
 /** La rencontre jouée sans les pas de son combat : ce qui se compare d'un rejeu à l'autre. */
 const sansPas = ({ combat: { pas: _, ...combat }, ...r }: RencontreJouee) => ({ ...r, combat });
 
-const o = ouvrir(1);
+const ouvrir = ouvrirAuDepartRetenu(partie), o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
@@ -61,7 +62,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
   });
 
-  // MSRC 40 l.231
+  // MSRC 40 l.229
   it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
     const quais = adresses.find((a) => a.id === 'quais')!;
     const { scenes, worldMap } = paquetDuJeu(ubersreik);
@@ -196,7 +197,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));
   }), 60_000);
 
-  // BIU 12 l.30
+  // BIU 12 l.27-30
   it('une eau-de-vie achetée au grand jour à la Marktplatz répond de la douane de Teubrücke', () => enContrebande(partie, 'marktplatz', (c) => {
     c.entrerALaHalle(...DE_L_EAU_DE_VIE);
     expect(c.marche().offres).toMatchObject([{ id: 'vin-eau-de-vie', nature: null }]);

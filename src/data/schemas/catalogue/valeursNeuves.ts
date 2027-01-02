@@ -105,6 +105,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'ecartAvecLInterlocuteur': return { kind, ecart: 'echelon', op: '>=', value: 1 };
     case 'environnement': return { kind, est: 'sauvage' };
     case 'issueDEtape': return { kind, issue: 'suppressExposure' };
+    case 'unAdversaire': return { kind, tel: CONDITION_TOUJOURS };
+    case 'nature': return { kind, who: ACTEUR, est: 'bestial' };
     case 'allieAuContact': return { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       const id = actionSemee(cat);
@@ -116,6 +118,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, activite: { id } };
     }
     case 'forceDuCamp': return { kind, camp: 'ennemis', atOrBelowPercent: 50 };
+    case 'deDuTest': return { kind, value: 1 };
+    case 'faitDeBataille': return { kind, fait: 'combatWon' };
     case 'lieuTenu': return { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'nearestAlly': return { kind: 'nearestAlly', op: '>', value: 5 };
     case 'nearestFoe': return { kind: 'nearestFoe', op: '<=', value: 3 };

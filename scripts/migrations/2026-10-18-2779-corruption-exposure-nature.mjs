@@ -2,14 +2,14 @@
  * Migration #2779 — `corruptionExposure` (op `GameOp` et effet de scène) : le champ `skill: { id }`
  * devient `nature`, la clé du Test de la fiche `influences-corruptrices` qu'il désignait (LDB 19 l.29).
  * `resistance` → `physique`, `calme` → `spirituelle` (`NATURES_D_INFLUENCE`,
- * `src/data/schemas/grammaire/valeurs.ts`).
+ * `src/data/schemas/grammaire/`).
  *
  * POSITION PRÉSERVÉE : `nature` prend la place exacte qu'occupait `skill` dans l'objet.
  *
  * ENTRÉES (lues et écrites, rien d'autre) :
  *   - `src/data/activities.json`, `src/data/trappings.json` (ops, `JSON.stringify(doc, null, 2)`) ;
  *   - `projets/jeu-de-role/campagnes/arene/arene-projet.json` (effet de scène, `JSON.stringify(doc, null, 1)` + saut de
- *     ligne final ; sa source d'authoring `projets/jeu-de-role/campagnes/arene/zones8-13.mjs` porte déjà `nature`).
+ *     ligne final).
  *
  * IDEMPOTENT : un `corruptionExposure` sans `skill` est migré ou n'a rien à migrer ; rejouée sur
  * l'état final, la migration n'écrit rien et sort 0.

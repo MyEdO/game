@@ -170,7 +170,7 @@ export type VerrouDuLexique<Noms extends string> = Verrou<Noms, NomDeVerbe>;
 /** `true` si et seulement si `Noms` est du lexique de la machinerie ; sinon, les noms en faute. */
 export type VerrouDeLaMachinerie<Noms extends string> = Verrou<Noms, NomDeMachinerie>;
 /** `true` si et seulement si chaque mot de `S` (`Mots`), hors les nombres, est du lexique ; sinon, les mots en faute : le
- *  verrou d'un domaine hors du noyau (les ids de raccourci et leurs rangs, `src/state/clavier/keybindings.ts`). */
+ *  verrou d'un domaine hors du noyau (les ids de raccourci et leurs rangs). */
 export type VerrouDesMots<S extends string> = Verrou<Exclude<Mots<S>, `${number}`>, MotDuLexique>;
 /** Les mots d'un id d'un domaine de verbe (littéral, axe), d'un id d'offre et d'un littéral de paramètre de verbe (lu par
  *  `partieLue`, scripts/docs/lib/verbesDeLaPartie.mjs) : les actions du lexique, et les mots que ses domaines nomment
@@ -254,6 +254,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'amorti'
   | 'amplifie'
   | 'amputer'
+  | 'ancre'
   | 'aneantissement'
   | 'animal'
   | 'animaux'
@@ -647,6 +648,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'dirigee'
   | 'discipline'
   | 'discret'
+  | 'discretion'
   | 'dispersion'
   | 'disponibilite'
   | 'dissipation'
@@ -679,6 +681,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'e'
   | 'eau'
   | 'ecart'
+  | 'ecartage'
   | 'echap'
   | 'echeance'
   | 'echec'
@@ -855,6 +858,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'forcee'
   | 'forcer'
   | 'forme'
+  | 'formule'
   | 'fortune'
   | 'fouille'
   | 'foule'
@@ -1574,6 +1578,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'ses'
   | 'seuil'
   | 'seul'
+  | 'seule'
   | 'severite'
   | 'si'
   | 'siege'
@@ -1689,6 +1694,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'tiree'
   | 'tireur'
   | 'tirs'
+  | 'toilette'
   | 'toit'
   | 'tonneau'
   | 'tordu'

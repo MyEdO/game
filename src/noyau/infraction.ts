@@ -36,7 +36,7 @@ import { campOf } from '../engine/relations';
 import { choixDuLancement, toucheApresSaPose } from '../engine/spellRange';
 import { estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jouerPourLIA } from './piloteDeCascade';
 import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
@@ -51,7 +51,7 @@ import { ecrireActeur, porteurParId } from './monde/combatants';
 import { aiDriven, withActingSeat } from './netOwnership';
 import { auteurDeLActe } from './mount';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { CoupRetenu, SortDuCoup } from './pendings/gels';
 import type { GesteRetenu } from './pendings/cloture';
 import { refuserGeste } from './refusVisible';
@@ -88,7 +88,7 @@ export function avertissementDInfraction(c: Combatant, faits: readonly FaitAccom
 
 /** Ce qu'annonce l'option qui accomplit un geste enfreignant `commandements`. LDB 40 l.25-31 */
 const detailDesCommandements = (commandements: readonly CommandementReconnu[], cat: Catalogue): string =>
-  t('infraction.persister.detail', { dieu: nomDuDieu(commandements, cat), commandements: commandements.map((k) => k.label).join(' ; '), n: pecheDe(commandements), s: pluriel(pecheDe(commandements)) });
+  t('infraction.persister.detail', { dieu: nomDuDieu(commandements, cat), commandements: commandements.map((k) => k.label).join(' ; '), n: pecheDe(commandements) });
 
 /** Les options d'une fenêtre où `c` choisit, dont `engageantes` accomplissent `faits` : elles annoncent le commandement
  *  enfreint et son prix, et le défaut passe à `sinon`. La prendre vaut consentement (`consentir`). LDB 40 l.25-31 */

@@ -156,6 +156,12 @@ const VERROU_CIBLE_TUE = [{
   message: 'Cible du Codex nommée brute (#7305) : une `CodexTarget` peut être tue au groupe ; son nom se lit par `libelleDeLaCible`, sa fiche par `cibleEnVue`.',
 }];
 
+const MSG_COMBATTANT_FORGE = 'Combattant de test (#4153) : un double transtypage cache au compilateur un champ que `Combatant` n’a pas ; la fixture naît de `combattantDeTest` (`src/engine/combattantDeTest.testkit.ts`), qui la complète et la type.';
+const VERROU_COMBATTANT_FORGE = [
+  'TSAsExpression[typeAnnotation.typeName.name="Combatant"] > TSAsExpression',
+  'TSAsExpression[typeAnnotation.elementType.typeName.name="Combatant"] > TSAsExpression',
+].map((selector) => ({ selector, message: MSG_COMBATTANT_FORGE }));
+
 const PROPRIETAIRE_DATALIST = 'src/ui/compendium/refField/**';
 const MSG_DATALIST = 'Datalist (#286, #2724) : le motif `<input list>`/`<datalist>` appartient à `RefField` (`src/ui/compendium/refField/`) — composer `RefField` (modes `freeText`, `vocab`) ou sa saisie libre à suggestions `SaisieSuggeree`.';
 const VERROU_DATALIST = [
@@ -288,6 +294,8 @@ const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroup
 // #1474
 const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
 const PORTE_DU_JET = ['rollSeam', 'etapesSansTest', 'etapesATable', 'testSansFenetre', 'cascade', 'jetDeLEtape', 'tableDEtape', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'combat/jetDuTestDeclenche', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index', 'vocabulaireDesRegles'].map((nom) => `src/noyau/${nom}.ts`);
+// Un projet tire à la graine ce qu'il crée hors partie (recrue, colon, PNJ d'atelier). La liste ne s'allonge pas. #6644
+const TIRAGES_DES_PROJETS = ['atelier-pnj/conversion-v3', 'atelier-pnj/magie', 'atelier-pnj/page/tirage', 'lustrie/colons', 'roguelite/src/jeu/outils', 'roguelite/src/noyau/carriere', 'roguelite/src/noyau/heros', 'roguelite/src/noyau/index'].map((nom) => `projets/${nom}.ts`);
 const GESTES_DU_JET = ['rollTest', 'opposedTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn', 'makeRNG', 'fluxDerive', 'fluxDeCreation', 'battleRng', 'createHero', 'tirerLaFourchette', 'modificateurDeDifficulte'];
 const MODULES_DU_JET = '(^|/)(dice|tests|battleRng|character|statEntry|types|noyau|index)$';
 const SCELLEURS = ['rollFlowSpecs', 'combat/jetDAttaque', 'combat/jetDIncantation'].map((nom) => `src/noyau/${nom}.ts`);
@@ -637,6 +645,11 @@ const BLOCS_LINT = [
     rules: { 'murs/cible-tue': ['error', ...VERROU_CIBLE_TUE] },
   },
   {
+    // #4153
+    files: ['src/**/*.test.*', 'hotes/**/*.test.*', 'projets/**/*.test.*'],
+    rules: { 'murs/combattant-forge': ['error', ...VERROU_COMBATTANT_FORGE] },
+  },
+  {
     // #286, #2724
     files: ['src/**'],
     excludeFiles: [PROPRIETAIRE_DATALIST, 'src/**/*.test.*', 'src/**/*.bench.*'],
@@ -774,9 +787,9 @@ const BLOCS_LINT = [
     rules: { 'murs/porte-du-groupe': ['error', { patterns: [{ regex: '(^|/)testDeGroupe(\\.[cm]?[jt]s)?$', message: MSG_PORTE_DU_GROUPE }] }] },
   },
   {
-    // #274, #1474, #1508
-    files: ['src/**'],
-    excludeFiles: ['src/engine/**', ...PORTE_DU_JET, '**/*.test.*', '**/*.testkit.*'],
+    // #274, #1474, #1508, #6644
+    files: ['src/**', 'hotes/**', 'projets/**'],
+    excludeFiles: ['src/engine/**', ...PORTE_DU_JET, ...TIRAGES_DES_PROJETS, '**/*.test.*', '**/*.testkit.*'],
     rules: { 'murs/porte-du-jet': ['error', { patterns: [{ regex: MODULES_DU_JET, importNames: GESTES_DU_JET, allowTypeImports: true, message: MSG_PORTE_DU_JET }] }] },
   },
   {

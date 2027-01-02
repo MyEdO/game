@@ -52,7 +52,7 @@ function catalogItem(
     ? (gabaritDObjet(entree.id, resolveTrapping, { taille }, cat) ?? undefined) : undefined;
 }
 
-/** LDB 85 l.9, l.31 ; ZI 44 l.85, l.101, l.103 */
+/** LDB 85 l.9, l.31 ; ZI 44 l.83, l.99, l.101 */
 export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueDuProcessus()): ProfilDArmePorte {
   // LDB 85 l.31
   const passif = t.value == null ? passifDeLArmeNaturelleDuTrait(t, undefined, cat) : undefined;
@@ -275,15 +275,15 @@ export function uidDeLArmeDuTrait(t: TraitInstance): string | undefined {
 export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
-/** L'arme de la dotation `profil` que le Trait `t` décrit, hors `armes` déjà liées ; sans arme nommée, la première du même genre
- *  qu'aucun des `traitsImprimes` ne nomme. LDB 85 l.33 ; LRC 008 l.29-33 */
+/** L'arme de la dotation `profil` que le Trait `t` décrit, hors `armes` déjà liées ; sans arme nommée, la première du même genre au
+ *  catalogue `cat` (l'arme que forge une campagne garde ses Dégâts) qu'aucun des `traitsImprimes` ne nomme. LDB 85 l.33 ; LRC 008 l.29-33 */
 function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, traitsImprimes: TraitsDesignes, cat: Catalogue): TraitInstance | undefined {
   const w = weaponFromTrait(t, undefined, undefined, cat);
   if (!w || !estUneVraieArme(w)) return undefined;
   const objet = profil.find((i) => !armes.has(i.uid) && (
     (w.trappingId != null && i.trappingId === w.trappingId && peutEtreTenu(i, cat))
     || (t.arg != null && i.trappingId === t.arg && armeDeriveeDe(i, cat)?.type === w.type)
-    || (t.arg == null && i.kind === w.type && peutEtreTenu(i, cat) && !traitsImprimes.some((p) => p.arg === i.trappingId))
+    || (t.arg == null && i.kind === w.type && entreeDe('trappings', i.trappingId, cat) && peutEtreTenu(i, cat) && !traitsImprimes.some((p) => p.arg === i.trappingId))
   ));
   if (!objet) return undefined;
   armes.add(objet.uid);

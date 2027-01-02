@@ -88,6 +88,12 @@ export function refsWithSpans(line) {
   return out
 }
 
+/** Un lien vers le topic d'une autre fiche. */
+const LIEN_DE_CORRESPONDANCE_RE = /\]\([\w./-]+\.md#/
+/** Les réfs qui créditent le topic de la ligne : une proposition qui renvoie au topic d'une autre fiche cite la règle de celle-ci. #5355 */
+export const refsDuTopic = (line) =>
+  LIEN_DE_CORRESPONDANCE_RE.test(line) ? line.split(/(?<=[.;]) +/).flatMap((p) => (LIEN_DE_CORRESPONDANCE_RE.test(p) ? [] : refsWithSpans(p))) : refsWithSpans(line)
+
 // --- Pont FOLIO : source:{book,page} des .json → citation {book, ch, lo, hi} (#434) ---
 const BOOK_ABBRS = new Set(BOOKS.map(([a]) => a))
 
@@ -331,7 +337,7 @@ export function parseFiche(relatif, content) {
       continue
     }
     if (inFieldBlock[i]) continue
-    for (const r of refsWithSpans(ln)) pending.push(r)
+    for (const r of refsDuTopic(ln)) pending.push(r)
   }
   exigerChampPourLaPreuve()
   return { fields, anomalies }

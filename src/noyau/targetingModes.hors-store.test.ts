@@ -67,7 +67,7 @@ const CAT = catalogueDeTest({
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
   'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', famille: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
+    cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
   'actions.json': [
     { id: 'attaque-trait-du-temoin', type: 'actions', label: 'Choisir une attaque de test', icon: 'action/attaquer',
@@ -391,8 +391,8 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
 describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais', () => {
   /** Marque un combattant PORTEUR de `n` Sorts permanents distincts (effets `ActiveEffect.spell`).
    *  Forme RÉELLE d'un effet actif (`bonus` et `duration` REQUIS, `engine/types.ts`) : un effet sans
-   *  durée n'existe nulle part dans le jeu et fait jeter le peintre de pastilles
-   *  (`gameIso/effectIcons.ts` lit `e.duration.scale`). Le type le GARDE ici. */
+   *  durée n'existe nulle part dans le jeu et fait jeter le peintre de pastilles,
+   *  qui lit `e.duration.scale`. Le type le GARDE ici. */
   function porteur(c: Combatant, n: number) {
     c.activeEffects = Array.from({ length: n }, (_, i): ActiveEffect => ({
       label: `Effet ${i + 1}`,

@@ -14,8 +14,8 @@ import { PA_PER_CO } from './money';
 
 /** Une entrée de catalogue de cargaison, au type de son schéma (`schemas/defs/commerce/cargoes.ts`) : une marchandise, ou un
  *  MARQUEUR de la colonne Production/Produits de l'Index (« Commerce », « Minimum vital », « Subsistance »,
- *  `echangeable: false`), qui partage le vocabulaire des cargaisons sans disponibilité ni prix. MSRC 40 l.23-27 ;
- *  MSRC 40 l.78-89 ; MDG 81 l.15 ; MDG 81 l.112-128 */
+ *  `echangeable: false`), qui partage le vocabulaire des cargaisons sans disponibilité ni prix. MSRC 40 l.21-25 ;
+ *  MSRC 40 l.76-87 ; MDG 81 l.15 ; MDG 81 l.112-128 */
 export type CargoEntry = EntreeDuDataset<'cargoes'>;
 
 /** Un type de cargaison (bien volumineux) : prix du livre par saison, ou un jet de dés (`{dice}`), dans l'unité
@@ -46,7 +46,7 @@ export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus(
 export const nomDeLaCargaison = (id: string, cat: Catalogue): string => garanti(findCargoEntryById(id, cat), id, 'cargaison au catalogue').label;
 
 /** L'entrée désigne-t-elle une PLAQUE TOURNANTE du commerce ? Lit le CHAMP `tradeHub` du marqueur
- *  (MSRC 40 l.23-27, MDG 81 l.15) — SOURCE UNIQUE du concept pour les deux commerces : aucun site ne
+ *  (MSRC 40 l.21-25, MDG 81 l.15) — SOURCE UNIQUE du concept pour les deux commerces : aucun site ne
  *  teste l'id d'une entrée de la colonne Production/Produits. Une entrée absente du catalogue (id
  *  inconnu) n'en est pas une. PUR. */
 export function isTradeHubEntry(entry: CargoEntry | undefined): boolean {
@@ -60,7 +60,7 @@ export function isTradeHubColumn(produits: readonly string[] | undefined, cat: C
 }
 
 /** Le document de `cargaisons-aleatoires.json` qui tire la colonne `saison` de la table de `voie`, lu à l'appel.
- *  MDG 81 l.96-110 ; MSRC 40 l.67-76 */
+ *  MDG 81 l.96-110 ; MSRC 40 l.65-74 */
 export function tableDesCargaisons(
   voie: Voie,
   saison: Season,
@@ -71,7 +71,7 @@ export function tableDesCargaisons(
 }
 
 /** Cargaison ALÉATOIRE de la saison : au dé du document de la colonne (`tableDesCargaisons`), dont les rangées
- *  couvrent ce dé au parse (`defs/commerce/cargaisons-aleatoires.ts`). PUR. MDG 81 l.96 ; MSRC 40 l.67 */
+ *  couvrent ce dé au parse (`defs/commerce/cargaisons-aleatoires.ts`). PUR. MDG 81 l.96 ; MSRC 40 l.65 */
 export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   const table = tableDesCargaisons(voie, saison, cat);
   const { id } = findTableEntry(table.entries, lancer(deDeLaTableTiree(table)));
@@ -81,16 +81,16 @@ export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe
 const fichierParVoie = { mer: 'sea-cargo.json', terre: 'land-cargo.json' } as const;
 
 /** SEULE conversion d'un prix du livre de la voie en CO par point d'Enc, l'unité de `CargoLot.basePriceGold`.
- *  PUR. MSRC 40 l.89, MDG 81 l.128 */
+ *  PUR. MSRC 40 l.87, MDG 81 l.128 */
 export function prixParPointDEnc(prixDuLivre: number, voie: Voie, cat: Catalogue = catalogueDuProcessus()): number {
   return prixDuLivre / cat[fichierParVoie[voie]].prixDuLivre.encParPrix;
 }
 
-/** Le prix de base au dé moyen, là où un dé le fixe. PUR. MSRC 40 l.78-89 ; MDG 81 l.112-128 */
+/** Le prix de base au dé moyen, là où un dé le fixe. PUR. MSRC 40 l.76-87 ; MDG 81 l.112-128 */
 export const prixDeBaseAttendu = (cargo: CargoDef, season: Season, cat: Catalogue): number =>
   prixParPointDEnc('dice' in cargo.price ? moyenneDuDe(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 
-/** MSRC 40 l.78-89 ; MDG 81 l.112-128 */
+/** MSRC 40 l.76-87 ; MDG 81 l.112-128 */
 export function cargoBasePrice(cargo: CargoDef, season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): number {
   return prixParPointDEnc('dice' in cargo.price ? lancer(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 }
@@ -107,9 +107,9 @@ export interface CargoLot {
   nature?: string;
   /** La nature que ses papiers régularisent, et les moindres (`natureIllicite`). Salzenmund 69 l.46 */
   papiers?: string;
-  /** Son achat à une halle : le lieu, le jour de campagne, et le prix payé en CO par point d'Enc. MSRC 40 l.140 ; Salzenmund 71 l.59 */
+  /** Son achat à une halle : le lieu, le jour de campagne, et le prix payé en CO par point d'Enc. MSRC 40 l.138 ; Salzenmund 71 l.59 */
   achat?: { lieu: IdDeLieu; jour: number; prixGold: number };
-  /** La halle où sa vente s'est close sans acheteur, et le jour. MSRC 40 l.142 */
+  /** La halle où sa vente s'est close sans acheteur, et le jour. MSRC 40 l.140 */
   refus?: { lieu: IdDeLieu; jour: number };
   /** Le dernier lieu où il est entré. MyEdO/game#7473 */
   passe?: IdDeLieu;

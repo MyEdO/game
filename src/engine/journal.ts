@@ -18,6 +18,7 @@ import type { AttackResult, IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup
 import type { IssueDuCamp } from './toucheResolue';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
+import type { AxeDeLaTempete } from './overcast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -36,7 +37,6 @@ import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
 import type { MotifDuVote } from './gouvernement';
-import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
 import type { WindDirection } from './navigationAuVent';
@@ -52,6 +52,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
 import type { EtenduMene, FaitDuGrappin, RaisonDuRefus, SortDesPrisonniers } from './raisonsDuRefus';
+import { type BattleOutcome, type BattleOutcomeTarget, type BattleTestModPool } from './resolutionDActivite';
+import type { ButDeCampagne } from './butsDeCampagne';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -61,16 +63,16 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
  *  établissement, une faction présente, qui le tient. */
 export type FaitDeCible = 'metier' | 'nature' | 'force' | 'faiblesse' | 'etablissement' | 'faction' | 'tenant';
 
-/** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
+/** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939), `false` si un jet tiré la cause (#4911) ;
  *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
  *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472) ; `auSiegeDe`, seul le siège du porteur `auSiegeDe` la lit (MyEdO/game#6255). */
-type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true; auSiegeDe?: string };
+type HabitCommun = { deFixe?: boolean; rattache?: true; ailleurs?: true; auMJ?: true; auSiegeDe?: string };
 
 /** L'intention d'un être : son camp dans la rencontre, l'attaque que son dialogue peut déclencher, le but de sa compagnie ou rien d'arrêté. */
 export type IntentionRevelee =
   | { nature: 'camp'; hostile: boolean }
   | { nature: 'attaque' | 'rien' }
-  | { nature: 'but'; but: (typeof BUTS_DE_CAMPAGNE)[number]; lieu: PlayerText };
+  | { nature: 'but'; but: ButDeCampagne; lieu: PlayerText };
 
 /** Ce que l'op `reveler` dit de l'état. #6255 */
 export type FaitRevele =
@@ -160,7 +162,7 @@ export type DetailDeDonnee =
   | ({ nature: 'prophetieDeDestinee' } & ({ rangee: string } | { prediction: string }))
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
-  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */
+  /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-21 */
   | { nature: 'beteLiee'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
   /** Un familier (`cible` : creatures) que crée `maitre`, aux Caractéristiques tirées. VDM 83 l.61-65 */
   | { nature: 'familierCree'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
@@ -403,16 +405,12 @@ export type EtapeDuSort =
   /** LDB 40 l.36, l.46 */
   | { etape: 'colere'; lanceur: Designe; unites: number; peche: number }
   /** LDB 47 l.17 */
-  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource };
+  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource }
+  /** VDM 85 l.103 */
+  | { etape: 'tempete'; lanceur: Designe; axe: AxeDeLaTempete; dr: number };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
-
-/** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7420, MyEdO/game#6335 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'sevir', 'detrousser', 'patrouiller', 'replier'] as const;
-/** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
-export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
  *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 21 l.261-263 ; MyEdO/game#7708 */
@@ -620,7 +618,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 ; `qualiteJugee` : la qualité qu'un évaluateur
- *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 40 l.93 ;
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 40 l.91 ;
  *  `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
@@ -734,7 +732,7 @@ export type SujetDeRumeur = { site: Designe } | { garnison: Designe; hommes: num
 export type Piste =
   /** revealClue, discreditClue */
   | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
-  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 40 l.176 ; Salzenmund 71 l.98-113 */
+  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 40 l.174 ; Salzenmund 71 l.98-113 */
   | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe; milieu?: 'demande' | 'offre' }
   /** La rumeur qui voyage que le groupe apprend, née au lieu `neeA`, absent : en chemin. EDOC 053 l.23-27 ; MyEdO/game#7128 */
   | { genre: 'oui-dire'; sujet: SujetDeRumeur; neeA?: Designe }
@@ -793,11 +791,11 @@ export type JalonDeFlux =
   | { flux: 'sequence'; moment: 'borne'; tours: number }
   /** VDM 21 l.154-166 */
   | { flux: 'prisme'; moment: 'pose'; de: { id: string }; vers: { id: string } }
-  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
+  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable' | 'effondrement'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
   | { flux: 'jeuDeTaverne'; moment: 'potVide' }
   | { flux: 'jeuDeTaverne'; moment: 'cloture'; jeu: CodexTarget; joueur: Designe; adversaire: Designe; resultat: TavernGameResult; abandon?: true;
-      partie: { forme: 'pot'; mise: number } | { forme: 'torchon' | 'equipe' | 'camps' | 'volee' | 'etendu' } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
+      partie: { forme: 'pot'; mise: number; soldes: { joueur: Designe; montant: number }[] } | { forme: 'torchon' | 'equipe' | 'camps' | 'etendu' } | { forme: 'volee'; auxPoints?: true } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
   | { flux: 'tourbillon'; moment: 'ouverture'; tourbillon: Designe; cible: number }
   | { flux: 'detroit'; moment: 'courant'; detroit: Designe; milles: number }
   | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
@@ -814,7 +812,7 @@ export const entreeDuJetCache = (nom: PlayerText, test: TestDesigne): EntreeDuJo
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
 /** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 28 l.9-54, ADE II 29 l.3-116 */
-export type EffetDeBataille = Omit<BattleOutcome, 'echelle' | 'side'> & (
+export type EffetDeBataille = Omit<BattleOutcome, 'type' | 'echelle' | 'side'> & (
   | { target: Extract<BattleOutcomeTarget, 'might' | 'startMight'>; side: Equipe }
   | { target: BattleTestModPool }
 );
@@ -877,6 +875,8 @@ export type CompteDeFlux =
   | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'adversaire'>; adversaire: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; gain: number }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; depasse: number }
+  /** NADJ 59 l.7 */
+  | { flux: 'jeuDeTaverne'; quoi: 'ecartage'; lanceur: Designe; lancer: number; depense: number }
   | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number; critique?: true }>> }
   | { flux: 'jeuDeTaverne'; quoi: 'gorgee' | 'sansMise'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'chouette'; joueur: Designe; dr: number }
@@ -911,6 +911,7 @@ export type GesteJoue =
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
   | { verbe: 'agirEnPremier'; rapide?: true }
+  | { verbe: 'agirApres'; apres: string }
   | { verbe: 'agirEnDernier' }
   /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 51 l.107 */
   | { verbe: 'subirLeMouvement'; source: NomDeDonnee }
@@ -921,9 +922,11 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer' | 'reculer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'neRepererAucunPiege' | 'monterLaTente' | 'faireSaToilette' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
+  /** CRB 027 l.126-138 */
+  | { verbe: 'repererLePiege' | 'declencherLePiege' | 'desarmerLePiege'; piege: PlayerText }
   | { verbe: 'puiser'; objet: ObjetTenu }
   /** La personne qu'un scénario met en jeu. MyEdO/game#5215 */
   | { verbe: 'emmener' | 'delivrer' | 'attacher'; qui: Designe }

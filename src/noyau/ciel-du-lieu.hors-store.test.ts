@@ -19,7 +19,7 @@ import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * UN SEUL CIEL (#6655, #6383) : le même degré fait la même chose au jeu, que la scène l'écrive, que l'aube d'une Étape le tire
- * ou qu'un jour de mer le porte. EDOC 052 l.5-45 ; MDG 63 l.3-87
+ * ou qu'un jour de mer le porte. EDOC 052 l.5-43 ; MDG 63 l.3-87
  */
 const CAT = catalogueDuProcessus();
 const MARIN = combattantDeTest({ id: 'h1', label: 'Marin', camp: 'groupe', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }] });
@@ -49,8 +49,8 @@ function effets(etat: Partial<Jeu>) {
 const RIEN = { athletisme: [], tir: 0, vueA30m: [], exposition: 'clement', tempete: false, particules: 0 };
 
 const CAS: [string, CielEcrit, (keyof typeof PORTEURS)[], Partial<ReturnType<typeof effets>>][] = [
-  ['pluie (EDOC 052 l.31)', { temps: { id: 'pluie' } }, ['scene', 'etape'], { tir: -10, exposition: 'difficile', particules: 0.3 }],
-  ['pluie diluvienne (EDOC 052 l.35)', { temps: { id: 'pluie-diluvienne' } }, ['scene', 'etape'], { athletisme: [-10], tir: -20, exposition: 'extreme', tempete: true, particules: 0.55 }],
+  ['pluie (EDOC 052 l.29)', { temps: { id: 'pluie' } }, ['scene', 'etape'], { tir: -10, exposition: 'difficile', particules: 0.3 }],
+  ['pluie diluvienne (EDOC 052 l.33)', { temps: { id: 'pluie-diluvienne' } }, ['scene', 'etape'], { athletisme: [-10], tir: -20, exposition: 'extreme', tempete: true, particules: 0.55 }],
   ['précipitations abondantes (MDG 63 l.28-41)', { precipitations: { id: 'abondantes' } }, ['scene', 'jourDeMer'], { athletisme: [-20], particules: 0.3 }],
   ['température glaciale (MDG 63 l.43-65)', { temperature: { id: 'glaciale' } }, ['scene', 'jourDeMer'], { exposition: 'extreme' }],
   ['brouillard (MDG 63 l.67-83)', { visibilite: { id: 'brouillard' } }, ['scene', 'jourDeMer'], { vueA30m: [-2] }],

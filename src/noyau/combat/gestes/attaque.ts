@@ -16,7 +16,7 @@ import { delierLeHorsDeCombat } from '../coup';
 import { finishPlayerAction } from '../finDeCombat';
 import { servirLeTir } from '../gratuites';
 import { armeDuCoupDeGrace } from '../resolution';
-import { gacherLaVisee } from '../../visee';
+import { gacherLaVisee, refusDeLElanDeCompetence } from '../../visee';
 import { markAttacked } from '../../../engine/engagement';
 import type { Applique } from '../../../engine/faits';
 import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
@@ -61,7 +61,7 @@ import { barreDuGeste } from './porte';
 import { ACTION_GATES } from '../../gestesOfferts';
 import { refusDeTirerAvantLeRound, refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
-import { elanAuPlafond, skillAdvantageCap } from '../../../engine/skillCombatApps';
+import { skillAdvantageCap } from '../../../engine/skillCombatApps';
 import { libelleDElan } from '../../../engine/elan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { CHAR_LABELS } from '../../../engine/types';
@@ -162,7 +162,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const armee = aTenir ? 'poste' : attaqueId;
       const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
       set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, ...refermer('pendingSiegeAim') });
-      // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.35/37) : ARMER l'option « Servir … » ouvre le PLACEUR
+      // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.33/35) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === armee) {
         const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
@@ -327,7 +327,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // PILONNAGE INDIRECT (« viser une case », AA 78 l.35/37) : la case d'impact est déposée par le placeur
+    // PILONNAGE INDIRECT (« viser une case », AA 78 l.33/35) : la case d'impact est déposée par le placeur
     // ('siege', commitPlacedZone). Ouvre la modale de tir de la pièce indirecte servie (`AttaqueDue.siege`) :
     // le JET de tir (DR) reste l'attaque NORMALE (Chance/Résilience par la cascade), mais la touche DÉTONE sur
     // la case — l'Explosion frappe tout le rayon (`resoudreLeCoup`). Cible-repère = ennemi le plus
@@ -413,7 +413,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, cat)) return;
       const cap = skillAdvantageCap(active, skillId, cat);
-      if (cap <= 0 || elanAuPlafond(active, cap, cat)) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
+      if (cap <= 0 || refusDeLElanDeCompetence(battle, get().scene, () => voileDuLieu(get(), active), active, skillId, cat)) return;
       const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence

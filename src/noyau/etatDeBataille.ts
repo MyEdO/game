@@ -147,7 +147,7 @@ export interface PersonneEnBataille {
 
 /** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
  *  au sol, et si le fuyard lâche les siens (`lachesEnFuite`) ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
- *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
+ *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée ; les camps qui ont pu piéger le plateau et ce qu'ont donné leurs poses (`pieges`). MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
@@ -162,7 +162,11 @@ export interface ScenarioEnBataille {
   aguerris?: string[];
   reserve?: ReserveDeScenario;
   renforce?: CampDeLaRencontre;
+  pieges?: { camps: readonly CampDeLaRencontre[]; poses: readonly PoseDePiege[] };
 }
+
+/** Ce qu'a donné la pose du piège `sorte` par `poseur`, du camp `camp`. CRB 027 l.102-104 */
+export interface PoseDePiege { poseur: string; camp: CampDeLaRencontre; sorte: string; issue: 'pose' | 'rate' | 'maladresse' }
 
 /** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */
 export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser }
@@ -349,12 +353,14 @@ export interface BattleState {
   /** Option « Vents Tourbillonnants » (LDB 46 l.182-192) : force des Vents tirée pour LE combat (ou
    *  re-tirée à chaque Round en grain `round`, `noyau/combat/roundHooks.ts`) — `mod` s'ajoute aux
    *  Tests d'Incantation ET de Focalisation (`ventsSubis`). `connusDe` = les camps dont un
-   *  porteur de Seconde vue a réussi le Test de Perception Facile (+40, l.184) : leurs lanceurs les lisent avant leur jet
+   *  porteur de Seconde vue a réussi le Test de Perception (l.184) : leurs lanceurs les lisent avant leur jet
    *  (`ventsAnnonces`, `combatOrParty.ts`). Le `mod`
    *  reste appliqué (visible au breakdown du jet) même ignoré de tous. Absent = règle inactive. */
   windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;
   /** Le dé du Flux magique du Round sous une Tempête de Magie, lu par `magieDuLieu`. VDM 85 l.84 */
   fluxMagique?: number;
+  /** Le dé du Round de chaque phénomène du lieu qui en tire un, par id (`desDuLieu`), lu par `magieDuLieu`. VDM 87 l.63, l.69 */
+  desDuLieu?: Readonly<Record<string, number>>;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */

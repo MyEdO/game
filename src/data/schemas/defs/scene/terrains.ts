@@ -10,10 +10,6 @@
  *
  * PROVENANCE — chaque terrain porte le folio qui le décrit (`source`), ou sa raison `maison` : exactement l'une des deux
  * (`provenanceExclusive`).
- *
- * L'id du `<linearGradient>` SVG n'est PAS une donnée : il se dérive de l'id du terrain
- * (`terrainGradientId`, `src/gameIso/catalog/terrain.ts`) : deux terrains portant des `stops`
- * différents ne peuvent pas partager une rampe.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -25,6 +21,8 @@ import { tuileDeMotifSchema } from '../../grammaire/valeurs/plages';
 import { ref, refs } from '../../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
 import type { RangeeDe } from '../../../../engine/ruleRefs';
+import { enTexte } from '../../../../lib/enTexte';
+import { pluriel } from '../../../../i18n';
 
 /** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
  *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
@@ -65,7 +63,7 @@ const doc = document(
       .string()
       .length(1, {
         error: (iss) =>
-          `glyphe d’authoring « ${String(iss.input)} » : UN SEUL caractère — c'est le char qui pose ce terrain dans une carte ASCII`,
+          `glyphe d’authoring « ${enTexte(iss.input)} » : UN SEUL caractère — c'est le char qui pose ce terrain dans une carte ASCII`,
       })
       .optional(),
     swatch: couleurHexSchema,
@@ -172,7 +170,7 @@ const doc = document(
             path: [],
             message:
               `rôle « ${role} » : EXACTEMENT UNE entrée de \`terrains.json\` doit le porter — ` +
-              `${porteurs.length} mesurée(s)${porteurs.length ? ` : ${porteurs.join(', ')}` : ''}`,
+              `${porteurs.length} mesurée${pluriel(porteurs.length)}${porteurs.length ? ` : ${porteurs.join(', ')}` : ''}`,
           });
         }
         // Le GLYPHE d'authoring (`ascii`) est une clé de LECTURE : `asciiMap` en dérive la légende de

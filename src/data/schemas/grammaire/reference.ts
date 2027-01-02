@@ -236,7 +236,7 @@ export const penaliteDePortSchema = nommerChamps(
   },
 );
 
-/** ADE II 12 l.108 ; ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 12 l.108 ; ZI 44 l.83, l.99, l.101 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
@@ -449,10 +449,10 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
  *  EDOC 078 l.31), dont `validateScene` juge l'existence. #3045 */
 export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
-/** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 54-58), + Indice éventuel. Son
- *  foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
+/** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 54-58), + Indice éventuel, et le
+ *  bateau embarqué d'une Embarcation de bord (`modele`, MDG 56 l.73-79). Son foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
  *  créature aux navires. */
-export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
+export const navalTraitRefSchema = ref('navalTrait', { value: magnitude(), modele: nommerNoeud(ref('vehicle').optional(), { nom: 'modèle' }) });
 
 /** Le Trait d'un véhicule, et son Indice. EW 19 l.114 */
 export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
@@ -468,10 +468,10 @@ export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qua
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.arg`, `q.majoration`) : chacune déclare les clés de l'autre absentes. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never; arg?: never });
 
-/** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
+/** Ce que subit une arme maniée par une autre Spécialisation
  *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe
  *  (`perteSansEquipe`). LDB 62 l.137 ; LDB 62 l.145 ; LDB 62 l.182-186 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
- *  AA 78 l.15 ; ZI 44 l.55 */
+ *  AA 78 l.15 ; ZI 44 l.53 */
 export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   removeQualities: refs('quality').optional(),
@@ -486,7 +486,7 @@ export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
 });
 
-/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes d'arme dont la Spécialisation manie
+/** Maniements alternatifs, keyés par les Groupes d'arme dont la Spécialisation manie
  *  aussi l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 53 l.9 ; AA 54 l.5 ; AA 59 l.7 ;
  *  LDB 62 l.186-190 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
 export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
@@ -513,7 +513,7 @@ export const contreSchema = nommerChamps(z.strictObject({
 /** Ce qui se dit d'une arme du catalogue et de l'arme qu'en tire un profil. */
 export const CHAMPS_DE_L_ARME = {
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
-  /** AA 78 l.35-37 */
+  /** AA 78 l.33-35 */
   indirect: z.boolean().optional(),
 };
 export const META_DE_L_ARME = {
@@ -566,11 +566,18 @@ export const weaponSchema = nommerChamps(z.strictObject({
 });
 
 /** Une somme : `count` pièces de `monnaie` (`Somme`, tirée par `sommeTiree`, `engine/possessionGrants.ts`). Dotation
- *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 57 */
+ *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 58 */
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
 export type Somme = z.infer<typeof sommeSchema>;
 
 const idDObjetDeCatalogue = idDe('trapping');
+
+/** Où naît un objet doté : dans un contenant, ou sur une bête, que la même liste nomme avant lui (`listeDeDotations`).
+ *  LDB 06 l.238-252 ; LDB 08 l.1099 */
+const placeDeDotationSchema = z.union([
+  nommerNoeud(ref('trapping'), { label: 'dans un contenant' }),
+  nommerNoeud(refTypee(enumNomme({ creature: 'Créature' })), { label: 'sur une bête' }),
+], { error: messageDeFormes });
 
 /** Objet du catalogue doté tel quel, sans emplacement : sa `spec` est la précision imprimée de la dotation, que le pool
  *  de son trapping (`specsSource`) ne juge pas. Membre d'un lot (`lotDeDotationSchema`). */
@@ -580,8 +587,10 @@ const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.
   count: countSpecSchema.optional(),
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   value: sommeSchema.optional(),
+  place: placeDeDotationSchema.optional(),
 }), 'dotationDObjet', 'objet', { id: idDObjetDeCatalogue }), {
   id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, value: { label: 'valeur' },
+  place: { label: 'rangé', hint: 'Le contenant ou la bête, nommé plus haut dans la même liste, où l’objet se trouve au départ' },
 }), { label: 'objet du catalogue' });
 
 const avecApparenceDeDotation = <N extends z.ZodType<{ appearance?: { id: string } }>>(noeud: N): N =>
@@ -731,6 +740,28 @@ function formesDeDotation<F, O = never, D = never>(
   const auChoix = nommerNoeud(parmi<F | O, 1>([...formesAuChoix, ...enPlusDansOf], z.literal(1)), { label: 'une parmi' });
   return z.union([auChoix, ...formes, ...formesDirectes], { error: messageDeFormes });
 }
+
+/** Ce que le contrôle des places lit d'une dotation, d'une branche ou d'un membre de lot. */
+type DotationPlacee = { id?: string; type?: string; place?: { id: string; type?: string }; of?: readonly DotationPlacee[]; lot?: readonly DotationPlacee[] };
+
+/** Une liste de dotations : la `place` d'un objet y est une bête, ou un contenant, qu'une dotation nomme avant lui. */
+export const listeDeDotations = <N extends z.ZodType>(dotation: N) => z.array(dotation).check(raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('trapping');
+  return (liste, ctx) => {
+    /** Les dotations que `d` nomme, sa place jugée parmi `avant`. */
+    const nommees = (d: DotationPlacee, chemin: readonly PropertyKey[], avant: readonly DotationPlacee[]): DotationPlacee[] => {
+      if (d.of) return d.of.flatMap((b, j) => nommees(b, [...chemin, 'of', j], avant));
+      if (d.lot) return enSuite(d.lot, [...chemin, 'lot'], avant);
+      const { place } = d;
+      if (place && !avant.some((x) => x.id === place.id && x.type === place.type)) ctx.addIssue({ code: 'custom', path: [...chemin, 'place'], message: `« ${place.id} » : aucune dotation plus haut dans la liste ne la donne.` });
+      else if (place && !place.type && !entreeDe('trappings', place.id, cat())?.container) ctx.addIssue({ code: 'custom', path: [...chemin, 'place'], message: `« ${place.id} » n'est pas un contenant (« container », trappings.json).` });
+      return [d];
+    };
+    const enSuite = (dotations: readonly DotationPlacee[], chemin: readonly PropertyKey[], avant: readonly DotationPlacee[]): DotationPlacee[] =>
+      dotations.reduce<DotationPlacee[]>((vues, d, i) => [...vues, ...nommees(d, [...chemin, i], [...avant, ...vues])], []);
+    enSuite(liste as readonly DotationPlacee[], [], []);
+  };
+}));
 
 /** Dotation sans mention, joker ni lot : `classes.json`. LDB 06 l.236 ; #4053 */
 export const dotationSansMentionSchema: z.ZodType<DotationSansMention> = formesDeDotation<FormeSansMention>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);

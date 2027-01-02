@@ -104,6 +104,8 @@ import { refermer } from './stateFields';
 import type { IdDObjet, IdDeCombattant, IdDePorteur, IdDePoste, IdDeRoleABord, IdDeStation } from './designations';
 import type { GestesDe, RegleDeSiege } from './classesDesActions';
 import { idArg, seatOwns, worldSeat } from './sieges';
+import type { EquipageAbstrait } from '../engine/volley';
+import { isMerScene } from './monde/scene';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -246,6 +248,22 @@ export function titulairesDuTestDEquipage(get: Get, ship: Combatant, combatants:
   const { party, catalogue } = get();
   const titulaires = crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), sense, catalogue);
   return [...titulaires, ...inscritsAuxRolesLibres(get, ship, testTypeId, titulaires, sense)];
+}
+
+/** Qui, parmi `combatants`, tient pour le Test d'équipage `testTypeId` de `ship` le rôle qui lui est essentiel. MDG 72 l.5, l.34 */
+export function titulaireEssentiel(get: Get, ship: Combatant, combatants: Combatant[], testTypeId: string): Combatant | undefined {
+  const { party, catalogue } = get();
+  const essentiel = entreeDe('crewTestTypes', testTypeId, catalogue)?.essential.id;
+  return crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), undefined, catalogue).find((a) => a.roleId === essentiel)?.crew;
+}
+
+/** L'équipage qui sert les pièces sans servant de `ship` (`occupantsExposes`), le titulaire de sa batterie en tête. MDG 72 l.32, l.34 */
+export function equipageAbstrait(get: Get, ship: Combatant): EquipageAbstrait {
+  const { battle, scene, catalogue } = get();
+  if (!isMerScene(scene)) return undefined;
+  const servants = occupantsExposes((ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), catalogue);
+  const tireur = titulaireEssentiel(get, ship, servants, 'batterie');
+  return tireur ? [tireur, ...servants.filter((c) => c !== tireur)] : servants;
 }
 
 /** Ajoute des marins à la liste « ayant agi ce Round » d'un navire (Manque de bras / cumul, MDG 72 l.48). PUR

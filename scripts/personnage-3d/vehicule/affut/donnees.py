@@ -66,7 +66,7 @@ AFFUT = {
     "mascaron": (0.100, 0.040, 0.065, 0.013),     # rayon, saillie, rayon de l'anneau, rayon de section de l'anneau
 }
 
-# AA 78 l.37 ; ADE II 29 l.169 ; d'après la photographie des Cannons & Mortars de Games Workshop : fût court et large,
+# AA 78 l.35 ; ADE II 29 l.169 ; d'après la photographie des Cannons & Mortars de Games Workshop : fût court et large,
 # bouche presque à la verticale, sur l'affût à roues.
 MORTIER = {
     "definitions": ("mortier", "mortier-ade2"),
@@ -87,7 +87,7 @@ MORTIER = {
     "tir": {"recul": 0.15, "ressaut": 3},
 }
 
-# AA 78 l.33 ; ADE II 29 l.153 ; d'après la photographie du Helblaster Volley Gun de Games Workshop : trois rangées de trois
+# AA 78 l.31 ; ADE II 29 l.153 ; d'après la photographie du Helblaster Volley Gun de Games Workshop : trois rangées de trois
 # canons autour de l'arbre de la manivelle.
 FEU_D_ENFER = {
     "definitions": ("canon-a-repetition-feu-d-enfer", "canon-a-repetition-feu-d-enfer-ade2"),

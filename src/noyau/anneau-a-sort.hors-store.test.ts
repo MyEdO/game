@@ -17,7 +17,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combat/surincantation';
 import { isDispellableCast } from './combat/dissipation';
 import type { BattleState } from './etatDeBataille';
-import { supportDuSort } from './combat/incantation';
+import { supportDuSort } from './combat/supportDuSort';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { jetsEnVue } from './jetsEnVue';

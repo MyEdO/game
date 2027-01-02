@@ -116,7 +116,7 @@ Certains Joueurs pourraient penser que le meilleur endroit pour approcher Katari
 
 ## <span id="page-83-0" data-folio="81"></span>**LE CHAPERON**
 
-Hildegarde passe la plupart de son temps avec sa jeune protégée, mais les Personnages peuvent apprendre que son intérêt pour l'étrange (depuis toujours) l'amènera à aller voir les cracheurs de feu le Backertag ( Jour 4). Elle peut décider d'assister au spectacle d'éléphants le Backertag après que Katarina est revenue du temple de Shallya. Surius est la coqueluche du Carnaval, et bien qu'elle soit considérée comme un peu rabat-joie, surtout par sa jeune « protégée », Hildegarde ne manquerait ce spectacle pour rien au monde.
+Hildegarde passe la plupart de son temps avec sa jeune protégée, mais les Personnages peuvent apprendre que son intérêt pour l'étrange (depuis toujours) l'amènera à aller voir les cracheurs de feu le Backertag (Jour 4). Elle peut décider d'assister au spectacle d'éléphants le Backertag après que Katarina est revenue du temple de Shallya. Surius est la coqueluche du Carnaval, et bien qu'elle soit considérée comme un peu rabat-joie, surtout par sa jeune « protégée », Hildegarde ne manquerait ce spectacle pour rien au monde.
 
 Tout comme sa protégée, la « princesse » Katarina, Hildegarde est difficile à rencontrer et la croiser par hasard est quasiment impossible. Les rares fois où elle se retrouve seule en public, elle est accompagnée de deux gardes du Palais. Au spectacle des cracheurs de feu, ils font office de porteurs et de gardes du corps : ils transportent une couverture, une petite chaise pliante ainsi qu'un panier de pique-nique et l'aident à s'installer confortablement avant le début de la représentation.
 

@@ -1,26 +1,22 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { degatsSubis } from '../engine/repair';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { resolveAttack, tirAuHasard } from './combat/resolution';
-import { draineCascade, naitreDOffice, draineEtapes } from './cascade.testkit';
-import { createHero } from '../engine/character';
+import { draineCascade } from './cascade.testkit';
+
 import { type AttackResult } from '../engine/modeDeCombat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateMissile, type MissileResult } from '../engine/testDeMagie';
 import { bus, EVT } from './bus';
-import { findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { findTableEntry } from '../engine/tables';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
-import { testScene } from '../scenes/scene.testkit';
 import { t as tr } from '../i18n';
 import { locationLabel, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -30,6 +26,10 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import {
   banc,
+  CAT_AA,
+  leHeros,
+  ouvrirLaBataille,
+  SORT,
   carreauEnCombat,
   coup,
   type Coup,
@@ -99,7 +99,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
   });
 
   it("'aa' : une seule Blessure critique par coup, pour le Chanceux hors Mort subite (AA 45 l.15, l.45)", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     expect(coupQuiDepasse(true, { chanceux: true }).cible.criticalWounds).toBe(1);
   });
 
@@ -256,7 +256,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
   });
 
   it("'aa' : mêmes Blessures, une seule Blessure critique (AA 45 l.21 ; #1595 c.6228496170 Q1)", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     const w = nu({ chanceux: true });
     const { res, cible } = coup({ roll: 44, current: w - 1, chanceux: true, ...subi, pieces: [piece(['bacle'], 2)] });
     expect(res.woundsLost).toBe(w);
@@ -302,7 +302,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
 });
 
 describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 45 l.5, l.15 ; #1595 c.6226467544)", () => {
-  beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
+  beforeEach(() => { banc.recomposer(CAT_AA); });
 
   const inoffensive = { label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
   const estoc = { ...epee, label: 'Estoc', qualities: [{ id: 'perforante' }] } as Weapon;
@@ -357,7 +357,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
   function carreauSur(roll: number, pieces: (touche: string) => ItemInstance[]) {
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
     const { mage, cible } = carreauEnCombat();
-    const sort = findSpellById('carreau')!;
+    const sort = SORT;
     const touche = evaluateMissile(mage, cible, sort, { ...incantationCritique, roll });
     cible.important = true;
     poserLInventaire(cible, [...(cible.items ?? []), ...structuredClone(pieces(touche.location!))]);
@@ -479,7 +479,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
   const aaChanceux = (choix: 'devier' | 'subir'): Coup => ({ roll: 21, double: false, current: 1, chanceux: true, de: 11, tenu: true, choisir: () => choix, pieces: [piece(['bacle'], 2)] });
 
   it("'aa', Chanceux, passage à 0 dévié : `critiques: 0`, la Bâclée casse", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     const { auJet, emis, cible, res } = emisDuCoup(aaChanceux('devier'));
     expect(auJet.woundsLost, 'le coup fait passer à 0').toBeGreaterThanOrEqual(1);
     expect(objetsAuJournal()).toEqual([`${res.location} brisee`, `${res.location} usee`]);
@@ -489,7 +489,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
   });
 
   it("'aa', Chanceux, passage à 0 subi : `critiques: 1`", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     const { emis, cible } = emisDuCoup(aaChanceux('subir'));
     expect(cible.criticalWounds).toBe(1);
     expect(emis).toEqual([1]);
@@ -514,8 +514,8 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) emis.push(p.result.critiques); });
     let kinds: string[];
     try {
-      const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
-      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+      const res = evaluateMissile(mage, cible, SORT, incantationCritique);
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, 'critique');
       kinds = draineCascade(banc.getState, 200, () => 50, () => 'devier');
     } finally { lache(); }
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
@@ -558,7 +558,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
   });
 
   it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 45 l.15 ; LDB 63 l.32)", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     const temoin = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'subir' });
     const r = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'devier' });
     expect(temoin.finale.critiques, "le témoin subit le Critique de la chute à 0").toBe(1);
@@ -587,21 +587,9 @@ describe('Tirs déviés (LDB 14 l.104, l.114) : la ligne chiffrée de la victime
   const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] } as unknown as Weapon;
 
   it('une touche au hasard : la phrase du tas et la ligne de la victime, une fois chacune', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
-    banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
-    banc.getState().lancerLaScene(structuredClone(testScene()));
-    naitreDOffice(banc.getState);
-    banc.getState().lancerLeCombat('enc-mutants');
-    draineEtapes(banc.getState);
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.camp === 'groupe')!;
-    const [cible, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
-    H.pos = { x: 10, y: 10 };
+    const [H, cible, voisin] = ouvrirLaBataille(leHeros());
     cible.pos = { x: 13, y: 10 };
     voisin.pos = { x: 13, y: 11 };
-    autres.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
     let hasard: ReturnType<typeof tirAuHasard> = null;
     for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
@@ -617,23 +605,11 @@ describe('Tirs déviés (LDB 14 l.104, l.114) : la ligne chiffrée de la victime
   });
 
   it('tir dévié dans la mêlée (LDB 14 l.114) : la phrase de la déviation et la ligne de l’allié touché, une fois chacune', () => {
-    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
-    banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
-    banc.getState().lancerLaScene(structuredClone(testScene()));
-    naitreDOffice(banc.getState);
-    banc.getState().lancerLeCombat('enc-mutants');
-    draineEtapes(banc.getState);
-    banc.getState().fenetreValider('debutDuRound');
-    banc.abandonner();
-    const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.camp === 'groupe')!;
-    const [tireur, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
-    H.pos = { x: 10, y: 10 };
+    const [H, tireur, voisin] = ouvrirLaBataille(leHeros());
     voisin.pos = { x: 11, y: 10 };
     tireur.pos = { x: 14, y: 10 };
     H.engagedWith = [voisin.id];
     voisin.engagedWith = [H.id];
-    autres.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
     let hasard: ReturnType<typeof tirAuHasard> = null;
     for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
@@ -660,7 +636,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     { cause: null, jeu: 'aa', o: { roll: 21, double: false, current: 0, chanceux: true } },
   ] as const;
   for (const { cause, jeu, o } of armes) it(`arme, ${cause ?? 'passage à 0'} en '${jeu}' : l'aperçu la dit à tirer, le journal la dit tirée`, () => {
-    if (jeu === 'aa') banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    if (jeu === 'aa') banc.recomposer(CAT_AA);
     const r = coup(o);
     expect(r.auJet.cause).toBe(cause);
     expect(r.auJet.critLocation, 'la nouvelle Localisation reste à tirer au jet').toBe('aTirer');
@@ -674,7 +650,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     cible.important = true;
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
-    const sort = findSpellById('carreau')!;
+    const sort = SORT;
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });
     try {

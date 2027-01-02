@@ -1,4 +1,4 @@
-/** Le chargeur d'une arme dont la munition jette son nombre de tirs au premier. LRCC 21 l.274, l.288 */
+/** Le chargeur d'une arme dont la munition jette son nombre de tirs au premier. LRCC 21 l.278, l.288 */
 import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';

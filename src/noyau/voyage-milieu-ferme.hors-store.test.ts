@@ -5,6 +5,7 @@
  * LSS 34-37
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { doffice, etape } from '../engine/resolution.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -59,7 +60,7 @@ interface Variante { epreuve?: NonNullable<LivreDuBanc['weather.json']>['conditi
 /** Le catalogue du banc : les deux milieux, leur profil et leur table de temps, sous un même temps que règle la `variante`. */
 function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Variante): Catalogue {
   const fond = get().catalogue;
-  const posteDeVoyage = (id: string) => ({ id, type: 'activities' as const, label: id, icon: 'navigation/repos' as const, contexts: ['voyage' as const], source, stageOutcome: 'countsAsRest' as const });
+  const posteDeVoyage = (id: string) => ({ id, type: 'activities' as const, label: id, icon: 'navigation/repos' as const, contexts: ['voyage' as const], source, resolution: doffice(etape('countsAsRest')) });
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     regles: { ...fond.composition.regles, 'voyage-etapes': true, 'voyage-etapes-supplementaires': false, 'voyage-etapes-duree': false },

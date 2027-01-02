@@ -20,9 +20,10 @@ import type { ReactionDeBouclier } from './pendings/test';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,27 +37,27 @@ const POSTE = { item: { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 
 
 function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean; monte?: boolean; chef?: boolean }): void {
   seedBattleRng(7);
-  const defender = blessuresSurLeProfil({
-    id: 'd1', name: 'Défenseur', label: 'Défenseur', camp: o.pnj ? 'ennemis' : 'groupe', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
+  const defender = combattantDeTest({
+    id: 'd1', label: 'Défenseur', camp: o.pnj ? 'ennemis' : 'groupe', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, criticalWounds: 0, traumas: [],
-  }) as unknown as Combatant;
-  const attacker = blessuresSurLeProfil({
-    id: 'a1', name: 'Attaquant', label: 'Attaquant', camp: o.pnj ? 'groupe' : 'ennemis', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
+  });
+  const attacker = combattantDeTest({
+    id: 'a1', label: 'Attaquant', camp: o.pnj ? 'groupe' : 'ennemis', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(o.monte ? { mountId: 'm1' } : {}),
     ...(o.chef ? { mannedPoste: POSTE, weapons: [SWORD, BELIER] } : {}),
-  }) as unknown as Combatant;
-  const coque = blessuresSurLeProfil({
-    id: 'coque', name: 'Coque', label: 'Coque', kind: attacker.camp, important: false, characteristics: chars, wounds: blessuresDeBase(40),
+  });
+  const coque = combattantDeTest({
+    id: 'coque', label: 'Coque', important: false, characteristics: chars, wounds: blessuresDeBase(40),
     advantage: elanFixe(0), conditions: [], movement: 0, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 12, y: 2 },
     size: 'grande', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, postes: [POSTE], bodyShape: 'engin', inert: true,
-  }) as unknown as Combatant;
-  const monture = blessuresSurLeProfil({
-    id: 'm1', name: 'Monture', label: 'Monture', kind: attacker.camp, important: false, characteristics: chars, wounds: blessuresDeBase(20),
+  });
+  const monture = combattantDeTest({
+    id: 'm1', label: 'Monture', important: false, characteristics: chars, wounds: blessuresDeBase(20),
     advantage: elanFixe(0), conditions: [], movement: 8, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, riderId: 'a1',
-  }) as unknown as Combatant;
+  });
   const battle = {
     combatants: [defender, attacker, ...(o.monte ? [monture] : []), ...(o.chef ? [coque] : [])], order: [attacker.id, defender.id], baseOrder: [attacker.id, defender.id],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -78,12 +79,12 @@ const defenseGagnee = (roll = 24): AttackResult => ({
 } as unknown as AttackResult);
 
 /** Parade au Bouclier, Test opposé PERDU : l'attaquant touche. */
-const defensePerdue = (): AttackResult => ({
-  hit: true, attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
+const defensePerdue = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
   issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
-  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] },
-} as unknown as AttackResult);
+  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] } as never,
+}, 'gardee'));
 
 const G = () => banc.getState();
 const S: Banc['setState'] = (e) => banc.setState(e);

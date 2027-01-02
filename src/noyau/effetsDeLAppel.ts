@@ -2,7 +2,7 @@
  * LES EFFETS D'UN APPEL (#3771), que tout hôte du noyau rend tels quels : chaque coup, chaque incantation, chaque zone
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
- * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
+ * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
  * celui d'un sort, celui du Domaine où il est lancé ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
  * du sort, sur son seul lanceur (#5929) ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
@@ -26,15 +26,20 @@ import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { positionPosee } from './monde/poseDuCorps';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { porteeEnCases } from '../engine/grid';
+import { effetsAgissants } from '../engine/suspension';
 import {
+  discTiles,
   semisDeLaPart,
   zonesEnJeu,
+  type PartDeZone,
   type BattleZone,
   type PoseDeZone,
 } from './monde/zones';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue, toujoursEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie/appels';
+import { isOutOfAction } from '../engine/poseDesEtats';
 
 type RenduDef = EntreeDuDataset<'rendus'>;
 type DomainData = EntreeDuDataset<'domains'>;
@@ -89,7 +94,7 @@ export type Effet =
   | { quoi: 'flottant'; sur: string | null; case: CaseDEffet | null; flottant: Flottant }
   /**
    * Un `son` joue partout, `fois` fois à `ecartS` secondes d'écart : un son de scène (l'Effet de scène `playSfx`), les
-   * pas d'un déplacement (un par deux cases, quatre au plus), le heurt d'un pas refusé, le gong d'une victoire, les dés
+   * pas d'un déplacement (un par deux cases, quatre au plus), le gong d'une victoire, les dés
    * d'un jet que l'hôte lance ou relance (`jetLancer`, `jetRelancer`) ; leurs ids sont `SONS_DE_LA_PARTIE`.
    */
   | { quoi: 'son'; son: SonDEffet; fois: number; ecartS: number }
@@ -194,9 +199,9 @@ export interface Flottant {
   critique: boolean;
 }
 
-/** Le son de chaque retour de la partie, par son id au registre (`src/data/schemas/sons/defs/`) : un pas, le heurt d'un pas
- *  refusé, la victoire, les dés que le joueur lance. */
-export const SONS_DE_LA_PARTIE = { pas: 'pas', heurt: 'heurt', victoire: 'gong-victoire', des: 'des' } as const;
+/** Le son de chaque retour de la partie, par son id au registre (`src/data/schemas/sons/defs/`) : un pas,
+ *  la victoire, les dés que le joueur lance. */
+export const SONS_DE_LA_PARTIE = { pas: 'pas', victoire: 'gong-victoire', des: 'des' } as const;
 
 /** Les pas d'un déplacement : un par `CASES_PAR_PAS` cases de son chemin, entre un et `PAS_MAX`, `ECART_DES_PAS_S`
  *  secondes l'un après l'autre. */
@@ -415,10 +420,25 @@ function caseCentrale(cases: readonly CaseDEffet[]): CaseDEffet {
   return cases.reduce((m, c) => (Math.hypot(c.x - mx, c.y - my) < Math.hypot(m.x - mx, m.y - my) ? c : m));
 }
 
-/** Les zones qui durent de `etat` (`zonesEnJeu`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
+/** Les zones des gardes que portent les combattants debout (`arrowWard`, `domeWard`), chacune centrée sur son porteur.
+ *  LDB 47 l.354, l.408 */
+const zonesDesGardes = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>): BattleZone[] =>
+  (battle?.combatants ?? []).flatMap((c) => (!c.pos || isOutOfAction(c) ? [] : effetsAgissants(c).flatMap((e): BattleZone[] => {
+    const garde = e.domeWard ?? e.arrowWard;
+    return garde ? [{
+      id: `garde/${c.id}/${e.source?.id ?? e.label}`, label: e.label, duration: e.duration, altitude: c.altitude, source: e.source,
+      tiles: discTiles(c.pos!, porteeEnCases(garde.radiusM, echelleDe(scene)), c.pos!.z, echelleDe(scene), scene?.dimensions),
+    }] : [];
+  })));
+
+/** Les zones qui durent de `etat` (`zonesEnJeu`, `zonesDesGardes`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
 export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): ZoneQuiDure[] {
-  return zonesQuiDurent(zonesEnJeu(etat), caseDeZoneEnVue(etat), catalogueDu(etat));
+  return zonesQuiDurent([...zonesEnJeu(etat), ...zonesDesGardes(etat)], caseDeZoneEnVue(etat), catalogueDu(etat));
 }
+
+/** Ce qui s'étend au sol de `etat`, à sa teinte : chaque zone qui dure (`zonesQuiDurentEnVue`), et celle que vise le geste d'un adversaire (`EtatDeJeu.actorAoe`, `null`). */
+export const nappesEnVue = (etat: Jeu & Partial<CatalogueDeLaPartie>): { cases: readonly PartDeZone[]; couleur: string | null }[] =>
+  [...zonesQuiDurentEnVue(etat), ...(etat.actorAoe ? [{ cases: etat.actorAoe.cases, couleur: null }] : [])];
 
 /** Celles des zones persistantes `zones` (`zonesEnJeu`) qui se voient, chacune à son rendu, réduite à ses cases que
  *  `montree` montre : la nappe de son rendu (son visuel de zone, à défaut celui de son impact) et son son de zone qui
@@ -496,7 +516,7 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé n'en rend aucun ; une incantation ratée ne dépend que de son lanceur. Un déplacement
- *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
+ *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; la victoire son gong,
  *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`) ; le geste d'une ligne du journal et la
  *  psychologie gagnée, leur vignette, une par combattant et par entité, sauf celle d'une psychologie déjà là (`dejaLa`) ; toute autre marque gagnée, aucun : elle se voit. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
@@ -535,7 +555,6 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
       const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => positionPosee(scene, c, cat).h ?? 0, allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
-    if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
     if (e.evt === 'battle_over') return e.payload.issues.groupe === 'victoire' ? [son(SONS_DE_LA_PARTIE.victoire)] : [];
     if (e.evt === 'dice_roll') return [son(SONS_DE_LA_PARTIE.des)];
     if (e.evt === 'sfx') return sonDEffet(e.payload.id) ? [son(e.payload.id)] : [];

@@ -41,7 +41,7 @@ export interface MetierDeLOuvrage { metier: RefDesignee; voies: VoieDuMetier[]; 
 export interface VoieDuMetier { test: { skill: RefDesignee }; surLaCible: ModLine[] }
 
 /** Ce que lit de son Activité le Métier d'un ouvrage. */
-export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'test' | 'ouvrage'>;
+export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'resolution' | 'ouvrage'>;
 
 /** Le Talent qui mène sans atelier l'ouvrage en cours `objet` de `h`, tant que l'Activité `activiteId` qu'il lui offre
  *  (`offreDe`) n'est pas prise. CRB 021 l.149 */

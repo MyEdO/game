@@ -10,7 +10,7 @@
  * `stake` d'un Test de `consequence` non plus (`values` = texte de gabarit, forme que pose
  * `2026-11-07-1652-moral-manann.mjs`, reconnue au rejeu).
  * Lecteurs : `tirer` / `tirerSigne` (`src/engine/dice.ts`), schémas `tirageSchema` / `effetSigneSchema`
- * (`src/data/schemas/grammaire/valeurs.ts`).
+ * (`src/data/schemas/grammaire/`).
  *
  * Entrées : src/data/arcane-phenomena.json, src/data/crew-morale.json, src/data/problemes-vehicule.json,
  * src/data/river-navigation.json, src/data/river-perils.json, src/data/sea-events.json,

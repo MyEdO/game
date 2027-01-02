@@ -18,7 +18,7 @@ Un employé zélé de la Kommission est chargé de distribuer les primes. Il est
 
 # **Les malheurs médicaux des matous**
 
-Le traité du Dr Lindwurm est beaucoup lu dans la communauté médicale de Middenheim. Dans toute la ville, les chirurgiensbarbiers encouragent leurs patients à leur apporter leurs chats pour qu'ils les « transforment ». Une foule de citoyens fait la queue devant l'établissement d'un chirurgien-barbier. Ils tiennent tous des chats qui miaulent, feulent et tentent de s'enfuir en gesticulant dans tous les sens.
+Le traité du Dr Lindwurm est beaucoup lu dans la communauté médicale de Middenheim. Dans toute la ville, les chirurgiens-barbiers encouragent leurs patients à leur apporter leurs chats pour qu'ils les « transforment ». Une foule de citoyens fait la queue devant l'établissement d'un chirurgien-barbier. Ils tiennent tous des chats qui miaulent, feulent et tentent de s'enfuir en gesticulant dans tous les sens.
 
 Le chirurgien-barbier, un homme chauve, joufflu et transpirant, aidé de ses jeunes assistants, collecte les chats et les « transforme » avec plaisir. Les pauvres créatures disparaissent une à une dans le cabinet du chirurgien. Puis, après quelques minutes de bruits effroyables, un des assistants du chirurgien-barbier ressort avec une bouteille d'une décoction putride étiquetée « Aissence de chât », un prétendu remède contre la vérole urticante. En moins d'une heure et pour une somme modique, les habitants de Middenheim peuvent faire transformer leur animal de compagnie adoré (ou toléré) en bouillie médicinale.
 

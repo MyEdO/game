@@ -10,6 +10,7 @@ import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
+import { pluriel } from '../i18n';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -372,6 +373,45 @@ describe('Bras de fer (NADJ 57 l.7)', () => {
     expect(hasCondition(get().party.find((h) => h.id === b.id)!, COND.extenue), 'ni le perdant : ce tour ne « passe » pas').toBe(false);
   });
 
+  describe('qui porte plus d’Exténué que son Bonus d’Endurance s’effondre (MyEdO/game#2876)', () => {
+    /** Deux manches nulles au bras de fer, de Bonus d’Endurance `be` : un Exténué toutes les `be` manches. */
+    function deuxManches(be: readonly [number, number], opponent?: { nature: 'profil'; id: 'humain' }) {
+      const [a, b] = twoHeroes();
+      [a, b].forEach((h, i) => { h.characteristics.endurance = be[i] * 10; h.talents = []; });
+      banc.setState({ party: opponent ? [a] : [a, b] });
+      get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: opponent ?? { nature: 'heros', id: b.id } });
+      const adverse = garanti(get().pendingCascade?.participants[0].participants?.find((r) => r.id !== a.id), 'bras-de-fer', 'rangée adverse').id;
+      poseManche({ [a.id]: -4, [adverse]: -4 });
+      expect(get().sequence, 'à égalité avec son Bonus, il tient').not.toBeNull();
+      poseManche({ [a.id]: -4, [adverse]: -4 });
+      return { a, b };
+    }
+    const issue = () => get().tavernGames?.result?.resultat.winner;
+
+    it.each([[[1, 5], 'adversaire'], [[5, 1], 'joueur'], [[1, 1], 'egalite']] as const)('Bonus %j : %s', (be, attendu) => {
+      const { a, b } = deuxManches(be);
+      expect([get().sequence, issue()]).toEqual([null, attendu]);
+      const tombes = [a, b].filter((_, i) => be[i] === 1).map((h) => h.id);
+      expect(get().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'jeuDeTaverne' && e.jalon.moment === 'arret' && e.jalon.cause === 'effondrement' ? [e.jalon.joueur.id] : []))).toEqual(tombes);
+    });
+
+    it('règle maison éteinte, la partie continue', () => {
+      banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true, 'effondrement-au-bras-de-fer': false }));
+      deuxManches([1, 1]);
+      expect([get().sequence === null, issue()]).toEqual([false, undefined]);
+    });
+
+    it('l’habitué au profil standard s’exténue comme le héros', () => {
+      deuxManches([5, 5], { nature: 'profil', id: 'humain' });
+      expect(get().sequence, 'Bonus d’Endurance 3 : il tient encore').not.toBeNull();
+      for (let i = 0; i < 10 && get().sequence; i++) {
+        const [mien, sien] = garanti(get().pendingCascade?.participants[0].participants, 'bras-de-fer', 'rangées');
+        poseManche({ [mien.id]: -5, [sien.id]: -5 });
+      }
+      expect(issue()).toBe('joueur');
+    });
+  });
+
   it('premier à 10 DR cumulés : la partie s’achève sur SON nom (NADJ 57 l.7)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
@@ -513,7 +553,7 @@ describe('Bras de fer (NADJ 57 l.7)', () => {
     get().jetRegler('cascade', 'abandon', true);
     const res = get().tavernGames!.result!;
     expect([res.resultat.dr.joueur, res.resultat.dr.adversaire]).toEqual([cum.joueur, cum.adversaire]);
-    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne. ${cum.joueur} DR cumulés contre ${cum.adversaire} en 2 manches`);
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne. ${cum.joueur} DR cumulé${pluriel(cum.joueur)} contre ${cum.adversaire} en 2 manches`);
   });
 
   it('ABANDON avant toute manche jouée : le détail se réduit à l’abandon, et le journal dit le MÊME texte et l’issue', () => {

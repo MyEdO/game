@@ -54,7 +54,8 @@ import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/trave
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './progressionDuHeros';
 import { combattantsAPlacer } from './deploiement';
-import { actFirstIds } from './turnEconomy';
+import { sortesAPoser } from './pieges';
+import { actAfterIds, actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED } from './shipCrew';
 import { chansonsDuChanteur, choixDePaieOuverts } from './conseilDeBord';
@@ -148,7 +149,7 @@ export type IdDeHerosPlace = string;
 export type IdDeCompagnie = string;
 /** Un profil de compagnie que le jeu déclare (`EtatDeJeu.profilsDeCompagnie`). MyEdO/game#5214 */
 export type IdDeProfil = string;
-/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.17 */
+/** La cible d'un Sort incanté : un combattant, une bête ou un serviteur qui suit le groupe (`betesHorsRencontre`). ADE3 70 l.15 */
 export type IdDeCibleDeSort = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
@@ -167,8 +168,12 @@ export type IdDEntiteDeScene = string;
 export type IdDuClic = string;
 /** Un combattant que le choix `debutDuRound.promouvoir` accepte (`actFirstIds`, `turnEconomy.ts`). */
 export type IdDeCombattantPromouvable = string;
+/** Un combattant après qui le choix `debutDuRound.agirApres` fait jouer le dernier placé (`actAfterIds`, `turnEconomy.ts`). */
+export type IdDuPredecesseur = string;
 /** Un combattant que le siège place encore au déploiement (`combattantsAPlacer`). */
 export type IdDeCombattantAPlacer = string;
+/** Une sorte de piège qu'un combattant à placer peut poser (`piegesAPoser`). */
+export type IdDeSorteDePiege = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `conseilDeBord.ts`). */
@@ -314,7 +319,7 @@ export type IdDeChantier = string;
 /** Une option d'un ouvrage à DR fixe du catalogue (`activities.json › ouvrage.options`), par son groupe et son id
  *  (`cleDeLOption`). LSS 42 l.17-41, l.50-73 */
 export type IdDOptionDOuvrage = string;
-/** AA 48 l.59-67 */
+/** AA 48 l.57-65 */
 export type IdDAtoutOptionnel = string;
 /** Une défense dans une Compétence substituée (`FenetreDeDefense.substituees`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
 export type IdDeDefenseSubstituee = `substituee:${string}`;
@@ -514,7 +519,7 @@ const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }
   });
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
-const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => (sorte.creanciers ?? []).map((c) => c.nom)));
 /** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
  *  ADE3 11 l.19 */
 const lesCompetencesDAtelier = (s: JeuDesDesignations): string[] => {
@@ -607,6 +612,8 @@ export const DESIGNATIONS = {
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
+  IdDuPredecesseur: { mot: 'id de combattant qui joue avant', lire: actAfterIds, nom: nomDeCombattant },
+  IdDeSorteDePiege: { mot: 'id de sorte de piège', lire: (s) => ids(sortesAPoser(s)), nom: (s) => parLabel(sortesAPoser(s)) },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
   IdDeFormeConjuree: {

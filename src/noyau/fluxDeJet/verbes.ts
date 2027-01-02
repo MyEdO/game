@@ -118,7 +118,7 @@ const viser = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSp
 };
 
 /** Ce qui se lit du flux sans y rien écrire. */
-export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): Pick<RollFlowHandlers, 'fermetures' | 'fermetureDeLIssue' | 'relanceGratuite' | 'slotOf' | 'rangees' | 'actorOf' | 'outcomeOf' | 'issuesDesTests' | 'picker' | 'fixable' | 'prisesEnAttente' | 'reverseAvailable' | 'compteLeDe' | 'reversePreview'> => ({
+export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): Pick<RollFlowHandlers, 'fermetures' | 'fermetureDeLIssue' | 'relanceGratuite' | 'slotOf' | 'rangees' | 'actorOf' | 'outcomeOf' | 'perduDe' | 'issuesDesTests' | 'picker' | 'fixable' | 'prisesEnAttente' | 'reverseAvailable' | 'compteLeDe' | 'reversePreview'> => ({
   fermetures(get, pid) { return fermeturesDuSlot(spec, get, pid); },
   fermetureDeLIssue(get, issue, pid) {
     const s = get(); const p = pendingJouable(spec, s); const slot = p && slotLu(spec, get, p, pid);
@@ -144,6 +144,10 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
   outcomeOf(get, pid) {
     const slot = slotVise(spec, get, pid);
     return slot ? spec.outcome(slot, get()) : null;
+  },
+  perduDe(get, pid) {
+    const s = get(), slot = slotVise(spec, get, pid);
+    return !!slot && spec.rolled(slot, s) && (spec.perdu ? spec.perdu(slot, s) : isFailed(spec, slot, s));
   },
   issuesDesTests(get) {
     const s = get(); const p = pendingOf(spec, s);

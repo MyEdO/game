@@ -3,7 +3,7 @@
  *
  * CE QUI BOUGE, en deux gestes :
  *  1. `symptoms.json › onTick` — `{difficulty, onFail}` devient `test` : le nœud
- *     `noeudTest(flowSchema, { difficulteRequise: true })` (`grammaire/mecanique.ts`), soit
+ *     `noeudTest(flowSchema, { difficulteRequise: true })` (`src/data/schemas/grammaire/`), soit
  *     `{kind:'test', test:{difficulty}, success:{kind:'seq',steps:[]}, fail:{kind:'do',
  *     effect:{type:'ops', ops:<onFail>, on:'target'}}}`. Un `onTick` SANS `difficulty` n'est pas une
  *     épreuve : son `onFail` (nom menteur — aucun jet à rater) devient `ops`, la liste de `GameOp`

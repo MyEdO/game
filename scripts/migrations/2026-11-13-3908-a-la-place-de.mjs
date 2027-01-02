@@ -4,7 +4,7 @@
  *  - les 4 de l'ADE I (ADE I 07 l.11-23), passées de chaîne à `{ id }` ; le Chevaucheur de blaireau ouvert à
  *    l'espèce `halflings` seule (valeur `maison`) et gardé par la règle optionnelle `creation-chevaucheur-de-blaireau`
  *    (ADE I 07 l.9) ;
- *  - Flagellant à la place de Frère Loup (Middenheim 09 l.57) ;
+ *  - Flagellant à la place de Frère Loup (MCLB 09 l.57) ;
  *  - Nonne et Prêtre à la place de Flagellant, Cavalier léger de Cavalier, Piquier de Soldat, Prêtre de Myrmidia de
  *    Prêtre guerrier, pour l'espèce `humains-tileens` (AA 05 l.135-140) ;
  *  - les 8 carrières de Collège à la place de Sorcier (VDM 03 l.11, l.27) ;
