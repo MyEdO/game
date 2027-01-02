@@ -22,6 +22,7 @@ import { TABLES as triggeredTest } from './combat/triggeredTest';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
 import { TABLES as airVoyageFlow } from './airVoyageFlow';
+import { TABLES as enginsAmorces } from './enginsAmorces';
 import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
@@ -181,6 +182,7 @@ function assembler() {
     testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,
+    enginsAmorces.appliers,
     plongee.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,

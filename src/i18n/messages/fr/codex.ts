@@ -2940,6 +2940,7 @@ export const codex = {
   'codex.fiche.empecheLeLacherForceGanteletVerrouille': 'Empêche le lâcher forcé (gantelet verrouillé)',
   'codex.fiche.armeDerivee': 'Arme dérivée : {label} ({v})',
   'codex.fiche.qualitesDeLArmeDerivee': 'Qualités de l’arme dérivée : {label}',
+  'codex.fiche.meche': 'Mèche réglable, Rounds au plus : {n}',
   'codex.fiche.dechargeSurMaladresse': 'Chargée et maniée en mêlée, une Maladresse la décharge {ou}',
   'codex.fiche.allonge': 'Allonge',
   'codex.fiche.prix': 'Prix',

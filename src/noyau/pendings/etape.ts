@@ -1,13 +1,12 @@
 import type { Ciel } from '../../engine/ciel';
-import type { AttaqueDue, EmbuscadeTendue } from './attaque';
+import type { AttaqueDue, EmbuscadeTendue, RetardDuCoup } from './attaque';
 import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
 import type { PairedSense } from '../../engine/ops/contexte';
 import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, Main, LigneDeDR } from '../../engine/types';
-import type { Money, Status } from '../../engine/money';
-import type { MotifDeDepense } from '../../engine/trainDeVie';
+import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
@@ -75,12 +74,9 @@ import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
 import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
-import type { RepartitionEnCours } from './butin';
+import type { DepenseCommune, RepartitionEnCours } from './butin';
 import type { LectureDuDe, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { BranchesPartielles, CandidatDuTest, JetSubi } from './test';
-
-/** Ce que le groupe paiera à parts réglables (`reglerLaPart`) au motif `depense`. MyEdO/game#3004 */
-export interface DepenseCommune { depense: MotifDeDepense; montant: Money }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
@@ -182,6 +178,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
     | RenvoiDuCoup
     | SoinDeclare
     | RepartitionEnCours
+    | RetardDuCoup
     | import('./repos').RepriseDuRepos | import('./repos').SommeilDeLaNuit
     | RituelEnCours
     | import('../rumeursDeCommerce').RumeurATirer
@@ -303,6 +300,8 @@ export interface CascadeStepMeta extends BranchesPartielles {
   debris?: DebrisDus;
   /** Le tir, ou le Projectile magique, dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
   tirAuHasard?: TirAuHasardDu;
+  /** Le coup d'un engin dont l'étape règle le retard (`AttaqueDue.retard`), sur la victime déjà désignée. LRCC 21 l.121 */
+  retardDuCoup?: RetardDuCoup;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
   chargeDeChoc?: ChargeDeChoc;
   /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 21 l.276 */

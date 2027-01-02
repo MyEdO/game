@@ -25426,7 +25426,10 @@
         "page": 102,
         "quote": "Bombe explosive"
       }
-    ]
+    ],
+    "capabilities": {
+      "meche": 2
+    }
   },
   {
     "id": "bombe-incendiaire-munition",
@@ -25507,7 +25510,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "meche": 2
+    }
   },
   {
     "id": "cartouche-en-papier",
@@ -43128,7 +43134,8 @@
       "id": "ceinture_d"
     },
     "capabilities": {
-      "detruitAuLancer": true
+      "detruitAuLancer": true,
+      "meche": 10
     }
   },
   {

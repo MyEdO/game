@@ -26,7 +26,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 export { isHeld } from './weaponLoad';
 
 /** Une capacité d'objet qu'on a ou qu'on n'a pas. */
-export type CapaciteDObjet = Exclude<keyof ItemCapabilities, 'drContreLeFroid' | 'placesDAbri' | 'accrocheAvec' | 'lisibleSousLeVent'>;
+export type CapaciteDObjet = Exclude<keyof ItemCapabilities, 'drContreLeFroid' | 'placesDAbri' | 'accrocheAvec' | 'lisibleSousLeVent' | 'meche'>;
 
 /** Les objets de `porteur` qui sont au monde : aucun que garde `ItemInstance.horsDuMonde`. VDM 51 l.246 */
 export const objetsAuMonde = <T extends Pick<ItemInstance, 'horsDuMonde'>>(porteur: { readonly items?: readonly T[] } | undefined): T[] =>

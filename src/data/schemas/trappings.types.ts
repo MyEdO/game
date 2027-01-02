@@ -70,6 +70,8 @@ export interface ItemCapabilities {
   disarmImmune?: boolean;
   /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/toucheDuCoup.ts`). #4330 */
   detruitAuLancer?: boolean;
+  /** Les Rounds dont sa mèche se règle au plus, au chargement d'une munition ou au lancer d'une arme de jet. AA 64 l.13-15 ; LRCC 21 l.121 */
+  meche?: number;
   /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 21 l.129 */
   dissoutLObstacle?: boolean;
   /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 70 l.46 ; ADE I 40 l.62 ; #4135 */

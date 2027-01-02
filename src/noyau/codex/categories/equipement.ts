@@ -170,6 +170,7 @@ export const CATEGORIES_EQUIPEMENT = {
         t.epuisement ? tr('codex.fiche.epuisement', { de: formatDice(t.epuisement.dice), n: t.epuisement.auPlus }) : null, // ZI 48 l.31
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
         derivee ? tr('codex.fiche.armeDerivee', { label: derivee.label, v: damageString(derivee.damage) }) : null,
+        caps?.meche ? tr('codex.fiche.meche', { n: caps.meche }) : null, // AA 64 l.13-15 ; LRCC 21 l.121
         caps?.dechargeSurMaladresse ? tr('codex.fiche.dechargeSurMaladresse', { ou: libelleDeValeur(itemCapabilitiesSchema.shape.dechargeSurMaladresse.unwrap(), caps.dechargeSurMaladresse) }) : null, // AA 62 l.11, l.40
       ].filter(Boolean) as string[];
       // Allonge = mêlée, Portée = distance (LDB 62). Tir/munition : « Portée 50 m » (fixe) / « BF×3 m » (jet)

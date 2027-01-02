@@ -258,11 +258,11 @@ export function effroiDeLaDefense(get: Get, attaquant: Combatant, defenseur: Com
 export const echangeDevie = ({ echangeVise, incidents }: Pick<AttackResult, 'echangeVise' | 'incidents'>): AttackResult['echangeVise'] =>
   incidents?.some((i) => 'reussiteDueAuBonus' in i) ? undefined : echangeVise;
 
-/** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus la moitié de la hauteur de `attacker`.
+/** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus `plafondM` mètres.
  *  LDB 14 l.140-149 ; DPG 27 l.115-117 */
-export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, cat: Catalogue): void {
+export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, plafondM: number, cat: Catalogue): void {
   ouvrirLaDispersion(set, {
-    depuis: attacker.pos ?? vers, vers, distance: DISTANCE_DE_DISPERSION, unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
+    depuis: attacker.pos ?? vers, vers, distance: DISTANCE_DE_DISPERSION, unite: 'm', plafondM,
     chute: { genre: 'explosion', ...s },
   }, cat);
 }
@@ -271,7 +271,7 @@ export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAu
 export function rebondir(get: Get, set: SetFn, attacker: Combatant, s: SouffleAuPoint, centre: Pt): void {
   const { battle, catalogue: cat } = get();
   const rebond = entreeDe('siegeEngines', s.arme.trappingId, cat)?.rebond;
-  if (rebond && !s.rebond && battle && !battle.over) disperserLeSouffle(set, attacker, { ...s, arme: armeSousLaConsequence(s.arme, rebond), rebond: true }, centre, cat);
+  if (rebond && !s.rebond && battle && !battle.over) disperserLeSouffle(set, attacker, { ...s, arme: armeSousLaConsequence(s.arme, rebond), rebond: true }, centre, hauteurDeLargage(attacker) / 2, cat);
 }
 
 /** L'après-coup `q` passé à son temps suivant, le dernier restant le dernier. */
