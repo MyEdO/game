@@ -180,6 +180,16 @@ function gradeSous(rendu: WebGLRenderer): string {
   return GRADE.replace(COURBE_DU_PROTOTYPE, '').replace('#include <colorspace_fragment>', '#include <tonemapping_fragment>\n   #include <colorspace_fragment>');
 }
 
+export function dansLaCible<T>(rendu: WebGLRenderer, cible: WebGLRenderTarget | null, deposer: () => T) {
+  const precedente = rendu.getRenderTarget(), face = rendu.getActiveCubeFace(), niveau = rendu.getActiveMipmapLevel();
+  try {
+    rendu.setRenderTarget(cible);
+    return deposer();
+  } finally {
+    rendu.setRenderTarget(precedente, face, niveau);
+  }
+}
+
 export function cibleDuMonde(rendu: WebGLRenderer) {
   return new WebGLRenderTarget(1, 1, {
     type: rendu.extensions.has('EXT_color_buffer_float') ? HalfFloatType : UnsignedByteType,
@@ -218,16 +228,10 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
     fragmentShader,
   })));
   const ombres = passe(CONTACT), etalonnage = passe(gradeSous(rendu));
-  const precedent = rendu.getRenderTarget(), face = rendu.getActiveCubeFace(), niveau = rendu.getActiveMipmapLevel();
-  let programmes;
-  try {
-    rendu.setRenderTarget(contact);
-    const premier = rendu.compileAsync(ombres, ecran);
-    rendu.setRenderTarget(null);
-    programmes = Promise.all([premier, rendu.compileAsync(etalonnage, ecran)]);
-  } finally {
-    rendu.setRenderTarget(precedent, face, niveau);
-  }
+  const programmes = Promise.all([
+    dansLaCible(rendu, contact, () => rendu.compileAsync(ombres, ecran)),
+    dansLaCible(rendu, null, () => rendu.compileAsync(etalonnage, ecran)),
+  ]);
   const taille = new Vector2();
   const peindre = () => {
     camera.updateMatrixWorld();
@@ -252,5 +256,5 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
     rendu.setRenderTarget(null);
     rendu.render(etalonnage, ecran);
   };
-  return { peindre, programmes };
+  return { peindre, programmes, rt };
 }

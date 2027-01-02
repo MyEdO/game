@@ -8,14 +8,19 @@ import {
   Mesh,
   MeshBasicMaterial,
   type Object3D,
+  PerspectiveCamera,
   Points,
   Scene,
   Sprite,
   UnsignedByteType,
   UnsignedIntType,
+  type Vector2,
   WebGLRenderTarget,
 } from 'three';
 import { expect, it, vi } from 'vitest';
+import { atmosphere } from './atmosphere';
+import { reglerLImage } from './immersion/image';
+import type { Immersion } from './immersion/vivante';
 import { renduDePapier } from './carte.testkit';
 import { prechauffer } from './prechauffe';
 
@@ -94,7 +99,7 @@ function sceneDeTest(flottant = true) {
     getActiveCubeFace: () => face, getActiveMipmapLevel: () => niveau, setRenderTarget, render, compileAsync,
   });
   const lancer = (optique?: Promise<void>, respirer = async () => {}) => prechauffer(rendu, scene, monde, respirer, avancer, vie.signal, optique);
-  return { lancer, monde, setRenderTarget, lots, envois, objets, cache, variantes, soleil, compileAsync, avancer, render, vie, rendu, precedente };
+  return { lancer, scene, monde, setRenderTarget, lots, envois, objets, cache, variantes, soleil, compileAsync, avancer, render, vie, rendu, precedente };
 }
 
 it('attend l’optique puis dessine les maillages visibles de chaque lot avant de compiler le suivant', async () => {
@@ -234,4 +239,37 @@ it.each(['abandon', 'abandon sans optique', 'programme', 'dépôt'])('interrompt
   expect(compileAsync).toHaveBeenCalledOnce();
   expect(avancer).not.toHaveBeenCalled();
   expect(render).not.toHaveBeenCalled();
+});
+
+it.each([true, false])('compile un objet tardif dans la cible de l’image et la restitue avant la fin, contrôle = %s', async (controle) => {
+  const { rendu, scene, vie, compileAsync, render, precedente, setRenderTarget } = sceneDeTest();
+  const camera = new PerspectiveCamera(), objet = new Group().add(new Mesh());
+  const im = {
+    rendu, scene, camera, vie, reglages: { controle, courbe: 'aucune' }, milieu: { atmosphere: atmosphere() }, origine: { x: 0, z: 0 },
+  } as unknown as Immersion;
+  Object.assign(rendu, { getDrawingBufferSize: (taille: Vector2) => taille.set(4, 4) });
+  compileAsync.mockResolvedValue(undefined);
+  await reglerLImage(im);
+  let monde: WebGLRenderTarget | null | undefined;
+  render.mockImplementation((passe: Scene) => { if (passe === scene) monde = rendu.getRenderTarget(); });
+  rendu.setRenderTarget(null);
+  im.peindre!();
+  expect(monde).toBeDefined();
+  if (controle) expect(monde).toBeNull();
+  else expect(monde).toBeInstanceOf(WebGLRenderTarget);
+  rendu.setRenderTarget(precedente, 3, 2);
+  const programme = suspendre(), erreur = new Error('programme');
+  compileAsync.mockImplementationOnce((recu, oeil, contexte) => {
+    expect(recu).toBe(objet);
+    expect(oeil).toBe(camera);
+    expect(contexte).toBe(scene);
+    expect(rendu.getRenderTarget()).toBe(monde);
+    return programme.attente;
+  });
+  const travail = im.compiler!(objet);
+  expect(setRenderTarget).toHaveBeenLastCalledWith(precedente, 3, 2);
+  if (controle) vie.abort(erreur);
+  else programme.echouer(erreur);
+  await expect(travail).rejects.toBe(erreur);
+  programme.finir();
 });
