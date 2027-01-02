@@ -23,7 +23,7 @@ import {
 } from './tempsDesEffets';
 
 const LOIN: Record<string, number> = { b: 1.2, c: 0.8 }, loin: Joues['loin'] = (id) => LOIN[id] ?? 1;
-const jouesParLeStudio: Joues = { joue: () => true, rampe: () => false, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { joue: () => false, rampe: () => false, sElance: () => false, avantLeTir: () => 0, loin };
+const jouesParLeStudio: Joues = { empreinte: () => 1, joue: () => true, rampe: () => false, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { ...jouesParLeStudio, joue: () => false, avantLeTir: () => 0 };
 const cases = [0, 8].map((metres, x) => ({ x, y: 0, metres }));
 const marche = (allure: DuDeplacement['allure'], qui = 'a'): DuDeplacement => ({ quoi: 'deplacement', qui, cases, allure, trainee: null, emportePar: null });
 const geste = (de: string, kind = 'action') => ({ quoi: 'geste', de, entite: { kind, id: 'x' }, couleur: '#fff', rendu: null }) as unknown as Effet;
@@ -176,6 +176,15 @@ describe('la file des effets d’un pas', () => {
     expect(dureeDuVol(trait(0.05), 'poing-de-la-waaagh')).toBeGreaterThan(avantDeFrapper('poing-de-la-waaagh'));
     expect(dureeDuVol(trait(0.05))).toBe(50);
     expect(dureeDuVol(trait(2), 'poing-de-la-waaagh')).toBe(2000);
+  });
+
+  it('donne le même temps aux appuis du géant et au créneau de sa marche ou de sa charge', () => {
+    const geant = { ...jouesParLeStudio, empreinte: () => 2 };
+    for (const e of [marche(null), marche('course'), marche('charge')]) {
+      const ms = dureeDeLaMarche(e, jouesParLeStudio) * 1.6;
+      expect(dureeDeLaMarche(e, geant)).toBeCloseTo(ms);
+      expect(fileDesEffets([e], false, geant).duree).toBeCloseTo(ms + (e.allure === 'charge' ? ELAN_DE_CHARGE_MS : 0));
+    }
   });
 
   it('fait charger plus vite que courir', () => {

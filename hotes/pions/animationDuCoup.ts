@@ -266,7 +266,7 @@ function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: str
 const TERRE_BATTUE = '#8a7452', BREF = 1.7, ROUGE_DE_RAGE = '#c0392b';
 
 /** Ce que le studio joue des pions du plateau ouvert. */
-export const JOUES: Joues = { joue: (id) => !!plateau && estJoue(figureDe(id)), rampe: (id) => !!plateau && !!figureDe(id)?.matches('.couche'), avantLeTir: (id) => (plateau ? avantLeTir(figureDe(id)) : 0), sElance: (id) => !!plateau && sElance(figureDe(id)), loin: (id, de, pris) => partDuChemin(id, typeof de === 'string' ? de : plateau?.centre(de.x, de.y, 1, de.z ?? 0), pris, (q) => (plateau ? figureDe(q) : null)) };
+export const JOUES: Joues = { empreinte: (id) => { const el = plateau && enCours && figureDe(id); return el ? empreinteDe(el) : 1; }, joue: (id) => !!plateau && estJoue(figureDe(id)), rampe: (id) => !!plateau && !!figureDe(id)?.matches('.couche'), avantLeTir: (id) => (plateau ? avantLeTir(figureDe(id)) : 0), sElance: (id) => !!plateau && sElance(figureDe(id)), loin: (id, de, pris) => partDuChemin(id, typeof de === 'string' ? de : plateau?.centre(de.x, de.y, 1, de.z ?? 0), pris, (q) => (plateau ? figureDe(q) : null)) };
 
 /** Les millisecondes des effets d'un pas, à la vitesse 1. @internal */
 export const dureeDesEffets = (effets: readonly Effet[], libre = false): number => fileDesEffets(effets, libre, JOUES).duree;

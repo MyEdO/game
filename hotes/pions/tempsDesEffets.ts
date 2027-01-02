@@ -24,7 +24,7 @@ export type VisuelDuRendu = NonNullable<NonNullable<DuCoup['arrivee']>['visuel']
 export type Trajet = NonNullable<DuCoup['trajet']>;
 /** Le pion de cet id est-il joué par le studio, à terre, finit-il sa course, ce qu'il prend avant que parte son tir ou son sort, et ce qui le sépare d'un autre pion ou d'une
  *  case, en parts de ce qui sépare celle-ci du milieu des `pris`. */
-export interface Joues { joue(id: string): boolean; rampe(id: string): boolean; sElance(id: string): boolean; avantLeTir(id: string): number; loin(id: string, de: string | DuDeplacement['cases'][number], pris: readonly string[]): number }
+export interface Joues { joue(id: string): boolean; empreinte(id: string): number; rampe(id: string): boolean; sElance(id: string): boolean; avantLeTir(id: string): number; loin(id: string, de: string | DuDeplacement['cases'][number], pris: readonly string[]): number }
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
 export const CRENEAU_MS = 720;
@@ -124,7 +124,14 @@ export function viseDeLaMarche(pas: readonly Pick<Pas, 'effets' | 'actif'>[], i:
 }
 const enPressant = (ms: number): number => Math.min(ms, (ms + PRESSE_LE_PAS_MS) / 2);
 /** La marche d'un déplacement que l'écran mène point par point. */
-export const dureeDeLaMarche = (e: DuDeplacement, joues: Joues): number => Math.max(GLISSE_DU_PION_MS, court(e, joues) ? Math.min(COURSE_MAX_MS, e.allure === 'charge' ? metresDuChemin(e) * MS_PAR_METRE_CHARGE : joues.rampe(e.qui) ? metresDuChemin(e) * MS_PAR_METRE_A_TERRE : enPressant(metresDuChemin(e) * MS_PAR_METRE_COURU)) : metresDuChemin(e) * MS_PAR_METRE);
+export function dureeDeLaMarche(e: DuDeplacement, joues: Joues): number {
+  const metres = metresDuChemin(e);
+  if (!court(e, joues)) return Math.max(GLISSE_DU_PION_MS, metres * MS_PAR_METRE);
+  const rampe = joues.rampe(e.qui);
+  const ms = e.allure === 'charge' ? metres * MS_PAR_METRE_CHARGE : rampe ? metres * MS_PAR_METRE_A_TERRE : enPressant(metres * MS_PAR_METRE_COURU);
+  const poids = !rampe && joues.empreinte(e.qui) > 1 ? 1.6 : 1;
+  return poids * Math.max(GLISSE_DU_PION_MS, Math.min(COURSE_MAX_MS, ms));
+}
 
 /** De combien la vue reste à qui vient de tomber, le temps qu'on lise qu'il est hors de combat. */
 const TOMBE_DIT_MS = 1100;

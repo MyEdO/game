@@ -142,7 +142,7 @@ export function confier(el: HTMLElement, apparence: ApparenceDePion | null, sens
   toile.className = 'figurant';
   toile.style.cssText = `left:${TOILE.x}px;top:${TOILE.y}px;width:${TOILE.largeur}px;height:${TOILE.hauteur}px`;
   el.querySelector(':scope > svg.figurine')!.after(toile);
-  const graine = hash32('figurant', apparence!.id ?? '') % 97;
+  const graine = hash32('figurant', apparence!.id ?? '') % VARIANTES;
   /** Chacun respire à son rythme. */
   toile.style.setProperty('--souffle', `${3 + (graine % 7) / 5}s`); toile.style.setProperty('--retard', `${-graine / 20}s`);
   figurants.set(el, { ...tient, toile, graine, sens, voltes: [], jeu: [], courses: [], choc: 0, porte: null, prise: [0, 0, 0], assaut: null, appuis: null, contact: null, mord: null, vu: 0, image: [NaN, 0], couche: false, eveille: false, situation: { cernes: 0, blesse: false }, aPrendre: null, tombe: null, rage: null, emoi: null, tir: null, attend: false, tombee: null, range: null, horloge: null });
@@ -250,14 +250,16 @@ function redressee({ corps, graine, deux }: Figurant): Partial<Posture> {
 const auRepos = ({ contact }: Figurant): Figurant['contact'] => (contact?.[1] === Infinity ? [0, Infinity] : null);
 /** Ce que dit son visage entre deux gestes : la peur, la douleur d'une blessure grave, l'ennemi à portée de bras. */
 const humeurDe = ({ emoi, situation: { blesse, cernes } }: Figurant): Mimique | undefined => (emoi === 'effroi' ? { colere: -1, clos: -0.5, ouvre: 0.3 } : blesse ? { colere: 0.4, clos: 0.4, ouvre: 0.25 } : cernes ? { colere: 0.6 } : undefined);
+const VARIANTES = 97;
 /** Chacun a ses appuis, plus larges et plus bas ou plus serrés, selon sa `graine`. */
 function campe({ fond = [0], pres = [0], bassin = [0, 0], ...q }: Partial<Posture>, { corps, graine, deux, arme }: Figurant): Partial<Posture> {
-  const e = ((graine * 7) % 11) / 5 - 1;
+  const e = (2 * graine) / (VARIANTES - 1) - 1;
   if (estVoute(corps) && arme && !deux && !corps.arme?.crosse && !corps.arme?.corde) {
     const [direction, loin, angle = 0] = q.arme ?? gardeDe(corps).arme;
-    q.arme = [direction + 20 * e, loin - 0.12 * Math.abs(e), angle + 36 * e];
-    q.libre = [108 - 35 * e, 0.82 + 0.15 * e];
-    q.hoche = (q.hoche ?? 0) - 13 * e;
+    q.arme = e > 0.35 ? [186, 0.78, -36 - 28 * e] : [direction + 20 * e, loin - 0.12 * Math.abs(e), angle + 38 * e];
+    q.libre = [116 - 42 * e, 0.82 + 0.15 * e];
+    q.hoche = (q.hoche ?? 0) - 16 * e;
+    bassin = [bassin[0] + 0.08 * e, bassin[1] + Math.max(0, e * 0.14)];
   }
   return { ...q, fond: [fond[0] + 0.07 * e, fond[1] ?? 0, fond[2] ?? 0], pres: [pres[0] - 0.07 * e, pres[1] ?? 0, pres[2] ?? 0], bassin: [bassin[0], Math.max(0, bassin[1] + 0.05 * e)] };
 }
