@@ -71,7 +71,7 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   if (spec.kind === 'destin-de-maladie') return { ...commun, kind: spec.kind };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
-  if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
+  if (spec.kind === 'risque-de-maladie' || spec.kind === 'epreuve-du-parasite') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
   // MSRC 55 l.74 ; LDB 20 l.170
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien

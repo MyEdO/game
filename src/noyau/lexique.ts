@@ -1242,6 +1242,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'par'
   | 'parade'
   | 'parametres'
+  | 'parasite'
   | 'parchemin'
   | 'parler'
   | 'parmi'

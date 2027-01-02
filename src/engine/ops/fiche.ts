@@ -89,7 +89,7 @@ export const OPS_DE_LA_FICHE = {
       target.activeEffects.push({
         label: nomDeSource(ctx), bonus: 0,
         duration: { ...duree },
-        grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}),
+        grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
       });
       appliquer({ op: 'grantTrait', trait: { ...chargeDuTrait(inst), id: o.trait.id } }, duree);
     }

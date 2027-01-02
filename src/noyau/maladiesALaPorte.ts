@@ -10,7 +10,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import {
-  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
+  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, tuerLeParasite, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -44,7 +44,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['temps-de-maladie', 'destin-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;
+export const GENRES_D_ETAPE = ['temps-de-maladie', 'destin-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie', 'epreuve-du-parasite'] as const;
 
 type DeDuTemps = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'temps-de-maladie' }>;
 type OffreDuDestin = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'destin-de-maladie' }>;
@@ -75,6 +75,13 @@ export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extrac
   worldStep({
     id, kind: 'risque-de-maladie', actorId: porteurId, icon: 'medical/infection', label: stepPrecision(t('step.risqueDeMaladie', { pourcent: String(risque.pourcent) }), dataLabel(risque.label)),
     cible: risque.pourcent, verdict: { reussite: t('seuil.contractee'), echec: t('seuil.nonContractee') }, stake: stakeRef('nuit', 'risque-de-maladie', undefined, cat), meta: { ...risque.meta, day: risque.day },
+  });
+
+/** L'étape du Test d'Endurance du parasite que le poison de `porteurId` a tenu. Lustria 79 l.169 */
+export const etapeDuParasite = (id: string, porteurId: string, du: Pick<Extract<DeferredUpkeepTest, { kind: 'epreuve-du-parasite' }>, 'label' | 'pourcent' | 'meta' | 'day'>, cat: Catalogue): BuiltCascadeStep =>
+  worldStep({
+    id, kind: 'epreuve-du-parasite', actorId: porteurId, icon: 'medical/infection', label: stepPrecision(t('step.epreuveDuParasite', { endurance: String(du.pourcent) }), dataLabel(du.label)),
+    cible: du.pourcent, verdict: { reussite: t('seuil.parasiteSurvit'), echec: t('seuil.parasiteMort') }, stake: stakeRef('nuit', 'epreuve-du-parasite', undefined, cat), meta: { ...du.meta, day: du.day },
   });
 
 /** Joue `geste`, puis ouvre à la porte, dans l'ordre, ce que des maladies s'y sont mises à devoir : l'état du porteur est écrit
@@ -259,6 +266,13 @@ export const TABLES = {
       });
       set(touchActors(get(), [hero.id]));
       return { applique, insert };
+    },
+    // Lustria 79 l.169
+    'epreuve-du-parasite': (get, set, step, hero) => {
+      if (!step.result || step.result.success || !hero || hero.dead) return;
+      const applique = tuerLeParasite(hero, String(step.meta?.diseaseName));
+      set(touchActors(get(), [hero.id]));
+      return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesEpreuves],

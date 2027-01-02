@@ -4259,5 +4259,346 @@
       "id": "explosifs"
     },
     "maison": "Le livre ne chiffre que la bombe : le râtelier en prend le prix, l’Encombrement et la Disponibilité. La bombe se vise sur une case, sans Taille de cible ni couvert. Ratée, elle explose à son point de Dispersion, dévié au plus de la moitié de la hauteur ; au 9, sous l’appareil. Un Incident de Tir la retient à bord. Au sol, rien ne se largue. Le rebond part du point touché, réussi ou raté, et blesse des mêmes Dégâts. #7421"
+  },
+  {
+    "id": "grande-sarbacane",
+    "type": "siege-engines",
+    "label": "Grande sarbacane",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "sarbacane"
+    },
+    "rendu": {
+      "id": "baliste"
+    },
+    "munitions": [],
+    "surSonVehicule": true,
+    "enc": 6,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
+    "availability": "exotique",
+    "reach": null,
+    "range": 40,
+    "damage": {
+      "plusBF": false,
+      "flat": 0
+    },
+    "qualities": [
+      {
+        "id": "recharge",
+        "value": 1
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 178,
+      "note": "Lustria 76 l.47-51, l.77"
+    },
+    "maison": "Le livre ne donne ni prix ni disponibilité : la pièce ne se vend pas, et ne sert que sur la bête qui la porte. Ses fléchettes, à sa taille, ne se comptent pas."
+  },
+  {
+    "id": "grand-arc-des-skinks",
+    "type": "siege-engines",
+    "label": "Grand arc",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "arc"
+    },
+    "rendu": {
+      "id": "baliste"
+    },
+    "munitions": [],
+    "surSonVehicule": true,
+    "enc": 15,
+    "carcasse": {
+      "id": "charrette"
+    },
+    "availability": "exotique",
+    "reach": null,
+    "range": 100,
+    "damage": {
+      "plusBF": false,
+      "flat": 10
+    },
+    "qualities": [
+      {
+        "id": "precise"
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 2
+      },
+      {
+        "id": "recharge",
+        "value": 2
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 178,
+      "note": "Lustria 76 l.47-51, l.78"
+    },
+    "maison": "Le livre ne donne ni prix ni disponibilité : la pièce ne se vend pas, et ne sert que sur la bête qui la porte. Ses flèches, à sa taille, ne se comptent pas."
+  },
+  {
+    "id": "engin-des-dieux-alignement-brulant",
+    "type": "siege-engines",
+    "label": "Engin des dieux, Alignement brûlant",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon-a-flammes"
+    },
+    "munitions": [],
+    "surSonVehicule": true,
+    "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
+    "availability": "exotique",
+    "reach": null,
+    "range": 60,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valueParDR": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 5
+      },
+      {
+        "id": "arme-d-equipe",
+        "value": 3
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "salve",
+        "value": 5
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 178,
+      "note": "Lustria 76 l.47-51, l.79, l.83"
+    },
+    "maison": "Le livre ne donne ni prix ni disponibilité : la pièce ne se vend pas, et ne sert que sur la bête qui la porte. Sa Salve 1d10 vaut sa moyenne, 5. Aucun lieu du jeu n’est privé des Vents de Magie."
+  },
+  {
+    "id": "engin-des-dieux-puissance-des-anciens",
+    "type": "siege-engines",
+    "label": "Engin des dieux, Puissance des Anciens",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon-a-flammes"
+    },
+    "munitions": [],
+    "surSonVehicule": true,
+    "enc": 40,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
+    "availability": "exotique",
+    "reach": null,
+    "range": 150,
+    "damage": {
+      "plusBF": false,
+      "flat": 15
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valueParDR": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "qualities": [
+      {
+        "id": "arme-d-equipe",
+        "value": 3
+      },
+      {
+        "id": "imprecise"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 178,
+      "note": "Lustria 76 l.47-51, l.80, l.83"
+    },
+    "maison": "Le livre ne donne ni prix ni disponibilité : la pièce ne se vend pas, et ne sert que sur la bête qui la porte. Aucun lieu du jeu n’est privé des Vents de Magie."
+  },
+  {
+    "id": "engin-solaire-rayon-de-chotec",
+    "type": "siege-engines",
+    "label": "Engin solaire, Rayon de Chotec",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon-a-flammes"
+    },
+    "munitions": [],
+    "surSonVehicule": true,
+    "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
+    "availability": "exotique",
+    "reach": null,
+    "range": 60,
+    "damage": {
+      "plusBF": false,
+      "flat": 0
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1,
+                "valueParDR": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "qualities": [
+      {
+        "id": "arme-d-equipe",
+        "value": 3
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "a-repetition",
+        "value": 5
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 178,
+      "note": "Lustria 76 l.47-51, l.81, l.83"
+    },
+    "maison": "Le livre ne donne ni prix ni disponibilité : la pièce ne se vend pas, et ne sert que sur la bête qui la porte. Son 1d10 de Dégâts est le dé des unités du Test d’attaque, 0 comptant 10. Aucun lieu du jeu n’est privé des Vents de Magie."
   }
 ]

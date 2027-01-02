@@ -65,7 +65,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/finDeCombat.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
-  ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`) ; `passive` : Mouvement nul et `aura` dont l’entrée Surprend qui rate sa Perception (Lustria 69 l.48-62)'],
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.230)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
@@ -176,7 +176,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
-  ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
 // Traits dont la mécanique est portée par les helpers de `dispatch` (capabilities/passive/effects/
@@ -203,6 +202,8 @@ const DISPATCH = new Set<string>([
   // Rampant (MSRC 45-52) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
   // reste intacte. Dispatché (capability lue par hasNoRun).
   'rampant',
+  'regard-vampirique', 'douve-dans-le-crane', 'nuee-de-spores',
+  'contemplation', 'don-du-pouvoir-total', 'maitre-des-incidents-magiques', 'teleportation-d-urgence', 'palanquin',
   // Salive analgésique : capability `wakelessBite`, lue par le modifier de touche `wake-sleeper`. MSRC 52 l.45
   'salive-analgesique',
   // Métamorphose (Enfant d'Ulric, Middenheim p.116) : le trait `grantsManeuvers` DEUX manœuvres `ciblage:'soi'`

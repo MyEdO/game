@@ -519,6 +519,23 @@
     }
   },
   {
+    "id": "epreuve-du-parasite",
+    "type": "stakes",
+    "label": "Épreuve du parasite",
+    "cascade": "nuit",
+    "template": "Au pourcentage annoncé ou moins, le parasite survit au poison. Au-dessus, il meurt, et le Personnage guérit le lendemain.",
+    "form": "descripteur",
+    "source": {
+      "book": "lustria",
+      "page": 188,
+      "note": "Lustria 79 l.169"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    }
+  },
+  {
     "id": "dessoulage",
     "type": "stakes",
     "label": "Dessoûlage",

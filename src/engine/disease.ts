@@ -63,6 +63,7 @@ import { perteSansCritique, poserLEtat } from './conditions';
 import { opsDuPorteur } from './trauma';
 import { campOf, estUnHeros } from './relations';
 import { groupMatch } from './groups';
+import { bonus } from './characteristics';
 import { suspendSource, effetsAgissants, facteurDeTemps } from './suspension';
 import { traitCapability } from './traits/dispatch';
 import {
@@ -209,6 +210,9 @@ export interface Disease {
   /** Localisation de la maladie, tirée à la porte ou imposée par l'instance (`localiserLaMaladie`). MSRC 55 l.74 ;
    *  LDB 20 l.170 ; Lustria 79 l.105 */
   localisation?: HitLocation;
+  /** Les Rounds que son porteur a passés Empoisonné depuis la dernière Épreuve de son parasite ; absent sans parasite vivant.
+   *  Lustria 79 l.169 */
+  roundsDePoison?: number;
   /** Le tirage de sa Localisation est déjà remis à la porte. LDB 20 l.170 */
   localisationDemandee?: true;
   /** Ce que la porte doit encore tirer ou offrir, dans l'ordre : tant qu'il en reste, la maladie ne vit pas ses pas de
@@ -335,6 +339,7 @@ export function contractDisease(
     id: def.id, symptoms, phase: 'incubation', minutesLeft: 0, durationMinutes: 0,
     persistDifficulty: difficulteDePersistance(def.id, symptoms, cat),
   };
+  if (def.parasite) dz.roundsDePoison = 0;
   if (incubation !== 'instant') inscrireLeTemps(dz, { sur: 'incubation', temps: incubation }, porteur, cat);
   if (!dz.tempsDus && dz.minutesLeft <= 0) dz.phase = 'active';
   if (duration === 'jusquAuTraitement') dz.fin = 'traitement';
@@ -893,6 +898,25 @@ export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, sour
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
+/** L'Endurance du parasite de `dz`, quand le poison l'a tenu autant de Rounds qu'il a de Bonus d'Endurance. Lustria 79 l.169 */
+function parasiteEprouve(dz: Disease, cat: Catalogue): number | undefined {
+  const parasite = dz.roundsDePoison && entreeDe('maladies', dz.id, cat)?.parasite;
+  if (!parasite) return undefined;
+  const endurance = garanti(entreeDe('creatures', parasite.id, cat)?.char.endurance ?? undefined, parasite.id, 'Endurance du parasite');
+  return dz.roundsDePoison! >= bonus(endurance) ? endurance : undefined;
+}
+
+/** Le parasite de la maladie `maladieId` de `p` est mort : elle guérit le lendemain. Mute `p`. Lustria 79 l.169 */
+export function tuerLeParasite(p: PorteurDeMaladies, maladieId: string): Applique {
+  const dz = p.diseases?.find((d) => d.id === maladieId);
+  if (dz?.roundsDePoison === undefined) return [];
+  delete dz.roundsDePoison;
+  dz.fin = 'echeance';
+  dz.minutesLeft = MINUTES_PER_DAY;
+  dz.durationMinutes = MINUTES_PER_DAY;
+  return [entreeDeDureeDeMaladie(p, dz.id, 1)];
+}
+
 /** La maladie déclarée de `c` qu'un Test de Guérison guérit (`traitement`). CRB 039 l.67 ; CRB 020 l.141 */
 export const maladieATraiter = (c: Combatant, cat: Catalogue): Disease | undefined =>
   (c.diseases ?? []).find((d) => d.phase === 'active' && entreeDe('maladies', d.id, cat)?.traitement);
@@ -1206,6 +1230,11 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       // EDOC 055 l.13
       if (dz.minutesLeft > 0 || fiche?.peutDeclarer?.(dz.id) === false) return true;
       log.push(...declareDisease(p, dz));
+    }
+    const endurance = fiche && parasiteEprouve(dz, cat);
+    if (endurance) {
+      dz.roundsDePoison = 0;
+      du({ kind: 'epreuve-du-parasite', label: diseaseLabel(dz.id, cat), pourcent: endurance, meta: { diseaseName: dz.id } }, jusqua);
     }
     const ecoule = dz.phase === 'sequelle' || sansEcheance(dz) ? 0 : decompteLeFrais(dz) ? Math.max(0, auFrais - incubees) : minutes - incubees;
     dz.minutesLeft -= ecoule;

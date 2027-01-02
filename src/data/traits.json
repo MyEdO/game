@@ -10488,6 +10488,404 @@
     }
   },
   {
+    "id": "contemplation",
+    "type": "traits",
+    "label": "Contemplation",
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.129-142"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "026ed08ac9c5fa25"
+        }
+      ]
+    },
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "complexe",
+            "label": "Sortir de ses pensées"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 2
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "stupide"
+                    },
+                    "finDeRencontre": true
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -4
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "contemplation",
+                    "finDeRencontre": true,
+                    "passive": [
+                      {
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onTurnStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "effetDurable",
+                                "id": "contemplation"
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "loseTurn"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "trigger": "onStartled",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "perception"
+                                },
+                                "difficulty": "intermediaire",
+                                "label": "Sortir de ses pensées"
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "contemplation"
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          },
+                          {
+                            "trigger": "onHitTaken",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "perception"
+                                },
+                                "difficulty": "facile",
+                                "label": "Sortir de ses pensées"
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "contemplation"
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le Test se fait au début du combat, la circonstance qui change. Dans le brouillard, les deux États Exténué suffisent : le Mouvement ou l’Action, pas les deux, ne s’y ajoute pas. Perdu dans ses pensées, il passe ses tours ; un coup reçu, un bruit ou un Sort lui vaut un nouveau Test."
+  },
+  {
+    "id": "don-du-pouvoir-total",
+    "type": "traits",
+    "label": "Don du pouvoir total",
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.144"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "c161f7fb87a4a8a2"
+        }
+      ]
+    },
+    "capabilities": {
+      "critiqueAuZero": true
+    },
+    "maison": "Percevoir les Vents de Magie se fait sans Test relancé : aucune créature ne le joue en combat."
+  },
+  {
+    "id": "maitre-des-incidents-magiques",
+    "type": "traits",
+    "label": "Maître des incidents magiques",
+    "source": {
+      "book": "lustria",
+      "page": 125,
+      "note": "Lustria 52 l.146"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "79ca2ce2eeec3db1"
+        }
+      ]
+    },
+    "capabilities": {
+      "imparfaiteMajeureReduite": true
+    }
+  },
+  {
+    "id": "teleportation-d-urgence",
+    "type": "traits",
+    "label": "Téléportation d’urgence",
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.148-150"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 9,
+          "sum": "8bd03421e283dd5a"
+        }
+      ]
+    },
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onWoundLoss",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "<=",
+                    "value": 10
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "blessuresCritiques"
+                    },
+                    "op": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              },
+              "difficulty": "intermediaire",
+              "label": "Téléportation d’urgence"
+            },
+            "reussite": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 5
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "retirerDuJeu",
+                      "durationHours": 24
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      }
+    ],
+    "maison": "L’amulette joue à chaque perte de Blessures tant qu’il lui en reste 10 ou moins, ou qu’une Blessure critique le marque : toute Blessure critique compte pour un os brisé. Le Sort Téléportation a un Niveau d’Incantation de 5. Le Slann qui réussit quitte la rencontre pour la chambre stellaire de sa cité, d’où il ne revient qu’un jour plus tard."
+  },
+  {
+    "id": "palanquin",
+    "type": "traits",
+    "label": "Palanquin",
+    "source": {
+      "book": "lustria",
+      "page": 126,
+      "note": "Lustria 52 l.165-167"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "slann-special-rules",
+          "secOcc": 1,
+          "b0": 16,
+          "b1": 17,
+          "sum": "ad383ad8ac053921"
+        }
+      ]
+    },
+    "capabilities": {
+      "couvertPorte": {
+        "devant": "complexe",
+        "ailleurs": "tresDifficile"
+      }
+    },
+    "maison": "Le Vol 16 et la Protection 8+ qu’il donne sont portés par le profil."
+  },
+  {
     "id": "cameleon",
     "type": "traits",
     "label": "Caméléon",
@@ -10536,7 +10934,252 @@
     },
     "confereTrait": {
       "id": "immunite-psychologique"
-    }
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      },
+      {
+        "op": "aura",
+        "rangeM": 2,
+        "affects": "ennemis",
+        "cibleVivante": true,
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onEntreeDansLAura",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "guet-vegetal"
+                    }
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "guet-vegetal",
+                              "finDeRencontre": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "intermediaire",
+                          "label": "Repérer le guetteur"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "surpris"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "maison": "L’allonge qui engage est de 2 mètres, quelle que soit la Taille. Le Test de Savoir qui identifie la créature n’ajoute rien au combat : voir la menace suffit à ne pas être Surpris. Qui a été pris une fois la connaît jusqu’à la fin de la rencontre (Lustria 69 l.48-62)."
+  },
+  {
+    "id": "douve-dans-le-crane",
+    "type": "traits",
+    "label": "Douve dans le crâne",
+    "source": {
+      "book": "lustria",
+      "page": 168,
+      "note": "Lustria 71 l.39"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brainfluke",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9309b6d8c32a8fdf"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCrit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "tete"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "contractDisease",
+                  "disease": {
+                    "id": "pourriture-cerebrale"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "nuee-de-spores",
+    "type": "traits",
+    "label": "Nuée de spores",
+    "source": {
+      "book": "lustria",
+      "page": 167,
+      "note": "Lustria 70 l.19"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-hungry-spore-cloud",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "d5dab4ce349d8373"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "radiusM": 5,
+                "durationRounds": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                },
+                "who": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "a-sang-froid"
+                        }
+                      },
+                      {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "soi"
+                      }
+                    ]
+                  }
+                },
+                "vapeur": true,
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Nuée de spores"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        },
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "emprise-fongique"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Le polypore n’a ni geste ni tour : ouvrir le combat auprès de lui le dérange (Lustria 70 l.19). Le nuage se dissipe au bout de ses 2d10 Rounds et ne se reforme pas dans le combat.",
+    "rendu": null
   },
   {
     "id": "dresse-creuser",
@@ -11845,7 +12488,12 @@
           "sum": "da9227e948016dfc"
         }
       ]
-    }
+    },
+    "grantsManeuvers": [
+      {
+        "id": "regard-vampirique"
+      }
+    ]
   },
   {
     "id": "vomi-corrupteur",
