@@ -34,6 +34,7 @@ const ARTISANAT = 'craft';
 const FACONNER = 'faconner-de-fixture';
 const BATIR = 'elever-de-fixture';
 const REPRENDRE = 'reprendre-de-fixture';
+const COPIER = 'copier-de-fixture';
 const RECOMPENSE = 'recompense-de-fixture';
 const STATUETTE = 'statuette-de-fixture';
 const TOUR = 'tour-de-fixture';
@@ -76,6 +77,7 @@ const CAT = catalogueAvec({
         ] },
       ],
     }, { test: { skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' } }),
+    activite(COPIER, { dr: 4, donne: { objet: { id: STATUETTE } }, degresDEchec: [{ aPartirDe: 1, objet: { id: OUVRAGE } }, { aPartirDe: 4, objet: { id: EPAIS } }] }),
     activite(BATIR, {
       dr: 6, surPlace: true, acheve: { kind: 'effet', effet: { type: 'batir', sorte: { id: TOUR } } },
       options: [{ id: 'taille', label: 'Taille', valeurs: [
@@ -170,6 +172,17 @@ describe('un travail à DR fixe (LSS 42 l.46-73)', () => {
     seance(banc, FACONNER, 7);
     expect(suivis(banc)).toEqual([]);
     expect(lui(banc).items!.filter((i) => i.trappingId === STATUETTE)).toMatchObject([{ spec: 'difficile', qty: 2, qualities: [{ id: POLIE }] }]);
+  });
+
+  it.each<[string, readonly number[], string]>([
+    ['sans échec, l’objet de l’ouvrage', [2, 2], STATUETTE],
+    ['au premier degré, celui de ce palier', [-1, 9], OUVRAGE],
+    ['d’une séance à l’autre, ils s’ajoutent', [-3, -1, 9], EPAIS],
+    ['un Test réussi n’en retire aucun', [-2, 1, 9], OUVRAGE],
+  ])('les degrés d’échec changent l’objet achevé (DSLF 041 l.99) : %s', (_cas, seances, objet) => {
+    const banc = monter([heros(A)]);
+    for (const dr of seances) seance(banc, COPIER, dr);
+    expect([suivis(banc), lui(banc).items!.flatMap((i) => (i.trappingId && [STATUETTE, OUVRAGE, EPAIS].includes(i.trappingId) ? [i.trappingId] : []))]).toEqual([[], [objet]]);
   });
 });
 

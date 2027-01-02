@@ -113,6 +113,7 @@ const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> 
   'passer-commande': { dit: 'ecran.semaine.effet.commande' }, 'passer-commande-5e': { dit: 'ecran.semaine.effet.commande' }, 'marche-noir': { dit: 'ecran.semaine.effet.marcheNoir' },
   tripot: { dit: 'ecran.semaine.effet.tripot', argent: true }, extorsion: { dit: 'ecran.semaine.effet.extorsion', argent: true }, cambriolage: { dit: 'ecran.semaine.effet.cambriolage', argent: true },
   'grand-larcin': { dit: 'ecran.semaine.effet.grandLarcin', argent: true }, 'graver-un-moule-a-monnaie': { dit: 'ecran.semaine.effet.mouleAMonnaie' }, 'battre-de-la-fausse-monnaie': { dit: 'ecran.semaine.effet.fausseMonnaie', argent: true }, 'contrefaire-des-papiers': { dit: 'ecran.semaine.effet.fauxPapiers' },
+  'etudier-une-oeuvre': { dit: 'ecran.semaine.effet.etudeDOeuvre' }, 'contrefaire-une-oeuvre': { dit: 'ecran.semaine.effet.copieDOeuvre' }, 'vendre-une-copie': { dit: 'ecran.semaine.effet.venteDeCopie', argent: true },
   leitdorf: { dit: 'ecran.semaine.effet.leitdorf' }, punchausen: { dit: 'ecran.semaine.effet.punchausen', argent: true },
   'remaniement-contremaitre': { dit: 'ecran.semaine.effet.remaniement' }, 'dernieres-nouvelles': { dit: 'ecran.semaine.effet.nouvelles' }, 'dernieres-nouvelles-5e': { dit: 'ecran.semaine.effet.nouvelles' },
   revenus: { dit: 'ecran.semaine.effet.revenus', argent: true }, 'revenus-5e': { dit: 'ecran.semaine.effet.revenus', argent: true },

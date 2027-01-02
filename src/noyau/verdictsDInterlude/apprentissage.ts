@@ -134,8 +134,9 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
   }
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };
   if (offreDe(s, heroId, def.id, voie) < 0 && !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
-  if (!def.flow) return refusDAccesDuPreneur(s, def, h);
-  return refusDExpert(s, h, def, false) ?? refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, { id: def.id, price: def.price }) }, def.flow, h)
+  const sansExpert = refusDExpert(s, h, def, false);
+  if (sansExpert || !def.flow) return sansExpert ?? refusDAccesDuPreneur(s, def, h);
+  return refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, { id: def.id, price: def.price }) }, def.flow, h)
     ?? (joue('payerLAmende')(def) ? refusDeLAmende(s, h) : null);
 }
 
