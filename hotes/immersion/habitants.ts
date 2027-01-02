@@ -253,7 +253,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     const { passant } = c, { ou } = passant.moment!, but = tenir(passant.place), chef = 'derriere' in ou ? corps.get(ou.derriere) : undefined;
     const ici = seuil ?? but ?? (chef && 'derriere' in ou ? chef.trace.derriere(chef.position, (ou.rang + 1) * ECART_DE_LA_FILE_M) : 'de' in ou ? passant.ici : undefined);
     if (!ici) return false;
-    c.position = { cap: 0, ...ici };
+    c.position = { cap: 0, solM: 'pontM' in ici ? ici.pontM : undefined, ...ici };
     allure.partir(c, but);
     if (but) c.route = [];
     else if (c.route.length) c.position.cap = Math.atan2(c.route[0].x - ici.x, c.route[0].z - ici.z);

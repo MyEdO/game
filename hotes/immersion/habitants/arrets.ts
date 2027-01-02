@@ -1,5 +1,5 @@
 /** OÙ L'ON S'ARRÊTE ET QUI L'ON SUIT : les points où l'on se tient devant un lieu, et la trace de qui mène une file. */
-import type { PointDeVille as Point, RefDeTenue } from '../../../src/noyau/index';
+import type { PointDeVille as Point, PointDuChemin, RefDeTenue } from '../../../src/noyau/index';
 import { distance } from './presence';
 
 /** Où un passant se tient, et d'où à où il passe. */
@@ -61,10 +61,10 @@ const PAS_M = 0.2;
 
 /** Les pas de qui mène une file, du plus ancien au dernier ; vides tant qu'il n'en a pas fait. */
 export function suivreLaTrace({ libre, passe }: Pick<Marche, 'libre' | 'passe'>) {
-  let pas: Point[] = [];
+  let pas: PointDuChemin[] = [];
   return {
     /** Il se tient en `ici` ; `longueurM` : ce que la file couvre derrière lui, d'abord rangée en ligne droite où la rue le permet. */
-    noter(ici: Point & { cap: number }, longueurM: number) {
+    noter(ici: PointDuChemin & { cap: number }, longueurM: number) {
       const dernier = pas[pas.length - 1];
       if (!dernier) {
         for (let k = 0; k < 16 && !pas.length; k++) {
@@ -74,15 +74,15 @@ export function suivreLaTrace({ libre, passe }: Pick<Marche, 'libre' | 'passe'>)
         }
       }
       if (dernier && distance(dernier, ici) < PAS_M) return;
-      pas.push({ x: ici.x, z: ici.z });
+      pas.push({ x: ici.x, z: ici.z, pontM: ici.pontM });
       if (pas.length > 2 + 2 * longueurM / PAS_M) pas.shift();
     },
-    /** Le point de ses pas à `d` mètres derrière `ici`. */
-    derriere(ici: Point, d: number): Point | undefined {
+    /** Le point de ses pas à `d` mètres derrière `ici`, à la cote du pont qui le porte. */
+    derriere(ici: Point, d: number): PointDuChemin | undefined {
       let avant = ici, reste = d;
       for (let i = pas.length - 1; i >= 0; i--) {
         const l = distance(avant, pas[i]);
-        if (l >= reste) return { x: avant.x + (pas[i].x - avant.x) * reste / (l || 1), z: avant.z + (pas[i].z - avant.z) * reste / (l || 1) };
+        if (l >= reste) return { x: avant.x + (pas[i].x - avant.x) * reste / (l || 1), z: avant.z + (pas[i].z - avant.z) * reste / (l || 1), pontM: pas[i].pontM };
         reste -= l;
         avant = pas[i];
       }

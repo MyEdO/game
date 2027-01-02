@@ -20,6 +20,14 @@ describe('les rues d’une ville', () => {
     expect(chemin[0]).toEqual({ x: 25, z: 10 });
   });
   it('ne mènent pas dans une cour close', () => expect(rues.chemin({ x: 5, z: 5 }, { x: 70, z: 30 })).toBeUndefined());
+  it('passent le fleuve par le pont, à la cote de son tablier, dans les deux sens', () => {
+    const fleuve = ({ x, z }: { x: number; z: number }) => x > 0 && z > 0 && x < 60 && z < 60 && (z < 20 || z > 40), tablier = [{ x: 31, z: 19, pontM: 0 }, { x: 31, z: 25, pontM: 3 }, { x: 31, z: 35, pontM: 5 }, { x: 31, z: 41, pontM: 0 }];
+    const ville = ouvrirLesRues(releverLesRues({ x0: 0, z0: 0, x1: 60, z1: 60 }, fleuve, (a, b) => fleuve(a) && fleuve(b) && (a.z < 30) === (b.z < 30), [tablier]));
+    const aller = ville.chemin({ x: 5, z: 5 }, { x: 5, z: 55 })!, cotes = (c: typeof aller) => c.flatMap(({ pontM }) => (pontM === undefined ? [] : [pontM]));
+    expect([cotes(aller), cotes(ville.chemin({ x: 5, z: 55 }, { x: 5, z: 5 })!)]).toEqual([[0, 3, 5, 0], [0, 5, 3, 0]]);
+    expect(aller.filter((p) => p.pontM === undefined).every(fleuve)).toBe(true);
+    expect(aLaPart([{ x: 0, z: 0, pontM: 2 }, { x: 0, z: 10, pontM: 4 }], 0.5).point).toEqual({ x: 0, z: 5, pontM: 3 });
+  });
   it('se lisent à toute part du trajet', () => {
     const coude = [{ x: 0, z: 0 }, { x: 10, z: 0 }, { x: 10, z: 30 }];
     expect(aLaPart(coude, 0)).toEqual({ point: { x: 0, z: 0 }, suivant: 1 });

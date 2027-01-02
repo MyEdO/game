@@ -1,5 +1,5 @@
 /** L'ALLURE D'UN PASSANT : un corps va de la place qu'il quitte à celle que son heure lui donne, par les rues puis pas à pas, et s'écarte de qui lui barre le chemin. */
-import type { Assise, MomentTenu, PlaceTenue, PointDeVille as Point } from '../../../src/noyau/index';
+import type { Assise, MomentTenu, PlaceTenue, PointDeVille as Point, PointDuChemin } from '../../../src/noyau/index';
 import { hash32 } from '../../../src/lib/hash';
 import type { suivreLaTrace } from './arrets';
 import { distance, type Passant } from './presence';
@@ -15,14 +15,14 @@ const RECHERCHE_PAR_IMAGE_MS = 2;
 /** Le temps (s) qu'un marcheur attend derrière qui le gêne avant de s'écarter, puis de chercher un autre chemin. */
 const PATIENCE_S = 0.55, ABANDON_S = 2;
 /** La rue se prend à sa droite : de combien (m), au moins et en plus. */
-const A_DROITE_M = 0.3, A_DROITE_EN_PLUS_M = 0.5;
+const A_DROITE_M = 0.3, A_DROITE_EN_PLUS_M = 0.5, A_DROITE_SUR_UN_PONT_M = 1.5;
 /** Jusqu'à combien de points du chemin l'on coupe droit. */
 const RACCOURCI = 4;
 /** À moins de tant de mètres, on n'a pas de rue à prendre. */
 const A_COTE_M = 20;
 
-/** Un point où passe un corps, à la cote de son plancher dans une maison ; sans elle, celui de la rue. */
-export type Pas = Point & { solM?: number };
+/** Un point où passe un corps, à la cote de son plancher dans une maison, `pontM` celle du tablier où un pont le porte ; sans elles, celui de la rue. */
+export type Pas = Point & { solM?: number; pontM?: number };
 /** Où se tient un corps, et ce qui l'y porte : la cote de son plancher, son siège, son lit, la maison où il est. */
 export type Posture = Pas & { cap: number; assise?: Assise; couche?: number; local?: string };
 
@@ -55,18 +55,18 @@ interface Rue {
   vu: (p: Pas & { local?: string }) => boolean;
   /** Le seuil d'une maison. */
   seuil: (local: string) => Point | undefined;
-  parLesRues: (de: Point, vers: Point) => Point[];
+  parLesRues: (de: Point, vers: Point) => PointDuChemin[];
   /** Ce qui barre `p` à `m` : un autre arrêté là, ou le visiteur. */
   occupe: (m: Marcheur, p: Point) => boolean;
 }
 
 /** Ce que n'a pas qui est debout dans la rue. */
-const dansLaRue = { solM: undefined, assise: undefined, couche: undefined, local: undefined };
+const dansLaRue = { solM: undefined, pontM: undefined, assise: undefined, couche: undefined, local: undefined };
 const estEnChemin = ({ ou }: MomentTenu) => 'de' in ou;
 const estAUnEtage = (rue: Pick<Rue, 'sol'>, { x, z, solM }: Posture) => solM !== undefined && Math.abs(rue.sol(x, z, 0) - solM) > ECART_DU_PLANCHER_M;
 
 export function allureDesPassants(rue: Rue) {
-  const { passe, chemin, sol, vu, seuil, parLesRues, occupe } = rue;
+  const { chemin, sol, vu, seuil, parLesRues, occupe } = rue, passe = (de: Pas, vers: Pas) => vers.pontM !== undefined || rue.passe(de, vers);
 
   const viser = (m: Marcheur, route: Pas[]) => Object.assign(m, { route, vise: undefined, recherche: undefined, bloque: 0, attente: 0 });
 
@@ -95,12 +95,20 @@ export function allureDesPassants(rue: Rue) {
 
   const rangDeSortie = ({ sortie, route }: Marcheur) => (sortie ? route.indexOf(sortie) : -1);
 
+  /** Le point suivant d'un pont, à droite de son tablier. */
+  function surLeTablier([p, suite]: readonly Pas[]): Pas {
+    const l = suite ? distance(p, suite) || 1 : 1;
+    return suite?.pontM === undefined ? p : { ...p, x: p.x - A_DROITE_SUR_UN_PONT_M * (suite.z - p.z) / l, z: p.z + A_DROITE_SUR_UN_PONT_M * (suite.x - p.x) / l };
+  }
+
   /** Le point que `m` vise, le plus loin que son chemin se laisse couper, à droite de la rue ; un seuil ne se coupe pas. */
   function prochainPoint(m: Marcheur): Pas | undefined {
     const { position, route, but, passant: { liens: { id } } } = m, sortie = rangDeSortie(m);
     const auPlus = sortie >= 0 ? sortie : but?.local !== undefined && position.local !== but.local ? Math.max(0, route.length - 2) : route.length - 1;
+    if (route[0].pontM !== undefined) return surLeTablier(route);
+    const pont = route.findIndex((p) => p.pontM !== undefined);
     const droite = A_DROITE_M + A_DROITE_EN_PLUS_M * hash32(id, 'droite') / 2 ** 32;
-    for (let k = Math.min(RACCOURCI, auPlus); k >= 0; k--) {
+    for (let k = Math.min(RACCOURCI, auPlus, pont < 0 ? auPlus : pont - 1); k >= 0; k--) {
       const p = route[k], l = distance(position, p) || 1, enRue = k < route.length - 2 && position.solM === undefined;
       const points = enRue ? [{ x: p.x - droite * (p.z - position.z) / l, z: p.z + droite * (p.x - position.x) / l }, p] : [p];
       const libre = points.find((a) => passe(position, a));
@@ -132,8 +140,8 @@ export function allureDesPassants(rue: Rue) {
       else route.shift();
       return;
     }
-    const rang = rangDuSaut(m), { x, z } = route[rang];
-    Object.assign(position, dansLaRue, { x, z });
+    const rang = rangDuSaut(m), { x, z, pontM } = route[rang];
+    Object.assign(position, dansLaRue, { x, z, solM: pontM, pontM });
     route.splice(0, rang + 1);
     if (!route.length) arriver(m);
   }
@@ -143,6 +151,7 @@ export function allureDesPassants(rue: Rue) {
     const { position, route, but } = m;
     m.attente = Math.max(0, m.attente - dt);
     if (!route.length || m.attente || m.recherche) return 0;
+    if (!m.vise && route[0].pontM !== undefined) m.vise = prochainPoint(m)!;
     if (!m.vise) {
       if (position.local === undefined && estAUnEtage(rue, position)) {
         if (vu(position)) m.attente = 2;
@@ -165,14 +174,15 @@ export function allureDesPassants(rue: Rue) {
     if (longueur > 0.001) position.cap = Math.atan2(dx, dz);
     const montant = Math.min(longueur, dt * VITESSE_M_S * Math.max(0, Math.cos(position.cap - m.orientation)));
     const pas = { x: position.x + dx * montant / (longueur || 1), z: position.z + dz * montant / (longueur || 1) };
-    const suivant = { ...pas, solM: position.solM === undefined ? undefined : sol(pas.x, pas.z, position.solM) };
+    const cote = position.solM ?? 0, { pontM } = vise;
+    const suivant = { ...pas, pontM, solM: pontM !== undefined ? cote + (pontM - cote) * montant / (longueur || 1) : position.solM === undefined ? undefined : sol(pas.x, pas.z, position.solM) };
     if (!passe(position, suivant) || occupe(m, suivant)) {
       m.bloque += dt;
       if (m.bloque > ABANDON_S) {
         if (route.length > 1) route.shift();
         viser(m, route);
       } else if (m.bloque > PATIENCE_S) {
-        const ecart = [1, -1].map((cote) => ({ x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote, solM: position.solM }))
+        const ecart = [1, -1].map((cote) => ({ x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote, solM: position.solM, pontM: pontM === undefined ? undefined : position.solM }))
           .find((p) => !occupe(m, p) && passe(position, p) && passe(p, vise));
         if (ecart) {
           route.unshift(ecart);
@@ -187,6 +197,7 @@ export function allureDesPassants(rue: Rue) {
     if (longueur - montant < 0.001) {
       route.shift();
       m.vise = undefined;
+      if (pontM !== undefined && route[0]?.pontM === undefined) position.solM = position.pontM = undefined;
       if (position.local !== undefined && position.local !== but?.local && rangDeSortie(m) < 0) position.local = position.solM = undefined;
       if (!route.length) arriver(m);
     }
@@ -197,15 +208,15 @@ export function allureDesPassants(rue: Rue) {
   function suivre(m: Marcheur, chef: Marcheur, rang: number, dt: number): number {
     const but = chef.trace.derriere(chef.position, (rang + 1) * ECART_DE_LA_FILE_M), { position } = m;
     if (!but) return 0;
-    const d = distance(position, but);
-    if (d > RATTRAPAGE_M || (d && !passe(position, but))) {
+    const d = distance(position, but), surUnPont = but.pontM !== undefined;
+    if (d > RATTRAPAGE_M || (d && !surUnPont && !passe(position, but))) {
       if (!m.route.length) viser(m, [but]);
       return marcher(m, dt);
     }
     viser(m, []);
     const montant = Math.min(d, dt * 1.6 * VITESSE_M_S), suivant = { x: position.x + (but.x - position.x) * montant / (d || 1), z: position.z + (but.z - position.z) * montant / (d || 1) };
     if (montant < 0.002 || occupe(m, suivant)) return 0;
-    Object.assign(position, dansLaRue, suivant, { cap: Math.atan2(but.x - position.x, but.z - position.z) });
+    Object.assign(position, dansLaRue, suivant, { solM: but.pontM, pontM: but.pontM, cap: Math.atan2(but.x - position.x, but.z - position.z) });
     return montant;
   }
 

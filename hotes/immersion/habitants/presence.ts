@@ -10,6 +10,7 @@ import {
   type MomentTenu,
   type PlaceTenue,
   type PointDeVille,
+  type PointDuChemin,
   type VilleOuverte,
 } from '../../../src/noyau/index';
 
@@ -20,9 +21,9 @@ export interface Passant {
   liens: HabitantDeVille;
   moment?: MomentTenu;
   place?: PlaceTenue;
-  chemin?: PointDeVille[];
+  chemin?: PointDuChemin[];
   /** Où le veut son heure, sur son chemin ou à sa place. */
-  ici?: PointDeVille;
+  ici?: PointDuChemin;
   /** Son poste n'a plus d'homme pour lui, ou il n'est plus de la ville. */
   absent?: boolean;
 }
@@ -36,7 +37,8 @@ const CHEMINS_RETENUS = 400;
 
 /** Suit depuis la `minute` les habitants de `ville` tels que la partie les change, sauf ceux qu'`absent` dit partis de leur poste. */
 export function suivreLesPresences({ ville, rues, point, placeDe }: VilleOuverte, { absent, ecarts, minute: debut }: { absent: (habitant: HabitantDeVille) => boolean; ecarts: () => EcartsDHabitants; minute: number }) {
-  const passants = new Map<string, Passant>(), chemins = new Map<string, PointDeVille[] | undefined>();
+  const passants = new Map<string, Passant>(), chemins = new Map<string, PointDuChemin[]>();
+  let enCours: { cle: string; toutDroit: PointDuChemin[]; recherche: ReturnType<typeof rues.chercher> } | undefined;
   let jour: number, lus: EcartsDHabitants, gens: readonly HabitantDeVille[], journees: ReturnType<typeof journeeChangee>['journees'];
   relire(debut);
 
@@ -60,20 +62,31 @@ export function suivreLesPresences({ ville, rues, point, placeDe }: VilleOuverte
     }
   }
 
-  /** Le chemin de `de` à `vers` par les rues, tout droit s'il n'en est pas ; `undefined` : il reste à chercher, le temps est passé. */
-  function cheminDe(de: PointDeVille, vers: PointDeVille, avant = Infinity): PointDeVille[] | undefined {
+  /** Avance la recherche en cours jusqu'à l'heure `avant`, et retient le chemin trouvé, tout droit s'il n'en est pas. */
+  function chercher(avant: number) {
+    while (enCours && performance.now() < avant) {
+      const { value, done } = enCours.recherche.next();
+      if (!done) continue;
+      if (chemins.size >= CHEMINS_RETENUS) chemins.clear();
+      chemins.set(enCours.cle, value ?? enCours.toutDroit);
+      enCours = undefined;
+    }
+  }
+  /** Le chemin de `de` à `vers` par les rues ; `undefined` : il reste à chercher, le temps est passé. */
+  function cheminDe(de: PointDeVille, vers: PointDeVille, avant = Infinity): PointDuChemin[] | undefined {
     const cle = [de.x, de.z, vers.x, vers.z].join();
-    let chemin = chemins.get(cle);
-    if (chemin || performance.now() > avant) return chemin;
-    if (chemins.size >= CHEMINS_RETENUS) chemins.clear();
-    chemins.set(cle, chemin = rues.chemin(de, vers) ?? [de, vers]);
-    return chemin;
+    if (!chemins.has(cle)) {
+      if (avant === Infinity || !enCours) enCours = { cle, toutDroit: [de, vers], recherche: rues.chercher(de, vers) };
+      chercher(avant);
+    }
+    return chemins.get(cle);
   }
 
   /** Met chacun à la `minute` (depuis l'époque), et rend ceux qui sont à `portee` mètres d'`oeil`, ou à `PORTEE_DEDANS_M` dans une maison. */
   function aLHeure(minute: number, oeil: PointDeVille, portee: number): Passant[] {
     const avant = performance.now() + RECHERCHE_MS, proches: Passant[] = [];
     relire(minute);
+    chercher(avant);
     for (const p of passants.values()) {
       if (!p.moment || minute < p.moment.debut || minute >= p.moment.fin) {
         p.moment = tenuA(journees.get(p.liens.id) ?? [], minute);

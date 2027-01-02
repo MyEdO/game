@@ -63,3 +63,14 @@ it('qui n’est pas vu est à sa place aussitôt', () => {
   jouer(m, LIT, () => false, 0.2);
   expect(m.position).toMatchObject({ x: LIT.x, couche: LIT.couche });
 });
+
+it('passe un pont sur son tablier, du quai au quai, sans demander son chemin', () => {
+  const pont = [{ x: 0, z: 0 }, { x: 0.5, z: 0, pontM: 0 }, { x: 2, z: 0, pontM: 0.5 }, { x: 6, z: 0, pontM: 5 }, { x: 10, z: 0, pontM: 0.5 }, { x: 12, z: 0, pontM: 0 }, { x: 14, z: 0 }], cotes: (number | undefined)[] = [];
+  const allure = allureDesPassants({ passe: (de, vers) => de.x >= 11.9 || vers.x <= 0.1, vu: () => true, occupe: () => false, seuil: () => undefined, parLesRues: () => [], sol: () => 0, *chemin() { throw new Error('cherche'); } });
+  const m = { ...marcheur({ x: 0, z: 0, cap: Math.PI / 2 }), passant: { liens: { id: 'passeur' }, chemin: pont, moment: { ou: { de: { adresse: 'a' }, vers: { adresse: 'b' } } } } } as unknown as Marcheur;
+  allure.partir(m, undefined);
+  for (let t = 0; t < 20; t += 0.1) { allure.marcher(m, 0.1); m.orientation = m.position.cap; cotes.push(m.position.solM); }
+  expect(Math.max(...cotes.map((c) => c ?? 0))).toBeGreaterThan(4.8);
+  expect(m.position).toMatchObject({ solM: undefined, pontM: undefined });
+  expect(m.position.x).toBeGreaterThan(13.9);
+});

@@ -2,6 +2,7 @@
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { Peuplement } from '../../../data/schemas/defs-scenes/peuplement';
 import { dansLeContour } from '../../../geometry/contour';
+import { boiteDe } from '../../../geometry/indexDeBoites';
 import { auMillieme } from '../../../lib/auMillieme';
 import { deposerLeBati, espaceDeLaScene, type BatiDeLaScene } from '../espaceDeLaScene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
@@ -11,6 +12,9 @@ import type { HabitantDeVille, LocalDeVille, PointDeVille, UsageDePlace } from '
 import { locauxDeLaVille, type PlacePosee } from './locaux';
 import { defautsDesGens, peupler, type LiensDeFiche, type VilleAPeupler } from './peupler';
 import { releverLesRues, type TrameDesRues } from './rues';
+
+/** Le pas (m) des points d'un tablier, de combien (m) un chemin en sort avant la rue, et une cote (m) au-dessus de tout pont. */
+const PAS_DU_TABLIER_M = 4, HORS_DE_LA_RAMPE_M = 1.5, CIEL_M = 1000;
 
 /** Une place d'un local, telle qu'elle se sert : au relevé (m), la cote de son plancher, la hauteur du siège ou du lit au-dessus de lui, et le cap, en degrés horaires du nord. */
 export type PlaceServie = readonly [x: number, z: number, solM: number, hautM: number, lacet: number];
@@ -58,7 +62,15 @@ export function publierLesGens({ scene, bati, cat, secteurs, peuplement, fiches,
   };
   const peuplee = peupler(ville), defauts = defautsDesGens(ville, peuplee);
   if (defauts.length) throw new Error(`${peuplement.id} ne se publie pas :\n${defauts.join('\n')}`);
-  const { x0, y0, x1, y1 } = espace.bornes, auSol = (p: PointDeVille) => enScene({ x: p.x, y: p.z });
-  const rues = releverLesRues({ x0, z0: y0, x1, z1: y1 }, (p) => marche.tient({ ...auSol(p), z: 0 }), (de, vers) => marche.trajet({ ...auSol(de), z: 0 }, auSol(vers))?.z === 0);
+  const { x0, y0, x1, y1 } = boiteDe([{ x: espace.bornes.x0, y: espace.bornes.y0 }, { x: espace.bornes.x1, y: espace.bornes.y1 }].map(enReleve)), auSol = (p: PointDeVille) => enScene({ x: p.x, y: p.z });
+  /** Le tablier d'un pont, d'une rue à l'autre. */
+  const tabliers = (scene.pontons ?? []).filter((p) => p.pont).map(({ passerelle }) => {
+    const [a, b] = [passerelle[0], passerelle[passerelle.length - 1]], long = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(long / PAS_DU_TABLIER_M);
+    return Array.from({ length: n + 3 }, (_, i) => {
+      const t = Math.min(1 + HORS_DE_LA_RAMPE_M / long, Math.max(-HORS_DE_LA_RAMPE_M / long, (i - 1) / n)), p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+      return { ...p, pontM: auMillieme(espace.solSous(auSol(p), CIEL_M) ?? 0) };
+    });
+  });
+  const rues = releverLesRues({ x0, z0: y0, x1, z1: y1 }, (p) => marche.tient({ ...auSol(p), z: 0 }), (de, vers) => marche.trajet({ ...auSol(de), z: 0 }, auSol(vers))?.z === 0, tabliers);
   return { peuplement, rues, locaux: poses.map(({ local, places }) => ({ ...local, places: servir(places) })), gens: peuplee.gens, sansAtelier: peuplee.sansAtelier };
 }

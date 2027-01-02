@@ -201,7 +201,7 @@ export type { LiensDeFiche } from './monde/ville/peupler';
 export { type GensServis, type LocalServi, publierLesGens } from './monde/ville/publication';
 export { MINUTE_DE_BASCULE } from '../data/schemas/grammaire/journee-type';
 export { ouvrirLaVille, type PlaceTenue, type VilleOuverte } from './monde/ville/villeServie';
-export { aLaPart } from './monde/ville/rues';
+export { aLaPart, type PointDuChemin } from './monde/ville/rues';
 export { journeeDeLaVille, tenuA, type EvenementTenu, type VilleHabitee } from './monde/ville/presences';
 export { type LanterneDeVille, lanternesTenues } from './monde/ville/lanternes';
 export { type EcartsDHabitants, journeeChangee, villeA, type VillePeuplee } from './monde/ville/changements';

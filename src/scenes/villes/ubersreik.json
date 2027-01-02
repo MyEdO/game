@@ -4757,7 +4757,20 @@
      ]
     }
    ],
-   "decors": []
+   "decors": [
+    {
+     "id": "cales-du-graal-tonnellerie-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -1.3,
+      "y": -81.335
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     }
+    }
+   ]
   },
   {
    "id": "enclos-unterdaumen",
@@ -33542,6 +33555,19 @@
       "id": "caisse"
      },
      "biaisDeg": 2.7
+    },
+    {
+     "id": "quai-du-graal-fin-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": 25.175,
+      "y": -87.615
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": 8
     }
    ]
   },
@@ -82281,6 +82307,19 @@
       "id": "applique-au-miroir"
      },
      "biaisDeg": -3.71
+    },
+    {
+     "id": "lieu-33-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -57.25,
+      "y": -1.11
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -3.78
     }
    ]
   },
@@ -218613,6 +218652,19 @@
      },
      "facing": "N",
      "biaisDeg": -2.54
+    },
+    {
+     "id": "guilde-bateliers-rames-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -196.565,
+      "y": -63.705
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -25.08
     }
    ]
   },
@@ -356784,6 +356836,19 @@
       "id": "diable-de-debardeur"
      },
      "biaisDeg": 8
+    },
+    {
+     "id": "travail-du-fer-lime-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -189.655,
+      "y": -10.95
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -25.99
     }
    ]
   },
@@ -524039,6 +524104,19 @@
      },
      "facing": "O",
      "biaisDeg": -21.51
+    },
+    {
+     "id": "marktplatz-sud-marrons-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -41.265,
+      "y": 22.255
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -3.29
     }
    ]
   },
@@ -650609,6 +650687,19 @@
       "id": "jardiniere-de-simples"
      },
      "facing": "S"
+    },
+    {
+     "id": "plumassiers-r-o2-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -36.895,
+      "y": 54.995
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -5.51
     }
    ]
   },
@@ -959724,6 +959815,19 @@
      },
      "facing": "S",
      "biaisDeg": -35.6
+    },
+    {
+     "id": "vernisseurs-f-c-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": 31.695,
+      "y": -225.92
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": 23.86
     }
    ]
   },
@@ -1143509,6 +1143613,19 @@
      },
      "facing": "S",
      "biaisDeg": -1.97
+    },
+    {
+     "id": "piquiers-e-s1-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -147.185,
+      "y": -274.945
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -14.93
     }
    ]
   },
@@ -1156027,6 +1156144,19 @@
      },
      "facing": "N",
      "biaisDeg": -17.71
+    },
+    {
+     "id": "fourriers-c-s1-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -167.34,
+      "y": -258.575
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -23.86
     }
    ]
   },
@@ -1158772,6 +1158902,19 @@
      },
      "facing": "O",
      "biaisDeg": -11.13
+    },
+    {
+     "id": "boutonniers-e-n-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": 12.415,
+      "y": -228.025
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -9.01
     }
    ]
   },
@@ -1161553,6 +1161696,19 @@
      },
      "facing": "N",
      "biaisDeg": -12.75
+    },
+    {
+     "id": "cantiniers-k-1-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -127.76,
+      "y": -271.635
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -16.82
     }
    ]
   },
@@ -1188813,6 +1188969,19 @@
      },
      "facing": "S",
      "biaisDeg": -14.25
+    },
+    {
+     "id": "sentinelles-q-nw-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -104.765,
+      "y": -234.035
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -38.08
     }
    ]
   },
@@ -1269854,6 +1270023,19 @@
       "id": "banc-de-pierre"
      },
      "biaisDeg": -17.4
+    },
+    {
+     "id": "forteresse-noire-n-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -253.39,
+      "y": -210.725
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -28.44
     }
    ]
   },
@@ -1291471,6 +1291653,31 @@
       "id": "applique-murale"
      },
      "biaisDeg": -19.04
+    },
+    {
+     "id": "tour-de-magnus-ha-o-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -126.56,
+      "y": -252.97
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": 40.96
+    },
+    {
+     "id": "lieu-63-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -89.975,
+      "y": -253.05
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     }
     }
    ]
   },
@@ -1310455,6 +1310662,19 @@
       "id": "banc-de-pierre"
      },
      "facing": "N"
+    },
+    {
+     "id": "communs-noirs-i-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -198.75,
+      "y": -196.255
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -16.21
     }
    ]
   },
@@ -1313583,6 +1313803,19 @@
       "id": "banc"
      },
      "biaisDeg": -26.72
+    },
+    {
+     "id": "avenue-noire-i-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": -194.645,
+      "y": -177.415
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -20.52
     }
    ]
   },
@@ -1530506,6 +1530739,19 @@
      },
      "facing": "O",
      "biaisDeg": -7.21
+    },
+    {
+     "id": "marche-aux-bestiaux-bureau-lampadaire-a-deux-lanternes-1",
+     "pos": {
+      "x": 55.055,
+      "y": -308.795
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "lampadaire-a-deux-lanternes"
+     },
+     "biaisDeg": -6.63
     }
    ]
   },

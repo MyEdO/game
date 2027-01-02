@@ -23,10 +23,10 @@ const peuplement = {
   quartiers: [{ id: 'bas', secteurs: ['essai'], sorties }],
   metiers: [vie('forgeron', 1, { ou: [{ ateliers: ['forgeron'] }] }), vie('porteur', 2, { ou: [{ adresses: ['puits'] }] })], situations: [vie('conjoint', 2, { menage: 'conjoint' })],
 } as unknown as Peuplement;
-const adresses = [{ id: 'puits', position: { x: 30, z: 30 } }];
+const adresses = [{ id: 'puits', position: { x: 52, z: 30 } }];
 const { sansAtelier, ...publie } = publierLesGens({ scene, bati: releverLeBati(scene, decorsDuBati(scene, cat)), cat, secteurs: [{ id: 'essai', emprises }], peuplement, fiches: [], adresses, effectifs: [] });
 const servis = JSON.parse(JSON.stringify(publie)) as GensServis;
-const ouverte = ouvrirLaVille(servis, { adresses: new Map([['puits', { arrivee: { x: 30, z: 30 } }]]), places: new Map(), evenements: [], cat });
+const ouverte = ouvrirLaVille(servis, { adresses: new Map([['puits', { arrivee: { x: 52, z: 30 } }]]), places: new Map(), evenements: [], cat });
 const jour = journeeDeLaVille(ouverte.ville, 3), a = (id: string, heure: number) => tenuA(jour.get(id)!, (3 + (heure < 5 ? 1 : 0)) * MINUTES_PER_DAY + heure * 60)!.ou;
 
 describe('Les gens publiés d’une ville', () => {
@@ -46,7 +46,7 @@ describe('Les gens publiés d’une ville', () => {
   });
 
   it('vont de leur porte à l’adresse par la rue, sans traverser de maison', () => {
-    const chemin = ouverte.rues.chemin(servis.locaux.find((l) => l.maison === 'un')!.acces, { x: 30, z: 30 })!;
+    const chemin = ouverte.rues.chemin(servis.locaux.find((l) => l.maison === 'un')!.acces, { x: 52, z: 30 })!;
     expect(chemin.length).toBeGreaterThan(1);
     for (let part = 0.05; part < 1; part += 0.05) {
       const { x, z } = aLaPart(chemin, part).point;
