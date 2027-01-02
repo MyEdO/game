@@ -15,6 +15,7 @@ import adressesBrutes from '../adresses.json';
 import evenements from '../releve/evenements.json';
 import habitants from '../releve/habitants.json';
 import projet from '../ubersreik-projet.json';
+import { reduireAuxAbords } from './abords.testkit';
 
 const adresses = adressesBrutes as unknown as AdresseDeVille[], parId = new Map(adresses.map((a) => [a.id, a]));
 /** La journée de chacun, l'événement `deplace` tenu à d'autres heures. */
@@ -26,11 +27,6 @@ const THEATRE = parId.get('theatre-des-varietes')!;
 const auTheatre = (m: Moment | undefined) => !!m?.tournee.some((p) => Math.abs(p.x - 832) < 14 && Math.abs(p.z - 776) < 12);
 const ACTEURS = ['theo-lafossette', 'rudi-du-mootland', 'capitaine-de-theatre', 'lena-stein'], SALLE = habitants.filter((h) => h.id.startsWith('public-des-varietes')).map((h) => h.id);
 
-interface Case { x: number; y: number }
-interface VilleBrute {
-  scene: Parameters<typeof reperesDuReleve>[0];
-  secteurs: { emprises: { id: string; contour: Case[] }[]; batiments?: { emprises: string[] }[]; decors?: { pos: Case }[] }[];
-}
 /** De quoi (en cases) garder les rues autour d'une tournée. */
 const RUES = 12;
 
@@ -86,23 +82,21 @@ describe('La journée d’Ubersreik', () => {
 
   it('la ronde du matin et le jeu des gamins ont leur chemin sur la place, d’étape en étape', () => {
     const tournees = evenements.filter((e) => e.id === 'ronde-du-matin' || e.id === 'serpent-des-gamins').map((e) => (e as unknown as { tournee: string[] }).tournee.map((id) => parId.get(id)!.arrivee));
-    const cat = catalogueDuProcessus(), brute = structuredClone(document) as VilleBrute, { enScene } = reperesDuReleve(brute.scene);
-    const enVille = ({ x, z }: { x: number; z: number }) => ({ ...enScene({ x, y: z }), z: 0 }), points = tournees.flat().map(enVille);
-    const [x0, x1, y0, y1] = [Math.min(...points.map((p) => p.x)) - RUES, Math.max(...points.map((p) => p.x)) + RUES, Math.min(...points.map((p) => p.y)) - RUES, Math.max(...points.map((p) => p.y)) + RUES];
-    for (const secteur of brute.secteurs) {
-      const dedans = (p: Case) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1, gardees = new Set(secteur.emprises.filter(({ contour }) => contour.some(dedans)).map(({ id }) => id));
-      secteur.batiments = secteur.batiments?.filter(({ emprises }) => emprises.some((id) => gardees.has(id)));
-      for (const { emprises } of secteur.batiments ?? []) for (const id of emprises) gardees.add(id);
-      secteur.emprises = secteur.emprises.filter(({ id }) => gardees.has(id));
-      secteur.decors = secteur.decors?.filter(({ pos }) => dedans(pos));
-    }
-    const scene = preparerVilleDuCommun(brute as never).ouvrir().etat().scene!, marche = espaceDeLaScene(scene, cat).pour(RAYON_DE_L_OEIL_M);
+    const { enScene } = reperesDuReleve((document as never as { scene: Parameters<typeof reperesDuReleve>[0] }).scene), enVille = ({ x, z }: { x: number; z: number }) => ({ ...enScene({ x, y: z }), z: 0 });
+    /** La droite de chaque étape à la suivante, une case après l'autre. */
+    const droites = tournees.flatMap((tournee) => tournee.flatMap((etape, i) => {
+      const de = enVille(etape), vers = enVille(tournee[(i + 1) % tournee.length]), pas = Math.ceil(Math.hypot(vers.x - de.x, vers.y - de.y));
+      return Array.from({ length: pas + 1 }, (_, n) => ({ x: de.x + (vers.x - de.x) * n / pas, y: de.y + (vers.y - de.y) * n / pas }));
+    }));
+    const scene = preparerVilleDuCommun(reduireAuxAbords(structuredClone(document) as never, droites, RUES)).ouvrir().etat().scene!, marche = espaceDeLaScene(scene, catalogueDuProcessus()).pour(RAYON_DE_L_OEIL_M);
     for (const tournee of tournees) tournee.forEach((de, i) => {
       const vers = tournee[(i + 1) % tournee.length], budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;
       const recherche = marche.cheminsDepuis(enVille(de), { budget }).chercher(enVille(vers));
       let suite = recherche.next();
       while (!suite.done) suite = recherche.next();
-      expect(suite.value?.points.length, `de ${de.x}, ${de.z} à ${vers.x}, ${vers.z}`).toBeGreaterThan(1);
+      const chemin = suite.value?.points ?? [], ou = `de ${de.x}, ${de.z} à ${vers.x}, ${vers.z}`;
+      expect(chemin.length, ou).toBeGreaterThan(1);
+      expect(chemin.filter((p) => !droites.some((d) => Math.hypot(d.x - p.x, d.y - p.y) < RUES - 1)), `${ou} : au bord des rues gardées`).toEqual([]);
     });
   }, 180_000);
 });
