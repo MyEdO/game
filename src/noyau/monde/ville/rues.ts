@@ -139,7 +139,6 @@ export function ouvrirLesRues({ x0, z0, large, points, pas, ponts }: TrameDesRue
   }
   return { chemin, chercher };
 }
-export type Rues = ReturnType<typeof ouvrirLesRues>;
 
 /** Le point de `chemin` à la `part` de sa longueur, et le rang du suivant. */
 export function aLaPart(chemin: readonly PointDuChemin[], part: number): { point: PointDuChemin; suivant: number } {

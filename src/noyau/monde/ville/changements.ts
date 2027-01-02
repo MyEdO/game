@@ -5,7 +5,7 @@ import { MINUTE_DE_BASCULE } from '../../../data/schemas/grammaire/journee-type'
 import type { ecartDHabitantSchema } from '../../../data/schemas/grammaire/mecanique/habitant';
 import { MINUTES_PER_DAY } from '../../../engine/clock';
 import type { Emploi, HabitantDeVille, LocalDeVille, MomentTenu, RefDeTenue } from './gens';
-import { journeeDeLaVille, type VilleHabitee } from './presences';
+import { deroulerLaJournee, PAR_ETAPE, type VilleHabitee } from './presences';
 
 /** Ce qui a changé pour un habitant, chaque chose à la minute (depuis l'époque) où elle a eu lieu : il n'est plus de la ville, mort ou parti ; il est à une autre `vie` du peuplement, avec ou sans `emploi` ; il loge ailleurs. */
 export type EcartDHabitant = z.output<typeof ecartDHabitantSchema>;
@@ -76,22 +76,31 @@ export function villeA(ville: VillePeuplee, ecarts: EcartsDHabitants, minute: nu
   return { ...ville, gens: [...presents.values()], evenements: evenements.map((e) => ({ ...e, gens: new Map([...e.gens].filter(([id]) => presents.has(id))) })) };
 }
 
-/** Le jour `jour` de la ville, de 5 h à 5 h, tel que ses `ecarts` le changent, chacun à sa minute ; et la ville telle qu'il la laisse. */
-export function journeeChangee(ville: VillePeuplee, ecarts: EcartsDHabitants, jour: number): { ville: VillePeuplee; journees: ReadonlyMap<string, readonly MomentTenu[]> } {
+/** Un jour d'une ville changée, et la ville telle qu'il la laisse. */
+export interface JourneeChangee { ville: VillePeuplee; journees: ReadonlyMap<string, readonly MomentTenu[]> }
+
+/** Le jour `jour` de la ville, de 5 h à 5 h, tel que ses `ecarts` le changent, chacun à sa minute, aux pauses de `deroulerLaJournee`. */
+export function* deroulerLaJourneeChangee(ville: VillePeuplee, ecarts: EcartsDHabitants, jour: number): Generator<void, JourneeChangee> {
   const bascule = jour * MINUTES_PER_DAY + MINUTE_DE_BASCULE, fin = bascule + MINUTES_PER_DAY, tous = Object.values(ecarts).flatMap((e) => Object.values(e) as { depuis: number }[]);
-  if (!tous.some(({ depuis }) => depuis < fin)) return { ville, journees: journeeDeLaVille(ville, jour) };
+  if (!tous.some(({ depuis }) => depuis < fin)) return { ville, journees: yield* deroulerLaJournee(ville, jour) };
   const coupes = [bascule, ...new Set(tous.flatMap(({ depuis }) => (depuis > bascule && depuis < fin ? [depuis] : [])))].sort((a, b) => a - b), tenus = new Map<string, { moment: MomentTenu; de: number; a: number }[]>();
   let laissee = ville;
-  coupes.forEach((debut, i) => {
+  for (const [i, debut] of coupes.entries()) {
     const suite = coupes[i + 1] ?? fin;
     laissee = villeA(ville, ecarts, debut);
-    for (const [id, moments] of journeeDeLaVille(laissee, jour)) {
+    for (const [rang, [id, moments]] of [...yield* deroulerLaJournee(laissee, jour)].entries()) {
+      if (rang % PAR_ETAPE === 0) yield;
       const deja = tenus.get(id) ?? [], [premier, ...autres] = moments.flatMap((moment) => (moment.fin > debut && moment.debut < suite ? [{ moment, de: Math.max(moment.debut, debut), a: Math.min(moment.fin, suite) }] : [])), dernier = deja[deja.length - 1];
       if (dernier && premier && JSON.stringify(dernier.moment) === JSON.stringify(premier.moment)) dernier.a = premier.a;
       else if (premier) deja.push(premier);
       tenus.set(id, [...deja, ...autres]);
     }
-  });
+  }
   const coupe = ({ moment, de, a }: { moment: MomentTenu; de: number; a: number }): MomentTenu => (de === moment.debut && a === moment.fin ? moment : { ...moment, debut: de, fin: a });
-  return { ville: laissee, journees: new Map([...tenus].map(([id, siens]) => [id, siens.map(coupe)])) };
+  const journees = new Map<string, readonly MomentTenu[]>();
+  for (const [id, siens] of tenus) {
+    if (journees.size % PAR_ETAPE === 0) yield;
+    journees.set(id, siens.map(coupe));
+  }
+  return { ville: laissee, journees };
 }

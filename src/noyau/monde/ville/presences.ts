@@ -3,7 +3,7 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { estUneSortie, MINUTE_DE_BASCULE, type Sortie } from '../../../data/schemas/grammaire/journee-type';
 import { MINUTES_PER_DAY } from '../../../engine/clock';
 import { hash32 } from '../../../lib/hash';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
+import { jusquAuBout } from '../../../lib/jusquAuBout';
 import type { HabitantDeVille, LocalDeVille, MomentTenu, Ou, PointDeVille, RefDeTenue } from './gens';
 import { ECART_MAX, estDeReleve, journeeTypeDe, lireLeJour, momentsDuType, type MomentDHabitant } from './journees';
 
@@ -105,8 +105,14 @@ function croisementsDesEmplois(cat: Catalogue) {
   };
 }
 
-/** Les liens de chaque habitant, par id, les places d'office réparties : elles ne dépendent pas du jour. */
-const liensDeLaVille = memoParIdentite(({ gens, locaux, point, etals, evenements, cat }: VilleHabitee): Liens[] => {
+/** Combien d'habitants se traitent d'un trait, d'une pause à l'autre d'un calcul. */
+export const PAR_ETAPE = 100;
+const liensRetenus = new WeakMap<VilleHabitee, readonly Liens[]>();
+/** Les liens de chaque habitant, par id, les places d'office réparties : elles ne dépendent pas du jour. Une pause tous les `PAR_ETAPE` habitants. */
+function* lierLaVille(ville: VilleHabitee): Generator<void, readonly Liens[]> {
+  const retenus = liensRetenus.get(ville);
+  if (retenus) return retenus;
+  const { gens, locaux, point, etals, evenements, cat } = ville;
   const sites = new Map<string, Site>();
   const siteDe = (ref: RefDeTenue): Site => {
     const cle = cleDe(ref);
@@ -154,13 +160,15 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, etals, evenements
     return [h.id, { postes: emploi && 'ou' in emploi ? emploi.ou.map(ouTravailler) : [], tournee: emploi && 'tournee' in emploi ? emploi.tournee.map(siteDe) : [] }] as const;
   }));
   const rangDuPoste = new Map<string, Map<Site, number>>(), seCroisent = croisementsDesEmplois(cat);
-  for (const h of tries) {
+  for (const [i, h] of tries.entries()) {
+    if (i % PAR_ETAPE === 0) yield;
     ouDormir(h.logis).habitants.push(h.id);
     for (const [sortie, refs] of Object.entries(h.habitudes)) ouSortir(h.id, sortie as Sortie, refs);
     for (const site of lieuxDe.get(h.id)!.tournee) passer(site, h.id);
     for (const { evenement, allee } of partsDe.get(h.id) ?? []) for (const ref of 'derriere' in allee ? [] : allee.length ? allee : [{ adresse: evenement.adresse }]) passer(siteDe(ref), h.id);
   }
-  for (const h of [...tries].sort((a, b) => a.equipe - b.equipe)) {
+  for (const [i, h] of [...tries].sort((a, b) => a.equipe - b.equipe).entries()) {
+    if (i % PAR_ETAPE === 0) yield;
     const type = (estDeReleve(h) ? 'r' : 'd') + journeeTypeDe(h), rangs = new Map<Site, number>();
     rangDuPoste.set(h.id, rangs);
     for (const site of new Set(lieuxDe.get(h.id)!.postes)) {
@@ -185,9 +193,11 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, etals, evenements
   };
   const auPassage = (site: Site, id: string): Tenue => ({ site, ou: debout(site.ref, site.habitants.length + Math.max(0, site.postes.length - (site.local?.postes ?? 0)) + site.passants.indexOf(id)) });
   const rangs = new Map([...sites.values()].flatMap(({ habitants }) => habitants.map((id, rang) => [id, rang] as const)));
-  return tries.map((habitant): Liens => {
+  const liens: Liens[] = [];
+  for (const [i, habitant] of tries.entries()) {
+    if (i % PAR_ETAPE === 0) yield;
     const { id, emploi } = habitant, logis = ouDormir(habitant.logis), rang = rangs.get(id)!, { postes, tournee } = lieuxDe.get(id)!;
-    return {
+    liens.push({
       habitant,
       releve: estDeReleve(habitant),
       lit: { site: logis, ou: 'local' in logis.ref ? { local: logis.ref.local, usage: 'dormir', rang } : debout(logis.ref, rang) },
@@ -201,9 +211,11 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, etals, evenements
         if ('derriere' in allee) return { id: evenement, debut, fin, tenue: { site, ou: allee } };
         return { id: evenement, debut, fin, tenue: auPassage(site, id), ...(allee.length > 0 && { tournee: allee.map((ref) => auPassage(siteDe(ref), id)) }) };
       }),
-    };
-  });
-});
+    });
+  }
+  liensRetenus.set(ville, liens);
+  return liens;
+}
 
 /** La durée (min) du `pas`-ième arrêt d'une tournée ou d'une promenade commencée à `debut`. */
 const unArret = (id: string, debut: number, pas: number) => ARRET_MIN + hash32(id, debut, pas) % (ARRET_MAX - ARRET_MIN + 1);
@@ -218,8 +230,11 @@ function trajet(de: Site | undefined, vers: Site): number {
 interface Marche { liens: Liens; moments: readonly MomentDHabitant[]; i: number; ici?: Site; libre: number; choix: number; tenus: MomentTenu[] }
 
 /** La place ou le trajet de chaque habitant, par id, à chaque minute du jour `jour` (rang de `dayIndex`) de la ville, de 5 h à 5 h, sans trou. Un lieu
- *  compté se remplit dans l'ordre des arrivées, l'id départageant les ex æquo ; qui le trouve plein va à son habitude suivante, puis chez soi. */
-export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap<string, readonly MomentTenu[]> {
+ *  compté se remplit dans l'ordre des arrivées, l'id départageant les ex æquo ; qui le trouve plein va à son habitude suivante, puis chez soi. @internal */
+export const journeeDeLaVille = (ville: VilleHabitee, jour: number): ReadonlyMap<string, readonly MomentTenu[]> => jusquAuBout(deroulerLaJournee(ville, jour));
+
+/** `journeeDeLaVille`, une pause tous les `PAR_ETAPE` habitants. */
+export function* deroulerLaJournee(ville: VilleHabitee, jour: number): Generator<void, ReadonlyMap<string, readonly MomentTenu[]>> {
   const bascule = jour * MINUTES_PER_DAY + MINUTE_DE_BASCULE, fin = bascule + MINUTES_PER_DAY;
   const momentsDe = lireLeJour(jour, ville.cat);
   const arrivees = Array.from({ length: MINUTES_PER_DAY }, (): number[] => []);
@@ -299,14 +314,20 @@ export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap
     return liens.hors ? undefined : posteDe(liens, moment.rang).site;
   };
 
-  const marches = liensDeLaVille(ville).map((liens): Marche => {
+  const marches: Marche[] = [];
+  for (const liens of yield* lierLaVille(ville)) {
+    if (marches.length % PAR_ETAPE === 0) yield;
     const [veille, ...moments] = momentsDe(liens.habitant, liens.parts), ici = lieuDe(liens, veille), [premier] = moments;
     const enAvance = liens.releve && !liens.hors && ici && premier.role === 'emploi' ? trajet(ici, posteDe(liens, premier.rang).site) : 0;
-    return { liens, moments, i: 0, ici, libre: premier.debut - enAvance, choix: 0, tenus: [] };
-  });
-  marches.forEach(poursuivre);
+    marches.push({ liens, moments, i: 0, ici, libre: premier.debut - enAvance, choix: 0, tenus: [] });
+  }
+  for (const [rang, m] of marches.entries()) {
+    if (rang % PAR_ETAPE === 0) yield;
+    poursuivre(m, rang);
+  }
   for (const arrives of arrivees) {
     while (arrives.length) {
+      yield;
       for (const rang of arrives.splice(0).sort((a, b) => a - b)) {
         const m = marches[rang], moment = m.moments[m.i], sites = m.liens.sorties[moment.role as Sortie]!, flane = flaner(moment.role as Sortie, sites), site = sites[flane ? m.choix % sites.length : m.choix];
         const arrivee = aller(m, site, moment.fin);

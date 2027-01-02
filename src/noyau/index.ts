@@ -194,17 +194,17 @@ export {
   preparerLeSocle,
 } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
-export { lireLesPlacesDeVille, type Assise, type PlaceDeVille, type PlacesDeVille } from './monde/ville/placesDeVille';
-export type { Emploi, HabitantDeVille, LocalDeVille, MomentTenu, Ou, PointDeVille, RefDeTenue, UsageDePlace } from './monde/ville/gens';
-export { figurantDe, metierDit, type Figurant } from './monde/ville/figurants';
+export { lireLesPlacesDeVille, type Assise, type PlaceDeVille } from './monde/ville/placesDeVille';
+export type { HabitantDeVille, MomentTenu, Ou, PointDeVille, RefDeTenue } from './monde/ville/gens';
+export { figurantDe, metierDit } from './monde/ville/figurants';
 export type { LiensDeFiche } from './monde/ville/peupler';
-export { type GensServis, type LocalServi, publierLesGens } from './monde/ville/publication';
+export type { GensServis } from './monde/ville/publication';
 export { MINUTE_DE_BASCULE } from '../data/schemas/grammaire/journee-type';
 export { ouvrirLaVille, type PlaceTenue, type VilleOuverte } from './monde/ville/villeServie';
 export { aLaPart, type PointDuChemin } from './monde/ville/rues';
-export { journeeDeLaVille, tenuA, type EvenementTenu, type VilleHabitee } from './monde/ville/presences';
+export { tenuA, type EvenementTenu } from './monde/ville/presences';
 export { type LanterneDeVille, lanternesTenues } from './monde/ville/lanternes';
-export { type EcartsDHabitants, journeeChangee, villeA, type VillePeuplee } from './monde/ville/changements';
+export { deroulerLaJourneeChangee, type EcartsDHabitants, type JourneeChangee } from './monde/ville/changements';
 export { ecartsDesHabitants } from './habitantsDeVille';
 export {
   capDuGroupe,
@@ -398,7 +398,6 @@ export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export { decoupeDOffice } from './monde/batiment/trainsDeVie';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
-export { type Logement, logementsDe } from './monde/batiment/logements';
 export { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';

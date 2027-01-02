@@ -104,7 +104,7 @@ export function lireLeJour(jour: number, cat: Catalogue): (habitant: HabitantDeV
 }
 
 /** Les moments d'un habitant le jour `jour` de la ville (rang de `dayIndex`), dans l'ordre et sans trou, de 5 h à 5 h ; le premier et le dernier, entiers,
- *  peuvent déborder sur la veille et le lendemain. */
+ *  peuvent déborder sur la veille et le lendemain. @internal */
 export function momentsDuJour(habitant: HabitantDeVille, jour: number, cat: Catalogue): MomentDHabitant[] {
   const bascule = jour * MINUTES_PER_DAY + MINUTE_DE_BASCULE;
   return lireLeJour(jour, cat)(habitant).filter((m) => m.fin > bascule && m.debut < bascule + MINUTES_PER_DAY);

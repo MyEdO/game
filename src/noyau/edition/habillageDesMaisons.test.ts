@@ -3,7 +3,7 @@ import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
 import { metierDe, metierDuNom } from '../monde/batiment/trainsDeVie';
-import { decorsGenantLaRue, decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
+import { decorsGenantLaRue, decorsSansRaison, decorsSurLesMarches, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 
@@ -137,4 +137,11 @@ describe('decorsGenantLaRue', () => {
     expect(dits(rue(1.6), [pose('a', 'caisse', 20, 6.8)])).toEqual([['a', 'travers']]);
     expect(dits(rue(2.4), [pose('a', 'caisse', 20, 6.6)])).toEqual([]);
   });
+});
+
+it('decorsSurLesMarches dit ce qui couvre les marches, et laisse le pied de l’escalier et la rampe', () => {
+  const pose = (id: string, x: number) => poserLeMeuble([], id, 'caisse', { x, z: 5, lacet: 0, niveau: 0 }, rep, cat)[0];
+  const montee = (marches: boolean) => [{ id: 'm', ...(marches && { marches }), contour: nommee('m', 'Logis', 0, 0, 2).contour }];
+  const ids = (marches: boolean) => decorsSurLesMarches([pose('dessus', 5), pose('au-pied', 12)], montee(marches), rep, cat).map((d) => d.id);
+  expect([ids(true), ids(false)]).toEqual([['dessus'], []]);
 });

@@ -112436,8 +112436,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -55.95,
-      "y": -1.95
+      "x": -53.65,
+      "y": -3.55
      }
     },
     {
@@ -135168,23 +135168,10 @@
      "biaisDeg": -30
     },
     {
-     "id": "lieu-57-haie-du-labyrinthe-2",
-     "pos": {
-      "x": 112.707,
-      "y": 20.459
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-du-labyrinthe"
-     },
-     "biaisDeg": -15
-    },
-    {
      "id": "lieu-57-haie-du-labyrinthe-3",
      "pos": {
       "x": 114.21,
-      "y": 20.327
+      "y": 20.577
      },
      "facing": "N",
      "kind": "prop",
@@ -135855,8 +135842,8 @@
     {
      "id": "lieu-57-bassin-aux-nenuphars-1",
      "pos": {
-      "x": 107.447,
-      "y": 25.077
+      "x": 113.247,
+      "y": 28.977
      },
      "facing": "E",
      "kind": "prop",
@@ -161701,8 +161688,8 @@
     {
      "id": "communs-aschaffenberg-office-fontaine-2",
      "pos": {
-      "x": 103.231,
-      "y": -22.528
+      "x": 102.781,
+      "y": -22.778
      },
      "facing": "E",
      "kind": "prop",
@@ -510777,8 +510764,8 @@
      },
      "facing": "E",
      "pos": {
-      "x": -56.19999999999999,
-      "y": -3.6999999999999886
+      "x": -53.55,
+      "y": -5.9
      }
     },
     {
@@ -510789,8 +510776,8 @@
      },
      "facing": "E",
      "pos": {
-      "x": -55.89999999999998,
-      "y": -4.5
+      "x": -54.2,
+      "y": -4.4
      }
     },
     {
@@ -665454,20 +665441,20 @@
      "marches": true,
      "contour": [
       {
-       "x": 111.9,
-       "y": 25.2
+       "x": 108.13,
+       "y": 27.165
       },
       {
-       "x": 114,
-       "y": 24.1
+       "x": 110.23,
+       "y": 26.065
       },
       {
-       "x": 112,
-       "y": 20.4
+       "x": 108.23,
+       "y": 22.365
       },
       {
-       "x": 109.9,
-       "y": 21.5
+       "x": 106.13,
+       "y": 23.465
       }
      ]
     },
@@ -670578,19 +670565,6 @@
      "biaisDeg": 36.51
     },
     {
-     "id": "sol-de-morgenseite-levant-porche-if-taille-4",
-     "pos": {
-      "x": 112.821,
-      "y": -44.515
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "if-taille"
-     },
-     "biaisDeg": -41.24
-    },
-    {
      "id": "sol-de-morgenseite-levant-porche-if-taille-5",
      "pos": {
       "x": 109.619,
@@ -671098,22 +671072,9 @@
      "biaisDeg": 11.28
     },
     {
-     "id": "sol-de-morgenseite-bosquet-cour-hetre-1",
-     "pos": {
-      "x": 91.074,
-      "y": 25.699
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 24.17
-    },
-    {
      "id": "sol-de-morgenseite-bosquet-verger-pommier-1",
      "pos": {
-      "x": 93.553,
+      "x": 92.753,
       "y": 36.39
      },
      "facing": "E",
@@ -671139,8 +671100,8 @@
     {
      "id": "sol-de-morgenseite-bosquet-verger-pommier-3",
      "pos": {
-      "x": 96.34699999999998,
-      "y": 36.81099999999998
+      "x": 97.347,
+      "y": 36.811
      },
      "facing": "O",
      "kind": "prop",
@@ -671617,19 +671578,6 @@
      }
     },
     {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-2",
-     "pos": {
-      "x": 98.292,
-      "y": -1.615
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 36.51
-    },
-    {
      "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-3",
      "pos": {
       "x": 99.67625920445892,
@@ -671654,32 +671602,6 @@
       "id": "haie-de-buis"
      },
      "biaisDeg": -22.64
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-5",
-     "pos": {
-      "x": 105.326,
-      "y": -1.633
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 25.53
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-6",
-     "pos": {
-      "x": 106.17100000000005,
-      "y": -1.574313972081427
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 25.53
     },
     {
      "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-7",
@@ -671875,58 +671797,6 @@
       "id": "haie-de-buis"
      },
      "biaisDeg": -10.49
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-22",
-     "pos": {
-      "x": 106.804,
-      "y": -2.852
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 25.59
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-23",
-     "pos": {
-      "x": 105.92399999999998,
-      "y": -2.8973847577292986
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 25.59
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-24",
-     "pos": {
-      "x": 99.23400000000004,
-      "y": -2.6580000000000155
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 36.24
-    },
-    {
-     "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-25",
-     "pos": {
-      "x": 98.57499999999993,
-      "y": -2.7430834875401047
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": 36.24
     },
     {
      "id": "sol-de-morgenseite-jardin-axe-haie-de-buis-26",
@@ -675078,19 +674948,6 @@
      "biaisDeg": -5.36
     },
     {
-     "id": "sol-de-morgenseite-karstadt-parterre-haie-de-buis-2",
-     "pos": {
-      "x": 106.706,
-      "y": 26.989
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "haie-de-buis"
-     },
-     "biaisDeg": -5.36
-    },
-    {
      "id": "sol-de-morgenseite-karstadt-parterre-haie-de-buis-3",
      "pos": {
       "x": 105.494,
@@ -676057,19 +675914,6 @@
      "biaisDeg": 42.8
     },
     {
-     "id": "sol-de-morgenseite-levant-porche-massif-de-fleurs-1",
-     "pos": {
-      "x": 114.346,
-      "y": -44.117
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "massif-de-fleurs"
-     },
-     "biaisDeg": -40.96
-    },
-    {
      "id": "sol-de-morgenseite-levant-porche-massif-de-fleurs-2",
      "pos": {
       "x": 112.435,
@@ -676862,7 +676706,7 @@
     {
      "id": "sol-de-morgenseite-bosquet-cour-buisson-7",
      "pos": {
-      "x": 89.793,
+      "x": 89.343,
       "y": 25.48
      },
      "facing": "S",
@@ -676899,19 +676743,6 @@
      "biaisDeg": -5.36
     },
     {
-     "id": "sol-de-morgenseite-karstadt-parterre-massif-de-fleurs-2",
-     "pos": {
-      "x": 108.002,
-      "y": 27.452
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "massif-de-fleurs"
-     },
-     "biaisDeg": -5.36
-    },
-    {
      "id": "sol-de-morgenseite-karstadt-parterre-massif-de-fleurs-3",
      "pos": {
       "x": 109.282,
@@ -676925,22 +676756,9 @@
      "biaisDeg": -5.36
     },
     {
-     "id": "sol-de-morgenseite-karstadt-parterre-massif-de-fleurs-4",
-     "pos": {
-      "x": 109.038,
-      "y": 24.788
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "massif-de-fleurs"
-     },
-     "biaisDeg": -5.36
-    },
-    {
      "id": "sol-de-morgenseite-karstadt-parterre-massif-de-fleurs-5",
      "pos": {
-      "x": 106.478,
+      "x": 106.228,
       "y": 25.028
      },
      "facing": "S",
@@ -681860,19 +681678,6 @@
      "biaisDeg": -9.41
     },
     {
-     "id": "rentiers-s-jardiniere-de-simples-1",
-     "pos": {
-      "x": 52.928,
-      "y": 39.979
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "jardiniere-de-simples"
-     },
-     "facing": "S",
-     "biaisDeg": -6.09
-    },
-    {
      "id": "rentiers-s-e3-buis-en-pot-1",
      "pos": {
       "x": 60.015,
@@ -682001,19 +681806,6 @@
      },
      "facing": "S",
      "biaisDeg": -15.2
-    },
-    {
-     "id": "rentiers-s-coin-plante-pot-1",
-     "pos": {
-      "x": 58.885,
-      "y": 38.656
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "plante-pot"
-     },
-     "facing": "S",
-     "biaisDeg": -15.11
     }
    ]
   },
@@ -712976,19 +712768,6 @@
      "biaisDeg": 5.3
     },
     {
-     "id": "parterres-u-h-mannequin-couturier-1",
-     "pos": {
-      "x": 78.472,
-      "y": -6.365
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "mannequin-couturier"
-     },
-     "facing": "N",
-     "biaisDeg": -2.78
-    },
-    {
      "id": "parterres-u-h-panier-de-rouleaux-1",
      "pos": {
       "x": 79.371,
@@ -736961,19 +736740,6 @@
      "biaisDeg": -31.43
     },
     {
-     "id": "jaugeurs-q-m1-tonneau-1",
-     "pos": {
-      "x": -123.089,
-      "y": -146.694
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "N",
-     "biaisDeg": -21.43
-    },
-    {
      "id": "jaugeurs-r-billot-de-charcutier-1",
      "pos": {
       "x": -112.353,
@@ -754466,7 +754232,7 @@
     },
     {
      "id": "ravaudeuses-o-8",
-     "label": "Atelier du rameur Pieter",
+     "label": "Grande masure des rameurs",
      "style": {
       "id": "maison"
      },
@@ -754503,6 +754269,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "taudis",
+      "metier": "logis",
       "floors": 4,
       "story": 2.9,
       "h": 11.92,
@@ -830850,7 +830617,7 @@
     },
     {
      "id": "fumeurs-b-5",
-     "label": "Atelier de la poissonnière Fenna",
+     "label": "Grande masure des poissonniers",
      "style": {
       "id": "maison"
      },
@@ -830891,6 +830658,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "taudis",
+      "metier": "logis",
       "floors": 3,
       "story": 3,
       "h": 9.32,
@@ -890468,19 +890236,6 @@
      },
      "facing": "S",
      "biaisDeg": 4.64
-    },
-    {
-     "id": "fondeurs-c-billot-de-charcutier-1",
-     "pos": {
-      "x": -6.525,
-      "y": -164.842
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "billot-de-charcutier"
-     },
-     "facing": "E",
-     "biaisDeg": -0.01
     },
     {
      "id": "fondeurs-d-1-ballots-de-hardes-1",
@@ -966000,19 +965755,6 @@
      },
      "facing": "O",
      "biaisDeg": -3.68
-    },
-    {
-     "id": "coffretiers-a-o-etal-nappe-1",
-     "pos": {
-      "x": 18.622,
-      "y": -209.713
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etal-nappe"
-     },
-     "facing": "E",
-     "biaisDeg": -0.75
     },
     {
      "id": "coffretiers-a-o-caisse-1",
@@ -1542399,8 +1542141,8 @@
     {
      "id": "strohmann-markt-etal-pavillon-2",
      "pos": {
-      "x": -84.85,
-      "y": -180.25
+      "x": -87.05,
+      "y": -180.5
      },
      "facing": "S",
      "kind": "prop",
@@ -1542425,8 +1542167,8 @@
     {
      "id": "strohmann-markt-caisse-1",
      "pos": {
-      "x": -84.5,
-      "y": -184.1
+      "x": -84.9,
+      "y": -183.65
      },
      "facing": "S",
      "kind": "prop",

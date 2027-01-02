@@ -6,7 +6,7 @@ import { dansLeContour } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { refusDesCourtines } from '../../noyau/monde/bati/ronde';
 import { ajoutsAvales } from '../../noyau/edition/ajoutsAvales';
-import { decorsGenantLaRue, decorsSansRaison } from '../../noyau/edition/habillageDesMaisons';
+import { decorsGenantLaRue, decorsSansRaison, decorsSurLesMarches } from '../../noyau/edition/habillageDesMaisons';
 import { ancreDuDecor } from '../../noyau/monde/footprint';
 import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
@@ -46,6 +46,11 @@ it.each(villes)('%s : ne tient au pied d’une maison que ce que son métier, ou
 it.each(villes)('%s : ne laisse dans une rue ni objet de métier loin des murs, ni objet en travers du passage', (_fichier, { scene, secteurs }) => {
   const cat = catalogueDuProcessus(), repere = { origineDuReleve: scene.origineDuReleve ?? { x: 0, z: 0 }, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
   expect(decorsGenantLaRue(secteurs.flatMap((s) => s.decors), secteurs.flatMap((s) => s.emprises), repere, cat).map(({ decor, faute }) => `${decor.id} : ${faute}`)).toEqual([]);
+});
+
+it.each(villes)('%s : ne pose rien sur les marches d’un escalier', (_fichier, { scene, secteurs }) => {
+  const cat = catalogueDuProcessus(), repere = { origineDuReleve: scene.origineDuReleve ?? { x: 0, z: 0 }, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
+  expect(decorsSurLesMarches(secteurs.flatMap((s) => s.decors), secteurs.flatMap((s) => s.montees ?? []), repere, cat).map((d) => d.id)).toEqual([]);
 });
 
 it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {

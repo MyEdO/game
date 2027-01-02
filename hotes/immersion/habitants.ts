@@ -82,8 +82,8 @@ const ECART_ARRETES_M = 0.74;
 const CORPS = 80;
 /** À combien de fois sa distance compte qui est dans une maison, et qui a déjà un corps. */
 const POIDS_DEDANS = 2.5, POIDS_PRESENT = 0.8;
-/** Le temps (s) d'un relevé des présences à l'autre, et le saut (min) de l'heure qui remet chacun à sa place. */
-const RELEVE_S = 0.25, SAUT_MIN = 3;
+/** Le temps (s) d'un relevé des présences à l'autre, et le saut de l'heure (min) ou de l'œil (m) qui remet chacun à sa place. */
+const RELEVE_S = 0.25, SAUT_MIN = 3, SAUT_M = 20;
 /** À cette distance (m), nul ne remarque qui paraît ou s'en va. */
 const AU_LOIN_M = 50;
 /** La journée de qui une fiche sans peuplement ne dit pas la sienne. */
@@ -190,7 +190,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   const corps = new Map<string, Corps>(), partis = new Map<string, Passant['moment']>(), files = new Map<string, number>();
   const vie = new AbortController(), chargeur = new GLTFLoader(), scene = new Group();
   monde.add(scene);
-  let interactionsSuspendues = false, regard: Frustum = regardDe(camera), oeil: Point = { x: 0, z: 0 }, derniere: number | undefined, eclairee: number | undefined, avantReleve = 0;
+  let interactionsSuspendues = false, regard: Frustum = regardDe(camera), oeil: Point = { x: 0, z: 0 }, derniere: number | undefined, eclairee: number | undefined;
   const buste = new Vector3(), sphere = new Sphere(buste, 1);
 
   /** La cote du sol sous un habitant, ou celle de son poste quand elle s'en écarte. */
@@ -298,10 +298,10 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     const c = corps.get(id), suite = files.get(id);
     if (c && suite) c.trace.noter(c.position, suite * ECART_DE_LA_FILE_M);
   }
-  /** Relève qui est à portée : les plus proches ont un corps, les autres le rendent dès que cela ne se voit pas. */
-  function relever(minute: number, portee: number, saut: boolean) {
+  /** Relève les `presents`, à `portee` mètres : les plus proches ont un corps, les autres le rendent dès que cela ne se voit pas. */
+  function relever(presents: readonly Passant[], portee: number, saut: boolean) {
     if (saut) partis.clear();
-    const notes = suivi.aLHeure(minute, oeil, portee).map((p) => {
+    const notes = presents.map((p) => {
       const c = saut ? undefined : corps.get(p.liens.id);
       return { p, note: distance(c?.position ?? p.ici!, oeil) * (p.place?.local ? POIDS_DEDANS : 1) * (c ? POIDS_PRESENT : 1) };
     });
@@ -387,17 +387,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
 
   function avancer(delta: number) {
     if (vie.signal.aborted) return false;
-    const dt = Math.min(0.1, delta), minute = options.minute(), saut = derniere === undefined || minute < derniere || minute - derniere > SAUT_MIN;
-    oeil = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
+    const dt = Math.min(0.1, delta), minute = options.minute(), ici = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
+    const saut = derniere === undefined || minute < derniere || minute - derniere > SAUT_MIN || distance(ici, oeil) > SAUT_M;
+    oeil = ici;
     camera.updateMatrixWorld();
     regard = regardDe(camera);
     derniere = minute;
-    avantReleve -= dt;
-    if (saut || avantReleve <= 0) {
-      relever(minute, Math.min(300, Math.max(75, 6 * camera.position.y)), saut);
-      avantReleve = RELEVE_S;
-      if (Math.floor(minute) !== eclairee) tenirLesLanternes(eclairee = Math.floor(minute));
-    }
+    const portee = Math.min(300, Math.max(75, 6 * camera.position.y)), presents = suivi.aLHeure(minute, oeil, portee, saut ? 1 : Math.min(1, dt / RELEVE_S));
+    if (presents) relever(presents, portee, saut);
+    if (Math.floor(minute) !== eclairee) tenirLesLanternes(eclairee = Math.floor(minute));
     let candidat: Corps | undefined, rayon = 3.5, modifier = false;
     const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
     for (const [id, c] of corps) {
@@ -461,9 +459,10 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     return true;
   }
+  const quiEst = memoParIdentite((liens: HabitantDeVille) => ({ fiche: figureDe(liens).fiche, liens, journee: libelleDe('journeesTypes', liens.journees[liens.equipe], cat), habitudes: habitudesDe(liens, adresseDe) }));
   function presence(id: string): Presence | undefined {
     const passant = suivi.passants.get(id), ici = corps.get(id)?.position ?? (passant?.absent ? undefined : passant?.ici);
-    return passant && { fiche: figureDe(passant.liens).fiche, liens: passant.liens, journee: libelleDe('journeesTypes', passant.liens.journees[passant.liens.equipe], cat), habitudes: habitudesDe(passant.liens, adresseDe), ici: ici ? { x: ici.x, z: ici.z } : null };
+    return passant && { ...quiEst(passant.liens), ici: ici ? { x: ici.x, z: ici.z } : null };
   }
   return {
     avancer, suspendre, tenir: tenirLaParole, demonter, occupe, passageLibre,

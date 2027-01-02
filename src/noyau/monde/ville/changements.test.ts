@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Peuplement } from '../../../data/schemas/defs-scenes/peuplement';
 import { MINUTES_PER_DAY } from '../../../engine/clock';
-import { journeeChangee, villeA, type EcartsDHabitants, type VillePeuplee } from './changements';
+import { jusquAuBout } from '../../../lib/jusquAuBout';
+import { deroulerLaJourneeChangee, villeA, type EcartsDHabitants, type VillePeuplee } from './changements';
 import type { HabitantDeVille, LocalDeVille } from './gens';
 import { journeeDeLaVille, tenuA } from './presences';
 
@@ -67,12 +68,12 @@ describe('Ce que la partie change à une ville', () => {
   });
 
   it('un écart à 14 h ne change rien avant 14 h, et la journée reste sans trou', () => {
-    const avant = journeeDeLaVille(VILLE, JOUR), { journees, ville } = journeeChangee(VILLE, { ada: mort(14), marta: { ouvrage: { depuis: H(14), vie: 'boulanger', emploi: { ou: [{ local: 'four' }] } } } }, JOUR);
+    const avant = journeeDeLaVille(VILLE, JOUR), { journees, ville } = jusquAuBout(deroulerLaJourneeChangee(VILLE, { ada: mort(14), marta: { ouvrage: { depuis: H(14), vie: 'boulanger', emploi: { ou: [{ local: 'four' }] } } } }, JOUR));
     for (const { id } of VILLE.gens) for (let m = H(5); m < H(14); m += 7) expect(tenuA(journees.get(id)!, m)?.ou, id).toEqual(tenuA(avant.get(id)!, m)?.ou);
     expect(tenuA(journees.get('ada')!, H(14))).toBeUndefined();
     expect(ville.gens.some(({ id }) => id === 'ada')).toBe(false);
     for (const [id, moments] of journees) if (id !== 'ada') moments.forEach((m, i) => expect([id, m.debut], id).toEqual([id, i ? moments[i - 1].fin : H(5)]));
     expect(journees.get('garde-b')).toEqual(avant.get('garde-b'));
-    expect(journeeChangee(VILLE, { ada: mort(14) }, JOUR + 1).journees.has('ada')).toBe(false);
+    expect(jusquAuBout(deroulerLaJourneeChangee(VILLE, { ada: mort(14) }, JOUR + 1)).journees.has('ada')).toBe(false);
   });
 });

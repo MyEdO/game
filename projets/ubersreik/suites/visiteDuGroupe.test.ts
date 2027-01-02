@@ -161,8 +161,12 @@ describe('Le groupe dans une ville à pied', () => {
     await new Promise((r) => setTimeout(r, 900));
     expect([w.dits, carnet().evenements], 'reprise au milieu de la foire').toEqual([[], ['foire']]);
     minute = fin;
-    w.passer(150);
-    expect(w.immersion.habitants()[0].ici!.z, 'de retour au travail').toBeGreaterThan(166);
+    w.passer(3);
+    expect(w.immersion.habitants()[0].ici!.z, 'il s’en va à pied').toBeLessThan(165);
+    minute = fin + 2;
+    w.immersion.reprendre({ x: -5, z: 133, lacet: 0, tangage: 0, hautM: 0 });
+    w.passer(1);
+    expect(w.immersion.habitants()[0].ici!.z, 'de retour au travail dès que le visiteur paraît ailleurs').toBeGreaterThan(169);
     expect(w.immersion.evenements()).toMatchObject([{ enCours: false }]);
   });
 

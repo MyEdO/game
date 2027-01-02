@@ -60,7 +60,8 @@ function gensDe({ source, document, geometrie }, { scene, bati, catalogue }, { p
 export async function deposerLesRelevesDuBati(sortie, villes) {
   const { preparerVilleDuCommun, decorsDuBati, preparerEmpreinteDuBati, lireLeReleve, morceauxDuBati, ecrireLeReleveServi, ...desGens } = await chargerAssets([
     "export { preparerVilleDuCommun } from '/src/hote/partieDuCommun.ts';",
-    "export { decorsDuBati, preparerEmpreinteDuBati, lireLeReleve, morceauxDuBati, publierLesGens } from '/src/noyau/index.ts';",
+    "export { decorsDuBati, preparerEmpreinteDuBati, lireLeReleve, morceauxDuBati } from '/src/noyau/index.ts';",
+    "export { publierLesGens } from '/src/noyau/monde/ville/publication.ts';",
     "export { ecrireLeReleveServi } from '/src/noyau/monde/bati/releve.ts';",
     "export { nombreDHommes, POSTES_DU_LIEU } from '/src/engine/effectifs.ts';",
   ])

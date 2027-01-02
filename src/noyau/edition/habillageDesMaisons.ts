@@ -14,7 +14,7 @@ import { genreDansSonTrain, type MetierTenu, metierDe, metierDuNom } from '../mo
 import { ancreDuDecor } from '../monde/footprint';
 import { RAYON_DE_L_OEIL_M } from '../monde/relief';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import { type Emprise } from '../monde/scene';
+import type { Emprise, Scene } from '../monde/scene';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
 import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 import { milieuDe, seGenent } from '../monde/batiment/mobilier';
@@ -118,8 +118,18 @@ export function decorsSansRaison(secteur: SecteurHabille, ville: Pick<SecteurHab
 const objetsDeMetier = memoParIdentite((cat: Catalogue): ReadonlySet<string> => new Set<string>(collectionDuCatalogue('metiersDeMaison', cat).flatMap((m) => [...m.devant ?? [], ...m.dedans ?? []]).filter((id) => { const p = entreeDe('props', id, cat); return p && !p.vegetal && !(p.places?.length && p.places.every((q) => q.usage === 'asseoir')); })));
 /** Un arbre, à la place où il pousse. */
 const estUnArbre = (p: PropData) => !!p.vegetal && encombrementDuProp(p).haut > SOUS_LA_RAMURE_M;
+/** Ceux des `decors` posés au sol qui couvrent les marches d'une des `montees`. @internal */
+export function decorsSurLesMarches(decors: readonly DecorPose[], montees: NonNullable<Scene['montees']>, rep: RepereTrace, cat: Catalogue): DecorPose[] {
+  const { enReleve } = reperesDuReleve(rep), degres = montees.filter((m) => m.marches).map((m) => m.contour.map(enReleve));
+  const sur = indexDeBoites(degres.map((c) => [boiteDe(c), c] as const), CELLULE);
+  return decors.filter((d) => {
+    if (!alAir(d) || d.sur || d.sureleveM || !d.decor) return false;
+    const pied = contourDuMeuble(d, rep, cat), { x0, y0, x1, y1 } = boiteDe(pied);
+    return sur({ x: x0, y: y0 }, { x: x1, y: y1 }, (c) => seGenent(pied, c, 0));
+  });
+}
 /** Ceux des `decors` du dehors que rien ne justifie dans une rue de `emprises` : `loin`, un objet de métier au-delà du devant de tout mur ; `travers`, ce qui a un corps et ne laisse à un homme aucun côté où passer, `resteM` au plus large.
- *  Une rue court entre deux façades : une place, un quai ou un pré est plus large, une cour se ferme. */
+ *  Une rue court entre deux façades : une place, un quai ou un pré est plus large, une cour se ferme. @internal */
 export function decorsGenantLaRue(decors: readonly DecorPose[], emprises: readonly Emprise[], rep: RepereTrace, cat: Catalogue): { decor: DecorPose; faute: 'loin' | 'travers'; resteM: number }[] {
   const { enReleve } = reperesDuReleve(rep), contours = emprises.filter((e) => e.batisseur?.type !== 'cloture').map((e) => e.contour.map(enReleve));
   const batis = indexDeBoites(contours.map((c) => [boiteDe(c), c] as const), CELLULE), metier = objetsDeMetier(cat);

@@ -14,6 +14,8 @@ const RATTRAPAGE_M = 2;
 const RECHERCHE_PAR_IMAGE_MS = 2;
 /** Le temps (s) qu'un marcheur attend derrière qui le gêne avant de s'écarter, puis de chercher un autre chemin. */
 const PATIENCE_S = 0.55, ABANDON_S = 2;
+/** Le temps (s) entre deux essais d'un marcheur gêné pour s'écarter, et ceux qui cherchent dans une même image leur point suivant, au plus. */
+const ESSAI_S = 0.25, VISEES_PAR_IMAGE = 4;
 /** La rue se prend à sa droite : de combien (m), au moins et en plus. */
 const A_DROITE_M = 0.3, A_DROITE_EN_PLUS_M = 0.5, A_DROITE_SUR_UN_PONT_M = 1.5;
 /** Jusqu'à combien de points du chemin l'on coupe droit. */
@@ -146,6 +148,7 @@ export function allureDesPassants(rue: Rue) {
     if (!route.length) arriver(m);
   }
 
+  let visees = 0;
   /** Fait faire à `m` ce qu'il marche en `dt` secondes, et rend la longueur (m) de son pas. */
   function marcher(m: Marcheur, dt: number): number {
     const { position, route, but } = m;
@@ -163,6 +166,8 @@ export function allureDesPassants(rue: Rue) {
         passerOutre(m);
         return 0;
       }
+      if (visees >= VISEES_PAR_IMAGE) return 0;
+      visees++;
       if (entre) Object.assign(position, { local: but.local, solM: sol(position.x, position.z) });
       m.vise = prochainPoint(m);
       if (!m.vise) {
@@ -181,7 +186,7 @@ export function allureDesPassants(rue: Rue) {
       if (m.bloque > ABANDON_S) {
         if (route.length > 1) route.shift();
         viser(m, route);
-      } else if (m.bloque > PATIENCE_S) {
+      } else if (m.bloque > PATIENCE_S && Math.floor(m.bloque / ESSAI_S) > Math.floor((m.bloque - dt) / ESSAI_S)) {
         const ecart = [1, -1].map((cote) => ({ x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote, solM: position.solM, pontM: pontM === undefined ? undefined : position.solM }))
           .find((p) => !occupe(m, p) && passe(position, p) && passe(p, vise));
         if (ecart) {
@@ -221,8 +226,9 @@ export function allureDesPassants(rue: Rue) {
   }
 
   let curseur = 0;
-  /** Avance d'un à-coup la recherche de chemin d'un des `marcheurs`. */
+  /** Clôt l'image : avance d'un à-coup la recherche de chemin d'un des `marcheurs`. */
   function chercher(marcheurs: readonly Marcheur[]) {
+    visees = 0;
     const m = marcheurs.map((_, i) => marcheurs[(curseur + i) % marcheurs.length]).find(({ recherche }) => recherche);
     if (!m) return;
     const fin = performance.now() + RECHERCHE_PAR_IMAGE_MS;
