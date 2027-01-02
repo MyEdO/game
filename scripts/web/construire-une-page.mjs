@@ -64,7 +64,7 @@ const THEMES_ANCIENS = {
 };
 
 /** Les entrées qui prennent encore une feuille de l'ancien kit : l'éditeur, les projets restés à lui, et la recette de l'éditeur. */
-const A_L_ANCIEN_KIT = [...['hotes/ancien', ...PROJETS_A_L_ANCIEN_KIT].map((d) => `${d}/`), 'scripts/recette/editeur-campagne.ts'];
+const A_L_ANCIEN_KIT = [...PROJETS_A_L_ANCIEN_KIT.map((d) => `${d}/`), 'scripts/web/editeur.ts', 'scripts/recette/editeur-campagne.ts'];
 
 /** Refuse une feuille de l'ancien kit à toute autre entrée du dépôt.
  * @param {string} entree le chemin absolu de l'entrée
