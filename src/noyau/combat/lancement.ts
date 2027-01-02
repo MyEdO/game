@@ -131,7 +131,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   const impose = pa.deImpose === undefined ? undefined : tirImposeEnAttente(get());
   if (impose) enfilerAuJournal(get, set, payerLaCharge(get, set, attacker, impose), attacker.id);
   // DPG 21 l.203
-  const depense = prix === undefined ? null : varierLaReserve(attacker, 'fortune', -prix);
+  const depense = prix === undefined ? null : varierLaReserve(attacker, 'fortune', -prix, get().catalogue);
   if (depense) journaliser(get, set, [entreeDeFait(attacker, depense)], 'information', { actorId: attacker.id });
   // AA 85 l.9, l.28
   if (octroi) {
@@ -159,7 +159,7 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
     case 'deplacement': {
       const deplacee = get().pendingZoneADeplacer;
       if (!deplacee || !placedZoneValidAt(get, pz, pt)) return;
-      const siennes = zonesDuLancer(get().battle, deplacee), suivante = deplacee.zoneId === undefined ? undefined : siennes[siennes.findIndex((z) => z.id === deplacee.zoneId) + 1]?.id;
+      const siennes = zonesDuLancer(get().battle, deplacee, get().catalogue), suivante = deplacee.zoneId === undefined ? undefined : siennes[siennes.findIndex((z) => z.id === deplacee.zoneId) + 1]?.id;
       set({ pendingZoneADeplacer: suivante === undefined ? null : { ...deplacee, zoneId: suivante } });
       journaliser(get, set, deplacerLesZones(get, set, deplacee, pt), 'sort', { actorId: deplacee.casterId });
       return;

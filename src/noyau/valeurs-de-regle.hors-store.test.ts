@@ -659,7 +659,7 @@ const dansLeChamp = (fichier: string, id: string, champ: string, champs: object)
 const dansLesVariantes = (fichier: string, id: string, champ: string, champs: object, composition?: Composition): Catalogue =>
   refaite(fichier, id, (f) => ({ variants: (f.variants as readonly Record<string, unknown>[]).map((v) => (v[champ] ? { ...v, [champ]: { ...(v[champ] as object), ...champs } } : v)) }), composition);
 const [AU_COEUR_5E, GROUPE, ADE3]: Composition[] = [{ regles: {}, coeur: '5e' }, { regles: { 'combat-aa-avantage-groupe': true } }, { regles: { 'armures-ade3': true } }];
-const talentueux = (...ids: string[]) => heros('h', 40, [], { talents: ids.map((talentId) => ({ talentId, times: 1 })) });
+const talentueux = (...ids: string[]) => heros('h', 40, [], { talents: ids.map((id) => ({ id, times: 1 })) });
 /** Ce qu'une marge de `m` DR au Désarmer laisse choisir au vainqueur. */
 const choixA = (cat: Catalogue) => [2, 4, 6].map((m) => { const c = choixDuDesarmer(talentueux('desarmer'), heros('p', 40, []), {} as never, m, cat); return [c.distance, c.direction]; });
 /** Les marges de 5, 6 et 8 DR qui laissent une main libre saisir l'arme désarmée. */

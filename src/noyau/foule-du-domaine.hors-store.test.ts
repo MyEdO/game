@@ -95,7 +95,7 @@ const porteur = (c: Combatant, id: ConditionInstance['id'], value: number) => { 
 const chaman = (domaine = DOMAINE_A.id, over: Partial<Combatant> = {}) => pion('w', 2, ['orcs'], {
   camp: 'groupe', characteristics: { 'force-mentale': 40, intelligence: 60 } as never,
   skills: [{ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 20 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never,
-  talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'magie-mineure', times: 1 }] as never,
+  talents: [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }, { id: 'magie-mineure', times: 1 }] as never,
   spells: [SORT_A.id, SORT_B.id, SORT_COMMUN.id, PETIT.id, GRAND.id, TRAIT.id, ZONE.id], ...over,
 });
 
@@ -398,7 +398,7 @@ describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', ()
     ...['recherche', 'evaluation', 'intuition'].map((id) => ({ id, characteristic: 'intelligence', advances: 10 })),
   ] as never;
   const curieux = (groups: string[], over: Partial<Combatant> = {}) => chaman(DOMAINE_B.id, {
-    groups, skills: SAVANT, talents: [{ talentId: 'detection-d-artefact', times: 1 }] as never,
+    groups, skills: SAVANT, talents: [{ id: 'detection-d-artefact', times: 1 }] as never,
     items: ['os-de-test', 'galet-de-test'].map((id) => ({ ...objet(id, id, false), identified: false })), ...over,
   });
   /** L'Activité que `qui` reconnaît, son Test au dé `de`. */

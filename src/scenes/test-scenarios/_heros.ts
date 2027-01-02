@@ -8,6 +8,8 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { FicheDeHeros } from '../../engine/heroDeFiche';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { heroDeFiche } from '../../engine/heroDeFiche';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 export const HEROS_DE_SCENARIO = {
   soldat: {
@@ -145,17 +147,17 @@ export type RoleDeScenario = keyof typeof HEROS_DE_SCENARIO;
 const ORDRE = ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire', 'voleur', 'repurgateur'] as const satisfies readonly RoleDeScenario[];
 
 /** Le héros de scénario `role`, copie fraîche. */
-export function herosDeScenario(idNeuf: FabriqueDId, role: RoleDeScenario): Combatant {
-  const heros = heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);
-  ecrireLesGrimoires(heros);
+export function herosDeScenario(idNeuf: FabriqueDId, role: RoleDeScenario, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const heros = heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf, cat);
+  ecrireLesGrimoires(heros, cat);
   return heros;
 }
 
 /** Les héros de scénario `roles`, dans l'ordre des arguments. */
-export const groupeDeScenario = (idNeuf: FabriqueDId, ...roles: RoleDeScenario[]): Combatant[] => roles.map((r) => herosDeScenario(idNeuf, r));
+export const groupeDeScenario = (idNeuf: FabriqueDId, roles: readonly RoleDeScenario[], cat: Catalogue = catalogueDuProcessus()): Combatant[] => roles.map((r) => herosDeScenario(idNeuf, r, cat));
 
 /** Les huit héros de scénario. */
-export const tousLesHerosDeScenario = (idNeuf: FabriqueDId): Combatant[] => groupeDeScenario(idNeuf, ...ORDRE);
+export const tousLesHerosDeScenario = (idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] => groupeDeScenario(idNeuf, ORDRE, cat);
 
 /** Soldat, Tueur, Sorcier, Chasseur. */
-export const groupeVitrineDeScenario = (idNeuf: FabriqueDId): Combatant[] => groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur');
+export const groupeVitrineDeScenario = (idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] => groupeDeScenario(idNeuf, ['soldat', 'tueur', 'sorcier', 'chasseur'], cat);

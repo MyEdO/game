@@ -34,7 +34,7 @@ const PROP = 'table-1';
 const ABORD_NORD = { x: 5, y: 4 };
 const MENEUR: ActeurDeScene = { kind: 'groupe', rang: 1 };
 
-const hero = (id: string, wounds: number, talents: { talentId: string; times: number }[] = []): Combatant =>
+const hero = (id: string, wounds: number, talents: { id: string; times: number }[] = []): Combatant =>
   combattantDeTest({
     id,
     label: id.toUpperCase(),
@@ -49,9 +49,9 @@ const hero = (id: string, wounds: number, talents: { talentId: string; times: nu
 
 /** A = premier du roster, À TERRE (0 Blessure) ; B = le suivant, DEBOUT. Le meneur, c'est B. */
 const A_A_TERRE = () => hero('a', 0);
-const B_DEBOUT = (talents?: { talentId: string; times: number }[]) => hero('b', 12, talents);
+const B_DEBOUT = (talents?: { id: string; times: number }[]) => hero('b', 12, talents);
 /** INCONSCIENT à 8 Blessures : en jeu, mais ni meneur ni grimpeur. */
-const A_INCONSCIENT = (talents?: { talentId: string; times: number }[]) =>
+const A_INCONSCIENT = (talents?: { id: string; times: number }[]) =>
   combattantDeTest({ ...hero('a', 8, talents), conditions: [{ id: 'inconscient', value: 1 }] });
 
 function scèneDeTaverne(): Scene {
@@ -204,7 +204,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
   const SOMMET = { x: 2, y: 0 };
 
   it('Talent porté par le héros AU SOL (premier du roster) : la paroi se refuse', () => {
-    poser([hero('a', 0, [{ talentId: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
+    poser([hero('a', 0, [{ id: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(testOuvert(banc.getState())).toBeNull();
@@ -216,7 +216,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 2 });
     poserLesBlessures(a, { ...a.wounds, current: 0 });
     projeterLesEtats(a, [...a.conditions, { id: 'inconscient', value: 1 }]);
-    b.talents = [...(b.talents ?? []), { talentId: 'grimpeur', times: 1 }];
+    b.talents = [...(b.talents ?? []), { id: 'grimpeur', times: 1 }];
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
@@ -231,14 +231,14 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
   });
 
   it('meneur INCONSCIENT (8 Blessures) porteur du Talent : la paroi se refuse — il ne grimpe pas', () => {
-    poser([A_INCONSCIENT([{ talentId: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
+    poser([A_INCONSCIENT([{ id: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(testOuvert(banc.getState())).toBeNull();
   });
 
   it('GROUPE ENTIER à terre : la paroi se refuse — aucun meneur n’est fabriqué pour grimper', () => {
-    poser([hero('a', 0, [{ talentId: 'grimpeur', times: 1 }]), hero('b', 0, [{ talentId: 'grimpeur', times: 1 }])], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
+    poser([hero('a', 0, [{ id: 'grimpeur', times: 1 }]), hero('b', 0, [{ id: 'grimpeur', times: 1 }])], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(testOuvert(banc.getState())).toBeNull();

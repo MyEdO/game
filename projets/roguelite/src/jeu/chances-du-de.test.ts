@@ -52,7 +52,7 @@ describe('les chances dites sont celles du dé', () => {
     const [patient] = J.herosDuGroupe(e).filter((h) => !duProfil(e, 'medecin')(h));
     const soigneur = J.herosDuGroupe(e).find(duProfil(e, 'medecin'))!;
     poserLesBlessures(patient.c, { ...patient.c.wounds, current: 2 });
-    soigneur.c.talents = talent ? [{ talentId: 'pansement-de-fortune', times: 1 }] : [];
+    soigneur.c.talents = talent ? [{ id: 'pansement-de-fortune', times: 1 }] : [];
     if (extenue) poserLEtat(soigneur.c, COND.extenue, extenue, cat);
     const v = viseeDuSoin(soigneur.c, patient.c, { ...e.etat, party: [soigneur.c, patient.c] });
     if ('refus' in v) throw new Error(v.refus);
@@ -65,7 +65,7 @@ describe('les chances dites sont celles du dé', () => {
     const cat = e.etat.catalogue;
     const h = e.roster.find(duProfil(e, 'soldat'))!;
     h.c.xp = 900;
-    h.c.talents.push({ talentId: 'menacant', times: 1 });
+    h.c.talents.push({ id: 'menacant', times: 1 });
     poserLEtat(h.c, COND.extenue, 1, cat);
     const arme = J.panoplie(h).main!.id!;
     const achat = { genre: 'carac', id: 'force' } as const;

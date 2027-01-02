@@ -170,7 +170,7 @@ describe('franchirLArete, escalade — exploration', () => {
 
     it('une paroi qui exige Grimpeur ne fait jeter que celui qui l’a', () => {
       const [premier] = banc.getState().party;
-      premier.talents = [...premier.talents, { talentId: 'grimpeur', times: 1 }];
+      premier.talents = [...premier.talents, { id: 'grimpeur', times: 1 }];
       banc.setState({ scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }) });
       banc.getState().franchirLArete(foot, 'escalade');
       const p = banc.getState().pendingCascade!;

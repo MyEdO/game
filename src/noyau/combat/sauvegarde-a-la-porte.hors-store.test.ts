@@ -586,7 +586,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   });
 
   it('(iii) MANIEMENT DE DEUX ARMES : la 2ᵉ frappe s’ouvre à la reprise, avec la valeur du Critique', () => {
-    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
+    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ id: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
     setBattle([heros, demon]);
     mettreLeMJ(banc);
@@ -610,7 +610,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   const draineJusquALaSecondeMain = () => { for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) draineEtapes(banc.getState, 1); };
 
   it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.763-769 ; #1595 C7)', () => {
-    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
+    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ id: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
@@ -632,8 +632,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   /** La 1ʳᵉ frappe d'un Maniement de deux armes, en `aa`, sur une cible à `current` Blessures, jusqu'à l'ouverture de la 2ᵉ. */
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
+    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ id: 'maniement-de-deux-armes', times: 1 }] } as never);
+    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ id: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
     setBattle([heros, cible, voisin]);
     const premiere = {
@@ -692,7 +692,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     // Un héros conduit par l'IA (`aiControlled`) passe la garde `aiDriven` d'`autoCleave` ; sa frappe de
     // main directrice pose `res.cleave` (plus grand, LDB 85 l.362). C'est le SITE D'ORIGINE qui tranche :
     // la validation de l'attaque n'a jamais balayé sur cette branche — la queue partagée ne doit pas le faire à sa place.
-    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
+    const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ id: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
     const e1 = mk('ennemis', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
     // De sa Taille : le Piétinement gratuit du tour ne l'atteint pas (LDB 85 l.387).
     const e2 = mk('ennemis', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul(), size: 'enorme' } as never);
@@ -812,7 +812,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
 
   it('(viii) TIR RAPIDE d’INTERRUPTION sur un porteur de sauvegarde : la cascade-hôte n’est pas détruite, puis le Round s’ouvre', () => {
     const arcTireur = { uid: 'a', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [], loaded: true } as unknown as Weapon;
-    const tireur = mk('groupe', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arcTireur], talents: [{ talentId: 'tir-rapide', times: 1 }] } as never);
+    const tireur = mk('groupe', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arcTireur], talents: [{ id: 'tir-rapide', times: 1 }] } as never);
     // Indice 10 : la sauvegarde ne passe qu'à 10 — le dé, POSÉ D'OFFICE (aucun siège ne tient le démon
     // pendant la pause de début de Round), rate, et la reprise applique le coup.
     const demon = mk('ennemis', 'demon', { pos: { x: 3, y: 0 }, characteristics: nul(), traits: [{ id: 'protection', value: 10 }] } as never);

@@ -58,10 +58,10 @@ const AUTRE = 'autre-heros';
 /** Le banc d'un interlude d'une semaine ouvert, son tirage drainé sans effet, pour le héros `HEROS` du modèle `progression`
  *  (`prises` du Talent du tuteur déjà acquises, `bourse` sous en bourse), et l'`autre` héros, `autre` sous en bourse. */
 function ouvrir(progression: CleDeProgression, bourse: number, o: { prises?: number; autre?: number; modificateurs?: ModificateurDIntermede[] } = {}): Banc {
-  const heros = (id: string, sous: number, talents: { talentId: string; times: number }[] = []) =>
+  const heros = (id: string, sous: number, talents: { id: string; times: number }[] = []) =>
     withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', ...(progression === '5e' ? { progression } : {}), xp: 2000, talents }), fromBrass(sous), idsDeTest);
   const banc = ouvrirLeBanc({ desFixes: true });
-  banc.setState({ party: [heros(HEROS, bourse, o.prises ? [{ talentId: TALENT, times: o.prises }] : []), ...(o.autre === undefined ? [] : [heros(AUTRE, o.autre)])], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
+  banc.setState({ party: [heros(HEROS, bourse, o.prises ? [{ id: TALENT, times: o.prises }] : []), ...(o.autre === undefined ? [] : [heros(AUTRE, o.autre)])], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
@@ -129,7 +129,7 @@ describe('T5 — Apprentissage 5e, sans Test', () => {
     pratiquer(banc.getState, HEROS, APPRENDRE_5E, { talentId: TALENT });
     expect(etapes(banc)).toEqual([{ kind: 'valeurLieeDe', worldOwner: true, spec: { n: 4, sides: 10 } }]);
     poser(banc, 20);
-    expect([lu(banc).talents.find((x) => x.talentId === TALENT)?.times, bourse(banc), restantes(banc)]).toEqual([1, 5000 - 240, 1]);
+    expect([lu(banc).talents.find((x) => x.id === TALENT)?.times, bourse(banc), restantes(banc)]).toEqual([1, 5000 - 240, 1]);
   });
 });
 

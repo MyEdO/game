@@ -5,6 +5,8 @@
 // écrit sous le verrou d'état ; une passe par détaché tenant
 // le verrou de reconstruction de l'arbre, journal `<git-dir>/hooks-git/reconstruction/<pid>.log`. Une passe écrit
 // sous l'époque de l'écrivain des dérivés lue à son début (`ecrivain-derives.mjs`) ; préemptée, elle ne solde rien.
+// Une demande pose une époque neuve : la passe en cours du même arbre se rejoue pour elle. Une seule `build-all` de
+// reconstruction court pour tous les arbres du dépôt (`verrouDuCreneau`, sous le `.git` commun). #6149
 import '../node-requis.mjs'
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync } from 'node:fs'
@@ -12,11 +14,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ciblesSurDisque, DIAGNOSTIC_RECONSTRUCTION, GENERATORS, SOURCES_LUES } from '../docs/build-all.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE, codeEnfant } from '../guards/lib/codesDeSortie.mjs'
-import { cheminsDeLEcrivain, envDeLaPasse, epoqueDe, operationEnCours } from '../docs/lib/ecrivain-derives.mjs'
+import { cheminsDeLEcrivain, ENV_EPOQUE, envDeLaPasse, epoqueDe, operationEnCours, preempterLesDerives } from '../docs/lib/ecrivain-derives.mjs'
 import { preuveValide } from '../docs/lib/fraicheur-docs.mjs'
 import { gitDirDe } from '../hooks/barriere-outil.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
-import { depotDe } from '../guards/lib/gitPorte.mjs'
+import {
+  depotDe,
+  dossierGitCommun,
+} from '../guards/lib/gitPorte.mjs'
 import { etatDeLArbre } from '../guards/lib/git/images.mjs'
 import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { lancerDetache } from '../guards/lib/lancerDetache.mjs'
@@ -24,7 +29,7 @@ import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { ATTENTE_GESTES_LOURDS } from '../test/verrouGestesLourds.mjs'
 import { IDENTITE_MESUREE } from '../test/identiteMesuree.mjs'
-import { naissanceDuTenant, nomDesOrphelins, prendreVerrou, tenantDe } from '../test/verrou.mjs'
+import { naissanceDuTenant, nomDesOrphelins, prendreVerrou, tenantDe, tenantEnUneLigne } from '../test/verrou.mjs'
 import { estPidVivant, estPidVivantDepuis } from '../guards/lib/pid.mjs'
 import { journaliserLeHook } from './journal.mjs'
 
@@ -105,19 +110,30 @@ function sousLEtat(chemins, racine, commande, geste) {
 }
 
 /**
- * DEMANDE une passe pour l'arbre `racine` : sous le verrou d'état, lance un détaché (`--servir`) et inscrit la
- * demande et son lancement. REND le `seq` demandé. LÈVE hors dépôt, ou sur un verrou d'état tenu à l'échéance.
+ * DEMANDE une passe pour l'arbre `racine` : sous le verrou d'état, préempte la passe en cours (`preempterLesDerives`),
+ * qui se rejouera pour la dernière demande, lance un détaché (`--servir`) et inscrit la demande et son lancement. Un
+ * écrivain des dérivés tenu à l'échéance laisse la passe finir, la demande ayant la sienne. REND le `seq` demandé. LÈVE hors dépôt, ou sur un verrou d'état tenu à l'échéance.
  * @param {string} racine
  * @param {{ script?: string, detacher?: typeof lancerDetache, horloge?: () => number }} [injections]
  */
 export function demanderLaReconstruction(racine, { script = SCRIPT, detacher = lancerDetache, horloge = Date.now } = {}) {
   const chemins = cheminsDeLaReconstruction(racine)
   if (chemins === null) throw new Error(`répertoire git introuvable depuis ${racine}`)
-  return sousLEtat(chemins, racine, `demande de reconstruction ${process.pid}`, (etat) => {
+  const commande = `demande de reconstruction ${process.pid}`
+  return sousLEtat(chemins, racine, commande, (etat) => {
+    if (etat.soldees < etat.demandes) preempterLesDerives(cheminsDeLEcrivain(/** @type {string} */ (gitDirDe(racine))), commande, () => {})
     const pid = detacher({ script, args: ['--servir'], cwd: racine, fdLog: 'ignore' })
     const seq = etat.demandes + 1
     return { ecrire: { ...etat, demandes: seq, lances: [...etat.lances, { pid, date: new Date(horloge()).toISOString() }] }, rendu: seq }
   })
+}
+
+/** Le verrou du créneau : une seule `build-all` de reconstruction pour tous les arbres du dépôt de `racine`.
+ *  LÈVE si le `.git` commun est introuvable (`dossierGitCommun`). @param {string} racine */
+export function verrouDuCreneau(racine) {
+  const commun = dossierGitCommun(depotDe(racine))
+  if (!commun.disponible) throw new Error(commun.raison)
+  return { chemin: join(commun.valeur, 'reconstruction.verrou'), libelle: 'reconstruction des dérivés du dépôt' }
 }
 
 /** `build-all --perimes` sous `env` : sorties humaines au journal, raison de `CODE_SOURCE_MODIFIEE` sur le canal dédié. */
@@ -141,16 +157,44 @@ function construireLesPerimes(racine, log, env, signalerSourceModifiee) {
   }
 }
 
+/** Le code de `construire` joué dans le créneau du dépôt ; `CODE_DIFFERE`, dit au journal, sur un créneau tenu à
+ *  l'échéance ou une époque d'`env` changée pendant l'attente. */
+function dansLeCreneau({ racine, ecrire, env, attente }, construire) {
+  let annonce = false
+  const creneau = prendreVerrou({
+    ...verrouDuCreneau(racine), commande: `reconstruction ${process.pid}`, cwd: racine,
+    attente: { ...attente, annoncer: (tenant) => {
+      if (!annonce) ecrire(`docs : créneau du dépôt attendu : ${tenantEnUneLigne(tenant)}\n`)
+      annonce = true
+    } },
+  })
+  if (creneau.etat !== 'pris') {
+    ecrire(`docs : créneau du dépôt tenu à l’échéance : ${creneau.message}\n`)
+    return CODE_DIFFERE
+  }
+  try {
+    if (env[ENV_EPOQUE] !== undefined && epoqueDe(cheminsDeLEcrivain(/** @type {string} */ (gitDirDe(racine)))) !== env[ENV_EPOQUE]) {
+      ecrire('docs : demande plus récente pendant l’attente du créneau, rien construit\n')
+      return CODE_DIFFERE
+    }
+    return construire()
+  } finally {
+    creneau.liberer()
+  }
+}
+
 /**
  * La passe par défaut : `preuveValide` de `generateurs`, puis, périmée, `construire` (`build-all --perimes` de
- * l'arbre, sous `env`) ; vert, les docs modifiés nommés « à committer ». REND le code de `construire`, 0 sur une
- * preuve valide.
+ * l'arbre, sous `env`) dans le créneau du dépôt (`verrouDuCreneau`), attendu sous `attenteCreneau` ; vert, les docs
+ * modifiés nommés « à committer ». REND le code de `construire`, 0 sur une preuve valide, `CODE_DIFFERE` sur un
+ * créneau tenu à l'échéance ou une époque changée pendant son attente.
  * @param {{ racine: string, log: string, ecrire: (texte: string) => void, env?: Record<string, string>,
  *   generateurs?: typeof GENERATORS, construire?: typeof construireLesPerimes,
- *   signalerSourceModifiee?: (raison: string) => void }} p
+ *   signalerSourceModifiee?: (raison: string) => void, attenteCreneau?: { echeanceMs: number, pasMs: number } }} p
  */
 export function passeDesDerives({
   racine, log, ecrire, env = {}, generateurs = GENERATORS, construire = construireLesPerimes, signalerSourceModifiee = () => {},
+  attenteCreneau = ATTENTE_DU_TENANT,
 }) {
   const validite = preuveValide(racine, { generateurs, ciblesSurDisque, sourcesLues: SOURCES_LUES })
   if (validite.ok) {
@@ -158,7 +202,7 @@ export function passeDesDerives({
     return 0
   }
   ecrire(`docs : attestation périmée${validite.script ? ` (${validite.script})` : ''} — ${validite.raison}\n`)
-  const code = construire(racine, log, env, signalerSourceModifiee)
+  const code = dansLeCreneau({ racine, ecrire, env, attente: attenteCreneau }, () => construire(racine, log, env, signalerSourceModifiee))
   if (code !== 0) return code
   const changes = etatDeLArbre(depotDe(racine))
     .filter((e) => e.etat !== '??' && e.etat[1] !== ' ' && e.chemins[0].startsWith('docs/'))

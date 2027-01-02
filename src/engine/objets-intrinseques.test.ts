@@ -88,7 +88,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
   });
   it('le bouclier de campagne donne le même Porte-bouclier que sa fiche au catalogue', () => {
     const { hero, objet } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { shield: true }, CAT);
-    hero.talents = [{ talentId: 'porte-bouclier', times: 2 }];
+    hero.talents = [{ id: 'porte-bouclier', times: 2 }];
     expect(findTrappingById(objet.id)).toBeUndefined();
     const deCampagne = shieldAdvantageLevel(hero, hero.weapons[0]);
     setDataset('trappings', [...catalogue, objet]);

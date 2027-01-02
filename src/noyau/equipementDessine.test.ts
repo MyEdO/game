@@ -74,7 +74,7 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
       return [tenues.map((t) => t.hand), rangees.length];
     };
     expect(mains([])).toEqual([['main'], 1]);
-    expect(mains([{ talentId: DEUX_ARMES, times: 1 }])).toEqual([['main', 'secondaire'], 0]);
+    expect(mains([{ id: DEUX_ARMES, times: 1 }])).toEqual([['main', 'secondaire'], 0]);
     expect(armes).toEqual(avant);
   });
 

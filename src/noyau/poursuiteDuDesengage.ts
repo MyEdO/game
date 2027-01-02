@@ -48,8 +48,8 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos || !parti.pos || isOutOfAction(c, cat) || isOutOfAction(parti, cat) || isActionLocked(c, cat)
     || refusSansMouvement(scene, battle, c, cat)) return null;
-  const corps = combatGeomOf(battle, c);
-  const cible = combatGeomOf(battle, parti);
+  const corps = combatGeomOf(battle, c, cat);
+  const cible = combatGeomOf(battle, parti, cat);
   if (auContact(scene, corps, cible, cat)) return null;
   const reach = porteeFiltree(reachable(scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
     (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleImposee(get, c, tileFromKey(k)));

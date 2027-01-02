@@ -290,7 +290,7 @@ describe('AMORÇAGE — `npm run gen` répare un index illisible', () => {
     const { vue, index } = JSON.parse(r.stdout.trim().split('\n').pop()!) as { vue: number; index: Record<string, string[]> };
     expect(vue, 'la table vue par l’enfant n’est pas la table vide').toBe(0);
     expect(index).toEqual(IDS_PAR_ESPACE);
-  }, 60_000);
+  });
 
   it('`rendre()` sans index sur disque LÈVE en nommant `AMORCAGE_EN_DEUX_TEMPS`, l’exception au contrat pur (#2203 A2)', () => {
     const vide = mkdtempSync(join(tmpdir(), 'a2-amorcage-'));
@@ -304,7 +304,7 @@ describe('AMORÇAGE — `npm run gen` répare un index illisible', () => {
     } finally {
       rmSync(vide, { recursive: true, force: true });
     }
-  }, 60_000);
+  });
 });
 
 describe('GRAPHIE DES SUITES — `suiteAvecPas` écrit, `pasDeLaSuite` et `estPrefixeDeSuite` lisent', () => {

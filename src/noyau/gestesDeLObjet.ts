@@ -212,7 +212,7 @@ export function gestesDeLObjet(
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     placer: hero && ailleurs.length ? { refus: null, ou: libelleDe('gardeRobe', range!, cat), choix: ailleurs.map((id) => ({ cible: id, libelle: libelleDe('gardeRobe', id, cat), geste: { verbe: 'poserLeRangement', args: [uid, id] } })) } : null,
-    verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
+    verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre, cat), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     lier: liens && aLier.length ? { refus: verrou, choix: aLier.map((id) => ({ cible: id, libelle: refLabel(liens.collection, { id }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, id] } })) } : null,
     nourrir: hero && entretienDeLObjet(su, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
     liberer: hero && occupantDeLObjet(su, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
@@ -228,8 +228,8 @@ export function gestesDeLObjet(
     ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
       : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] }
       : aRetenir.length ? { refus: verrou, choix: aRetenir.map((x) => ({ cible: x, libelle: dataLabel(x.label), ...gesteDIncantation(s, hero!.id, x.id, hero!.id, uid)! })) } : null,
-    evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
-    detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
+    evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime), cat)) : null,
+    detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime), cat)) : null,
     reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,
     ajuster: hero && reparationParUnHeros(it, cat, hero) ? { geste: { verbe: 'reparerParLeMetier', args: [uid, true] }, refus: refusDeReparerParLeMetier(s, uid, true) } : null,
     mecanisme: refusDuMecanisme(it, cat) ? {

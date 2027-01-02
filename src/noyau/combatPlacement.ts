@@ -95,7 +95,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  *  de la scène, sans la poser ; `bloque` quand elle s'arrête en deçà sans tomber. PUR. LDB 62 l.270-272 ; LDB 15 l.12 */
 export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, metres: number, cat: Catalogue): ReturnType<typeof pushAway> & { bloque: boolean } | null {
   const { scene, battle } = etat;
-  const target = battle && corpsQuiRecule(battle.combatants, cible);
+  const target = battle && corpsQuiRecule(battle.combatants, cible, cat);
   if (!scene || !battle || !attacker.pos || !target?.pos) return null;
   const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres * echelleDesDeplacementsSubis(target, cat), echelle);
   const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
@@ -120,7 +120,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
   const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.177
+    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c, cat) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.177
     if (vehiculeDeBord(battle.combatants, c, cat)) continue;
     if (degageDeSonChemin(mover, c, cat) && degagerDeDessous(get, set, mover, c)) moved = true;
   }
@@ -135,7 +135,7 @@ export function degagerDeDessous(get: Get, set: SetFn, mover: Combatant, c: Comb
   const libre = c.pos && caseLibreAutourDe(scene, battle, c, c.pos, cat);
   if (!c.pos || !libre) return false;
   const depart = { ...c.pos };
-  placerLeCouple(battle, scene, c, libre);
+  placerLeCouple(battle, scene, c, libre, cat);
   applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, libre));
   return true;
 }
@@ -311,7 +311,7 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 /** Lève de `mover`, à sa case, les effets dont l'aire (`ActiveEffect.aire`) ne le couvre plus. CRB 070 l.173 ; HEPG 46 l.243 */
 export function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
-  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.altitude, e.aire.rayon, [mover]).length, portes, get().catalogue);
+  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.altitude, e.aire.rayon, [mover], undefined, undefined, get().catalogue).length, portes, get().catalogue);
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
@@ -351,8 +351,8 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
   const { battle, scene, catalogue: cat } = get();
   const couple = enMarche(get(), mover), porteur = (battle && mountOf(battle, mover)) ?? mover;
   const trajet = [depart, ...parcours].map((p) => ({ ...p, ...serreEn(scene, p, porteur, cat) })), path = trajet.slice(1);
-  const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c) : { ...c, pos: get().partyPos });
-  const [garde] = couple.flatMap((c) => zonesEnJeu(get()).flatMap((z) => {
+  const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c, cat) : { ...c, pos: get().partyPos });
+  const [garde] = couple.flatMap((c) => zonesEnJeu(get(), cat).flatMap((z) => {
     const cle = `${z.id}:${c.id}`;
     const f = eprouvees.includes(cle) ? null : barriereFranchie(z, c, trajet, poseurDeLaZone(z, acteursEnJeu(get())), scene, cat, corpsDe(c));
     return f ? [{ ...f, cle }] : [];
@@ -368,7 +368,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
   if (battle) for (const c of couple) quitterLesAires(get, set, c);
   const presse = passePlusDeLaMoitie(get(), mover, trajet);
   const traverser = (gardees: boolean): void => {
-    for (const c of couple) for (const z of zonesEnJeu(get())) {
+    for (const c of couple) for (const z of zonesEnJeu(get(), cat)) {
       if (traverseeATest(z) !== gardees || (z.franchitAuDelaDe && !presse)) continue;
       const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, corpsDe(c), depart);
       if (!prise) continue;
@@ -385,7 +385,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
 /** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
  *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
 export const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
-  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
+  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c, catalogue) : c, catalogue) !== null;
 
 /** La surface où se pose qui perd l'appui de la case `de` de la scène `avant`, lue dans `apres`, et la hauteur perdue en mètres ;
  *  `sansSurface` : rien de praticable n'est dessous, il gît à la couche de base. AA 77 l.33 ; LDB 15 l.80 */
@@ -434,7 +434,7 @@ export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: rea
  *  zone retirée le perd (`subirLaPerteDuSol`). */
 export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
   const { battle, scene, party, partyPos } = get();
-  if (battle) set({ battle: { ...battle, zones: sansLesVapeursChassees(zones) } });
+  if (battle) set({ battle: { ...battle, zones: sansLesVapeursChassees(zones, get().catalogue) } });
   else if (scene) {
     set({ scene: avecLesZonesPosees(scene, zones) });
     if (scene.zonesPosees?.some((z) => !zones.includes(z))) subirLaPerteDuSol(get, set, scene, party.map((c) => ({ c, pos: partyPos })));
@@ -458,8 +458,8 @@ function traverserUnPiege(get: Get, set: SetFn, z: BattleZone, corps: Combatant,
   const piege = z.piege!, [place] = z.tiles;
   journaliser(get, set, [entreeDeGeste({ id: corps.id, nom: nomDe(corps) }, { verbe: vu ? 'repererLePiege' : 'declencherLePiege', piege: dataLabel(z.label) })], 'information', { actorId: corps.id });
   ecrireLesZones(get, set, vu
-    ? zonesEnJeu(get()).map((x) => (x.id === z.id ? { ...x, piege: { ...piege, connus: [...new Set([...piege.connus, campOf(corps)])] } } : x))
-    : zonesEnJeu(get()).filter((x) => x.id !== z.id));
+    ? zonesEnJeu(get(), get().catalogue).map((x) => (x.id === z.id ? { ...x, piege: { ...piege, connus: [...new Set([...piege.connus, campOf(corps)])] } } : x))
+    : zonesEnJeu(get(), get().catalogue).filter((x) => x.id !== z.id));
   const { battle, scene, catalogue: cat } = get(), de = corps.pos;
   if (!vu && battle && de && (de.x !== place.x || de.y !== place.y) && placerLeCouple(battle, scene, corps, place, cat))
     for (const { id } of corpsEntraines(battle, corps)) bus.emit(EVT.ANIM_MOVE, { id, path: [de, place] });
@@ -472,12 +472,12 @@ export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement:
   const { battle, scene, catalogue: cat } = get();
   if ('zone' in franchissement) {
     const { zone, entrant } = franchissement;
-    const posee = zonesEnJeu(get()).find((z) => z.id === zone), corps = actorIn(get(), entrant);
+    const posee = zonesEnJeu(get(), cat).find((z) => z.id === zone), corps = actorIn(get(), entrant);
     if (posee?.piege) {
       if (corps) traverserUnPiege(get, set, posee, corps, franchi);
       return;
     }
-    ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z.id !== zone ? z : { ...z, pris: [...(z.pris ?? []).filter((id) => id !== entrant), ...(franchi ? [] : [entrant])] })));
+    ecrireLesZones(get, set, zonesEnJeu(get(), cat).map((z) => (z.id !== zone ? z : { ...z, pris: [...(z.pris ?? []).filter((id) => id !== entrant), ...(franchi ? [] : [entrant])] })));
     return;
   }
   const { mobile, trajet, arret, eprouvees } = franchissement;

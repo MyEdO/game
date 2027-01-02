@@ -159,7 +159,7 @@ describe('Course (Courir) : étape du Test de Course', () => {
   // LDB 17 l.68 ; LDB 10 (`11 - Sens de l'orientation.md:47`), Sprinter
   for (const sprinter of [false, true]) it(`Course forcée avant le jet : distance sur M${sprinter ? ' + 1 (Sprinter)' : ''}`, () => {
     const { H } = setup((hero) => {
-      if (sprinter) hero.talents = [...(hero.talents ?? []), { talentId: 'sprinter', times: 1 }];
+      if (sprinter) hero.talents = [...(hero.talents ?? []), { id: 'sprinter', times: 1 }];
       hero.resilience = 2;
     });
     banc.getState().ouvrirLaCourse({ x: 16, y: 10 });

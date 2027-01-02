@@ -31,6 +31,8 @@ import { avecLeTour } from './tourDeCampagne/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { leguerLaPossession, patchDeLaMiseEnReserve, recruterLeHeros, refusDeRecruter } from './compositionDuGroupe';
 import type { GestesDe } from './classesDesActions';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La compagnie du groupe tient-elle de quoi être reprise : un lieu, un établissement ou un accord. PUR. */
 const tientDeQuoiReprendre = (s: Jeu): boolean => {
@@ -45,7 +47,7 @@ export function refusDePrendreLaSuite(s: Jeu, reprendre: boolean): RaisonDuRefus
 }
 
 /** L'état `s`, la scène et toutes ses fenêtres quittées, la table des sièges gardée. PUR. */
-const horsDeToutEcran = (s: Jeu): Jeu => ({ ...s, ...clesNeuves(s.gameTime), net: s.net, screen: s.screen });
+const horsDeToutEcran = (s: Jeu, cat: Catalogue = catalogueDuProcessus()): Jeu => ({ ...s, ...clesNeuves(s.gameTime, cat), net: s.net, screen: s.screen });
 
 /** Ce qui change de `avant` à `apres`, qui garde ses clés réservées. PUR. */
 const changeDe = (avant: Jeu, apres: Jeu): PatchDeFlux => tableTotale((Object.keys(apres) as (keyof Jeu)[]).filter((cle) => apres[cle] !== avant[cle]), (cle) => apres[cle]) as PatchDeFlux;
@@ -88,7 +90,7 @@ function viderDeSesMorts(get: Get, set: Ecrire, id: IdDeCompagnie, partis: reado
 /** Le héros `heros` prend la suite du groupe anéanti, à la tête de sa compagnie (`reprendre`) ou d'une neuve, hors de la carte : l'hôte le mène à son
  *  départ. Rien n'est joué s'il se refuse. */
 function prendreLaSuite(get: Get, set: Ecrire, heros: RemplacantEngage, reprendre: boolean): void {
-  const refus = refusDePrendreLaSuite(get(), reprendre) ?? refusDeRecruter({ ...get(), ...horsDeToutEcran(get()), party: [] }, heros);
+  const refus = refusDePrendreLaSuite(get(), reprendre) ?? refusDeRecruter({ ...get(), ...horsDeToutEcran(get(), get().catalogue), party: [] }, heros);
   if (refus) {
     refuserGeste(get, set, refus);
     return;
@@ -114,7 +116,7 @@ function prendreLaSuite(get: Get, set: Ecrire, heros: RemplacantEngage, reprendr
     retirerLaCompagnie(get, set, ancienne, partis.length < quittee.reserve.length ? 'oubliee' : 'videe');
   }
   set((s: Jeu) => {
-    const vue = vuDeLaBande(horsDeToutEcran(s), menee);
+    const vue = vuDeLaBande(horsDeToutEcran(s, catalogue), menee, catalogue);
     return changeDe(s, { ...vue, ...patchDeLaMiseEnReserve(vue, vue.party.map((h) => h.id)), finsTenues: {}, finsAtteintes: {} });
   });
   recruterLeHeros(get, set, heros);

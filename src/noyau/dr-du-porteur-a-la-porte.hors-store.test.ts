@@ -69,8 +69,8 @@ describe('chaque voie du dé d’une étape', () => {
     },
     'forcé (Résilience)': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); } },
     'forcé, dé choisi': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 23, 'mono'); } },
-    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
-    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ id: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ id: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
   };
   const ouvrir = ({ over, meta, cadreDuTest, domaine }: Etape, nu: boolean): void => {
     setDesFixes(false);
@@ -216,7 +216,7 @@ describe('le marin d’un Test d’équipage (MDG 39 l.54)', () => {
   const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
     id: 'cap', label: 'Cap', camp: 'groupe', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
-    ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
+    ...(times ? { talents: [{ id: 'commandant-emerite', times }] } : {}),
   });
   /** Le DR du capitaine à la manœuvre que la partie ouvre, son dé posé par `jouer`. */
   const aLaManoeuvre = (times: number, jouer: () => void): number => {

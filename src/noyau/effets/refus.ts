@@ -166,4 +166,4 @@ export const lieuDuPort = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu) => (s.world
 export const refusDeLaChute = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'fall' }>): RaisonDuRefus | null =>
   (e.to && s.scene && !groupePosable(s.scene, e.to, catalogueDu(s)) ? { motif: 'atterrissageImpossible' } : null);
 
-export const estBeni = (h: Combatant, cat: Catalogue) => effectiveTalents(h, cat).some((x) => castingKindOf(x.talentId, cat) === 'beni');
+export const estBeni = (h: Combatant, cat: Catalogue) => effectiveTalents(h, cat).some((x) => castingKindOf(x.id, cat) === 'beni');

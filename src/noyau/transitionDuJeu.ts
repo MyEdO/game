@@ -97,6 +97,7 @@ import type {
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, type CibleVisee } from './monde/lineOfSight';
 import type { Pt } from './monde/path';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
@@ -125,7 +126,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }, catalogueDu(s)));
   return Object.keys(ecriture).length ? ecriture : null;
 }
 
@@ -263,7 +264,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
   const surPlace = surLeTerrain(s).map((c) => (battle ? c : { ...c, pos: s.partyPos }));
-  const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
+  const enJeu = zonesEnJeu(s, cat), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
   const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
   const desZones = passifsDesZones(s.scene, surPlace, zones, cat);
   const voulusPour = (c: Combatant, ...places: readonly Pick<ReadonlyMap<string, PassiveMod[]>, 'get'>[]): Combatant['passifsProjetes'] => surFichesFigees([c], () => {
@@ -457,7 +458,7 @@ function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
   const promus = new Map(bandesReecrites(prev, s).flatMap((c) => {
     const meneur = chefDeBande(s, c.id)?.id;
     return effectifDeLaCompagnie(s, c.id).flatMap((h) => {
-      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.talentId === ref.id && x.spec === ref.spec));
+      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.id === ref.id && x.spec === ref.spec));
       const promu = { ...h };
       return manquent.filter((ref) => acquerirTalent(promu, ref, cat)).length ? [[h.id, promu.talents ?? []] as const] : [];
     });
@@ -551,10 +552,10 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
  * L'écriture des deux mémoires ne change aucune entrée de la vision. En bataille, chaque bande qu'un joueur mène hors du
  * groupe (`bandeDuCombattant`) garde de même les siennes (`Compagnie.memoire`), sauf chez un invité, qui les reçoit. MyEdO/game#6358
  */
-function memoireDeLaVue(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> {
+function memoireDeLaVue(prev: EtatObserve, s: EtatObserve, cat: Catalogue = catalogueDuProcessus()): Partial<EtatDeJeu> {
   if (memesEntrees(prev, s, ENTREES_DE_LA_VISION)) return {};
   const compagnies = bandesHorsDuGroupe(s).reduce((toutes, [id, party]) => {
-    const memoire = memoireDeLaCompagnie(s, id);
+    const memoire = memoireDeLaCompagnie(s, id, cat);
     const vues = souvenirsDe({ ...s, ...memoire, party });
     return vues ? avecLaCompagnie(toutes, id, (c) => ({ ...c, memoire: { ...memoire, ...vues } })) : toutes;
   }, s.compagnies);

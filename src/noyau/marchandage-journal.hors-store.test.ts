@@ -60,7 +60,7 @@ const reprendre = () => { banc.reprendreLesEnAttente(); };
 /** Un marchandeur sans Négociateur à `valeur` en Marchandage. */
 function marchandeur(valeur = 80): Combatant {
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = h.talents.filter((x) => x.talentId !== 'negociateur');
+  h.talents = h.talents.filter((x) => x.id !== 'negociateur');
   h.skills = [...h.skills.filter((s) => s.id !== 'marchandage'), { id: 'marchandage', advances: 0 } as SkillInstance];
   h.skills[h.skills.length - 1].advances = valeur - testValue(h, { skill: { id: 'marchandage' } });
   return h;
@@ -85,7 +85,7 @@ describe('Marchandage chez un marchand — la validation écrit ce que son étap
     const H = get().party[0];
     expect(prevu).toEqual([entreeDeFait(H, faitDePrix(H, -10, 'achat'))]);
     expect(entrees).toEqual(prevu);
-    expect(entrees.map(redigerLEntree)).toEqual([`${H.label} marchande le prix d’achat : −10 %.`]);
+    expect(entrees.map((e) => redigerLEntree(e))).toEqual([`${H.label} marchande le prix d’achat : −10 %.`]);
   });
 
   it('vente gagnée : exactement le fait de prix annoncé, +100 % de la base de vente sans Marchandage (LDB 59 l.54)', () => {
@@ -114,7 +114,7 @@ describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)'
     const { prevu, entrees } = marchanderChezLArmurier('achat', 100, 1);
     expect(entrees).toEqual([{ sorte: 'mefiance', marchand: 'Armurier' }]);
     expect(prevu).toEqual(entrees);
-    expect(entrees.map(redigerLEntree)).toEqual(['Armurier se méfie de vous : plus de Marchandage.']);
+    expect(entrees.map((e) => redigerLEntree(e))).toEqual(['Armurier se méfie de vous : plus de Marchandage.']);
     expect(marchanderChezLArmurier('achat', 100, 1, 'Rolf Kessler').entrees, 'un marchand nommé à la scène l’est au journal').toEqual([{ sorte: 'mefiance', marchand: 'Rolf Kessler' }]);
     expect(get().merchant!.soured).toBe(true);
   });
@@ -273,7 +273,7 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     get().partirEnVoyage('r', 'diligence');
     const paye = avant - toBrass(partyMoneyTotal(get));
     expect(paye, 'billet plein de 48 sous marchandé').toBeLessThan(48);
-    expect(journalDepuis(get(), j0).map(redigerLEntree)).toEqual([
+    expect(journalDepuis(get(), j0).map((e) => redigerLEntree(e))).toEqual([
       redigerLEntree(entreeDeFait(H, faitDArgent(H, -paye), { libelle: t('tour.journal.passage') })),
       redigerLEntree(entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'B' }, distance: { valeur: 100, unite: 'km' }, moyen: { mode: 'diligence' } })),
     ]);

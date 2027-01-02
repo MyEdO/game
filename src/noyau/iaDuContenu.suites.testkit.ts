@@ -46,7 +46,7 @@ export function suiteDesSorts(url: string, coeur: Coeur): void {
 
   describe(`les sorts ${nom}`, () => {
     let releve: ReturnType<typeof releveDesSorts>;
-    beforeAll(() => { releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return releveDesSorts(banc, entrees, coeur); }); }, 120_000);
+    beforeAll(() => { releve = surUnBancHorsTest((banc) => { banc.recomposer(cat); return releveDesSorts(banc, entrees, coeur); }); });
 
     it('chacun est servi, ou au stock', () => { juger(releve.nonServis); });
     it('aucune décision ne change l’état du jeu', () => { expect(releve.ecarts).toEqual([]); });
@@ -62,7 +62,7 @@ function suiteDesTours<E extends { id: string }>(
 
   it(`${titre} ${nom} : chaque entrée est servie, ou au stock`, () => {
     juger(surUnBancHorsTest((banc) => { banc.recomposer(cat); setCadence('auto'); return relever(banc, entrees, coeur); }));
-  }, 120_000);
+  });
 }
 
 /** Une tranche des manœuvres du `coeur`. */

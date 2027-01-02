@@ -67,7 +67,7 @@ const LIEU = 'bourg';
 /** Un héros à l'Échelon `tier`, qui a ou non l'étiquette du salon. */
 const visiteur = (id: string, tier: StatusTier, { etiquette = false, cat = CAT }: { etiquette?: boolean; cat?: Catalogue } = {}): Combatant => ({
   ...auStatut({ tier, standing: 1 }, cat), id, label: id, activeEffects: [],
-  ...(etiquette ? { talents: [{ talentId: TALENT_D_ETIQUETTE, spec: ETIQUETTE, times: 1 }] as never } : {}),
+  ...(etiquette ? { talents: [{ id: TALENT_D_ETIQUETTE, spec: ETIQUETTE, times: 1 }] as never } : {}),
 });
 
 /** Une personne du salon, à l'Échelon `tier` par sa carrière. */

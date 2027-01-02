@@ -60,7 +60,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes: routes.flatMap((r) => { const km = r.km ?? kmDuTrace(carte, r); return km === undefined ? [] : [{ ...r, km, mer: procedureDeLaVoie(r.voie?.id) === 'mer' }]; }), taille: `${places.length} lieu${pluriel(places.length) && 'x'} · ${routes.length} route${pluriel(routes.length)}` };
+  return { titre: label || id, routes: routes.flatMap((r) => { const km = r.km ?? kmDuTrace(carte, r); return km === undefined ? [] : [{ ...r, km, mer: procedureDeLaVoie(r.voie?.id, s.catalogue) === 'mer' }]; }), taille: `${places.length} lieu${pluriel(places.length) && 'x'} · ${routes.length} route${pluriel(routes.length)}` };
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,

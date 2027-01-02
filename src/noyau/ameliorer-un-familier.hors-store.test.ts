@@ -282,7 +282,7 @@ describe('le familier accomplit son Activité (VDM 13 l.19-26)', () => {
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
     expect(activiteOuverte(g())).toMatchObject({ heroId: uid, talentId: TALENT, difficulty: 'difficile' });
     tester(reussi, reussi ? 1 : -1);
-    expect((familier().talents ?? []).filter((x) => x.talentId === TALENT)).toHaveLength(fois);
+    expect((familier().talents ?? []).filter((x) => x.id === TALENT)).toHaveLength(fois);
     expect(familier().xp).toBe(avant.xp - xpCost);
     expect(avant.bourse - bourse()).toBeGreaterThan(0);
     expect(sansLaBourse(g().party[0])).toEqual(avant.maitre);
@@ -393,7 +393,7 @@ describe('l’échec d’Apprentissage dure (LDB 23 l.70)', () => {
     expect(bonus()).toEqual([10]);
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
     tester(true, 1);
-    expect(familier().talents!.some((x) => x.talentId === TALENT)).toBe(true);
+    expect(familier().talents!.some((x) => x.id === TALENT)).toBe(true);
     expect(familier().echecsDApprentissage).toEqual({});
   });
 });
@@ -418,7 +418,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
     expect(refus).toEqual({ entrainement: null, learn: null, [sienne]: expect.objectContaining({ motif }) });
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
     tester(true, 1);
-    expect(familier().talents!.some((x) => x.talentId === TALENT)).toBe(true);
+    expect(familier().talents!.some((x) => x.id === TALENT)).toBe(true);
     relu();
   });
 });

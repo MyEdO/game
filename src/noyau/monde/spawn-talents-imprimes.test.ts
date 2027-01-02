@@ -149,7 +149,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
   });
 
   it('les apports somment les `charMod` et les `moveMod` au niveau borné (LDB 10 l.18)', () => {
-    const talents = [{ talentId: FORCE, times: 5 }, { talentId: GUERRIER, times: 1 }, { talentId: 'pied-de-test', times: 1 }];
+    const talents = [{ id: FORCE, times: 5 }, { id: GUERRIER, times: 1 }, { id: 'pied-de-test', times: 1 }];
     expect(apportsDesTalents(talents, cat)).toEqual({ caracteristiques: { force: 15, 'capacite-de-combat': 5 }, mouvement: 1 });
   });
 });

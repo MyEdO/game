@@ -47,7 +47,7 @@ export function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: strin
     ...(o.domaines ?? ['feu']).map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
   ];
-  h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
+  h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 }))];
   h.spells = o.sorts ?? [RITUEL];
   poserLInventaire(h, [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))]);
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
@@ -116,7 +116,7 @@ export const sortDe = (b: Banc, id: string) => garanti(entreeDe('spells', id, b.
 /** Le groupe reçoit `n` membres doués de Seconde vue. */
 export const avecApprentis = (b: Banc, n: number) => b.setState((s) => ({ party: [...s.party, ...Array.from({ length: n }, (_, i) => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Apprenti ${i}`, seed: 2 + i });
-  return { ...h, talents: [...h.talents, { talentId: 'seconde-vue', times: 1 }] };
+  return { ...h, talents: [...h.talents, { id: 'seconde-vue', times: 1 }] };
 })] }));
 export const relire = (b: Banc): Banc => {
   const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), '2026-12-22T00:00:00Z')), null, b.getState().catalogue);
@@ -128,7 +128,7 @@ export const relire = (b: Banc): Banc => {
 export const lanceurDe = (sort: string, competences: [string, string][] = [], items: string[] = []) => {
   const ouvert = ouvrir({ sorts: [sort], interlude: false, objets: items });
   const domaine = sortDe(ouvert.banc, sort).ritual!.domains![0] ?? 'feu';
-  heros(ouvert.banc).talents.push({ talentId: 'magie-des-arcanes', spec: domaine, times: 1 });
+  heros(ouvert.banc).talents.push({ id: 'magie-des-arcanes', spec: domaine, times: 1 });
   heros(ouvert.banc).skills.push({ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 35 }, ...competences.map(([id, spec]) => ({ id, spec, characteristic: 'intelligence' as const, advances: 30 })));
   return ouvert;
 };

@@ -50,7 +50,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('à la partie joueur, la visite s’ouvre dans sa partie dérivée ; son site parcouru, elle se rend sans issue et la file se vide (MyEdO/game#7024)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -74,7 +74,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       joueur.o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la visite se reprend d’une sauvegarde prise pendant elle : le site tel qu’alors, et elle se rend au monde comme la première (MyEdO/game#8041)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -104,7 +104,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       joueur.o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la visite où marche le héros d’un autre joueur se fouille chez lui, et son butin revient au monde (MyEdO/game#6359)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -140,7 +140,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       hote.o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('l’explorateur à gages impayé pendant la visite la quitte, et le monde avec elle, son bien d’Entreprise remis une fois ; le rapport se rend et la file se vide (MyEdO/game#5215)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -168,7 +168,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       x.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le visiteur mis en réserve pendant la visite reste au monde, ses biens avec lui (MyEdO/game#5215)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -184,7 +184,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le visiteur mis à la geôle pendant la visite l’est au monde, au terme de sa peine il en sort (MyEdO/game#7658)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -202,7 +202,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la partie dérivée ne porte aucun détenu : ses visiteurs morts, elle est perdue, l’un des siens gardé en geôle ou non (MyEdO/game#7658)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -232,5 +232,5 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     } finally {
       x.partie.fermer();
     }
-  }, 120_000);
+  });
 });

@@ -38,8 +38,7 @@ page), intégrés en v3 sans troisième ronde.
     que tu m'as remonté sont liés au système de jeu, ce n'est pas spécifique a notre jeu, c'est utile a tous les jeux »,
     « a notre moteur de jeu, pas aux régles du jeu » (15). Le tour de campagne et les ordres de l'IA sont donc de la
     machinerie du noyau (#5221, #5214), pas du projet.
-  - La forme du lieu, de sa tenue, des factions et de la position d'une compagnie : design jugé
-    `docs/plans/2026-12-01-lieu-unique.md`.
+  - La forme du lieu, de sa tenue, des factions et de la position d'une compagnie : design jugé, livré (#5064).
   - Lancer un combat est une capacité commune (#4903 H7, `src/hote/combat.ts`), rejouée par `pions`.
 - **Irréversible** : rien ; tout passe par branche, PR et file de fusion.
 

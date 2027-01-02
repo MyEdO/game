@@ -29,7 +29,7 @@ const brouillon = (carriere: string): CreatorDraft =>
 /** Un héros de la carrière `carriere` au niveau 1, sans les Talents que son plan y prend, à `xp` PX. */
 const heros = (carriere: string, xp: number, id = 'h1'): Combatant => {
   const c = buildHero(brouillon(carriere), fabriqueLocale(id), id);
-  return { ...c, xp, spells: [], talents: c.talents.filter((x) => !['beni', 'magie-mineure'].includes(x.talentId)) };
+  return { ...c, xp, spells: [], talents: c.talents.filter((x) => !['beni', 'magie-mineure'].includes(x.id)) };
 };
 const aDesFixes = <T>(corps: () => T): T => {
   const avant = desFixes();
@@ -42,7 +42,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const g = () => banc.getState();
 const membre = (id = 'h1') => g().party.find((h) => h.id === id)!;
 const enAttente = (): CascadeStep | undefined => g().pendingCascade?.participants[g().pendingCascade!.cursor];
-const spec = (c: Combatant, id: string) => c.talents.find((x) => x.talentId === id)?.spec;
+const spec = (c: Combatant, id: string) => c.talents.find((x) => x.id === id)?.spec;
 const acquis = ({ xp, spells, talents, charAdvances, skills, careerLevel }: Combatant) => ({ xp, spells, talents, charAdvances, skills, careerLevel });
 /** Joue chaque dé du plan qui attend, sa face posée par `face`, celle de la graine sans elle ; rend les étapes jouées. */
 function jouerLesDes(face: (x: CascadeStep) => number | undefined = () => undefined): CascadeStep[] {
@@ -73,7 +73,7 @@ describe('dés fixés éteints', () => {
     expect(battleRng().graine()).toBe(graine);
     const attendu = porterParLeBudget({ ...c, xp: 0 }, { px: 3000, argent: SANS_ARGENT }, fabriqueLocale('p'), sourceDeLaGraine);
     expect(membre().careerLevel).toBeGreaterThan(1);
-    expect(membre().talents.map((x) => [x.talentId, x.spec])).toEqual(attendu.talents.map((x) => [x.talentId, x.spec]));
+    expect(membre().talents.map((x) => [x.id, x.spec])).toEqual(attendu.talents.map((x) => [x.id, x.spec]));
     expect(membre().spells).toEqual(attendu.spells);
     expect(entrees.filter((e) => e.sorte === 'de').length).toBeGreaterThan(0);
   });

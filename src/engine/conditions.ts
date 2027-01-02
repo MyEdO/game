@@ -481,7 +481,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed, cat); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
-  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
+  if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed, cat), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
   changerLesAfflictions(c, removed.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'psychDevient' ? [{ de: o.vers.id, vers: o.de.id }] : []))), cat); // RM 48 l.19
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu

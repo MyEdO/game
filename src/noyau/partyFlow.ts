@@ -196,8 +196,8 @@ export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrap
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 47 l.113-115 */
-export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
-  const horsDEtat = refusHorsDEtatDAgir(hero);
+export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const horsDEtat = refusHorsDEtatDAgir(hero, cat);
   if (horsDEtat) return horsDEtat;
   const objet = dataLabel(solvant.label);
   if (!attendUnPoison(solvant, resolveTrapping)) return { motif: 'versementSansSolvant', objet };
@@ -216,7 +216,7 @@ export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): 
   const hero = membreParId(etat, heroId)!;
   const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
   const solvant = hero.items!.find((i) => i.uid === uid)!;
-  if (refuseSi(get, set, () => refusDeVerser(hero, solvant, doseUid, resoudre))) return;
+  if (refuseSi(get, set, () => refusDeVerser(hero, solvant, doseUid, resoudre, cat))) return;
   const dose = hero.items!.find((i) => i.uid === doseUid)!;
   const spec = garanti(dose.trappingId, doseUid, 'poison du catalogue');
   const antidote = garanti(itemFromTrappingRef({ id: garanti(idDObjet(solvant.trappingId, cat), uid, 'solvant du catalogue'), spec }, etat.forgerUnId, resoudre, contexteDeNaissanceDObjet(hero, cat), cat), uid, 'antidote');

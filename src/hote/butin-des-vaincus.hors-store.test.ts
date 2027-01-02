@@ -131,7 +131,7 @@ describe('#5204 — le butin des vaincus', () => {
     } finally {
       partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la cible `groupe` d’un Effet de victoire crédite le groupe engagé, jamais la bande vaincue revenue à sa réserve', () => {
     const o = composee();
@@ -147,7 +147,7 @@ describe('#5204 — le butin des vaincus', () => {
     } finally {
       partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('rencontre sans `butinDesVaincus` : aucune ligne, les vaincus gardent leurs possessions', () => {
     const o = composee();
@@ -160,7 +160,7 @@ describe('#5204 — le butin des vaincus', () => {
     } finally {
       partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la sauvegarde d’une victoire ouverte garde ses lignes de transfert', () => {
     const o = composee();
@@ -175,7 +175,7 @@ describe('#5204 — le butin des vaincus', () => {
     const { etat } = chargerLaSave(lue);
     expect(v.lignes.length).toBeGreaterThan(0);
     expect(etat.pendingVictory?.gear).toEqual(v.lignes);
-  }, 60_000);
+  });
 
   it('seul un adversaire hors de combat sans `exitReason`, qui ne regagne pas sa compagnie, laisse ses possessions, un lot par objet hors contenant', () => {
     const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, ...over });
@@ -256,16 +256,16 @@ describe('#5204 — après le report, le groupe d’un Test de scène est le gro
   it('un Test de scène : le réserviste ne le jette pas, le groupe le jette', () => {
     const test = { characteristic: 'intelligence', difficulty: 'facile' } as const;
     expect(aLaVictoire((e) => [!!previsualiserLeTest(e, [RESERVISTE], { test }), !!previsualiserLeTest(e, [e.party.find((h) => !h.dead)!.id], { test })])).toEqual([false, true]);
-  }, 60_000);
+  });
 
   it('un Test étendu, le groupe mort : personne ne le mène, pas le réserviste', () => {
     const e = { type: 'extendedTest', characteristic: 'force', difficulty: 'facile', label: 'Enfoncer', drCible: 3 } as const;
     expect(aLaVictoire((s) => EFFECT_HANDLERS.extendedTest.refusDOuverture!(e, groupeMort(s)))).not.toBeNull();
-  }, 60_000);
+  });
 
   it('la Corruption sans héros désigné, le groupe mort : aucune cible, pas le réserviste', () => {
     expect(aLaVictoire((s) => corruptionTarget(groupeMort(s))?.id ?? null)).toBeNull();
-  }, 60_000);
+  });
 });
 
 describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le groupe engagé après le report', () => {
@@ -297,11 +297,11 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
 
   it('en bataille, un PNJ adjacent du camp soutient le Test de scène et le Test étendu', () => {
     expect(aCote(null, (s) => [soutiensDuTest(s), soutiensDuTestEtendu(s)])).toEqual([['allie'], ['allie']]);
-  }, 60_000);
+  });
 
   it('après le report, le même PNJ adjacent, hors du groupe engagé, ne soutient ni l’un ni l’autre', () => {
     expect(aCote({ groupe: 'victoire', ennemis: 'defaite' }, (s) => [soutiensDuTest(s), soutiensDuTestEtendu(s)])).toEqual([[], []]);
-  }, 60_000);
+  });
 });
 
 describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincus', () => {
@@ -316,7 +316,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
   function victoire(objet: ItemInstance) {
     const banc = ouvrirLeBanc({ desFixes: true, catalogue });
     const { hero, ally, enemy } = poserLeCombat(banc.setState, { butinDesVaincus: true });
-    const detecteur = { ...hero, talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Combatant;
+    const detecteur = { ...hero, talents: [{ id: 'detection-d-artefact', times: 1 }] } as Combatant;
     banc.setState({ party: [detecteur, ally], battle: { ...banc.getState().battle!, combatants: [detecteur, ally, { ...enemy, dead: true, items: [objet] }] } });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
     return { banc, detecteur };

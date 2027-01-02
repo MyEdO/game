@@ -170,7 +170,7 @@ describe('combattantEnVue — le couple monté, la structure de siège', () => {
   });
 });
 
-describe('combattantEnVue — sans héros au groupe (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16)', () => {
+describe('combattantEnVue — sans héros au groupe', () => {
   it('le camp du groupe tout hors d’action : avec des héros au groupe, aucun ennemi en vue ; sans héros, tous', () => {
     poserLesCombattants(Object.fromEntries(heros().map((h) => [h.id, { dead: true }])));
     const vus = () => ennemis().map((c) => [c.id, combattantEnVue(etat(), c)]);

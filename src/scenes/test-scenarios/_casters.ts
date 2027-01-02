@@ -48,7 +48,7 @@ export const setChars = (c: Combatant, over: Partial<Record<CharKey, number>>): 
 export function addTalents(c: Combatant, refs: RefDesignee[], cat: Catalogue): void {
   for (const ref of refs) {
     const { id, spec } = verifiee('addTalents', 'talent', entreeDe('talents', ref.id, cat), ref, cat);
-    if (!c.talents.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec }, cat);
+    if (!c.talents.some((t) => t.id === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec }, cat);
   }
 }
 
@@ -60,7 +60,7 @@ export const spellsOf = (cat: Catalogue, famille: string, domaines?: (string | n
 /** Prêtre COMPLET d'un culte, bâti sur un pré-tiré prêtre neuf (ses objets aux ids de `idNeuf`) : Prière +
  *  Béni/Invocation (Culte) + TOUTES ses Bénédictions ET Miracles. */
 export function makePriest(idNeuf: FabriqueDId, id: string, name: string, cult: string, chars: Partial<Record<CharKey, number>>, cat: Catalogue): Combatant {
-  const p = herosDeScenario(idNeuf, 'pretre');
+  const p = herosDeScenario(idNeuf, 'pretre', cat);
   p.id = id; p.label = name;
   setChars(p, chars);
   p.fate = 3; p.fortune = 3;
@@ -80,7 +80,7 @@ const ARC_DOMAINS = ['feu', 'mort', 'cieux', 'bete', 'vie'];
  * propre pré-tiré sorcier).
  */
 export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos: { x: number; y: number }, cat: Catalogue): Combatant {
-  const sorc = herosDeScenario(idNeuf, 'sorcier');
+  const sorc = herosDeScenario(idNeuf, 'sorcier', cat);
   sorc.id = id;
   sorc.label = name;
   setChars(sorc, { intelligence: 75, 'force-mentale': 70, agilite: 58, dexterite: 52, initiative: 62, endurance: 45 });
@@ -107,10 +107,10 @@ export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cu
   const f = makePriest(idNeuf, id, name, cult, chars, cat);
   addTalents(f, [{ id: 'frenesie' }], cat);
   boostSkill(f, { id: 'corps-a-corps', spec: 'armes-d-hast' }, 'capacite-de-combat', 45, cat);
-  const axe = itemFromTrappingById('hache-d-armes', idNeuf, undefined, contexteDeNaissanceDObjet(f));
+  const axe = itemFromTrappingById('hache-d-armes', idNeuf, undefined, contexteDeNaissanceDObjet(f, cat), cat);
   if (axe) {
     poserLInventaire(f, [...(f.items ?? []), axe] as ItemInstance[]);
-    recomputeLoadout(f);
+    recomputeLoadout(f, cat);
   }
   f.pos = { ...pos };
   return f;

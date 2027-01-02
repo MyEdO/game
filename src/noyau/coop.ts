@@ -97,7 +97,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const { cadenceHote, ...donnees } = game;
   const entrant = donnees as Partial<EtatDeJeu>;
   const locales = tableTotale(LOCALES_AU_CLIENT, (k) => mien[k]) as Pick<EtatDeJeu, (typeof LOCALES_AU_CLIENT)[number]>;
-  const recu: EtatDeJeu = { ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime), ...entrant };
+  const recu: EtatDeJeu = { ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime, catalogueDu(mien)), ...entrant };
   const etat: EtatDeJeu = {
     ...recu,
     worldMap: rendreLEcart(mien.worldMap, ecartDeJson(mien.worldMap, entrant.worldMap ?? null)) as EtatDeJeu['worldMap'],

@@ -9,9 +9,10 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { idDeLieuSchema, idDEtablissementSchema } from '../../data/schemas/grammaire/lieu';
 import type { TenantDesigne } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
- * Recette de la tenue d'une maison (MyEdO/game#5212, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2) : la demeure du
+ * Recette de la tenue d'une maison (MyEdO/game#5212) : la demeure du
  * bourg, un établissement de la carte, est tenue par une faction en donnée d'auteur. Une voisine dialogante offre ses
  * réponses selon le tenant de la maison (Condition `tenant`), et l'une d'elles fait prendre la maison au groupe (op du
  * monde `changerDeTenant`), ce qui change les réponses offertes. Le bourg réserve aussi une maison au bien d'un héros
@@ -99,7 +100,7 @@ const construireCarte = (): CarteEcrite => ({
 });
 
 /** Les héros du scénario, le premier portant une maison de ville, mention qui désigne une demeure. */
-const groupe = (idNeuf: FabriqueDId): Combatant[] => tousLesHerosDeScenario(idNeuf).map((h, i) =>
+const groupe = (idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] => tousLesHerosDeScenario(idNeuf, cat).map((h, i) =>
   (i === 0 ? { ...h, mentions: [{ nature: 'immeuble', label: 'Maison de ville', sorte: { id: 'demeure' }, nombre: 1 }] } : h));
 
 export const scenario: TestScenario = {
@@ -113,5 +114,5 @@ export const scenario: TestScenario = {
     'Condition `tenant` d’un choix de dialogue ; prendre la maison (op `changerDeTenant`, la compagnie du groupe) change ' +
     'les choix offerts. Le premier héros tient dès le lancement la maison que le bourg réserve au bien d’un héros (#5484).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat), worldMap: carteEcrite(construireCarte()) }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat), worldMap: carteEcrite(construireCarte()) }),
 };

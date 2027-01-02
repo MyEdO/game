@@ -49,7 +49,7 @@ const armee = (): Partial<Combatant> => {
 };
 const BETE = { traits: [{ id: 'bestial' }] } as Partial<Combatant>;
 /** Le niveau du Talent `id` (`spec`) chez `c`, 0 sans lui. */
-const niveau = (c: Combatant, id: string, spec?: string) => effectiveTalents(c).find((t) => t.talentId === id && t.spec === spec)?.times ?? 0;
+const niveau = (c: Combatant, id: string, spec?: string) => effectiveTalents(c).find((t) => t.id === id && t.spec === spec)?.times ?? 0;
 
 const morphe = (c: Combatant) => liveMorphRef(c);
 /** Le Trait que tout Sort du Domaine de la Bête vaut à son lanceur. LDB 48 l.9-11 */
@@ -106,7 +106,7 @@ describe('Chaque prise joue la clause', () => {
       valider(banc);
       return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), qui('l').activeEffects?.some((e) => e.effectId === 'sans-trace') ?? false];
     };
-    const marcheur = { talents: [{ talentId: 'bon-marcheur', spec: 'regions-boisees', times: 1 }] } as Partial<Combatant>;
+    const marcheur = { talents: [{ id: 'bon-marcheur', spec: 'regions-boisees', times: 1 }] } as Partial<Combatant>;
     expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
   });
 
@@ -126,7 +126,7 @@ describe('Chaque prise joue la clause', () => {
 
   it('Amarante : les trois Résistances, un niveau de plus par prise à celles qu’il avait', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
-    qui('l').talents!.push({ talentId: 'resistance', spec: 'maladie', times: 1 });
+    qui('l').talents!.push({ id: 'resistance', spec: 'maladie', times: 1 });
     jeter({ banc, qui }, 'amarante');
     prendre(banc, 'amarante', 'niveau', 'niveau');
     valider(banc);
@@ -155,7 +155,7 @@ describe('Chaque prise joue la clause', () => {
       valider(banc);
       return [niveau(qui('l'), 'grimpeur'), niveau(qui('l'), 'bon-marcheur', 'marecages'), niveau(qui('l'), 'bon-marcheur', 'regions-boisees')];
     };
-    const grimpeur = { talentId: 'grimpeur', times: 1 }, marcheur = (spec: string) => ({ talentId: 'bon-marcheur', spec, times: 1 });
+    const grimpeur = { id: 'grimpeur', times: 1 }, marcheur = (spec: string) => ({ id: 'bon-marcheur', spec, times: 1 });
     expect(niveaux(0)).toEqual([1, 1, 0]);
     expect(niveaux(4)).toEqual([1, 1, 0]);
     expect(niveaux(0, grimpeur, marcheur('marecages'))).toEqual([2, 2, 0]);
@@ -307,7 +307,7 @@ describe('Chaque prise joue la clause', () => {
   it('Nettoyage impeccable : Astronomie à 2 DR, la vue de Seconde vue en plus à 4 DR', () => {
     const mods = (option: number, voyant = true) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
-      if (voyant) qui('l').talents!.push({ talentId: 'seconde-vue', times: 1 });
+      if (voyant) qui('l').talents!.push({ id: 'seconde-vue', times: 1 });
       jeter({ banc, qui }, 'nettoyage-impeccable', 'c');
       if (option) banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(banc.getState()));
       valider(banc);

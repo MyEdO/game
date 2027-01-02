@@ -20,6 +20,7 @@ import type { SautDeLaScene } from '../jumpMove';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { FormeDeZdE } from '../../../engine/magic';
 import type { BattleZone, PartDeZone, PorteMagique, PoseDeZone } from '../zones';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 
 /** UN sort connu de l'ennemi, ou lu sur l'un de ses objets (`supportUid`), RÉSOLU + enrichi de ses métadonnées impures (données, portée en cases,
  *  forme, fiabilité d'incantation, état de Focalisation, Unicité) par la couche impure (`buildAiInput`,
@@ -75,12 +76,12 @@ interface PlanDeFocalisation {
 export const focalisable = (sp: CastableSpell): sp is CastableSpell & { focusState: PlanDeFocalisation } => typeof sp.focusState === 'object';
 /** L'arsenal de `spells` porte-t-il un sort offensif, hors de ceux qu'un objet lui
  *  prête (`supportUid`) ? */
-export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], cat?: Catalogue): boolean =>
+export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], cat: Catalogue = catalogueDuProcessus()): boolean =>
   spells.some((sp) => sp.supportUid === undefined && spellIsOffensive(sp.data, cat));
 /** `c` garde sa distance : un sort offensif de son arsenal (`aUnSortOffensif`), ou une arme à distance hors de
  *  la restriction de la rencontre (`banRanged`, NADJ 21 l.131). Lu par la décision de l'IA et par l'ouverture de
  *  l'Empoignade (`startGrapple`, `voieDEmpoignade`). LDB 14 l.159 */
-export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
+export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat: Catalogue = catalogueDuProcessus()): boolean {
   return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
 /** Un geste d'arête du joueur ou un saut, sans l'adversaire qu'il rapproche. */

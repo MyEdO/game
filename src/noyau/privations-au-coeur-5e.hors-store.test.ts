@@ -110,7 +110,7 @@ describe('Faim et soif au cœur 5e', () => {
 
   it('même Brouet consomme chaque jour, puis le jeûne impose un Test tous les deux jours', () => {
     const h = heros();
-    h.talents = [{ talentId: 'brouet', times: 1 }];
+    h.talents = [{ id: 'brouet', times: 1 }];
     jourDeVivres(h, () => 'repas', 30, des(95), cat);
     const jours = Array.from({ length: 4 }, () => jourDeVivres(h, () => null, 30, des(95), cat));
     expect(jours.map((j) => j.test !== undefined)).toEqual([false, true, false, true]);
@@ -141,7 +141,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   }, { coeur, regles: {} });
   const porteur = () => {
     const h = blesseDeTest(0, { id: 'b', camp: 'groupe', fate: 0, characteristics: { endurance: 30 } });
-    h.talents = [{ talentId: 'brouet', times: 1 }];
+    h.talents = [{ id: 'brouet', times: 1 }];
     return h;
   };
   const ops = (coeur: '4e' | '5e') => passiveMods(porteur(), sous(coeur)).map((m) => m.op.op);

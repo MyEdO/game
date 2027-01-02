@@ -58,7 +58,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
     if (p) retenues.push(p);
   };
   if (s.battle && inBattleId(s.battle, cible.id)) {
-    for (const c of s.battle.combatants) if (!isOutOfAction(c)) retenir(c, combattantEnVue(s, c));
+    for (const c of s.battle.combatants) if (!isOutOfAction(c, catalogueDu(s))) retenir(c, combattantEnVue(s, c));
     return retenues;
   }
   for (const c of s.party) if (!c.dead) retenir(c, true);

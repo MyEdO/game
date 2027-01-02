@@ -15,9 +15,11 @@ import type { IdDeCompagnie } from './designations';
 import type { Get } from './flowTypes';
 import { sEquipeSeul } from './lieutenants';
 import type { Preparatif } from './preparatifs';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Ce qui se met en commun, chaque sorte à part. */
-const EN_COMMUN: readonly ((it: ItemInstance) => boolean)[] = [isRation, (it) => it.trappingId === BANDAGES];
+const EN_COMMUN: readonly ((it: ItemInstance, cat: Catalogue) => boolean)[] = [isRation, (it) => it.trappingId === BANDAGES];
 
 /** Un objet qui change de sac : son uid, et l'id de qui le reçoit. */
 export interface DonDeSac { uid: string; vers: string }
@@ -39,7 +41,7 @@ function donsDe(membres: readonly Combatant[], garde: (it: ItemInstance) => bool
 }
 
 /** Les dons entre `membres`, sorte après sorte. PUR. MyEdO/game#7616 */
-export const donsDesSacs = (membres: readonly Combatant[]): DonDeSac[] => EN_COMMUN.flatMap((garde) => donsDe(membres, garde));
+export const donsDesSacs = (membres: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): DonDeSac[] => EN_COMMUN.flatMap((garde) => donsDe(membres, (it) => garde(it, cat)));
 
 /** Les membres de la compagnie `id` partagent leurs sacs (`donsDesSacs`), répartissent leur cargaison
  *  (`donsDeLaCargaison`) et prennent à leurs morts ce qui leur sert
@@ -47,7 +49,7 @@ export const donsDesSacs = (membres: readonly Combatant[]): DonDeSac[] => EN_COM
  *  MyEdO/game#7616 */
 export function partagerLesSacs(get: Get, id: IdDeCompagnie, preparatifs: () => readonly Preparatif[]): void {
   const membres = effectifDeLaCompagnie(get(), id);
-  const dons = [...donsDesSacs(membres), ...donsDeLaCargaison(get(), id)];
+  const dons = [...donsDesSacs(membres, get().catalogue), ...donsDeLaCargaison(get(), id)];
   const prises = prisesSurLesMorts(get(), membres.filter((h) => !sEquipeSeul(get(), h)), preparatifs);
   if (dons.length || prises.length) jouerPourLIA(get, membres[0].id, (actions) => {
     for (const { uid, vers } of dons) actions.transmettreLObjet(uid, vers);

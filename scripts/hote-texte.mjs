@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // LANCEUR DE L'HÔTE TEXTE (#2898 lot D) : un serveur MCP sur stdio, `npm run -s hote-texte`, déclaré aux sessions du dépôt
-// par `.mcp.json`. Le module runner de Vite charge, dans UN graphe de modules, l'entrée d'hôte (`entreeDHote`,
+// par `.mcp.json`. Vite bâtit en un paquet l'entrée d'hôte (`chargerLHote`, `scripts/charger-l-hote.mjs` ; `entreeDHote`,
 // `scripts/entree-d-hote.mjs` : le gel du catalogue puis l'hôte, `hotes/texte/serveur.ts`, avec le greffon
 // `proseSource()`), et `import.meta.env.DEV` vrai. Les outils, leur description et leur schéma viennent de
 // `hotes/texte/outils.ts` ; les scénarios, les campagnes, les cadences et les cœurs de règles, du graphe chargé, les scénarios et les campagnes du jeu du contenu que nomme
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { runnerImport } from 'vite'
+import { chargerLHote } from './charger-l-hote.mjs'
 import { entreeDHote } from './entree-d-hote.mjs'
 import { estPidVivantDepuis } from './guards/lib/pid.mjs'
 import { IDENTITE_MESUREE } from './test/identiteMesuree.mjs'
@@ -29,21 +29,13 @@ const { values: o } = parseArgs({ options: { contenu: { type: 'string', default:
 const RACINE = fileURLToPath(new URL('..', import.meta.url))
 // Le corpus `Source/` se lit depuis la racine du dépôt, d'où que le serveur soit lancé.
 process.chdir(RACINE)
-const entree = entreeDHote('hote-texte', [
+const module = await chargerLHote(entreeDHote('hote-texte', [
   "export { creerHote } from '/hotes/texte/serveur.ts';",
   "export { catalogueDeLaPartie } from '/src/hote/contenu.ts';",
   `export { contenu } from '/${o.contenu}';`,
   "export { preferenceDef } from '/src/noyau/index.ts';",
   "export { coeurSchema } from '/src/data/schemas/grammaire/valeurs/enums.ts';",
-])
-
-const { module } = await runnerImport(entree.id, {
-  root: RACINE,
-  configFile: false,
-  logLevel: 'silent',
-  plugins: entree.greffons,
-  server: { fs: { strict: false } },
-})
+]))
 
 // `HOTE_TEXTE_PARTIES` déplace le dossier des parties (le test du serveur l'envoie hors du dépôt).
 const DOSSIER = process.env.HOTE_TEXTE_PARTIES ?? join(RACINE, DOSSIER_DES_PARTIES)

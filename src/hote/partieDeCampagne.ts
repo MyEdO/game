@@ -37,6 +37,8 @@ import {
   choisirSansJoueur,
 } from './rencontre';
 import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tour';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'offre d'un établissement (`prendreLOffre`). */
 export interface OffreDuRepaire { etablissement: string; offre: string }
@@ -111,7 +113,7 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
 }
 
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`, ses `films`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide, films }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide; films?: ReglagesDeCampagne['films'] } = {}): PartieDeCampagne {
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide, films }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide; films?: ReglagesDeCampagne['films'] } = {}, cat: Catalogue = catalogueDuProcessus()): PartieDeCampagne {
   return {
     depart: { campagne, ouverture },
     contenu,
@@ -120,7 +122,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     recrues: ouverture?.recrues,
     guide,
     films,
-    ouvrir: (graine, { regles = {}, livresEcartes, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur, livresEcartes, contenu.cadence), niveau }, persisterLeHeros, 0, ouverture, humaines),
+    ouvrir: (graine, { regles = {}, livresEcartes, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur, livresEcartes, contenu.cadence, cat), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;
       jouerLesGestesAttendus(o, [], {}, () => null);
@@ -130,7 +132,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
       if (raison) throw new Error(raison);
     },
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
-    recharger: (save, persisterLeHeros = sansPersistance) => rouvrirLaSauvegarde(save, contenu, persisterLeHeros),
+    recharger: (save, persisterLeHeros = sansPersistance) => rouvrirLaSauvegarde(save, contenu, persisterLeHeros, undefined, undefined, cat),
     projeterLaPartie: (o) => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE),
     jouerLeTour: (o) => jouerLeTourDeCampagne(o, contenu, { choisir: choisirSansJoueur }),
   };

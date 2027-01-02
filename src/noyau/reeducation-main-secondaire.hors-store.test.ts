@@ -90,7 +90,7 @@ describe('Rééducation après perte de la main principale', () => {
     expect(banc.getState().party[0]?.xp).toBe(99);
     expect(banc.getState().refus?.raison, 'le geste dit le refus de l’offre').toEqual({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(h), cout: 100 });
     expect(entrainementDeLaMain({ ...h, xp: 100 }, cat)?.refus).toBeNull();
-    expect(entrainementDeLaMain({ ...h, xp: 100, talents: [{ talentId: ambidextre, times: 1 }] }, cat)).toBeNull();
+    expect(entrainementDeLaMain({ ...h, xp: 100, talents: [{ id: ambidextre, times: 1 }] }, cat)).toBeNull();
   });
 
   it('exclut la main secondaire et la seule incapacité fonctionnelle', () => {
@@ -131,7 +131,7 @@ describe('Rééducation après perte de la main principale', () => {
   it('le Talent qui allège déjà le malus réduit d’autant les rangs offerts', () => {
     const cat = catalogue('4e', false, 10);
     const traumas = avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat));
-    const h = combattantDeTest({ id: 'h', camp: 'groupe', xp: 1000, traumas, talents: [{ talentId: ambidextre, times: 1 }] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', xp: 1000, traumas, talents: [{ id: ambidextre, times: 1 }] });
     expect(simulerAchatsDeProgression(ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null } }).getState(), h, [geste, geste, geste]).couts).toEqual([100, 100]);
   });
 

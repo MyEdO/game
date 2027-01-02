@@ -29,7 +29,7 @@ import { emptyScene } from './monde/sceneNeuve';
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
 const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
-const beni = (dieu: string) => [{ talentId: 'beni', spec: dieu, times: 1 }] as Combatant['talents'];
+const beni = (dieu: string) => [{ id: 'beni', spec: dieu, times: 1 }] as Combatant['talents'];
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
@@ -130,7 +130,7 @@ describe('le héros béni', () => {
 
   it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.769)', () => {
     const lame = (uid: string, hand: string) => ({ ...(ARME as object[])[0], uid, hand, hands: 1 });
-    bataille(heros({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], weapons: [lame('m', 'main'), lame('o', 'secondaire')] } as never), brigand({ groups: ['nain'] } as never), 'sigmar');
+    bataille(heros({ talents: [{ id: 'maniement-de-deux-armes', times: 1 }], weapons: [lame('m', 'main'), lame('o', 'secondaire')] } as never), brigand({ groups: ['nain'] } as never), 'sigmar');
     const autre = brigand({ id: 'e2', pos: { x: 2, y: 1 }, groups: ['nain'] } as never);
     engage(vif('h'), autre);
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, autre], order: [...s.battle!.order, 'e2'] } }));

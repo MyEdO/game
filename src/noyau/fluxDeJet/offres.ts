@@ -99,7 +99,7 @@ export const voieDInversion = <P extends PendingBase, Slot extends PendingBase>(
   const evaluer: EvaluationDeRangee = (tr) => evaluerLaRangee(tr)?.issue ?? null;
   const policy = spec.die?.policy?.(s, p);
   // L'aperçu nul (rangée sans évaluation : cible ou porteur absent) ferme la voie : le jeton ne se dépense jamais pour rien.
-  const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.cible, evaluer, policy) && !!engineReversePreview(actor, q, cur.roll, cur.cible, evaluer, policy);
+  const voieOuverte = engineReverseAvailable(actor, q, cur.roll, cur.cible, evaluer, policy, catalogueDu(s)) && !!engineReversePreview(actor, q, cur.roll, cur.cible, evaluer, policy, catalogueDu(s));
   return voieOuverte ? { actor, cur, q, evaluer, evaluerLaRangee, policy } : 'sansVoieDInversion';
 };
 /** Le dé CHOISI (Résilience, slot `forcee`) ou FIXÉ (option « Dés fixés ») : un accesseur qui lit le dé du slot et

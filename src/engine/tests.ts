@@ -464,18 +464,18 @@ export const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.
 /** Ce que le solde net `solde` des sources d'Avantage (positif) et de Désavantage (négatif) fait du d100 `roll` contre
  *  `cible` : le dé, inversé quand l'Avantage améliore l'issue ou quand le Désavantage l'empire, et le DR des sources nettes
  *  après la première (+1 chacune d'Avantage, −1 de Désavantage, que `sansMalus` lève). CRB 024 l.50-54 ; CRB 021 l.652 */
-export function moduleParLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy): { roll: number; dr: number } {
+export function moduleParLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
   if (!solde) return { roll, dr: 0 };
-  const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy));
-  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible, undefined, policy));
+  const actuel = rangDeLIssue(evaluateTest(roll, cible, undefined, policy, cat));
+  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible, undefined, policy, cat));
   const inversion = solde > 0 ? inverse > actuel : inverse < actuel;
   return { roll: inversion ? reverseRoll(roll) : roll, dr: solde > 0 ? solde - 1 : drCompte(cible, solde + 1) };
 }
 
 /** L'issue du d100 `roll` contre `cible` sous le solde net `solde` (`moduleParLeSolde`). CRB 024 l.50-54 */
-export function issueSousLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy): TestResult {
-  const m = moduleParLeSolde(roll, cible, solde, policy);
-  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), undefined, policy);
+export function issueSousLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  const m = moduleParLeSolde(roll, cible, solde, policy, cat);
+  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), undefined, policy, cat);
 }
 
 /** L'issue qu'aurait eue le jet posé `t` sans la ligne `ligne` de sa cible : sa valeur ou son DR retirés, ou la source de
@@ -485,9 +485,9 @@ export function issueSousLeSolde(roll: number, cible: Cible, solde: number, poli
  *  la question « aurait-il réussi sans cette circonstance ? ». LDB 14 l.104, l.114 ; LDB 12 l.119-121 ; CRB 024 l.50-54 ;
  *  CRB 021 l.199 */
 export function rejeuSansLaLigne(
-  t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy = getTestPolicy(),
+  t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()
 ): TestResult {
-  const rejoue = (cible: Cible, solde: number): TestResult => issueSousLeSolde(t.deNaturel ?? t.roll, cible, solde, policy);
+  const rejoue = (cible: Cible, solde: number): TestResult => issueSousLeSolde(t.deNaturel ?? t.roll, cible, solde, policy ?? getTestPolicy(cat), cat);
   const avec = fabriquerCible({ ...cibleDe({ ...t, drDeSequelle: undefined }), reussite: t.drDeReussite });
   const solde = t.soldeDAvantage ?? 0;
   if (!('sens' in ligne) && porteSansMalus(t) && montantDe(ligne) < 0) return rejoue(avec, solde);
@@ -497,7 +497,7 @@ export function rejeuSansLaLigne(
       : avecModificateur(avec, -ligne.value);
   const r = rejoue(sans, retiree ? solde + 1 : solde);
   const horsCible = t.sl - rejoue(avec, solde).sl;
-  return horsCible ? bumpSL(r, horsCible, policy) : r;
+  return horsCible ? bumpSL(r, horsCible, policy, cat) : r;
 }
 
 /** Le dé naturel du jet posé `t` relu contre `cible`, à la valeur nue `base` : l'Avantage et le Désavantage des sources de
@@ -506,7 +506,7 @@ export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalo
   const policy = getTestPolicy(cat);
   const de = t.deNaturel ?? t.roll;
   const solde = soldeDesSources(cible.sources);
-  const m = moduleParLeSolde(de, cible, solde, policy);
+  const m = moduleParLeSolde(de, cible, solde, policy, cat);
   return {
     ...evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), base, policy, cat),
     ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}), ...(m.roll !== de ? { deNaturel: de } : {}), ...(solde ? { soldeDAvantage: solde } : {}),
@@ -804,8 +804,8 @@ export function avecDR(cible: Cible, dr: number): Cible {
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un
  *  autre (la branche d'un Test opposé). LDB 12 l.160 */
-export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy = getTestPolicy()): Verdict {
-  return r.forcee ? enVerdict(!r.echecImpose) : evaluateTest(r.roll, cibleBrute(r), undefined, policy).success;
+export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Verdict {
+  return r.forcee ? enVerdict(!r.echecImpose) : evaluateTest(r.roll, cibleBrute(r), undefined, policy, cat).success;
 }
 
 /** Le verdict d'une issue au DR EXIGÉ `requis` (absent à 0) : réussie, et d'au moins `requis` DR. LDB 12 l.92-94,
@@ -851,13 +851,13 @@ export const combinerLesTests = (a: TestResult, b: TestResult): TestResult => ({
  *  DR, CRB 024 l.58-63) : la SEULE porte d'un DR ajouté à un jet posé, pour le RÉ-opposer ou le réappliquer. Au `4e`, le
  *  DR monte sans toucher le verdict ; au `5e`, le jet se ré-évalue depuis ses composantes (`CRB 076 l.91`), part de réussite
  *  comprise s'il réussit alors, garde son `isDouble` posé et un jet forcé reste réussi. */
-export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict; base?: number }>(t: T, by = 1, policy: TestPolicy = getTestPolicy()): T {
-  if (policy.verdict !== 'dr') return { ...t, sl: enDR(sousLePlafond(t.success ?? false, t.sl + by, t.plafondDR)) } as T;
+export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict; base?: number }>(t: T, by = 1, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): T {
+  if ((policy ?? getTestPolicy(cat)).verdict !== 'dr') return { ...t, sl: enDR(sousLePlafond(t.success ?? false, t.sl + by, t.plafondDR)) } as T;
   const dr = (t.drComptes ?? 0) + by;
   const composantes = dr ? { drComptes: enDR(dr) } : {};
   const { drComptes: _ancien, ...sansDR } = t;
   const brut = cibleBrute(t);
-  const e = evaluateTest(t.roll, fabriquerCible({ ...brut, dr }), t.base, policy);
+  const e = evaluateTest(t.roll, fabriquerCible({ ...brut, dr }), t.base, policy, cat);
   const issue = t.echecImpose ? issueAgregee(Math.min(0, e.sl), false)
     : t.forcee ? { sl: enDR(e.success ? e.sl : e.sl + brut.reussite), success: t.success } : { sl: e.sl, success: e.success };
   return { ...sansDR, ...composantes, ...issue } as T;

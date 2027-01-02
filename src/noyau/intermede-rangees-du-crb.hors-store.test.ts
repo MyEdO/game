@@ -36,7 +36,7 @@ const calme = (tableId: string) => rangee(tableId, (r) => r.ops.length === 0 && 
 /** Un héros 5e de carrière Soldat, voué à `dieu` par sa Prière (Béni) s'il en a un. */
 function heros(id: string, dieu?: string): Combatant {
   const h = withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 1, id }), progression: '5e' as const }, { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-  if (dieu) h.talents = [...h.talents, { talentId: 'beni', spec: dieu, times: 1 }];
+  if (dieu) h.talents = [...h.talents, { id: 'beni', spec: dieu, times: 1 }];
   return h;
 }
 

@@ -133,7 +133,7 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 73 l.
   });
 
   it('l’Artilleur prêtre est averti avant de tirer sur un navire neutre, jamais sur l’ennemi (LDB 40 l.31)', () => {
-    const artilleur = () => ({ ...gunnerPJ(), talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] }) as Combatant;
+    const artilleur = () => ({ ...gunnerPJ(), talents: [{ id: 'beni', spec: 'shallya', times: 1 }] }) as Combatant;
     const face = (cible: Combatant) => {
       const combatants = [firingShip(), artilleur(), cible];
       applyShipPostes(combatants);

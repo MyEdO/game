@@ -128,7 +128,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
       return ligne && 'value' in ligne ? ligne.value : undefined;
     };
     const ailes = { traits: [{ id: 'vol', value: 30 }] };
-    const casseCou = { talents: [{ talentId: 'casse-cou', times: 1 }] };
+    const casseCou = { talents: [{ id: 'casse-cou', times: 1 }] };
     expect([enVol({}), enVol(ailes), enVol(ailes, true), enVol({ ...ailes, ...casseCou })]).toEqual([undefined, -20, undefined, undefined]);
   });
 

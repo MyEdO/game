@@ -221,7 +221,7 @@ const estMene = ({ mouvement: { dirige }, libreAu }: VortexDeZone, round: number
 /** De `couverts`, ceux à qui le vortex s'en prend, jamais qui porte un État qu'il `evite` ; une horde libre, à qui porte une flamme nue seulement si elle n'a
  *  pas d'autre proie que `lanceur` parmi `couverts` et `autres`. LRCC 23 l.171-175 */
 function proiesDe({ mouvement: { horde, evite = [] } }: VortexDeZone, lanceur: Combatant, mene: boolean, couverts: readonly Combatant[], cat: Catalogue, autres: readonly Combatant[] = []): Combatant[] {
-  const approchee = (c: Combatant): boolean => !evite.some((etat) => hasCondition(c, etat));
+  const approchee = (c: Combatant): boolean => !evite.some((etat) => hasCondition(c, etat, cat));
   const sansFlamme = (c: Combatant): boolean => c.id !== lanceur.id && approchee(c) && !porteUneFlamme(c, cat);
   return couverts.filter(horde && !mene && [...couverts, ...autres].some(sansFlamme) ? sansFlamme : approchee);
 }

@@ -173,7 +173,7 @@ describe.each(jumelles('phare-des-vents'))('%s : qui a Seconde vue voit le porte
     const surpris = (...qualites: string[]) => {
       const lent = { characteristics: { ...CARACTERISTIQUES, initiative: 1 } };
       const rodeur = heros(CAT_4E, [epee('nue'), epee('phare', ...qualites)], { id: 'e', label: 'Rôdeur', camp: 'ennemis', characteristics: { ...CARACTERISTIQUES, agilite: 90 } });
-      const banc = auCombat(CAT_4E, [heros(CAT_4E, [], { ...lent, talents: [{ talentId: 'seconde-vue', times: 1 }] as never }), autre('ami', { camp: 'groupe', ...lent }), rodeur]);
+      const banc = auCombat(CAT_4E, [heros(CAT_4E, [], { ...lent, talents: [{ id: 'seconde-vue', times: 1 }] as never }), autre('ami', { camp: 'groupe', ...lent }), rodeur]);
       setCadence('rapide');
       seedBattleRng(1);
       applySurprise(banc.getState, banc.setState, 'groupe');

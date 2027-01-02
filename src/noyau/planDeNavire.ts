@@ -216,7 +216,7 @@ export function avanceDuTrait(etat: Parameters<typeof capEnCombat>[0] & { battle
 export function provenanceDuCoup(etat: Parameters<typeof capEnCombat>[0] & { battle?: Pick<BattleState, 'combatants'> | null }, attaquant: Combatant, cible: Combatant): Pick<DerivationDeTir, 'deFace' | 'cote'> {
   const cap = capEnCombat(etat, cible.id);
   const combattants = etat.battle?.combatants ?? [];
-  const deLa = corpsDe(corpsQuiPorte(combattants, attaquant)), ici = corpsDe(corpsQuiPorte(combattants, cible));
+  const deLa = corpsDe(corpsQuiPorte(combattants, attaquant, catalogueDu(etat))), ici = corpsDe(corpsQuiPorte(combattants, cible, catalogueDu(etat)));
   if (!cap || !deLa || !ici) return { deFace: false };
   const vers = directionDesCorps(etat.scene, ici, deLa, catalogueDu(etat));
   const cotes = { proue: 'avant', babord: 'cote', tribord: 'cote', poupe: 'arriere' } as const;
@@ -247,11 +247,11 @@ function emprise(navire: Scene, pose: PoseDeNavire, cat: Catalogue): { cases: (P
   const { w, h } = navire.dimensions;
   const places = navire.layers.flatMap((couche) => Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w), z: couche.z })));
   const cases = places.flatMap(({ x, y, z }) => {
-    const terrain = tileAt(navire, x, y, z);
-    return estAbsent(terrain) ? [] : [{ ...vers(x, y), z: z0 + z, terrain, hauteur: heightAt(navire, x, y, z) }];
+    const terrain = tileAt(navire, x, y, z, cat);
+    return estAbsent(terrain, cat) ? [] : [{ ...vers(x, y), z: z0 + z, terrain, hauteur: heightAt(navire, x, y, z) }];
   });
   const sols = places.flatMap(({ x, y, z }) =>
-    estAbsent(tileAt(navire, x, y, z), cat) && heightAt(navire, x, y, z) !== 0 ? [{ ...vers(x, y), z: z0 + z, hauteur: heightAt(navire, x, y, z) }] : []);
+    estAbsent(tileAt(navire, x, y, z, cat), cat) && heightAt(navire, x, y, z) !== 0 ? [{ ...vers(x, y), z: z0 + z, hauteur: heightAt(navire, x, y, z) }] : []);
   const aretes = (navire.walls ?? []).flatMap((arete) => {
     if (arete.side !== 'N' && arete.side !== 'E') return [];
     const [a, b] = casesDeLArete(arete.x, arete.y, arete.side).map((c) => vers(c.x, c.y));
@@ -402,7 +402,7 @@ export function poserUnNavire(scene: Scene, autres: IdsDesAutresScenes, ref: str
   const id = idDEntiteNeuf('navire', scene, autres);
   const { label } = fiche;
   const entite: SceneEntity = { id, kind: 'personnage', vehicule: { id: ref }, pos: { x: p.x, y: p.y }, facing: cap, label };
-  return poseDe(scene, entite, cat) ? { scene: addEntity(scene, entite, z), id } : null;
+  return poseDe(scene, entite, cat) ? { scene: addEntity(scene, entite, z, cat), id } : null;
 }
 
 function casesDeFlottaison({ x, y, w, h, cap }: NonNullable<ReturnType<typeof rectangleDesPonts>>, z: number): Pt[] {
@@ -491,7 +491,7 @@ export function coquesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProces
     centre: versLaScene(navire, pose)((navire.dimensions.w - 1) / 2, (navire.dimensions.h - 1) / 2),
   }));
   const terrestres = [...coquesTerrestresParId(scene, cat).values()].map((e) => {
-    const demi = (coteDeLEmpreinte(e) - 1) / 2;
+    const demi = (coteDeLEmpreinte(e, cat) - 1) / 2;
     return { id: e.id, vehicule: vehiculeDeLaCoque(e, e.facing, cat), centre: { x: e.pos.x + demi, y: e.pos.y + demi } };
   });
   return [...navires, ...terrestres];
@@ -578,7 +578,7 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
   const element = new Set([...flottaison].filter(([, n]) => n === id).map(([cle]) => terrainAuteur(...(cle.split(',').map(Number) as [number, number, number]))));
   if (cases.some((c) => !element.has(terrainAuteur(c.x, c.y, pose.z)))) return { kind: 'echouage' };
   const aBord = (p: Pt, z = 0) => ponts.get(`${p.x},${p.y},${z}`) === id;
-  const tenues = casesTenues(combatants, altitude, (c) => !c.dansLEau && !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
+  const tenues = casesTenues(combatants, altitude, (c) => !c.dansLEau && !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat), cat);
   const mpt = sceneMetresPerTile(courante);
   const decors = new Set(courante.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === pose.z && !aBord(e.pos, e.z))
     .flatMap((e) => entiteFootTiles(e, mpt, cat)).map((t) => tileKey(t.x, t.y, pose.z)));

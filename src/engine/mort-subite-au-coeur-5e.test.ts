@@ -87,7 +87,7 @@ describe.each([
 it('la protection contre la Mort Subite suit le Talent accordé et son échéance (AA 45 l.45, CRB 038 l.98)', () => {
   const e = adversaire();
   const duration = { scale: 'rounds' as const, left: 1 };
-  e.activeEffects = [{ label: 'Protection de test', bonus: 0, duration, grantedTalent: { talentId: 'protection' } }];
+  e.activeEffects = [{ label: 'Protection de test', bonus: 0, duration, grantedTalent: { id: 'protection' } }];
   const crb = catalogue('5e', false);
   const aa = catalogue('4e', true);
   expect(usesSuddenDeath(e, catalogue('4e', false))).toBe(true);
@@ -120,8 +120,8 @@ describe('Mort Subite du CRB (CRB 038 l.96-98)', () => {
   it.each([
     { profil: {}, expose: true },
     { profil: { important: true }, expose: false },
-    { profil: { talents: [{ talentId: 'protection', times: 1 }] }, expose: false },
-    { profil: { talents: [{ talentId: 'chanceux', times: 1 }] }, expose: true },
+    { profil: { talents: [{ id: 'protection', times: 1 }] }, expose: false },
+    { profil: { talents: [{ id: 'chanceux', times: 1 }] }, expose: true },
   ])('portée pour $profil', ({ profil, expose }) => {
     const cat = catalogue('5e', false);
     const e = adversaire(profil);

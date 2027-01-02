@@ -79,7 +79,7 @@ const auPlusPres = (r: RectDeCases, p: Pt): Pt => ({ x: Math.max(r.x, Math.min(r
  *  plateau, l'attaquant seul pour moitié à chaque bord (`placesDuCamp`). MyEdO/game#5210 ; MyEdO/game#5215 */
 export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, cat: Catalogue = catalogueDuProcessus(), encercle?: CampDeLaRencontre): DepartDeCamp[] {
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
-  const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set());
+  const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set(), cat);
   const portee = Math.max(scene.dimensions.w, scene.dimensions.h);
   const bords = bordsDuDeploiement(scene, enc, nombre, cat);
   const ecart = regle('ecart-des-camps-cases', cat);

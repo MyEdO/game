@@ -98,7 +98,7 @@ function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characte
   const lanceur = combattantDeTest({
     id: 'w', label: 'W', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'focalisation', spec: DOMAINE.id, characteristic: 'force-mentale', advances: 20 }],
-    talents: pactes.map((spec) => ({ talentId: PACTE, spec, times: 1 })), spells: [TRAIT.id, VOILE.id, MORSURE.id],
+    talents: pactes.map((spec) => ({ id: PACTE, spec, times: 1 })), spells: [TRAIT.id, VOILE.id, MORSURE.id],
   });
   const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
   const combatants = [lanceur, cible];
@@ -223,7 +223,7 @@ describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)',
 describe('l’incantation résolue hors combat (LDB 46)', () => {
   it('joue les effets de Talent et l’attribut du Domaine du lanceur', () => {
     combat();
-    const lanceur = { ...structuredClone(acteur('w')), talents: [{ talentId: TEMOIN.id, times: 1 }] };
+    const lanceur = { ...structuredClone(acteur('w')), talents: [{ id: TEMOIN.id, times: 1 }] };
     banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', camp: 'groupe', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
     g().incanterLeSort('w', VOILE.id, 'ami');
     jeterLIncantation(g());

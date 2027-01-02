@@ -141,7 +141,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 79
   });
 
   it('albatros, avec un Prêtre de Manann (Béni (Manann)) : le Test de Prière s’ouvre, rien n’est encore appliqué', () => {
-    prier([{ talentId: 'beni', spec: 'manann', times: 1 }]);
+    prier([{ id: 'beni', spec: 'manann', times: 1 }]);
     jour('presage-divin-albatros');
     expect(etapeDePriere()).toBeDefined();
     expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
@@ -149,7 +149,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 79
   });
 
   it('feu bleu, sans Prêtre de Manann : rien ne change', () => {
-    prier([{ talentId: 'beni', spec: 'sigmar', times: 1 }]);
+    prier([{ id: 'beni', spec: 'sigmar', times: 1 }]);
     jour('presage-divin-feu-bleu');
     expect(etapeDePriere()).toBeUndefined();
     expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
@@ -355,14 +355,14 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
     set({ party: [a, { ...b, shipRole: 'capitaine' }, c] });
     const talentsAvant = get().party.map((h) => h.talents);
     jour('chance-du-navigateur');
-    const chanceux = get().party.map((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === 'chanceux' && e.duration.scale === 'clock'));
+    const chanceux = get().party.map((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.id === 'chanceux' && e.duration.scale === 'clock'));
     expect(chanceux).toEqual([false, true, false]);
     expect(get().party.map((h) => h.talents)).toEqual(talentsAvant);
   });
 
   it('Chance du navigateur sans Capitaine : personne ne la reçoit, la feuille reste sans objet pour ce rôle', () => {
     jour('chance-du-navigateur');
-    expect(get().party.some((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === 'chanceux'))).toBe(false);
+    expect(get().party.some((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.id === 'chanceux'))).toBe(false);
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'roleSansTitulaire', role: 'capitaine' } }]);
   });
 });

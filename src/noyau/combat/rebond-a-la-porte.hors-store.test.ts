@@ -218,7 +218,7 @@ describe('LDB 85 l.302 / LDB 10 l.1022 — « infligeant de nouveau les MÊMES D
     const jouer = (resistante: boolean): number => {
       seedBattleRng(1);
       const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
-      const c1 = mourant('c1', 2, resistante ? { talents: [{ talentId: RESISTANCE.id, times: 1 }] as never } : {});
+      const c1 = mourant('c1', 2, resistante ? { talents: [{ id: RESISTANCE.id, times: 1 }] as never } : {});
       const c2 = mk('ennemis', 'c2', { pos: { x: 3, y: 0 } });
       setBattle([mage, c1, c2]);
       lancerLaChaine(mage, c1);
@@ -235,7 +235,7 @@ describe('LDB 85 l.302 / LDB 10 l.1022 — « infligeant de nouveau les MÊMES D
       seedBattleRng(1);
       const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
       const c1 = mourant('c1', 2, { traits: [{ id: SAUVEGARDE.id, value: 6 }] as never,
-        ...(resistante ? { talents: [{ talentId: RESISTANCE.id, times: 1 }] as never } : {}) });
+        ...(resistante ? { talents: [{ id: RESISTANCE.id, times: 1 }] as never } : {}) });
       const c2 = mk('ennemis', 'c2', { pos: { x: 3, y: 0 } });
       setBattle([mage, c1, c2]); lancerLaChaine(mage, c1);
       poserLeDe('c1', 5); draineCascade(banc.getState);

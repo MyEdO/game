@@ -65,7 +65,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
@@ -308,7 +308,7 @@ describe('Magie du Chaos (EDOC 085-106)', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 9, { species: 'humains-reiklander', resolve }), loin()]);
     lancer(b, 'eclair-du-changement', { sur: ['h'], test, choix: resolve ? 'resister' : 'muter' });
     const h = lu(b, 'h');
-    expect([corruptionDe(b, 'h'), h.mutations?.length ?? 0, h.talents.filter((t) => t.talentId === 'magie-du-chaos').length]).toEqual(attendu);
+    expect([corruptionDe(b, 'h'), h.mutations?.length ?? 0, h.talents.filter((t) => t.id === 'magie-du-chaos').length]).toEqual(attendu);
   });
   it('Flammes vacillantes : vivants et démons relancent chaque Test, au prix d’une Corruption, sauf la marque de Tzeentch', () => {
     const marque = { traits: [{ id: 'marque-de-tzeentch' }] } as never as Partial<Combatant>;

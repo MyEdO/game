@@ -40,7 +40,7 @@ const OUVERT = catalogue(true), FERME = catalogue(false);
 
 const lanceur = (): Combatant => combattantDeTest({
   id: 'l', label: 'Lanceur', camp: 'groupe', pos: { x: 5, y: 5 }, characteristics: { intelligence: 60, 'force-mentale': 40, sociabilite: 60 }, spells: SORTS.map((s) => s.id),
-  talents: [{ talentId: 'magie-des-arcanes', times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
+  talents: [{ id: 'magie-des-arcanes', times: 1 }, { id: 'beni', spec: 'sigmar', times: 1 }],
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'priere', characteristic: 'sociabilite', advances: 30 }],
 } as Partial<Combatant>);
 const allie = (id: string, x: number): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 5 } });

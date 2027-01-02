@@ -51,7 +51,7 @@ const ESCALADE = { skill: { id: 'escalade' as const } };
 const AU_TEST = 'talents/au-test';
 
 const porteur = (id = 'au-test', over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', camp: 'groupe', weapons: [MELEE], talents: [{ talentId: id, times: 1 }], characteristics: { force: 43, sociabilite: 43 }, ...over,
+  id: 'h', label: 'H', camp: 'groupe', weapons: [MELEE], talents: [{ id: id, times: 1 }], characteristics: { force: 43, sociabilite: 43 }, ...over,
 });
 const causes = (sources: readonly LigneDeSource[] | undefined): string[] => (sources ?? []).map((s) => s.cause);
 
@@ -120,7 +120,7 @@ describe('la Condition d’un Talent se juge sur la partie (CRB 021 l.340)', () 
   it('Commandement en combat, puis hors combat', () => {
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.talents = [{ talentId: 'au-round', times: 1 }];
+    H.talents = [{ id: 'au-round', times: 1 }];
     const jet: JetDeTest = { porteur: H.id, teste: { skill: { id: 'commandement' } } };
     const lue = () => [
       causes(sourcesDAvantage(H, jet.teste, conditionsTenues(banc.getState()), CAT_5E)),
@@ -142,7 +142,7 @@ describe('un Test déclenché en combat montre avant le jet la source que son d�
   const duel = () => {
     const banc = banqueAvec(porteur());
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.talents = [{ talentId: 'au-round', times: 1 }];
+    H.talents = [{ id: 'au-round', times: 1 }];
     return { banc, H, E };
   };
 
@@ -206,7 +206,7 @@ describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu
   it('capitaine au Commandement, en combat', () => {
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.talents = [{ talentId: 'au-round', times: 1 }];
+    H.talents = [{ id: 'au-round', times: 1 }];
     const result = jeterLeRole(banc.getState, H, 'capitaine', { int: () => 61 });
     expect(result).toMatchObject({ soldeDAvantage: 1 });
     expect(causes(result.sources)).toEqual(['talents/au-round']);

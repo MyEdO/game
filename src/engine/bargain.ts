@@ -5,7 +5,6 @@
 import type { TestDesigne } from './skills';
 import type { OpposedResult } from './testOppose';
 import { getTestPolicy } from './testPolicy';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le sens d'un prix marchandé : ce que le groupe achète ou ce qu'il vend. */
@@ -42,13 +41,13 @@ function bargainExtraPct(drNet: number, negotiator: boolean, cat: Catalogue): nu
 }
 
 /** Ampleur d'un Marchandage, en points de pourcentage : LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547 (2026-10-09). */
-export function bargainPct(won: boolean, drNet: number, negotiator: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+export function bargainPct(won: boolean, drNet: number, negotiator: boolean, cat: Catalogue): number {
   return won ? regle('marchandage-gagne-pct', cat) + bargainExtraPct(drNet, negotiator, cat) : 0;
 }
 
 /** Hausse d'une vente marchandée gagnée, en points de pourcentage sur la base ½ du listé : LDB 59 l.54, LDB 10 l.814 ;
  *  arbitrage #2547 (2026-10-09). */
-export function hausseDeVente(issue: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): number {
+export function hausseDeVente(issue: BargainOutcome, cat: Catalogue): number {
   return issue.won ? bargainExtraPct(issue.drNet, issue.negotiator, cat) : 0;
 }
 
@@ -61,7 +60,7 @@ function prixMarchandePct(issue: BargainOutcome, sens: SensDuPrix, cat: Catalogu
 /** Variation signée, en points de pourcentage, qu'un Marchandage du groupe fait dans le sens `sens` au prix sans
  *  Marchandage (`sansMarchandagePct`), celui que le marchand affiche avant lui. LDB 59 l.43, l.54 ; LDB 10 l.814 ;
  *  arbitrage #2547 (2026-10-09). */
-export function variationDuMarchandage(issue: BargainOutcome, sens: SensDuPrix, cat: Catalogue = catalogueDuProcessus()): number {
+export function variationDuMarchandage(issue: BargainOutcome, sens: SensDuPrix, cat: Catalogue): number {
   return (100 * prixMarchandePct(issue, sens, cat)) / sansMarchandagePct(sens, cat) - 100;
 }
 
@@ -74,7 +73,7 @@ export type TermesDuNegoce = Catalogue['contrebande.json']['marchandage'][SensDu
  *  du commerce. MSRC 40 l.122, l.152 ; MDG 81 l.29, l.78 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
 export function variationDuNegoce(
   opp: Pick<OpposedResult, 'winner' | 'netSL'>, sens: SensDuPrix, negociateur: { joueur: boolean; marchand: boolean },
-  termes?: TermesDuNegoce, cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue, termes?: TermesDuNegoce,
 ): number {
   if (opp.winner === 'egalite') return 0;
   const joueur = opp.winner === 'attaquant';
@@ -87,11 +86,11 @@ export function variationDuNegoce(
 }
 
 /** Facteur appliqué au prix d'ACHAT. */
-export function bargainBuyFactor(issue: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): number {
+export function bargainBuyFactor(issue: BargainOutcome, cat: Catalogue): number {
   return prixMarchandePct(issue, 'achat', cat) / 100;
 }
 
 /** Facteur appliqué à la base de VENTE. */
-export function bargainSellFactor(issue: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): number {
+export function bargainSellFactor(issue: BargainOutcome, cat: Catalogue): number {
   return prixMarchandePct(issue, 'vente', cat) / 100;
 }

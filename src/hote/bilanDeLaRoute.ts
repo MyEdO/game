@@ -7,6 +7,8 @@ import { garanti } from '../lib/garanti';
 import { listeEt, t } from '../i18n';
 import { libelleDeLObjetPossede, redigerLEntree } from './journal';
 import type { PartieDeLHote } from './jouerLeJeu';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 
@@ -38,7 +40,7 @@ function etapesDuChemin(entrees: readonly EntreeDuJournal[]): EtapeDuChemin[] {
 }
 
 /** Ce que l'étape a coûté : les Blessures et les pertes de chacun, puis les autres faits et les récits qui les accompagnent, dans les mots du journal ; `null` : rien. */
-function coutDeLEtape({ noms, suites }: EtapeDuChemin): string | null {
+function coutDeLEtape({ noms, suites }: EtapeDuChemin, cat: Catalogue = catalogueDuProcessus()): string | null {
   const siens = suites.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle !== undefined && noms.includes(e.source.libelle) ? [e] : []));
   const recits = suites.slice(0, suites.lastIndexOf(siens[siens.length - 1])).flatMap((e) => (e.sorte === 'narration' && !e.acteur ? [e.texte] : []));
   const comptes = siens.filter(({ fait }) => (fait.genre === 'blessures' || fait.genre === 'possession') && fait.valeur < 0);
@@ -51,7 +53,7 @@ function coutDeLEtape({ noms, suites }: EtapeDuChemin): string | null {
       ...(perdus.length ? [t('ecran.depart.perd', { nom: qui, quoi: listeEt(perdus) })] : []),
     ];
   });
-  const autres = siens.filter((e) => !comptes.includes(e)).flatMap((e) => (e.fait.genre === 'etat' && e.fait.valeur > 0 && !e.fait.porte ? t('ecran.depart.etat', { nom: e.nom, etat: conditionLabel(e.fait.id) }) : redigerLEntree({ ...e, source: undefined }) ?? []));
+  const autres = siens.filter((e) => !comptes.includes(e)).flatMap((e) => (e.fait.genre === 'etat' && e.fait.valeur > 0 && !e.fait.porte ? t('ecran.depart.etat', { nom: e.nom, etat: conditionLabel(e.fait.id) }) : redigerLEntree({ ...e, source: undefined }, cat) ?? []));
   return [...dits, ...autres, ...recits].join(' · ') || null;
 }
 
@@ -61,7 +63,7 @@ export function bilanDeLaRoute(s: Partie, route: RoutePrise, entrees: readonly E
   return {
     titre: t('ecran.depart.arrivee', { lieu: garanti(lieuDuGroupe(s), 'groupe', 'lieu d’arrivée').label }), sous: t(jours > 1 ? 'ecran.depart.duree' : 'ecran.depart.dureePourUn', { jours }),
     depart: t('ecran.depart.bourseAuDepart'), epreuves: etapesDuChemin(vues).flatMap((e) => {
-      const dit = coutDeLEtape(e);
+      const dit = coutDeLEtape(e, s.catalogue);
       return dit === null && e.meteo ? [] : [{ nom: e.noms[0], dit: dit ?? t('ecran.depart.sansMal') }];
     }),
   };

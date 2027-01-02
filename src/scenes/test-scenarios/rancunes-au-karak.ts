@@ -45,7 +45,7 @@ const construireNarratif = (): NarratifBlock => ({
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const heros = ([['durin', 'Durin', 'tueur', 'M'], ['brunhild', 'Brunhild', 'tueur', 'F'], ['hilde', 'Hilde', 'soldat', 'F']] as const)
     .map(([id, label, role, sex]): Combatant => ({
-      ...herosDeScenario(idNeuf, role), id, label,
+      ...herosDeScenario(idNeuf, role, cat), id, label,
       appearance: { species: especeDApparence(HEROS_DE_SCENARIO[role].speciesId), sex },
     }));
   renforcerCompetence(heros[0], 'charme', 10, undefined, cat);

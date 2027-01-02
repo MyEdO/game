@@ -353,7 +353,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);
-  const depense = op.coutEnChance === undefined ? null : varierLaReserve(actor, 'fortune', -op.coutEnChance);
+  const depense = op.coutEnChance === undefined ? null : varierLaReserve(actor, 'fortune', -op.coutEnChance, cat);
   if (depense) journaliser(get, set, [entreeDeFait(actor, depense)], 'information', { actorId: actor.id });
   const prevActed = get().battle?.acted ?? false; // gratuite : Action préservée
   // L'Action entre AVEC le coup : la MÊME suite va à la fenêtre du défenseur SURFACÉ et à l'application

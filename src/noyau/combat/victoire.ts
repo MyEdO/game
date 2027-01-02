@@ -244,7 +244,7 @@ export function finishVictory(get: Get, set: SetFn, issues: IssuesDesCamps): voi
   // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
   // onVictory est un Flow (UN format avec triggers/dialogues) — on l'APLATIT ici (les `si` résolus contre
   // l'état courant) pour garder la partition différé/immédiat + la mesure de récompense sur la séquence plate.
-  const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get)) : [];
+  const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get), get().catalogue) : [];
   // Une série d'attaques subies s'ouvre hors bataille (`rencontreEngagee`) : sa feuille part avec la sortie. #5663
   const differe = (e: Effect): boolean => EFFECT_HANDLERS[e.type].moment === 'horsDuCombat' || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some((o) => o.op === 'attaquesSubies'));
   const deferred = all.filter(differe);

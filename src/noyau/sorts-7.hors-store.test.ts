@@ -63,7 +63,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
@@ -268,7 +268,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
     expect(maudit()).toEqual([-10, true]);
     b.getState().avancerLHorloge(2);
     expect(maudit()).toEqual([0, false]);
-    const f = ouvrir('4e', [mage(), or({ talents: [{ talentId: 'beni', spec: 'ranald', times: 1 }] as never })], {}, false);
+    const f = ouvrir('4e', [mage(), or({ talents: [{ id: 'beni', spec: 'ranald', times: 1 }] as never })], {}, false);
     lancer(f, 'lutte-des-classes', { sur: ['h'] });
     expect(effetsDe(lu(f, 'h'), 'lutte-des-classes')).toEqual([]);
   });

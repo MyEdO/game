@@ -70,12 +70,12 @@ describe('prose nommée — déclaration et provenance locales', () => {
   const primitives = { descendre, enfantsDe, metaDesChamps, nomDeNoeud, declarationProseNommee, declarationDEnfants, defDe };
   const corpus = detenteur(() => [...readCorpus(['src/data/schemas/defs-scenes']).filter(f => !f.rel.endsWith('.test.ts')), ...readCorpus(['src/data/schemas/grammaire']).filter(f => f.rel.includes('/mecanique/'))]);
   const mesurer = detenteur(() => classificationsProseLocale(resolve('.'), corpus()));
-  it('le corpus local classe ses sorties ouvertes avant toute donnée', { timeout: 60_000 }, () => {
+  it('le corpus local classe ses sorties ouvertes avant toute donnée', () => {
     const mesure = mesurer();
     console.log('classification locale', JSON.stringify({ champs: mesure.champs.length, opaquesImportes: mesure.opaquesImportes.length, exclusions: mesure.champs.filter(c => c.horsContrat).length, catchalls: mesure.champs.filter(c => c.champ === '*').length, opsNonTypees: OPS_NON_TYPEES.length }));
     expect(mesure.fautes).toEqual([]);
   });
-  it('les sites finaux et tous les payloads déclarés passent la descente réelle', { timeout: 60_000 }, async () => {
+  it('les sites finaux et tous les payloads déclarés passent la descente réelle', async () => {
     const mesure = mesurer();
     const bornes: unknown[] = [];
     const corpusLocal = new Set(corpus().map(f => f.rel));

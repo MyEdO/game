@@ -141,9 +141,9 @@ export function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'cat
  *  hors de l'eau (`waterSprayCandidates`), et quiconque porte un effet `onAsperge`. MDG 82 l.19 ; VDM 63 l.65 */
 export function ciblesAAsperger({ active, battle, scene, campaignNarratif }: Pick<ActionCtx, 'active' | 'battle' | 'scene' | 'campaignNarratif'>, cat: Catalogue): Combatant[] {
   if (!hasWaterContainer(active)) return [];
-  const marines = waterSprayCandidates(active, campAuContact(scene, battle, active), cat);
+  const marines = waterSprayCandidates(active, campAuContact(scene, battle, active, cat), cat);
   const craintLEau = (c: Combatant): boolean => effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat, 'onAsperge').length > 0;
-  return battle.combatants.filter((c) => marines.includes(c) || (c.id !== active.id && !isOutOfAction(c, cat) && auContact(scene, active, c) && craintLEau(c)));
+  return battle.combatants.filter((c) => marines.includes(c) || (c.id !== active.id && !isOutOfAction(c, cat) && auContact(scene, active, c, cat) && craintLEau(c)));
 }
 
 /** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il le peut (`peutDissiper`).
@@ -191,7 +191,7 @@ const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['eff
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */
 export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx) => unknown[]> = {
-  'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
+  'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active, catalogueDu(state)),
   /** Les stations que l'actif peut demander, à bord ou au contact d'un véhicule (`stationsAPrendre`). */
   'stations-a-prendre': (ctx) => stationsAPrendre(ctx.battle, ctx.scene, ctx.active, catalogueDuSelecteur(ctx)),
   'pieces-servables': (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)).filter(({ poste }) => !poste.station),
@@ -204,12 +204,12 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
    *  La coque, elle, se lit à la source unique de l'appartenance à un équipage (`crewPosteOf`). */
   'piece-poussable': (ctx) => {
     if (!pushSlot(ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)).show) return [];
-    const sp = crewPosteOf(ctx.active.id, ctx.battle.combatants);
+    const sp = crewPosteOf(ctx.active.id, ctx.battle.combatants, catalogueDu(ctx));
     return sp ? [sp] : [];
   },
   'cibles-soin': (ctx) => {
     const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
-    return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
+    return campAuContact(ctx.scene, ctx.battle, ctx.active, s.catalogue).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-noyees': (ctx) => noyesASecourir(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   'cibles-aspersion': (ctx) =>
@@ -221,11 +221,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const s = { ...state, battle, catalogue: catalogueDuSelecteur(ctx) };
     return battle.combatants.filter((c) => armeDuCoupDeGrace(() => s, active, c));
   },
-  'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
+  'allies-a-portee-de-voix': (ctx) => alliesAPorteeDeVoix(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)),
   /** Ceux que l'encouragement touche. LDB 09 l.124 ; CRB 037 l.27 */
   'allies-a-encourager': (ctx) => {
     const cat = catalogueDuSelecteur(ctx);
-    return regleDElanJoue('commandementDuLDB', cat) ? alliesAPorteeDeVoix(ctx.scene, ctx.active, ctx.battle.combatants) : alliesAEncourager(ctx.scene, ctx.active, ctx.battle.combatants, etatDeclare(ctx.def), cat);
+    return regleDElanJoue('commandementDuLDB', cat) ? alliesAPorteeDeVoix(ctx.scene, ctx.active, ctx.battle.combatants, cat) : alliesAEncourager(ctx.scene, ctx.active, ctx.battle.combatants, etatDeclare(ctx.def), cat);
   },
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 67 l.33-38 */
@@ -279,7 +279,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'etats-de-la-coque': (ctx) => secoursALaCoque({ ...ctx, catalogue: catalogueDuSelecteur(ctx) }),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return objetsUtilisables(ctx.active, ctx.battle.combatants).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+    return objetsUtilisables(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
       const usages = usagesAuChoix(objet, resolveTrapping, catalogueDuSelecteur(ctx));
       return usages.length ? usages.map((usage) => ({ objet, usage })) : [{ objet }];
     });

@@ -89,11 +89,11 @@ export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessu
 function collecterLesTalentsDeLanceur(c: Combatant, cat: Catalogue): CasterTalent[] {
   const out: CasterTalent[] = [];
   for (const t of effectiveTalents(c, cat)) {
-    const combat = entreeDe('talents', t.talentId, cat)?.combat;
+    const combat = entreeDe('talents', t.id, cat)?.combat;
     if (!combat?.castingKind) continue;
-    const sortsAdmis = sortsDuTalentBorne(c, { id: t.talentId, spec: t.spec }, cat);
+    const sortsAdmis = sortsDuTalentBorne(c, { id: t.id, spec: t.spec }, cat);
     out.push({
-      kind: combat.castingKind, spec: combat.domain?.id ?? (t.spec || undefined), talentId: t.talentId, niveau: t.times ?? 1,
+      kind: combat.castingKind, spec: combat.domain?.id ?? (t.spec || undefined), talentId: t.id, niveau: t.times ?? 1,
       ...(combat.domain ? { seulDomaine: true as const } : {}), ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}), ...('sortsOfferts' in t ? { sortsOfferts: t.sortsOfferts } : {}),
     });
   }
@@ -489,7 +489,7 @@ export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = 
 export function fixerLesSortsOfferts(c: Combatant, ref: RefDesignee, cat: Catalogue): void {
   const offerts = entreeDe('talents', ref.id, cat)?.combat?.apprentissage?.offerts;
   if (offerts === undefined || typeof offerts === 'number') return;
-  c.talents = c.talents.map((t) => (t.talentId === ref.id && memeSpecialisation(t.spec, ref.spec) && t.sortsOfferts === undefined ? { ...t, sortsOfferts: nombreDuBareme(c, offerts, cat) } : t));
+  c.talents = c.talents.map((t) => (t.id === ref.id && memeSpecialisation(t.spec, ref.spec) && t.sortsOfferts === undefined ? { ...t, sortsOfferts: nombreDuBareme(c, offerts, cat) } : t));
 }
 
 /** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus

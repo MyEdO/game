@@ -225,7 +225,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   // ── Recherche universitaire ────────────────────────────────────────────────────────────────────
   it('Recherche universitaire : chaque +DR = −100 PX sur la mémorisation d’UN sort (plancher 100), achat immédiat', () => {
     const h = hero();
-    h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);
+    h.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);
     const feu = spells.filter((s) => s.domain?.id === 'feu').map((s) => s.id);
     // BInt de A (Int ~30) = 3 → avec 4 sorts d'Arcane connus, le prochain coûte 100 × ⌈4/3⌉ = 200 PX.
     h.spells = feu.slice(0, 4);
@@ -243,7 +243,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
 
   it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.701-705)', () => {
     const h = hero();
-    h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
+    h.talents.push({ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     const tzeentch = (entreeDe('gods', 'tzeentch', catalogueDuProcessus())?.chaosSpells ?? []);
     h.spells = [tzeentch[0]];
     h.xp = 500;
@@ -254,7 +254,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     forceRoll(10, true, 1);
     const apres = hero();
     expect(apres.spells).toContain(tzeentch[1]);
-    expect([apres.xp, apres.corruption, apres.talents.find((x) => x.talentId === 'magie-du-chaos')!.times]).toEqual([500 - prix.cout, 1, 2]);
+    expect([apres.xp, apres.corruption, apres.talents.find((x) => x.id === 'magie-du-chaos')!.times]).toEqual([500 - prix.cout, 1, 2]);
   });
 
   it('Recherche universitaire : sans sort payant à mémoriser, l’Activité ne s’ouvre pas', () => {

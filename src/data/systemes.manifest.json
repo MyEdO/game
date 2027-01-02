@@ -329,7 +329,7 @@
     ],
     "etat": "partiel",
     "ticket": "#5064 (lieu unique)",
-    "notes": "Plan docs/plans/2026-12-01-lieu-unique.md."
+    "notes": "Écran du lieu : `src/hote/ecran/lieu.ts`."
   },
   {
     "id": "soins",

@@ -397,7 +397,7 @@ export interface RollFlowHandlers {
   /** Prévisualisation PURE de l'issue de l'inversion (dé renversé, DR, succès) — rend le choix LISIBLE
    *  avant le clic. `null` sans `spec.reverse`, jet non lancé, ou aucune voie applicable (miroir de
    *  `reverseAvailable`, jamais appelé sans elle en pratique). */
-  reversePreview: (get: Get<Jeu>, pid?: string) => IssueDuDe | null;
+  reversePreview: (get: Get<JeuLu>, pid?: string) => IssueDuDe | null;
   /** Ce qui FERME chaque verbe du cycle sur le slot `pid` maintenant (`null` : ouvert), d'après les gardes des ops
    *  (`opRoll`, `gagnerUnAvantage`, `opReroll`, `opBonusSL`, `opDarkPact`, `opForceSuccess`, `opSetForcedRoll`, `offreDeLIssue`, inversion,
    *  annulation) et la clôture `valider`. Sans `pid`, un flux MULTI se juge en fenêtre : son jet posé (`jetPose`), son

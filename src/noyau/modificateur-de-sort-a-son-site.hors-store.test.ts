@@ -89,7 +89,7 @@ describe('le contexte que pose chaque site', () => {
 
   it('percevoir les Vents par la Seconde vue (LDB 46 l.182-192)', () => {
     const cible = () => {
-      lu('h1').talents = [{ talentId: 'seconde-vue', times: 1 }];
+      lu('h1').talents = [{ id: 'seconde-vue', times: 1 }];
       tirerLesVents(banc.getState, banc.setState);
       return s().pendingCascade!.participants.find((p) => p.kind === 'ventsReperes')!.target!;
     };

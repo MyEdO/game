@@ -215,7 +215,7 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const page = attaque && actif && sujet && { ...jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
     cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
-  }), ...(chances ? { chances: chancesEnMots(chances, !!attaque.sources?.some((x) => x.sens === 'avantage')) } : {}) };
+  }, undefined, catalogueDu(etat)), ...(chances ? { chances: chancesEnMots(chances, !!attaque.sources?.some((x) => x.sens === 'avantage')) } : {}) };
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
   const atteints = !victime ? [] : attaque && actif ? atteintsDuCoup(() => etat, actif, victime, attaque.weapon, { dansLeTas: etat.battle?.stances?.[actif.id]?.dansLeTas }) : [victime];
@@ -474,7 +474,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
       etats: etatsEnPuces(x, cat),
     }];
   }).reverse();
-  const suite = ordreDuRoundSuivant(b);
+  const suite = ordreDuRoundSuivant(b, cat);
   return [
     ...(suite ? [...rangs('suite', suite.filter((id) => enVue.includes(id)).slice(0, TETE_DU_ROUND_SUIVANT)), ligne('round', t('ecran.round', { round: c.round + 1 }))] : []),
     ...rangs('ordre', enVue.filter((id) => !aAgiCeRound(b, id))),

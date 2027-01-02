@@ -284,7 +284,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   });
 
   it('en bref, un dé dit qui teste quoi et son issue ; ce qui n’est pas un dé n’a pas de forme brève (#7976)', () => {
-    expect([jet(campDe('endurance'), true), jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false), jet({ ...campDe('endurance'), nom: null }, true), entreeDeNarration(fixtureText('Vous entrez.'))].map(deEnBref))
+    expect([jet(campDe('endurance'), true), jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false), jet({ ...campDe('endurance'), nom: null }, true), entreeDeNarration(fixtureText('Vous entrez.'))].map((e) => deEnBref(e)))
       .toEqual(['Brawn — Test d’Endurance : réussi.', 'Brawn — Test de Force : échec.', 'Test d’Endurance : réussi.', null]);
   });
 
@@ -302,7 +302,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 72 l.9)', () => {
     const test = (dr: number, reussi: boolean): EntreeDuJournal => ({ sorte: 'testDEquipage', libelle: fixtureText('Tir de batterie'), dr, reussi });
-    expect([test(2, true), test(-3, false)].map(redigerLEntree)).toEqual(['Test d’équipage (Tir de batterie) : DR +2, réussi.', 'Test d’équipage (Tir de batterie) : DR −3, raté.']);
+    expect([test(2, true), test(-3, false)].map((e) => redigerLEntree(e))).toEqual(['Test d’équipage (Tir de batterie) : DR +2, réussi.', 'Test d’équipage (Tir de batterie) : DR −3, raté.']);
     expect([test(2, true), test(-3, false)].map(tonDeLEntree)).toEqual(['reussite', 'echec']);
   });
 

@@ -4,8 +4,6 @@ Ticket: #4585, #4411
 
 (#4585 : vérification du contenu entre états et restes de la revue des maquettes ; #4411 : cadres fixes des maquettes Godot.)
 
-Carte mesurée qui fonde ce plan : `docs/plans/2026-11-21-carte-maquettes.md`.
-
 ## Qualification
 
 - **But réel** : chaque écran des maquettes (`hotes/godot/cibles/propositions/`) se construit à partir de données sémantiques. Un gabarit déclaratif les range dans ses places, et des primitives du kit les dessinent. Une même nature d'information a donc le même dessin partout : changer l'interface revient à toucher une primitive, sans « partir à la chasse de tous les écrans ».
@@ -99,7 +97,7 @@ Le détail et les sources sont dans la carte.
    - Les libellés vivent dans un seul dictionnaire des maquettes, keyé par id : les mots fixes d'interface y vont aussi.
    - La primitive place la valeur et le libellé, et n'écrit aucun mot.
    - Une entrée peut porter des emplacements nommés et un pluriel, par exemple « {n} km avant {lieu} ». La donnée fournit les valeurs. Choix de l'utilisateur du 2026-11-21 : « Emplacements et pluriel ».
-   - Les faits de jeu que le rendu calcule aujourd'hui passent dans l'état : issue d'un jet, somme des DR, −/+ ouverts, état d'un compte… La liste est dans `docs/plans/2026-11-21-tables-d-essai.md`, § « Valeurs à porter par l'état ». Choix de l'utilisateur du 2026-11-21 : « Oui, dans l'état ».
+   - Les faits de jeu que le rendu calcule aujourd'hui passent dans l'état : issue d'un jet, somme des DR, −/+ ouverts, état d'un compte… Choix de l'utilisateur du 2026-11-21 : « Oui, dans l'état ».
 5. **Décor et illustration.**
    - Le décor, c'est `#scene`.
    - Sous `#ui`, un dessin tracé (carte, plan, frise, trajet) est une **illustration** : une primitive dont l'intérieur est tracé par un peintre de module décor. Ses textes et ses contrôles passent par des primitives, avec des mots keyés.

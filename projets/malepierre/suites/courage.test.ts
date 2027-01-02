@@ -41,14 +41,14 @@ it('Engagé par deux, loin des siens, il fait un Test de Calme ; raté, il est B
   expect(ouvrirSonTour('h1')).toEqual([1, true]);
 });
 it('sous la Foi absolue, seule contre plusieurs, elle n’éprouve pas son courage, et relance ses Tests ratés contre la Peur et la Terreur, eux seuls', () => {
-  lu('h1').talents = [{ talentId: 'foi-absolue', times: 1 }];
+  lu('h1').talents = [{ id: 'foi-absolue', times: 1 }];
   recomputeLoadout(lu('h1'), CATALOGUE);
   expect(ouvrirSonTour('h1')).toEqual([0, false]);
   expect(['peur', 'terreur', 'frenesie', undefined].map((psych) => relanceGratuite(lu('h1'), 'calme', true, { psych }, CATALOGUE) !== undefined)).toEqual([true, true, false, false]);
   expect(relanceGratuite(lu('h1'), 'calme', false, { psych: 'peur' }, CATALOGUE), 'un Test réussi ne se relance pas').toBeUndefined();
 });
 it.each(['determination-absolue', 'plan-malin'])('« %s » relance un Test de Commandement raté, lui seul', (talentId) => {
-  lu('h1').talents = [{ talentId, times: 1 }];
+  lu('h1').talents = [{ id: talentId, times: 1 }];
   expect([['commandement', true], ['commandement', false], ['calme', true]].map(([c, rate]) => relanceGratuite(lu('h1'), c as string, rate as boolean, {}, CATALOGUE) !== undefined)).toEqual([true, false, false]);
 });
 it('un allié près de lui, ou un seul adversaire, et nul Test ne se fait', () => {
@@ -67,7 +67,7 @@ it('la règle vaut pour l’adversaire autant que pour le héros', () => {
 it('le Chant de guerre du barde donne +10 en Calme aux siens à douze mètres, une fois quel que soit le nombre de bardes, et rien à l’adversaire', () => {
   const calme = (id: string) => testValue(lu(id), { skill: { id: 'calme' } }, undefined, CATALOGUE);
   const nus = [calme('h1'), calme(ennemis[0])];
-  const chanter = (...bardes: string[]) => { for (const id of bardes) lu(id).talents = [{ talentId: 'chant-de-guerre', times: 1 }]; banc.setState({ battle: { ...banc.getState().battle! } }); };
+  const chanter = (...bardes: string[]) => { for (const id of bardes) lu(id).talents = [{ id: 'chant-de-guerre', times: 1 }]; banc.setState({ battle: { ...banc.getState().battle! } }); };
   lu('h2').pos = { x: 8, y: 5 };
   chanter('h2');
   expect([calme('h1'), calme(ennemis[0])]).toEqual([nus[0] + 10, nus[1]]);

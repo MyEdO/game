@@ -51,7 +51,6 @@ import {
   type RecapTone,
   type TirageDeFiasco,
   libelleDeLUnite,
-  catalogueDu,
   libelleDeLEvenement,
   riverForceLabel,
   type CielDeMer,
@@ -67,6 +66,7 @@ import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne } from '../lib/avecSigne';
 import { windAspectSchema } from '../data/schemas/grammaire/valeurs/meteo';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Une somme en sous de cuivre, à l'écran. */
 export const argent = (sous: number): string => formatMoney(fromBrass(sous));
@@ -114,13 +114,13 @@ export function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incant
 }
 
 /** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 ; VDM 85 l.103 */
-export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
+export function texteDeLEtapeDuSort(e: EtapeDuSort, cat: Catalogue = catalogueDuProcessus()): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
     case 'resistanceALaMagie': return t('journal.etapeDuSort.resistanceALaMagie', { name: e.cible.nom, reduction: e.reduction });
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
-    case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source) });
+    case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source, cat) });
     case 'tempete': return t(`journal.etapeDuSort.tempete.${e.axe}`, { name: e.lanceur.nom, dr: e.dr });
   }
 }
@@ -242,7 +242,7 @@ function texteDeLAlea(detail: Extract<Extract<EntreeDuJournal, { sorte: 'donnee'
 }
 
 const OUVRAGE_AU_TRAVAIL = { commande: 'if.ouvrageCommande', recommence: 'if.ouvrageRecommence', enRetard: 'if.ouvrageEnRetard' } as const;
-export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
+export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>, cat: Catalogue = catalogueDuProcessus()): string {
   const { cible, detail } = e;
   const libelle = (): string => libelleDeLaCible(cible);
   switch (detail?.nature) {
@@ -342,8 +342,8 @@ export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>):
     case 'diviniteTiree': return detail.devots.length
       ? t('op.tirageDeDivinite', { dieu: libelle(), devots: detail.devots.join(', ') })
       : t('op.tirageDeDivinite.sansDevot', { dieu: libelle() });
-    case 'meteoEnMer': return texteDeLaMeteoEnMer(detail);
-    case 'ventDuFleuve': return texteDuVentDuFleuve(detail);
+    case 'meteoEnMer': return texteDeLaMeteoEnMer(detail, cat);
+    case 'ventDuFleuve': return texteDuVentDuFleuve(detail, cat);
     case 'reperes': return detail.phare
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
@@ -354,7 +354,7 @@ export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>):
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
     case 'aleaDeBataille': return texteDeLAlea(detail, libelle());
     case 'modDeLaPeriode': {
-      const event = libelleDeLEvenement(detail.rangee);
+      const event = libelleDeLEvenement(detail.rangee, cat);
       if (detail.meilleurDeDeux) return t('if.eventRevenueMeilleur', { event });
       return detail.sur === 'revenus' ? t('if.eventRevenue', { event, pct: avecSigne(detail.pct) }) : t('if.eventBankPct', { event, pct: detail.pct });
     }
@@ -364,15 +364,15 @@ export function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>):
 }
 
 /** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap`, à son allure (MDG 63 l.98-106) : le journal et l'écran du voyage. */
-export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }): string {
-  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap, aspect: libelleDeValeur(windAspectSchema, windAspect(cap, ventDe)) });
+export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }, cat: Catalogue = catalogueDuProcessus()): string {
+  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: ventDe, heading: cap, aspect: libelleDeValeur(windAspectSchema, windAspect(cap, ventDe)) });
 }
 
 /** La phrase du vent du jour sur le fleuve, de force `force` (id de `windForces`) et de direction `direction` : le journal
  *  et l'écran du voyage. */
-export function texteDuVentDuFleuve({ force, direction }: { force: string; direction: RiverWindDirId }): string {
+export function texteDuVentDuFleuve({ force, direction }: { force: string; direction: RiverWindDirId }, cat: Catalogue = catalogueDuProcessus()): string {
   const dir = t(direction === 'arriere' ? 'fleuve.ventArriere' : direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
-  return t('fleuve.ventDuJour', { force: riverForceLabel(force, catalogueDu({})), dir });
+  return t('fleuve.ventDuJour', { force: riverForceLabel(force, cat), dir });
 }
 
 /** LE ton d'une entrée : celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
@@ -444,10 +444,10 @@ export function texteDesBlessures(f: FaitDeBlessures, name: string, source: stri
 
 /** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
  *  (Mouvement, main, sens) ; vide si la fiche n'en déclare aucun. */
-function effetDeLaFiche(fiche: string): string {
+function effetDeLaFiche(fiche: string, cat: Catalogue = catalogueDuProcessus()): string {
   const parMod = new Map<number, string[]>();
   const autres: string[] = [];
-  for (const o of traumaFicheById(fiche).ops ?? []) {
+  for (const o of traumaFicheById(fiche, cat).ops ?? []) {
     if (o.op === 'charMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), CHAR_LABELS[o.characteristic]]);
     else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
     else if (o.op === 'moveScale') autres.push(t('tra.effetMouvement'));
@@ -459,8 +459,8 @@ function effetDeLaFiche(fiche: string): string {
 }
 
 /** Le libellé de ce qu'un fait de séquelle nomme : sa fiche, ou la marque de son critique. */
-export const libelleDuTraumatisme = (x: FaitDeSequelle['fiches'][number]): string =>
-  ('marque' in x ? x.marque : libelleDeSequelle(traumaFicheById(x.fiche)));
+export const libelleDuTraumatisme = (x: FaitDeSequelle['fiches'][number], cat: Catalogue = catalogueDuProcessus()): string =>
+  ('marque' in x ? x.marque : libelleDeSequelle(traumaFicheById(x.fiche, cat)));
 
 /** La phrase d'une étape de convalescence. LDB 18 l.202, l.220, l.229 ; CRB 038 l.240 */
 function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'label' | 'loc', string>): string {
@@ -475,19 +475,19 @@ function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'labe
 
 /** La phrase d'une pose de séquelles, ses fiches jointes, chacune précédée de ses unités au-delà d'une ; d'une escalade,
  *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.249, l.271, l.275). */
-export function texteDeSequelle(f: FaitDeSequelle, name: string): string {
+export function texteDeSequelle(f: FaitDeSequelle, name: string, cat: Catalogue = catalogueDuProcessus()): string {
   const loc = locationLabel(f.localisation, f.forme);
-  if ('convalescence' in f) return texteDeConvalescence(f.convalescence, { name, label: libelleDuTraumatisme(f.fiches[0]), loc });
-  if (f.valeur < 0) return t('tra.recovered', { name, label: listeEt(f.fiches.map(libelleDuTraumatisme)), loc });
+  if ('convalescence' in f) return texteDeConvalescence(f.convalescence, { name, label: libelleDuTraumatisme(f.fiches[0], cat), loc });
+  if (f.valeur < 0) return t('tra.recovered', { name, label: listeEt(f.fiches.map((x) => libelleDuTraumatisme(x, cat))), loc });
   if (!('cumul' in f && f.cumul)) {
-    const label = listeEt(f.fiches.map((x) => `${'unites' in x && x.unites > 1 ? t('op.sequelle.unites', { n: x.unites }) : ''}${libelleDuTraumatisme(x)}`));
+    const label = listeEt(f.fiches.map((x) => `${'unites' in x && x.unites > 1 ? t('op.sequelle.unites', { n: x.unites }) : ''}${libelleDuTraumatisme(x, cat)}`));
     return t('op.sequelle', { name, label, loc });
   }
   const [{ fiche: atteinte }] = f.fiches;
-  const fiche = traumaFicheById(atteinte);
-  const source = traumaFicheById(f.cumul.de);
+  const fiche = traumaFicheById(atteinte, cat);
+  const source = traumaFicheById(f.cumul.de, cat);
   const label = source.cumul?.portee === 'localisation' ? t('tra.locSuffix', { label: libelleDeSequelle(fiche), loc }) : libelleDeSequelle(fiche);
-  const effet = effetDeLaFiche(atteinte);
+  const effet = effetDeLaFiche(atteinte, cat);
   return t(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name, count: f.cumul.nombre, source: libelleDeSequelle(source), label, effet });
 }
 
@@ -547,14 +547,14 @@ export function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): st
 /** La phrase d'un Test de Résistance à l'alcool raté : les échecs et leur pénalité, puis la rangée du Tableau d'Ivresse
  *  tirée, son texte lu au Codex (AGENTS.md règle 5), son libellé sans texte ; ou celle du dessoûlage et de son délai.
  *  LDB 09 l.473, l.483 ; CRB 028 l.212 */
-export function texteDIvresse(f: FaitDIvresse, name: string): string {
+export function texteDIvresse(f: FaitDIvresse, name: string, cat: Catalogue = catalogueDuProcessus()): string {
   if (f.valeur === -1) return t('drunk.soberUp', { name, duree: texteDeDuree(f.duree) });
-  const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre);
+  const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre, cat);
   const etat = ivre && t('drunk.isDrunk', { name, desc: ivre.desc ?? ivre.label });
   if (f.valeur === 0) return garanti(etat, f.ivre, 'rangée d’un Ivre');
   const parMalus = new Map<number, CharKey[]>();
   for (const key of CHAR_KEYS) if (f.malus[key]) parMalus.set(f.malus[key], [...(parMalus.get(f.malus[key]) ?? []), key]);
-  const malus = [...parMalus].map(([n, keys]) => t('drunk.malus', { malus: avecSigne(n), caracteristiques: listeEt(keys.map((k) => charAbr(k, catalogueDuProcessus()))) })).join('');
+  const malus = [...parMalus].map(([n, keys]) => t('drunk.malus', { malus: avecSigne(n), caracteristiques: listeEt(keys.map((k) => charAbr(k, cat))) })).join('');
   const echecs = t('drunk.failedTest', { name, n: f.total, malus });
   return etat ? `${echecs} ${etat}` : echecs;
 }
@@ -568,24 +568,24 @@ const TEXTE_DE_L_OBJET_TENU = {
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
  *  sauvé par son dé. */
-export function texteDObjet(f: FaitDObjet, name: string): string | null {
+export function texteDObjet(f: FaitDObjet, name: string, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
   const objet = f.objet.nom;
   switch (f.issue) {
     case 'identifiee': return f.magie ? t('journal.objet.identifiee.magie', { name, objet })
-      : f.apprises ? t('journal.objet.identifiee.apprises', { name, objet, apprises: texteDesQualites(f.apprises) }) : t('journal.objet.identifiee', { name, objet });
-    case 'reconnues': return t('journal.objet.reconnues', { name, objet, apprises: texteDesQualites(f.apprises) });
+      : f.apprises ? t('journal.objet.identifiee.apprises', { name, objet, apprises: texteDesQualites(f.apprises, cat) }) : t('journal.objet.identifiee', { name, objet });
+    case 'reconnues': return t('journal.objet.reconnues', { name, objet, apprises: texteDesQualites(f.apprises, cat) });
     case 'evaluee': return f.inconnu ? t('journal.objet.evaluee.inconnu', { name, objet }) : f.estimation
       ? t('journal.objet.evaluee', { name, objet, estimation: texteDeLEstimation(f.estimation) })
       : t('journal.objet.evaluee.sansPrix', { name, objet });
     case 'menacee': return t('journal.objet.menacee', { name, objet, lieu: locationLabel(f.lieu) });
-    case 'magique': return f.apprises ? t('journal.objet.magique.apprises', { name, objet, apprises: texteDesQualites(f.apprises) }) : t('journal.objet.magique', { name, objet });
+    case 'magique': return f.apprises ? t('journal.objet.magique.apprises', { name, objet, apprises: texteDesQualites(f.apprises, cat) }) : t('journal.objet.magique', { name, objet });
     case 'sansAura': return t('journal.objet.sansAura', { name, objet });
     case 'dressageJuge': return f.dressages.length
       ? t('journal.objet.dressageJuge', { name, objet, dressages: f.dressages.map((d) => refLabel('traits', d)).join(', ') })
       : t('journal.objet.dressageJuge.aucun', { name, objet });
     case 'meprise': return f.soupcons
-      ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesQualites(f.soupcons) })
+      ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesQualites(f.soupcons, cat) })
       : t('journal.objet.meprise', { name, objet });
     case 'bien': return t('journal.objet.bien', { name, objet });
     case 'mal': return t('journal.objet.mal', { name, objet });
@@ -607,8 +607,8 @@ export const texteDeLEstimation = ({ min, max }: { min: number; max: number }): 
   (min === max ? argent(min) : t('mf.fourchetteDEstimation', { min: argent(min), max: argent(max) }));
 
 /** Les Qualités `qualites`, citées et énumérées. */
-export const texteDesQualites = (qualites: readonly { id: string; arg?: string }[]): string =>
-  listeEt(qualites.map((q) => t('codex.guillemets', { nom: qualityRefLabel(q, catalogueDu({})) })));
+export const texteDesQualites = (qualites: readonly { id: string; arg?: string }[], cat: Catalogue = catalogueDuProcessus()): string =>
+  listeEt(qualites.map((q) => t('codex.guillemets', { nom: qualityRefLabel(q, cat) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
  *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78 */

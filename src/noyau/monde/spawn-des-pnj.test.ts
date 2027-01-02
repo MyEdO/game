@@ -63,8 +63,8 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     const c = creatureToCombatant(eusapia, 'e1', sourceDeLaGraine, at, undefined, cat);
     // spec = id domaine `bete` ; Magie des Arcanes AFFICHE le Lore (« Bête ») — la donnée « Ghur » (un Vent,
     // pas un Lore d'Arcane) était une faute d'auteur, résolue en `bete` par le résolveur Vent→id.
-    expect(c.talents.map((t) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat))).toContain('Magie des Arcanes (Bête)');
-    expect(c.talents.map((t) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat))).toContain('Magie mineure');
+    expect(c.talents.map((t) => refLabel('talents', { id: t.id, spec: t.spec }, undefined, cat))).toContain('Magie des Arcanes (Bête)');
+    expect(c.talents.map((t) => refLabel('talents', { id: t.id, spec: t.spec }, undefined, cat))).toContain('Magie mineure');
     expect(c.spells).toHaveLength(12);
     expect(c.spells).toContain('flechette'); // runtime = id de sort
   });
@@ -86,7 +86,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
       'e1', sourceDeLaGraine, at, undefined, undefined, cat,
     );
     expect(c.skills.find((s) => s.id === 'langue')!.advances).toBe(15);
-    expect(c.talents[0]).toEqual({ talentId: 'menacant', times: 1 });
+    expect(c.talents[0]).toEqual({ id: 'menacant', times: 1 });
   });
 
   /** Le livre des Compétences, Talents et Augmentations d'auteur (MyEdO/game#5815) : deux Compétences, un Talent à rangs,
@@ -134,13 +134,13 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
 
   it('un Talent d’auteur (`combat.talents`) remplace celui du profil de même id et Spécialisation (`memeSpecialisation`), à son rang ; les autres s’ajoutent (MyEdO/game#5815)', () => {
     const c = statblockToCombatant({ ...garde5815, talents: [{ id: A_RANGS }] }, 'e1', sourceDeLaGraine, at, undefined, { talents: [{ id: A_RANGS, spec: '', times: 2 }, { id: AUTRE }] }, cat5815);
-    expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.times)).toEqual([2]);
-    expect(c.talents.some((t) => t.talentId === AUTRE)).toBe(true);
+    expect(c.talents.filter((t) => t.id === A_RANGS).map((t) => t.times)).toEqual([2]);
+    expect(c.talents.some((t) => t.id === AUTRE)).toBe(true);
   });
 
   it('un Talent d’auteur à Spécialisation remplace celui que le profil imprime sans elle, sans doublon (LDB 10 l.17, MyEdO/game#5817)', () => {
     const c = statblockToCombatant({ ...garde5815, talents: [{ id: A_RANGS }] }, 'e1', sourceDeLaGraine, at, undefined, { talents: [{ id: A_RANGS, spec: 'Spécialisation de test' }] }, cat5815);
-    expect(c.talents.filter((t) => t.talentId === A_RANGS).map((t) => t.spec)).toEqual(['Spécialisation de test']);
+    expect(c.talents.filter((t) => t.id === A_RANGS).map((t) => t.spec)).toEqual(['Spécialisation de test']);
   });
 
   it('les Augmentations d’auteur (`combat.charAdvances`) s’ajoutent au profil et déplacent les Blessures imprimées de leur seul effet (LDB 06 l.147, LDB 77 l.89-93, MyEdO/game#5815)', () => {
@@ -241,7 +241,7 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
       expect([c.career, c.skills.length > 5, c.talents.length > 5]).toEqual(['familier-de-sorts', true, true]);
       return [
         ...c.skills.filter((s) => interditALEspece({ species: espece }, 'skill', s, cat)).map((s) => s.id),
-        ...c.talents.filter((x) => interditALEspece({ species: espece }, 'talent', { id: x.talentId, spec: x.spec }, cat)).map((x) => x.talentId),
+        ...c.talents.filter((x) => interditALEspece({ species: espece }, 'talent', { id: x.id, spec: x.spec }, cat)).map((x) => x.id),
       ];
     }).flat());
     for (const [fiche, espece] of [['familier-de-combat', 'familiers-de-combat'], ['familier-de-pouvoir', 'familiers-de-pouvoir'], ['familier-de-sorts', 'familiers-de-sorts']]) {

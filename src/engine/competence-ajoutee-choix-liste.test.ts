@@ -23,7 +23,7 @@ afterEach(() => {
   setDataset('talents', TALENTS_LIVRES);
 });
 
-const heros = combattantDeTest({ id: 'h', camp: 'groupe', skills: [], talents: [{ talentId: 'artiste', times: 1 }] });
+const heros = combattantDeTest({ id: 'h', camp: 'groupe', skills: [], talents: [{ id: 'artiste', times: 1 }] });
 
 describe('ajout de Compétence à `choix` en liste — dépliage sur la liste', () => {
   it('admet chaque spécialisation de la liste', () => {

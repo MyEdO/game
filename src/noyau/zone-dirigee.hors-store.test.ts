@@ -158,7 +158,7 @@ describe('Zone portée sur qui un dieu protège (LDB 40 l.25-31 ; LDB 41 l.76)',
     const jeu = incanter(s, 'loin');
     const { banc, acteur, posee } = jeu;
     Object.assign(acteur('cible'), { groups: ['nain'] });
-    Object.assign(acteur('lanceur'), { talents: tenir === 'pretre' ? [{ talentId: 'beni', spec: 'sigmar', times: 1 }] : [], activeEffects: tenir === 'garde' ? [GARDE] : [] });
+    Object.assign(acteur('lanceur'), { talents: tenir === 'pretre' ? [{ id: 'beni', spec: 'sigmar', times: 1 }] : [], activeEffects: tenir === 'garde' ? [GARDE] : [] });
     banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
     for (let clic = 0; clic < 2; clic++) banc.getState().terminerLeTour(); // le garde-fou du tour gâché
     const laCible = (e: CascadeStep) => e.options!.find((o) => o.key === 'O')!.key;

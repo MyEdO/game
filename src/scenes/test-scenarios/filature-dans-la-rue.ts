@@ -78,7 +78,7 @@ export const scenario: TestScenario = {
     'L’espion au Talent Discret jette un Test simple sur sa meilleure Compétence.',
   partyNote: 'Voleur · Espion',
   construire: (idNeuf, cat) => ({
-    party: [...groupeDeScenario(idNeuf, 'voleur'), heroDeFiche(ESPION, idNeuf)],
+    party: [...groupeDeScenario(idNeuf, ['voleur'], cat), heroDeFiche(ESPION, idNeuf, cat)],
     scene: construireRue(cat),
   }),
 };

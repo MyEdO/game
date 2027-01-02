@@ -48,6 +48,7 @@ import {
   type FormeInapercue,
 } from '../noyau/index';
 import type { IconId } from '../data/schemas/icons/types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un combattant projeté ; `camp` se lit du camp du groupe (`campEnVue`). */
 export interface CombattantProjete {
@@ -351,7 +352,7 @@ export interface EtapeProjetee {
 }
 
 /** Le moment de jeu `minute` en texte : sa date impériale (`jourImperial`) et son heure, « 33 Jahrdrung 2512 CI · 08:00 ». */
-export const quandDuMonde = (minute: number): string => formatImperial(minute);
+export const quandDuMonde = (minute: number, cat: Catalogue = catalogueDuProcessus()): string => formatImperial(minute, cat);
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,

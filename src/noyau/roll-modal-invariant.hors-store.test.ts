@@ -237,7 +237,7 @@ function behavioralFloor(): void {
   {
     seedBattleRng(7);
     const { H } = freshCombat();
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
     poserLEtat(H, COND.sonne, 2, catalogueDuProcessus());
     accepterMachoires();
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'Test déclenché (Mâchoires) doit REMONTER').toBeTruthy();
@@ -300,7 +300,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
   it('un ENNEMI assigné à un siège humain fait REMONTER son Test déclenché (actorId===enemyId)', () => {
     seedBattleRng(7);
     const { E } = freshCombat();
-    E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    E.talents = [...(E.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: 0 } }); // rôle MJ posé sur le siège 0 (bac-à-sable) → conduit les ennemis
     poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → pilotedByHuman(E)=true
     const c = get().pendingCascade;
@@ -313,7 +313,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     seedBattleRng(5);
     const { E } = freshCombat();
     E.characteristics.endurance = 90; // Résistance réussie → retrait inline
-    E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    E.talents = [...(E.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: undefined } });
     poserLEtat(E, COND.sonne, 2, catalogueDuProcessus());
     expect(get().pendingCascade, 'ennemi IA → jamais de cascade').toBeNull();
@@ -349,7 +349,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     seedBattleRng(5);
     const { H } = freshCombat();
     H.aiControlled = true; H.characteristics.endurance = 90;
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: undefined } });
     poserLEtat(H, COND.sonne, 2, catalogueDuProcessus());
     expect(get().pendingCascade, 'héros piloté-IA → pas de cascade').toBeNull();

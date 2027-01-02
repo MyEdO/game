@@ -28,7 +28,7 @@ describe('atelier du Codex — le livre d’un projet', () => {
     expect(JSON.parse(issue.avant)).toEqual({ modifications: MODIFICATIONS, livre: {} });
     expect(issue.bibliotheque).toBe(bibliothequeDe(cat));
     expect(entreeDe('groups', GROUPE.id as never, sousLeLivre(issue.livre!))?.label).toBe(GROUPE.label);
-  }, 60_000);
+  });
 
   it('une entrée du livre se modifie et se supprime à son rang ; la dernière emporte son fichier', () => {
     const cat = sousLeLivre({ 'groups.json': [GROUPE, AUTRE] });
@@ -40,17 +40,17 @@ describe('atelier du Codex — le livre d’un projet', () => {
     if (!seule.ok) return;
     const reste = sousLeLivre(seule.livre!);
     expect(ecrit(supprimerEntree('groups', rangDe('groups', AUTRE.id, reste), [], reste))).toEqual(['composition.json', { modifications: MODIFICATIONS, livre: {} }]);
-  }, 60_000);
+  });
 
   it('une entrée du livre qu’une autre du livre désigne ne se supprime pas, et une référence morte se refuse', () => {
     const cat = sousLeLivre({ 'groups.json': [GROUPE], 'gods.json': [DIEU] });
     expect(ecrit(supprimerEntree('groups', rangDe('groups', GROUPE.id, cat), [], cat)).join('\n')).toContain(DIEU.id);
     expect(ecrit(enregistrerEntree('gods', { ...DIEU, grantGroups: ['groupe-mort'] }, rangDe('gods', DIEU.id, cat), [], cat)).join('\n')).toContain('groupe-mort');
-  }, 60_000);
+  });
 
   it('une entrée de la base ne s’écrit pas au livre', () => {
     const cat = sousLeLivre({});
     const base = entreesDeLaCategorie('groups', documentsDe(cat))[0];
     expect(ecrit(enregistrerEntree('groups', base, 0, [], cat))).toEqual([expect.stringContaining('de la base')]);
-  }, 60_000);
+  });
 });

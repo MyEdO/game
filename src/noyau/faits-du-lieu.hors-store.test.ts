@@ -181,7 +181,7 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   });
   it('un Talent tenu sous Condition entre dans les Talents effectifs', () => {
     const banc = enCombat(0, ensorcele(corps('c', 0), { op: 'tantQue', when: OMBRE, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] }));
-    const possede = () => effectiveTalents(lu(banc, 'c')).some((t) => t.talentId === 'vision-nocturne');
+    const possede = () => effectiveTalents(lu(banc, 'c')).some((t) => t.id === 'vision-nocturne');
     expect(possede()).toBe(true);
     banc.setState({ lightLevel: 1 });
     expect(possede()).toBe(false);

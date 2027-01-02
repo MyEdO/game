@@ -8,6 +8,8 @@ import type { CompositionDuProjet } from '../data/schemas/catalogue/composition'
 import { composerLeJeu } from './catalogue';
 import { terrainDeLaScene } from './projection';
 import { type TerrainEnVue } from './formesDeLaProjection';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, son document et la composition de son projet. */
 export interface PaquetLu {
@@ -47,4 +49,4 @@ export function plateauxDesProjets(paquets: readonly PaquetLu[]): ProjetDesPlate
 }
 
 /** Le terrain du plateau d'une scène telle qu'elle se joue (`sceneEnJeu`). */
-export const terrainDuPlateau = ({ scene }: PlateauDuProjet): TerrainEnVue => terrainDeLaScene(sceneEnJeu(scene));
+export const terrainDuPlateau = ({ scene }: PlateauDuProjet, cat: Catalogue = catalogueDuProcessus()): TerrainEnVue => terrainDeLaScene(sceneEnJeu(scene, cat), cat);

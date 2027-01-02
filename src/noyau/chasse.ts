@@ -1,9 +1,8 @@
 /**
- * LA CHASSE À L'HOMME (MyEdO/game#7467, plan `docs/plans/2026-12-22-chasseurs-de-primes.md`) : à la clôture du tour, chaque
+ * LA CHASSE À L'HOMME (MyEdO/game#7467) : à la clôture du tour, chaque
  * compagnie au lieu d'un recherché dont elle porte la prime (`chassesDe`) le somme de se rendre ; il cède, fuit ou se bat ;
  * pris, ou tué au combat du tour, le mandat est rempli et la prime se touche au lieu qui l'affiche. S'il se cache
- * (`Compagnie.cachee`), elle se renseigne au lieu du mandat, puis le piste à sa cachette (plan
- * `docs/plans/2026-12-22-cibles-cachees.md`). DSLF 102 l.21-25 ; DSLF 104 l.7-29
+ * (`Compagnie.cachee`), elle se renseigne au lieu du mandat, puis le piste à sa cachette. DSLF 102 l.21-25 ; DSLF 104 l.7-29
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

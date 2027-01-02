@@ -105,7 +105,7 @@ const zoneDuRituel = (sort: SpellData): string | undefined => spellOps(sort.effe
  *  connaît. VDM 12 l.266, VDM 13 l.5-13 ; valeur maison, #6925 */
 function refusDeLaZone(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, activite?: string): RaisonDuRefus | null {
   const zone = zoneDuRituel(sort);
-  const prete = zone === undefined || (activite === undefined ? !!zoneDuSort(s, lanceur, zone) : sortsConnus(lanceur, catalogueDu(s)).includes(zone));
+  const prete = zone === undefined || (activite === undefined ? !!zoneDuSort(s, lanceur, zone, catalogueDu(s)) : sortsConnus(lanceur, catalogueDu(s)).includes(zone));
   return prete ? null : { motif: 'rituelSansZone', sort: { id: sort.id }, zone: { id: zone! }, qui: nomDe(lanceur) };
 }
 
@@ -317,7 +317,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   const site = sitesUtiles(s, lanceur, visee.cible, sort, rituel)[0]?.site.id;
   if (sort.ritual?.carnage && blessuresDe(viesDuRituel(s, lanceur, sort)) < Math.min(...(creatures.length ? creatures : [undefined]).map((c) => niDesChoix(s, lanceur, sort, { ...rituel, site, ...(c?.cn === undefined ? {} : { cn: c.cn }) })))) return { motif: 'rituelSansVies', ...nomme, qui: nomDe(lanceur) };
   const impossible = sort.ritual?.prealables?.find(({ test }) => !peutTenter(lanceur, { skill: test.skill }, cat));
-  if (impossible) return refusNePeutTenter(lanceur, { skill: impossible.test.skill });
+  if (impossible) return refusNePeutTenter(lanceur, { skill: impossible.test.skill }, cat);
   const composants = (creatures.length ? creatures : [undefined]).flatMap((c) => (sort.ritual?.sortes ?? [undefined]).map((x) => refusDuPrix(s, composantsDuRituel(s, lanceur, sort, { creature: c?.espece, sorte: x?.id }))));
   return refusDuLancer(pourLeLancement(s, { ...rituel, site }), lanceur, visee.cible, rituelAuxChoix(sort, rituel))
     ?? refusDeLaZone(s, lanceur, sort, activite)
@@ -468,7 +468,7 @@ function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: Spell
   if (recherches && pris.activite !== undefined) pris.recherches = recherches.drMax;
   if (recherches && (pris.recherches ?? 0) < recherches.drMax) return poser('rechercheDuRituel', [
     { key: 'commencer', label: t('opt.rituel.commencer'), detail: t('opt.rituel.dr', { dr: pris.recherches ?? 0 }) },
-    { key: 'rechercher', label: t('opt.rituel.rechercher'), detail: t('opt.rituel.dr.max', { dr: recherches.drMax }), ...(peutTenter(lanceur, { skill: recherches.test.skill }, cat) ? {} : { refus: refusNePeutTenter(lanceur, { skill: recherches.test.skill }) }) },
+    { key: 'rechercher', label: t('opt.rituel.rechercher'), detail: t('opt.rituel.dr.max', { dr: recherches.drMax }), ...(peutTenter(lanceur, { skill: recherches.test.skill }, cat) ? {} : { refus: refusNePeutTenter(lanceur, { skill: recherches.test.skill }, cat) }) },
   ]);
   if (familier && (familier.receptacle === undefined || (familier.receptacle !== null && !lanceur.items?.some((i) => i.uid === familier.receptacle && !i.destroyed)))) {
     familier.receptacle = undefined;
@@ -769,7 +769,7 @@ export const TABLES = {
       const { drMax, minutes } = garanti(entreeDe('spells', rituel.sort, get().catalogue)?.ritual?.recherches, rituel.sort, 'recherches du Rituel');
       const lanceur = actorIn(get(), rituel.lanceurId), zone = zoneDuRituel(garanti(entreeDe('spells', rituel.sort, get().catalogue), rituel.sort, 'Rituel'));
       // La zone tracée se tient le temps des recherches. Valeur maison, #6925
-      const tracee = lanceur && zone !== undefined && zoneDuSort(get(), lanceur, zone);
+      const tracee = lanceur && zone !== undefined && zoneDuSort(get(), lanceur, zone, get().catalogue);
       if (tracee && tracee.duration.scale === 'clock') tenirLaZone(get, set, lanceur, zone!, get().partyPos, tracee.duration.until + minutes);
       const recherches = Math.min(drMax, (rituel.recherches ?? 0) + Math.max(0, total));
       cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLeRituel', rituel: { ...rituel, recherches }, etape: 'choix' }]);

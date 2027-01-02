@@ -1,6 +1,5 @@
 /**
- * LECTURES DE LA TENUE ET DES FACTIONS (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4,
- * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
+ * LECTURES DE LA TENUE ET DES FACTIONS (MyEdO/game#5473) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
 import type { ConditionCtx } from './conditionsDuFlux';
@@ -225,7 +224,7 @@ export function etablissementDe<E extends { readonly id: IdDEtablissement }>(
 }
 
 /** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies
- *  posées à ce nœud (`Compagnie.faction`) sans s'y cacher (`Compagnie.cachee`), chacune une fois. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2 */
+ *  posées à ce nœud (`Compagnie.faction`) sans s'y cacher (`Compagnie.cachee`), chacune une fois. */
 export function factionsPresentes(etat: Pick<MondeEnLecture, 'worldMap' | 'compagnies'>, ref: RefDeLieu): readonly Id<'faction'>[] {
   const cle = cleDuNoeud(ref);
   const posees = etat.compagnies.flatMap((c) => (c.faction !== undefined && !c.cachee && c.position && cleDuNoeud(c.position) === cle ? [c.faction] : []));

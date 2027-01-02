@@ -41,8 +41,8 @@ function monte(opts: { heroAi: boolean; fate?: number; wounds?: number }) {
   };
   const H1 = mk('h1', 'groupe', { x: 0, y: 0 }); const H2 = mk('h2', 'groupe', { x: 0, y: 4 });
   const E1 = mk('e1', 'ennemis', { x: 1, y: 0 }); const E2 = mk('e2', 'ennemis', { x: 1, y: 4 });
-  E1.talents = [{ talentId: 'tir-rapide', times: 2 }]; E2.talents = [{ talentId: 'tir-rapide', times: 1 }];
-  H1.talents = [{ talentId: 'tir-rapide', times: 1 }];
+  E1.talents = [{ id: 'tir-rapide', times: 2 }]; E2.talents = [{ id: 'tir-rapide', times: 1 }];
+  H1.talents = [{ id: 'tir-rapide', times: 1 }];
   const battle = { combatants: [H1, H2, E1, E2], order: ['e1', 'h1', 'e2', 'h2'], turn: 3, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
   banc.setState({ ...initialFields(), party: [H1, H2], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } });

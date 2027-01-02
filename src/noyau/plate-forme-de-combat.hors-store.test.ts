@@ -137,7 +137,7 @@ describe('−20 à l’Esquive des gens (SWC 05 l.157)', () => {
     poserLEtat(corpsDuBanc(banc, 'h1'), 'a-terre', 1, catalogue);
     renverser(banc);
     expect(esquive(banc, 'h1')).toEqual([MOINS_VINGT]);
-    corpsDuBanc(banc, 'h1').talents = [{ talentId: ACROBATE, times: 1 }];
+    corpsDuBanc(banc, 'h1').talents = [{ id: ACROBATE, times: 1 }];
     expect(esquive(banc, 'h1')).toEqual([]);
     expect(esquive(surLeChar({ type: 'caisse-de-test', heros: ['conduite', 'passager'] }), 'h1')).toEqual([]);
     expect(esquive(surLeChar({ catalogue: catalogueDuJeu5e() }), 'h1')).toEqual(['esquive-montee desavantage']);

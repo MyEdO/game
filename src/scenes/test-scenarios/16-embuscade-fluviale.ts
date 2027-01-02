@@ -6,13 +6,14 @@ import type { TestScenario } from './_shared';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 // MSRC 29 l.35
 const RANGS_DE_L_EQUIPAGE = [1, 4];
 
 /** Le groupe de la vitrine, son Soldat et son Chasseur, l'équipage, postés sur le pont. MSRC 29 l.35 */
-const groupe = (idNeuf: FabriqueDId): Combatant[] =>
-  groupeVitrineDeScenario(idNeuf).map((h, i) => (RANGS_DE_L_EQUIPAGE.includes(i + 1) ? { ...h, station: 'pont' } : h));
+const groupe = (idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] =>
+  groupeVitrineDeScenario(idNeuf, cat).map((h, i) => (RANGS_DE_L_EQUIPAGE.includes(i + 1) ? { ...h, station: 'pont' } : h));
 
 /** Le pont principal des barges. */
 const PONT = 1;
@@ -73,6 +74,6 @@ export const scenario: TestScenario = {
     + 'de grappin sur la barge du groupe, qui se coupent (BE 3, 8 Blessures) ; la barge pirate halée au contact en 4 Rounds ; '
     + 'toutes les lignes coupées avant, le groupe s’échappe ; au contact, l’abordage à pied et la déroute des pirates.',
   partyNote: 'Groupe d’arène sur le pont supérieur de sa barge ; 2 héros sont l’équipage exposé de la barge.',
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-fluvial',
 };

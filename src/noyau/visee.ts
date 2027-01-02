@@ -135,8 +135,8 @@ const aPortee = (scene: Scene, porteur: Combatant, offert: GesteOffertPorte, cat
  *  portent, lanternes comprises, lui aussi. VDM 49 l.28 */
 function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, { rangeM, max, feuMaxM = Infinity }: { rangeM: number; max: number; feuMaxM?: number }, cat: Catalogue, groupe: readonly Combatant[]): Combatant[] {
   if (!scene || !porteur.pos) return [];
-  const oeil = pointDeVueDe(porteur, porteur.pos), voit = makeLosMemo(scene, voile).clear, metres = sceneMetresPerTile(scene);
-  const enVue = (c: Combatant): boolean => c.id === porteur.id || (!!c.pos && distanceDeCombat(scene, porteur, c, cat) * metres <= rangeM && cibleDegagee(scene, oeil, c, voit));
+  const oeil = pointDeVueDe(porteur, porteur.pos), voit = makeLosMemo(scene, voile, cat).clear, metres = sceneMetresPerTile(scene);
+  const enVue = (c: Combatant): boolean => c.id === porteur.id || (!!c.pos && distanceDeCombat(scene, porteur, c, cat) * metres <= rangeM && cibleDegagee(scene, oeil, c, voit, cat));
   const cases = discTiles(porteur.pos, Math.ceil(rangeM / metres), porteur.pos.z, echelleDe(scene));
   return [...feuxDuDecor(scene, cases, true, cat, max).filter((e) => largeurDeLaFlammeM(e, cat) <= feuMaxM).flatMap((e) => decorVise(scene, e.id, cat) ?? []), ...(battle?.combatants ?? groupe).filter((c) => !c.dead && !c.exitReason && Object.values(flammesNuesDe(c, cat, max, true)).some((l) => l.length > 0))].filter(enVue);
 }

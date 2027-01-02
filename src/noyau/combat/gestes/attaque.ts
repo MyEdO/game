@@ -207,7 +207,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       if (!passe) return;
       if (engin) engin.coque.conduite = { allure: 0, ...engin.coque.conduite, trace };
       set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
-      jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
+      jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def, get().catalogue), maneuverId, 'prix de la manœuvre admise'), active);
     },
     // LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 ; LDB 17 l.29 ; LDB 43 l.281
     achever: (cibleId: string) => {
@@ -265,7 +265,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted || !groupAdvantage(get().catalogue)) return;
       const active = activeCombatant(battle);
       const cout = entreeDe('actions', coupId, get().catalogue)?.coutEnAvantage;
-      if (!active || cout === undefined || !canTakeAction(active, get().catalogue) || spendableAdvantage(battle, active) < cout) return;
+      if (!active || cout === undefined || !canTakeAction(active, get().catalogue) || spendableAdvantage(battle, active, get().catalogue) < cout) return;
       const foes = adversairesDuCoup(coupId, active, battle.combatants, get().catalogue);
       ouvrirLeCoup(get, set, coupId, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
@@ -344,7 +344,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       }
       const fermerLePlaceur = () => get().fenetreFermer('viseeDeSiege'); // MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return void fermerLePlaceur();
-      const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => peutPrendrePourCible(gunner, c, get().catalogue) && !refusDuDetourne(get, gunner, c));
+      const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => peutPrendrePourCible(gunner, c, get().catalogue) && !refusDuDetourne(get, gunner, c), undefined, get().catalogue);
       if (!aim) {
         fermerLePlaceur();
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });

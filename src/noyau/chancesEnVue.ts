@@ -85,7 +85,7 @@ const reussies = (issues: readonly IssuePesee[], reussit: (t: TestResult) => boo
   issues.reduce((n, { jet, paires }) => n + (reussit(jet) ? paires : 0), 0) / 10000;
 
 /** La part du coup que son propre Test réussit, DR d'après le dé compris. */
-const siennesDuCamp = (c: CampDuCoup, cat: Catalogue): number => reussies(c.issues, (t) => bumpSL(t, sommeDesDRComptes(t, c.modsDR), getTestPolicy(cat)).success);
+const siennesDuCamp = (c: CampDuCoup, cat: Catalogue): number => reussies(c.issues, (t) => bumpSL(t, sommeDesDRComptes(t, c.modsDR), getTestPolicy(cat), cat).success);
 
 /** L'attaque de l'étape `step` : face à la défense attendue avant son dé, au jet de défense tombé après lui. */
 function attaqueComptee(s: Partie, step: CascadeStep): JetCompte | null {
@@ -168,7 +168,7 @@ function defenseComptee(s: Partie, step: CascadeStep): JetCompte | null {
 function testCompte(s: Partie, step: CascadeStep, p: CascadeRollStep | BatchParticipant): JetCompte | null {
   if (('evaluation' in p && p.evaluation === 'seuil') || p.second) return null;
   const cat = catalogueDu(s);
-  const jet = 'actorId' in p || !step.participants ? jetDeLEtape(p as Parameters<typeof jetDeLEtape>[0]) : jetDeLaRangee(p as BatchParticipant);
+  const jet = 'actorId' in p || !step.participants ? jetDeLEtape(p as Parameters<typeof jetDeLEtape>[0], cat) : jetDeLaRangee(p as BatchParticipant, cat);
   const fige = stepOpposedFreeze(step);
   const tombe = estJete(p.result) ? p.result : null;
   const nue = (tombe?.sources ?? []).reduce(avecSource, cibleDe(p));
@@ -183,12 +183,12 @@ function testCompte(s: Partie, step: CascadeStep, p: CascadeRollStep | BatchPart
       const visee = prises.reduce(avecSource, nue);
       const modulation = modulee(visee);
       if (!modulation) return { siennes: 0, ...(fige ? { emporter: 0 } : {}) };
-      const issues = issuesDistinctes(issuesPesees(visee, modulation, p.base, cat).map(({ jet: t, paires }) => ({ jet: jetDeLOpposition(p, drDuJetDeCascade(p, t), cat), paires })));
+      const issues = issuesDistinctes(issuesPesees(visee, modulation, p.base, cat).map(({ jet: t, paires }) => ({ jet: jetDeLOpposition(p, drDuJetDeCascade(p, t, undefined, cat), cat), paires })));
       const siennes = reussies(issues, (t) => auDRRequis(t, requis));
       if (!fige) return { siennes };
       const { aT } = fige;
       const adverses = tombe || aT.forcee || aT.sansDe || jetFigeRevele(s, JET_FIGE.cascade(step)) ? issueTombee(aT) : issuesDistinctes(issuesDuRejet(aT, cat));
-      return { siennes, emporter: partDesPaires(issues, adverses, (a, b) => auDRRequis(opposedCascadeRoll(a.jet, { ...fige, aT: b.jet }, p.target, p.base), requis)) };
+      return { siennes, emporter: partDesPaires(issues, adverses, (a, b) => auDRRequis(opposedCascadeRoll(a.jet, { ...fige, aT: b.jet }, p.target, p.base, cat), requis)) };
     },
   };
 }

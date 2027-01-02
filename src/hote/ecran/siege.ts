@@ -1,6 +1,8 @@
 import { cleDuGeste, VERBE_DE_CHOIX, refusDuSiege, humanizeRefus } from '../../noyau/index';
 import type { AxeDuChoix, FenetreAChoix, Jeu } from '../../noyau/index';
 import type { Bouton, Element, Jeu as JeuDeLHote } from '../elements';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** L'élément `e` refait par `f`, ses enfants d'abord (les éléments d'une entité, les valeurs d'un choix, les éléments
  *  des points d'un plan, ceux de sa `page`), à toute profondeur. */
@@ -27,21 +29,21 @@ export function choixPortes(elements: readonly Element[]): Set<string> {
 
 /** Le refus du siège local pour le jeu `jeu` (`refusDuSiege`) : celui de son verbe, le premier d'une suite ; `null`
  *  pour un jeu de l'hôte. */
-function refusDuSiegeAuJeu(etat: Jeu, jeu: JeuDeLHote): string | null {
-  if ('type' in jeu) return humanizeRefus(refusDuSiege(etat, jeu));
-  return 'suite' in jeu ? jeu.suite.reduce<string | null>((r, a) => r ?? humanizeRefus(refusDuSiege(etat, a)), null) : null;
+function refusDuSiegeAuJeu(etat: Jeu, jeu: JeuDeLHote, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if ('type' in jeu) return humanizeRefus(refusDuSiege(etat, jeu), cat);
+  return 'suite' in jeu ? jeu.suite.reduce<string | null>((r, a) => r ?? humanizeRefus(refusDuSiege(etat, a), cat), null) : null;
 }
 
 /** L'élément `e` refusé d'abord au siège local qui ne joue pas son geste (`refusDuSiege`, #5298), comme son clic : un
  *  bouton, par son jeu ; un formulaire, par son verbe et ses saisies fixes à leur position ; un choix dont le siège
  *  refuse toutes les valeurs, par ce refus. */
-export function auSiege(etat: Jeu, e: Element): Element {
+export function auSiege(etat: Jeu, e: Element, cat: Catalogue = catalogueDuProcessus()): Element {
   switch (e.type) {
-    case 'bouton': return { ...e, refus: refusDuSiegeAuJeu(etat, e.jeu) ?? e.refus };
-    case 'formulaire': return { ...e, refus: humanizeRefus(refusDuSiege(etat, { type: e.verbe, args: e.champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined)) })) ?? e.refus };
+    case 'bouton': return { ...e, refus: refusDuSiegeAuJeu(etat, e.jeu, cat) ?? e.refus };
+    case 'formulaire': return { ...e, refus: humanizeRefus(refusDuSiege(etat, { type: e.verbe, args: e.champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined)) }), cat) ?? e.refus };
     case 'choix':
     case 'liste': {
-      const refus = e.valeurs.map((v) => refusDuSiegeAuJeu(etat, v.jeu));
+      const refus = e.valeurs.map((v) => refusDuSiegeAuJeu(etat, v.jeu, cat));
       const commun = refus.length && refus.every((r) => r !== null) ? refus[0] : null;
       return { ...e, refus: commun ?? e.refus };
     }

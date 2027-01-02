@@ -197,7 +197,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const active = battle && activeCombatant(battle);
       const cat = get().catalogue;
       const cout = entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage;
-      if (!battle || battle.over || !active || cout === undefined || refusDAcheterUneAction(battle, active, cat) || spendableAdvantage(battle, active) < cout) return;
+      if (!battle || battle.over || !active || cout === undefined || refusDAcheterUneAction(battle, active, cat) || spendableAdvantage(battle, active, cat) < cout) return;
       const prix = campSpend(get, active, cout);
       active.sansGainDElan = 'tour';
       rendreLAction(active, 'action-supplementaire', { actionAchetee: true });
@@ -227,7 +227,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const lignes = depenseDeDetermination(porteur, option, etat, s.gameTime, s.catalogue, !!etendu);
       if (!lignes) return; // rien à lever : le point n'est pas débité
       gacherLaVisee(s.battle, porteur, 'autre', s.catalogue);
-      const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur) : null;
+      const jet = option === 'immuniserALaPsychologie' ? jetImmunise(get(), porteur, s.catalogue) : null;
       set({ ...jet?.patch, ...etendu, ...touchActors(get()) });
       journaliser(get, set, lignes, 'information', { actorId: porteur.id, entite: entiteDAction(actionDuVerbe(s.catalogue, option)) });
       for (const l of lignes) if (l.sorte === 'fait' && l.fait.genre === 'reserve') corrompreParLaChance(get, set, porteur, l.fait);

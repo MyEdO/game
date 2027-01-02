@@ -48,7 +48,7 @@ import { emptyScene } from './monde/sceneNeuve';
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
 const ARME = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
-const beni = (dieu: string) => [{ talentId: 'beni', spec: dieu, times: 1 }] as Combatant['talents'];
+const beni = (dieu: string) => [{ id: 'beni', spec: dieu, times: 1 }] as Combatant['talents'];
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });

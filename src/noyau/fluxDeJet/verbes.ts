@@ -175,7 +175,7 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
     if (!slot || !actor) return null;
     const cat = catalogueDu(s);
     const jet = slot.sansMalus && jetAVenir(spec, s, slot, actor, p, get as Get);
-    const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0), cat) : null;
+    const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0, undefined, 0, getTestPolicy(cat)), cat) : null;
     return { porteur: actor.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : []), ...(slot.effort ? [sourceDeLEffort(slot.effort, cat)] : []), ...(slot.avantageAchete ? [sourceDeLAvantageAchete(cat)] : [])] };
   },
   reverseAvailable(get, pid) {
@@ -190,7 +190,7 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
     const s = get(); const p = pendingOf(spec, s); if (!p) return null;
     const slot = slotLu(spec, get, p, pid); if (!slot) return null;
     const voie = voieDInversion(spec, s, get, p, slot);
-    return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy);
+    return typeof voie === 'string' ? null : engineReversePreview(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, voie.evaluer, voie.policy, catalogueDu(s));
   },
 });
 
@@ -290,7 +290,7 @@ export const influencesSurLeJet = <P extends PendingBase, Slot extends PendingBa
     const { s, p, loc } = vise;
     const voie = voieDInversion(spec, s, get, p, loc.slot); if (typeof voie === 'string') return;
     const jeton: Applique = [];
-    const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, jeton, voie.evaluer, voie.policy); if (!tr) return;
+    const tr = applyReverse(voie.actor, voie.q, voie.cur.roll, voie.cur.cible, jeton, voie.evaluer, voie.policy, s.catalogue); if (!tr) return;
     if (jeton.length) get().ecrireAuJournal(jeton);
     const ev = voie.evaluerLaRangee(tr); if (!ev) return;
     const patch = auChefDeGuerre(get, loc.slot, voie.actor, () => { if (ev.issue?.success) marquerLeChefDeGuerre(get, set, voie.actor.id, voie.q); return ev.patch(); });
@@ -327,12 +327,12 @@ export const issuesDuJet = <P extends PendingBase, Slot extends PendingBase>(spe
       const jet = jetDuDe(spec, s, loc.slot, actor, p);
       const policy = spec.die?.policy?.(s, p);
       if (fixed) {
-        const tr = jet ? sousLesPrises(spec, s, loc.slot, p, get, () => jeterLeDe(jet, r, cur.cible, cur.base, policy)) : evaluateTest(r, cur.cible, cur.base, policy);
+        const tr = jet ? sousLesPrises(spec, s, loc.slot, p, get, () => jeterLeDe(jet, r, cur.cible, cur.base, policy, s.catalogue)) : evaluateTest(r, cur.cible, cur.base, policy, s.catalogue);
         return ecrireLeDe(spec, s, loc.slot, actor, get, tr, p);
       }
-      if (r > maxForcedRoll(cur.cible.valeur, policy)) return null;
+      if (r > maxForcedRoll(cur.cible.valeur, policy, s.catalogue)) return null;
       const floor = dieFloor(spec, loc.slot, actor, p);
-      const tr = jet ? reussiteForcee(jet, r, cur.cible, { plancher: floor }, cur.base, policy) : evaluateTest(r, cur.cible, cur.base, policy);
+      const tr = jet ? reussiteForcee(jet, r, cur.cible, { plancher: floor }, cur.base, policy, s.catalogue) : evaluateTest(r, cur.cible, cur.base, policy, s.catalogue);
       if (actor && jet && !('puissance' in jet.teste)) marquerLeChefDeGuerre(get, set, actor.id, jet.teste); // un dé choisi n'est pas observé
       return spec.die?.resilience ? spec.die.resilience(s, loc.slot, actor, get, tr, p) : ecrireLeDe(spec, s, loc.slot, actor, get, tr, p);
     };

@@ -45,6 +45,7 @@ import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { tuSi } from '../engine/ruleRefs';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -57,15 +58,15 @@ export function drinkerCtx(s: EtatDuLieu, hero: Combatant): ConditionCtx {
 /** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
  *  (`joue`) sauté et chaque `choix` par toutes ses options : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
  *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
-function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
+function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean, cat: Catalogue = catalogueDuProcessus()): GameOp[] | null {
   const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
-    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues, joue));
+    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues, joue, cat));
     return parts.some((p) => p == null) ? null : parts.flatMap((p) => p!);
   };
   switch (f.kind) {
     case 'effet': return f.effet.type === 'ops' ? f.effet.ops : null;
     case 'sequence': return de(f.etapes);
-    case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
+    case 'si': return de([evalCondition(f.condition, cc, cat) ? f.alors : f.sinon]);
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de(f.options.map((o) => o.flow));
     case 'repartition': return de([f.effects]);
@@ -77,7 +78,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
 /** Les ops que le Flow `flow` d'un consommable poserait à `patient` (`opsAtteintes`), selon l'issue de ses Tests. */
 export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flow, issues: 'reussite' | 'toutes'): GameOp[] | null {
   const cc = drinkerCtx(s, patient);
-  return opsAtteintes(flow, cc, issues, (test) => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue);
+  return opsAtteintes(flow, cc, issues, (test) => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue, catalogueDu(s));
 }
 
 /** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
@@ -117,11 +118,11 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
 
 /** La Compétence qu'exige la première branche de `f` que `cc` ferme sans rien poser à la place, `undefined` sans elle.
  *  MSRC 09 l.11, l.15, l.19 */
-function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { kind: 'skill' }> | undefined {
-  if (f.kind === 'sequence') return f.etapes.map((x) => competenceManquante(x, cc)).find((x) => x);
+function competenceManquante(f: Flow, cc: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): Extract<Condition, { kind: 'skill' }> | undefined {
+  if (f.kind === 'sequence') return f.etapes.map((x) => competenceManquante(x, cc, cat)).find((x) => x);
   if (f.kind !== 'si') return undefined;
-  if (evalCondition(f.condition, cc)) return competenceManquante(f.alors, cc);
-  return f.sinon ? competenceManquante(f.sinon, cc) : f.condition.kind === 'skill' ? f.condition : undefined;
+  if (evalCondition(f.condition, cc, cat)) return competenceManquante(f.alors, cc, cat);
+  return f.sinon ? competenceManquante(f.sinon, cc, cat) : f.condition.kind === 'skill' ? f.condition : undefined;
 }
 
 /** Refus d'user de `item` dans son usage `vise`, sinon la première forme de sa fiche : au-delà de ses jours de garde, une forme
@@ -150,7 +151,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   if (perime) return perime;
   const dose = doseDe(s, item, vise);
   if (dose && doseDejaPrise(patient, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(patient), objet: dataLabel(item.label), periode: dose.periode };
-  const competence = competenceManquante(flow, drinkerCtx(s, patient));
+  const competence = competenceManquante(flow, drinkerCtx(s, patient), catalogueDu(s));
   if (competence) return { motif: 'preparationSansCompetence', objet: dataLabel(item.label), competence: { id: competence.id, ...(competence.spec ? { spec: competence.spec } : {}) } };
   if (flow === USAGE_D_UNE_QUALITE) return s.battle ? null : { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   if (opsDeLUsage(s, patient, flow, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
@@ -179,7 +180,7 @@ export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, her
   const brut = usageBrutDe(item, catalogueDu(s), vise);
   if (brut && item.spec && unitesDeLObjet(item) < brut.unites) return { motif: 'composantManquant', qui: nomDe(hero), objet: { id: brut.produit }, creatures: [item.spec], unites: brut.unites };
   if (usagePayeDuMouvement(item, resoudre)) {
-    const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
+    const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero, catalogueDu(s)) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
     if (refus) return refus;
   }
   const demande = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage ?? 1;

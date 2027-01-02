@@ -27,7 +27,7 @@ function wizardWithSecondeVue(): Combatant {
   w.skills.push({ id: 'focalisation', spec: 'cieux', advances: 30 } as never); // domaine du sort de test (arc-de-t-essla)
   w.skills.push({ id: 'perception', advances: 60 } as never); // très haut : Facile (+40) quasi certaine
   w.characteristics = { ...w.characteristics, intelligence: 80, 'force-mentale': 80 };
-  w.talents = [...w.talents, { talentId: 'seconde-vue', times: 1 }];
+  w.talents = [...w.talents, { id: 'seconde-vue', times: 1 }];
   return w;
 }
 
@@ -116,7 +116,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   it('SANS le Talent Seconde vue : jamais révélé (aucun Test tenté)', () => {
     reglerLaPartie('vents-tourbillonnants', 'scene');
     const w = wizardWithSecondeVue();
-    w.talents = w.talents.filter((t) => t.talentId !== 'seconde-vue');
+    w.talents = w.talents.filter((t) => t.id !== 'seconde-vue');
     banc.setState({ party: [w] });
     banc.getState().lancerLaScene(testScene());
     for (let seed = 1; seed <= 10; seed++) {

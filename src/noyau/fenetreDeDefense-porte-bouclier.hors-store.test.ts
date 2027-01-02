@@ -44,7 +44,7 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
   seedBattleRng(7);
   const ennemi = mk('e', 'ennemis', { x: 1, y: 0 }, [epee]);
   const heros = mk('h', 'groupe', { x: 0, y: 0 }, [epee, bouclier], {
-    talents: [{ talentId: 'porte-bouclier', times }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
+    talents: [{ id: 'porte-bouclier', times }], advantage: elanFixe(projete), usedShieldReactionRound: dejaUtilise,
   } as Partial<Combatant>);
   const battle = {
     combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],

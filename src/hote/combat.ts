@@ -47,6 +47,7 @@ import { bouton, choix, type Bouton, type Choix } from './elements';
 import { titre, type RecitEnScene, type ZonesDuRecit } from './recit';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { choisirSansJoueur, rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`ChargeDAttaque.coup`), dont les incidents disent ce qui a porté le coup sur sa
@@ -147,13 +148,13 @@ const ligne = (n: number, largeur: number, y: number) => (i: number) => ({ x: 1 
  *  noyau oriente les rangs du groupe face à l'adversaire (`formationDeCombat`) ou garde sa file en l'absence de rang.
  *  Une `lisiere` entoure l'arène de son décor
  *  extérieur (`avecLaLisiere`), semé à son entrée en jeu (`sceneEnJeu`). MyEdO/game#5786 MyEdO/game#6441 MyEdO/game#6459 */
-export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat): Scene {
+export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire, lisiere }: CampsDuCombat, cat: Catalogue = catalogueDuProcessus()): Scene {
   const allie = (a: Adversaire) => a.camp === 'groupe';
   const allies = adversaires.filter(allie).length;
   const ennemis = adversaires.length - allies;
   const largeur = Math.max(6, Math.max(effectif, ennemis, allies) * 2);
   const hauteur = ECART + effectif + 2;
-  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, ambientLight: lumiere, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
+  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, ambientLight: lumiere, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } }, cat);
   const auNord = ligne(ennemis, largeur, 1);
   const devantLeGroupe = ligne(allies, largeur, ECART);
   const rang = { allie: 0, ennemi: 0 };
@@ -164,7 +165,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
       : { ...a, pos: auNord(rang.ennemi++), facing: a.facing ?? 'S' }) as AuthoredEnemy),
     ...(victoire ? { onVictory: victoire } : {}),
   }]);
-  return lisiere ? avecLaLisiere(posee, lisiere) : posee;
+  return lisiere ? avecLaLisiere(posee, lisiere, cat) : posee;
 }
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
@@ -324,7 +325,7 @@ export interface BilanDesCombats { combats: number; victoires: number; defaites:
 
 /** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
  *  catalogue `cat`. MyEdO/game#6546 */
-export function bilanDesCombats(issues: readonly Pick<IssueDuCombat, 'issue' | 'combattants'>[], cat?: Catalogue): BilanDesCombats {
+export function bilanDesCombats(issues: readonly Pick<IssueDuCombat, 'issue' | 'combattants'>[], cat: Catalogue = catalogueDuProcessus()): BilanDesCombats {
   const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
   const compte = { victoire: 'victoires', defaite: 'defaites', fuite: 'defaites', impasse: 'impasses' } as const;
   for (const issue of issues) {

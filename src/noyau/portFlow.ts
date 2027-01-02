@@ -428,7 +428,7 @@ function genererLAchatAuPort(s: EtatDeLEtal, { porteurId, cargoId, want, basePri
   const { drDuVendeur, drDeLAcheteur } = drDesCampsALAchat(want < offre.enc, offre.surplus, s.catalogue);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), cargoId, 'marchandeur de l’achat');
-    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, drDeLAcheteur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur), label, drDeLAcheteur) };
+    const meta = { ...achat, merchantNegotiator: negociateur, drDuVendeur, drDeLAcheteur, opposed: oppositionDuMarchand(bumpSL(jet, drDuVendeur, undefined, s.catalogue), label, drDeLAcheteur) };
     const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best));
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatAuPort(get(), meta), t('port.actionBuy'));
     else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(PORT_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));
@@ -509,7 +509,7 @@ function issueDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: Cascade
 /** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état ; avec l'`opposition` du Marchandage pas
  *  encore joué, elle le propose. MDG 81 l.78 */
 const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueDuNegoce, opposition?: CascadeStepMeta) =>
-  etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue), opposition);
+  etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue), opposition, undefined, catalogueDu(s));
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta` ; annulée, la conclusion au prix d'offre,
  *  au marchandeur `porteur`, la remplace. MDG 81 l.78-90 */
@@ -972,7 +972,7 @@ export const TABLES = {
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
-        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
+        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half, get().catalogue), t('port.buyerSearch')));
       }
       return {};
     },

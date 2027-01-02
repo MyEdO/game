@@ -28,7 +28,7 @@ describe('les Tests de la donnée et les lignes « Tests » se rencontrent', () 
     const cat = composer(BIBLIOTHEQUE, { regles: {}, coeur });
     const talent = cat['talents.json'].find((t: { id: string }) => t.id === talentId)!;
     const vises = SUJETS.filter((q) => q.contexte === contexte
-      && talent.test?.matches.some((m: Parameters<typeof matchApplies>[0]) => matchApplies(m, combattantDeTest({}), { talentId }, q, () => false, cat)));
+      && talent.test?.matches.some((m: Parameters<typeof matchApplies>[0]) => matchApplies(m, combattantDeTest({}), { id: talentId }, q, () => false, cat)));
     expect(vises.length).toBeGreaterThan(0);
   });
 });

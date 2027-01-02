@@ -262,7 +262,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 65 l.9)', () => 
     const H = combatants.find((c) => c.camp === 'groupe')!;
     const E = combatants.find((c) => c.camp === 'ennemis')!;
     if (elanDeLAttaquant) {
-      H.talents = [...(H.talents ?? []), { talentId: VOL_D_AVANTAGE, times: 1 }];
+      H.talents = [...(H.talents ?? []), { id: VOL_D_AVANTAGE, times: 1 }];
       poserLElan(E, elanDeLAttaquant);
     }
     const defense = { label: 'Défense', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: verdictFixe(true), sl: drFixe(3), mods: [], mode: parade ? 'parade' : 'esquive' };

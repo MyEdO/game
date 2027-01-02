@@ -25,7 +25,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
   function terrain() {
     banc.getState().ensemencerLeTirage(1);
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    h.talents = [{ talentId: 'battement', times: 1 }, { talentId: 'distraire', times: 1 }] as Combatant['talents'];
+    h.talents = [{ id: 'battement', times: 1 }, { id: 'distraire', times: 1 }] as Combatant['talents'];
     banc.setState({ party: [h] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');

@@ -62,7 +62,7 @@ const porteur = (banc: Banc) => (banc.getState().battle?.combatants ?? banc.getS
 const user = (banc: Banc) => ditParLeGeste(banc, () => banc.actions.utiliserLObjet('objet')).refus;
 /** Tranche par `cle` les choix offerts, et rend les genres d'étape parcourus. */
 const trancher = (banc: Banc, cle: string): string[] => draineCascade(banc.getState, 20, undefined, () => cle);
-const botte = (banc: Banc): boolean => !!porteur(banc).activeEffects?.some((e) => e.grantedTalent?.talentId === TALENT);
+const botte = (banc: Banc): boolean => !!porteur(banc).activeEffects?.some((e) => e.grantedTalent?.id === TALENT);
 
 describe('le pouvoir au choix du porteur', () => {
   it('en combat, la branche retenue confère son Talent jusqu’à la fin du Tour du porteur, et le pouvoir se recharge', () => {

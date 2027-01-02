@@ -40,6 +40,7 @@ import {
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue, toujoursEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie/appels';
 import { isOutOfAction } from '../engine/poseDesEtats';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type RenduDef = EntreeDuDataset<'rendus'>;
 type DomainData = EntreeDuDataset<'domains'>;
@@ -422,8 +423,8 @@ function caseCentrale(cases: readonly CaseDEffet[]): CaseDEffet {
 
 /** Les zones des gardes que portent les combattants debout (`arrowWard`, `domeWard`), chacune centrée sur son porteur.
  *  LDB 47 l.354, l.408 */
-const zonesDesGardes = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>): BattleZone[] =>
-  (battle?.combatants ?? []).flatMap((c) => (!c.pos || isOutOfAction(c) ? [] : effetsAgissants(c).flatMap((e): BattleZone[] => {
+const zonesDesGardes = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, cat: Catalogue = catalogueDuProcessus()): BattleZone[] =>
+  (battle?.combatants ?? []).flatMap((c) => (!c.pos || isOutOfAction(c, cat) ? [] : effetsAgissants(c).flatMap((e): BattleZone[] => {
     const garde = e.domeWard ?? e.arrowWard;
     return garde ? [{
       id: `garde/${c.id}/${e.source?.id ?? e.label}`, label: e.label, duration: e.duration, altitude: c.altitude, source: e.source,
@@ -433,7 +434,7 @@ const zonesDesGardes = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>): Battl
 
 /** Les zones qui durent de `etat` (`zonesEnJeu`, `zonesDesGardes`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
 export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): ZoneQuiDure[] {
-  return zonesQuiDurent([...zonesEnJeu(etat), ...zonesDesGardes(etat)], caseDeZoneEnVue(etat), catalogueDu(etat));
+  return zonesQuiDurent([...zonesEnJeu(etat, catalogueDu(etat)), ...zonesDesGardes(etat, catalogueDu(etat))], caseDeZoneEnVue(etat), catalogueDu(etat));
 }
 
 /** Ce qui s'étend au sol de `etat`, à sa teinte : chaque zone qui dure (`zonesQuiDurentEnVue`), et celle que vise le geste d'un adversaire (`EtatDeJeu.actorAoe`, `null`). */

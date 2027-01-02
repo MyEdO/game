@@ -125,7 +125,7 @@ function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): 
 /** Les `issues` d'un jet fait avec `arme`, ses Tests ratés au DR que ses Qualités leur donnent. LDB 60 l.58 */
 function issuesDeLArme(issues: readonly PartDuDe[], arme: Weapon | undefined, cat: Catalogue): readonly PartDuDe[] {
   const dr = sommeDesModificateursDR(lignesDuTestRateALObjet(arme, false, cat));
-  return dr ? issues.map(({ issue, part }) => ({ issue: issue.success ? issue : bumpSL(issue, dr, getTestPolicy(cat)), part })) : issues;
+  return dr ? issues.map(({ issue, part }) => ({ issue: issue.success ? issue : bumpSL(issue, dr, getTestPolicy(cat), cat), part })) : issues;
 }
 
 /** Les défenses de `cible` contre l'arme de mêlée `weapon` : la Parade et l'Esquive qui lui restent, à leur cible modifiée.

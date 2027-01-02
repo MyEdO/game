@@ -46,7 +46,7 @@ export function momentsDeLaSemaine(s: Partie, { entrees }: Pick<SemaineVecue, 'e
   for (const e of lues) {
     if (e.sorte !== 'fait' || e.fait.genre !== 'mutation' || e.fait.valeur <= 0 || !vivants.includes(e.fait.cible)) continue;
     const { cible } = e.fait;
-    mutations.set(cible, { nom: e.nom, dits: [...mutations.get(cible)?.dits ?? [], redigerLEntree(e)!] });
+    mutations.set(cible, { nom: e.nom, dits: [...mutations.get(cible)?.dits ?? [], redigerLEntree(e, s.catalogue)!] });
   }
   // Un quartier pris et repris dans la semaine ne se dit que d'où il en est.
   const prises = [...new Map(tours.flatMap((e) => (e.fait.genre === 'prise' ? [[e.fait.lieu.id, { f: e.fait }] as const] : []))).values()];

@@ -41,6 +41,7 @@ import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
 import { t } from '../i18n';
+import { effectiveMovement } from './encumbrance';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
@@ -110,8 +111,8 @@ export const TRAVEL_DEFAULTS = {
 
 /** Vitesse du groupe à pied (km/h) : `slowestMovement` (LDB 51 l.193) appliqué aux membres qui
  *  MARCHENT pour le voyage — les vivants. */
-export function partyWalkSpeed(party: Combatant[]): number {
-  return slowestMovement(party.filter((c) => !c.dead));
+export function partyWalkSpeed(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
+  return slowestMovement(party.filter((c) => !c.dead), (c) => effectiveMovement(c, cat));
 }
 
 /** Vitesse de voyage (km/h) selon le mode. `movementOverride` : le modèle rapide ou lent (LDB 51 l.178). `allure` (règle
@@ -125,7 +126,7 @@ export function travelSpeed(
   // résolue par `voyageEnMer/`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
   if (mode === 'mer') return 0;
   if (mode === 'pied') {
-    const walk = movementOverride ?? partyWalkSpeed(party);
+    const walk = movementOverride ?? partyWalkSpeed(party, cat);
     const cap = regle('voyage-allures', cat) ? lameLedCapKmh(party, possessions, cat) : null;
     return cap == null ? walk : Math.min(walk, cap);
   }
@@ -205,7 +206,7 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
  *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.65), puis `pctDuNegociateur`
  *  (LDB 10 l.814 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
-export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): number {
+export function prixParPassager(tarif: TarifDePassage, classeId: string, cat: Catalogue, issue?: BargainOutcome): number {
   const classe = classeRetenue(tarif, classeId);
   const plein = tarif.price[classe]!;
   if (!issue?.won) return Math.ceil(plein);
@@ -217,9 +218,9 @@ export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?:
 
 /** Coût d'un passage payant : le prix par passager (`prixParPassager`) × la somme des `parts` de place, en pour cent,
  *  de chaque passager, arrondi au sou supérieur ; sans passager, une place pleine. LDB 51 l.172, l.178 */
-export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], issue?: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): Money {
+export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], cat: Catalogue, issue?: BargainOutcome): Money {
   const pourCent = parts.length ? parts.reduce((a, b) => a + b, 0) : 100;
-  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue, cat) * pourCent) / 100));
+  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, cat, issue) * pourCent) / 100));
 }
 
 /** Fatigue d'Encombrement d'une journée de route (`travelFatigue`) : États Exténué selon le palier de

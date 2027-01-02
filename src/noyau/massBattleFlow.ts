@@ -284,8 +284,8 @@ export function postesDeBataille(mb: MassBattleState, cat: Catalogue = catalogue
 }
 
 /** Les PJ qui se postent, aucun hors de combat (`isOutOfAction`) : en préparation, tous ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
-export const herosQuiSePostent = (mb: MassBattleState, party: readonly Combatant[]): Combatant[] =>
-  (mb.phase === 'prep' ? party : herosLibres(mb, party)).filter((h) => !isOutOfAction(h));
+export const herosQuiSePostent = (mb: MassBattleState, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] =>
+  (mb.phase === 'prep' ? party : herosLibres(mb, party)).filter((h) => !isOutOfAction(h, cat));
 
 /** Le Personnage peut-il TENTER le Test de cette action de bataille ? La lame qu'elle exige, les deux compétences d'un Test
  *  combiné, l'une des compétences au choix sinon. LDB 09 l.30, LDB 12 l.202-206, ADE II 28 l.19, ADE II 29 l.209. */
@@ -495,7 +495,7 @@ function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): B
 function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, tenue: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de tenue');
-  const o = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la tenue');
+  const o = garanti(oppositionDeLEtape(step, step.result, cat), step.id, 'opposition de la tenue');
   const jet = { sl: tenue.result.sl, roll: tenue.result.roll, enemySL: o.defender.sl - o.attacker.sl };
   const applied = applyHoldResolution(garanti(get().massBattle, step.id, 'bataille de la tenue'), scene, jet, participantsDuJet(tenue), get().forgerUnId, cat);
   set({ massBattle: applied.mb });

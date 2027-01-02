@@ -8,7 +8,7 @@ import { contenu } from '../contenu';
 afterEach(fermerLaTable);
 
 describe('les bornes de sortie sur `ecuries-clayonnage`', () => {
-  it('nouvelle, jouer, vue, offres, carte, cases, fiche et journal tiennent leurs bornes', { timeout: 240_000 }, () => {
+  it('nouvelle, jouer, vue, offres, carte, cases, fiche et journal tiennent leurs bornes', () => {
     lesBornesDuCombat(table(undefined, contenu.scenarios), 'ecuries-clayonnage');
   });
 });

@@ -193,9 +193,9 @@ export function rattraperLeCoup(s: Jeu & Partial<CatalogueDeLaPartie>, suite: Ex
 }
 
 /** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux de `rayonM` mètres au tir. VDM 69 l.50 */
-export function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon, rayonM: number): Combatant[] {
+export function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon, rayonM: number, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   if (weapon.type !== 'distance') return [assaillant];
-  return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteur.altitude, porteeEnCases(rayonM, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead) : [];
+  return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteur.altitude, porteeEnCases(rayonM, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead, undefined, cat) : [];
 }
 
 /** Ce que le plan des Blessures critiques d'un coup lit — arme ou Projectile. */
@@ -374,7 +374,7 @@ export function faitsAuJet(
   const touche = toucheAuJet(s, { attacker: attaquant, target: cible, weapon: arme, attaque: arme.type === 'melee' ? 'melee' : 'distance', res: jete, differe });
   const res = coupAApplique(touche.res, grapple, cible);
   if (touche.suspendu || (localisationATirer(res) && !res.autoKill)) {
-    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, opposant, etatDAvantage(s.battle, attaquant, opposant), differe, cat).faits;
+    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, opposant, etatDAvantage(s.battle, attaquant, opposant, cat), differe, cat).faits;
     const { lieu, lieuATirer } = compteDuCoup(res, arme, attaquant, cible, 0, cat);
     return [...(res.hit && !lieuATirer ? [localisation(lieu)] : []), ...avantage];
   }

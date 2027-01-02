@@ -280,7 +280,7 @@ export const joursParEtapeDe = (map: WorldMap | null, route: MapRoute, cat: Cata
     ?? (route.etapes !== undefined && regle('voyage-etapes-duree', cat) ? dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) : undefined);
 
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
-export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs));
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs), catalogueDu(s));
 
 /** La route `route` prise à travers champs. */
 const aTraversChamps = (route: MapRoute): MapRoute => ({ ...route, horsPiste: true });
@@ -444,7 +444,7 @@ export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageu
  *  déjà faite du jour (`hoursTravelledToday`), sa coque de descente (`coqueDeDescente`), ses
  *  bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, les vivants de son effectif pour passagers et pour payeurs sa
- *  cotisation (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.18). Le billet en main et les marchandages sont ceux de leur
+ *  cotisation. Le billet en main et les marchandages sont ceux de leur
  *  compagnie (`Compagnie.billet`, MyEdO/game#6406). Le passage se paie par passager, à sa part (`partsDuPassage`). Les péages et les octrois s'y ajoutent (`peagesDuTrajet`), et qui marche ou chevauche sans
  *  pouvoir les payer ni mener un véhicule les contourne (`contourne`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
  *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes, ou, hors des routes, aux marches qu'il demande (`enPleineNature`). MyEdO/game#7014 ; DSLF 108 l.5. `aPied` : la vitesse à pied de ces
@@ -486,10 +486,10 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
     voyageurs: passagers, coque: coqueFluviale ?? (navire && { creatureId: navire.vehicleId }),
     passage: passagePayant, faction: compagnie?.faction,
   });
-  const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
+  const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie, cat) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
-  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue, cat) : null;
+  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), cat, achat.issue) : null;
   const aSec = (!cost || !toBrass(cost)) && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && (!!bateau || partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule')); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;

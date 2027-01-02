@@ -303,7 +303,7 @@ describe('ensureDefaultLoadout', () => {
     const secondaires = (c: Combatant) => { ensureDefaultLoadout(c, CAT); return c.loadouts!.map((l) => [l.main, l.secondaire]); };
     expect(secondaires(hero(armes()))).toEqual([['e', undefined], ['p1', undefined]]);
     expect(secondaires(hero([...armes(), w('g', 'Main gauche', { hands: 1, damage: { plusBF: true, flat: 1 }, qualities: [{ id: 'defensive' }] })]))).toEqual([['e', 'g'], ['p1', undefined]]);
-    expect(secondaires({ ...hero(armes()), talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as Combatant)).toEqual([['e', 'd'], ['p1', 'p2']]);
+    expect(secondaires({ ...hero(armes()), talents: [{ id: 'maniement-de-deux-armes', times: 1 }] } as Combatant)).toEqual([['e', 'd'], ['p1', 'p2']]);
   });
 
   it('un porteur d’arme a deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {

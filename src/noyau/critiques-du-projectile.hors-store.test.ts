@@ -72,7 +72,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     const { mage, cible } = carreauEnCombat();
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
-    if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
+    if (chanceux) cible.talents = [...(cible.talents ?? []), { id: 'chanceux', times: 1 }] as never;
     const res = evaluateMissile(mage, cible, SORT, incantationCritique);
     banc.getState().ensemencerLeTirage(2);
     applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, choix);
@@ -199,7 +199,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     banc.recomposer(CAT_AA);
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
-    cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
+    cible.talents = [{ id: 'chanceux', times: 1 }] as never; // AA 45 l.45
     poserLesBlessures(cible, blessuresDeBase(20, 2, cible));
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     const emis: (number | undefined)[] = [];

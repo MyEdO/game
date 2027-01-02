@@ -56,7 +56,7 @@ const fin = () => finalizeBattle(() => banc.getState(), banc.setState);
 
 function combat(): string {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-  hero.talents.push({ talentId: 'magie-mineure', times: 1 });
+  hero.talents.push({ id: 'magie-mineure', times: 1 });
   hero.spells = [];
   banc.setState({ battle: null, party: [hero], pendingCascade: null, pendingRoundStart: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
@@ -327,7 +327,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
 
   const heros = (): Combatant => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    h.talents.push({ talentId: 'magie-mineure', times: 1 });
+    h.talents.push({ id: 'magie-mineure', times: 1 });
     h.spells = [];
     h.spells = learnableSpells(h).slice(0, 10).map((x) => x.spell.id); // au-delà des sorts inclus au Talent
     poserLInventaire(h, [...(h.items ?? []), { ...itemFromTrappingById('fausse-jambe', idsDeTest)!, equipped: true }]);

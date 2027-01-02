@@ -217,7 +217,7 @@ const TALENTS = [
 const TEMOIN: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST.composition), '5e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST_5E.composition),
 };
-const possede = (id: string, times = 1): Partial<Combatant> => ({ talents: [{ talentId: id, times }] });
+const possede = (id: string, times = 1): Partial<Combatant> => ({ talents: [{ id: id, times }] });
 
 describe('le DR d’un Talent à Condition juge le dé 5e et entre dans ses chances (CRB 024 l.61)', () => {
   const CHEVAUCHER = { porteur: 'h', teste: { skill: { id: 'chevaucher' } } } as const;

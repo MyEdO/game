@@ -47,7 +47,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     const { page, $ } = ouvrir(false);
     expect(page.textContent).toContain('Frappe l’isolé de dos');
     expect($('[data-id="modifier"]')).toBeNull();
-  }, 60_000);
+  });
 
   it('quitter la page se confirme tant qu’un atelier est ouvert (#2096)', () => {
     const { $ } = ouvrir(true);
@@ -66,7 +66,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     await new Promise((r) => setTimeout(r, 1000));
     expect([$('.gs-au-sommaire h2')!.textContent, document.activeElement === $('header input[type="search"]')]).toEqual(['Résultats', true]);
     expect(page.querySelector('.a-l-index')).toBeNull();
-  }, 60_000);
+  });
 
   it('un refus du dépôt se lit, l’atelier garde la saisie', async () => {
     const { page, $, ecrits, corriger } = ouvrir(true, 'le disque a changé');
@@ -74,7 +74,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(ecrits).toHaveLength(1);
     expect(page.textContent).toContain('le disque a changé');
     expect(($('[data-id="valeur/label"] input') as HTMLInputElement).value).toBe('Guet-apens');
-  }, 60_000);
+  });
 
   it('une fiche corrigée part au dépôt des projets livrés avec l’empreinte du fichier lu, et la page la relit', async () => {
     const { $, ecrits, corriger } = ouvrir(true, null, projetsServis());
@@ -83,7 +83,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);
     expect($('[data-id="enregistrer"]'), 'l’atelier fermé').toBeNull();
     expect($('.gs-au-sommaire [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
-  }, 60_000);
+  });
 
   it('sous la composition d’un projet, l’entrée de son livre se corrige puis se supprime au livre, celle de la base se refuse', async () => {
     const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as { choix: object }[];
@@ -104,5 +104,5 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     await new Promise((r) => setTimeout(r));
     expect(JSON.parse(ecrits[1]![1])).toEqual({ livre: {} });
     expect($('.gs-au-sommaire [data-id="doctrine-du-livre"]')).toBeNull();
-  }, 60_000);
+  });
 });

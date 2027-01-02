@@ -16,7 +16,7 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 const CAT = catalogueDuProcessus();
 const sorts = collectionDuCatalogue('spells', CAT);
 /** Un lanceur que `talents` font prier. */
-const lanceur = (...talents: { talentId: string; spec: string; times: number }[]): Combatant => combattantDeTest({ id: 'l', talents, traits: [], items: [], conditions: [] });
+const lanceur = (...talents: { id: string; spec: string; times: number }[]): Combatant => combattantDeTest({ id: 'l', talents, traits: [], items: [], conditions: [] });
 
 describe('les objets peints', () => {
   it('chaque action du combat a le sien', () => {
@@ -54,7 +54,7 @@ describe('les objets peints', () => {
   });
 
   it('une Prière prend la couleur du dieu que son lanceur prie, un aspect celle de son dieu', () => {
-    const couleur = (id: string, dieu: string, talentId = 'beni') => dessinDuSort(sorts.find((s) => s.id === id)!, lanceur({ talentId, spec: dieu, times: 1 }), CAT).split('/')[2];
+    const couleur = (id: string, dieu: string, talentId = 'beni') => dessinDuSort(sorts.find((s) => s.id === id)!, lanceur({ id: talentId, spec: dieu, times: 1 }), CAT).split('/')[2];
     const gods = collectionDuCatalogue('gods', CAT), de = (id: string) => gods.find((g) => g.id === id)!;
     const [benediction] = de('sigmar').blessings, [miracle] = de('ranald-le-joueur').miracles;
     expect(['sigmar', 'shallya'].map((d) => couleur(benediction, d))).toEqual(['sigmar', 'shallya'].map((d) => de(d).couleur));

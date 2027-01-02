@@ -25,7 +25,7 @@ const EQUIPAGE: readonly { role: RoleDeScenario; competence: [id: string, spec?:
 ];
 
 const equipage = (idNeuf: FabriqueDId, cat: Catalogue): Combatant[] =>
-  groupeDeScenario(idNeuf, ...EQUIPAGE.map((e) => e.role)).map((h, i) => {
+  groupeDeScenario(idNeuf, EQUIPAGE.map((e) => e.role), cat).map((h, i) => {
     const [id, spec] = EQUIPAGE[i].competence;
     renforcerCompetence(h, id, 30, spec, cat);
     return h;

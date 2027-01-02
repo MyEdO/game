@@ -248,7 +248,7 @@ describe('le conducteur attaqué en mêlée', () => {
   it.each([[4, { id: 'intuition' }], [0, undefined]])('à l’allure %i, l’IA feinte le cocher contre sa meilleure défense, celle des rênes comprise', (allure, prise) => {
     face(allure);
     lu('cocher').skills.push({ id: 'intuition', characteristic: 'initiative', advances: 20 });
-    lu(hero()).talents = [{ talentId: FEINTE, times: 1 }] as never;
+    lu(hero()).talents = [{ id: FEINTE, times: 1 }] as never;
     poserLElan(lu(hero()), 1);
     expect(feinteDeLIA(g(), lu(hero()), lu('cocher'), lu(hero()).weapons[0])).toEqual(prise);
   });

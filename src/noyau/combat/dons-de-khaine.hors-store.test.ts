@@ -69,7 +69,7 @@ function de(id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Comba
 function dresser(dons: string[], coeur: '4e' | '5e' = '5e'): void {
   banc = ouvrirLeBanc({ catalogue: coeur === '5e' ? composer(BIBLIOTHEQUE, { regles: { ...SANS_DEROUTE, yenlui: true }, coeur }) : catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), cadence: 'manuel' });
   [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
-  H.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
+  H.talents = [{ id: 'dons-de-khaine', times: 1 }];
   H.traits = dons.map((id) => ({ id }));
   E.characteristics = { ...E.characteristics, 'capacite-de-combat': 1, agilite: 1 };
   H.engagedWith = ['E']; E.engagedWith = ['H'];
@@ -311,7 +311,7 @@ describe('le yenlui', () => {
 
 it('l’IA d’un elfe noir invoque le Don que sa frappe vient d’ouvrir', () => {
   dresser([]);
-  E.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
+  E.talents = [{ id: 'dons-de-khaine', times: 1 }];
   E.traits = [{ id: 'toucher-de-khaine' }];
   E.characteristics = { ...E.characteristics, 'capacite-de-combat': 80 };
   H.characteristics = { ...H.characteristics, 'capacite-de-combat': 1, agilite: 1 };
@@ -325,7 +325,7 @@ it('l’IA d’un elfe noir invoque le Don que sa frappe vient d’ouvrir', () =
 
 it.each([[1, ['toucher-de-khaine'], 0, 2], [0, [], 0, 0]] as const)('en 4e, l’IA d’un PNJ paie son Don de sa Chance : %i Point', (points, attendus, reste, dr) => {
   dresser([], '4e');
-  E.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
+  E.talents = [{ id: 'dons-de-khaine', times: 1 }];
   E.traits = [{ id: 'toucher-de-khaine' }];
   E.fortune = points;
   E.characteristics = { ...E.characteristics, 'capacite-de-combat': 50 };
@@ -344,7 +344,7 @@ it.each(['H', 'F'] as const)('l’IA désigne au contact celui que la Main de Kh
   dresser([]);
   const F = de('F', 'groupe', 6, 6);
   for (const c of [H, F]) { c.characteristics = { ...c.characteristics, 'capacite-de-combat': 1, agilite: 1, 'force-mentale': c.id === faible ? 5 : 95 }; c.aiControlled = true; c.engagedWith = ['E']; }
-  E.talents = [{ talentId: 'dons-de-khaine', times: 1 }];
+  E.talents = [{ id: 'dons-de-khaine', times: 1 }];
   E.traits = [{ id: 'main-de-khaine' }];
   E.characteristics = { ...E.characteristics, 'capacite-de-combat': 80, agilite: 80 };
   E.engagedWith = ['H', 'F'];

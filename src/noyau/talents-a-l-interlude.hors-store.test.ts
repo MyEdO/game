@@ -77,7 +77,7 @@ function ouvert(talents: readonly (string | { id: string; spec: string })[], { c
   const lui = outiller(withBourseMoney(combattantDeTest({
     id: LUI, label: 'Lui', camp: 'groupe', progression: '5e', career, careerLevel: 1, xp: 1000, characteristics: { sociabilite: 40, intelligence: 40, dexterite: 40, force: 40, endurance: 40 },
     skills: [competence('charme', 'sociabilite'), competence('evaluation', 'intelligence'), competence('metier', 'dexterite', 'apothicaire')],
-    talents: talents.map((x) => (typeof x === 'string' ? { talentId: x, times: 1 } : { talentId: x.id, spec: x.spec, times: 1 })), ...plus,
+    talents: talents.map((x) => (typeof x === 'string' ? { id: x, times: 1 } : { id: x.id, spec: x.spec, times: 1 })), ...plus,
   } as never), { gold: 10, silver: 0, brass: 0 }, idsDeTest, CAT));
   const banc = ouvrirLeBanc({ catalogue: CAT, graine: 7376, desFixes: true, etat: { party: [lui], screen: 'interlude', bank: [] } });
   const lieu = (id: typeof VILLAGE, region: string) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, region: { id: region } });
@@ -252,7 +252,7 @@ describe('la Carrière et le lieu', () => {
       const offres = buildAdvancementView(banc.getState(), lui(banc)).aQuitter.map((o) => [o.cle, o.cout, o.refus?.motif]);
       const ecrites = capterLesEntrees(banc);
       banc.actions.quitterLeTalent(lui(banc).id as never, { id: id as never });
-      return { offres, xp: lui(banc).xp, tenus: lui(banc).talents.map((t) => t.talentId), faits: faitsDe(ecrites) };
+      return { offres, xp: lui(banc).xp, tenus: lui(banc).talents.map((t) => t.id), faits: faitsDe(ecrites) };
     };
     expect(quitter(AFFILIE, 150)).toMatchObject({ offres: [[AFFILIE, 100, undefined]], xp: 50, tenus: [RENTE], faits: expect.arrayContaining([expect.objectContaining({ genre: 'acquis', acquis: { quoi: 'talentQuitte', talent: { id: AFFILIE } } })]) });
     expect(quitter(AFFILIE, 50)).toMatchObject({ offres: [[AFFILIE, 100, 'pxInsuffisantsDuHeros']], xp: 50, tenus: [AFFILIE, RENTE] });

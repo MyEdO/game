@@ -34,7 +34,7 @@ const CAT = catalogueDeTest({
 } as never as LivreDeTest);
 
 const lanceur = (carrieres: Record<string, number>, spec = 'cieux'): Combatant => combattantDeTest({
-  id: 'l', label: 'Lanceur', camp: 'groupe', characteristics: { intelligence: 42, 'force-mentale': 35 }, careerHistory: carrieres, spells: [], talents: [{ talentId: ARCANES, spec, times: 1 }],
+  id: 'l', label: 'Lanceur', camp: 'groupe', characteristics: { intelligence: 42, 'force-mentale': 35 }, careerHistory: carrieres, spells: [], talents: [{ id: ARCANES, spec, times: 1 }],
 } as never);
 const donnee = (id: string) => garanti(CAT['spells.json'].find((s) => s.id === id), id, 'sort') as Parameters<typeof spellCost>[1];
 const offerts = (c: Combatant) => learnableSpells(c, CAT).map(({ spell }) => spell.id).sort();

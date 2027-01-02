@@ -47,7 +47,8 @@ import { pushStep } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import { tenuParUnHumain } from './sieges';
 import type { PartDeTable } from './tablesPosees';
-import { dataLabel, flowStakeRef } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { climbMovementCost, fallFromTest, metresGravis } from '../engine/movement';
 import { estJete } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
@@ -79,6 +80,7 @@ import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ontDeQuoiAccrocher } from '../engine/capabilities';
 import type { GestesDe } from './classesDesActions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
  *  déplaçant que l'arête offre. */
@@ -118,10 +120,10 @@ const REFUS_FRANCHISSEMENT = {
 
 /** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue, aucune fenêtre ne tenant la main (`surfaceTientLaMain`, #4123) — porteur de tout geste d'exploration
  *  du groupe (gestes d'arête, `fouillerLaPiece`). */
-export function porteurDExploration(s: Jeu): VerdictGeste {
+export function porteurDExploration(s: Jeu, cat: Catalogue = catalogueDuProcessus()): VerdictGeste {
   if (s.dialogue) return { refus: { motif: 'dialogueEnCours' } };
   if (surfaceTientLaMain(s)) return { refus: { motif: 'mainTenue' } };
-  const meneur = meneurDeboutDuMonde(s);
+  const meneur = meneurDeboutDuMonde(s, cat);
   if (!meneur) return { refus: { motif: 'personneNePeutAgir' } };
   return { mobile: meneur, case: s.partyPos };
 }
@@ -141,7 +143,7 @@ export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>, geste?: Geste
   if (!scene) return { refus: { motif: 'sansScene' } };
   const battle = s.mode === 'battle' ? s.battle : null;
   const v: VerdictGeste = s.mode === 'exploration'
-    ? porteurDExploration(s)
+    ? porteurDExploration(s, catalogueDu(s))
     : battle ? porteurDeCombat(s, battle, geste === 'escalade') : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
   // LDB 14 l.177 ; CRB 032 l.53 ; #2205
@@ -164,7 +166,7 @@ function refusDeLaSuspension(s: Jeu & Partial<CatalogueDeLaPartie>, chute: Chute
   if (!b || !s.scene) return null;
   const c = garanti(inBattleId(b, tombantId), tombantId, 'sauteur');
   const echelle = echelleDe(s.scene);
-  const cout = mouvementDeLaChute(chute, true, echelleDeMarche(b, c, echelle, catalogueDu(s)));
+  const cout = mouvementDeLaChute(chute, true, echelleDeMarche(b, c, echelle, catalogueDu(s)), catalogueDu(s));
   return movementRemaining(b, c, echelle, catalogueDu(s), fuitSonAdversaire(b, c, chute.to, echelle)) < cout ? { motif: 'mouvementInsuffisant', qui: nomDe(c), cout, ...echelleDuFait(s.scene), geste: 'seSuspendre' } : null;
 }
 
@@ -196,7 +198,7 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   const initiateur = chute.tombants.find((x) => x.id === chute.initiateurId);
   if (mode === 'battle' && battle) {
     const mobile = garanti(inBattleId(battle, chute.initiateurId), chute.initiateurId, 'sauteur');
-    const cout = mouvementDeLaChute(chute, initiateur?.suspendre === true, echelleDeMarche(battle, mobile, echelleDe(scene), catalogue));
+    const cout = mouvementDeLaChute(chute, initiateur?.suspendre === true, echelleDeMarche(battle, mobile, echelleDe(scene), catalogue), catalogue);
     soldeDeLAction(set, battle, mobile, chute.tombants.some((x) => x.tenter === true), cout, fuitSonAdversaire(battle, mobile, chute.to, echelleDe(scene)), get().catalogue);
   }
   bus.emit(EVT.SCENE_DIRTY);
@@ -258,7 +260,7 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
       label: chute.suspendu === undefined ? t('fall.modale.denivele', { metres: chute.metres }) : t('fall.modale.deniveleSuspendu', { metres: chute.metres, suspendu: chute.suspendu }),
       options: voies.map(({ key, label, refus: r }) => ({ key, label, ...(r ? { refus: r } : {}) })),
       defaultChoice: voieDominante(voies).key,
-      stake: flowStakeRef('chute-choix', { values: { metres: chute.metres } }),
+      stake: stakeRef('flux', 'chute-choix', { values: { metres: chute.metres } }, s.catalogue),
       meta: { chute },
       ...(declarant.id === chute.initiateurId ? { annulable: {} } : {}),
     });
@@ -272,10 +274,10 @@ function suiteDeLaChute(get: Get, chute: ChuteVolontaire): ((index: number) => B
     metres: metresRetenus(chute, d),
   }));
   const stake = sauteurs.every((p) => p.metres === sauteurs[0].metres)
-    ? flowStakeRef('chute-test', { values: { metres: sauteurs[0].metres } })
-    : flowStakeRef('chute-test-groupe', { values: {
+    ? stakeRef('flux', 'chute-test', { values: { metres: sauteurs[0].metres } }, s.catalogue)
+    : stakeRef('flux', 'chute-test-groupe', { values: {
       hauteurs: sauteurs.map(({ actor, metres }) => t('eff.chuteDeLaCible', { name: nomDe(actor), m: metres })).join(' '),
-    } });
+    } }, s.catalogue);
   return (index) => buildBand(get, {
     id: `${CHUTE_VOLONTAIRE_KIND}-${chute.initiateurId}-${index}`, kind: CHUTE_VOLONTAIRE_KIND, label: dataLabel(test.label),
     difficulty: test.difficulty,
@@ -310,7 +312,7 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
  *  l'exige (`requiertGrimpeur`). LDB 15 l.57 ; MyEdO/game#2217 */
 function ouvrirLEscaladeDuGroupe(get: Get, set: Set, meneur: Combatant, test: FlowTest, escalade: EscaladeEnAttente, requiertGrimpeur: boolean): void {
   const { catalogue: cat } = get();
-  const grimpeurs = tombantsDe(get, null, meneur).filter((c) => estDebout(c) && (!requiertGrimpeur || aDeQuoiGravir(c, get().party, cat)));
+  const grimpeurs = tombantsDe(get, null, meneur).filter((c) => estDebout(c, cat) && (!requiertGrimpeur || aDeQuoiGravir(c, get().party, cat)));
   const label = dataLabel(garanti(test.label, meneur.id, 'libellé de l’escalade'));
   const difficulteDe = (c: Combatant) => resoudreFlowTest(test, { cc: combatConditionCtx(c, {}, faitsDuLieu(get)), sujet: c, catalogue: cat }).difficulty;
   const etape = buildBand(get, {
@@ -382,7 +384,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     }, cat);
     if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
     if (plan.kind === 'impossible') return void refuserGeste(get, set, { motif: 'paroiTropDifficile', qui: nomDe(mover) });
-    if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
+    if (!isWalkable(scene, to.x, to.y, to.z ?? 0, undefined, cat)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
     if (battle) {
       const enPartie = surEchelle && !autoClimb && plan.kind === 'free' && reste < cost;
       if (plan.kind === 'free' && !enPartie && reste < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
@@ -424,11 +426,11 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (battle && arriveeOccupee(scene, battle, corps, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
     // Le pas, et l'allège d'une arête franchissable (`mouvementDeLaChute`, patron de l'`enjamber`).
     const echelle = echelleDe(scene);
-    const cout = battle ? mouvementDeLaChute(plan, false, echelleDeMarche(battle, mover, echelle, cat)) : 0;
+    const cout = battle ? mouvementDeLaChute(plan, false, echelleDeMarche(battle, mover, echelle, cat), cat) : 0;
     if (battle && movementRemaining(battle, mover, echelle, cat, fuitSonAdversaire(battle, mover, plan.to, echelle)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 09 l.151, LDB 15 l.82).
-    const nonDebout = tombants.find((c) => !estDebout(c));
+    const nonDebout = tombants.find((c) => !estDebout(c, cat));
     if (nonDebout && regle('chute-tombant-non-debout', cat) !== 'chute-pleine') return void refuserGeste(get, set, { motif: 'sauteurPasDebout', qui: nomDe(nonDebout) });
     if (battle) set({ battle: { ...battle, action: null, preview: null } });
     const s = get();
@@ -441,7 +443,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const chute: ChuteVolontaire = {
       ...saut,
       tombants: tombants.map((c) => {
-        if (!estDebout(c)) return { id: c.id, tenter: false, suspendre: false };
+        if (!estDebout(c, cat)) return { id: c.id, tenter: false, suspendre: false };
         if (tenuParUnHumain(s, c.id)) return { id: c.id };
         const { tenter, suspendre } = voieDominante(voiesDuTombant(s, saut, c.id));
         return { id: c.id, tenter, suspendre };

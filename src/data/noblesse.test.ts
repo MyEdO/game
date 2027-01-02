@@ -11,7 +11,7 @@ const OR: Status = { tier: 'or', standing: 5 };
 
 describe('Noblesse', () => {
   it.each([['4e', catalogueDuBanc(), [0, 1]], ['5e', catalogueDuJeu5e(), [1, 1]]] as const)('au cœur %s, l’écart d’un noble de Bronze face à l’Or', (_coeur, cat, auDessus) => {
-    const noble = { ...auStatut(BRONZE, cat), talents: [{ talentId: 'noblesse', times: 1 }] };
+    const noble = { ...auStatut(BRONZE, cat), talents: [{ id: 'noblesse', times: 1 }] };
     const ecarts = (devant: readonly string[]) => {
       const compte = statutPourLInterlocuteur(noble, 'charme', OR, cat, devant);
       return [ecartDeStatuts('echelon', compte, OR), ecartDeStatuts('statut', compte, OR)];

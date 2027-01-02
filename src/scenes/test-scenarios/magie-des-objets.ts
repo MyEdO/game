@@ -80,7 +80,7 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
 
 /** Donne à `h` l'objet `trappingId` doté de `qualities`, équipé. */
 function doter(h: Combatant, trappingId: string, qualities: QualityInstance[], idNeuf: FabriqueDId, cat: Catalogue): ItemInstance {
-  const objet = garanti(itemFromTrappingById(trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(h), cat), trappingId, 'objet du scénario');
+  const objet = garanti(itemFromTrappingById(trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat), trappingId, 'objet du scénario');
   objet.qualities = [...objet.qualities, ...qualities];
   objet.equipped = true;
   poserLInventaire(h, [...(h.items ?? []), objet]);
@@ -97,7 +97,7 @@ function armer(h: Combatant, qualities: QualityInstance[], idNeuf: FabriqueDId, 
 }
 
 function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [astre, mot, sang, dieu] = groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur');
+  const [astre, mot, sang, dieu] = groupeDeScenario(idNeuf, ['soldat', 'tueur', 'sorcier', 'chasseur'], cat);
   for (const h of [astre, mot, sang, dieu]) poserLInventaire(h, (h.items ?? []).filter((i) => i.kind !== 'melee' && i.kind !== 'distance'));
   armer(astre, [{ id: 'puissance-d-un-astre', arg: 'mannslieb' }], idNeuf, cat);
   rendreInconnu(armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat), undefined, cat);

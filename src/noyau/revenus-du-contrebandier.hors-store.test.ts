@@ -39,7 +39,7 @@ const ouvrir = (banc: Banc) => { banc.actions.ouvrirLInterlude(3); draineEtapes(
  *  semaines aux Événements sans effet. */
 function monter({ careerId = 'contrebandier', brass = 1000, talents = [] as string[], evaluation = false } = {}): Banc {
   const heros = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label: H, seed: 1, id: H }), fromBrass(brass), idsDeTest);
-  heros.talents.push(...talents.map((talentId) => ({ talentId, times: 1 })));
+  heros.talents.push(...talents.map((talentId) => ({ id: talentId, times: 1 })));
   if (evaluation) heros.skills.push({ id: 'evaluation', characteristic: 'intelligence', advances: 5 });
   if (careerId.endsWith('-5e')) heros.progression = '5e';
   const banc = ouvrirLeBanc({ graine: 5, desFixes: true, etat: { party: [heros], screen: 'interlude', bank: [] } });

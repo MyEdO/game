@@ -28,6 +28,9 @@ import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type Seque
 import { avecLesTables, sequenceDeFixture, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+const CAT = catalogueDuProcessus();
 
 let banc: Banc;
 // Une manche `immediate` n'a aucune surface à montrer (`SequenceRound`) : la cadence Auto.
@@ -140,7 +143,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
     const { cumuls } = sequenceCumulsDeLaManche(seq, {
       navire: { success: dr >= 0, sl: Math.abs(dr) + 1, isDouble: false },
       poursuivant: { success: true, sl: 1, isDouble: false },
-    });
+    }, CAT);
     const avance = sequenceScoreOf(seq.parametres.score?.navire, [cumuls.navire, cumuls.poursuivant]);
     const chargeUtile: SeaCrisisPayload = { ...seq.chargeUtile, metres: seq.chargeUtile.metres + avance };
     if (seq.manche >= 2) return { suite: 'fin', issue: 'semé', cumuls, chargeUtile };
@@ -194,10 +197,10 @@ describe('Structure d’orchestrateur — instanciable par une crise NAVALE (2 m
     const { cumuls, atteints } = sequenceCumulsDeLaManche(seq, {
       navire: { success: true, sl: 3, isDouble: false },
       poursuivant: { success: false, sl: -2, isDouble: false },
-    });
+    }, CAT);
     expect(cumuls).toEqual({ navire: 5, poursuivant: 3 });
     expect(atteints, 'aucun camp n’a atteint la cible de 6').toEqual([]);
-    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1, isDouble: false } });
+    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1, isDouble: false } }, CAT);
     expect(atteint).toEqual(['navire']);
   });
 

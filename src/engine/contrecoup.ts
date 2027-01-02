@@ -55,7 +55,7 @@ export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: 
     ...(jusqua === undefined ? {} : { composantJusqua: jusqua }),
     ...(corruption ? { corruptionParTirage: corruption } : {}),
     ...(tiree === undefined ? {} : { domaineDesImparfaites: tiree }),
-    ...(tous.some((x) => x.toutesMajeuresSauf && !c.talents.some((t) => x.toutesMajeuresSauf!.some((s) => s === t.talentId))) ? { toutesMajeures: true as const } : {}),
+    ...(tous.some((x) => x.toutesMajeuresSauf && !c.talents.some((t) => x.toutesMajeuresSauf!.some((s) => s === t.id))) ? { toutesMajeures: true as const } : {}),
   };
 }
 

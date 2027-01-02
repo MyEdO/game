@@ -73,5 +73,5 @@ export const scenario: TestScenario = {
     'l’opposant joue sa fiche.',
   partyNote: 'Soldat · Chasseur',
   rules: { 'jeux-de-taverne': true },
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'chasseur'], cat), scene: construireScene(cat) }),
 };

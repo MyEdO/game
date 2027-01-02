@@ -138,7 +138,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
       get dansLaBrume() {
         const s = get(), pos = caseDuCorps(s, c);
-        if (pos && zonesEnJeu(s).some((z) => z.vapeur && zoneCovers(z, { ...c, pos }, s.scene, catalogueDu(s)))) return true;
+        if (pos && zonesEnJeu(s, catalogueDu(s)).some((z) => z.vapeur && zoneCovers(z, { ...c, pos }, s.scene, catalogueDu(s)))) return true;
         return dansLaBrumeDuTemps(s, { ...c, ...(pos ? { pos } : {}) }, porteurDuFlow(s, c.id)?.compagnie);
       },
       get seul() {

@@ -58,7 +58,7 @@ function apprendre(banc: Banc): number {
   banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
   banc.actions.jetValider('cascade');
   draineCascade(banc.getState);
-  expect(lui(banc).talents).toContainEqual({ talentId: TALENT, spec: DECOUPE, times: 1 });
+  expect(lui(banc).talents).toContainEqual({ id: TALENT, spec: DECOUPE, times: 1 });
   return avant - toBrass(bourseOf(lui(banc)));
 }
 /** Ce que l'Enclume du Destin donne à la première séance de la gravure de Découpe, engagée sur l'épée du graveur. */

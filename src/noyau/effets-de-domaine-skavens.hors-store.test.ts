@@ -23,7 +23,7 @@ beforeEach(() => {
 const jet = (cast: boolean): CastResult => ({ cast, roll: cast ? 21 : 95, target: 70, sl: drFixe(cast ? 2 : -3), isCritical: false, isFumble: false });
 
 function lancer(domaine: string, sortId: string, cast: boolean): Combatant {
-  const w = { ...herosDeScenario(idsDeTest, 'sorcier'), groups: ['skaven'], talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }] } as Combatant;
+  const w = { ...herosDeScenario(idsDeTest, 'sorcier'), groups: ['skaven'], talents: [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }] } as Combatant;
   banc.setState({ party: [w] });
   applyCast(banc.getState, banc.setState, PASSE, w, [w], findSpellById(sortId)!, jet(cast), false);
   draineEtapes(banc.getState);

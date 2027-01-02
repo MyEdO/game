@@ -187,7 +187,7 @@ export const avecLePorteurDeLOffre = (flow: Flow, porteur: EffectSource, cat: Ca
 function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
   const cat = catalogueDu(s);
   const porteurs = [
-    ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
+    ...[...new Set(effectiveTalents(h, cat).map((x) => x.id))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
     ...(magieDuLieu(s, h).phenomena ?? []).map(({ id, pose }) => {
       const p = findArcanePhenomenonById(id, cat);
       return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && (pose || ouvertParSaRegle(p, cat)) ? p.offres : undefined };
@@ -205,7 +205,7 @@ const refusDeLOffreDuHeros = (s: JeuDExploration, { h, offre }: OffreDeHeros): R
  *  aucune en combat ou pendant un dialogue. */
 export function offresDesHeros(s: JeuDExploration): { heroId: string; actionId: string; libelle: string; refus: RaisonDuRefus | null }[] {
   if (s.battle || s.dialogue || s.mode !== 'exploration') return [];
-  return s.party.filter(estDebout).flatMap((h) => offresDuHeros(s, h)
+  return s.party.filter((h) => estDebout(h, catalogueDu(s))).flatMap((h) => offresDuHeros(s, h)
     .filter(({ offre }) => refusDAccesDuPreneur(s, offre, h) === null)
     .map((o) => ({ heroId: h.id, actionId: o.id, libelle: libelleDAction(o.offre), refus: refusDeJouerAction(s, h.id, o.id) })));
 }
@@ -222,7 +222,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (heros) {
     if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
     if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
-    const o = !s.dialogue && estDebout(heros) ? offresDuHeros(s, heros).find((x) => x.id === actionId) : undefined;
+    const o = !s.dialogue && estDebout(heros, catalogueDu(s)) ? offresDuHeros(s, heros).find((x) => x.id === actionId) : undefined;
     return o ? refusDeLOffreDuHeros(s, o) : { motif: 'offreAbsente', action: null };
   }
   const ent = s.scene?.entities.find((e) => e.id === entityId);
@@ -291,7 +291,7 @@ function refusDuPreneur(preneur: Combatant, flow: Flow, savoirs: readonly string
   let test: FlowTest | undefined;
   walkFlow(flow, (n) => (n.kind === 'test' && !n.test.chacun ? ((test = n.test), 'stop') : undefined));
   if (!test?.skill || voiesDuTestDeFlux(test, savoirs).some((voie) => peutTenter(preneur, voie, cat))) return null;
-  return refusNePeutTenter(preneur, { skill: test.skill });
+  return refusNePeutTenter(preneur, { skill: test.skill }, cat);
 }
 
 /** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal
@@ -471,7 +471,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   // MEUBLE À PLACES : il AJOUTE l'assise sans retirer d'affordance ; sans place servable, la chaîne des offres reprend
   // (son offre d'assise, `actionsDe`, le garde utilisable).
   if (ent?.kind === 'prop' && placesJouables(sc, ent.id, cat).length) {
-    const assisIci = !!meneurDuMonde(s) && seatPoseOf(sc, { kind: 'groupe', rang: RANG_MENEUR }, cat)?.propId === ent.id;
+    const assisIci = !!meneurDuMonde(s, cat) && seatPoseOf(sc, { kind: 'groupe', rang: RANG_MENEUR }, cat)?.propId === ent.id;
     // UNE source de « place LIBRE » : le plan d'assise, d'un seul point quand le groupe est déjà sur un abord libre.
     const place = exploreSeatPlan(sc, ent.id, chemins, cat);
     if (assisIci || (place && place.path.length < 2)) return { kind: 'interagir', id: ent.id };
@@ -499,7 +499,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
  *  c'est la bascule du même intent, prioritaire sur toute autre affordance du meuble. */
 function seLeverDe(get: Get, set: Set, entityId: string): boolean {
   const { scene, catalogue } = get();
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), catalogue);
   if (!scene || !meneur) return false;
   const occupant = { kind: 'groupe', rang: RANG_MENEUR } as const;
   if (!placesDe(scene, entityId, catalogue).length) return false;
@@ -515,7 +515,7 @@ function seLeverDe(get: Get, set: Set, entityId: string): boolean {
  *  quand le joueur a choisi l'offre `sasseoir`. */
 function sasseoirA(get: Get, set: Set, entityId: string): void {
   const { scene, partyPos, catalogue } = get();
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), catalogue);
   if (!scene || !meneur) return;
   const leaderId = meneur.id;
   const places = placesDe(scene, entityId, catalogue);
@@ -529,7 +529,7 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
     // décor posé sur la case déclarée bascule la place sur son repli).
     const gagnee: { pose: SeatPose | null } = { pose: null };
     set((s) => {
-      if (!s.scene || meneurDuMonde(s)?.id !== leaderId) return {};
+      if (!s.scene || meneurDuMonde(s, catalogue)?.id !== leaderId) return {};
       const cat = get().catalogue;
       const place = placesJouables(s.scene, entityId, cat).find((p) => p.slotId === cible.slotId);
       if (!place || !memeCase(s.partyPos, place.approach)) return {};
@@ -558,7 +558,7 @@ function sasseoirA(get: Get, set: Set, entityId: string): void {
 export function fouilleOuverte(s: JeuDExploration): { scene: Scene; piece: RoomFocus } | { refus: RaisonDuRefus } {
   if (!s.scene) return { refus: { motif: 'sansScene' } };
   if (s.mode !== 'exploration') return { refus: { motif: 'fouilleHorsExploration' } };
-  const porteur = porteurDExploration(s);
+  const porteur = porteurDExploration(s, catalogueDu(s));
   if ('refus' in porteur) return porteur;
   const piece = roomFocusAt(s.scene, s.partyPos);
   return piece ? { scene: s.scene, piece } : { refus: { motif: 'horsPiece' } };
@@ -633,7 +633,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // couture `noyau/monde/seating`), qui peut tomber hors du voisinage de la case d'ancrage.
       // Le MENEUR est l'emplacement 1 du groupe ; son id ne sert qu'à re-vérifier, à l'écriture, que
       // le meneur n'a pas changé entre le clic et le commit (coop).
-      const leaderId = meneurDuMonde(get())?.id;
+      const leaderId = meneurDuMonde(get(), catalogue)?.id;
       // Places JOUABLES, pas la géométrie : un décor que l'auteur n'a pas ACTIVÉ n'offre pas l'assise
       // (#1687, `placesJouables`) — le clic y reste inerte au lieu de servir une raison de refus.
       const places = placesDe(scene, entityId, catalogue);
@@ -711,7 +711,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       if (surfaceTientLaMain(etat)) return void refuserGeste(get, set, { motif: 'mainTenue' });
       const heros = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
       if (heroId !== undefined && !heros) return void refuserGeste(get, set, { motif: 'herosAbsentDuGroupe' });
-      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }));
+      if (heros && !peutTenter(heros, { skill }, etat.catalogue)) return void refuserGeste(get, set, refusNePeutTenter(heros, { skill }, etat.catalogue));
       if (!openSkillTest(get, set, { skill, difficulty }, condCtx(get), EMPTY_FLOW, EMPTY_FLOW, heros ? { actorId: heros.id } : undefined)) {
         refuserGeste(get, set, refusPersonneNePeutTenter({ skill }));
       }

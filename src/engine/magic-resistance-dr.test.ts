@@ -75,7 +75,7 @@ const cast = (sl: number, niRequired = 1): CastResult => ({ cast: true, roll: 44
 const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
 const nu = () => mk({ id: 't', camp: 'ennemis' }); // BE 3, aucune PA, aucune résistance
 const trait2 = (over: Partial<Combatant> = {}) => mk({ id: 't', camp: 'ennemis', traits: [{ id: TRAIT_DE_RESISTANCE, value: 2 }], ...over });
-const talent = (times: number, over: Partial<Combatant> = {}) => mk({ id: 't', camp: 'ennemis', talents: [{ talentId: 'resistance-a-la-magie', times }], ...over });
+const talent = (times: number, over: Partial<Combatant> = {}) => mk({ id: 't', camp: 'ennemis', talents: [{ id: 'resistance-a-la-magie', times }], ...over });
 
 describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive `incomingSpellDRMod`)', () => {
   it('trait : −1 par point d’Indice (`LDB 85 l.302`)', () => {
@@ -97,9 +97,9 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
   });
   it('cumul Trait+Talent sur une MÊME cible : le plus FORT seul, jamais la somme (arbitrage 2026-08-03, #1040)', () => {
     // Trait 2 (−2, `LDB 85 l.302`) vs Talent 1 (−2) → −2 ; vs Talent 2 (−4) → −4. Jamais −4 / −6.
-    expect(spellDRModFor(trait2({ talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] }), undefined, CATALOGUE)).toBe(-2);
-    expect(spellDRModFor(trait2({ talents: [{ talentId: 'resistance-a-la-magie', times: 2 }] }), undefined, CATALOGUE)).toBe(-4);
-    expect(spellSLFor(5, trait2({ talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] }), undefined, CATALOGUE)).toBe(3);
+    expect(spellDRModFor(trait2({ talents: [{ id: 'resistance-a-la-magie', times: 1 }] }), undefined, CATALOGUE)).toBe(-2);
+    expect(spellDRModFor(trait2({ talents: [{ id: 'resistance-a-la-magie', times: 2 }] }), undefined, CATALOGUE)).toBe(-4);
+    expect(spellSLFor(5, trait2({ talents: [{ id: 'resistance-a-la-magie', times: 1 }] }), undefined, CATALOGUE)).toBe(3);
     // Le TRAIT seul et le TALENT seul restent leur propre réduction.
     expect(spellDRModFor(trait2(), undefined, CATALOGUE)).toBe(-2);
     expect(spellDRModFor(talent(1), undefined, CATALOGUE)).toBe(-2);
@@ -201,7 +201,7 @@ describe('Bâton de nightelm (HEPG 09 l.182)', () => {
         passive: [{ op: 'incomingSpellDRMod', amount: -2, familles: ['chaos'] }],
       }],
     });
-    const c = mk({ id: 't', talents: [{ talentId: 'resistance-au-chaos-de-test', times: 1 }] });
+    const c = mk({ id: 't', talents: [{ id: 'resistance-au-chaos-de-test', times: 1 }] });
     expect(spellDRModFor(c, undefined, cat, { famille: 'chaos' })).toBe(-2);
     expect(spellDRModFor(c, undefined, cat, { famille: 'arcane' })).toBe(0);
     expect(zoneTalentSpellDRMod([c], cat, { famille: 'arcane' })).toBe(0);

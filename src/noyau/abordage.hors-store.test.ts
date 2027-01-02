@@ -405,7 +405,7 @@ describe.each([
     const chute = planFranchissement(scene, HAUT, BAS, CAT);
     expect(chute).toEqual({ kind: 'fall', metres: 1.95 - 0.8, to: BAS, ...(platBord ? { allege: 1 } : {}) });
     if (chute.kind !== 'fall') throw new Error('du haut, la chute');
-    expect(mouvementDeLaChute(chute, false, sceneMetresPerTile(scene)), 'le pas, et l’allège du Plat-bord').toBe(platBord ? 2 : 1);
+    expect(mouvementDeLaChute(chute, false, sceneMetresPerTile(scene), CAT), 'le pas, et l’allège du Plat-bord').toBe(platBord ? 2 : 1);
     const par = (de: Pt) => franchissementsDeLaScene(scene, CAT).find((f) => f.de.x === de.x && f.de.y === de.y && f.de.z === de.z);
     expect([par(BAS), par(HAUT)].map((f) => [f?.arrivee, f?.mouvement])).toEqual([[HAUT, cout], [BAS, cout]]);
   });

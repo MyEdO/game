@@ -65,7 +65,7 @@ describe('la porte de la pose dit son fait, l’élan perdu, puis ses suites (LD
   });
 
   it('perte déléguée au Talent qui lit `elanEnJeu` : la porte ne la dit pas (CRB 021 l.518)', () => {
-    const c = porteur({ talents: [{ talentId: DELEGUE.id, times: 1 }] }, 3);
+    const c = porteur({ talents: [{ id: DELEGUE.id, times: 1 }] }, 3);
     expect(poserLEtat(c, 'sonne', 2, LDB)).toEqual([etatDe('sonne', 2)]);
   });
 

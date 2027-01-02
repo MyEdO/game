@@ -82,7 +82,7 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
     if (!bete || aPied.has(hero.id)) return [];
     const monture = entreeEnRencontre(projeterLaBete(bete, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortie, cat);
     monture.mountable = true;
-    mountUp(hero, monture, []);
+    mountUp(hero, monture, [], cat);
     return [monture];
   });
   const compagnons: Combatant[] = [];

@@ -53,8 +53,8 @@ function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): voi
   const H2 = mk('h2', 'groupe', { x: 0, y: 4 });
   const E1 = mk('e1', 'ennemis', { x: 1, y: 0 });
   const E2 = mk('e2', 'ennemis', { x: 1, y: 4 });
-  E1.talents = [{ talentId: 'tir-rapide', times: 2 }];
-  E2.talents = tireurs === 2 ? [{ talentId: 'tir-rapide', times: 1 }] : [];
+  E1.talents = [{ id: 'tir-rapide', times: 2 }];
+  E2.talents = tireurs === 2 ? [{ id: 'tir-rapide', times: 1 }] : [];
   E1.weapons = [ARC()]; E2.weapons = [ARC()];
   const battle = {
     combatants: [H1, H2, E1, E2], order: ['h1', 'h2', 'e1', 'e2'], turn: 3, round: 1, action: null, selectedSpellId: null,

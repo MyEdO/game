@@ -302,7 +302,7 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, des: Sou
     followsCharacterRules: true,
     charAdvances: {},
     skills,
-    talents: talents.map(({ id, spec }) => ({ talentId: id, ...(spec ? { spec } : {}), times: 1 })),
+    talents: talents.map(({ id, spec }) => ({ id, ...(spec ? { spec } : {}), times: 1 })),
     career: carrieres[0].id,
     careerLevel: 1,
     xp: 0,

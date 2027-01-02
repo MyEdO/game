@@ -57,7 +57,7 @@ function pieceMontee(p: EnginPossede, { piece }: PosteAArmer, cat: Catalogue): {
 export function refusDeMonterLaPiece(s: Partie, uid: string, poste: PosteAArmer | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const p = s.possessions.find((x) => x.uid === uid);
-  const refus: RaisonDuRefus | null = refusDeDetention(s, p) ?? (rencontreEngagee(s) ? { motif: 'batailleEnCours' } : refusDAcces(s, p));
+  const refus: RaisonDuRefus | null = refusDeDetention(s, p) ?? (rencontreEngagee(s) ? { motif: 'batailleEnCours' } : refusDAcces(s, p, undefined, cat));
   if (refus) return refus;
   if (p?.nature !== 'engin' || !poste) return { motif: 'aucunPosteAArmer' };
   if (p.items.length) return { motif: 'possessionChargee', chose: dataLabel(possessionLabel(p, cat)) };

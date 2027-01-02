@@ -149,7 +149,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
 });
 
 describe('Pilote (LDB 10 l.962) : seulement sur un Test pour traverser des eaux dangereuses', () => {
-  const PILOTE = () => heros('H', { talents: [{ talentId: 'pilote', times: 1 }] as never });
+  const PILOTE = () => heros('H', { talents: [{ id: 'pilote', times: 1 }] as never });
   const etapeDeVoile = (contexte?: 'perilDesEaux'): CascadeStep => ({
     id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', difficulty: 'intermediaire', teste: { skill: { id: 'voile' } },
     ...(contexte ? { contexte } : {}), result: { roll: 82, target: 40, sl: drFixe(-4), success: verdictFixe(false) },
@@ -176,7 +176,7 @@ describe('Pilote (LDB 10 l.962) : seulement sur un Test pour traverser des eaux 
 describe('Pansement de fortune (LDB 10 l.895) : seulement avec des Bandages', () => {
   it('Test de Guérison raté sans Bandages déclarés : non offert', () => {
     const banc = ouvrirLeBanc();
-    const h = heros('H', { talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
+    const h = heros('H', { talents: [{ id: 'pansement-de-fortune', times: 1 }] as never });
     banc.setState({ party: [h], pendingCascade: cascadeDuTest({ actorId: 'H', label: 'Guérison', sujet: { skill: { id: 'guerison' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never) });
     expect(FLOWS.cascade.reverseAvailable(banc.getState, idDuTest(banc.getState()))).toBe(false);
   });

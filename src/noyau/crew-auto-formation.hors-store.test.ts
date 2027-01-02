@@ -42,7 +42,7 @@ function makeScene(): Scene {
 }
 
 function start(): void {
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   banc.getState().lancerLaScene(makeScene());
   banc.getState().lancerLeCombat(ENC_ID);
 }

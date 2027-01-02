@@ -166,7 +166,7 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
     return c;
   };
   const GARDES: [titre: string, c: () => Combatant, o: GameOp, raison: RaisonSansObjet][] = [
-    ['Talent au Maxi, octroi permanent', () => combattantDeTest({ talents: [{ talentId: TALENT, times: 1 }] }), { op: 'grantTalent', talent: { id: TALENT } }, { op: 'grantTalent', talent: { id: TALENT } }],
+    ['Talent au Maxi, octroi permanent', () => combattantDeTest({ talents: [{ id: TALENT, times: 1 }] }), { op: 'grantTalent', talent: { id: TALENT } }, { op: 'grantTalent', talent: { id: TALENT } }],
     ['main vide à désarmer', () => combattantDeTest(), { op: 'disarm' }, { op: 'disarm' }],
     ['arme fixée à la main', gantele, { op: 'disarm' }, { op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }],
   ];

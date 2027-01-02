@@ -59,7 +59,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
     { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 35 },
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
   ];
-  h.talents = [...h.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+  h.talents = [...h.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
   h.spells = [RITUEL];
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: {
     party: heros.map(nourri),
@@ -110,7 +110,7 @@ const lie = (b: Banc, uid = 'pos-chat') => partageLaCorruption(bete(b, uid), b.g
 describe('le Rituel s’apprend comme les autres (ADE3 70 l.11)', () => {
   it.each(['feu', 'necromancie'])('un sorcier du Domaine %s le paie 150 PX', (domaine) => {
     const { banc, id } = ouvrir();
-    Object.assign(mage(banc), { spells: [], xp: 200, talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }] });
+    Object.assign(mage(banc), { spells: [], xp: 200, talents: [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }] });
     banc.actions.acheterLeSort(id, RITUEL);
     expect([mage(banc).spells, mage(banc).xp]).toEqual([[RITUEL], 50]);
   });
@@ -136,7 +136,7 @@ describe('le lien, réussi (ADE3 70 l.11-21)', () => {
     const nee = bete(banc);
     expect(estNeeEnPersonnage(nee)).toBe(true);
     expect(nee.learnedTraits).toEqual(['dresse-dompte', 'dresse-magie', 'familier-lie']);
-    expect(nee.corps!.talents!.map((x) => refKey(x.talentId, x.spec))).toEqual(attendus.talents.map((x) => refKey(x.id, x.spec)));
+    expect(nee.corps!.talents!.map((x) => refKey(x.id, x.spec))).toEqual(attendus.talents.map((x) => refKey(x.id, x.spec)));
     expect(lie(banc)).toBe(true);
     expect(natures(banc)).toContainEqual(expect.objectContaining({ nature: 'beteLiee', caracteristiques: nee.charsRolled }));
     expect(incantationEnCours(banc.getState())).toBeNull();
@@ -162,7 +162,7 @@ describe('le lien, réussi (ADE3 70 l.11-21)', () => {
     const { skills, talents, size } = bete(banc).corps!;
     const avances = new Map(skills!.map((s) => [refKey(s.id, s.spec), s.advances]));
     expect(pris.slice(0, 4).map((k) => avances.get(k))).toEqual([5, 5, 3, 3]);
-    expect(talents!.map((x) => refKey(x.talentId, x.spec))).toEqual(pris.slice(4, 6));
+    expect(talents!.map((x) => refKey(x.id, x.spec))).toEqual(pris.slice(4, 6));
     expect(size).toBe(pris[6]);
     expect(lie(banc)).toBe(true);
   });

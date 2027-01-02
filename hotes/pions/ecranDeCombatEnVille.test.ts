@@ -83,7 +83,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     champ.dispatchEvent(new Event('scroll'));
     juger('rapprochée');
     expect(ecran.querySelectorAll('.plateau-sol, .case')).toHaveLength(0);
-  }, 120_000);
+  });
 
   it('la ville se coupe au-dessus de l’étage de l’actif ; les pions des autres étages s’estompent et passent derrière', async () => {
     const [cote, haut] = [AU_SOL, AU_PREMIER].map((z) => espaceDeLaScene(scene, etat.catalogue, { portesOuvertes: new Set() }).coteDe({ x: 34.6, y: 25.6, z })!);
@@ -98,7 +98,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     expect(estompes()).toEqual([dehors.id, auRez.id]);
     expect(dessus()).toBeGreaterThan(0);
     expect(ville.camera.position.y).toBeGreaterThan(haut + 1.8);
-  }, 120_000);
+  });
 
   /** Ce que la coupe tranche, en triangles au plan du relevé. */
   function tranches({ camera, scene: ville }: ImmersionMontee): { x: number; y: number }[][] {
@@ -118,7 +118,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
       .filter((y) => pleins.some((plein) => dansLeContour({ x: DEVANT_UN_MUR * scene.metresPerTile!, y: y * scene.metresPerTile! }, plein)));
     expect(coupes.length).toBeGreaterThan(0);
     expect(coupes.length).toBeLessThan(15);
-  }, 120_000);
+  });
 
   it('à l’étage, la coupe montre le conduit de chaque cheminée qu’elle tranche', async () => {
     const montee = await dresser([pasDe(auPremier.id), pasDe(auPremier.id)]), pleins = tranches(montee);
@@ -130,7 +130,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
       for (const p of contour) Object.assign(milieu, { x: milieu.x + (p.x - origine.x) / contour.length, y: milieu.y + (p.y - origine.z) / contour.length });
       expect(pleins.some((plein) => dansLeContour({ x: milieu.x + 0.01, y: milieu.y + 0.013 }, plein))).toBe(true);
     }
-  }, 120_000);
+  });
 
   it('la traînée d’un déplacement passe par chaque point de son chemin, de la rue à l’étage', async () => {
     const trainee = vi.spyOn(TRAINEES, 'glissade');
@@ -143,7 +143,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
       expect(y / parCase, `point ${i}`).toBeCloseTo(cases[i].y, 6);
     });
     expect(trainee.mock.calls[0][0]).toHaveLength(cases.length);
-  }, 120_000);
+  });
 
   it('le pion marche point par point sur son chemin, et la coupe monte à l’étage qu’il gagne', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
@@ -167,7 +167,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     });
     expect(passages[0].coupe).toBeGreaterThan(cote + 1.8);
     expect(passages[4].coupe).toBeGreaterThan(haut + 1.8);
-  }, 120_000);
+  });
 
   it('le champ montre l’actif au bout de sa marche, loin de ses bords, même recadré en chemin', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
@@ -181,7 +181,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     mettreALEchelle();
     await attendre(() => ou().toBeCloseTo(cases[2].x, 6));
     await vi.waitFor(() => auChamp(dehors.id).forEach((v) => { expect(v / CHAMP).toBeGreaterThan(0.25); expect(v / CHAMP).toBeLessThan(0.75); }), { timeout: 60_000 });
-  }, 120_000);
+  });
 
   it('le socle d’un pion couvre le corps à l’écran, au rayon de sa Taille', async () => {
     const RAYON_DESSINE = 24;
@@ -193,7 +193,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     for (const [id, m] of [[dehors.id, 1.5], [auRez.id, 0.36]] as const) {
       expect(Number(pion(id).style.getPropertyValue('--s')) * RAYON_DESSINE * k / parMetre).toBeCloseTo(m, 3);
     }
-  }, 120_000);
+  });
 
   it('la file attend la ville sous son avis, et la ville se démonte avec l’écran', async () => {
     const servis = fetch;
@@ -210,7 +210,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     fermerLeCombat();
     fermerLeCombat();
     expect([ecran.hidden, ecran.querySelector('.ville-du-combat')]).toEqual([true, null]);
-  }, 120_000);
+  });
 
   it('sans ville servie, le combat le dit et se joue', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});

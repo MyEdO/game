@@ -58,7 +58,7 @@ const navireDuRegistre = (s: Jeu, uid: string): Possession | undefined => s.poss
 export function refusDArmer(s: Partie, uid: string): RaisonDuRefus | null {
   if (s.tourDeCampagne) return { motif: 'deplacementParOrdre' };
   const p = navireDuRegistre(s, uid);
-  const refus = refusDeDetention(s, p) ?? refusDeLaManoeuvre(s) ?? refusDAcces(s, p);
+  const refus = refusDeDetention(s, p) ?? refusDeLaManoeuvre(s) ?? refusDAcces(s, p, undefined, catalogueDu(s));
   if (refus) return refus;
   const sansQuai = positionDuGroupe(s) !== null && quaiDuGroupe(s, p as NavirePossede, conditionCtxDe(s), catalogueDu(s)).escale === undefined;
   return sansQuai ? { motif: 'pasAQuai' } : s.vessel ? refusDeDesarmer(s) : null;

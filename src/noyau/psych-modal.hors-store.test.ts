@@ -195,7 +195,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup('grande'); // source de Peur 1 (Taille)
     E.groups = ['ogre'];
-    H.talents = [...(H.talents ?? []), { talentId: 'sans-peur', spec: 'ogre', times: 1 }]; // Sans Peur (Ogre)
+    H.talents = [...(H.talents ?? []), { id: 'sans-peur', spec: 'ogre', times: 1 }]; // Sans Peur (Ogre)
     openRoundEndCascade(banc.getState, banc.setState);
     expect(band().psychologieDeCombat?.kind).toBe('peur');
     // L'allègement est PROPRE au porteur du Talent : il vit sur SA rangée, jamais sur la déclaration.
@@ -216,7 +216,7 @@ describe('Psychologie de combat héros — cascade de Round (Peur/Terreur)', () 
     const { H, E } = setup('moyenne');
     E.groups = ['ogre'];
     H.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('ogre'), indice: 0 }];
-    H.talents = [...(H.talents ?? []), { talentId: 'sans-peur', spec: 'ogre', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'sans-peur', spec: 'ogre', times: 1 }];
     openRoundEndCascade(banc.getState, banc.setState);
     expect(band().psychologieDeCombat).toMatchObject({ kind: 'peur', indice: 0 });
     expect(row(H.id).meta?.sansPeur).toBe(true);
@@ -450,7 +450,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     const { A, B, E1 } = duo();
     E1.causesPeur = 2;
     E1.groups = ['ogre'];
-    A.talents = [...(A.talents ?? []), { talentId: 'sans-peur', spec: 'ogre', times: 1 }];
+    A.talents = [...(A.talents ?? []), { id: 'sans-peur', spec: 'ogre', times: 1 }];
     openRoundEndCascade(banc.getState, banc.setState);
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'psychologieDeCombat')!;
     expect(bande.participants!.map((p) => p.id)).toEqual([A.id, B.id]); // UNE fenêtre malgré la divergence

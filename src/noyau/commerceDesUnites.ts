@@ -106,7 +106,7 @@ function refusDeVendreLUnite(s: Partie, p: Possession, entree: CatalogEntry, cat
   if (p.bien) return { motif: 'possessionDEntreprise', chose: dataLabel(possessionLabel(p, cat)) };
   if (estLieeAuMaitre(p, cat)) return { motif: 'lieeASonMaitre' };
   const charge = p.items.length || p.cargo?.length || s.possessions.some((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === p.uid);
-  return refusDAcces(s, p) ?? (charge ? { motif: 'possessionChargee', chose: dataLabel(possessionLabel(p, cat)) } : null);
+  return refusDAcces(s, p, undefined, cat) ?? (charge ? { motif: 'possessionChargee', chose: dataLabel(possessionLabel(p, cat)) } : null);
 }
 
 /** Les unités de `heros` que l'étal `m` reprend, celles des sortes qu'il vend (`unitKinds`), à leur prix listé moins la remise en état de

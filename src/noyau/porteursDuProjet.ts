@@ -458,7 +458,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   const deLAdresse = choixSousUneAdresse(lire, chemin, cadre.source);
   if (deLAdresse) return deLAdresse;
   const { noeuds } = lire(chemin);
-  if (estReferenceNarrative(cle) && !noeuds.some((n) => estRefEmboitee(n) || declarationDeFeuilleDId(n) !== undefined)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  if (estReferenceNarrative(cle) && !noeuds.some((n) => estRefEmboitee(n) || declarationDeFeuilleDId(n) !== undefined)) return entreesNarratives(cadre.projet.narratif, cle, cadre.catalogue).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
   const sous = estSousReference(cle) ? choixDeLaSousReference(donnee, chemin, cle, cadre.projet.narratif) : undefined;
   if (sous) return sous;
   const ouvreursInterieursDesObjets: Ouvreur[] = [];

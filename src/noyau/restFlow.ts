@@ -607,7 +607,7 @@ export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Ex
  *  le sac de l'un de ceux de sa table (`table`, lui compris). MDG 76 l.5 ; LDB 18 l.336 ; LDB 66 l.20 ; #4770 */
 export function foodOptions(s: Pick<Jeu, 'travelPlan' | 'vessel' | 'gameTime'>, p: Pick<PendingRest, 'places' | 'couchages'>, table: readonly Combatant[], cat: Catalogue): RestFood[] {
   const cale = caleDuGroupe(s);
-  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : table.some((h) => (h.items ?? []).some((i) => isRation(i)));
+  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : table.some((h) => (h.items ?? []).some((i) => isRation(i, cat)));
   return [...pitancesDuLieu(p), ...(servie ? ['ration' as const] : []), 'rien'];
 }
 

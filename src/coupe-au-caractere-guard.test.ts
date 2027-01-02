@@ -127,7 +127,7 @@ describe('coupe au caractère suivie d’une ellipse', () => {
     expect(vus('const sha = hash.slice(0, 9);\nconst date = new Date().toISOString().slice(0, 10);\ncoupeAuMot(texte, 4096);')).toEqual([]);
   });
 
-  it('aucun site sous `src/` ni `scripts/`', { timeout: 120_000 }, () => {
+  it('aucun site sous `src/` ni `scripts/`', () => {
     const corpus = readCorpus(['src', 'scripts'], { tests: true });
     expect(coupesAuCaractere(corpus)).toEqual([]);
   });

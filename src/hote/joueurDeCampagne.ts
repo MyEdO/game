@@ -117,6 +117,7 @@ import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
 import { NOM_DE_VERBE } from './verbes.generated';
 import type { BataillesEnFond, TravailCede } from './bataillesEnFond';
 import { affaireEnAttente, bataillesAuLoin, jouerAuLoin, ouvrirLaRencontre, remettreLeRapport, rendreLeRapport } from './tour';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 interface AffaireDerivee { derivee: PartieDeLHote; recus: CoupJoue['resultats'] }
 /** Une rencontre du tour ouverte dans sa partie dérivée, et les sièges présents qui s'y battent (`joueurs`) ; `rejouer` la ferme sans la
@@ -158,16 +159,16 @@ function pointADepenser(s: Partie): boolean {
 }
 
 /** La fenêtre qui tient la main sur `s` n'a-t-elle rien à dire ? MyEdO/game#7875 */
-const estMuette = (s: Partie): boolean => !zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, [])['fenetre.corps'].length;
+const estMuette = (s: Partie, cat: Catalogue = catalogueDuProcessus()): boolean => !zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, [], cat)['fenetre.corps'].length;
 
 /** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, un bilan qui ne dit rien
  *  (`estMuette`), ou ce qu'on vient de lui remettre, que son sac reçoit ? Hors d'une conversation et d'un site qu'il fouille, un jeu qui jette d'office les dés du
  *  monde (`ReglageDuTour.desDuMondeDOffice`) y joue aussi les Tests où aucun point ne se dépense (`pointADepenser`). PUR. MyEdO/game#7827 ; MyEdO/game#7875 */
-function sansDecisionDansUnLieu(s: Partie): boolean {
+function sansDecisionDansUnLieu(s: Partie, cat: Catalogue = catalogueDuProcessus()): boolean {
   const f = fenetreDuJeu(s);
   if (s.battle) return false;
   if (s.reglageDuTour?.desDuMondeDOffice && !s.dialogue && !s.site && !decisionEnRoute(s) && !pointADepenser(s)) return true;
-  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : estMuette(s)));
+  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : estMuette(s, cat)));
 }
 
 /** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
@@ -230,7 +231,7 @@ export type LancementDePartie = { depart?: string; niveau?: string } & (
 
 /** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde, les batailles que
  *  personne ne voit jouées en fond par `fond`, s'il y en a un. */
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie, roster?: RosterDuJeu, fond?: BataillesEnFond) {
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie, roster?: RosterDuJeu, fond?: BataillesEnFond, cat: Catalogue = catalogueDuProcessus()) {
   const persister = roster && ((heros: Combatant, cat: Catalogue) => mettreAJourLeRoster(roster, cat, heros));
   const { niveau } = lancement;
   const ouverte = lancement.reprise ? campagne.recharger(niveau === undefined ? lancement.reprise : { ...lancement.reprise, data: { ...lancement.reprise.data, niveau } }, persister)
@@ -295,14 +296,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     const [bataille] = bataillesAuLoin(etat());
     let rapport: Awaited<ReturnType<BataillesEnFond['rapportDe']>> = null;
     if (fond) yield fond.rapportDe(bataille).then((r) => { rapport = r; });
-    return yield* resultatParReprise(o, remettreLeRapport(o, rapport ?? (yield* jouerAuLoin(campagne.contenu, bataille))), panneau);
+    return yield* resultatParReprise(o, remettreLeRapport(o, rapport ?? (yield* jouerAuLoin(campagne.contenu, bataille, cat))), panneau);
   }
   /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
    *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
    *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
   const sansDecision = (panneau: PanneauDeLHote): CoupJoue => {
     const resultats: CoupJoue['resultats'] = [];
-    jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+    jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s, cat) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s, cat) : decisionEnRoute(s)) ? true : null));
     if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
     return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
   };
@@ -390,7 +391,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
         poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
         if (!lancement.reprise && lancement.pretes) poser(jouerLeResultat(o, o.partie.rappelerLesPretes(lancement.pretes), panneau));
       }
-      return parti ? redigerLEntree(parti) : null;
+      return parti ? redigerLEntree(parti, cat) : null;
     },
     /** Lève dans le groupe la troupe `troupe` qu'on lui prête, ses dés joués d'office ; rend ce qu'il en reste quand on le lui demande : chacun, son
      *  engagement tant qu'il vit. MyEdO/game#5215 */

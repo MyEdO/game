@@ -32,7 +32,7 @@ import { emptyScene } from './monde/sceneNeuve';
 function marchand(valeur = 45) {
   setRule('test-bandes-auto', 'off');
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = [{ talentId: 'negociateur', times: 1 }];
+  h.talents = [{ id: 'negociateur', times: 1 }];
   h.skills = [...h.skills.filter((s) => s.id !== 'marchandage'), { id: 'marchandage', advances: 45 } as (typeof h.skills)[number]];
   h.skills[h.skills.length - 1].advances += valeur - testValue(h, { skill: { id: 'marchandage' } });
   return h;

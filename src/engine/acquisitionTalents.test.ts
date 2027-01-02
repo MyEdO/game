@@ -17,13 +17,13 @@ describe('acquisition de Talent sous le catalogue passé', () => {
         },
       ],
     });
-    const porteur: PorteurDeTalents = { characteristics: profilDeTest({ force: 19 }), talents: [{ talentId: renfort, times: 1 }] };
+    const porteur: PorteurDeTalents = { characteristics: profilDeTest({ force: 19 }), talents: [{ id: renfort, times: 1 }] };
 
     expect(talentMaxById(porteur, limite, undefined, cat)).toBe(2);
     expect(acquerirTalent(porteur, { id: limite }, cat)).toBe(true);
     expect(acquerirTalent(porteur, { id: limite }, cat)).toBe(true);
     expect(acquerirTalent(porteur, { id: limite }, cat)).toBe(false);
-    expect(porteur.talents).toContainEqual({ talentId: limite, times: 2 });
+    expect(porteur.talents).toContainEqual({ id: limite, times: 2 });
   });
 });
 

@@ -322,7 +322,7 @@ export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Comba
   if (duCatalogue === null) return undefined;
   const choisie = duCatalogue ? profilDArmeDuGabarit(duCatalogue, cat)
     : op.weapon === 'mainHand' ? armeDeMainPrincipale(actor, cat)
-      : op.enCharge ? pickAttackWeaponList(scene, battle?.combatants, actor, target, uid) : null;
+      : op.enCharge ? pickAttackWeaponList(scene, battle?.combatants, actor, target, uid, cat) : null;
   const sousSonContexte = choisie && { ...choisie, ...(op.enCharge ? { enCharge: true as const } : {}) };
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
     : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat, false, voileDuLieu(get(), actor));
@@ -488,7 +488,7 @@ export function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Com
 export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   if (isOutOfAction(tgt, cat)) return [];
-  const lies = def.entraine === 'proieEngagee' && sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt) : [];
+  const lies = def.entraine === 'proieEngagee' && sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt, cat) : [];
   return [...lies, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
 
@@ -498,7 +498,7 @@ export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def
 function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combatant): { lignes: EntreeDuJournal[]; attend: boolean } {
   const b = get().battle!;
   const cat = get().catalogue;
-  const proie = corpsQuiRecule(b.combatants, tgt);
+  const proie = corpsQuiRecule(b.combatants, tgt, cat);
   const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
   if (!subi || !proie?.pos || !attacker.pos || sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) <= 0) return { lignes: [], attend: false };
   const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);

@@ -5,6 +5,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { wallOverlayOf } from './habillageDesMurs';
 import { terrainWalkable, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GRAMMAIRE_ASCII } from '../../data/schemas/grammaire/carte-ascii';
+import { catalogueDu } from '../../engine/catalogueDu';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 // Authoring de carte par ASCII (1 char = 1 tuile) — lisible et fidèle pour reproduire un plan. Une
 // grille par ÉTAGE (z) pour le multi-niveaux. Source unique réutilisable par les scénarios.
@@ -12,14 +14,14 @@ import { FOND_ECRIT, GRAMMAIRE_ASCII } from '../../data/schemas/grammaire/carte-
 /** LÉGENDE COMMUNE — DÉRIVÉE du dataset : chaque terrain qui porte un glyphe d'authoring
  *  (`terrains.json › ascii`) s'écrit dans tout plan, sans qu'aucun lecteur ne récite d'id. `.`/espace =
  *  `base`. Une scène surcharge par sa `legend`. */
-const legendeDeBase = (legend: Record<string, Terrain>, cat?: Catalogue): Record<string, Terrain> => ({ ...terrainsAvecGlyphe(cat), ...legend });
+const legendeDeBase = (legend: Record<string, Terrain>, cat: Catalogue = catalogueDuProcessus()): Record<string, Terrain> => ({ ...terrainsAvecGlyphe(cat), ...legend });
 
 /** Le char vaut-il le FOND de l'étage (`base`) ? Mot de la grammaire du plan, pas une donnée. */
 const estFond = (ch: string) => GRAMMAIRE_ASCII.base.includes(ch);
 
 /** Parse une carte ASCII → { w, h, tiles }. Lève si les lignes diffèrent en largeur ou sur un char
  *  inconnu (garde-fou d'authoring : un plan mal aligné ne passe pas en silence). */
-export function parseAsciiRows(rows: string[], base: Terrain, legend: Record<string, Terrain> = {}, cat?: Catalogue): { w: number; h: number; tiles: Terrain[] } {
+export function parseAsciiRows(rows: string[], base: Terrain, legend: Record<string, Terrain> = {}, cat: Catalogue = catalogueDuProcessus()): { w: number; h: number; tiles: Terrain[] } {
   const w = rows[0]?.length ?? 0;
   const lg = legendeDeBase(legend, cat);
   const tiles: Terrain[] = [];
@@ -112,7 +114,7 @@ export function parseWalledAscii(
   const H = (rows.length - 1) / 2;
   if (!Number.isInteger(W) || !Number.isInteger(H) || W < 1 || H < 1) throw new Error('ascii murs : grille (2W+1)×(2H+1) attendue');
   rows.forEach((r, y) => { if (r.length !== 2 * W + 1) throw new Error(`ascii murs : ligne ${y} largeur ${r.length} ≠ ${2 * W + 1}`); });
-  const lg = legendeDeBase(legend, opts.catalogue);
+  const lg = legendeDeBase(legend, catalogueDu(opts));
   const wallLegend = opts.wallLegend ?? {};
   const isWall = (ch: string) => isWallEdge(ch, wallLegend);
   const tiles: Terrain[] = [];
@@ -168,10 +170,10 @@ export function zonesFromSeeds(
   base: Terrain,
   legend: Record<string, Terrain>,
   seeds: readonly ZoneSeed[],
-  opts: { wallLegend?: Record<string, WallOverlay> } = {},
+  opts: { wallLegend?: Record<string, WallOverlay> } = {}, cat: Catalogue = catalogueDuProcessus()
 ): string {
   const { w: W, h: H, tiles, walls } = parseWalledAscii(rows, base, legend, opts);
-  const blocked = tiles.map((t) => !terrainWalkable(t));
+  const blocked = tiles.map((t) => !terrainWalkable(t, cat));
   const edges = new Set<string>();
   for (const seg of walls) {
     if (seg.side === 'N' || seg.side === 'E') edges.add(`${seg.x},${seg.y},${seg.side}`);

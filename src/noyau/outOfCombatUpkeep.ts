@@ -270,7 +270,7 @@ function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const c = party.find((h) => h.id === p.id);
   if (!c) return [];
   const groupe = party.map((h) => ({ ...h, pos: partyPos }));
-  return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue, undefined, (h, p) => aCouvertDuPoint(scene, h, p, catalogue))).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
+  return zonesEnJeu(get(), catalogue).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue, undefined, (h, p) => aCouvertDuPoint(scene, h, p, catalogue))).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
 }
 
 /** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */

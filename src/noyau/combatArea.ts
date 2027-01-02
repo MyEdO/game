@@ -145,14 +145,14 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {
-    if (hit.primaryTarget && estNavire(hit.primaryTarget)) return occupantsExposes(crewOf(hit.primaryTarget), cat); // MDG 68 l.20
+    if (hit.primaryTarget && estNavire(hit.primaryTarget, cat)) return occupantsExposes(crewOf(hit.primaryTarget), cat); // MDG 68 l.20
     // Centre : le point d'impact CHOISI (pilonnage indirect) sinon la position de la primaire (tir direct/bordée).
     const center = hit.center ?? hit.primaryTarget?.pos;
     if (!center) return [];
     // La primaire (si présente) est exclue ; viser une CASE n'a pas de primaire → l'Explosion frappe tout le rayon. LDB 62 l.252 ; CRB 086 l.212 ; AA 49 l.17
     const deDans = hit.primaryTarget && !isVehicle(hit.primaryTarget) ? hit.primaryTarget : undefined;
     return combatantsWithinRadius(scene, center, hit.center ? 0 : hit.primaryTarget?.altitude, blastRadiusTiles(qualite, echelle), combatants,
-      (c) => c.id !== hit.primaryTarget?.id && !isOutOfAction(c, cat) && !bordQuiSepare(combatants, deDans, c, cat));
+      (c) => c.id !== hit.primaryTarget?.id && !isOutOfAction(c, cat) && !bordQuiSepare(combatants, deDans, c, cat), undefined, cat);
   };
 }
 
@@ -173,7 +173,7 @@ function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: TirEn
   const mpt = sceneMetresPerTile(scene);
   const demiCase = scene.deplacement === 'libre' ? porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene)) : 0.5;
   return combattants.filter((c) => c.pos && c.id !== hit.attacker.id && !aire.includes(c) && !isOutOfAction(c, cat)
-    && memeNiveau(scene, vers, c.pos) && Math.sqrt(carreDeLaDistanceAuSegment(c.pos, depuis, vers)) - debordDuCorps(scene, c, cat) <= demiCase);
+    && memeNiveau(scene, vers, c.pos, cat) && Math.sqrt(carreDeLaDistanceAuSegment(c.pos, depuis, vers)) - debordDuCorps(scene, c, cat) <= demiCase);
 }
 
 /** Le jet pris par `prises` : chacune à qui il ne s'est pas comparé y oppose son Esquive, en une bande (`esquiveDuJet`) ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
@@ -376,7 +376,7 @@ export const TABLES = {
       for (const rangee of step.participants ?? []) {
         const cible = inBattleId(get().battle, rangee.id);
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
-        const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
+        const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base, cat);
         journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, issue: touche.issue },
           cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), sourceDeSaQualite(touche.arme, touche.qualite, cat)));
       }

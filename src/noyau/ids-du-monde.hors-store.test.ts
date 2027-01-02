@@ -135,7 +135,7 @@ describe('un uid du monde n’a qu’un porteur (#2907)', () => {
       }
     }
     expect(doublons).toEqual([]);
-  }, 120_000);
+  });
 
   it('sur chaque partie committée de l’hôte texte rejouée jusqu’au bout, chaque uid lu une fois par la désignation d’objet ou de poste', () => {
     const dossier = fileURLToPath(new URL('../../hotes/texte/', import.meta.url));
@@ -154,7 +154,7 @@ describe('un uid du monde n’a qu’un porteur (#2907)', () => {
       }
     }
     expect(doublons).toEqual([]);
-  }, 240_000);
+  });
 });
 
 describe('un uid porté par deux combattants n’est pas masqué par la désignation (#2907)', () => {

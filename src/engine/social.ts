@@ -66,7 +66,7 @@ type MetierIllegal = NonNullable<EntreeDuDataset<'talents'>['metierIllegal']>;
 
 /** Les métiers illégaux que donnent les Talents de `c`, et le niveau de chacun. LDB 10 l.285 */
 export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierIllegal; niveau: number }[] =>
-  effectiveTalents(c, cat).flatMap((t) => { const metier = entreeDe('talents', t.talentId, cat)?.metierIllegal; return metier ? [{ metier, niveau: t.times ?? 1 }] : []; });
+  effectiveTalents(c, cat).flatMap((t) => { const metier = entreeDe('talents', t.id, cat)?.metierIllegal; return metier ? [{ metier, niveau: t.times ?? 1 }] : []; });
 
 /** La réserve que `metier` laisse à `c` chez les siens, sous sa règle ; `undefined` pour une autre race. DPG 20 l.53 */
 export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: MetierIllegal, cat: Catalogue): MetierIllegal['auChoixChezLesSiens'] | undefined =>
@@ -76,7 +76,7 @@ export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: Metie
 const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boolean => {
   const enEst = (groupes: readonly string[]) => groupes.some((g) => groupMatch(g, devant, cat));
   return metiersIllegaux(c, cat).some(({ metier }) => !enEst(metier.entreSoi) && !enEst(reserveChezLesSiens(c, metier, cat)?.aupresDe ?? [])
-    && !effectiveTalents(c, cat).some((t) => t.talentId === metier.levePar.id));
+    && !effectiveTalents(c, cat).some((t) => t.id === metier.levePar.id));
 };
 
 /** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des passifs `statusMod`, puis des Échelons perdus
@@ -106,12 +106,12 @@ export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = 
 export type SensDuStatut = 'relever' | 'rabaisser';
 
 /** Les instances des Talents de `c` qui lui prêtent une identité (`TalentData.identite`). LDB 10 l.568 */
-const talentsDIdentite = (c: Pick<Combatant, 'talents'>, cat: Catalogue) => c.talents.filter((x) => entreeDe('talents', x.talentId, cat)?.identite);
+const talentsDIdentite = (c: Pick<Combatant, 'talents'>, cat: Catalogue) => c.talents.filter((x) => entreeDe('talents', x.id, cat)?.identite);
 
 /** Les identités qu'un Talent de `c` lui prête (`TalentData.identite`), à l'interlude seulement sous `interlude` : la Carrière
  *  de sa spécialisation, au Niveau que `c` tient dans la sienne (valeur maison). LDB 10 l.568 ; CRB 021 l.574-576 */
 export const identitesDuTalent = (c: Pick<Combatant, 'talents' | 'careerLevel'>, cat: Catalogue, interlude = false): NiveauDeCarriere[] =>
-  talentsDIdentite(c, cat).filter((x) => !interlude || entreeDe('talents', x.talentId, cat)?.identite === 'interlude').flatMap((x) => niveauTenu({ career: x.spec, careerLevel: c.careerLevel }, cat) ?? []);
+  talentsDIdentite(c, cat).filter((x) => !interlude || entreeDe('talents', x.id, cat)?.identite === 'interlude').flatMap((x) => niveauTenu({ career: x.spec, careerLevel: c.careerLevel }, cat) ?? []);
 
 /** Les Statuts d'emprunt que `c` peut compter à un Test social dans la région de lignée `ici` : celui du métier honnête de sa
  *  Carrière (`CareerData.couverture`), ceux de ses identités établies là (op `identiteDEmprunt`), partout s'il en a le Talent, et

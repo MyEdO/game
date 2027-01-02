@@ -64,6 +64,6 @@ export const scenario: TestScenario = {
     'nappe de son toit ; vision du groupe (#3950) : les murs à ossature de la grange close, vus par leur face nord, ' +
     'ancrés dans la grange que le groupe ne voit pas.',
   partyNote: 'Soldat seul, dans la rue, face à un gobelin.',
-  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat', cat)], scene: construireScene(cat) }),
   autoCombat: 'enc-rue',
 };

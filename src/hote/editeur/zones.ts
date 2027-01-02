@@ -199,7 +199,7 @@ export interface ZonesDeLEditeur {
    * « Tester la scène », `{ geste: 'tester' }`, refusé si l'hôte ne sert pas l'essai (`SessionDEdition.tester`).
    * L'hôte soumet le projet à jour à `essaiDeLaScene`, qui rend sa raison de refus ou le lancement du projet
    * (`essai: true`) avec la scène éditée à l'entrée,
-   * les autres scènes, sa carte et son narratif, joué par le groupe vitrine (`groupeVitrine`), qu'ouvre `demarrer {
+   * les autres scènes, sa carte et son narratif, joué par le groupe que l'hôte remet, qu'ouvre `demarrer {
    * essai: true }` ; la session reste telle quelle
    */
   'editeur.fichier': Bouton[];

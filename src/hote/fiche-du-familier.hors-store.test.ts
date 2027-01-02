@@ -99,7 +99,7 @@ describe('acheter avec les PX de la bête', () => {
       jouer(achat(offerts('competences')[0]), vue().skills.find((s) => s.inCareer)!.nextCost!);
       const talent = vue().talents.find((x) => x.talentId && !x.times)!;
       jouer(achat(offerts('talents').find((p) => p.id === `talent/${talent.talentId}`)!), talent.nextCost);
-      expect(bete().talents.some((x) => x.talentId === talent.talentId)).toBe(true);
+      expect(bete().talents.some((x) => x.id === talent.talentId)).toBe(true);
 
       const trait = vue().traits.find((x) => !x.owned)!;
       const ligne = puceDe(section(etat(), UID, 'traits'), `trait/offert/${trait.trait}`)!;

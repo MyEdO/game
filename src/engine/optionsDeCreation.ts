@@ -147,7 +147,7 @@ export function reposerLesOptions(hero: Combatant, prises: readonly PriseDOption
 
 /** `hero` porte-t-il déjà ce que `option` octroie ? */
 const porteLOption = (hero: Combatant, option: OptionDeCreation): boolean => option.rangees.some((r) => (r.ops ?? []).some((op) =>
-  (op.op === 'grantTrait' && !!hero.traits?.some((t) => t.id === op.trait.id)) || (op.op === 'grantTalent' && !!hero.talents?.some((t) => t.talentId === op.talent.id))));
+  (op.op === 'grantTrait' && !!hero.traits?.some((t) => t.id === op.trait.id)) || (op.op === 'grantTalent' && !!hero.talents?.some((t) => t.id === op.talent.id))));
 
 /** Les rangées que `hero` peut prendre à la place d'un Point de Destin accordé en récompense : celles des options `enJeu`
  *  qu'il remplit et ne porte pas, dont il a l'âge. DPG 19 l.105 */

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ouvrirControleEcritures } from '../guards/lib/controleEcritures.mjs'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
-import { prendreVerrou, tenantEnUneLigne } from '../test/verrou.mjs'
+import { prendreVerrou } from '../test/verrou.mjs'
 import { verrouGestesLourds } from '../test/verrouGestesLourds.mjs'
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url))
@@ -22,7 +22,6 @@ export function lancerSansEcriture({ racine = RACINE, args, spawn = spawnSync, j
     const configuration = verrou ?? verrouGestesLourds(racine)
     const vu = prendre({
       ...configuration, env, cwd: racine, commande: ['testsSansEcriture', ...args].join(' '),
-      attente: configuration.attente && { ...configuration.attente, annoncer: (tenant) => journal('[verrou] ' + tenantEnUneLigne(tenant)) },
     })
     if (vu.etat !== 'pris') { journal(vu.message); return CODE_DIFFERE }
     prise = vu

@@ -97,7 +97,7 @@ describe('Ce que la donnée seule joue', () => {
 
   it('Tempête de Shemtek : qui la voit et n’est pas des Cieux passe la Peur, allié compris ; la variante, personne (VDM 45 l.244-246)', () => {
     const effrayes = (choix: string) => {
-      const cieux = { talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
+      const cieux = { talents: [{ id: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
       const c = auCombat(E('a', 4, {}, 'groupe'), E('astromancien', 6, cieux, 'groupe'), ...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 8 + i)));
       lancer(c, 'tempete-de-shemtek', { choix, de: RATE });
       passerLeRound(c, RATE);
@@ -257,7 +257,7 @@ describe('Le sol réservé à certains', () => {
   const surLEau = (plus: Partial<Combatant>, large: number) => { const c = auCombat(E('e', 14, plus)); sol(c, 'eau', (x) => x >= 13 - large && x <= 12); return c; };
   it('Illusion grandiose : la dupe franchit l’eau sur le pont, qui a la Seconde vue non, et le leurre levé la rend à l’eau (VDM 51 l.146-154)', () => {
     const passe = (plus: Partial<Combatant>) => atteint(lancer(surLEau(plus, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), 'e', 11);
-    expect([passe({}), passe({ talents: [{ talentId: 'seconde-vue', times: 1 }] } as never)]).toEqual([true, false]);
+    expect([passe({}), passe({ talents: [{ id: 'seconde-vue', times: 1 }] } as never)]).toEqual([true, false]);
     const c = lancer(surLEau({}, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), { getState, setState } = c.banc;
     const aLEau = () => (getState().pendingCascade?.participants ?? []).filter((p) => p.kind === 'expositionHydrique').flatMap((p) => p.participants!.map((r) => r.id));
     mener(c, 'e', 11);

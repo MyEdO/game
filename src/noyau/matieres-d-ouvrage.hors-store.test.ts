@@ -42,7 +42,7 @@ function armurier(): Combatant {
   return outiller({
     ...h, id: 'A', expertConnu: expertDeTest(), items: (h.items ?? []).filter((i) => i.kind !== 'armor'),
     skills: [...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), appris('savoir', 'magie', 'intelligence'), appris('savoir', 'betes-sauvages', 'intelligence'), appris('metier', 'armurier', 'dexterite')],
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   });
 }
 function interludeApres(butin: readonly string[], catalogue?: Catalogue): Banc {

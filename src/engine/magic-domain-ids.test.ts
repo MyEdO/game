@@ -89,10 +89,10 @@ describe('mage Bête — Focalisation ET Talent lanceur matchent un Sort Bête (
   });
 
   it('le Talent Magie des Arcanes (Bête) [id bete] rend le Sort Bête apprenable', () => {
-    const c = mage({ talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
+    const c = mage({ talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
     expect(eligibleTalent(c, beteSpell, CATALOGUE)).toBeTruthy();
     // Un mage d'un autre Domaine (Feu) ne peut pas l'apprendre.
-    const feuMage = mage({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const feuMage = mage({ talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(eligibleTalent(feuMage, beteSpell, CATALOGUE)).toBeFalsy();
   });
 });

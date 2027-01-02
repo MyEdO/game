@@ -326,7 +326,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes, cat)));
+  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, cat, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -657,8 +657,8 @@ export function partyAvailabilityBonus(party: Combatant[], cat: Catalogue, gossi
 
 /** L'entrée d'un tirage de Disponibilité réussi (LDB 59 l.50) — à une table sans MJ dont les dés tombent en silence
  *  (`desDuMJMontres`), le journal est sa seule surface. Le tirage n'est pas un Test de Compétence : c'est l'ARTICLE qui nomme la ligne. */
-export function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
-  return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
+export function entreeDeDisponibilite(l: StockLine, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
+  return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!, cat), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
 }
 /** Un étal d'archétype `arch` vend-il le trapping `t` : ceux de son `rayon`, sinon ceux de ses catégories, jamais un `exclus`. */
 export const vendLeTrapping = (arch: MerchantArchetypeDef, { rayon, exclus }: { rayon?: readonly string[]; exclus?: readonly string[] }, t: TrappingData): boolean =>

@@ -34,7 +34,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import { nomDeLOuvrage } from '../engine/ouvrages';
 import { rangeeDeLaSource, type Combatant, type ItemInstance, type OuvrageEnCours } from '../engine/types';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { possessionLabel } from '../engine/possession';
 import { animauxDuHeros } from './dressage';
 import { actorStatus } from '../engine/social';
@@ -506,7 +506,7 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];
-  const tier = actorStatus(h).tier;
+  const tier = actorStatus(h, get().catalogue).tier;
   const montant = o.parEchelon.find((p) => p.echelon === tier)?.montant;
   const brass = montant ? toBrass(toMoney(montant)) : 0;
   if (!brass) return [];

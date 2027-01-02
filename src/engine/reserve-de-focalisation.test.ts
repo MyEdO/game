@@ -220,7 +220,7 @@ describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 12 l.1
   const avecRituels = (option: boolean) => catalogueDesVents(catalogueDuProcessus(), { [RULE]: option }, RITUEL, RITUEL_REDUIT);
   const ETEINTE = avecRituels(false);
   const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>
-    ({ ...wiz(focus, {}), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: [RITUEL.id, RITUEL_REDUIT.id], ...plus });
+    ({ ...wiz(focus, {}), talents: [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: [RITUEL.id, RITUEL_REDUIT.id], ...plus });
   const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true }, sortsEcrits: [RITUEL.id, RITUEL_REDUIT.id] }] } as unknown as Partial<Combatant>;
 
   it('la moitié s’arrondit au supérieur, sur la valeur réduite du Domaine', () => {
@@ -253,7 +253,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 73 l.11)', () => {
   /** Un mage du Domaine A, un bâton du Domaine `spec` en main, ou au sac. */
   const muni = (spec: string, cat = au4e, enMain = true) => {
     const c = wiz();
-    c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
+    c.talents = [{ id: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
     applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     const baton = c.items![0];
     baton.spec = spec;
@@ -289,7 +289,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 73 l.11)', () => {
   });
   it('donné à un lanceur, il naît lié au Domaine qu’il pratique', () => {
     const c = wiz();
-    c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
+    c.talents = [{ id: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
     applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: au4e });
     expect(c.items?.map((i) => [i.trappingId, i.spec])).toEqual([['baton-enchante', DOMAINE_A.id]]);
   });

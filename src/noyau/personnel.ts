@@ -2,7 +2,7 @@
  * LE PERSONNEL D'UN ÉTABLISSEMENT (MyEdO/game#5481) : les gens que ses postes emploient (`MarqueDeSorte.poste`), comptés parmi
  * ses marques. Chacun tire à son embauche sa Conscience professionnelle ; l'Expansion d'une Entreprise engage ceux de son
  * niveau, sa perte les congédie, la fin de l'interlude remplace les partis. ADE3 06 l.42 ; ADE3 09 l.11, l.59 ;
- * AA 74 l.186-206 ; `docs/plans/2026-12-24-personnel-des-etablissements.md`
+ * AA 74 l.186-206
  */
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie } from '../data/schemas/catalogue/effectTables';

@@ -41,7 +41,7 @@ export const scenario: TestScenario = {
     'avec son titre et sa prose, puis la conversation revient à la liasse.',
   partyNote: 'Pré-tirés',
   construire: (idNeuf, cat) => ({
-    party: tousLesHerosDeScenario(idNeuf),
+    party: tousLesHerosDeScenario(idNeuf, cat),
     narratif: { ...emptyNarratif(), documents: CHAPITRES.flatMap((ch) => ch.documents) },
     scene: buildScene({
       id: 'test-liasse-cabinet',

@@ -54,7 +54,7 @@ const CAT_5E: Catalogue = catalogueAvec(fixtures({ perLevel: 0, zeroAt: 1 }), { 
 const MAIN_SECONDAIRE = refDeRegle('main-secondaire');
 
 const porteur = (ambidextreFois = 0): Combatant =>
-  combattantDeTest({ talents: ambidextreFois ? [{ talentId: AMBIDEXTRE, times: ambidextreFois }] : [] });
+  combattantDeTest({ talents: ambidextreFois ? [{ id: AMBIDEXTRE, times: ambidextreFois }] : [] });
 const arme = (qualities: { id: string }[] = []): Weapon =>
   ({ label: 'Arme de fixture', type: 'melee', damage: { plusBF: true, flat: 2 }, subType: GROUPE, hands: 1, qualities, hand: 'secondaire', uid: 'o' });
 
@@ -108,7 +108,7 @@ describe('Dual Wielder : la Parade des formes nommées, en combat à deux armes 
     const objet = itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, CAT_5E)!;
     const w = weaponFromItem(objet, 'secondaire', undefined, undefined, CAT_5E);
     const c = combattantDeTest({
-      talents: talent ? [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }] : [],
+      talents: talent ? [{ id: idDeFixture('talent', DEUX_ARMES), times: 1 }] : [],
       items: [objet],
       weapons: [...(avecMainPrincipale ? [{ ...arme(), hand: 'main' as const, uid: 'm' }] : []), w],
     });

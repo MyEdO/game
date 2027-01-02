@@ -1,23 +1,15 @@
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Le module `id` chargé par le module runner de Vite à la racine du dépôt, servi par `greffons`. */
-async function importer(id, greffons) {
-  const { runnerImport } = await import('vite')
-  const { module } = await runnerImport(id, {
-    root: fileURLToPath(new URL('../../..', import.meta.url)),
-    configFile: false,
-    logLevel: 'silent',
-    plugins: greffons,
-    server: { fs: { strict: false } },
-  })
-  return module
+/** Les exports de l'entrée `{ entree, greffons }`, bâtie en un paquet (`chargerLHote`), Vite chargé à la demande. */
+async function importer(entree) {
+  const { chargerLHote } = await import('../../../scripts/charger-l-hote.mjs')
+  return chargerLHote(entree)
 }
 
 async function importerDHote(nom, exports) {
   const { entreeDHote } = await import('../../../scripts/entree-d-hote.mjs')
-  const { id, greffons } = entreeDHote(nom, exports)
-  return importer(id, greffons)
+  return importer(entreeDHote(nom, exports))
 }
 
 /** Les modèles 3D dans le graphe de l’hôte : catalogue gelé, noyau et sources de prose. */
@@ -66,12 +58,12 @@ const MODULES_DE_L_EVALUATEUR = new Set([
   '/src/noyau/monde/relief.ts',
 ])
 
-/** Charge une entrée déclarée de l'évaluateur d'assets dans un module runner Vite sans entrée virtuelle de l'hôte. */
+/** Charge une entrée déclarée de l'évaluateur d'assets, sans entrée virtuelle de l'hôte. */
 export async function chargerEvaluateur(module = MODULE_PAR_DEFAUT) {
   const chemin = typeof module === 'string' ? posix.join(DOSSIER_DE_L_EVALUATEUR, module) : ''
   if (!MODULES_DE_L_EVALUATEUR.has(chemin)) {
     const selecteur = typeof module === 'string' ? module : typeof module
     throw new TypeError(`[godot-assets] sélecteur d'évaluateur inconnu : ${selecteur}`)
   }
-  return importer(fileURLToPath(new URL(`../../..${chemin}`, import.meta.url)), [])
+  return importer({ entree: fileURLToPath(new URL(`../../..${chemin}`, import.meta.url)), greffons: [] })
 }

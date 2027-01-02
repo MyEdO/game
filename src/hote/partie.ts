@@ -53,6 +53,7 @@ import { retenir } from './memoireDesGestes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Les cœurs de règles qu'une partie admet (`coeurSchema`), pour l'hôte qui offre leur choix. MyEdO/game#7000 */
 export const COEURS_DE_REGLES = coeurSchema.options;
@@ -124,12 +125,12 @@ export interface EntreesDeLEntete {
 
 /** Les entrées d'une partie neuve, ou l'erreur de validation qui les refuse ; cadence et dés fixés sont jugés par la
  *  table des préférences (`valeurDEntree`), le cœur par `coeurSchema`. */
-export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown>; coeur?: unknown; livresEcartes?: EntreesDeLEntete['livresEcartes'] }): EntreesDeLEntete {
+export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown>; coeur?: unknown; livresEcartes?: EntreesDeLEntete['livresEcartes'] }, cat: Catalogue = catalogueDuProcessus()): EntreesDeLEntete {
   const graine = options.graine ?? 1;
   valider(Number.isInteger(graine), `graine non entière : ${graine}`);
   const regles = options.regles ?? {};
   const refus = refusDesSurcharges(regles);
-  valider(refus.length === 0, `règles refusées : ${refus.map((r) => humanizeRefus(r.raison)).join(' ; ')}`);
+  valider(refus.length === 0, `règles refusées : ${refus.map((r) => humanizeRefus(r.raison, cat)).join(' ; ')}`);
   const coeur = options.coeur === undefined ? undefined : coeurSchema.safeParse(options.coeur);
   valider(coeur === undefined || coeur.success, `cœur de règles non conforme : ${JSON.stringify(options.coeur)} (${coeurSchema.options.join(', ')})`);
   return {
@@ -144,8 +145,8 @@ export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; 
 /** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, le cœur de règles `coeur`
  *  (absent : celui du jeu), les livres qu'elle ne propose pas `livresEcartes` (absents : ceux du jeu), et la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la
  *  partie repose ; `cadence` : celle du jeu (`JeuOuvert.cadence`), pour le joueur qui n'en a choisi aucune. */
-export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown, livresEcartes?: EntreesDeLEntete['livresEcartes'], cadence?: Cadence): EntreesDeLEntete {
-  return nouvellesEntrees({ graine, regles, coeur, livresEcartes, cadence: (!preferenceChoisie('combat-cadence') && cadence) || preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
+export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown, livresEcartes?: EntreesDeLEntete['livresEcartes'], cadence?: Cadence, cat: Catalogue = catalogueDuProcessus()): EntreesDeLEntete {
+  return nouvellesEntrees({ graine, regles, coeur, livresEcartes, cadence: (!preferenceChoisie('combat-cadence') && cadence) || preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() }, cat);
 }
 
 /** La composition de la partie du jeu `jeu` : celle du jeu, sous les règles maison `regles` et, quand ils sont donnés, le
@@ -228,7 +229,7 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
 function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>, humaines?: readonly string[]): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 }, niveau: entrees.niveau ?? null };
+  const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue), catalogue), suiteDesBrouillons: { graine: entrees.graine, rang: 0 }, niveau: entrees.niveau ?? null };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = retenir(creerPartie({
     ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
@@ -273,18 +274,18 @@ export function rouvrirLaSauvegarde(
   declare: JeuOuvert<Livre>,
   persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
   premierJeton = 0,
-  pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
+  pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>, cat: Catalogue = catalogueDuProcessus()
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const jeu = auNiveau(declare, save.data.niveau);
-  const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
+  const reglesRetenues = elaguerLePersiste({ regles: save.rules }, cat).regles;
   const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur, livresEcartes: save.livresEcartes }));
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
-  const lisible = <M extends Parameters<typeof sansEntreeIllisible>[0]>(memoire: M) => lireSousLeCatalogue(catalogue, () => sansEntreeIllisible(memoire, redigerLEntree));
+  const lisible = <M extends Parameters<typeof sansEntreeIllisible>[0]>(memoire: M) => lireSousLeCatalogue(catalogue, () => sansEntreeIllisible(memoire, (e) => redigerLEntree(e, catalogue)));
   const duGroupe = lisible(etat);
   const desAutres = compagnies.map((c) => (c.memoire ? lisible(c.memoire) : null));
   const journal = [...new Set([...duGroupe.cites, ...desAutres.flatMap((m) => m?.cites ?? [])])];
-  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, livresEcartes: save.livresEcartes, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur, save.livresEcartes, jeu.cadence);
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, livresEcartes: save.livresEcartes, ...pilotage }, catalogue) : entreesDuJeu(graine, regles, save.coeur, save.livresEcartes, jeu.cadence, catalogue);
   return {
     ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, {
       ...duGroupe.memoire, compagnies: compagnies.map((c, i) => (desAutres[i]?.cites.length ? { ...c, memoire: desAutres[i].memoire } : c)),

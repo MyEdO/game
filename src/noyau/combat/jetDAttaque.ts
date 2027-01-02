@@ -104,9 +104,9 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const defSL = defenderDetail?.sl ?? 0;
       // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
-      const aDie = bestForcedRoll(ad.target);
+      const aDie = bestForcedRoll(ad.target, undefined, get().catalogue);
       const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(frozenDifficulty(ad).modsDR);
-      const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
+      const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue, undefined, get().catalogue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }
     return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue, voileDuLieu(s, actor)), jeterAuDe(get().catalogue));
@@ -140,7 +140,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const target = actorIn(s, p.targetId);
       if (!target) return null;
       const ad = p.result!.attackerDetail!;
-      const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
+      const atk2 = bumpSL(hydrateAttackTR(ad, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)), catalogueDu(s));
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)) };
     },
   },

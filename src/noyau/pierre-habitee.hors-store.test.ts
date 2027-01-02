@@ -22,7 +22,7 @@ const [ESPRIT, SORT, RITUEL] = ['elementaire-mineur', 'deforgeage-arcanique', 'a
 function mage(sort: string, spec: string): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Mage', seed: 1 });
   h.characteristics = { ...h.characteristics, intelligence: 90, 'force-mentale': 90, initiative: 99, agilite: 99 };
-  h.talents = [...h.talents, { talentId: 'magie-des-arcanes', spec, times: 1 }];
+  h.talents = [...h.talents, { id: 'magie-des-arcanes', spec, times: 1 }];
   h.skills = [...h.skills, { id: 'focalisation', spec, characteristic: 'force-mentale', advances: 200 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }];
   h.spells = [sort];
   h.loadouts = [{ id: 'nu' }];

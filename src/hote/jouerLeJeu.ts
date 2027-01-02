@@ -41,6 +41,8 @@ import type { EtatPourLaProjection } from './formesDeLaProjection';
 import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
 import { chargerLeRoster, engagerLeHeros, retirerDuRoster, type RosterDuJeu, type RosterTenu } from './roster';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Possessions = FicheDuPorteur['possessions'];
 
@@ -291,7 +293,7 @@ export function* resultatParReprise(o: PartieDeLHote, r: ResultatDeLAppel, panne
 /** Joue sur la partie `o` le réglage `reglage` pressé aux options, une préférence persistée à `stockage` (`jouerUnReglage`), et la reprise
  *  de sa cadence quand il la change : un jeton qu'elle programme et que nul ne reprend tient l'automate arrêté
  *  (`planifierLeTickAuto`) ; `null` quand rien ne se joue. */
-export function jouerLeReglage(o: PartieDeLHote, stockage: Stockage | null, reglage: Appel, panneau: PanneauDeLHote): CoupJoue | null {
-  const reprise = jouerUnReglage(stockage, null, reglage, o.partie);
+export function jouerLeReglage(o: PartieDeLHote, stockage: Stockage | null, reglage: Appel, panneau: PanneauDeLHote, cat: Catalogue = catalogueDuProcessus()): CoupJoue | null {
+  const reprise = jouerUnReglage(stockage, null, reglage, o.partie, cat);
   return reprise && jouerLeResultat(o, reprise, panneau);
 }

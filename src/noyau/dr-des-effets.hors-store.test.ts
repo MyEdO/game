@@ -247,7 +247,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
 
   it('le DR d’un Talent sans contexte juge le dé en 5e, s’ajoute à la réussite en 4e', () => {
     const sous = (coeur: Coeur, de: number): Issue => {
-      const banc = testDeScene(porteur(0, { talents: [{ talentId: 'au-dr', times: 1 }] }), coeur);
+      const banc = testDeScene(porteur(0, { talents: [{ id: 'au-dr', times: 1 }] }), coeur);
       imposerLesD100(de);
       banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
       return issueDeScene(banc);
@@ -302,7 +302,7 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
   });
 
   it('l’Avantage de la seconde Compétence inverse le dé pour elle seule', () => {
-    const [a, b] = issues(lances({ talents: [{ talentId: 'a-l-avantage', times: 1 }] }, 81, '5e'));
+    const [a, b] = issues(lances({ talents: [{ id: 'a-l-avantage', times: 1 }] }, 81, '5e'));
     expect([a.success, b]).toEqual([false, OUI(3)]);
   });
 
@@ -320,7 +320,7 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
   });
 
   const nus = (coeur: Coeur, de: number) => issues(lances({}, de, coeur));
-  const AU_DR: Partial<Combatant> = { talents: [{ talentId: 'au-dr', times: 1 }] };
+  const AU_DR: Partial<Combatant> = { talents: [{ id: 'au-dr', times: 1 }] };
 
   it.each([['le Talent', AU_DR, 0], ['l’effet', effet('escalade', 1), 1]])('au cœur 4e, %s de la seconde Compétence ajoute son DR à la seule seconde lecture, ratée %i (LDB 10 l.19 ; LDB 12 l.202-208)', (_quoi, over, surUnEchec) => {
     const [a, b] = nus('4e', 32);
@@ -341,7 +341,7 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
   });
 
   it.each(['4e', '5e'] as const)('au cœur %s, le dé inversé ne garde pas le DR de réussite du dé posé', (coeur) => {
-    const pose = lances({ talents: [{ talentId: 'hors-combat', times: 1 }] }, 32, coeur);
+    const pose = lances({ talents: [{ id: 'hors-combat', times: 1 }] }, 32, coeur);
     const relu = drDuJetDeCascade(COMBINE, avecLaSecondeInversee(evaluateTest(23, cibleBrute(pose)), pose));
     expect(issues(relu)).toEqual(issues(drDuJetDeCascade(COMBINE, jeterLEtape(jet, COMBINE, 23))));
   });
@@ -453,7 +453,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     const { id, actorId } = { actorId: rangee, ...courante() };
     if (leve) {
       const jeteur = porteurParId(banc.getState(), actorId!)!;
-      jeteur.talents = [...jeteur.talents, { talentId: 'sans-malus', times: 1 }];
+      jeteur.talents = [...jeteur.talents, { id: 'sans-malus', times: 1 }];
       expect(fermeturesDuFlux(banc.getState(), flux, id).jouerSansMalus, 'la levée s’offre').toBeNull();
       banc.getState().jetJouerSansMalus(flux, id);
     }
@@ -509,7 +509,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     }],
     'Chanson de marin': ['sociabilite', (portee, leve) => {
       const { banc, H } = combat('H', portee);
-      Object.assign(H, { characteristics: { ...H.characteristics, sociabilite: 60 }, skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }], talents: [{ talentId: 'chanson-de-marin', spec: 'tous-a-la-vigie', times: 1 }] });
+      Object.assign(H, { characteristics: { ...H.characteristics, sociabilite: 60 }, skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }], talents: [{ id: 'chanson-de-marin', spec: 'tous-a-la-vigie', times: 1 }] });
       ouvrirLaChanson(banc.getState, banc.setState, combattantDeTest({ id: 'navire', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: [H.id] }), 'tous-a-la-vigie');
       return lancer(banc, undefined, leve);
     }],

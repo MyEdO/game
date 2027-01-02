@@ -38,7 +38,7 @@ export function acquisAPerdre(c: Combatant, o: Perte, cat: Catalogue): Acquis[] 
   const niveaux = o.horsCarriere && c.career ? ligneDuHeros(c, c.career, cat) : [];
   const emplacements = { talent: talentSlotsUpTo(niveaux, Infinity, cat), skill: skillSlots(niveaux, Infinity, cat) };
   const acquis = ({
-    talent: c.talents.filter((t) => t.times > 0 && !estDeNaissance(t.talentId, cat)).map((t) => ({ sorte: 'talent', id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) })),
+    talent: c.talents.filter((t) => t.times > 0 && !estDeNaissance(t.id, cat)).map((t) => ({ sorte: 'talent', id: t.id, ...(t.spec ? { spec: t.spec } : {}) })),
     skill: c.skills.filter((s) => s.advances > 0).map((s) => ({ sorte: 'skill', id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
   } satisfies Record<Acquis['sorte'], Acquis[]>);
   const parSorte = o.parmi.map((sorte) => acquis[sorte].filter((a) => !emplacements[sorte].some((slot) => slotCovers(slot, a.id, a.spec, cat))));
@@ -78,7 +78,7 @@ export function acquisDeLaCle(cle: string): Acquis {
 /** Ôte `a` à `c` : le Talent entier, une Augmentation de la Compétence, ou, `aNu`, toutes. Rend les Augmentations perdues. */
 export function oterLAcquis(c: Combatant, a: Acquis, aNu: boolean): number {
   if (a.sorte === 'talent') {
-    c.talents = c.talents.filter((t) => t.talentId !== a.id || !memeSpecialisation(t.spec, a.spec));
+    c.talents = c.talents.filter((t) => t.id !== a.id || !memeSpecialisation(t.spec, a.spec));
     return 0;
   }
   let perdues = 0;

@@ -67,7 +67,7 @@ describe('Armure Aethyrique — PA temporisés', () => {
 
 describe('ops de spec sur la branche Projectile (curées seulement)', () => {
   it('Drain : le LANCEUR regagne 1 PB après la touche', () => {
-    const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [w, cible] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 3 });
     banc.setState({ party: [w, cible] as Combatant[] });
     const drain = findSpellById('drain')!; // Magie mineure
@@ -78,7 +78,7 @@ describe('ops de spec sur la branche Projectile (curées seulement)', () => {
   });
 
   it('Éblouissant : Aveuglé immédiat + récurrent porté par un effet actif', () => {
-    const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [w, cible] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     banc.setState({ party: [w, cible] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, w, [cible], findSpellById('eblouissant')!, ok(2), false);
     const after = banc.getState().party.find((h) => h.id === cible.id)!;
@@ -87,7 +87,7 @@ describe('ops de spec sur la branche Projectile (curées seulement)', () => {
   });
 
   it('Innocence immaculée : retire 1 Point de Corruption (jamais sous 0)', () => {
-    const [p, w] = groupeDeScenario(idsDeTest, 'pretre', 'sorcier');
+    const [p, w] = groupeDeScenario(idsDeTest, ['pretre', 'sorcier']);
     w.corruption = 2;
     banc.setState({ party: [p, w] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, p, [w], findSpellById('innocence-immaculee')!, ok(1), false);

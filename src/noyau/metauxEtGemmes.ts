@@ -35,7 +35,7 @@ interface Chercheuse { rune: PlayerText; matiere: MetalOuGemme; metres: number; 
 
 /** Les runes chercheuses en jeu dans l'état `s` : portées au combat ou dans le groupe, ou posées, pour le meneur. */
 function chercheusesDe(s: Etat): Chercheuse[] {
-  const cat = s.catalogue, meneur = meneurDuMonde(s);
+  const cat = s.catalogue, meneur = meneurDuMonde(s, cat);
   return sourcesDesAuras(surLeTerrain(s), objetsPoses(s.scene, s.objetsAuSol, cat), cat).flatMap(({ de, porteur: sien, auras, objets }) => {
     const porteur = sien ?? meneur, centre = sien && de === sien ? caseDuRegard(s, sien) : de.pos;
     return !porteur || !centre ? [] : [...auras, ...objets.flat()].flatMap(({ aura, src, rangeM }) => aura.passive.flatMap((op) => (op.op === 'sentinelle' && op.metalOuGemme && src

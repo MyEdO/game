@@ -25,7 +25,7 @@ for (const e of [...skills, ...talents] as { id: string; specs?: unknown }[]) {
 }
 
 describe('garde « spécialisation écrite en libellé »', () => {
-  it('INVENTAIRE : aucune spécialisation en libellé dans src/, hors exemption au site', { timeout: 120_000 }, () => {
+  it('INVENTAIRE : aucune spécialisation en libellé dans src/, hors exemption au site', () => {
     const fichiers = listerArbre(join(ROOT, 'src'), { filtre: estModule })
       .map((rel: string) => ({ rel: `src/${rel}`, text: readFileSync(join(ROOT, 'src', rel), 'utf8') }))
       .filter((f: { text: string }) => /\bspec\b/.test(f.text));

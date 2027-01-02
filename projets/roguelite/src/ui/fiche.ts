@@ -172,7 +172,7 @@ function sortsAApprendre(e: J.PartieDuRoguelite, h: J.Heros) {
   const voie = J.voieDe(h.c.career, h.c, e.etat.catalogue);
   if (!voie) return;
   const titre = voie.nom;
-  const appris = h.c.talents.some((t) => t.talentId === voie.talent);
+  const appris = h.c.talents.some((t) => t.id === voie.talent);
   if (!appris) return { titre, liste: `Au niveau 2, le Talent ${voie.nom} ouvre ces sorts.` };
   const liste = J.sortsProposes(e, h).map((id) => {
     const prix = prixDuSort(h.c, id, e.etat.catalogue)!;

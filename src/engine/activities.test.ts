@@ -254,7 +254,7 @@ describe('craftCatalog / orderCatalog', () => {
 });
 
 describe('learnableTalents — « un Talent en dehors de votre Carrière » (LDB 23 l.66)', () => {
-  const hero = heros({ talents: [{ talentId: 'talent-deja-pris', times: 1 }, { talentId: 'talent-au-maxi', times: 1 }] });
+  const hero = heros({ talents: [{ id: 'talent-deja-pris', times: 1 }, { id: 'talent-au-maxi', times: 1 }] });
 
   it('offre exactement les Talents hors carrière, chaque spécialisation à part, sous leur Maxi, hors magie et de l’édition du héros', () => {
     expect(learnableTalents(hero, cat).map(cleDuTalentAApprendre).sort()).toEqual(['destinee-4e', 'talent-a-spec|spec-a', 'talent-deja-pris', 'talent-hors-pool', 'talent-libre']);

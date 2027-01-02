@@ -66,7 +66,7 @@ const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, duDe: DuDe = {}
 function lectureDuDouble(jet: JetPose, cat: Catalogue): DuDe {
   const stupefiant = verdictStupefiantAuDouble(jet, cat);
   const double = isDoubleRoll(jet.roll);
-  const critique = !jet.forcee && double && verdictNaturel(jet, getTestPolicy(cat));
+  const critique = !jet.forcee && double && verdictNaturel(jet, getTestPolicy(cat), cat);
   return { ...(stupefiant ? { stupefiant } : {}), ...(critique ? { critique } : {}), ...(double ? { double } : {}) };
 }
 
@@ -80,7 +80,7 @@ export function issueDeTest(jet: JetPose | EchecSansJet, lecture: LectureDuTest,
     return fabriquer(auDRRequis(jet, lecture.requis), jet.sl, maladresse, duDe);
   }
   const { sl, success } = issueAgregee(lecture.net, lecture.gagne);
-  return fabriquer(success, sl, lecture.maladroit || (estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat)))), duDe);
+  return fabriquer(success, sl, lecture.maladroit || (estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat), cat))), duDe);
 }
 
 /** L'issue d'une cible qui oppose son `jet` au Test d'un lanceur : `resiste` et la Maladresse sont les siens, le DR est la

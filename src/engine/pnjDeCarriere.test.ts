@@ -86,14 +86,14 @@ describe('plusieurs carrières : la somme sur tous les Niveaux traversés (R2)',
 describe('au moins un Talent par Niveau atteint (EDO 79 l.15)', () => {
   it('le Talent choisi compte pour son Niveau ; chaque autre Niveau en tire un des siens', () => {
     const c = porte({ carrieres: { medecin: 3 }, talentsDeCarriere: { medecin: [{ id: 'chirurgie' }] } });
-    const ids = c.talents.map((t) => t.talentId);
+    const ids = c.talents.map((t) => t.id);
     expect(ids).toHaveLength(3);
     expect(ids).toContain('chirurgie');
     expect(ids.filter((id) => talentsDuNiveau('medecin', 1).includes(id))).toHaveLength(1);
     expect(ids.filter((id) => talentsDuNiveau('medecin', 3).includes(id))).toHaveLength(1);
   });
   it('un lanceur tire d’abord le Talent qui le fait lanceur : Magie mineure, puis Magie des Arcanes ; Béni, puis Invocation (MyEdO/game#7945)', () => {
-    const tires = (carriere: string) => new Set(Array.from({ length: 12 }, (_, i) => porte({ carrieres: { [carriere]: 2 } }, `pnj-${i}`).talents.map((t) => t.talentId).join(' ')));
+    const tires = (carriere: string) => new Set(Array.from({ length: 12 }, (_, i) => porte({ carrieres: { [carriere]: 2 } }, `pnj-${i}`).talents.map((t) => t.id).join(' ')));
     expect([tires('sorcier'), tires('pretre')]).toEqual([new Set(['magie-mineure magie-des-arcanes']), new Set(['beni invocation'])]);
   });
   it('le tirage suit la graine : le même porteur tire les mêmes Talents', () => {
@@ -111,7 +111,7 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
   });
   it('un Talent tenu avant le parcours ajoute dès le Niveau 1 ; une Compétence « au choix » ajoutée reçoit une spécialisation', () => {
     const tenu = (talentId: string) => {
-      const c = combattantDeTest({ id: 'pnj', talents: [{ talentId, times: 1 }] });
+      const c = combattantDeTest({ id: 'pnj', talents: [{ id: talentId, times: 1 }] });
       porterAuParcours(c, { carrieres: { medecin: 2 } }, sourceDeLaGraine, cat);
       return c;
     };
@@ -124,11 +124,11 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
     expect(talentsDuParcours(flagellant, cat).niveaux.soldat.map((n) => n.offerts.includes('frenesie'))).toEqual([true, true]);
     expect(refusDuParcours({ carrieres: { soldat: 2 }, talentsDeCarriere: { soldat: [{ id: 'frenesie' }] } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursTalentNonOffert', ref: 'frenesie', carriere: 'soldat' });
     expect(parcoursRetouche({ ...flagellant, talentsDeCarriere: { soldat: [{ id: 'frenesie' }] } }, { size: 'moyenne' }, cat).talentsDeCarriere).toBeUndefined();
-    expect(porte(flagellant).talents.map((t) => t.talentId)).toContain('frenesie');
+    expect(porte(flagellant).talents.map((t) => t.id)).toContain('frenesie');
   });
   it('sans choix de l’auteur, Frénésie compte parmi les Talents tirés aux Niveaux du Soldat qui suivent Flagellant', () => {
     const tirent = (talents: ParcoursDeCarriere['talentsDeCarriere']) => Array.from({ length: 30 }, (_, i) => porte({ carrieres: { flagellant: 2, soldat: 2 }, talentsDeCarriere: talents }, `pnj-${i}`))
-      .filter((c) => c.talents.some((t) => t.talentId === 'frenesie')).length;
+      .filter((c) => c.talents.some((t) => t.id === 'frenesie')).length;
     expect(tirent({ flagellant: [{ id: 'lire-ecrire' }, { id: 'flagellant' }] })).toBeGreaterThan(0);
     expect(tirent({ flagellant: [{ id: 'lire-ecrire' }, { id: 'endurci' }] })).toBe(0);
   });
@@ -175,7 +175,7 @@ describe('designationsDeCarriere — une Compétence d’une entrée sans choix 
     const complet = (cles: string[]) => {
       const refs = cles.map((k) => { const [id, spec] = k.split('|'); return spec ? { id, spec } : { id }; });
       const { designations } = designationsDeCarriere(levelsForCareer('conseiller', cat), 3, refs, cat);
-      const hero = combattantDeTest({ charAdvances: tableTotale(availableChars(levels, 3), () => 15), talents: [{ talentId: 'ergoteur', times: 1 }] });
+      const hero = combattantDeTest({ charAdvances: tableTotale(availableChars(levels, 3), () => 15), talents: [{ id: 'ergoteur', times: 1 }] });
       for (const r of refs) augmenterLaCompetence(hero.skills, r, 15, cat);
       return isCareerLevelComplete(hero, 3, { skillSlots: skillSlots(levels, 3, cat), talentSlots: talentSlots(levels, 3, cat), careerChars: availableChars(levels, 3), designations }, cat);
     };
@@ -319,7 +319,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
 describe('un Talent spécialisé tiré et une Compétence « Au choix » tirée portent la même spécialisation (LDB 10 l.741 ; LDB 11 l.126-132 ; #7945)', () => {
   const GRAINES = Array.from({ length: 40 }, (_, i) => `pnj-${i}`);
   const metiers = (c: Combatant) => c.skills.filter((s) => s.id === 'metier').map((s) => s.spec);
-  const duTalent = (c: Combatant) => c.talents.flatMap((x) => competenceDuTalent({ id: x.talentId, spec: x.spec }, cat) ?? []).filter((r) => r.id === 'metier').map((r) => r.spec);
+  const duTalent = (c: Combatant) => c.talents.flatMap((x) => competenceDuTalent({ id: x.id, spec: x.spec }, cat) ?? []).filter((r) => r.id === 'metier').map((r) => r.spec);
   it('l’Artisan ne tient qu’un Métier, celui de ses Talents', () => {
     const tires = GRAINES.map((id) => porte({ carrieres: { artisan: 4 } }, id));
     expect(tires.filter((c) => new Set(metiers(c)).size !== 1 || duTalent(c).some((m) => !metiers(c).includes(m))).map((c) => c.id)).toEqual([]);

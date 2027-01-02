@@ -3,17 +3,11 @@ import { writeFileSync } from 'node:fs';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { lireLeSignalement, refaireLaPartie, type Signalement } from '../../src/hote/signalement';
 import { snapshotSave } from '../../src/noyau/index';
+import { JEUX_DES_PROJETS } from '../web/jeuxDesProjets';
 
-/** Les jeux qui se rejouent, par le nom que la commande attend : le module et l'export de chacun. */
-const JEUX = Object.freeze([
-  { nom: 'lustrie', module: '../../projets/lustrie/skeggi.ts', jeu: 'contenu' },
-  { nom: 'ubersreik', module: '../../projets/ubersreik/contenu.ts', jeu: 'contenu' },
-  { nom: 'chroniques', module: '../../projets/chroniques/contenu.ts', jeu: 'contenu' },
-  { nom: 'malepierre', module: '../../projets/malepierre/partie.ts', jeu: 'JEU' },
-  { nom: 'roguelite', module: '../../projets/roguelite/src/noyau/partie.ts', jeu: 'JEU_DU_ROGUELITE' },
-  { nom: 'test', module: '../../src/noyau/banc.testkit.ts', jeu: 'JEU_DE_TEST' },
-].map<Readonly<{ nom: string; module: string; jeu: string }>>(Object.freeze));
-const NOMS_DES_JEUX = JEUX.map((j) => j.nom).join(', ');
+/** Les jeux qui se rejouent, par le nom que la commande attend : ceux des projets, et celui des essais. */
+const JEUX: Readonly<Record<string, (typeof JEUX_DES_PROJETS)[string] | undefined>> = { ...JEUX_DES_PROJETS, test: async () => (await import('../../src/noyau/banc.testkit')).JEU_DE_TEST };
+const NOMS_DES_JEUX = Object.keys(JEUX).join(', ');
 
 const DERNIERS = 5;
 const PRESSIONS = 12;
@@ -46,9 +40,9 @@ export async function rejouerLeSignalement(texte: string, fichier: string, nom: 
 
 /** Rejoue les parties du signalement `s`, l'état atteint de chacune écrit à côté de `fichier` : 1 sur un écart. */
 async function rejouerLesParties(s: Signalement, fichier: string, nom: string | undefined, dire: (ligne: string) => void): Promise<0 | 1> {
-  const choisi = JEUX.find((j) => j.nom === nom);
-  if (!choisi) throw new ErreurDeGeste('validation', `ce signalement porte une partie : son jeu attendu, parmi ${NOMS_DES_JEUX}`);
-  const jeu = ((await import(choisi.module)) as Record<string, Parameters<typeof refaireLaPartie>[1]>)[choisi.jeu];
+  const charger = JEUX[nom ?? ''];
+  if (!charger) throw new ErreurDeGeste('validation', `ce signalement porte une partie : son jeu attendu, parmi ${NOMS_DES_JEUX}`);
+  const jeu = await charger();
   let code: 0 | 1 = 0;
   s.parties.forEach((retenue, i) => {
     const { partie, erreur, ecart } = refaireLaPartie(retenue, jeu);

@@ -44,7 +44,7 @@ export function passifsDuSeulPorteur(s: EtatObserve & Partial<CatalogueDeLaParti
   const cat = catalogueDu(s);
   if (!scene || !regle || ambientScalar(scene, s.gameTime, s.lightLevel, cat) > 0 || mapLights(scene, cat).length) return new Map();
   const portees = surLeTerrain(s).flatMap((c) =>
-    combatantLights({ ...c, pos: caseDuRegard(s, c) }, sceneMetresPerTile(scene)).map((source) => ({ source, id: c.id })));
+    combatantLights({ ...c, pos: caseDuRegard(s, c) }, sceneMetresPerTile(scene), cat).map((source) => ({ source, id: c.id })));
   const [seule] = portees;
   if (portees.length !== 1 || seule.source.faisceau) return new Map();
   return new Map([[seule.id, structuredClone(regle.tenebres.seulPorteur).map((op) => ({ op, src: { category: 'regles', id: regle.id }, label: regle.label }))]]);

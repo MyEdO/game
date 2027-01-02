@@ -154,7 +154,7 @@ describe('ensureDefaultLoadout', () => {
   it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main, au porteur du Maniement de deux armes (LDB 14 l.136)', () => {
     const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid, equipped: true });
     const arc = w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } });
-    const deuxArmes = (items: ItemInstance[]) => ({ ...hero(items), talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] }) as Combatant;
+    const deuxArmes = (items: ItemInstance[]) => ({ ...hero(items), talents: [{ id: 'maniement-de-deux-armes', times: 1 }] }) as Combatant;
     const deux = deuxArmes([pistolet('p1'), pistolet('p2')]);
     ensureDefaultLoadout(deux, catalogueDuProcessus());
     expect(deux.loadouts![1]).toMatchObject({ main: 'p1', secondaire: 'p2' });
@@ -317,7 +317,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
 
   it('maxEncumbrance : +2 par niveau de Costaud (LDB talents)', () => {
-    const c = combattantDeTest({ characteristics: { force: 30, endurance: 30 }, talents: [{ talentId: 'costaud', times: 1 }] });
+    const c = combattantDeTest({ characteristics: { force: 30, endurance: 30 }, talents: [{ id: 'costaud', times: 1 }] });
     expect(maxEncumbrance(c)).toBe(3 + 3 + 2); // BF+BE + Costaud×2
   });
 

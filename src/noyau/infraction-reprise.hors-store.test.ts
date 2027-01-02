@@ -596,7 +596,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       function enPose(croyant: boolean) {
         rouvrirSous(FACILE);
         const h = tenuPar('sigmar', 'pretre', { ...mage(COMETE), pos: { x: 1, y: 1 }, talents: [talent('invocation', 'sigmar')] as never });
-        if (!croyant) h.talents = h.talents!.filter((x) => x.talentId !== 'beni');
+        if (!croyant) h.talents = h.talents!.filter((x) => x.id !== 'beni');
         bataille(h, cible(false, true, { pos: { x: 2, y: 2 } }), autre({ pos: { x: 3, y: 3 } }));
         banc.setState({ scene: emptyScene('salle', 5, 5) });
         deDeCombat(20);

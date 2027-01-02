@@ -15,7 +15,7 @@ const GUERISON = 'benediction-de-guerison';
 
 describe('Surincantation du moteur hors combat (LDB 41 l.21-27)', () => {
   it('Guérison, quatre blessés : le plan suit le jet relancé, et à +9 DR les quatre sont soignés', () => {
-    const [pretre, ...autres] = groupeDeScenario(idsDeTest, 'pretre', 'soldat', 'tueur', 'chasseur', 'apothicaire');
+    const [pretre, ...autres] = groupeDeScenario(idsDeTest, ['pretre', 'soldat', 'tueur', 'chasseur', 'apothicaire']);
     pretre.spells = [...new Set([...(pretre.spells ?? []), GUERISON])];
     pretre.skills = [...pretre.skills.filter((s) => s.id !== 'priere'), { id: 'priere', characteristic: 'sociabilite', advances: 120 }] as typeof pretre.skills;
     const blesses = autres.map((c) => ({ ...c, wounds: { ...c.wounds, current: c.wounds.max - 3 } })) as Combatant[];

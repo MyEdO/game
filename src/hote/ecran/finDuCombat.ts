@@ -10,17 +10,18 @@ import { ligne, puce } from '../elements';
 import type { Element, Ligne, Ton } from '../elements';
 import type { FaitVisible } from './etape';
 import type { Combat } from './fenetreDeJet';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Le texte du document remis (`documentEnVue`) ; son titre est celui de la fenêtre. */
-export function texteDuDocument(etat: Jeu): Element[] {
+export function texteDuDocument(etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Element[] {
   const doc = documentEnVue(etat);
-  return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
+  return doc ? [ligne('lecture', redigerLeDocument(doc, cat).texte)] : [];
 }
 
 /** La victoire en attente, telle que son récit la dit (`recitDeLaFenetre`) : la suite de son titre, une ligne par
  *  morceau, ses pertes, puis ses vaincus ; le butin, le dépeçage et la sortie restent les gestes de la fenêtre. */
-export function victoire(etat: Jeu): Element[] {
-  const r = etat.pendingVictory ? recitDeLaFenetre(etat) : null;
+export function victoire(etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Element[] {
+  const r = etat.pendingVictory ? recitDeLaFenetre(etat, cat) : null;
   return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];
 }
 

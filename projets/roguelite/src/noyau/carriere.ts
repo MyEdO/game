@@ -17,6 +17,7 @@ import {
   chancesDuJet,
   cibleDuJetDeCombat,
   cibleDuTest,
+  getTestPolicy,
   type EtatDeJeu,
   type TestDesigne,
   testValue,
@@ -170,7 +171,7 @@ export function effetEnCombat(
   if (!r || r.refus !== null) return null;
   const copie = r.heros;
   const chances = (heros: Combatant, teste: TestDesigne, attaque: boolean, valeur: number): number =>
-    Math.round(100 * chancesDuJet({ ...etat, party: [heros] }, { porteur: heros.id, teste }, attaque || estTestDAttaque(teste.skill?.id) ? cibleDuJetDeCombat(valeur) : cibleDuTest(valeur)));
+    Math.round(100 * chancesDuJet({ ...etat, party: [heros] }, { porteur: heros.id, teste }, attaque || estTestDAttaque(teste.skill?.id) ? cibleDuJetDeCombat(valeur, undefined, 0, getTestPolicy(cat)) : cibleDuTest(valeur, undefined, 0, getTestPolicy(cat))));
   const ecart = (label: string, attaque: boolean, avant: { teste: TestDesigne; valeur: number }, apres: { teste: TestDesigne; valeur: number }): EcartDeTest =>
     ({
       label, attaque, avant: avant.valeur, apres: apres.valeur,
@@ -212,7 +213,7 @@ export function talentDeCombat(id: string, cat: Catalogue): boolean {
 
 /** Les Talents que porte le héros : id, libellé, nombre de fois, et s'il agit en combat automatique (`talentDeCombat`). */
 export const talentsAcquis = (c: Combatant, cat: Catalogue): { id: string; label: string; fois: number; combat: boolean }[] =>
-  c.talents.map((t) => ({ id: t.talentId, label: nomDeTalent({ id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) }, cat), fois: t.times, combat: talentDeCombat(t.talentId, cat) }));
+  c.talents.map((t) => ({ id: t.id, label: nomDeTalent({ id: t.id, ...(t.spec ? { spec: t.spec } : {}) }, cat), fois: t.times, combat: talentDeCombat(t.id, cat) }));
 
 /** Libellé d'une Compétence, sa spécialisation comprise (`skills.json`). */
 export const nomDeCompetence = (ref: { id: string; spec?: string }, cat: Catalogue): string => refLabelSousCatalogue('skills', ref, undefined, cat);

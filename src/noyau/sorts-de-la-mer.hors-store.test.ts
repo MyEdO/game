@@ -51,7 +51,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { force: 50, 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: [{ talentId: 'invocation', times: 1 }] as never, ...plus });
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: [{ id: 'invocation', times: 1 }] as never, ...plus });
 const coque = (plus: object = {}) => combattantDeTest({ id: 'nef', label: 'nef', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 9, y: 5 }, conditions: [], weapons: [], navireDeCampagneUid: 'n', ...plus } as Partial<Combatant>);
 const HUMEUR = 'humeur-de-manann';
 
@@ -155,7 +155,7 @@ describe('l’Humeur de Manann', () => {
   it.each(['mer-evenement-de-bord', 'mer-voyage-rapide', 'mer-evenement-de-port'])('Navigation bénie s’offre au calcul de l’Humeur de « %s », qui la lit, et nulle part ailleurs', (tirage) => {
     const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 1, careerTalent: { id: 'beni', spec: 'manann' } }, catalogueDuBanc(SANS_DEROUTE));
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {
-      party: [{ ...pretre, characteristics: { ...pretre.characteristics, sociabilite: 90 }, spells: ['navigation-benie'], talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never }], scene: emptyScene('port-a', 2, 2), worldMap: carteDeMer,
+      party: [{ ...pretre, characteristics: { ...pretre.characteristics, sociabilite: 90 }, spells: ['navigation-benie'], talents: [{ id: 'invocation', spec: 'manann', times: 1 }] as never }], scene: emptyScene('port-a', 2, 2), worldMap: carteDeMer,
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 160 * 1440 + 480, lastUpkeepDay: 160,
       vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), daysToEvent: 1 },
     } });
@@ -217,7 +217,7 @@ describe('les Tourbillons en combat naval', () => {
       E('nageur', 16), E('sirene', 15, { skills: [{ id: 'natation', characteristic: 'force', advances: 200 }] as never }));
     c.banc.setState((s) => ({
       scene: { ...s.scene!, layers: JSON.parse(JSON.stringify(s.scene!.layers).split(`"${s.catalogue['semences-de-scene.json'].terrain.id}"`).join('"eau"')) },
-      battle: { ...s.battle!, combatants: s.battle!.combatants.map((q) => (q.id === 'l' ? { ...q, talents: [...q.talents ?? [], { talentId: 'invocation', spec: 'manann', times: 1 }] as never } : q)) },
+      battle: { ...s.battle!, combatants: s.battle!.combatants.map((q) => (q.id === 'l' ? { ...q, talents: [...q.talents ?? [], { id: 'invocation', spec: 'manann', times: 1 }] as never } : q)) },
     }));
     return c;
   };
@@ -277,7 +277,7 @@ describe('les Tourbillons en combat naval', () => {
 });
 
 describe('les Détroits et les Tourbillons en voyage', () => {
-  const HEROS = pion('barreur', 'groupe', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never });
+  const HEROS = pion('barreur', 'groupe', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ id: 'invocation', spec: 'manann', times: 1 }] as never });
   const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0, fast = false, rythme?: number) => {
     const route = { ...carteDeMer.routes[0], ...detroit };
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {

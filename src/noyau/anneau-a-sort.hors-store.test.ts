@@ -280,7 +280,7 @@ describe('le livre dont chaque Sort se lance une fois par jour (LRCC 21 l.334)',
   const sorts = (h: Combatant, livre: ItemInstance) => offre(h, livre).choix.map((c) => c.geste.args[1]);
 
   it('offre ses Sorts à qui remplit sa condition, et se recharge pour chacun', () => {
-    const { livre, h } = lecteur([{ talentId: LETTRE, times: 1 }]);
+    const { livre, h } = lecteur([{ id: LETTRE, times: 1 }]);
     expect(sorts(h, livre)).toEqual([SORT, SORT_NOIR]);
     vise(h, livre, SORT);
     expect(incantationEnCours(etat())!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });

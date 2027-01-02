@@ -53,7 +53,7 @@ function etatDeCharge(chargeur: Combatant, charge: Combatant) {
   chargeur.pos = { x: 4, y: 0 };
   charge.pos = { x: 0, y: 0 };
   // LDB 10 l.498
-  charge.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
+  charge.talents = [{ id: 'frappe-reactive', times: 1 }] as never;
   charge.characteristics.initiative = 99;
   const tiers = [chargeur, charge].some((c) => c.id === 'h2') ? 'allie' : 'h2';
   const combatants = [chargeur, charge, mk(tiers, 'groupe', { x: 9, y: 9 })];
@@ -301,7 +301,7 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
     seedBattleRng(4);
     const h = mk('h', 'groupe', { x: 4, y: 0 });
     const e = mk('e', 'ennemis', { x: 0, y: 0 });
-    e.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
+    e.talents = [{ id: 'frappe-reactive', times: 1 }] as never;
     e.characteristics.initiative = 99;
     const ids = [h.id, e.id];
     const battle = {

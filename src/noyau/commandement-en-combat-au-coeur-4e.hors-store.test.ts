@@ -199,7 +199,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
      *  dés `suite` de l'intimidateur. Rend ceux dont il a Peur. */
     const heroIntimide = (cat: Catalogue, suite: number, jouer: (id: string) => void) => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1, cat);
-      Object.assign(vif(H), { fortune: 1, talents: [{ talentId: IMPERTURBABLE, times: 1 }] });
+      Object.assign(vif(H), { fortune: 1, talents: [{ id: IMPERTURBABLE, times: 1 }] });
       Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, turn: b.order.indexOf(C.id), acted: false, movementUsed: 0 } });
@@ -225,7 +225,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
         expect([etape.kind, etape.meta?.opposed?.aT.roll], 'prémisse : son dé figé').toEqual(['intimider', 11]);
         return etape.meta!.opposed!.aT.sl;
       };
-      expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
+      expect(calme([{ id: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
     });
 
     it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 27 l.177)', () => {

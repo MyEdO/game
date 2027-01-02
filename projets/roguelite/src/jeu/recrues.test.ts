@@ -44,7 +44,7 @@ describe('recrues du relais', () => {
       for (const p of PROFILS) {
         const h = recrue(e, p);
         expect(h.c.career, p.id).toBe(carriereSousLEdition(p.id, cat));
-        expect(h.c.talents.some((t) => t.talentId === identiteDuProfil(p, cat).identite.talent.id), p.id).toBe(true);
+        expect(h.c.talents.some((t) => t.id === identiteDuProfil(p, cat).identite.careerTalent.id), p.id).toBe(true);
       }
     } finally { e.session.partie.fermer(); }
   });
@@ -98,7 +98,7 @@ describe('recrues du relais', () => {
   it('sous la 4e, l’Ingénieur s’engage au niveau 2, Artilleur, un pistolet et ses balles au set de tir', () => {
     const h = recrue(nouvellePartie(4, '4e'), profilDe('ingenieur'));
     expect(h.c.careerLevel).toBe(2);
-    expect(h.c.talents.some((t) => t.talentId === 'artilleur')).toBe(true);
+    expect(h.c.talents.some((t) => t.id === 'artilleur')).toBe(true);
     const tir = panoplie(h).tir;
     expect(tir?.id).toBe('pistolet');
     expect(tir?.munitions?.nombre).toBeGreaterThan(0);

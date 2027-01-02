@@ -414,7 +414,7 @@ const enRoundDeBataille = (s: Jeu): boolean => s.massBattle?.phase === 'round';
 const postesDuHeros = (s: Jeu, pid: IdDeHeros | undefined, retenu: (postes: readonly string[], heroId: string) => boolean, cat: Catalogue): ValeurDuReglage[] => {
   const mb = s.massBattle;
   if (!mb) return [];
-  const heros = herosQuiSePostent(mb, s.party).map((h) => h.id).filter((id) => pid === undefined || id === pid);
+  const heros = herosQuiSePostent(mb, s.party, cat).map((h) => h.id).filter((id) => pid === undefined || id === pid);
   return postesDeBataille(mb, cat).filter((def) => heros.some((h) => retenu(mb.assignment[def.id] ?? [], h))).map((def) => ouverte(def.id, def.label));
 };
 
@@ -654,7 +654,7 @@ export const OUVERTS_DU_CHOIX = {
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
         lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {
-          if (joue('dresserLaBete')(def)) return ciblesDeDressage(s, h, def).map((x) => x.bete);
+          if (joue('dresserLaBete')(def)) return ciblesDeDressage(s, h, def, cat).map((x) => x.bete);
           if (auFamilier) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });
           return rituel ? betesDuRituel({ ...s, catalogue: cat }, h, rituel).map((x) => x.bete) : [];
         },
@@ -666,8 +666,8 @@ export const OUVERTS_DU_CHOIX = {
       return auFamilier ? { ...lue, libelle: t('verbe.interlude.animal.familier') } : lue;
     },
     discipline: cibleDuCatalogue('discipline', 'disciplineId', {
-      liste: (h, def, s, c) => (joue('dresserLaBete')(def)
-        ? ciblesDeDressage(s, h, def).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
+      liste: (h, def, s, c, cat) => (joue('dresserLaBete')(def)
+        ? ciblesDeDressage(s, h, def, cat).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
       valeur: (d) => d.id, libelle: (d) => d.label,
     }),
     // Lustria 88 l.39-41

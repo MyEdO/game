@@ -370,7 +370,7 @@ function aSaPiece(s: Jeu, c: Combatant, weapon: Weapon): Combatant {
 function autourDe({ battle, scene }: Jeu, c: Combatant, metres: number, cat: Catalogue, auDelaDe?: number): Combatant[] {
   const echelle = echelleDe(scene);
   return c.pos ? combatantsWithinRadius(scene, c.pos, c.altitude, rayonDuDisque('radius', metres, echelle), battle?.combatants ?? [], (x) => !isOutOfAction(x, cat)
-    && (auDelaDe === undefined || distanceDeCombat(scene, c, x, cat) > rayonDuDisque('radius', auDelaDe, echelle))) : [c];
+    && (auDelaDe === undefined || distanceDeCombat(scene, c, x, cat) > rayonDuDisque('radius', auDelaDe, echelle)), undefined, cat) : [c];
 }
 
 /** Les combattants que l'Oups `r` de `c` expose : les alliés à portée d'un `hitAlly` (LDB 14 l.30), l'équipage d'une
@@ -775,7 +775,7 @@ function coutDeLaReactionDue(s: Jeu & Partial<CatalogueDeLaPartie>, defender: Co
   if (!battle || isOutOfAction(defender, cat) || defender.usedShieldReactionRound) return 0;
   if (!reactionsDuBouclier(cat).includes(kind) || (!defenseGagnee && reactionSurDefenseGagnee(kind, cat))) return 0;
   const cout = shieldReactionCost(defender, parryWeapon, cat);
-  return spendableAdvantage(battle, defender) < cout ? 0 : cout;
+  return spendableAdvantage(battle, defender, cat) < cout ? 0 : cout;
 }
 
 /**
@@ -793,7 +793,7 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   payerLaReaction(get, set, defender, cost);
   if (kind === 'degats') return 'degats';
   for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // CRB 021 l.592
-  const repousse = corpsQuiRecule(battle.combatants, attacker);
+  const repousse = corpsQuiRecule(battle.combatants, attacker, cat);
   let attend = false;
   const subi = repousse ? echelleDesDeplacementsSubis(repousse, cat) : 0;
   if (subi && defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {

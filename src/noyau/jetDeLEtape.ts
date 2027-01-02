@@ -183,21 +183,21 @@ export function issueEntiere<P extends Pick<PendingBase, 'decidee'> & { second?:
  * le dé est jeté sur une cible DÉJÀ modifiée, l'opposer à un `base` d'attaquant comparerait deux
  * grandeurs distinctes. PURE.
  */
-export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
+export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number, cat: Catalogue = catalogueDuProcessus()) {
   const initiateur = opp.sansInitiateur ? null : opp.defenderMustWin ? 'defenseur' : 'attaquant';
-  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
+  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0, undefined, cat), base: defBase }, getTestPolicy(cat), initiateur);
   return opp.selonLaTaille ? trancherParLaTaille(issue, opp.selonLaTaille) : issue;
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
  *  `undefined` pour une étape non opposée. LDB 12 l.160 */
-export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
+export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll, cat: Catalogue = catalogueDuProcessus()) {
   const fige = stepOpposedFreeze(step);
-  return fige && resoudreOppositionDeCascade(jetDeLOpposition(step, jet, catalogueDuProcessus()), fige, step.base);
+  return fige && resoudreOppositionDeCascade(jetDeLOpposition(step, jet, cat), fige, step.base, cat);
 }
 
-export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {
-  const o = resoudreOppositionDeCascade(def, opp, defBase);
+export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  const o = resoudreOppositionDeCascade(def, opp, defBase, cat);
   return {
     ...cibleMesuree(def), roll: def.roll, target, sl: def.sl,
     success: opposedBranchSuccess(o, opp.defenderMustWin),
@@ -213,15 +213,15 @@ export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, targe
  *  - `'seuil'` : `dé ≤ nombre visé`, DR nul, aucune bande — le pourcentage tel que le RAW l'écrit.
  * La CIBLE n'est jamais écrêtée en mode seuil : un nombre visé de 100 vaut 100 %.
  */
-export function lireDeEtape(roll: number, target: number, evaluation?: StepEvaluation): CascadeRoll {
+export function lireDeEtape(roll: number, target: number, evaluation?: StepEvaluation, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
   if (evaluation === 'seuil') return { roll, target, ...lireLeSeuil(roll, target) };
-  const ev = evaluateTest(roll, cibleDe({ target }));
+  const ev = evaluateTest(roll, cibleDe({ target }), undefined, undefined, cat);
   return { roll, target, sl: ev.sl, success: ev.success };
 }
 
 /** Les modificateurs négatifs que nomme une étape, une rangée ou une seconde lecture, pour son jet (`malusDeLaLigne`). */
-const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0]): Pick<JetDeTest, 'malus'> => {
-  const malus = malusDeLaLigne(l);
+const malusNomme = (l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue = catalogueDuProcessus()): Pick<JetDeTest, 'malus'> => {
+  const malus = malusDeLaLigne(l, cat);
   return malus ? { malus } : {};
 };
 
@@ -233,21 +233,21 @@ const etenduRange = (p: Pick<RollParticipant, 'extendedDrTarget'>): Pick<JetDeTe
 
 /** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE), ce qu'elle teste, son cadre, ses malus
  *  nommés et l'Avantage que son geste dépense (`meta.avantage`). */
-export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
+export function jetDeLEtape(st: CascadeTestStep, cat: Catalogue = catalogueDuProcessus()): JetDeTest {
   const elanEngage = st.meta?.avantage;
   return {
-    porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...etenduRange(st), ...malusNomme(st),
+    porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...etenduRange(st), ...malusNomme(st, cat),
     ...(elanEngage ? { elanEngage } : {}),
   };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE), ce qu'elle teste et son cadre. */
-export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...cadreRange(p), ...contexteDuJet(p), ...etenduRange(p), ...malusNomme(p) };
+export function jetDeLaRangee(p: BatchParticipant, cat: Catalogue = catalogueDuProcessus()): JetDeTest {
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...cadreRange(p), ...contexteDuJet(p), ...etenduRange(p), ...malusNomme(p, cat) };
 }
 
 /** Le jet de la seconde lecture `second` du Test combiné de `jet`, au même cadre. LDB 12 l.206 */
-const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecondRead): JetDeTest => ({ ...jet, teste: second.teste, ...malusNomme(second) });
+const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecondRead, cat: Catalogue = catalogueDuProcessus()): JetDeTest => ({ ...jet, teste: second.teste, ...malusNomme(second, cat) });
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience ;
@@ -258,28 +258,28 @@ export function jeterLEtape(
 ): TestResult {
   const cible = cibleDe(p);
   const roll = typeof tire === 'number' ? tire : tire.roll;
-  if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat));
-  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, tire, cible, undefined, undefined, cat);
+  if (force) return avecLaSeconde(jet, p, forcedTR(jet, roll, cible, force, undefined, undefined, cat), (j, r, c) => forcedTR(j, r, c, { plancher: 0 }, undefined, undefined, cat), cat);
+  return p.second ? jeterLeCombine(jet, jetDuSecond(jet, p.second, cat), roll, cible, cibleDe(p.second), undefined, cat) : jeterLeDe(jet, tire, cible, undefined, undefined, cat);
 }
 
 /** Le jet `t` d'une étape ou d'une rangée `p`, sa seconde lecture jugée par `lire` sur le même dé quand elle en déclare
  *  une. LDB 12 l.206 */
-export function avecLaSeconde(jet: JetDeTest, p: { second?: CascadeSecondRead }, t: TestResult, lire: (jet: JetDeTest, roll: number, cible: Cible) => TestResult): TestResult {
-  return p.second ? combinerLesTests(t, lire(jetDuSecond(jet, p.second), t.roll, cibleDe(p.second))) : t;
+export function avecLaSeconde(jet: JetDeTest, p: { second?: CascadeSecondRead }, t: TestResult, lire: (jet: JetDeTest, roll: number, cible: Cible) => TestResult, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return p.second ? combinerLesTests(t, lire(jetDuSecond(jet, p.second, cat), t.roll, cibleDe(p.second))) : t;
 }
 
 /** Le jet `t`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé inversé contre la cible qu'elle avait
  *  mesurée. LDB 12 l.42, l.206 */
-export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult {
-  return avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture))) : t;
+export function avecLaSecondeInversee(t: TestResult, avant: JetPose, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture), undefined, undefined, cat)) : t;
 }
 
 /** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
  *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
-export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
-  const premier = deciderLeTest(jet, cibleDe(p), decidee);
-  const t = p.second ? combinerLesTests(premier, deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee)) : premier;
-  return t.success ? drDuJetDeCascade(p, t) : { ...jetPose(t), target: p.target };
+export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  const premier = deciderLeTest(jet, cibleDe(p), decidee, undefined, cat);
+  const t = p.second ? combinerLesTests(premier, deciderLeTest(jetDuSecond(jet, p.second, cat), cibleDe(p.second), decidee, undefined, cat)) : premier;
+  return t.success ? drDuJetDeCascade(p, t, undefined, cat) : { ...jetPose(t), target: p.target };
 }
 
 /**
@@ -287,10 +287,10 @@ export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCasc
  * porte son dé (`meta.deImpose`), puis `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
-export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
-  if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  const jet = jetDeLEtape(st);
-  return drDuJetDeCascade(st, jeterLEtape(jet, st, st.meta?.deImpose ?? jeterLeD100(jet, cibleDe(st), rng)), stepOpposedFreeze(st));
+export function roulerDeEtape(st: CascadeRollStep, rng: RNG, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation, cat);
+  const jet = jetDeLEtape(st, cat);
+  return drDuJetDeCascade(st, jeterLEtape(jet, st, st.meta?.deImpose ?? jeterLeD100(jet, cibleDe(st), rng, cat), undefined, cat), stepOpposedFreeze(st), cat);
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -301,31 +301,31 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
-  const jet = jetDeLaRangee(p);
-  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
+  const jet = jetDeLaRangee(p, cat);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed, cat);
 }
 
 /** Le jet de l'étape `st` au dé de la partie. */
-export const etapeJetee = (st: CascadeRollStep): CascadeRoll => roulerDeEtape(st, battleRng());
+export const etapeJetee = (st: CascadeRollStep, cat: Catalogue = catalogueDuProcessus()): CascadeRoll => roulerDeEtape(st, battleRng(), cat);
 
 /** Le jet de la rangée `p` au dé de la partie, contre le jet figé `opposed`. */
-export const rangeeJetee = (p: BatchParticipant, opposed: OpposedRowFreeze | undefined = undefined, cat: Catalogue | undefined = undefined): CascadeRoll =>
+export const rangeeJetee = (p: BatchParticipant, opposed: OpposedRowFreeze | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CascadeRoll =>
   rollBatchParticipant(p, battleRng(), opposed, cat);
 
 /** L'issue `t` de l'étape `p` avec les DR que l'outil du jeteur ajoute à un Test raté au DR exigé (`CascadeStep.drSiRate`),
  *  ceux qu'elle comptait déjà retirés d'abord. LDB 60 l.22, l.58 */
-export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'>, t: T): T & Pick<CascadeRoll, 'drSiRate'> {
+export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'>, t: T, cat: Catalogue = catalogueDuProcessus()): T & Pick<CascadeRoll, 'drSiRate'> {
   const compte = ('drSiRate' in t && t.drSiRate) || 0;
-  const nu = compte ? { ...bumpSL(t, -compte), drSiRate: undefined } : t;
+  const nu = compte ? { ...bumpSL(t, -compte, undefined, cat), drSiRate: undefined } : t;
   const dr = p.drSiRate && !auDRRequis(nu, p.requireSL ?? 0) ? sommeDesDRComptes(nu, p.drSiRate) : 0;
-  return dr ? { ...bumpSL(nu, dr), drSiRate: dr } : nu;
+  return dr ? { ...bumpSL(nu, dr, undefined, cat), drSiRate: dr } : nu;
 }
 
 /** Le jet `t` de l'étape ou de la rangée `p`, à `dr` DR de plus, ré-opposé au jet figé `opposed` que le DR peut faire
  *  basculer. LDB 17 l.24 ; EDO 21 l.25 */
-export function jetAvecDR(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'> & { target: number; base?: number }, t: CascadeRoll, opposed: OpposedRowFreeze | undefined, dr = 1): CascadeRoll {
-  const jet = avecLeDRSiRate(p, bumpSL(t, dr));
-  return opposed ? opposedCascadeRoll(hydrateTR({ ...jet, base: p.base }), opposed, p.target, p.base) : jet;
+export function jetAvecDR(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'> & { target: number; base?: number }, t: CascadeRoll, opposed: OpposedRowFreeze | undefined, dr = 1, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  const jet = avecLeDRSiRate(p, bumpSL(t, dr, undefined, cat), cat);
+  return opposed ? opposedCascadeRoll(hydrateTR({ ...jet, base: p.base }, cat), opposed, p.target, p.base, cat) : jet;
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
@@ -334,23 +334,23 @@ export function jetAvecDR(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'> & { tar
 export function drDuJetDeCascade(
   p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL' | 'modsDR'>,
   t: TestResult,
-  opposed?: OpposedRowFreeze,
+  opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()
 ): CascadeRoll {
-  if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
+  if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation, cat);
   const mod = p.meta?.modificateurDR;
   const duDe = drAuDe(t, p.modsDR);
-  const lu = duDe ? bumpSL(t, duDe) : t;
-  const b = avecLeDRSiRate(p, mod !== undefined ? bumpSL(lu, drCompte(lu, mod)) : lu);
-  if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
+  const lu = duDe ? bumpSL(t, duDe, undefined, cat) : t;
+  const b = avecLeDRSiRate(p, mod !== undefined ? bumpSL(lu, drCompte(lu, mod), undefined, cat) : lu, cat);
+  if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base, cat);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
  *  sur sa cible, la plus basse des deux d'un Test combiné (LDB 12 l.206) (réussite forcée), au moins `plancher`. PUR,
  *  générique. */
-export function forceBatchParticipant(p: BatchParticipant, plancher: number): CascadeRoll {
-  const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target));
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, die, { plancher }));
+export function forceBatchParticipant(p: BatchParticipant, plancher: number, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  const die = bestForcedRoll(Math.min(p.target, p.second?.target ?? p.target), undefined, cat);
+  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p, cat), p, die, { plancher }, cat), undefined, cat);
 
 }
 
@@ -388,23 +388,23 @@ export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): 
  *
  * `resout` — les rangées que le pilote roule (« Tout résoudre » : `resoutLaRangeeIci`) ; les autres gardent leur attente.
  */
-export function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: (id: string) => boolean = () => true) {
+export function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: (id: string) => boolean = () => true, cat: Catalogue = catalogueDuProcessus()) {
   const opp = stepOpposedFreeze(step);
   // Une rangée née sans jet (ligne non tentable) n'a aucun dé à tirer, mais son refus a le journal pour
   // SEULE surface quand aucune fenêtre ne s'ouvre : elle reçoit la même étampe de trace.
   return step.participants!.map((p) => (p.result || !resout(p.id) ? (autoResolved && refusSansJet(p) != null ? { ...p, meta: { ...p.meta, autoResolved: true } } : p) : {
     ...p,
     ...(autoResolved ? { meta: { ...p.meta, autoResolved: true } } : {}),
-    result: rangeeJetee(p, opp),
+    result: rangeeJetee(p, opp, cat),
   }));
 }
 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `situation` et du DR qu'il
  *  exige (`requis`), que juge son verdict. ZI 13 l.51 */
-function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, situation?: PlayerText, requis = 0): EntreeDuJournal {
+function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, situation?: PlayerText, requis = 0, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
   const precision = requis ? (situation ? t('step.situationAuDR', { situation, n: requis }) : t('step.auDR', { n: requis })) : situation;
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
-  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: auDRRequis(jet, requis) };
+  return { sorte: 'jet', camp: campDuJet(nom, sujet, jet, cat), reussi: auDRRequis(jet, requis) };
 }
 
 /** L'entrée du jet d'une étape mono selon la LECTURE du dé (`LectureDuDe`, #2389) : un seuil pur nomme sa situation, ne
@@ -414,23 +414,23 @@ function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficu
 function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: CascadeRoll, cat: Catalogue): EntreeDuJournal {
   if (step.evaluation === 'seuil') {
     const verdict = step.verdict[jet.success ? 'reussite' : 'echec'];
-    return { sorte: 'jet', camp: campDuJet(nom, { libelle: step.label }, { roll: jet.roll, target: jet.target }), reussi: jet.success, contexte: { id: 'seuil', verdict } };
+    return { sorte: 'jet', camp: campDuJet(nom, { libelle: step.label }, { roll: jet.roll, target: jet.target }, cat), reussi: jet.success, contexte: { id: 'seuil', verdict } };
   }
   const opp = step.meta?.opposed;
-  const opposition = oppositionDeLEtape(step, jet);
-  if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label, step.requireSL);
-  const defenseur = campDuJet(garanti(nom, step.id, 'défenseur d’une étape opposée'), { teste: step.teste, difficulte: step.difficulty }, jet);
+  const opposition = oppositionDeLEtape(step, jet, cat);
+  if (!opp || !opposition) return entreeDuTest(nom, step, jet, nom ? undefined : step.label, step.requireSL, cat);
+  const defenseur = campDuJet(garanti(nom, step.id, 'défenseur d’une étape opposée'), { teste: step.teste, difficulte: step.difficulty }, jet, cat);
   return entreeDOppositionFigee(opp, defenseur, opposition.winner, cat);
 }
 
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
  *  jet, l'entrée `jet` de son dé précisée de la situation de sa bande (`situation`, son libellé) et du DR exigé (`requis`), rien pour une rangée non
  *  jetée. #5790 */
-export function traceDeLaRangee(s: Jeu, row: BatchParticipant, situation?: PlayerText, requis?: number): EntreeDuJournal | null {
+export function traceDeLaRangee(s: Jeu, row: BatchParticipant, situation?: PlayerText, requis?: number, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal | null {
   const refus = refusSansJet(row);
   if (refus != null) return entreeDeRefus(refus);
   if (!estJete(row.result)) return null;
-  return entreeDuTest(nomDuPorteurDeTrace(s, row.id), row, row.result, situation, requis);
+  return entreeDuTest(nomDuPorteurDeTrace(s, row.id), row, row.result, situation, requis, cat);
 }
 
 /** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
@@ -482,13 +482,13 @@ export function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: 
   const s = get();
   if (!step.participants) return unwitnessed ? [...tracesDuPas(s, step), ...tracesDeLaTable(s, step)] : [];
   if (rowSurface) return [];
-  return tracesDesRangees(s, step, (row) => !!row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(s, row.id) != null));
+  return tracesDesRangees(s, step, (row) => !!row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(s, row.id) != null), s.catalogue);
 }
 
 /** Les traces des rangées jetées de la bande `step` que retient `garde`. */
-const tracesDesRangees = (s: Jeu, step: CascadeStep, garde: (row: BatchParticipant) => boolean): TraceDeJet[] =>
+const tracesDesRangees = (s: Jeu, step: CascadeStep, garde: (row: BatchParticipant) => boolean, cat: Catalogue = catalogueDuProcessus()): TraceDeJet[] =>
   (step.participants ?? []).flatMap((row) => {
-    const entree = row.result && garde(row) ? traceDeLaRangee(s, row, step.label) : null;
+    const entree = row.result && garde(row) ? traceDeLaRangee(s, row, step.label, undefined, cat) : null;
     return entree ? [{ entree, porteur: row.id }] : [];
   });
 
@@ -514,7 +514,7 @@ function tracesDeLaTable(s: Jeu, step: CascadeStep): TraceDeJet[] {
 export const jetsMontres = (s: Jeu & CatalogueDeLaPartie, p: PendingCascade): { etape: string; entrees: EntreeDuJournal[] }[] =>
   p.participants.slice(0, p.cursor + 1).filter((step) => stepReady(step, s)).map((step) => ({
     etape: step.id,
-    entrees: (step.participants ? tracesDesRangees(s, step, (row) => nomDuPorteurDeTrace(s, row.id) != null) : tracesDuPas(s, step)).map(({ entree }) => entree),
+    entrees: (step.participants ? tracesDesRangees(s, step, (row) => nomDuPorteurDeTrace(s, row.id) != null, s.catalogue) : tracesDuPas(s, step)).map(({ entree }) => entree),
   }));
 
 /** Le nom de l'étape `st` : son libellé, à défaut son id. */

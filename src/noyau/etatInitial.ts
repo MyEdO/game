@@ -4,15 +4,18 @@ import { t } from '../i18n/index';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { initialFields } from './stateFields';
 import { initialNet, type EtatDeJeu } from './etat';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Valeurs initiales des champs de jeu (#2817 D5) : un objet neuf à chaque appel. */
-export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
+export function etatInitialDuJeu(heureDeDepart: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EtatDeJeu {
+  const debut = heureDeDepart ?? campaignStart(cat);
   const jour = dayIndex(debut);
   return {
     screen: 'menu',
     gameTime: debut,
     lastUpkeepDay: jour,
-    derniereAubeDeLaReserve: jourDeLaDerniereAube(debut),
+    derniereAubeDeLaReserve: jourDeLaDerniereAube(debut, cat),
     etatDeContagion: { fenetres: [] },
     travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
     lastNightDay: jour,

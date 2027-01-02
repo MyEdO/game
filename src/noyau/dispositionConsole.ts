@@ -17,6 +17,7 @@ import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../
 import { garanti } from '../lib/garanti';
 import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
 import { saitLeGeste } from './gestesDeTalent';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Les rangs des emplacements rapides, dans leur ordre (variante B de #3935, 2026-11-15). */
 export const RANGS_RAPIDES: readonly RangRapide[] = [0, 1, 2, 3, 4, 5];
@@ -66,9 +67,9 @@ export function parcheminDuModele(modele: string): { trappingId: string; sort: s
 /** Ce que le porteur POSSÈDE de quoi garnir ses emplacements rapides, dans l'ordre : ses sorts (`Combatant.spells`),
  *  puis un modèle de consommable par objet du catalogue que le groupe y reconnaît (`modeleSu`), puis un modèle de parchemin,
  *  dans l'ordre de ses `items`. */
-export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): EntreeBarre[] {
+export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): EntreeBarre[] {
   const sorts = (c.spells ?? []).map((id): EntreeBarre => ({ actionId: 'incantation', cle: `${CLE_DE_SORT}${id}` }));
-  const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((i) => modeleSu(i) ?? []))];
+  const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping, cat)).flatMap((i) => modeleSu(i) ?? []))];
   const parchemins = [...new Set(parcheminsSus(c, resolveTrapping).flatMap(({ item, sort }) => (item.trappingId ? [modeleDeParchemin(item.trappingId, sort)] : [])))];
   return [
     ...sorts,
@@ -110,7 +111,7 @@ export function materialiserLaBarre(c: Combatant, resolveTrapping: TrappingResol
   const connue = (e: EntreeBarre, connues: readonly string[]) => connues.includes(cleEntree(e))
     || (e.cle.startsWith(CLE_DE_DEFENSE) && connues.some((k) => k.startsWith(cleEntree({ ...e, cle: CLE_DE_DEFENSE }))));
   const aManger = (e: EntreeBarre) => e.cle.startsWith(CLE_D_OBJET) && !!resolveTrapping(e.cle.slice(CLE_D_OBJET.length))?.aliment;
-  for (const e of [...entreesPossedees(c, resolveTrapping).filter((x) => !aManger(x)), ...gestesHabituels(c, cat)]) {
+  for (const e of [...entreesPossedees(c, resolveTrapping, cat).filter((x) => !aManger(x)), ...gestesHabituels(c, cat)]) {
     const { rangs, connues } = porteur.barre ?? BARRE_VIERGE;
     if (connue(e, connues)) continue;
     const libre = RANGS_RAPIDES.find((r) => rangs[r] === undefined);

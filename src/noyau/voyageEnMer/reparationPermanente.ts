@@ -154,7 +154,7 @@ function devisDeReparationPermanente(
     : materiauxPourLeGroupe ? reparateurParmi(bareme.membres, bareme.voiesDuGroupe, cat) : null;
   const refus: RaisonDuRefus | null = !porteur
     ? voie === 'constructeur' ? { motif: 'sansConstructeur' } : materiauxPourLeGroupe ? bareme.personneDuGroupe : { motif: 'sansMateriaux' }
-    : !accord && missing <= 0 && !reparationTemporaireTient(garde) && !(bareme.repareLesCritiques && garde.criticals?.length) ? { motif: 'aucuneBlessureARestaurer' }
+    : !accord && missing <= 0 && !reparationTemporaireTient(garde, cat) && !(bareme.repareLesCritiques && garde.criticals?.length) ? { motif: 'aucuneBlessureARestaurer' }
     : !accord && limite > 0 && plafond <= 0 ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: tarif }) }
     : null;
   return { perdues, rafistolees, missing, plafond, tarif, porteur, refus };

@@ -215,7 +215,7 @@ describe('deux bandes hostiles de deux sièges au même lieu (MyEdO/game#7875)',
     expect([etat().tourDeCampagne!.rencontres, leCroisement(o)]).toEqual([[], 0]);
     draineLeTour(o, 200, undefined, () => 'laisserPasser');
     expect(etat().tourDeCampagne!.rencontres).toMatchObject([{ camps: expect.arrayContaining([[groupe], [bande]]) }]);
-  }, 60_000);
+  });
 
   it('la partie d’Anna ne porte pas la place de la bande de l’IA qu’elle ne voit pas, ni un fait qui la nomme', () => {
     const { o, bande } = session(A, [], () => {}, JEU_AU_CHOIX as never);
@@ -223,7 +223,7 @@ describe('deux bandes hostiles de deux sièges au même lieu (MyEdO/game#7875)',
     const gardes = o.partie.etat().compagnies.find((c) => c.pilotage)!;
     const { data } = JSON.parse(JSON.stringify(partieDeLaBande(o.partie, { compagnie: bande, participant: 1 }, 'semaine'))) as SaveGame;
     expect([gardes.position?.lieu, data.compagnies!.find((c) => c.id === gardes.id)?.position, JSON.stringify(data.faitsDuTour).includes(`"${gardes.id}"`)]).toEqual([A, null, false]);
-  }, 60_000);
+  });
 });
 
 describe('les drapeaux de chaque bande', () => {
@@ -302,7 +302,7 @@ describe('la rencontre d’une bande', () => {
     expect(s.party.map((h) => (h.xp ?? 0) - (avant[0].find((x) => x.id === h.id)!.xp ?? 0)), 'ses PX').toEqual(s.party.map(() => 40));
     expect(corps(o, bande), 'rien à l’autre bande').toEqual(avant[1]);
     if (issue === 'victoire') expect(tenantDe(s, { lieu: B })).toEqual({ faction: { id: LIGUE } });
-  }, 120_000);
+  });
 
   it('celle d’Anna attend son siège, nommé', () => {
     const { o } = session(C);
@@ -360,7 +360,7 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     expect([corps(marc.o, groupe), engages(marc.o)]).toEqual(deMarc);
     draineCascade(etat);
     expect([marc.affaire(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
-  }, 120_000);
+  });
 
   it('un adversaire hors de sa vue ne se montre pas chez elle ; sans héros au groupe, tout se montre (MyEdO/game#6357)', () => {
     const { marc, bande } = attaquee();
@@ -369,7 +369,7 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     const [adversaire] = s.battle!.combatants.filter((c) => !duCampDuGroupe(s, c));
     expect([s.party.map((h) => h.id).sort(), combattantEnVue(s, adversaire), combattantEnVue(nuit, adversaire), combattantEnVue({ ...nuit, party: [] }, adversaire)])
       .toEqual([['anna', 'garde'], true, false, true]);
-  }, 120_000);
+  });
 
   it('un rapport d’Anna qui touche la bande de Marc, ou rendu deux fois, se refuse sans rien écrire', () => {
     const { marc, bande, groupe } = attaquee();
@@ -386,7 +386,7 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     const save = renvoyee(derivee);
     marc.rendreLAffaire(save, 'defaite', null);
     expect(() => marc.rendreLAffaire(save, 'defaite', null)).toThrow();
-  }, 120_000);
+  });
 
   it('Anna partie pendant sa bataille, le monde la joue à ses dés, et refuse son rendu tardif', () => {
     const { marc, bande } = attaquee();
@@ -400,7 +400,7 @@ describe('l’affaire d’Anna contre une compagnie de l’IA, jouée chez elle 
     draineCascade(etat);
     expect(marc.affaire(null)).toBeNull();
     expect(() => marc.rendreLAffaire(tardive, 'victoire', null)).toThrow();
-  }, 120_000);
+  });
 });
 
 describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () => {
@@ -453,7 +453,7 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
     joueur.auSiege(1, 'fenetreValider', ['cascade'], null);
     draineCascade(etat);
     expect([etat().pendingCascade, etat().tourDeCampagne!.numero > numero], 'le tour finit').toEqual([null, true]);
-  }, 60_000);
+  });
 
   it('sa Chance se dépense par la session du siège 1, relance et +1 DR ; l’hôte ne joue pas à sa place', () => {
     const { o, bande, anna } = session();
@@ -735,7 +735,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     aux(o, () => tourDeTenue(o));
     expect(vie(o, bande)).toEqual(vie(seule, bande));
     expect(vie(o, bande), 'prémisse : la semaine lui coûte').not.toEqual(avant);
-  }, 60_000);
+  });
 
   it.each(BANDES)('%s, neuf nuits chez elle, au-delà du tour : rendue, le tour ne lui en recompte aucune, et le suivant lui compte les jours qui restent', (_quoi, preparer) => {
     const { o, seule, bande } = partir(preparer, 9);
@@ -745,7 +745,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     aux(o, () => tourDeTenue(o));
     passer(seule, 2 * JOURS - 9);
     expect(vie(o, bande)).toEqual(vie(seule, bande));
-  }, 60_000);
+  });
 
   /** Change le héros `id` de `o`, engagé. */
   const changer = (o: PartieAuGroupe, id: string, patch: object) => {
@@ -798,7 +798,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     const h = s.party.find((x) => x.id === affame)!;
     expect([s.partyWiped, s.pendingCascade, h.hunger]).toMatchObject([false, null, { days: 14, tests: 7 }]);
     if (etape) expect(etapes).toContain(etape);
-  }, 60_000);
+  });
 
   it('seul et le groupe entier hors d’action, l’entretien s’arrête sur la défaite', () => {
     const { o } = seul();
@@ -915,7 +915,7 @@ describe('ce qu’une bataille rend à sa bande', () => {
     const s = o.partie.etat();
     expect([s.compagnieDuGroupe, s.flags['vu-en-bataille'], s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant)]).toEqual([groupe, true, [['venger', undefined]], [0]]);
     expect(drapeaux(o, bande)).toEqual({});
-  }, 120_000);
+  });
 
   it('celle d’Anna se joue sa bande au groupe, et rentre d’elle-même à sa réserve : corps et drapeaux, le groupe de l’hôte intact', () => {
     const { o, bande, groupe } = session(C);

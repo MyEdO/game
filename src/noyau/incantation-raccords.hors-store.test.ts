@@ -315,7 +315,7 @@ describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () 
   it('Rituel au NI réduit : l’effet durable porte le NI que le lanceur a vaincu, celui que la Dissipation visera (VDM 12 l.40 ; LDB 46 l.161)', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
     const L = lanceur('L');
-    L.talents = [...L.talents.filter((t) => t.talentId !== 'magie-des-arcanes'), { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    L.talents = [...L.talents.filter((t) => t.id !== 'magie-des-arcanes'), { id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     L.spells = [FIXTURES.rituel.id];
     banc.setState({ battle: null, party: [L] });
     banc.getState().incanterLeSort(L.id, FIXTURES.rituel.id, L.id);

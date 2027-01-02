@@ -412,11 +412,11 @@ export function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fiche
 function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   const h = etat.party.find((x) => x.id === id && !x.dead);
   if (!h || !etat.tourDeCampagne || etat.battle) return [];
-  const mene = meneurDuMonde(etat) === h;
+  const mene = meneurDuMonde(etat, catalogueDu(etat)) === h;
   return [
     {
       ...boutonDeGeste('mener', t(mene ? 'exploration.mene' : 'exploration.mener'), { verbe: NOM_DE_VERBE.designerLeMeneur, args: [id] },
-        humanizeRefus(refusDeDesignerLeMeneur(etat, id), catalogueDu(etat)), mene),
+        humanizeRefus(refusDeDesignerLeMeneur(etat, id, catalogueDu(etat)), catalogueDu(etat)), mene),
       detail: t('exploration.mener.detail'),
     },
     choix('rang', t('formation.rang'), (['devant', 'derriere'] as const).map((rang) =>

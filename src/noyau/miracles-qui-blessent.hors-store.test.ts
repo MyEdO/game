@@ -49,7 +49,7 @@ const attendue = (id: string, talents: Combatant['talents'], lecture: 'valeur' |
 const PORTEURS = [['Dégâts', DEGATS, 3, 3], ['Blessures', BLESSURES, 1, 2]] as const;
 
 describe.each(PORTEURS)('un Talent qui ajoute des %s aux Miracles', (_quoi, { id: talentId }, times, plus) => {
-  const talents = [{ talentId, times }];
+  const talents = [{ id: talentId, times }];
   it.each(MIRACLES.map((m) => [m.label, m.id] as const))('« %s » : une fois par cible, à chacune', (_nom, id) => {
     const nues = pertes(id, []);
     expect(Math.min(...nues), 'prémisse : il blesse').toBeGreaterThan(0);

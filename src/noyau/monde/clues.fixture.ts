@@ -10,6 +10,8 @@ import type { Indice, NarratifBlock } from '../../data/schemas/defs-scenes/narra
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { emptyScene } from './sceneNeuve';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 export const IND: Indice = {
   id: 'ind-lettre',
@@ -52,8 +54,8 @@ export function hero(): Combatant {
   });
 }
 
-export function fixtureScene(id: string): Scene {
-  const s = emptyScene('scene-test', 6, 6);
+export function fixtureScene(id: string, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const s = emptyScene('scene-test', 6, 6, cat);
   s.id = id;
   s.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   return s;

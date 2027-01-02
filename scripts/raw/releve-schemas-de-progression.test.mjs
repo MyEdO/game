@@ -40,7 +40,7 @@ test('LDB pages PDF 48-55 : la bande du folio 46, recouverte, nâ€™est pas relevÃ
     t.skip(absent)
     return
   }
-  const r = spawnSync(PYTHON, ['-B', SCRIPT, 'livre-de-base', '--pages', '48-55'], { encoding: 'utf8', timeout: 120000 })
+  const r = spawnSync(PYTHON, ['-B', SCRIPT, 'livre-de-base', '--pages', '48-55'], { encoding: 'utf8', timeout: 60_000 })
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(JSON.parse(r.stdout), [
     {
@@ -75,7 +75,7 @@ const releve = (t, id, pages) => {
     t.skip(absent)
     return null
   }
-  const r = spawnSync(PYTHON, ['-B', SCRIPT, id, '--pages', pages], { encoding: 'utf8', timeout: 120000 })
+  const r = spawnSync(PYTHON, ['-B', SCRIPT, id, '--pages', pages], { encoding: 'utf8', timeout: 60_000 })
   assert.equal(r.status, 0, r.stderr)
   return JSON.parse(r.stdout)[0]
 }

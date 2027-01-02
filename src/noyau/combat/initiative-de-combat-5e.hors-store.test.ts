@@ -74,7 +74,7 @@ describe('La phase d’Initiative s’ouvre avant le premier tour (CRB 033 l.29 
 
   it('le Bonus d’Initiative et le départage comptent le +5 d’un Talent (CRB 021 l.584)', () => {
     // 35 stocké + 5 : Bonus 4 ; à d10 égaux, il passe devant l'Initiative 38 de l'autre, au Bonus 3 + 1.
-    ouvrirLaPhase([pnj('autre', 38), pnj('vif', 35, { talents: [{ talentId: VIF, times: 1 }] })], [6, 5]);
+    ouvrirLaPhase([pnj('autre', 38), pnj('vif', 35, { talents: [{ id: VIF, times: 1 }] })], [6, 5]);
     draineEtapes(g);
     expect({ initiatives: initiatives(), ordre: g().battle!.order }).toEqual({ initiatives: { autre: 9, vif: 9 }, ordre: ['vif', 'autre'] });
   });
@@ -100,7 +100,7 @@ describe('Exemple du livre : Tollich, Perdita et les cultistes (CRB 033 l.31-33)
 
 describe('Combat Reflexes : deux jets, le porteur garde l’un (CRB 021 l.141)', () => {
   it('le d10 est doublé : deux jets tirés par la porte, offerts en choix, le plus haut par défaut', () => {
-    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
+    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ id: REFLEXES, times: 1 }] })], [3, 9]);
     const garde = g().pendingCascade!.participants[0];
     expect({ genre: garde.kind, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, porteur: garde.actorId })
       .toEqual({ genre: 'deuxJets', jets: [3, 9], defaut: '1', porteur: 'vif' });
@@ -109,7 +109,7 @@ describe('Combat Reflexes : deux jets, le porteur garde l’un (CRB 021 l.141)',
   });
 
   it('le porteur qui garde le plus bas joue le plus bas', () => {
-    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
+    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ id: REFLEXES, times: 1 }] })], [3, 9]);
     draineEtapes(g, 20, undefined, (e) => (e.kind === 'deuxJets' ? '0' : undefined));
     expect(initiatives().vif).toBe(7);
   });
@@ -205,7 +205,7 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
 describe('Riposte : toute défense de mêlée gagnée frappe, sans déclaration ni arme Rapide (CRB 021 l.526)', () => {
   it('une ESQUIVE gagnée frappe l’attaquant', () => {
     seedBattleRng(7);
-    const defenseur = pnj('defenseur', 40, { talents: [{ talentId: RIPOSTE, times: 1 }], weapons: [arme('epee', { hand: 'main' })], pos: { x: 1, y: 0 } });
+    const defenseur = pnj('defenseur', 40, { talents: [{ id: RIPOSTE, times: 1 }], weapons: [arme('epee', { hand: 'main' })], pos: { x: 1, y: 0 } });
     const attaquant = pnj('attaquant', 40, { camp: 'groupe', weapons: [arme('dague', { hand: 'main' })], pos: { x: 0, y: 0 } });
     const battle = {
       combatants: [defenseur, attaquant], order: ['defenseur', 'attaquant'], baseOrder: ['defenseur', 'attaquant'], turn: 1, round: 1, action: null,

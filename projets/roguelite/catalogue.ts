@@ -57,9 +57,9 @@ export function catalogue(): string {
   const carrieres = tableauMarkdown(['Carrière', 'Relais', 'Niveau', 'Rôle', 'Identité', 'Possessions de carrière', 'Désignations', 'Voie'], PROFILS.map((p) => {
     const { identite } = identiteDuProfil(p, cat);
     return [
-      nomEtId(nomDeCarriere({ career: carriereDe(p.id) }), carriereDe(p.id)), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(identite.talent),
+      nomEtId(nomDeCarriere({ career: carriereDe(p.id) }), carriereDe(p.id)), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(identite.careerTalent),
       (p.possessionsDeCarriere ?? []).map((niveau) => `niv. ${niveau}`).join(', '),
-      (identite.designations ?? []).map((d) => `niv. ${d.niveau} : ${competence(`${d.id}:${d.spec}`)}`).join(', '),
+      (identite.designations ?? []).map(({ niveau, ref }) => `niv. ${niveau} : ${competence(`${ref.id}:${ref.spec}`)}`).join(', '),
       p.voie ? nomDeTalent({ id: p.voie.talent, spec: p.voie.spec }, cat) : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
     ];
   }));

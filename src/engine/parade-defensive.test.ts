@@ -40,7 +40,7 @@ afterEach(() => brancherLeCatalogue(avant ? () => avant! : null));
 
 const cac = (spec: string, advances: number): SkillInstance => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances });
 const porteur = (skills: SkillInstance[], ambidextre = 0): Combatant =>
-  combattantDeTest({ skills, talents: ambidextre ? [{ talentId: AMBIDEXTRE, times: ambidextre }] : [] });
+  combattantDeTest({ skills, talents: ambidextre ? [{ id: AMBIDEXTRE, times: ambidextre }] : [] });
 const arme = (over: Partial<Weapon> = {}): Weapon => ({
   label: 'Rondache de fixture', type: 'melee', damage: { plusBF: true, flat: 1 }, subType: GROUPE, hands: 1,
   qualities: [{ id: 'defensive' }], hand: 'secondaire', uid: 'r', ...over,

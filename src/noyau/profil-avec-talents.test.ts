@@ -45,7 +45,7 @@ const modeles = (coeur: (typeof COEURS)[number]): Ajouts => ({
 
 /** Le héros aux Talents `TALENTS`, ses quatre Caractéristiques stockées à 25, et la créature qui les imprime à 30. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'porteur', camp: 'groupe', movement: 4, characteristics: tableTotale(PORTEES, () => 25), talents: TALENTS.map((talentId) => ({ talentId, times: 1 })), ...over,
+  id: 'porteur', camp: 'groupe', movement: 4, characteristics: tableTotale(PORTEES, () => 25), talents: TALENTS.map((talentId) => ({ id: talentId, times: 1 })), ...over,
 });
 const creature = (cat: Catalogue): Combatant => creatureToCombatant({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 }, char: { M: 5, B: 12, ...profilDeTest() },
@@ -101,7 +101,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   it('un « – » imprimé sous un Talent s’affiche « – »', () => {
     const tir = 'capacite-de-tir';
     expect(entreeDe('creatures', 'mule', cat)?.char[tir], 'le profil imprimé').toBeNull();
-    const c = autre({ creatureId: 'mule', characteristics: { [tir]: 0 }, talents: [{ talentId: plusCinq(tir), times: 1 }] });
+    const c = autre({ creatureId: 'mule', characteristics: { [tir]: 0 }, talents: [{ id: plusCinq(tir), times: 1 }] });
     expect(caracteristiqueAbsente(c, tir, cat)).toBe(true);
   });
 
@@ -121,7 +121,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   });
 
   it('la valeur compte un Talent à son prix, pas aussi par son +5', () => {
-    const talents = [{ talentId: plusCinq('force'), times: 1 }];
+    const talents = [{ id: plusCinq('force'), times: 1 }];
     const avec = combattantDeTest({ camp: 'groupe', characteristics: { force: 45 }, talents });
     expect(valeurDuCombattant(avec, cat)! - valeurDuCombattant({ ...avec, talents: [] }, cat)!).toBe(prixDuTalent(avec, 0));
   });

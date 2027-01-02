@@ -103,7 +103,7 @@ interface Montage { guet?: boolean; carte?: boolean; noble?: boolean; second?: b
  *  feuillage, et la dernière scène du groupe est une auberge si `auberge`. */
 function interlude({ guet = true, carte = true, noble, second, casier, milieu = PRAIRIE, tenues = 0, auberge }: Montage = {}): Banc {
   const h = combattantDeTest({
-    id: H, label: 'Braconnier', camp: 'groupe', talents: noble ? [{ talentId: NOBLE, times: 1 }] : [], ...(casier ? { casier } : {}),
+    id: H, label: 'Braconnier', camp: 'groupe', talents: noble ? [{ id: NOBLE, times: 1 }] : [], ...(casier ? { casier } : {}),
     items: [ARC, ...Array<string>(tenues).fill(TENUE)].map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, CATALOGUE), id, 'objet de fixture'), ...(id === TENUE ? { equipped: true } : {}) })),
   });
   const ami = combattantDeTest({ id: AMI, label: 'Compagnon', camp: 'groupe' });

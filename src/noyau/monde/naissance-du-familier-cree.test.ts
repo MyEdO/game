@@ -25,7 +25,7 @@ const beteDe = (id: string): Bete => ({ uid: 'pos-cree', nature: 'bete', ownerId
 const especeDe = (id: string) => entreeDe('species', entreeDe('creatures', id, cat)!.especeDeNaissance!.id, cat)!;
 const naitre = (id: string, choix: Partial<ChoixDeNaissance> = {}, des = sourceDeLaGraine) =>
   naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...choix }, des, cat, FEU);
-const talentsDe = (b: Bete) => b.corps!.talents!.map((t) => refKey(t.talentId, t.spec));
+const talentsDe = (b: Bete) => b.corps!.talents!.map((t) => refKey(t.id, t.spec));
 
 /** Variations du livre, dans l'ordre CC, CT, F, E, I, Ag, Dex, Int, FM, Soc : `[d10, part fixe]`. VDM 83 l.42-56 */
 const SORTS = [[2, 10], [2, 10], [2, 10], [2, 10], [2, 20], [2, 20], [2, 20], [1, 30], [1, 30], [2, 10]];
@@ -116,7 +116,7 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
     expect(c.size).toBe('petite');
     expect(c.wounds.max).toBeGreaterThan(0);
     const { endurance, 'force-mentale': fm } = c.characteristics;
-    const plus = (t: string) => (c.talents.some((x) => x.talentId === t) ? 5 : 0);
+    const plus = (t: string) => (c.talents.some((x) => x.id === t) ? 5 : 0);
     expect(c.wounds.max).toBe(2 * bonus(endurance + plus('tres-resistant')) + bonus(fm + plus('imperturbable')));
   });
 });

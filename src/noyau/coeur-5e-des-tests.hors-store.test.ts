@@ -203,7 +203,7 @@ describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };
-    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2, isDouble: false }, adversaire: { success: true, sl: 1, isDouble: false } });
+    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2, isDouble: false }, adversaire: { success: true, sl: 1, isDouble: false } }, CAT_5E);
     expect(perdants).toEqual(['joueur']);
   });
 });
@@ -236,7 +236,7 @@ describe('règles du 4e sous le cœur 5e', () => {
 
   it('la voie d’inversion manuelle n’est pas offerte : Studieux sur une Recherche étendue (CRB 024 l.50-54)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])] });
+    banc.setState({ battle: null, party: [heros('H', [{ id: 'studieux', times: 1 }] as Combatant['talents'])] });
     banc.getState().ouvrirLeTestEtendu({ jet: jetSeul('H', 55, { skill: { id: 'recherche' } }), label: 'Recherche', drCible: 5 });
     poserAuRound(banc, { result: { ...jet(64, 55), target: 55 } });
     expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);

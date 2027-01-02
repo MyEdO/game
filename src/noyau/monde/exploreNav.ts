@@ -149,7 +149,7 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
 export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
   const eaux = eauxProfondes(cat), dansLEau = !!eaux?.has(tileAt(scene, de.x, de.y, de.z ?? 0, cat));
   const siens = party.filter((h) => !h.dead).map((h) =>
-    new Set([...solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat), ...(dansLEau || !niMortNiATerre(h) || saitNager(h, cat) ? eaux ?? [] : [])]));
+    new Set([...solsOuvertsA(h, scene, zonesEnJeu({ scene }, cat), party, cat), ...(dansLEau || !niMortNiATerre(h) || saitNager(h, cat) ? eaux ?? [] : [])]));
   const terrainDe = (sol: string): string => { const { x, y, z } = tileFromKey(sol); return Number.isNaN(x) ? sol : tileAt(scene, x, y, z ?? 0, cat); };
   const communs = [...new Set(siens.flatMap((s) => [...s]))].filter((sol) => siens.every((s) => s.has(sol) || s.has(terrainDe(sol))));
   return communs.length ? new Set(communs) : undefined;

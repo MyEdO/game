@@ -37,8 +37,8 @@ import { sizeShipboardEnc, effectiveSize } from '../engine/size';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
  *  la policy `mer-naufrage-natation`. Lu par la rangée de jet et le document que l'hôte rédige. */
-export const swimTestLabel = (diff: Difficulty): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
+export const swimTestLabel = (diff: Difficulty, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, cat), precision: libelleDeDifficulte(diff, coeurDeLaPartie(cat)) });
 
 /** Le Test de Natation de qui est à l'eau, que la Force joue sans la Compétence. LDB 09 l.370-374 */
 export const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
@@ -62,7 +62,7 @@ export interface DocumentDeNaufrage {
 export const estRescape = ({ issue }: Pick<IssueDuNaufrage, 'issue'>): boolean => issue === 'nage' || issue === 'canot';
 
 /** Qui ne peut pas nager quand son navire coule. LDB 18 l.342-344 */
-const horsDEtatDeNager = (h: Combatant): boolean => isOutOfAction({ ...h, outOfRencontre: false });
+const horsDEtatDeNager = (h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => isOutOfAction({ ...h, outOfRencontre: false }, cat);
 
 /** Ce qu'un naufrage sait dès qu'il coule, porté jusqu'à sa clôture (`finishShipwreck`) : le navire, les héros hors
  *  d'état qui sombrent sans jet, ceux du canot (`auCanot`), et le rivage. */
@@ -154,7 +154,7 @@ const encDesCanots = (traits: readonly NavalTraitRef[], cat: Catalogue): number 
  *  dans l'ordre du groupe. MDG 54 l.25-37 ; MDG 56 l.79 */
 function auCanot(aBord: readonly Combatant[], enc: number, cat: Catalogue): string[] {
   let libre = enc;
-  return [...aBord.filter(horsDEtatDeNager), ...aBord.filter((h) => !horsDEtatDeNager(h))].flatMap((h) => {
+  return [...aBord.filter((h) => horsDEtatDeNager(h, cat)), ...aBord.filter((h) => !horsDEtatDeNager(h, cat))].flatMap((h) => {
     const pris = sizeShipboardEnc(cat)[effectiveSize(h.size)];
     if (pris > libre) return [];
     libre -= pris;
@@ -186,7 +186,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       rentrerDansLaRencontre(sauf);
       return sauf;
     }
-    if (horsDEtatDeNager(h)) {
+    if (horsDEtatDeNager(h, cat)) {
       inconscients.push(h.id);
       const noye = { ...h };
       fateSaveOrDie(noye, { genre: 'noyade' }, null, false, noyades, cat);
