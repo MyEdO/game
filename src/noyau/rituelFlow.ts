@@ -216,11 +216,11 @@ export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   return choisie.refus ? { refus: choisie.refus } : { cible: laBeteHorsRencontre(choisie.bete, catalogueDu(s)) };
 }
 
-/** Le tarif du familier que crée le Rituel `sort` quand `lanceur` en a déjà un, créé (`DomainData.familiers`) et en vie ;
+/** Le tarif du familier que crée le Rituel `sort` quand `lanceur` en a déjà un, créé (`DomainData.formesDeFamilier`) et en vie ;
  *  `undefined` pour son premier. VDM 12 l.153 */
 function tarifSupplementaire(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData) {
   const cat = catalogueDu(s);
-  const cree = (p: Possession) => collectionDuCatalogue('domains', cat).some((d) => d.familiers?.some((f) => f === idDuCatalogue(p)));
+  const cree = (p: Possession) => collectionDuCatalogue('domains', cat).some((d) => d.formesDeFamilier?.some((f) => f.creature.id === idDuCatalogue(p)));
   return s.possessions.some((p) => p.nature === 'bete' && !p.destroyed && p.ownerId === lanceur.id && cree(p)) ? sort.ritual?.familier?.supplementaire : undefined;
 }
 
@@ -334,7 +334,7 @@ function domainesDuRituel(lanceur: Combatant, sort: SpellData, cat: Catalogue): 
 }
 
 /** Les fiches de familier que crée le Domaine `id`. VDM 82 l.23-30 */
-const categoriesDuDomaine = (id: Domaine, cat: Catalogue): Categorie[] => entreeDe('domains', id, cat)?.familiers ?? [];
+const categoriesDuDomaine = (id: Domaine, cat: Catalogue): Categorie[] => entreeDe('domains', id, cat)?.formesDeFamilier?.map((f) => f.creature.id) ?? [];
 
 type TraitDuRituel = NonNullable<RituelEnCours['traits']>[number];
 /** La clé d'option d'un Trait au choix : son id, et son argument. */

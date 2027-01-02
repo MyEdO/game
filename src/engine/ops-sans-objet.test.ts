@@ -128,6 +128,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', QUITTER_LA_FORME, { op: 'endTransform' }],
     ['vierge', { op: 'removePsychTrait' }, { op: 'removePsychTrait' }],
     ['vierge', { op: 'sinMod', amount: -2 }, { op: 'sinMod' }],
+    ['vierge', { op: 'oublierLesCauchemars' }, { op: 'oublierLesCauchemars' }],
     ['vierge', { op: 'penitenceAchevee' }, { op: 'penitenceAchevee' }],
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],

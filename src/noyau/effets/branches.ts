@@ -352,10 +352,10 @@ function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind:
   return true;
 }
 
-/** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
+/** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens,
  *  groupes, Statut, monde), face à `adversaire`. LDB 12 l.137 */
 const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, adversaire: Combatant | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
+  ...sujet, sense: test.sense, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
 });
 
 /** Ce que le héros `h` impose au `test` que jette le personnage `pnj` (`incomingTestLines`), et ce que valent à celui-ci ses

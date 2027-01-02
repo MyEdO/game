@@ -321,7 +321,9 @@ export const conditionDuTestSchema: z.ZodType<ConditionDuTest> = conditionDe({ '
 const modificateurDuTestSchema = nommerChamps(z.strictObject({
   when: conditionDuTestSchema.optional(),
   ...champsDuModificateur,
-}), metaDuModificateur);
+  /** Compté autant de fois que le rang du passage du nœud `repeter` qui joue le Test (`passagesDuFlow`). PDT 73 l.21 */
+  parPassage: z.literal(true).optional(),
+}), { ...metaDuModificateur, parPassage: { label: 'cumulé à chaque passage' } });
 
 /** Test OPPOSÉ d'un Test de donnée, au combat : l'adversaire est celui qui déclenche le Test. LDB 62 l.233 */
 const champsDeLOpposition = {

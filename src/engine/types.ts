@@ -748,7 +748,7 @@ export type EffectSourceKind =
   // Un facteur environnemental d'une bataille de masse. ADE II 29 l.202-213
   | 'aleaDeBataille' | 'chansonDeMarin'
   // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215 ; un secret de prétiré (`secrets`). EDOC 145 l.508
-  | 'planDeCarriere' | 'pretire' | 'petitProdige'
+  | 'planDeCarriere' | 'pretire' | 'petitProdige' | 'competence'
   // Une rangée à `id` d'une table d'effets, gardée par son porteur (`rollTable.memoriser`). VDM 10 l.239
   | 'rangee'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
@@ -763,7 +763,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  rangee: 'effectTableRows', imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', pretire: 'pregens', chansonDeMarin: 'seaShanties', petitProdige: 'petitsProdiges',
+  rangee: 'effectTableRows', imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', pretire: 'pregens', chansonDeMarin: 'seaShanties', petitProdige: 'petitsProdiges', competence: 'skills',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**
@@ -1969,6 +1969,8 @@ export interface Combatant {
    *  d'équipage de VOYAGE (Progression, Orientation… `bandeDEquipage.rangeesDEquipage`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
+  /** La propulsion qu'a choisie le groupe pour le trajet de cette coque mixte (`propulsionAvarieeDuNavire`) ; absente : sa première. MDG 60 l.7-9 */
+  propulsionVoulue?: string;
   /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 54 l.69-76) — recopié de `CampaignVessel.cargo`
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
@@ -2637,6 +2639,8 @@ export interface Combatant {
   engagedWith?: string[];
   /** Ceux avec qui ce combattant était encore Engagé à la fin du Round passé (`decayEngagement`). AA 85 l.28 */
   engagesDuRoundPasse?: string[];
+  /** Le bouclier qu'il plante ou qu'il a planté en couvert (`engine/abriPlante.ts`). AA 52 l.13-15 */
+  abri?: import('./abriPlante').AbriPlante;
   /** IDs avec qui une attaque de mêlée a été échangée CE Round (upkeep de fin de Round,
    *  parallèle à gainedAdvThisRound) → sert à purger l'Engagement périmé (LDB 13 l.171). */
   meleeThisRound?: string[];

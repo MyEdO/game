@@ -120,7 +120,7 @@ export function modesDuDepart(s: EtatDuDepart): ModeDuTrajet[] {
 /** Celle que le groupe a choisie. PUR. */
 export const modeChoisi = (s: EtatDuDepart, modes = modesDuDepart(s)): ModeDuTrajet | undefined => {
   const { mode, conduite } = s.preparation ?? {};
-  return modes.find((m) => m.mode.id === mode && (['bateau', 'allure', 'rythme'] as const).every((cle) => m.conduite?.[cle] === conduite?.[cle]));
+  return modes.find((m) => m.mode.id === mode && (['bateau', 'allure', 'rythme', 'propulsion'] as const).every((cle) => m.conduite?.[cle] === conduite?.[cle]));
 };
 
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le

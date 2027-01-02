@@ -331,8 +331,9 @@ export interface NavireEnRoute {
   upgrades?: NavalTraitRef[];
   criticals?: string[];
   conditions?: Combatant['conditions'];
+  propulsionVoulue?: string;
 }
 
 export function navireDeLaCoque(hull: Combatant): NavireEnRoute {
-  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered, conditions: hull.conditions };
+  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered, conditions: hull.conditions, propulsionVoulue: hull.propulsionVoulue };
 }

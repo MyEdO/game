@@ -36,7 +36,7 @@ import { embuscadeDuLarge, openAuthoredSeaAmbush } from './abordage';
 export function buildSeaPlan(
   get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: Pick<MapRoute, 'id' | 'km' | 'seaHeading' | 'voie'>,
-  opts: { pace?: number; cadence?: VoyageCadence } = {},
+  opts: { pace?: number; propulsion?: string; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
   const ship = voyageShip(get, route.voie?.id);
   if (!ship || refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), get().catalogue), route.voie?.id, get().catalogue)) return null;
@@ -49,7 +49,7 @@ export function buildSeaPlan(
   return {
     routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     orders,
-    vehicle: ship.hull,
+    vehicle: { ...ship.hull, ...(opts.propulsion ? { propulsionVoulue: opts.propulsion } : {}) },
     sea: {
       heading,
       debutDuJour: get().gameTime, daysAtSea: 0, lines: [], milesToday: 0, hullAtDayStart: ship.hull.wounds.current,

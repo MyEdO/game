@@ -40,7 +40,7 @@ import { ALLURE_DU_JOUR, jugerLAllure } from './allureExigeante';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { COQUE_PERCEE, damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLeNavire } from './voyageEnMer/coque';
+import { COQUE_PERCEE, damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLeNavire, voyageShip } from './voyageEnMer/coque';
 import {
   reparationTemporaireFluviale,
   reparationTemporaireTient,
@@ -62,7 +62,7 @@ import {
 import { arriverAuTerme, soignerALArrivee } from './arriveeDuVoyage';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
-import { vehicleCombatant } from '../engine/vehicle';
+import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { allureExigeanteDe, difficulteDeReparation, hullNavalTraits, navalMoveMod, navalMoveMult, navalMVersLAval } from '../engine/navalTraits';
@@ -135,6 +135,7 @@ import { forceDuJour } from './ventVariable';
 import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import { talentQuiDispense } from '../engine/talentsPossedes';
 import { conditionsTenues } from './soldeDuJet';
@@ -186,19 +187,35 @@ export function hasBatelier(party: Combatant[], competence: RefDesignee, cat: Ca
   return party.some((h) => !h.dead && aAugmente(h, competence, cat));
 }
 
-/** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 27 l.5-11, MSRC 29 l.31, l.47) ; sans navire à lui, le groupe
- *  embarque chez le transporteur que nomme le billet d'auteur de la route, et n'en tient pas la barre. LDB 51 l.172 */
-export function coqueDeDescente(
-  s: Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>,
-  route: MapRoute, mode: TravelMode, cat: Catalogue = catalogueDuProcessus(),
-): Combatant | null {
+type EtatDeDescente = Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>;
+
+/** Coque que le groupe mène lui-même en `mode` sur le fleuve `route` ; sans navire à lui, il embarque chez le transporteur que nomme le
+ *  billet d'auteur de la route, et n'en tient pas la barre. LDB 51 l.172 */
+function coqueDuFleuve(s: EtatDeDescente, route: MapRoute, mode: TravelMode, cat: Catalogue): Combatant | null {
   if (procedureDeLaVoie(route.voie?.id, cat) !== 'fleuve' || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
   if (!vessel && route.billets?.[mode]) return null;
-  const coque = riverHull((vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat)) || estUnAeronef(vessel?.vehicleId, cat) ? null : vessel, fiche, route.voie?.id, cat);
-  return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
+  return riverHull((vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat)) || estUnAeronef(vessel?.vehicleId, cat) ? null : vessel, fiche, route.voie?.id, cat);
+}
+
+/** Coque de la descente jouable avec le pilote de sa Compétence, mue par `propulsionVoulue` quand il en choisit une. MSRC 27 l.5-11, MSRC 29 l.31, l.47 */
+export function coqueDeDescente(s: EtatDeDescente, route: MapRoute, mode: TravelMode, cat: Catalogue = catalogueDuProcessus(), propulsionVoulue?: string): Combatant | null {
+  const coque = coqueDuFleuve(s, route, mode, cat);
+  const menee = coque && propulsionVoulue ? { ...coque, propulsionVoulue } : coque;
+  return menee && hasBatelier(s.party, riverNavSkill(menee, cat), cat) ? menee : null;
+}
+
+/** Les propulsions que le groupe peut préférer, sur `route` en `mode`, à celle qui le mènerait d'office : les autres de son navire en mer, ou de la coque
+ *  qu'il mène sur un fleuve et dont l'un des siens a la Compétence, qui la meuvent encore. MDG 60 l.7-9 ; MSRC 27 l.5-11 */
+export function propulsionsAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, mode: TravelMode, cat: Catalogue): string[] {
+  const enMer = mode === 'mer';
+  const coque: CombatantEnVoie | null | undefined = enMer ? voyageShip(() => s, route.voie?.id)?.hull : coqueDuFleuve(s, route, mode, cat);
+  if (!coque) return [];
+  const meut = (hull: Combatant) => { const { propulsion: { id }, competence } = riverPropulsion(hull, cat); return enMer || hasBatelier(s.party, competence, cat) ? id : undefined; };
+  const dOffice = meut(coque);
+  return propulsionsDuNavire(coque.creatureId, coque.upgrades, coque.voie, cat).map(({ propulsion }) => propulsion.id).filter((id) => id !== dOffice && meut({ ...coque, propulsionVoulue: id }) === id);
 }
 
 /** Vitesse de la descente d'une coque partie de `depuis` ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
@@ -212,9 +229,9 @@ export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Comb
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 
-export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence; rythme?: number } = {}): TravelPlan | null {
+export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence; rythme?: number; propulsion?: string } = {}): TravelPlan | null {
   const etat = get();
-  const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
+  const coque = coqueDeDescente(etat, route, mode, etat.catalogue, opts.propulsion);
   if (!coque) return null;
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
   const km = kmDeLaRoute(etat.worldMap, route);

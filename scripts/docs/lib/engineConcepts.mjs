@@ -17,6 +17,7 @@
 export const FILE_CONCEPTS = new Map([
   ['src/engine/actesReconnus.ts', 'Actes reconnus : ce qu\'un fait accompli vérifie (Motivation, commandements d\'un dieu), et sa période'],
   ['src/engine/acquisitionTalents.ts', 'Acquisition et retrait des Talents, Maxi'],
+  ['src/engine/abriPlante.ts', 'Bouclier planté en couvert'],
   ['src/engine/acquisPerdus.ts', 'Talents et Compétences perdus ou volés'],
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
@@ -124,6 +125,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/famillesDOps.ts', 'Familles des opérations, par ce qui les joue'],
   ['src/engine/flowCore.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
   ['src/engine/brancheDuTest.ts', "Branche d'un Test cuite de son jet : ses participants, ce qu'il a testé"],
+  ['src/engine/varianteDeProfil.ts', 'Variante de Profil prise à l’engagement : Caractéristiques, Compétences, Talents, possessions'],
   ['src/engine/tiragesDeFlow.ts', 'Flux authorés : valeurs liées, passages répétés'],
   ['src/engine/flowALaSuite.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],
   ['src/engine/contreLIncantation.ts', 'Flux authorés : Condition, Flow, déclencheurs, ciblage'],

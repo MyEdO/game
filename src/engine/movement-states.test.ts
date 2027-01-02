@@ -5,7 +5,7 @@ import type { Combatant } from './types';
 function mk(conditions: { id: string; value: number }[] = []): Combatant {
   return {
     movement: 4,
-    characteristics: { force: 30, endurance: 30 } as never,
+    skills: [], characteristics: { force: 30, endurance: 30 } as never,
     conditions,
     items: [],
     talents: [],

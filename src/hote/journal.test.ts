@@ -1229,6 +1229,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
     freeReroll: [[{ op: 'freeReroll' }, t('op.relancesAuPlafond', { name: 'Cobaye' })]],
+    oublierLesCauchemars: [[{ op: 'oublierLesCauchemars' }, t('op.sansCauchemarAOublier', { name: 'Cobaye' })]],
     penitenceAchevee: [[{ op: 'penitenceAchevee' }, t('op.sansPenitenceDue', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     ranimer: [[{ op: 'ranimer' }, t('op.sansMortARanimer', { name: 'Cobaye' })]],

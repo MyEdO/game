@@ -55,7 +55,7 @@ import { attackWeaponOf, firedWeapon } from './arme';
 import { lancerLAttaque } from './lancement';
 import { plancherOpposeForce, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
-import { bouclierDuBinomeEnDefense } from './surnombre';
+import { bouclierQuiCouvre } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
 
 /** Le jet que joue l'étape d'attaque courante : le cycle de l'attaque, sur l'attaque que l'étape porte (`meta.coup`). Son premier
@@ -250,7 +250,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
-    const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
+    const binome = combatants ? bouclierQuiCouvre(scene, combatants, target, attacker, weapon, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat, frozenDifficulty(dd))
       : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat, frozenDifficulty(dd));

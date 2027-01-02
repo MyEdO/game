@@ -7,7 +7,7 @@ import type { genreDArmeSchema } from '../valeurs/enums';
 import type { FormuleAuPeche } from '../valeurs/formules';
 import type { FamilleMecanique } from './fabrique';
 import { FAMILLES } from './fabrique';
-import { CIBLES_DU_SORT, JETEUR_DU_TEST, DUREE_DE_LA_SOURCE, PAR_ADVERSAIRE_ENGAGE } from './regimes';
+import { CIBLES_DU_SORT, JETEUR_DU_TEST, DUREE_DE_LA_SOURCE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS } from './regimes';
 import type { Regimes } from './regimes';
 import type {
   ChargesHorsDesPassifs,
@@ -24,8 +24,8 @@ export function famillesConstruites(): readonly FamilleMecanique[] {
   return [...FAMILLES.values()];
 }
 /** Le Flow d'une op que joue le walker de combat, sur les cibles du Sort qui offre un geste comprises (`viseLesCiblesDuSort`), au Test
- *  jeté par son auteur aussi, à chacun de ceux que nomme `pourChaque`, et la zone qui porte sa durée (`crochetDeZone`). LDB 49 l.43 ; LDB 43 l.289 ; HEPG 47 l.87 */
-export const REGIMES_DU_WALKER = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', [CIBLES_DU_SORT]: 'admis', [JETEUR_DU_TEST]: 'admis', [PAR_ADVERSAIRE_ENGAGE]: 'admis' } as const satisfies Regimes;
+ *  jeté par son auteur aussi, à chacun de ceux que nomme `pourChaque`, répété (`repeter`), et la zone qui porte sa durée (`crochetDeZone`). LDB 49 l.43 ; LDB 43 l.289 ; HEPG 47 l.87 ; PDT 73 l.21 */
+export const REGIMES_DU_WALKER = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', [CIBLES_DU_SORT]: 'admis', [JETEUR_DU_TEST]: 'admis', [PAR_ADVERSAIRE_ENGAGE]: 'admis', [REPETITIONS]: 'admis' } as const satisfies Regimes;
 
 type ContexteDEffetDArme = { genre?: z.output<typeof genreDArmeSchema>; refus?: string };
 

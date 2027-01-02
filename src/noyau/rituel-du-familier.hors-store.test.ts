@@ -413,7 +413,7 @@ it.each(['renoncer', 'manquer'])('l’échec (%s) : réceptacle et sacrifice per
 });
 
 describe('apprendre le Rituel (VDM 12 l.139)', () => {
-  const domaines = collectionDuCatalogue('domains', catalogueDuProcessus()).filter((d) => d.familiers).map((d) => d.id);
+  const domaines = collectionDuCatalogue('domains', catalogueDuProcessus()).filter((d) => d.formesDeFamilier).map((d) => d.id);
   it.each(domaines)('un sorcier du Domaine %s le paie 250 PX, ou le lit au grimoire', (domaine) => {
     const b = ouvrir({ domaines: [domaine], sorts: [] });
     mage(b).xp = 300;
@@ -427,7 +427,7 @@ describe('apprendre le Rituel (VDM 12 l.139)', () => {
 
 describe('la Focalisation du familier est celle que lisent les sorts de son Domaine (VDM 83 l.25-27)', () => {
   const cat = catalogueDuProcessus();
-  const cas = collectionDuCatalogue('domains', cat).flatMap((d) => (d.familiers ?? []).map((f) => [d.id, f] as const));
+  const cas = collectionDuCatalogue('domains', cat).flatMap((d) => (d.formesDeFamilier ?? []).map((f) => [d.id, f.creature.id] as const));
   it.each(cas)('%s, %s', (domaine, categorie) => {
     const b = ouvrir({ domaines: [domaine] });
     lancer(b);

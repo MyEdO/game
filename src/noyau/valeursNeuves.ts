@@ -197,6 +197,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domain: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };
     case 'teinter': return { op: 'teinter', slot: 'cheveux', couleur: { id: '' } };
+    case 'oublierLesCauchemars': return { op: 'oublierLesCauchemars' };
     case 'penitenceAchevee': return { op: 'penitenceAchevee' };
     case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
     case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'intermediaire' };
@@ -475,6 +476,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
     case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
     case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
+    case 'planterLeBouclier': return { op: 'planterLeBouclier', actions: 1, qualities: [{ id: '' }] };
     case 'disarm': return { op: 'disarm' };
     case 'handGate': return { op: 'handGate', tantQue: { id: '' } };
     case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };

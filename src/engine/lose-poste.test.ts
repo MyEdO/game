@@ -47,7 +47,7 @@ describe('op removeShipPoste — Canon perdu (MDG 70 l.111)', () => {
   const setup = () => {
     const p = poste('pierrier-de-fixture', 1, ['chef']);
     const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [p] });
-    const chef = { id: 'chef', name: 'Canonnier', mannedPoste: p, weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
+    const chef = { id: 'chef', name: 'Canonnier', mannedPoste: p, skills: [], weapons: [{ uid: 'p1', name: 'Pierrier', type: 'distance' }] } as unknown as Combatant;
     return { hull, chef, poste: p };
   };
 

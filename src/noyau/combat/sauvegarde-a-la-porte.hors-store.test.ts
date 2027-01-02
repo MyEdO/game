@@ -501,7 +501,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), aiControlled: true } as never);
     const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true, traits: [demon] } as never);
     // h3 n'a AUCUNE sauvegarde : son maillon suspend par la DÉVIATION (1 PB → dépassement, armure déviable).
-    const h3 = mk('groupe', 'h3', blessuresSurLeProfil({ pos: { x: 6, y: 5 }, characteristics: nul(), aiControlled: true, wounds: blessuresDeBase(30, 1), armour: blindee }) as never);
+    const h3 = mk('groupe', 'h3', blessuresSurLeProfil({ skills: [], pos: { x: 6, y: 5 }, characteristics: nul(), aiControlled: true, wounds: blessuresDeBase(30, 1), armour: blindee }) as never);
     const h4 = mk('groupe', 'h4', { pos: { x: 5, y: 4 }, characteristics: nul(), aiControlled: true, traits: [demon] } as never);
     // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée de la chaîne.
     const temoin = mk('groupe', 'temoin', { pos: { x: 15, y: 5 } });
@@ -609,7 +609,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
 
   it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.763-769 ; #1595 C7)', () => {
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
+    const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ skills: [], pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
     mettreLeMJ(banc);
@@ -631,7 +631,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
+    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ skills: [], pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
     setBattle([heros, cible, voisin]);
     const premiere = {

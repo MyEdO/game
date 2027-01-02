@@ -53,7 +53,7 @@ export const PERIL_DIFFERE = 'voyage-differe';
 import { nightBands } from './nightBands';
 import { etapesDeLaMarche, ouvrirLeRepos, type OpenRestOpts, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
-import type { IdDeClasseDePassage, IdDePossession } from './designations';
+import type { IdDeClasseDePassage, IdDePossession, IdDePropulsion } from './designations';
 import { laisserLesSedentaires, repasPayes } from './gages';
 import { finirLePortage } from './lienDeLaBete';
 import { quitterLeLieu } from './lieuFlow';
@@ -173,7 +173,7 @@ import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { aAugmente } from './propulsionDeRiviere';
-import { buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
+import { buildRiverPlan, coqueDeDescente, propulsionsAuDepart, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { RiverVoyageState } from './jourDuFleuve';
 import { auCourant } from './courantDeRiviere';
 import { estUnAeronef } from '../engine/airNavigation';
@@ -504,9 +504,10 @@ function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu['pendin
   set({ pendingDeparture: { ...depart, dawnAt: get().gameTime + minutesUntilNext(get().gameTime, dawnMinute(get().catalogue)) } });
 }
 
-/** Comment des voyageurs mènent ce qui les porte : l'allure de leur attelage, le rythme de leur véhicule, ou le bateau de la compagnie, par son uid,
- *  qu'elle mène elle-même (`bateauDeLaRoute`). EDOC 043 l.5, EDOC 044 l.48 ; Lustria 83 l.150-158 */
-export interface ConduiteDuDepart { allure?: Allure; rythme?: number; bateau?: IdDePossession }
+/** Comment des voyageurs mènent ce qui les porte : l'allure de leur attelage, le rythme de leur véhicule, la propulsion de leur navire mixte
+ *  (`propulsionsAuDepart`), ou le bateau de la compagnie, par son uid,
+ *  qu'elle mène elle-même (`bateauDeLaRoute`). EDOC 043 l.5, EDOC 044 l.48 ; MDG 60 l.7-9 ; Lustria 83 l.150-158 */
+export interface ConduiteDuDepart { allure?: Allure; rythme?: number; bateau?: IdDePossession; propulsion?: IdDePropulsion }
 
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
  *  rythme forcé en mer, à la machine (`propulsions.json › forcerLeRythme`) ou à la rame (`rameAForcer`), cadence du trajet, traversée rapide. */
@@ -626,7 +627,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const allure: Allure | undefined = mode === 'monture'
     ? (opts.allure ?? 'pas')
     : allures.length ? allures.find((a) => a === opts.allure) ?? 'pas' : undefined;
-  const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
+  const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat, opts.propulsion) : null;
   const duProfil = !enMer && regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : menes, bateau ?? undefined) : undefined;
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
@@ -734,6 +735,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
+  if (opts.propulsion !== undefined && !propulsionsAuDepart(s, route, mode, catalogueDu(s)).includes(opts.propulsion)) return { motif: 'modeNonDesservi' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
@@ -787,7 +789,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Route MARITIME (MDG 59-81) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `voyageEnMer/` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
-    const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
+    const seaOpts = { pace: opts.rythme, propulsion: opts.propulsion, cadence: opts.cadence };
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
     // rations et les altérations du marché de l'escale sont levés. MDG 79 l.171, l.173, l.174, l.180, l.181
     const vessel = get().vessel;
@@ -814,7 +816,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
-    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme }),
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme, propulsion: opts.propulsion }),
       routeId, 'plan de descente ou de vol');
     const { vessel } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};

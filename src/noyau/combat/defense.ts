@@ -23,7 +23,7 @@ import {
 import type { AttackResult, ContexteDeDefense, RollBreakdown, LignesDeDefense } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
-import { bouclierDuBinomeEnJeu } from './surnombre';
+import { bouclierQuiCouvreEnJeu } from './surnombre';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
 import { effectSourcesOf } from '../triggeredEffects';
 import { choixAverti, enfreint } from '../infraction';
@@ -139,7 +139,7 @@ export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap
 export function modesDeDefenseDus(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, distanceTiles?: number): ReturnType<typeof rangedDefenseModes> {
   if (etapeDeLaDefense(s) || isInanimate(target)) return [];
   const cat = catalogueDu(s);
-  return rangedDefenseModes(objetDuNarratif(s.campaignNarratif, cat), attacker, target, weapon, distanceTiles ?? distanceDeLAttaque(s, attacker, target, weapon, cat), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, target, cat), cat);
+  return rangedDefenseModes(objetDuNarratif(s.campaignNarratif, cat), attacker, target, weapon, distanceTiles ?? distanceDeLAttaque(s, attacker, target, weapon, cat), true, sceneMetresPerTile(s.scene), bouclierQuiCouvreEnJeu(s, target, attacker, weapon, cat), cat);
 }
 
 /** REFUS d'ouverture : un producteur déclare une frappe par-dessus un coup vivant (`coupEnCours`). DEV = throw

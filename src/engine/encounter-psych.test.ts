@@ -14,9 +14,9 @@ const cat = catalogueDeTest({
 });
 
 const hero = (opts: Partial<Combatant>): Combatant =>
-  ({ id: 'h', name: 'H', camp: 'groupe', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts } as unknown as Combatant);
+  ({ skills: [], id: 'h', name: 'H', camp: 'groupe', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts } as unknown as Combatant);
 const npc = (id: string, opts: Partial<Combatant>): Combatant =>
-  ({ id, name: id, camp: 'neutre', size: 'moyenne', groups: [], ...opts } as unknown as Combatant);
+  ({ skills: [], id, name: id, camp: 'neutre', size: 'moyenne', groups: [], ...opts } as unknown as Combatant);
 
 describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (Peur/Terreur = combat seulement)', () => {
   it('rencontrer un PNJ ÉNORME (Terreur de Taille) → AUCUN Test hors combat', () => {

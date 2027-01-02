@@ -24,8 +24,8 @@ import { voyageShip } from './coque';
 /** M de CROISIÈRE du navire sur la voie `voie` (sans elle, la première du navire) : M de sa propulsion sous
  *  ses Traits et Améliorations (`navalMoveMod`, `navalMoveMult`), après avarie. Socle du M du jour (`effectiveSeaM`), de la traversée rapide, des jours
  *  restants et de l'estimation de la carte du monde (#3059). MDG 54 l.71-76, MDG 56 l.97 ; MDG 60 l.7-9, MDG 70 l.58-66, l.97-102. PUR. */
-export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [] }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
-  const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions }, undefined, cat), vehicleId, 'propulsion du navire');
+export function mDeCroisiere({ vehicleId, upgrades, criticals, conditions = [], propulsionVoulue }: NavireEnRoute, voie?: string, cat: Catalogue = catalogueDuProcessus()): number {
+  const { m, avarie } = garanti(propulsionAvarieeDuNavire(vehicleId, upgrades, voie ?? premiereVoie(vehicleId, cat), { critEntriesSuffered: criticals, conditions, propulsionVoulue }, undefined, cat), vehicleId, 'propulsion du navire');
   const traits = navalTraitsDe(vehicleId, upgrades, criticals, cat), { num, den } = navalMoveMult(traits, cat);
   return mApresAvarie(((m + navalMoveMod(traits, cat)) * num) / den, avarie);
 }

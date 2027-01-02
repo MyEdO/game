@@ -310,14 +310,14 @@ describe('inventaireDesDotations — quantité d’une dotation (LDB 74 l.41 ; `
 
 describe('items — recomputeLoadout / encombrement', () => {
   it('Crochet porté (prothèse) fournit une arme « Dague » (+BF+2, LDB 73)', () => {
-    const c = { characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true }] } as unknown as Combatant;
+    const c = { skills: [], characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true }] } as unknown as Combatant;
     recomputeLoadout(c, catalogueDuProcessus());
     const cr = c.weapons.find((w) => w.label === 'Crochet');
     expect(damageString(cr!.damage)).toBe('+BF+2');
   });
 
   it('maxEncumbrance : +2 par niveau de Costaud (LDB talents)', () => {
-    const c = { characteristics: { force: 30, endurance: 30 }, talents: [{ talentId: 'costaud', times: 1 }] } as unknown as Combatant;
+    const c = { skills: [], characteristics: { force: 30, endurance: 30 }, talents: [{ talentId: 'costaud', times: 1 }] } as unknown as Combatant;
     expect(maxEncumbrance(c)).toBe(3 + 3 + 2); // BF+BE + Costaud×2
   });
 
@@ -518,7 +518,7 @@ describe('Munitions & rechargement', () => {
   it('recomputeLoadout dérive reload depuis « Recharge N » + subType', () => {
     const c = {
       items: [{ ...itemFromTrappingById('tromblon', idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true }],
-      weapons: [],
+      skills: [], weapons: [],
       armour: emptyArmour(),
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     } as unknown as Combatant;
@@ -545,7 +545,7 @@ describe('Munitions & rechargement', () => {
   it('recomputeLoadout : Arc (sans « Recharge ») → reload 0', () => {
     const c = {
       items: [{ ...itemFromTrappingById('arc', idsDeTest, undefined, undefined, catalogueDuProcessus())!, equipped: true }],
-      weapons: [],
+      skills: [], weapons: [],
       armour: emptyArmour(),
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     } as unknown as Combatant;
@@ -559,7 +559,7 @@ describe('Munitions & rechargement', () => {
 // #222 — hydratation d'un poste d'artillerie : la base est RÉSOLUE du catalogue au spawn, l'état d'instance
 // préservé ; une réf inconnue échoue franchement (fail-fast).
 describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast', () => {
-  const chef = { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [] } as unknown as Combatant;
+  const chef = { skills: [], characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [] } as unknown as Combatant;
 
   it('forme NEUVE : `{ trappingId }` → item complet du catalogue, arme dérivée FONCTIONNELLE', () => {
     const p = { ...hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord' }, 'poste-de-test', catalogueDuProcessus()), crewIds: ['g1'] };
@@ -635,7 +635,7 @@ describe('isUnarmed — la marque intrinsèque naît avec l’arme', () => {
 describe('arme dérivée (Crochet) — objet source et destruction', () => {
   it('l’arme porte `derivedFromItem`, et un Crochet détruit n’est plus dérivé', () => {
     const crochet = { ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'crochet-1', equipped: true };
-    const c = { id: 'h', camp: 'groupe', items: [crochet], weapons: [], traits: [], activeEffects: [] } as unknown as Combatant;
+    const c = { id: 'h', camp: 'groupe', items: [crochet], skills: [], weapons: [], traits: [], activeEffects: [] } as unknown as Combatant;
     recomputeLoadout(c, catalogueDuProcessus());
     expect(c.weapons.find((w) => w.label === 'Crochet')?.derivedFromItem).toBe('crochet-1');
     crochet.destroyed = true;
@@ -647,7 +647,7 @@ describe('arme dérivée (Crochet) — objet source et destruction', () => {
 // LDB 62 l.141
 describe('Cavalerie (2M) tenue par un cavalier MONTÉ', () => {
   const cavalier = (monte: boolean): Combatant => {
-    const c = { id: 'h', camp: 'groupe', label: 'Cavalier', characteristics: {}, conditions: [], traits: [], activeEffects: [], weapons: [], items: [{ ...itemFromTrappingById('marteau-a-bec-de-corbin', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'm1', equipped: true }, { ...itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'b1', equipped: true }], loadouts: [{ id: 'lo', secondaire: 'b1' }], activeLoadoutId: 'lo' } as unknown as Combatant;
+    const c = { id: 'h', camp: 'groupe', label: 'Cavalier', skills: [], characteristics: {}, conditions: [], traits: [], activeEffects: [], weapons: [], items: [{ ...itemFromTrappingById('marteau-a-bec-de-corbin', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'm1', equipped: true }, { ...itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'b1', equipped: true }], loadouts: [{ id: 'lo', secondaire: 'b1' }], activeLoadoutId: 'lo' } as unknown as Combatant;
     if (monte) c.mountId = 'cheval';
     return c;
   };

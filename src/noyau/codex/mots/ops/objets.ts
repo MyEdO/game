@@ -8,7 +8,13 @@ import { t } from '../../../../i18n';
 import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, quantiteRemise, sansSigne } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { effetDurableSchema, familleDEnginSchema, genreDArmeSchema, settlementSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
-import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDArmureSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
+import {
+  armourBypassCategorieSchema,
+  magieDeLArmeSchema,
+  matiereDArmureSchema,
+  matiereDObjetSchema,
+  matiereViseeSchema,
+} from '../../../../data/schemas/grammaire/valeurs/armure';
 import { auDebutDeLAventure, echeance, pendant } from '../portees';
 import { designeLArgument } from '../../../../engine/flowCore';
 import { retraitsDits } from '../../../../engine/weaponDamage';
@@ -92,6 +98,7 @@ export const MOTS_DES_OBJETS = {
   piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),
   maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
   detruireLObjet: (o) => t(o.vise !== 'armeVisee' ? `codex.op.objetDetruit.${o.vise}` : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
+  planterLeBouclier: (o, cat) => t('codex.op.planterLeBouclier', { n: o.actions, qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') }),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),
   removeShipPoste: (o) => t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') }),
   light: (o, cat) => t('codex.op.lumiere', { n: humanizeFormula(o.radiusM, cat) }) + (o.feu ? t('codex.op.lumiere.feu') : '') + (o.perceLesTenebres ? t('codex.op.lumiere.perceLesTenebres') : ''),

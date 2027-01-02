@@ -1,8 +1,9 @@
-/** Le caractère d'un engagé à gages et le lien qui le noue à un autre engagé. MyEdO/game#7915 ; GMB 36 l.154-209 ; GMI 01 l.38-64 */
+/** Le caractère d'un engagé à gages, le lien qui le noue à un autre engagé, et le passé qu'il vit à son engagement. MyEdO/game#7915 ;
+ *  GMB 36 l.154-209 ; GMI 01 l.38-64 ; AA 74 l.95-234 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { CARACTERE, ETAPES, LIEN, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/regles/generateurDeTest.testkit';
+import { CARACTERE, ETAPES, LIEN, LIVRE_DU_GENERATEUR, PASSE } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -77,4 +78,45 @@ it('une personne de la scène s’engage au caractère que son auteur lui donne,
   const { fiche } = engagementDuPersonnage(ent, CAT, 'Veit')!;
   const heros = herosDeLEngagement({ fiche, id: 'v', faces: {} }, idsDeTest, CAT);
   expect([heros.label, heros.tirages, engagementDuPersonnage(ent, CAT)?.fiche.nom]).toEqual(['Veit', [tirage], 'Un inconnu']);
+});
+
+describe('le passé d’un engagé (AA 74 l.95-234)', () => {
+  const sous = (active: boolean) => catalogueAvec(
+    { 'tables.json': LIVRE_DU_GENERATEUR['tables.json'], 'generateurs.json': [PASSE] },
+    { ...catalogueDuProcessus().composition, regles: { 'tables-de-personnage': active } },
+  );
+  const nu = (cat: ReturnType<typeof sous>) => herosDeLEngagement(engage('m', 'M'), idsDeTest, cat);
+
+  it('sa variante change son profil, sa particularité le blesse, une seule fois ; la fiche tait la variante', () => {
+    const cat = sous(true);
+    const { b, de } = groupe(['m'], cat);
+    const avant = nu(cat);
+    const m = de('m');
+    expect(m.characteristics['capacite-de-combat'] - avant.characteristics['capacite-de-combat']).toBe(-10);
+    expect(m.movement - avant.movement).toBe(-1);
+    expect(m.traumas?.map((x) => x.traumaId)).toEqual(['oeil-perdu']);
+    expect(m.items?.filter((i) => i.trappingId === 'masque').length).toBe((avant.items?.filter((i) => i.trappingId === 'masque').length ?? 0) + 1);
+    expect(caractereDe(m, cat).map((r) => r.etape.id)).toEqual(['marque']);
+    b.getState().renvoyerLeHeros('m');
+    expect(m.tirages).toEqual([expect.objectContaining({ vecu: true })]);
+  });
+
+  it('qui revient à gages garde le profil qu’il a : rien ne se rejoue', () => {
+    const cat = sous(true);
+    const vecu = { generateur: { id: PASSE.id }, des: { marque: 1, variante: 1 }, vecu: true as const };
+    const b = ouvrirLeBanc({ catalogue: cat, etat: { party: [withBourseMoney(combattantDeTest({ id: 'a', camp: 'groupe' }), fromBrass(100_000), idsDeTest)] } });
+    b.getState().recruterLeHeros({ ...engage('m', 'M'), tirages: [vecu] }, undefined, { aGages: true });
+    expect(b.getState().party[1].movement).toBe(nu(cat).movement);
+  });
+
+  it('règle éteinte, ou héros du joueur : rien', () => {
+    const { de } = groupe(['m'], sous(false));
+    expect([de('m').tirages, de('m').movement, de('a').tirages]).toEqual([undefined, nu(sous(false)).movement, undefined]);
+  });
+
+  it('un joueur ne le tire jamais depuis sa fiche', () => {
+    const { b } = groupe([], sous(true));
+    b.getState().tirerSurLaFiche('a', PASSE.id);
+    expect([b.getState().party[0].tirages, b.getState().refus?.raison]).toEqual([undefined, { motif: 'champFerme' }]);
+  });
 });

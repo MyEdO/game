@@ -56,7 +56,7 @@ const SUIT_LA_BASCULE = 'garde d’unicité d’une bascule (`notifySlain`), qui
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
   id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, camp: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
-  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
+  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), propulsionVoulue: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 39 l.38
   commandePar: rencontre(REGLE), // AA 86 l.29-35 ; CRB 021 l.720
@@ -167,6 +167,7 @@ export const REPORT_DE_COMBATTANT = {
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 70 l.25
   ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
+  abri: rencontre(REGLE), // AA 52 l.13-15
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION), observation: rencontre(TOUR),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION), prisesDepuisSonTour: rencontre(TOUR),

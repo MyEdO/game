@@ -1341,6 +1341,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
   for (const op of entreeDe('careers', c.career, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'careers', id: c.career! } });
+  for (const { id, advances } of c.skills) if (advances > 0) for (const op of entreeDe('skills', id, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'skills', id } }); // PDT 73 l.11-29
   out.push(...passifsDesJaugesDuPersonnage(c, cat));
   out.push(...passifsDesEffets(c));
   out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind && m.op.op !== 'tantQue'), ...passifsSousCondition(c)); // DPG 21 l.91 ; DPG 34 l.265

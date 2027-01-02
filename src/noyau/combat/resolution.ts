@@ -49,7 +49,7 @@ import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { chargeAdvantage, reachTiles } from '../../engine/engagement';
 import { regleDElanJoue } from '../../engine/elan';
 import { hasFreeWeaponAttack, refusMouvementEntame, refusRampe } from '../refusDuTour';
-import { adversairesEngages, bouclierDuBinomeEnJeu } from './surnombre';
+import { adversairesEngages, bouclierQuiCouvreEnJeu } from './surnombre';
 import { aMemeAltitude, distanceDeContact, distanceAuSol } from '../monde/footprint';
 import { agressionDe, enfreint } from '../infraction';
 import { secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
@@ -232,7 +232,7 @@ export function resolveAttack(
   const reponse = defenseur && defenseDeLaFenetre(s, defenseur, target, contre, feinte);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const defense = reponse && defenseur && seDefend(defenseur, cat) && !defenseSurfaced(s, defenseur) ? reponse.mode : 'aucune';
-  return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierQuiCouvreEnJeu(get(), target, attacker, weapon, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Un tir qui frappe au hasard un autre que sa cible : ses victimes éligibles, et la touche que chacune subirait ; `coque`, celle qui y tient
@@ -277,7 +277,7 @@ export function tirAuHasard(
   const penalite = l && 'sens' in l ? (l.sens === 'desavantage' ? { ...l, sens: l.sens } : null) : l;
   if (!penalite) return null;
   const engages = engagesDuTirDansLaMelee(battle, attacker, target, cat).filter((c) => c.id !== attacker.id);
-  const atk = engages.length ? toucheSansLaLigne(attacker, target, weapon, res, penalite, bouclierDuBinomeEnJeu(s, target, cat), cat) : null;
+  const atk = engages.length ? toucheSansLaLigne(attacker, target, weapon, res, penalite, bouclierQuiCouvreEnJeu(s, target, attacker, weapon, cat), cat) : null;
   return atk && rendre(engages, atk, { genre: 'tirDevieDansLaMelee' });
 }
 
@@ -456,7 +456,7 @@ export function resolveDualSecond(
   const provenance = { ...provenanceDuCoup(s, attacker, target), catalogue: cat };
   const res = !defenseur || !reponse
     ? resolveMeleePassive(attacker, target, arme, atk, provenance, opts?.location, env, { gratuite: true }, false, compo)
-    : finishMelee(attacker, target, arme, atk, defenseDOffice(defenseur, reponse.mode, deDuJeteur(get, defenseur.id), deDuJeteur(get, defenseur.id), lignesDeDefense, defaultParryWeapon(defenseur, cat), arme, sub, cat), reponse.mode, provenance, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(defenseur, cat), false, sub, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, defenseDOffice(defenseur, reponse.mode, deDuJeteur(get, defenseur.id), deDuJeteur(get, defenseur.id), lignesDeDefense, defaultParryWeapon(defenseur, cat), arme, sub, cat), reponse.mode, provenance, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(defenseur, cat), false, sub, compo, bouclierQuiCouvreEnJeu(get(), target, attacker, arme, cat), cat);
   if (toucheAvecPrise(res) && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }

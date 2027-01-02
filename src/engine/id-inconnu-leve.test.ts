@@ -42,7 +42,7 @@ import type { Combatant } from './types';
 const INCONNU = idDeFixture('regleOptionnelle', 'id-hors-registre');
 const REGLE_INCONNUE = t('refus.regleOptionnelleInconnue', { id: INCONNU });
 const ETAT_INCONNU = t('etats.inconnu', { id: INCONNU });
-const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: elanFixe(0), conditions } as unknown as Combatant);
+const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: elanFixe(0), skills: [], conditions } as unknown as Combatant);
 
 describe('policy — un id de règle hors du registre lève', () => {
   const connue = OPTIONAL_RULES[0];

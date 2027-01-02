@@ -169,10 +169,12 @@ export function rangeesDuTirage(gen: Generateur, { des }: TirageDuGenerateur, mo
 export const etapesLues = (sortie: Generateur['sortie']): ReadonlySet<string> =>
   new Set(sortie.genre === 'pnj' ? [sortie.race.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sex.etape.id] : []);
 
-/** La sortie tait-elle l'étape `etape` aux joueurs : d'un PNJ, celle que son profil ne lit pas et qu'elle ne déclare pas vue ?
- *  GMI 01 l.38-64 */
-export const etapeTue = (sortie: Generateur['sortie'], etape: string): boolean =>
-  sortie.genre === 'pnj' && !etapesLues(sortie).has(etape) && !sortie.vues?.includes(etape);
+/** La sortie tait-elle l'étape `etape` aux joueurs : d'un PNJ, celle que son profil ne lit pas et qu'elle ne déclare pas
+ *  vue ; d'un héros, celle que ses étapes vues, s'il en déclare, ne nomment pas ? GMI 01 l.38-64 ; AA 74 l.97 */
+export const etapeTue = (sortie: Generateur['sortie'], etape: string): boolean => {
+  if (sortie.genre === 'heros') return sortie.vues?.includes(etape) === false;
+  return sortie.genre === 'pnj' && !etapesLues(sortie).has(etape) && !sortie.vues?.includes(etape);
+};
 
 /** Écrit sur la carte l'établissement que `tirage` tire de `gen` : celui que l'Effet désigne, ou un neuf du lieu ; `false` :
  *  il ne s'écrit pas. */

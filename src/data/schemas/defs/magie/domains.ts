@@ -2,7 +2,7 @@ import { nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 /** LDB 48. */
 import { z } from 'zod';
-import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
+import { couleurHexSchema, entityAppearanceSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
 import { domainCircumstanceSchema } from '../../grammaire/valeurs/circonstances';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
@@ -13,18 +13,31 @@ import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usage
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { flowTestSchema } from '../../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../../grammaire/incantation';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 
-/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
-export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
+/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239 ; VDM 82 l.51-63 */
+export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques', personnaliteDuFamilier: 'Personnalité du familier' });
 
 export const file = 'domains.json';
 export const famille = 'entite';
 
 /** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
+
+/** Un familier que crée le Domaine : sa fiche, et l'apparence qu'il y prend. VDM 82 l.23-30, l.112-179 */
+const familierDuDomaineSchema = nommerChamps(proseAdressable(z.strictObject({
+  creature: ref('creature'),
+  label: z.string().min(1),
+  appearance: entityAppearanceSchema,
+}), PROSE), {
+  creature: { label: 'Fiche' },
+  label: { label: 'Apparence', texte: { regime: 'designation' } },
+  appearance: { label: 'Rendu', hint: 'L’espèce et les couleurs que montre son pion' },
+  ...META_PROSE,
+});
 
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
@@ -70,11 +83,11 @@ const doc = document(
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 105 l.28 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** VDM 82 l.23-30 */
-    familiers: refs('creature', { min: 1 }).optional(),
+    /** VDM 82 l.23-30, l.112-179 */
+    formesDeFamilier: listeSansCle(z.array(familierDuDomaineSchema).min(1)).optional(),
     /** VDM 83 l.25-27, l.102-126 */
     empreinte: ref('talent').optional(),
-    /** VDM 10 l.239. */
+    /** VDM 10 l.239 ; VDM 82 l.51-63 */
     tables: z.partialRecord(cleDeTableDuDomaineSchema, idDe('table', 'tiree')).optional(),
 
     effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
@@ -185,7 +198,7 @@ const doc = document(
     famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons, les parchemins et la Focalisation' },
     extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
-    familiers: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer ; absentes : aucune', inverseCodex: true },
+    formesDeFamilier: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer, et l’apparence que chacune y prend ; absentes : aucune', inverseCodex: { type: 'creature', portee: 'directe' } },
     empreinte: { label: 'Talent d’empreinte', hint: 'Talent « Empreint de (Vent) » que reçoit un familier créé sous le Domaine ; absent : aucun', inverseCodex: true },
     tables: { label: 'Tables associées', hint: 'Tables de tables.json déclarées par le Domaine, par clé de rôle' },
     effects: { label: 'Effets déclenchés', hint: 'Effets à la touche d’un Sort du Domaine' },

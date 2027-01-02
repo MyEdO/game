@@ -10,9 +10,9 @@ import { epreuveDeRoute } from '../fiche';
 import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
 
-/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine ou la rame qu'on pousse, ou le bateau de la compagnie. */
+/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la propulsion choisie, la machine ou la rame qu'on pousse, ou le bateau de la compagnie. */
 export const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
-  const allure = m.allure === null ? m.rythme && t(m.kmh === null ? 'ecran.carte.rameForcee' : 'ecran.bien.vapeurForcee') : allureLabel(m.allure);
+  const allure = m.allure === null ? m.rythme && t(m.kmh === null ? 'ecran.carte.rameForcee' : 'ecran.bien.vapeurForcee') || m.propulsion : allureLabel(m.allure);
   if (m.aSoi) return t('ecran.carte.aSoi', { mode: m.mode.nom.toLowerCase() });
   return allure ? t('ecran.carte.allure', { mode: m.mode.nom, allure: allure.toLowerCase() }) : m.mode.nom;
 };

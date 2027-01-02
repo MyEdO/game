@@ -45,6 +45,7 @@ export const MOTS_DE_L_ESPRIT = {
   ignoreAnimosity: (o, cat) => o.psychTypes
     ? t('codex.op.ignorerLaPsychologie', { psychologies: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') })
     : t('codex.op.ignorerLAnimosite'),
+  oublierLesCauchemars: () => t('codex.op.oublierLesCauchemars'),
   penitenceAchevee: () => t('codex.op.penitenceAchevee'),
   gardeDesCommandements: (o, cat) => gardeDite(o.flow, null, cat),
   rollMutation: (o, cat) => {

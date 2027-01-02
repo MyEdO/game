@@ -66,6 +66,7 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'reglesOptionnelles.json': 'regleOptionnelle',
   'voies-de-deplacement.json': 'voieDeDeplacement',
   'petits-prodiges.json': 'petitProdige',
+  'skills.json': 'competence',
 };
 
 /** NATURE de source des familles dont chaque RANGÉE est l'entité porteuse de ses `FlowTest`. */

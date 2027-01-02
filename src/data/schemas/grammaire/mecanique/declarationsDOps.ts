@@ -238,6 +238,8 @@ export const DECLARATIONS_D_OPS = {
     vise: enumNomme({ armeVisee: 'l’arme employée au Test', objetUtilise: 'l’objet utilisé', grimoire: 'le grimoire où le Sort est lu' }),
     magique: z.literal(true).optional(),
   }), { op: { label: "opération" }, vise: { label: "objet détruit" }, magique: { label: "seulement s’il est magique" } }),
+  /** Une Action mise à planter le bouclier qui offre le geste, face à l'adversaire visé : `actions` en tout, puis les Qualités qu'il y prend. AA 52 l.13-15 */
+  planterLeBouclier: nommerChamps(z.strictObject({ op: z.literal('planterLeBouclier'), actions: z.number().int().positive(), qualities: listeSansCle(z.array(qualityRefSchema).min(1)) }), { op: { label: "opération" }, actions: { label: "Actions" }, qualities: { label: "Qualités une fois planté" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional(), localisation: hitLocationSchema.optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" }, localisation: { label: 'membre visé', hint: 'Absent : celui du coup' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), tantQue: ref('etat'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, tantQue: { label: "tant que porte", hint: "L’État dont le retrait lève le Test" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
@@ -873,6 +875,8 @@ export const DECLARATIONS_D_OPS = {
   retirerLIvresse: nommerChamps(z.strictObject({ op: z.literal('retirerLIvresse') }), { op: { label: "opération" } }),
   /** `penitenceAchevee` — une Pénitence que la cible achève (`acheverUnePenitence`). LDB 40 l.75-85, l.95 */
   penitenceAchevee: nommerChamps(z.strictObject({ op: z.literal('penitenceAchevee') }), { op: { label: "opération" } }),
+  /** `oublierLesCauchemars` — le souvenir qui trouble les nuits de la cible (`Combatant.nightmares`) s'efface. PDT 73 l.27 ; LDB 21 l.95 */
+  oublierLesCauchemars: nommerChamps(z.strictObject({ op: z.literal('oublierLesCauchemars') }), { op: { label: "opération" } }),
   /** `augmentationsPerdues` — toutes les Augmentations de la cible en `skill`. LDB 40 l.85 */
   augmentationsPerdues: nommerChamps(z.strictObject({ op: z.literal('augmentationsPerdues'), skill: ref('skill') }), { op: { label: "opération" }, skill: { label: "Compétence" } }),
   /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien

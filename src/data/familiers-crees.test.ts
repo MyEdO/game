@@ -10,6 +10,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { careersForSpecies } from './schemas/catalogue/carrieresAleatoires';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from './schemas/catalogue/catalogue';
+import { findEffectTableById } from './schemas/catalogue/effectTables';
 import { levelsForCareer } from './schemas/catalogue/porteurs';
 import { tableTotale } from '../lib/tableTotale';
 import { refCouvre } from './schemas/grammaire/ref';
@@ -36,7 +37,15 @@ describe('ce que chaque Domaine sait créer', () => {
   const domaines = collectionDuCatalogue('domains', cat);
 
   it('suit le Tableau ligne par ligne, et aucun autre Domaine n’en crée (VDM 82 l.23-30)', () => {
-    expect(Object.fromEntries(domaines.flatMap((d) => (d.familiers ? [[d.id, d.familiers]] : [])))).toEqual(TABLEAU);
+    expect(Object.fromEntries(domaines.flatMap((d) => (d.formesDeFamilier ? [[d.id, d.formesDeFamilier.map((f) => f.creature.id)]] : [])))).toEqual(TABLEAU);
+  });
+
+  it('donne à chacun son apparence, celle du Vent ou de la ligne du Tableau, et à chaque Vent sa table de personnalité (VDM 82 l.23-63, l.112-179)', () => {
+    const formes = domaines.flatMap((d) => (d.formesDeFamilier ?? []).map((f) => ({ d: d.id, desc: f.desc, species: f.appearance.species })));
+    expect(formes).toHaveLength(31);
+    for (const f of formes) expect([!!f.desc, !!entreeDe('planDeBestiaire', f.species, cat)], `${f.d} ${f.species}`).toEqual([true, true]);
+    expect(domaines.filter((d) => d.tables?.personnaliteDuFamilier).map((d) => d.id).sort()).toEqual(Object.keys(COLLEGES).sort());
+    for (const d of domaines) if (d.tables?.personnaliteDuFamilier) expect(findEffectTableById(d.tables.personnaliteDuFamilier, cat).entries.map((r) => r.min), d.id).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('empreint le familier du Vent de son Domaine, et d’aucun sans Vent parmi les huit (VDM 83 l.27, l.112-126)', () => {

@@ -22936,10 +22936,49 @@
         "id": "defensive"
       },
       {
+        "id": "inoffensive"
+      },
+      {
         "id": "protectrice",
-        "value": 5
+        "value": 3
+      },
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "lente"
       }
     ],
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "viseUnAdversaire": true,
+        "sansEcheance": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "planterLeBouclier",
+                "actions": 2,
+                "qualities": [
+                  {
+                    "id": "protectrice",
+                    "value": 5
+                  },
+                  {
+                    "id": "defensive"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "AA 52 l.13 laisse indiquer la direction du couvert par un repère : celle de l’adversaire désigné, un quart de tour de part et d’autre compris.",
     "descRef": {
       "book": "aux-armes",
       "ch": "52",

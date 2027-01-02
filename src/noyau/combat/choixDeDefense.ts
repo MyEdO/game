@@ -25,7 +25,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { activeCombatant, type JeuAvecCatalogue } from './arme';
 import { defenseEnv } from './environnement';
-import { bouclierDuBinomeEnJeu } from './surnombre';
+import { bouclierQuiCouvreEnJeu } from './surnombre';
 
 /** La défense de `defender` par la Compétence que lui ouvre la station qu'il tient d'un véhicule en marche
  *  (`combatSubstitute`), celle de plus haute valeur ; `undefined` sans aucune. EDOC 047 l.5 */
@@ -69,7 +69,7 @@ export function defenseAuTir(
   const cat = catalogueDu(s);
   const lignes = defenseEnv(s, cible, attaquant, armeContreLeTir(cible, cat));
   const meilleure = bestRangedDefense(
-    objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distance, true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat, lignes);
+    objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distance, true, sceneMetresPerTile(s.scene), bouclierQuiCouvreEnJeu(s, cible, attaquant, arme, cat), cat, lignes);
   return { meilleure, lignes };
 }
 

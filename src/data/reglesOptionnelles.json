@@ -4050,6 +4050,34 @@
     "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
   },
   {
+    "id": "mercenaires-differents",
+    "type": "reglesOptionnelles",
+    "label": "Mercenaires différents",
+    "citation": "AA 74 l.95-234",
+    "source": {
+      "book": "aux-armes",
+      "page": 115
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, quiconque s’engage à gages tire une fois une variante de son profil, une particularité physique et un trait de personnalité. La fiche montre les deux derniers ; la variante reste secrète, et change ses Caractéristiques, ses Compétences, ses Talents et ses possessions. Une amputation, une mutation ou une Corruption mentale compte comme les autres. Désactivée, un engagé garde le profil de sa carrière ou de sa fiche."
+  },
+  {
+    "id": "hypnotisme",
+    "type": "reglesOptionnelles",
+    "label": "Hypnotisme",
+    "citation": "PDT 73 l.5-43",
+    "source": {
+      "book": "pouvoir-derriere-le-trone",
+      "page": 149
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, le Médecin, le Prêtre, l’Érudit, le Sorcier, l’Espion, le Sorcier de village, le Mystique, le Saltimbanque et le Charlatan apprennent l’Hypnotisme dès leur premier niveau. Hors d’un combat, l’hypnotiseur met en transe un personnage en vue, l’interroge ou lui suggère de l’oublier ; il peut aussi libérer un compagnon de ses cauchemars. Désactivée, aucune de ces Carrières ne l’enseigne."
+  },
+  {
     "id": "victoire-notable",
     "type": "reglesOptionnelles",
     "label": "Rancune ancestrale : victoire notable",

@@ -267,5 +267,7 @@ export const fiche = {
   'plan.etapeRefusee': '{etape} ({refus})',
   'plan.dOffice': 'Suit son plan seul : {valeur}',
   'plan.objets': '{n} {n:objet|objets} · {prix}',
+  'familier.apparence': 'Apparence',
+  'familier.personnalite': 'Personnalité',
   'plan.etapes': '{n} {n:étape|étapes} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

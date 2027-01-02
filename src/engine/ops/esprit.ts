@@ -200,6 +200,12 @@ export const OPS_DE_L_ESPRIT = {
     }
     sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
   },
+  // PDT 73 l.27
+  oublierLesCauchemars: (o, { target, appliquer }) => {
+    if (!target.nightmares) return;
+    delete target.nightmares;
+    appliquer(o);
+  },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {
     if (!effetsAPenitence(target).length) return;

@@ -46,6 +46,7 @@ import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormat
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { postesDeLaCoque, profilDeLaPiece, vehicleCombatant } from '../../engine/vehicle';
 import {
+  apparenceDuFamilier,
   idsDesTraitsGagnes, estNeeEnPersonnage, objetsSurElle, possessionLabel, tientSonSac,
   type LivingRef, type Possession, type PossessionVivante,
 } from '../../engine/possession';
@@ -1074,6 +1075,8 @@ export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number
   if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);
   const b: Combatant = { ...c, ...corps };
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
+  const forme = apparenceDuFamilier(p, cat);
+  if (forme) b.appearanceOverride = { ...b.appearanceOverride, ...forme.appearance };
   poserLeCorps(b, corps.mutations, estNeeEnPersonnage(p), cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };

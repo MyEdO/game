@@ -56,9 +56,12 @@ const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => {
   return { ...creature, ...(habit && !sienne?.tenue ? { habit } : {}), ...sienne };
 };
 
-/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
+/** Le plan de l'espèce que montre `c` : celle que nomme son apparence, sinon la sienne. VDM 82 l.112-179 */
+const planMontre = (c: Combatant, cat: Catalogue) => planDeLEspece(c.appearanceOverride?.species ?? c.species, cat);
+
+/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planMontre`) ; aucune
  *  si l'espèce n'y porte pas la base humanoïde. */
-const raceDeRendu = (c: Combatant, cat: Catalogue) => entreeDe('raceAppearance', apparenceDAuteur(c, cat).rendu?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
+const raceDeRendu = (c: Combatant, cat: Catalogue) => entreeDe('raceAppearance', apparenceDAuteur(c, cat).rendu?.id ?? planMontre(c, cat)?.race?.id, cat);
 
 /** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
  *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433) ; d'un objet, le corps de son id (#7418). */
@@ -74,7 +77,7 @@ export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProc
     const corps = ligneDeGardeRobe('corps', c.creatureId, cat);
     return corps ? { echelle: 1, corps: { id: corps.id } } : null;
   }
-  const plan = planDeLEspece(c.species, cat);
+  const plan = planMontre(c, cat);
   if (plan?.echelle === undefined) return null;
   const echelle = plan.echelle;
   if (plan.corps === undefined) return { echelle };

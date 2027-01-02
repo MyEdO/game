@@ -217,18 +217,20 @@ export function remorqueDuBord(ship: Combatant, { propulsion }: Pick<PropulsionE
     ? { m, manDR, competence: garanti(entreeDe('propulsions', rames.id, cat), rames.id, 'propulsion de la remorque').skill } : undefined;
 }
 
-/** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon la première qui meut et
- *  n'est pas `ecartee`, sinon la première qui meut ; aucune ne meut : la première, bloquée. `null` = navire sans
+/** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon celle que veut le groupe
+ *  (`propulsionVoulue`), sinon la première, qui meut et n'est pas `ecartee`, sinon la première qui meut ; aucune ne meut : la première, bloquée. `null` = navire sans
  *  propulsion. MDG 60 l.7-14, MDG 63 l.132-134, MDG 70 l.63-66, l.97-102 */
 export function propulsionAvarieeDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined,
-  navire: PorteurDAvaries | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  navire: PorteurDAvaries & Pick<Combatant, 'propulsionVoulue'> | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   ecartee: ((propulsion: PropulsionDuNavire) => boolean) | undefined = undefined,
 ): PropulsionEnVigueur | null {
   const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, navire, cat) }));
   const mobiles = toutes.filter((p) => !p.avarie.bloque);
+  const libres = mobiles.filter((p) => !ecartee?.(p));
   return mobiles.find((p) => p.propulsion.id === retenue)
-    ?? mobiles.find((p) => !ecartee?.(p))
+    ?? libres.find((p) => p.propulsion.id === navire?.propulsionVoulue)
+    ?? libres[0]
     ?? mobiles[0] ?? toutes[0] ?? null;
 }
 

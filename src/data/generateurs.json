@@ -6326,6 +6326,62 @@
     }
   },
   {
+    "id": "mercenaire",
+    "type": "generateurs",
+    "label": "Mercenaire",
+    "source": {
+      "book": "aux-armes",
+      "page": 115,
+      "note": "AA 74 l.95-234"
+    },
+    "etapes": [
+      {
+        "id": "particularite",
+        "label": "Particularité physique",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-particularite",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "personnalite",
+        "label": "Trait de personnalité",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-personnalite",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "variante",
+        "label": "Variante",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-variante",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "aGages": true,
+      "vues": [
+        "particularite",
+        "personnalite"
+      ],
+      "rule": {
+        "id": "mercenaires-differents"
+      }
+    }
+  },
+  {
     "id": "grimoire-aleatoire",
     "type": "generateurs",
     "label": "Grimoire aléatoire",
