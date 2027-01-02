@@ -9,21 +9,24 @@ import { reperesDuReleve } from '../../../src/noyau/monde/reperesDuReleve';
 import document from '../../../src/scenes/villes/ubersreik.json';
 import { lireVille, scenarioDeVille } from '../../../src/scenes/villes/ville';
 import habitants from '../releve/habitants.json';
+import { reduireAuxAbords } from './abords.testkit';
 
 interface Etape { x: number; z: number; poste?: boolean; solM?: number; assise?: unknown }
 
-const cat = catalogueDuProcessus(), ville = lireVille(document, cat), { enScene } = reperesDuReleve(ville.scene);
+/** De quoi (en cases) garder le voisinage d'une maison habitée. */
+const VOISINAGE = 4;
+
+const cat = catalogueDuProcessus(), { enScene } = reperesDuReleve((document as never as { scene: Parameters<typeof reperesDuReleve>[0] }).scene);
+const postes = (habitants as { id: string; horaires: { tournee?: (string | Etape)[] }[] }[]).flatMap(({ id, horaires }) => horaires.flatMap((h) => h.tournee ?? [])
+  .flatMap((e) => (typeof e === 'string' || !e.poste || e.assise || e.solM !== undefined ? [] : [{ habitant: id, p: enScene({ x: e.x, y: e.z }) }])));
+const ville = lireVille(reduireAuxAbords(structuredClone(document) as never, postes.map(({ p }) => p), VOISINAGE), cat);
 const maisonA = indexDeBoites(ville.secteurs.flatMap(({ id, emprises }) => emprises.map(({ contour }) => [boiteDe(contour), { secteur: id, contour }] as const)), 10);
-const parSecteur = new Map<string, { habitant: string; p: { x: number; y: number } }[]>();
-for (const { id, horaires } of habitants as { id: string; horaires: { tournee?: (string | Etape)[] }[] }[]) for (const e of horaires.flatMap((h) => h.tournee ?? [])) {
-  if (typeof e === 'string' || !e.poste || e.assise || e.solM !== undefined) continue;
-  const p = enScene({ x: e.x, y: e.z });
-  maisonA(p, p, ({ secteur, contour }) => {
-    if (!dansLeContour(p, contour)) return false;
-    parSecteur.set(secteur, [...parSecteur.get(secteur) ?? [], { habitant: id, p }]);
-    return true;
-  });
-}
+const parSecteur = new Map<string, typeof postes>();
+for (const poste of postes) maisonA(poste.p, poste.p, ({ secteur, contour }) => {
+  if (!dansLeContour(poste.p, contour)) return false;
+  parSecteur.set(secteur, [...parSecteur.get(secteur) ?? [], poste]);
+  return true;
+});
 
 it.each([...parSecteur])('%s : chaque habitant posté dans une maison y tient debout', (secteur, postes) => {
   let n = 0;

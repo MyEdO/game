@@ -5,6 +5,7 @@
 import { remplacerLaBibliotheque } from './catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { resetData } from '../data/overrides';
+import { bibliothequeAuSeed } from '../data/versionDataset';
 import type { Livre, Modifications } from '../data/schemas/catalogue/composition';
 
 /** La bibliothèque de l'hôte remise à `BIBLIOTHEQUE`. */
@@ -15,7 +16,7 @@ export function remettreLaBibliotheque(): void {
 /** La base vivante et la bibliothèque de l'hôte remises au départ, après un test qui confirme une écriture du
  *  Compendium. */
 export function remettreLaDonnee(): void {
-  resetData();
+  if (!bibliothequeAuSeed()) resetData();
   remettreLaBibliotheque();
 }
 
