@@ -51,6 +51,8 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   shipParts: z.boolean().optional(),
   disarmImmune: z.boolean().optional(),
   detruitAuLancer: z.boolean().optional(),
+  /** AA 64 l.13-15 ; LRCC 21 l.121 */
+  meche: z.number().int().min(1).optional(),
   dissoutLObstacle: z.boolean().optional(),
   armureDeMonture: z.boolean().optional(),
   ropeMode: z.boolean().optional(),
@@ -76,6 +78,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   shipParts: { label: 'Pièces de navire' },
   disarmImmune: { label: 'Immunité au désarmement' },
   detruitAuLancer: { label: 'Détruit au lancer' },
+  meche: { label: 'Mèche', hint: 'Les Rounds dont on la règle au plus : au chargement d’une munition, au lancer d’une arme de jet' },
   dissoutLObstacle: { label: 'Dissout l’obstacle', hint: 'Étalé hors d’un combat sur une porte ou un mur, l’objet le fait céder et y passe' },
   armureDeMonture: { label: 'Armure de monture' },
   ropeMode: { label: 'Usage de la corde' },
@@ -87,4 +90,4 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse', 'lisibleSousLeVent']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse', 'lisibleSousLeVent', 'meche']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

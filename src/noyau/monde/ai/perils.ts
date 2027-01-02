@@ -1,5 +1,6 @@
 /** Les zones en vue qui font du mal à l'acteur : ce que lui coûte de les traverser et d'y finir son Round. LDB 48 l.147-149, l.284, l.745 */
 import { poseEn } from '../poseDuCorps';
+import { bonusDe } from '../../../engine/characteristics';
 import { opIsDamage } from '../../../engine/polariteDesOps';
 import { spellOpsVisees } from '../../../engine/flowCore';
 import type { Pt } from '../path';
@@ -12,9 +13,9 @@ import type { Tour } from './etapes';
 export interface Mal { traversee: number; round: number; blessures: number }
 
 /** Celles qui se voient (`rendu`, `source`). */
-export const zonesEnVue = (ia: Tour): BattleZone[] => (ia.input.zones ?? []).filter((z) => (z.onCross || z.perRound || z.impact) && (z.rendu || z.source));
+export const zonesEnVue = (ia: Tour): BattleZone[] => (ia.input.zones ?? []).filter((z) => (z.onCross || z.perRound || z.impact || z.engin) && (z.rendu || z.source));
 
-/** Le mal que `zones` font à l'acteur qui suit `chemin`, sa case d'abord, et s'arrête en `to` (`priseDeLaTraversee`, `prisesDuRound`, l'impact qui y tombe). */
+/** Le mal que `zones` font à l'acteur qui suit `chemin`, sa case d'abord, et s'arrête en `to` (`priseDeLaTraversee`, `prisesDuRound`, l'impact qui y tombe, l'engin qui y éclate à la fin du Round). */
 export function malDuTrajet(ia: Tour, zones: readonly BattleZone[], chemin: readonly Pt[], to: Pt): Mal {
   const mal = (prises: readonly (PriseDeZone | null)[]): Omit<Mal, 'round'> => prises.reduce((somme, prise) => {
     if (!prise || prise.sansEffet) return somme;
@@ -30,7 +31,9 @@ export function malDuTrajet(ia: Tour, zones: readonly BattleZone[], chemin: read
   const sejour = mal(zones.flatMap((z) => prisesDuRound(z, arrivee, ia.scene, ia.cat).filter(({ cible, flow }) => cible.id === ia.enemy.id && flow === z.perRound)));
   const chute = zones.reduce((n, z) => (z.impact && occupants(ia.scene, [moi], { centre: { ...z.impact.centre, altitude: z.altitude }, cases: z.tiles }, ia.cat).length
     ? n + spellTargetHarm(poseur(z.impact.lancer.casterId) ?? moi, moi, z.impact.lancer.spell, ia.cat, undefined, ia.input.lieu) : n), 0);
-  return { traversee: passage.traversee, round: sejour.traversee + chute, blessures: passage.blessures + sejour.blessures };
+  const eclat = zones.reduce((n, z) => (z.engin && z.duration.scale === 'rounds' && z.duration.left <= 1 && occupants(ia.scene, [moi], { centre: { ...z.engin.centre, altitude: z.altitude }, cases: z.tiles }, ia.cat).length
+    ? n + Math.max(0, z.engin.souffle.degats - bonusDe(moi, 'endurance', undefined, ia.cat)) : n), 0);
+  return { traversee: passage.traversee, round: sejour.traversee + chute + eclat, blessures: passage.blessures + sejour.blessures + eclat };
 }
 /** Le mal de la zone `z` à qui la traverse. */
 export const malDuPassage = (ia: Tour, z: BattleZone): number => (z.tiles.length ? malDuTrajet(ia, [z], [ia.enemy.pos!, z.tiles[0]], ia.enemy.pos!).traversee : 0);

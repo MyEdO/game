@@ -26,11 +26,13 @@ export interface WeaponLoadState {
   atoutEntame?: string;
   /** Les Dégâts de plus de l'arme qui chauffe, les Rounds d'emploi qui lui restent avant d'exploser, et le dernier compté. LRC 073 l.51 */
   surchauffe?: { damage: number; emplois: number; round?: number };
+  /** Les Rounds avant que la mèche du coup chargé ne le fasse éclater, tiré ou non. AA 64 l.13-15 */
+  meche?: number;
   /** Le coup coincé dans une pièce de siège (`ShipPoste.minuterie`). DPG 30 l.165-167 */
   minuterie?: MinuterieDePiece;
 }
 
-const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered'] as const satisfies readonly (keyof WeaponLoadState)[];
+const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered', 'meche'] as const satisfies readonly (keyof WeaponLoadState)[];
 
 /** L'état de charge que l'instance `arme` porte elle-même, ses seuls champs posés : celui d'une arme sans autre registre
  *  (`loadRegister`). #7589 */

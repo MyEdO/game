@@ -172,6 +172,7 @@ import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, effacerLesTelegraphes, accorderLOrdreDesAppareils } from './tour';
+import { jeterLesBombes, poserLEngin } from './mecheDEngin';
 import { delierLeHorsDeCombat, destinDeLaTrahison, rebondir } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
@@ -342,6 +343,7 @@ export function faireTomberLeSouffle(get: Get, set: SetFn, s: SouffleAuPoint, di
   const attacker = porteurParId(get(), s.attaquantId);
   if (!attacker) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(s.arme.label) }, 'cible')], 'tir'); return; }
   if (!s.rebond) bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
+  if (s.meche) return journaliser(get, set, poserLEngin(get, set, s, land), 'tir', { actorId: attacker.id });
   journaliser(get, set, exploser(get, set, attacker, s, land), 'tir', { actorId: attacker.id });
   set(touchActors(get()));
   checkBattleOver(get, set);
@@ -749,6 +751,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Effets « fin de combat » authorés de chaque combattant survivant (inerte tant qu'aucune donnée ne
   // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
   const endLines: EntreeDuJournal[] = [];
+  jeterLesBombes(get, battle.combatants, endLines);
   rappelerSansLanceur(get, set);
   rappelerLesFinsDeTour(get, set);
   emitCombatEvent('onCombatEnd', {

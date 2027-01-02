@@ -203,6 +203,9 @@ export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: 
   return effectiveWeaponRange(munition ? profilSousLaMunition(w, munition) : w, munition?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 
+/** Les Rounds dont la mèche de `objet` se règle au plus (`ItemCapabilities.meche`). AA 64 l.13-15 ; LRCC 21 l.121 */
+export const mecheAuPlus = (objet: { trappingId?: string } | undefined, cat: Catalogue): number | undefined => entreeDe('trappings', objet?.trappingId, cat)?.capabilities?.meche;
+
 /** CHARGE une arme : pose ENSEMBLE, DANS SON REGISTRE, l'état de charge (`loaded`, `reloadProgress`,
  *  `chambered`) et la munition CAPTURÉE (`loadedAmmoUid`). PROPRIÉTAIRE UNIQUE de la pose : fin de rechargement
  *  (joueur ET IA), début de combat, spawn, prise d'une pièce. Mute en place. LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266 */
@@ -226,6 +229,7 @@ export function loadWeapon(
   reg.minuterie = undefined;
   reg.loadedAmmoUid = captured;
   const tiree = weapon && munitionDuCoup(resolveTrapping, c, weapon, cat);
+  reg.meche = mecheAuPlus(tiree, cat);
   if (weapon) reg.chambered = magazineSize(tiree ? weaponWithAmmo(weapon, tiree, cat) : weapon, cat); // LDB 62 l.227, l.229 ; TOS 19 l.50
 }
 
@@ -253,6 +257,7 @@ export function garderLeCoup(
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
   const reg = loadRegister(c, weapon, 'ecriture');
   if (munition) reg.loadedAmmoUid = munition.uid;
+  if (reg.meche) reg.meche = 1; // AA 64 l.15
   if (reg.chambered !== undefined) reg.chambered = restants + 1;
 }
 
@@ -276,6 +281,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, 
     reg.chambered = undefined; // LDB 62 l.227, l.229
     reg.atoutEntame = undefined;
     reg.minuterie = undefined;
+    reg.meche = undefined;
   }
 }
 
@@ -305,7 +311,7 @@ export function choisirLaMunition(
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);
   if (!reg) return false;
-  const chargee = !reg.minuterie && (arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false);
+  const chargee = !reg.minuterie && !reg.meche && (arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false);
   const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon, cat)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
   reg.ammoUid = uid;
   return chargee && coup !== uid;

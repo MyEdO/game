@@ -70,6 +70,7 @@ import { programmer } from '../plateforme';
 import { arriveesDues } from './crochets';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { impactsDus } from './impacts';
+import { brulerLesMeches } from '../enginsAmorces';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
@@ -496,6 +497,7 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   if (!battle || battle.over || get().pendingFateSave) return; // une séquence en vol n'interdit rien : doctrine du slot (`startCascade`)
   arriveesDues(get, set);
   const steps: BuiltCascadeStep[] = impactsDus(get, set);
+  brulerLesMeches(get, set);
   if (get().battle?.over) return;
   for (const c of get().battle!.combatants) {
     // Le porteur de tout siège entre par sa surface (#1262), même prédicat que les hooks `roundBoundary` et
