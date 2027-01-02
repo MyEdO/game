@@ -56,7 +56,7 @@ function bancDuHeros(career: string, careerHistory?: Record<string, number>): Ba
   const h = combattantDeTest({
     id: 'h', camp: 'groupe', species: HUMAIN, career, careerLevel: 1, xp: 1000, ...(careerHistory ? { careerHistory } : {}),
     charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
-    skills: COMPETENCES.map(({ id }) => ({ id, characteristic: skillCharacteristicById(id, CATALOGUE), advances: 5 })), talents: [{ talentId: 'infatigable', times: 1 }],
+    skills: COMPETENCES.map(({ id }) => ({ id, characteristic: skillCharacteristicById(id, CATALOGUE), advances: 5 })), talents: [{ id: 'infatigable', times: 1 }],
   });
   h.corruption = 6;
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });

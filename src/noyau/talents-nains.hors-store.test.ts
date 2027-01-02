@@ -40,7 +40,7 @@ import { fixtureText } from '../i18n/fixtureText';
 const cat = catalogueDuProcessus();
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!, 'main');
 const porteur = (talentId: string | null, times = 1, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ talents: talentId ? [{ talentId, times }] : [], ...over });
+  combattantDeTest({ talents: talentId ? [{ id: talentId, times }] : [], ...over });
 
 describe('Les États d’un porteur', () => {
   it('Inépuisable : ses pénalités d’Exténué tombent d’un pion, et d’un de plus par niveau (DPG 21 l.187)', () => {
@@ -118,7 +118,7 @@ describe('Courage liquide (DPG 21 l.127)', () => {
 function duel(talents: string[], armeId = 'hache-naine'): { banc: Banc; H: Combatant; E: Combatant; autres: Combatant[] } {
   const banc = ouvrirLeBanc();
   const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });
-  H.talents = talents.map((talentId) => ({ talentId, times: 1 }));
+  H.talents = talents.map((talentId) => ({ id: talentId, times: 1 }));
   H.weapons = [arme(armeId)];
   H.characteristics = { ...H.characteristics, 'capacite-de-combat': 95 };
   return { banc, H, E, autres: banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id) };

@@ -46,7 +46,7 @@ const surpris = () => g().battle!.combatants.filter((c) => hasCondition(c, 'surp
 const fiche = (id: string, camp: Combatant['camp'], agilite: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, characteristics: { agilite, initiative: 40 }, skills: [{ id: 'discretion', characteristic: 'agilite', advances: 1 }], conditions: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), ...over,
 });
-const TEMOIN = { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] };
+const TEMOIN = { talents: [{ id: idDeFixture('talent', TALENT), times: 1 }] };
 
 beforeEach(() => { setCadence('manuel'); banc = ouvrirLeBanc({ catalogue: CAT, desFixes: true }); });
 afterEach(() => { vi.restoreAllMocks(); });

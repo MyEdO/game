@@ -56,7 +56,7 @@ const heros = (career: string, careerLevel: number, carac: number, comp: number,
   combattantDeTest({
     species: HUMAIN, career, careerLevel, xp: 5000, charAdvances: tableTotale(CHAR_KEYS, () => carac),
     skills: noms.map((n) => ({ id: `ligne-${n}`, characteristic: 'intelligence' as const, advances: comp })),
-    talents: niveaux.map((n) => ({ talentId: talentDe(n.id), times: 1 })), ...over,
+    talents: niveaux.map((n) => ({ id: talentDe(n.id), times: 1 })), ...over,
   });
 
 const changer = (h: Combatant, career: string, level: number, alternatif?: string): AdvanceResult => {

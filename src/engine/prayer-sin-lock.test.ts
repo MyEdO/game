@@ -17,7 +17,7 @@ const CAT = catalogueDeTest({
   ],
 });
 const pretre = (spec: string, sinPoints: number, talentId: 'beni' | 'invocation' = 'invocation') =>
-  combattantDeTest({ id: 'p', camp: 'groupe', sinPoints, talents: [{ talentId, spec, times: 1 }] });
+  combattantDeTest({ id: 'p', camp: 'groupe', sinPoints, talents: [{ id: talentId, spec, times: 1 }] });
 
 const miracle: SpellLike = { label: 'Miracle de test', cn: null, famille: 'invocation' };
 const benediction: SpellLike = { label: 'Bénédiction de test', cn: null, famille: 'beni' };

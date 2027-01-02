@@ -56,7 +56,7 @@ export function talentsFromBook(list: readonly TalentRef[] | undefined, cat: Cat
   const out: TalentInstance[] = [];
   for (const ref of list ?? []) {
     const t = entreeDe('talents', ref.id, cat);
-    if (t) out.push({ talentId: t.id, spec: ref.spec, times: ref.times ?? 1 });
+    if (t) out.push({ id: t.id, spec: ref.spec, times: ref.times ?? 1 });
   }
   return out;
 }

@@ -272,7 +272,7 @@ describe.each(['4e', '5e'] as const)('l’entrée dans l’aura d’une relique,
 describe('Feu de la forge (DPG 21 l.91)', () => {
   it('Engagé, l’arme de mêlée du porteur et de ses alliés à son Bonus de Force Mentale en mètres devient Perforante', () => {
     const arme = (id: string): Partial<Combatant> => ({ items: [{ ...itemFromTrappingById(id, idsDeTest)!, uid: id }], loadouts: [{ id: 'main', main: id }] as Combatant['loadouts'], activeLoadoutId: 'main', skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['skills'] });
-    const perforantes = (engage: boolean, talents: Combatant['talents'] = [{ talentId: 'feu-de-la-forge', times: 1 }]) => {
+    const perforantes = (engage: boolean, talents: Combatant['talents'] = [{ id: 'feu-de-la-forge', times: 1 }]) => {
       const banc = auCombat([corps('porteur', 0, 'nain', { ...arme('epee'), talents }), corps('n4', 2, 'humain', arme('epee')), corps('n6', 3, 'nain', arme('epee')), corps('archer', 1, 'nain', arme('arc')), adverse('e', 1, 'peau-verte', arme('epee'))]);
       const c = [...lus(banc)];
       if (engage) for (const [a, b] of [[c[0], c[4]], [c[4], c[0]]]) a.engagedWith = [b.id];
@@ -294,6 +294,6 @@ describe('Feu de la forge (DPG 21 l.91)', () => {
       const arme = firedWeapon(() => undefined, banc.getState().scene, a, b, 'epee', [a, b], undefined, undefined, sousCoeur);
       return 27 - woundsFromHit(arme, b, 'corps', 30, 0, 1, a, sousCoeur); // 30 de Dégâts, Bonus d’Endurance 3
     };
-    expect([armureComptee([]), armureComptee([{ talentId: 'feu-de-la-forge', times: 1 }])]).toEqual(comptes);
+    expect([armureComptee([]), armureComptee([{ id: 'feu-de-la-forge', times: 1 }])]).toEqual(comptes);
   });
 });

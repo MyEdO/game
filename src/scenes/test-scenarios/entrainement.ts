@@ -65,7 +65,7 @@ function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
   // Tir rapide (LDB 10) : interruption à distance pendant la pause de début de Round (badge de la frise d'Initiative).
-  if (!h.talents.some((t) => t.talentId === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' }, cat);
+  if (!h.talents.some((t) => t.id === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' }, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
@@ -77,7 +77,7 @@ const BRETTEUR = 'Bretteur (entraînement)';
 function bretteur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const h = herosDeScenario(idNeuf, 'soldat');
   h.label = BRETTEUR;
-  if (!h.talents.some((t) => t.talentId === 'maniement-de-deux-armes')) {
+  if (!h.talents.some((t) => t.id === 'maniement-de-deux-armes')) {
     acquerirTalent(h, { id: 'maniement-de-deux-armes' }, cat);
   }
   const main = itemFromTrappingById('arme-simple', idNeuf, undefined, contexteDeNaissanceDObjet(h)); // formChoices (épée→hache/masse/…), forme résolue au catalogue

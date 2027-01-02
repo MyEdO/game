@@ -704,7 +704,7 @@ export function specialisationsLibres(d: CreatorDraft, cible: 'talentDeCarriere'
     ...tiragesSansUtilisation(d, cat).map((x) => ({ adresse: x.adresse, id: x.ref.id, pool: x.utilisations })),
   ].find((u) => u.adresse === cible);
   if (!attendue) return [];
-  const libres = attendue.pool.filter((spec) => !probe.talents.some((x) => x.talentId === attendue.id && x.spec === spec));
+  const libres = attendue.pool.filter((spec) => !probe.talents.some((x) => x.id === attendue.id && x.spec === spec));
   return libres.length ? libres : attendue.pool;
 }
 

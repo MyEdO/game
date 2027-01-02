@@ -103,9 +103,9 @@ describe('Tableau de créature aléatoire (ADE II 21 l.118-133)', () => {
     expect(absents.filter((g) => siens.includes(g))).toEqual([]);
   });
   it.each([['beni', 'veritables-fideles'], ['invocation', 'veritables-fideles'], ['magie-des-arcanes', 'lanceurs-de-sorts'], ['magie-mineure', 'lanceurs-de-sorts'], ['sorcier', 'lanceurs-de-sorts']])('le Talent %s donne %s (ADE II 21 l.133)', (talentId, groupe) => {
-    expect(groupesDe({ talents: [{ talentId }] })).toContain(groupe);
+    expect(groupesDe({ talents: [{ id: talentId }] })).toContain(groupe);
   });
   it('la Magie du Chaos ne fait pas un lanceur de sorts du tableau (ADE II 21 l.133)', () => {
-    expect(groupesDe({ talents: [{ talentId: 'magie-du-chaos' }] })).not.toContain('lanceurs-de-sorts');
+    expect(groupesDe({ talents: [{ id: 'magie-du-chaos' }] })).not.toContain('lanceurs-de-sorts');
   });
 });

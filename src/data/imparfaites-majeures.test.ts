@@ -40,7 +40,7 @@ function poser(vdm: boolean): void {
   banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'magie-vdm-incantation': vdm } }));
   const heros = (label: string, seed: number) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed });
   const mage = heros('Mage', 3);
-  mage.talents = [...mage.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }, { talentId: 'seconde-vue', times: 1 }];
+  mage.talents = [...mage.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }, { id: 'seconde-vue', times: 1 }];
   mage.spells = [...(mage.spells ?? []), SORT];
   banc.setState({ party: [mage, heros('Compagnon', 4)] });
   banc.getState().lancerLaScene(testScene());

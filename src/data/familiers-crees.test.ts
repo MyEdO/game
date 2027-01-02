@@ -85,7 +85,7 @@ function comble(refChar: keyof typeof CARRIERES, niveau: number) {
     return [{ id, ...(spec ? { spec } : {}) }];
   });
   c.skills = tenir(competences, 'skills').map((r) => ({ ...r, characteristic: 'intelligence', advances: avances }));
-  c.talents = tenir(talents, 'talents').map(({ id, spec }) => ({ talentId: id, ...(spec ? { spec } : {}), times: 1 }));
+  c.talents = tenir(talents, 'talents').map(({ id, spec }) => ({ id: id, ...(spec ? { spec } : {}), times: 1 }));
   const opts = { skillSlots: competences, talentSlots: talents, careerChars: chars, designations: designationsFor(c, carriere, cat) };
   return { competences: c.skills.length, talents: c.talents.length, complet: isCareerLevelComplete(c, niveau, opts, cat) };
 }

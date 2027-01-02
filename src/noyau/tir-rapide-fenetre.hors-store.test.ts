@@ -48,8 +48,8 @@ function finDeRound(gmSeat?: number) {
   const H2 = mk('h2', 'groupe', { x: 0, y: 4 });
   const E1 = mk('e1', 'ennemis', { x: 1, y: 0 });
   const E2 = mk('e2', 'ennemis', { x: 1, y: 4 });
-  E1.talents = [{ talentId: 'tir-rapide', times: 2 }];
-  E2.talents = [{ talentId: 'tir-rapide', times: 1 }];
+  E1.talents = [{ id: 'tir-rapide', times: 2 }];
+  E2.talents = [{ id: 'tir-rapide', times: 1 }];
   E1.weapons = [ARC()]; E2.weapons = [ARC()];
   const battle = {
     combatants: [H1, H2, E1, E2], order: ['h1', 'h2', 'e1', 'e2'], turn: 3, round: 1, action: null, selectedSpellId: null,
@@ -114,7 +114,7 @@ describe('#997 — Tir rapide du héros (`pa.interrupt`) : le défenseur surfac�
   it('ennemi sous siège MJ à Bout Portant : la fenêtre s’interpose, le tir s’applique à sa fermeture', () => {
     finDeRound(0);
     const h1 = de('h1');
-    h1.talents = [{ talentId: 'tir-rapide', times: 1 }];
+    h1.talents = [{ id: 'tir-rapide', times: 1 }];
     h1.weapons = [ARC()];
     advanceTurn(banc.getState, banc.setState);
     for (const id of ['e1', 'e2']) de(id).talents = [];
@@ -191,7 +191,7 @@ describe('#1765 — Tir rapide : Maladresse d’arme Bâclé+Solide, la boucle r
     finDeRound(0);
     for (const [id, times] of [['h1', 2], ['h2', 1]] as const) {
       de(id).aiControlled = true;
-      de(id).talents = [{ talentId: 'tir-rapide', times }];
+      de(id).talents = [{ id: 'tir-rapide', times }];
       de(id).weapons = [ARC()];
     }
     for (const id of ['e1', 'e2']) { de(id).talents = []; de(id).weapons = [LAME()]; }

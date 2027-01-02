@@ -54,7 +54,7 @@ const SCENE = () =>
  */
 function setup(net: Record<string, unknown> = {}, turn = 0) {
   seedBattleRng(7);
-  const h2 = mk('h2', 'groupe', { x: 0, y: 0 }, { talents: [{ talentId: 'tir-rapide', times: 1 }, { talentId: 'resistance', spec: 'magie', times: 1 }] as never });
+  const h2 = mk('h2', 'groupe', { x: 0, y: 0 }, { talents: [{ id: 'tir-rapide', times: 1 }, { id: 'resistance', spec: 'magie', times: 1 }] as never });
   const h3 = mk('h3', 'groupe', { x: 0, y: 4 });
   const e1 = mk('e1', 'ennemis', { x: 3, y: 0 });
   const battle: BattleState = {

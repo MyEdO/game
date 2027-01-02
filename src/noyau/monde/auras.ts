@@ -70,7 +70,7 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
   const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, rangeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
     ...traitAuras(c, cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
-    ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
+    ...effectiveTalents(c, cat).flatMap(({ id: talentId, times }) => {
       const aura = entreeDe('talents', talentId, cat)?.aura;
       return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];
     }),

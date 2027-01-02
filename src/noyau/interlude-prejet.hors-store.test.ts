@@ -50,7 +50,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
   poserLInventaire(h, [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE]);
   h.psychTraits = [{ type: 'peur' }];
   h.sinPoints = 1;
-  h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);
+  h.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);
   h.spells = SORTS_DE_FEU;
   h.skills.push({ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 5 } as never);
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 8 } as never);
@@ -187,7 +187,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
   ];
   it.each([...DE_CLASSE, ...HORS_CLASSE])('%s (instruit : %s) : le Test du Flow, jeté par le Vétéran à sa Difficulté', (id, instruit, sujet, valeur, difficulte) => {
     const h = vétéran(undefined, instruit);
-    h.talents.push({ talentId: 'coude-a-coude', times: 2 });
+    h.talents.push({ id: 'coude-a-coude', times: 2 });
     const b = banc([h]);
     pratiquer(b.getState, h.id, id, activityById(id)?.designe ? { cible: faireConnaitreUnLieu(b) } : {});
     const pt = testOuvert(b.getState());

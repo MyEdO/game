@@ -105,7 +105,7 @@ const CAS: Record<string, Cas> = {
   ralentitLAssaut: { ops: [{ op: 'ralentitLAssaut', metres: 4 }], signe: 1, inerte: null },
   briseALaPlaceDeLArmure: { ops: [{ op: 'briseALaPlaceDeLArmure' }], signe: -1, inerte: null },
   assiseFerme: { ops: [{ op: 'assiseFerme' }], signe: -1, inerte: null },
-  deitySkillMod: { ops: [{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 }], agit: { over: { ...LANCEUR, talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] } }, signe: 1, inerte: {} },
+  deitySkillMod: { ops: [{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 }], agit: { over: { ...LANCEUR, talents: [{ id: 'beni', spec: 'ulric', times: 1 }] } }, signe: 1, inerte: {} },
 };
 
 describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {

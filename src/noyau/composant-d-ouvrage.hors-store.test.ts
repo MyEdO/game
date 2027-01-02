@@ -49,7 +49,7 @@ function artisan(id: string, metiers: readonly string[], valeur = VALEUR): Comba
       ...h.skills.filter((s) => s.id !== 'metier' && s.id !== 'savoir'), savoir('magie'), savoir('betes-sauvages'),
       ...metiers.map((spec) => ({ id: 'metier', spec, characteristic: 'dexterite' as const, advances: valeur - h.characteristics.dexterite })),
     ],
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   });
 }
 

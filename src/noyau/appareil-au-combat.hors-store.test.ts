@@ -632,7 +632,7 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
     lu(id).pos = { x: 5, y: 8 };
     const c = lu(id);
     c.skills = [{ id: 'voile', spec: 'aeronef', characteristic: 'agilite', advances: FORT - c.characteristics.agilite }];
-    c.talents = casseCou ? [{ talentId: 'casse-cou', times: casseCou }] : [];
+    c.talents = casseCou ? [{ id: 'casse-cou', times: casseCou }] : [];
     return id;
   };
   /** La manœuvre de `metres`, le dé à `jet`, puis les pieds perdus à `pieds` s'ils se jettent ; rend les étapes jouées. */
@@ -778,7 +778,7 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
 
     it('Casse-cou compte à sa pointe', () => {
       const dr = (times: number) => {
-        approche(200, 11, times ? [{ talentId: 'casse-cou', times }] : []);
+        approche(200, 11, times ? [{ id: 'casse-cou', times }] : []);
         const jets = g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'jet' && 'dr' in entree.camp ? [entree.camp.dr] : []));
         return jets[jets.length - 1];
       };

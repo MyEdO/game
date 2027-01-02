@@ -29,12 +29,12 @@ beforeEach(() => {
 describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 104 l.133)', () => {
   it('porteur de la Marque de Tzeentch : la rangée d’avancement s’ACHÈTE — PX débités, Talent acquis', () => {
     const h = soldat({ traits: [...(herosDeScenario(idsDeTest, 'soldat').traits ?? []), ...MARQUE] });
-    expect(h.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);
+    expect(h.talents.some((t) => t.id === 'magie-des-arcanes')).toBe(false);
     expect(buildAdvancementView(HORS_COMBAT, h).talents.some((r) => r.talentId === 'magie-des-arcanes' && r.spec === 'feu')).toBe(true);
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });
     const apres = banc.getState().party[0];
-    expect(apres.talents.find((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
+    expect(apres.talents.find((t) => t.id === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
     expect(apres.xp).toBe(400);
   });
 
@@ -44,7 +44,7 @@ describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 104 l.133)'
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });
     const apres = banc.getState().party[0];
-    expect(apres.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);
+    expect(apres.talents.some((t) => t.id === 'magie-des-arcanes')).toBe(false);
     expect(apres.xp).toBe(500);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'talentOutOfCareer', qui: 'Soldat', talent: { id: 'magie-des-arcanes', spec: 'feu' } });
   });

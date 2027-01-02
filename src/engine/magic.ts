@@ -444,7 +444,7 @@ export function priereFeraitPecher(c: PorteurDePrieres, spellId: string, cibleId
 /** Le dieu dont `c` a juré les commandements : la spécialisation de son Talent de Prière POSSÉDÉ, fût-il suspendu ; qui
  *  peut prier se lit à `priestCult`. LDB 40 l.25-31, l.83 */
 export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return c.talents.find(({ talentId, spec }) => {
+  return c.talents.find(({ id: talentId, spec }) => {
     const genre = entreeDe('talents', talentId, cat)?.combat?.castingKind;
     return !!spec && (genre === 'beni' || genre === 'invocation');
   })?.spec;

@@ -66,7 +66,7 @@ const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (comba
   items: [{ uid: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa: PA, locs: ['corps'] , enc: 0 }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }],
-  talents: [{ talentId: 'diction-instinctive', times: TALENT }],
+  talents: [{ id: 'diction-instinctive', times: TALENT }],
   movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }));
 
@@ -146,9 +146,9 @@ const NU = () => mage({ items: [], talents: [] });
 /** Armure seule (PA 2), aucun Talent. */
 const ARME = () => mage({ talents: [] });
 /** Diction instinctive ×2 (Langue (Magick)), sans armure. */
-const DICTION = () => mage({ items: [], talents: [{ talentId: 'diction-instinctive', times: 2 }] });
+const DICTION = () => mage({ items: [], talents: [{ id: 'diction-instinctive', times: 2 }] });
 /** Harmonisation aethyrique ×2 (Focalisation), sans armure. */
-const HARMO = () => mage({ items: [], talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] });
+const HARMO = () => mage({ items: [], talents: [{ id: 'harmonisation-aethyrique', times: 2 }] });
 const TEMPETE = { atSea: true, wind: 'violente-tempete' };
 /** Pierre gardienne d'atténuation (VDM 86 l.52) : −2 DR d'Incantation, +2 DR de Dissipation. */
 const ATTENUATION = { phenomena: [{ id: 'pierre-gardienne-attenuation' }] };
@@ -260,7 +260,7 @@ const focalisateur = (pa: number) => (combattantDeTest({
   ...(mk('A') as unknown as Record<string, unknown>),
   items: pa ? [{ uid: 'a1', kind: 'armor', qualities: [], label: 'Plastron', equipped: true, pa, locs: ['corps'] , enc: 0 }] : [],
   skills: [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 1 }],
-  talents: [{ talentId: 'harmonisation-aethyrique', times: 1 }],
+  talents: [{ id: 'harmonisation-aethyrique', times: 1 }],
   spells: [FOCUS_SPELL],
 }));
 
@@ -383,7 +383,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('incantation : naturel === saisi, et l’estimation compte les mêmes Sorts partis', () => {
-    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }] };
+    const hero = { ...lanceur(PA), talents: [{ id: AU_DR, times: 1 }] };
     const spell = findSpellById(SPELL_ID)!;
     const sansTalent = { ...hero, talents: [] };
     poser(sansTalent);
@@ -402,7 +402,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('incantation, jet POSÉ : dé saisi === naturel ; Résilience avant le jet === naturel (CRB 025 l.32)', () => {
-    const hero = { ...lanceur(PA), talents: [{ talentId: AU_DR, times: 1 }], fate: 3 };
+    const hero = { ...lanceur(PA), talents: [{ id: AU_DR, times: 1 }], fate: 3 };
     const spell = findSpellById(SPELL_ID)!;
     poser(hero);
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false, result: resolveCasting(hero, spell, d100(deFixe(88)), undefined, undefined, undefined, undefined, {}) };
@@ -420,7 +420,7 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   });
 
   it('Focalisation : naturel === saisi === Résilience', () => {
-    const hero = combattantDeTest({ ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: AU_DR, times: 2 }] });
+    const hero = combattantDeTest({ ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ id: AU_DR, times: 2 }] });
     expect(auDeNaturel({ ...hero, items: [] }, DE_FOC), 'prémisse : le dé réussit sans armure').toMatchObject({ roll: DE_FOC, success: true, dr: 2 });
     expect(auDeNaturel({ ...hero, talents: [] }, DE_FOC), 'prémisse : l’armure fait échouer le dé').toMatchObject({ success: false });
     expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent n’a pas jugé le dé').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });

@@ -31,7 +31,7 @@ describe('les fiches figées', () => {
   });
 
   it('un clone, et la fiche rendue à l’écriture, se relisent', () => {
-    const c = combattantDeTest({ talents: [{ talentId: 'sans-peur', times: 1 }] });
+    const c = combattantDeTest({ talents: [{ id: 'sans-peur', times: 1 }] });
     surFichesFigees([c], () => {
       passiveMods(c, CAT); effectiveTalents(c, CAT);
       const clone = { ...structuredClone(c), talents: [], conditions: [{ id: 'extenue', value: 1 }] };

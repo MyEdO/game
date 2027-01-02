@@ -130,7 +130,7 @@ describe('les autres effets d’une arme gravée', () => {
   });
   it('Fureur : un Niveau du Talent par rune, en sus de ceux du porteur (DPG 34 l.45)', () => {
     const DEUX_ARMES = 'maniement-de-deux-armes';
-    const niveau = (n: number, propres: number) => effectiveTalents(porteur(grave('epee', n ? 'rune-de-fureur' : undefined, n), { talents: propres ? [{ talentId: DEUX_ARMES, times: propres }] : [] }), cat).find((t) => t.talentId === DEUX_ARMES)?.times ?? 0;
+    const niveau = (n: number, propres: number) => effectiveTalents(porteur(grave('epee', n ? 'rune-de-fureur' : undefined, n), { talents: propres ? [{ id: DEUX_ARMES, times: propres }] : [] }), cat).find((t) => t.id === DEUX_ARMES)?.times ?? 0;
     expect([[0, 0], [1, 0], [3, 0], [2, 1], [3, 2]].map(([n, propres]) => niveau(n, propres))).toEqual([0, 1, 3, 3, 5]);
   });
 });

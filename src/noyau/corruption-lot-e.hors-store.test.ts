@@ -43,7 +43,7 @@ describe('Âme pure (LDB 10) — seuil de Corruption +niveau', () => {
     const base = bonus(h.characteristics['force-mentale']) + bonus(h.characteristics.endurance);
     h.corruption = base + 1;
     expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);
-    h.talents = [...h.talents, { talentId: 'ame-pure', times: 2 }];
+    h.talents = [...h.talents, { id: 'ame-pure', times: 2 }];
     expect(corruptionThresholdExceeded(h, catalogue)).toBe(false);
     h.corruption = base + 3;
     expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);

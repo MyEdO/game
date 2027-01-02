@@ -144,7 +144,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const jour = dayIndex(etat.gameTime);
       const manquee = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
       const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear: manquee } };
-      expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.talentId === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
+      expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.id === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
       expect(argumentDe(butin, 'evaluerLObjet', 'aEvaluer').valeurs!.map((v) => [v.valeur, v.refus])).toEqual([['L0', t('refus.evaluationARetenter', { objet: 'Épée', jours: 1 })], ['L1', null]]);
     });
   });
@@ -198,7 +198,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const [opere, ...autres] = infirmerie.party;
       const aOperer: Jeu = {
         ...infirmerie, medic: { patientId: opere.id, acte: 'chirurgie', plaie: crane.uid },
-        party: [{ ...opere, skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] }, ...autres],
+        party: [{ ...opere, skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] }, ...autres],
       };
       const plaie = argumentDe(aOperer, 'fenetreChoisir@infirmerie#plaie', 'valeur');
       expect(lignes(plaie)).toEqual(['choix', [

@@ -42,7 +42,7 @@ describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } }, banc.getState().catalogue);
     // LDB 10 l.711-715
-    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
+    w.talents = w.talents.map((x) => (x.id === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     w.xp = 60;
@@ -58,7 +58,7 @@ describe('acheterLeSort', () => {
 
   it('Bénédictions du culte : 0 PX (incluses au Talent Béni)', () => {
     const p = herosDeScenario(idsDeTest, 'pretre');
-    p.talents.push({ talentId: 'beni', spec: 'sigmar', times: 1 });
+    p.talents.push({ id: 'beni', spec: 'sigmar', times: 1 });
     p.xp = 0;
     banc.setState({ party: [p] as Combatant[] });
     banc.getState().acheterLeSort(p.id, 'benediction-de-puissance'); // Sigmar (LDB 41)
@@ -90,11 +90,11 @@ describe('acheterLeSort', () => {
 
   it('Magie du Chaos : le Sort de la prise est inclus, le suivant coûte 100 PX et une prise de plus, +1 Corruption chacun (LDB 10 l.701-705)', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
-    w.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
+    w.talents.push({ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
     w.xp = 200;
     w.corruption = 0;
     banc.setState({ party: [w] as Combatant[] });
-    const prises = () => banc.getState().party[0].talents.find((x) => x.talentId === 'magie-du-chaos')!.times;
+    const prises = () => banc.getState().party[0].talents.find((x) => x.id === 'magie-du-chaos')!.times;
     banc.getState().acheterLeSort(w.id, 'trahison-de-tzeentch');
     expect([banc.getState().party[0].xp, prises(), banc.getState().party[0].corruption]).toEqual([200, 1, 1]);
     banc.getState().acheterLeSort(w.id, 'aura-doree-de-tzeentch');
@@ -114,7 +114,7 @@ describe('acheterLeSort', () => {
 describe('Effet learnSpell (trouvaille de campagne)', () => {
   it('apprend SANS PX au héros au Talent éligible', () => {
     const [w, other] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3) ; rend le sort d'Arcane apprenable
+    w.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3) ; rend le sort d'Arcane apprenable
     w.xp = 0;
     banc.setState({ party: [other, w] as Combatant[] });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'arme-aethyrique' } }]);
@@ -130,7 +130,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   const cauteriser = () => entreeDe('spells', 'cauteriser', banc.getState().catalogue)!;
   const refus = (h: Combatant) => entreeDeRefus({ motif: 'sortInapprenable', qui: nomDe(h), sort: { id: 'cauteriser' } });
   /** Un soldat NOMMÉ, grimoire vide, plus le Talent de lanceur qu'on veut lui donner (aucun par défaut). */
-  const soldatNomme = (talent?: { talentId: string; spec?: string; times: number }) => {
+  const soldatNomme = (talent?: { id: string; spec?: string; times: number }) => {
     const s = herosDeScenario(idsDeTest, 'soldat');
     s.spells = [];
     if (talent) s.talents.push(talent);
@@ -146,7 +146,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   });
 
   it('héros NOMMÉ au Talent du Domaine : appris', () => {
-    const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3)
+    const s = soldatNomme({ id: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3)
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toContain('cauteriser');
     expect(banc.getState().journal.map(donneeDe)).toContainEqual(faitDAcquis(s, { quoi: 'sort', sort: { id: 'cauteriser' } }, false));
@@ -163,7 +163,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
 
     const jouer = (catalogue: Catalogue, appris: boolean) => {
-      const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+      const s = soldatNomme({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
       banc.setState({ journal: [] });
       const get = () => ({ ...banc.getState(), catalogue });
       applyEffects(get, banc.setState, [{ type: 'learnSpell', spell: { id }, heroId: s.id }]);
@@ -177,14 +177,14 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   });
 
   it('Sort de Domaine + Talent d’un AUTRE Domaine : refus nommé', () => {
-    const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }); // domains.json:815
+    const s = soldatNomme({ id: 'magie-des-arcanes', spec: 'bete', times: 1 }); // domains.json:815
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([refus(s)]);
   });
 
   it('héros NOMMÉ qui connaît DÉJÀ le sort : aucun doublon, le journal dit « déjà connu », jamais « sans Talent » (#2312)', () => {
-    const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    const s = soldatNomme({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
     s.spells = ['cauteriser'];
     banc.setState({ party: [s] as Combatant[] });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
@@ -193,7 +193,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
   });
 
   it('`heroId` authoré absent du groupe : le journal dit l’ID introuvable, pas le refus de GROUPE', () => {
-    soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    soldatNomme({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
     applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: 'heros-qui-nexiste-pas' }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'heros-qui-nexiste-pas' })]);
@@ -234,7 +234,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const cat = avecDesRituels();
     const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
     const w = herosDeScenario(idsDeTest, 'sorcier');
-    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
+    w.talents.push({ id: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
@@ -252,7 +252,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
   it('un Rituel sans NI imprimé se refuse, lu au grimoire ou connu, en le disant, à l’Incantation comme à la Focalisation', () => {
     banc.recomposer(avecDesRituels());
     const w = herosDeScenario(idsDeTest, 'sorcier');
-    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
+    w.talents.push({ id: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
     poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const appris = w.spells ?? [];
@@ -276,7 +276,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
 
   it('avec grimoire porté + Domaine : le grimoire posé en support sans que le geste le dise', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
-    w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
+    w.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
     w.items!.find((i) => i.capabilities?.isGrimoire)!.sortsEcrits = ['arme-aethyrique'];
     banc.setState({ party: [w] as Combatant[] });

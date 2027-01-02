@@ -40,7 +40,7 @@ const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Re
     id, label: id, camp: 'groupe', characteristics: CHARS(over),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }],
-    talents: withTalent ? [{ talentId: 'commandant-d-equipe', times: 1 }] : [],
+    talents: withTalent ? [{ id: 'commandant-d-equipe', times: 1 }] : [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 

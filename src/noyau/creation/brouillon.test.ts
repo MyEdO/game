@@ -191,7 +191,7 @@ describe('aléatoire FIGÉ (anti-savescum)', () => {
 describe('une voie : le héros créé est celui que l\'écran montre (#1897)', () => {
   // Graine 169, Reiklander : Doué en calcul aux tirages 0 et 1, le second relancé.
   const tire = () => avecLesTalents(withCareer(withSpecies(newDraft(169, cat), 'humains-reiklander'), DEFAULT_CAREER.id), cat);
-  const tiresDe = (h: { talents: { talentId: string }[] }, tires: { ref: RefDesignee }[]) => tires.filter((t) => h.talents.some((x) => x.talentId === t.ref.id)).length;
+  const tiresDe = (h: { talents: { id: string }[] }, tires: { ref: RefDesignee }[]) => tires.filter((t) => h.talents.some((x) => x.id === t.ref.id)).length;
 
   it('#393 : la fiche vivante (`buildHero`) ne porte aucun Talent tiré avant le geste ; après, les trois', () => {
     const avant = withCareer(withSpecies(newDraft(169, cat), 'humains-reiklander'), DEFAULT_CAREER.id);
@@ -204,7 +204,7 @@ describe('une voie : le héros créé est celui que l\'écran montre (#1897)', (
   it('écran, `buildHero` et `createHero` des mêmes choix portent les mêmes Talents tirés ; la relance du brouillon atteint l’écran et la fiche', () => {
     const d = tire();
     const ecran = (x: CreatorDraft) => speciesTalentRandomDrawn(x, cat).map((t) => t.ref.id);
-    const talents = (h: { talents: { talentId: string; times: number }[] }, ids: string[]) => h.talents.filter((t) => ids.includes(t.talentId)).map((t) => `${t.talentId}x${t.times}`);
+    const talents = (h: { talents: { id: string; times: number }[] }, ids: string[]) => h.talents.filter((t) => ids.includes(t.id)).map((t) => `${t.id}x${t.times}`);
     const viaChoix = createHero({ idNeuf: idsDeTest,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks,
@@ -252,7 +252,7 @@ describe('relance d\'un Talent tiré doublon (LDB 06 l.168)', () => {
     const entree = speciesTalentChoiceEntries(d, cat)[0];
     const [tiree, autre] = ['perspicace', 'affable'];
     expect([entree.options, careerTalentOptions(d, cat).some((o) => o.ref.id === tiree)], 'témoin : Perspicace, option de l\'entrée, est un Talent de carrière').toEqual([[{ id: autre }, { id: tiree }], true]);
-    expect(createHero({ idNeuf: idsDeTest, speciesId: d.speciesId, careerId: d.careerId, careerTalent: { id: 'lire-ecrire' }, label: 'x', seed: d.seed }, cat).talents.map((t) => t.talentId).filter((id) => id === tiree || id === autre), 'témoin : sans choix, la graine tire Perspicace (`createHero`)').toEqual([tiree]);
+    expect(createHero({ idNeuf: idsDeTest, speciesId: d.speciesId, careerId: d.careerId, careerTalent: { id: 'lire-ecrire' }, label: 'x', seed: d.seed }, cat).talents.map((t) => t.id).filter((id) => id === tiree || id === autre), 'témoin : sans choix, la graine tire Perspicace (`createHero`)').toEqual([tiree]);
     const maxi = (x: CreatorDraft) => careerTalentOptions(x, cat).find((o) => o.ref.id === tiree)!.maxed;
     expect(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: tiree })), 'témoin : tranchée, Perspicace est au Maxi').toBe(true);
     expect(maxi(d)).toBe(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: autre })));
@@ -442,7 +442,7 @@ describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 06 l.168, l.20
   it('`buildHero` et `createHero` portent l\'utilisation que l\'écran montre', () => {
     const d = withRandomTalentSpec(tire(), tirage0, 'odorat');
     const ecran = speciesTalentRandomDrawn(d, cat)[0].ref;
-    const specs = (h: { talents: { talentId: string; spec?: string }[] }) => h.talents.filter((t) => t.talentId === 'sens-aiguise').map((t) => t.spec).sort();
+    const specs = (h: { talents: { id: string; spec?: string }[] }) => h.talents.filter((t) => t.id === 'sens-aiguise').map((t) => t.spec).sort();
     const viaChoix = createHero({ idNeuf: idsDeTest,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks,

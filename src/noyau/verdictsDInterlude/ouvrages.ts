@@ -187,7 +187,7 @@ export function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeS
 export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
-  return h.talents.some((x) => x.talentId === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
+  return h.talents.some((x) => x.id === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
 }
 
 /** Le Test de l'Activité `def` sous la composition `c` se fait-il à l'atelier de l'Entreprise du héros : le plan d'une invention, ou les

@@ -134,7 +134,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 
   it('la Compétence de carrière à acquérir porte la remise du Talent qui l’ajoute : ouverte à son coût remisé, son geste l’achète à ce coût (LDB 10)', () => {
     const base = heros('emissaire', { careerLevel: 2 });
-    const emissaire = { ...base, talents: [...base.talents, { talentId: 'artiste', spec: 'ecriture', times: 1 }], xp: 0 };
+    const emissaire = { ...base, talents: [...base.talents, { id: 'artiste', spec: 'ecriture', times: 1 }], xp: 0 };
     const art = (h: Combatant) => buildAdvancementView(HORS_COMBAT, h).skills.find((s) => !s.known && s.skill.id === 'art' && s.skill.spec === 'ecriture')!;
     const cout = art(emissaire).nextCost!;
     expect(cout, 'témoin : la remise abaisse le coût de la 1re Augmentation').toBe(5);
@@ -247,7 +247,7 @@ describe('simulerAchatsDeProgression', () => {
   });
 
   it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.887', () => {
-    avecGroupe([heros('soldat', { talents: [{ talentId: 'oreille-absolue', times: 1 }], skills: [], xp: 10 })], (partie) => {
+    avecGroupe([heros('soldat', { talents: [{ id: 'oreille-absolue', times: 1 }], skills: [], xp: 10 })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
       const offre = buildAdvancementView(etat, initial).skills
@@ -268,7 +268,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
-    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
+    w.talents = w.talents.map((x) => (x.id === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     return { ...w, xp };
   };
 
@@ -294,7 +294,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.701-705)', () => {
     const domaine = (entreeDe('gods', 'nurgle', catalogueDuProcessus())?.chaosSpells ?? []);
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
-    w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    w.talents = [{ id: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     const horsDomaine = spells.find((sp) => !domaine.includes(sp.id) && eligibleTalent(w, sp)?.kind === 'chaos')!.id;
     avecGroupe([w], (partie) => {
       const premiere = gesteDAchatDuSort(partie.etat(), w.id, horsDomaine)!;
@@ -314,7 +314,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
 describe('un Rituel par la Magie du Chaos (VDM 12 l.23-25)', () => {
   it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000, corruption: 0 };
-    w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    w.talents = [{ id: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     const domaine = (entreeDe('gods', 'nurgle', catalogueDuProcessus())?.chaosSpells ?? []);
     avecGroupe([w], (partie) => {
       const lu = () => partie.etat().party[0];
@@ -390,7 +390,7 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
   /** Un prêtre de Sigmar Béni qui connaît `SORT` (LDB 41), et un compagnon. */
   const groupe = (beni: boolean): Combatant[] => {
     const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
-    p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), ...(beni ? [{ talentId: 'beni', spec: 'sigmar', times: 1 }] : [])];
+    p.talents = [...p.talents.filter((x) => x.id !== 'beni'), ...(beni ? [{ id: 'beni', spec: 'sigmar', times: 1 }] : [])];
     p.spells = [...(p.spells ?? []), SORT];
     return [p, { ...heros('soldat'), id: 'c' }];
   };
@@ -419,7 +419,7 @@ describe('un héros hors d’état d’agir n’accomplit aucun geste hors comba
   const refusDuVerbe = (partie: Partie, verbe: string, ...args: unknown[]) => ditParLAppel(partie, partie.envoyer({ type: verbe, args } as unknown as Intention)).refus;
   const groupeDe = (etat: Partial<Combatant>): Combatant[] => {
     const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
-    p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), { talentId: 'beni', spec: 'sigmar', times: 1 }];
+    p.talents = [...p.talents.filter((x) => x.id !== 'beni'), { id: 'beni', spec: 'sigmar', times: 1 }];
     const objet = (id: string, uid: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid });
     poserLInventaire(p, [objet('potion-de-guerison', 'potion'), { ...objet('dague', 'hantee'), qualities: [{ id: 'farfadet-captif' }] }]);
     return [{ ...p, spells: [SORT, ARCANE], wounds: { ...p.wounds, current: 1 }, focus: { spell: ARCANE, dr: 2 }, ...etat }, { ...heros('soldat'), id: 'c' }];

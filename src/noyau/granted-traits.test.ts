@@ -136,7 +136,7 @@ describe('op grantTalent — talents temporisés (Flambeau de Vertu / Cœurs ard
 
   it('Sans Peur POSSÉDÉ ciblé (LDB 10 l.1047) : immunise vs l’Ennemi spécifié seulement', async () => {
     const { sansPeurVs } = await import('../engine/psychology');
-    const c = dummy({ talents: [{ talentId: 'sans-peur', spec: 'mort-vivant', times: 1 }] });
+    const c = dummy({ talents: [{ id: 'sans-peur', spec: 'mort-vivant', times: 1 }] });
     expect(sansPeurVs(c, sourceCombattant(dummy({ groups: ['mort-vivant'] })))).toBe(true);
     expect(sansPeurVs(c, sourceCombattant(dummy({ groups: ['ogre'] })))).toBe(false); // pas l'Ennemi du talent
   });

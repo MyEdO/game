@@ -223,7 +223,7 @@ describe('l’identité d’emprunt', () => {
 
   it('à qui tient le Talent en propre, chaque Carrière choisie prête son Statut partout, à son Niveau', () => {
     const [carriere] = catalogueSpecs('talent', TALENT, CATALOGUE);
-    const h = { ...de(ouvert()), careerLevel: 2, talents: [{ talentId: TALENT, spec: carriere, times: 1 }] };
+    const h = { ...de(ouvert()), careerLevel: 2, talents: [{ id: TALENT, spec: carriere, times: 1 }] };
     const attendu = levelsForCareer(carriere, CATALOGUE).find((l) => l.niveau === 2)!.statut;
     expect([identitesDEmprunt(h, [], CATALOGUE), identitesDEmprunt({ ...h, talents: [] }, [], CATALOGUE)]).toEqual([[attendu], []]);
   });
@@ -234,7 +234,7 @@ describe('l’identité d’emprunt', () => {
     const h = { ...de(ouvert({ carriere: couvert.id })), talents: [] };
     const vus = (qui: Combatant) => [couvert.class.id, classe.id].map((id) => viseLaClasse({ classes: [id] }, qui, CATALOGUE));
     expect(identitesDEmprunt(h, [], CATALOGUE)).toEqual([honnete]);
-    expect([vus(h), ...sauf.map((t) => vus({ ...h, talents: [{ talentId: t.id, spec: t.spec, times: 1 }] }))]).toEqual([[false, true], ...sauf.map(() => [true, false])]);
+    expect([vus(h), ...sauf.map((t) => vus({ ...h, talents: [{ id: t.id, spec: t.spec, times: 1 }] }))]).toEqual([[false, true], ...sauf.map(() => [true, false])]);
   });
 
   it('établie, elle vaut dans les sous-régions de la sienne', () => {
@@ -246,7 +246,7 @@ describe('l’identité d’emprunt', () => {
 
   it('un second Niveau du Talent désigne une autre Carrière, jamais la même', () => {
     const [une, autre] = catalogueSpecs('talent', TALENT, CATALOGUE);
-    const h = { ...de(ouvert()), talents: [{ talentId: TALENT, spec: une, times: 1 }] };
+    const h = { ...de(ouvert()), talents: [{ id: TALENT, spec: une, times: 1 }] };
     h.characteristics = { ...h.characteristics, intelligence: 45 };
     expect([(refusDeLaPrise(h, { id: TALENT, spec: une }, CATALOGUE)?.motif ?? null), (refusDeLaPrise(h, { id: TALENT, spec: autre }, CATALOGUE)?.motif ?? null)]).toEqual(['talentMax', null]);
     const portant = collectionDuCatalogue('careerLevels', CATALOGUE).flatMap((n) => n.talents).filter((x) => 'id' in x && x.id === TALENT);
@@ -266,7 +266,7 @@ describe('l’identité d’emprunt', () => {
     const essai = (coeur: '4e' | '5e') => {
       const catalogue = composer(livreDe(CATALOGUE), { coeur, regles: {} });
       const riche = catalogueSpecs('talent', TALENT, catalogue).find((c) => levelsForCareer(c, catalogue)[0].statut.tier === 'or')!;
-      const banc = ouvert({ catalogue, plus: { progression: coeur === '5e' ? coeur : undefined, careerLevel: 1, talents: [{ talentId: TALENT, spec: riche, times: 1 }] } });
+      const banc = ouvert({ catalogue, plus: { progression: coeur === '5e' ? coeur : undefined, careerLevel: 1, talents: [{ id: TALENT, spec: riche, times: 1 }] } });
       const [identite] = identitesDuTalent(de(banc), catalogue);
       const revenus = activiteDeLEdition(de(banc), 'revenus', catalogue);
       const investir = devisDeDepot(banc.getState(), LUI, 'investir', 100).refus?.motif;
@@ -280,7 +280,7 @@ describe('l’identité d’emprunt', () => {
 
   it('au Test social, le Statut prêté compte quand il vaut mieux que le sien', () => {
     const valeur = (spec?: string) => {
-      const banc = ouvert({ plus: { talents: spec === undefined ? [] : [{ talentId: TALENT, spec, times: 1 }] } });
+      const banc = ouvert({ plus: { talents: spec === undefined ? [] : [{ id: TALENT, spec, times: 1 }] } });
       banc.setState((s) => ({ party: s.party.slice(0, 1), interlude: null }));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'argent', standing: 5 } }, EMPTY_FLOW, EMPTY_FLOW));
       return testOuvert(banc.getState())!.skillValue;

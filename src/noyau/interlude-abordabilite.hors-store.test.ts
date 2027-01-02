@@ -113,7 +113,7 @@ describe('Apprentissage particulier — PX et tuteur', () => {
     viderLaBourse(banc, heroId);
     confirmerReussi(banc);
     expect([banc.getState().refus, banc.getState().party[0].xp, sousDe(banc)]).toEqual([null, 200, 0]);
-    expect(banc.getState().party[0].talents.some((x) => x.talentId === TALENT)).toBe(true);
+    expect(banc.getState().party[0].talents.some((x) => x.id === TALENT)).toBe(true);
   });
 
   it('PX dépensés entre l’ouverture et un succès : le Talent est refusé, et le refus se dit', () => {
@@ -122,7 +122,7 @@ describe('Apprentissage particulier — PX et tuteur', () => {
     banc.setState((s) => ({ party: s.party.map((h) => (h.id === heroId ? { ...h, xp: 0 } : h)) }));
     confirmerReussi(banc);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'progressionRefusee', qui: 'Vétéran', quoi: { talent: { id: TALENT } }, raison: { motif: 'pxInsuffisants' } });
-    expect(banc.getState().party[0].talents.some((x) => x.talentId === TALENT)).toBe(false);
+    expect(banc.getState().party[0].talents.some((x) => x.id === TALENT)).toBe(false);
   });
 });
 

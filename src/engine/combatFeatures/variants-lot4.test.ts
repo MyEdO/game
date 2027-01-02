@@ -44,7 +44,7 @@ function mk(names: string[], over: Partial<Combatant> = {}): Combatant {
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [], talents: names.map((n) => ({ talentId: slugId(n), times: 1 })), movement: 4,
+    skills: [], talents: names.map((n) => ({ id: slugId(n), times: 1 })), movement: 4,
     ...over,
   }) as Combatant;
 }
@@ -201,7 +201,7 @@ function carriersDeclaring(field: 'max' | 'test') {
     .map((t) => t.id);
 }
 
-const mkById = (id: string): Combatant => ({ ...mk([]), talents: [{ talentId: id, times: 1 }] }) as Combatant;
+const mkById = (id: string): Combatant => ({ ...mk([]), talents: [{ id: id, times: 1 }] }) as Combatant;
 
 /** Maxi attendu d'une valeur `max` de donnée, calculé INDÉPENDAMMENT du résolveur sous test. */
 const expectedMax = (c: Combatant, max: unknown): number | null =>
@@ -228,7 +228,7 @@ describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 
     it(`${id} — refusDeLaPrise (le consommateur d'achat) applique le Maxi de la variante`, () => {
       const c = mkById(id);
       const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => regleSeule(v, 'max'))!.max)!;
-      c.talents = [{ talentId: id, times: n }];
+      c.talents = [{ id: id, times: n }];
       expect(refusDeLaPrise(c, { id })?.motif).toBeUndefined(); // sous la base, le Maxi (Bonus de carac) est plus haut
       setRule(ruleOf(id), true);
       expect(refusDeLaPrise(c, { id })?.motif).toBe('talentMax');

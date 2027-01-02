@@ -316,7 +316,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
   function victoire(objet: ItemInstance) {
     const banc = ouvrirLeBanc({ desFixes: true, catalogue });
     const { hero, ally, enemy } = poserLeCombat(banc.setState, { butinDesVaincus: true });
-    const detecteur = { ...hero, talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Combatant;
+    const detecteur = { ...hero, talents: [{ id: 'detection-d-artefact', times: 1 }] } as Combatant;
     banc.setState({ party: [detecteur, ally], battle: { ...banc.getState().battle!, combatants: [detecteur, ally, { ...enemy, dead: true, items: [objet] }] } });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
     return { banc, detecteur };

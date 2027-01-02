@@ -154,7 +154,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
     }
     case 'profil': return { quoi: champ, nom, mouvement: effectiveMovement(c, cat), blessures: c.wounds.max, caracteristiques: caracteristiquesEffectives(c, cat) };
     case 'competences': return { quoi: champ, nom, competences: (c.skills ?? []).map((x) => ({ id: x.id, ...(x.spec === undefined ? {} : { spec: x.spec }), valeur: testValue(c, { skill: x }, undefined, cat) })) };
-    case 'talents': return { quoi: champ, nom, talents: effectiveTalents(c, cat).map((x) => ({ id: x.talentId, ...(x.spec === undefined ? {} : { spec: x.spec }), rang: x.times })) };
+    case 'talents': return { quoi: champ, nom, talents: effectiveTalents(c, cat).map((x) => ({ id: x.id, ...(x.spec === undefined ? {} : { spec: x.spec }), rang: x.times })) };
     case 'traits': return { quoi: champ, nom, ids: [...new Set(traitsPortes(c, cat).map((x) => x.id))].slice(0, nombre) };
     case 'mutations': return { quoi: champ, nom, ids: (auRegard ? (c.mutations ?? []).filter((m) => m.kind === 'physique' && !semble(c, 'sansTache', cat) && !(entreeDe('mutations', m.id, cat)?.sousLaTenue && enTenue(c))) : mutationsComptees(c)).map((m) => m.id) };
     case 'sorts': return { quoi: champ, nom, ids: sorts().map((x) => x.spellId) };

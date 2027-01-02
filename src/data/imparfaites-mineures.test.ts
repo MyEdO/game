@@ -101,7 +101,7 @@ describe('Imparfaites Mineures jouées — la table de Vents de Magie', () => {
   beforeEach(() => poser(true));
 
   it('Regard maudit : Aveuglé et ses deux Talents perdus tant que l’œil garde sa couleur. VDM 10 l.233', () => {
-    vif(lanceur).talents = [...vif(lanceur).talents, { talentId: 'seconde-vue', times: 1 }];
+    vif(lanceur).talents = [...vif(lanceur).talents, { id: 'seconde-vue', times: 1 }];
     expect(hasTalent(vif(lanceur), 'seconde-vue')).toBe(true);
     tirer(58);
     expect(stacks(vif(lanceur), 'aveugle')).toBe(1);

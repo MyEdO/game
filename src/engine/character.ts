@@ -845,9 +845,9 @@ export interface HerosResolu {
 /** La Taille d'un héros de l'espèce `espece`, aux Talents `talents` et à la variante d'espèce `variante` : celle du premier Talent qui
  *  en porte une (`sizeFromTalents`), le Talent de la variante compris (`talentDeLaTaille`), sinon celle du Trait de l'espèce, sinon Moyenne. SEULE lecture, pour la
  *  dotation de la création comme pour l'assemblage. LDB 85 l.344-354 ; Lustria 67 l.45 ; #572 ; #6003 */
-export function tailleDuHeros(espece: Pick<EspeceDuModele, 'traits'>, talents: readonly { talentId: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
+export function tailleDuHeros(espece: Pick<EspeceDuModele, 'traits'>, talents: readonly { id: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
   const deLaVariante = variante && talentDeLaTaille(variante, cat);
-  return sizeFromTalents([...talents.map((t) => t.talentId), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? sizeFromTraits(espece.traits) ?? 'moyenne';
+  return sizeFromTalents([...talents.map((t) => t.id), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? sizeFromTraits(espece.traits) ?? 'moyenne';
 }
 
 /** Le héros des valeurs résolues `r`, sans aucun tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des

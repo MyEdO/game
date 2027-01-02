@@ -257,7 +257,7 @@ describe('les avantages des investisseurs (ADE3 10 à 19)', () => {
 describe('les fondateurs et le niveau prêté', () => {
   it('le prérequis d’une Entreprise se juge sur ses fondateurs, pas sur leurs compagnons (ADE3 17 l.49)', () => {
     const banc = ouvrir([niveau({ prerequis: { kind: 'talent', id: 'noblesse' } })]);
-    banc.setState((s) => ({ party: s.party.map((h) => (h.id === ASSOCIE ? { ...h, talents: [{ talentId: 'noblesse', times: 1 }] } : h)) }));
+    banc.setState((s) => ({ party: s.party.map((h) => (h.id === ASSOCIE ? { ...h, talents: [{ id: 'noblesse', times: 1 }] } : h)) }));
     expect([[PATRON], [PATRON, ASSOCIE]].map((fondateurs) => refusDeBatir(banc.getState(), SORTE, fondateurs)?.motif)).toEqual(['prerequisNonRempli', undefined]);
   });
   it('`niveau` lit le niveau dont l’Entreprise a les avantages, `developpee` celui qu’elle a bâti (ADE3 09 l.11, l.115)', () => {
@@ -277,7 +277,7 @@ describe('ce que l’Entreprise accorde à un héros', () => {
       { when: { kind: 'talent', id: 'perspicace' }, ops: [{ op: 'grantTalent', talent: { id: 'chanceux' } }] },
       { when: { kind: 'not', of: { kind: 'effetDurable', id: EFFET } }, ops: [{ op: 'grantTalent', talent: { id: 'perspicace' } }, { op: 'effetDurable', effet: EFFET }] },
     ] } })]);
-    const talents = () => heros(banc).talents.map((x) => x.talentId);
+    const talents = () => heros(banc).talents.map((x) => x.id);
     jouerLesSuitesDuGain(banc.getState, banc.setState, heros(banc), S_LIBRE);
     const premiere = talents();
     jouerLesSuitesDuGain(banc.getState, banc.setState, heros(banc), S_LIBRE);
@@ -296,12 +296,12 @@ describe('ce que l’Entreprise accorde à un héros', () => {
     };
     const profane = opSur(consacree(), grace);
     const pretre = consacree();
-    pretre.setState((s) => ({ party: s.party.map((h) => (h.id === PATRON ? { ...h, talents: [{ talentId: 'saint', times: 1, spec: 'sigmar' }] } : h)) }));
+    pretre.setState((s) => ({ party: s.party.map((h) => (h.id === PATRON ? { ...h, talents: [{ id: 'saint', times: 1, spec: 'sigmar' }] } : h)) }));
     const miracles: string[] = [];
     const effets = (h: { activeEffects?: unknown[] }) => h.activeEffects ?? [];
     opSur(pretre, grace, { choisir: (e) => { const cle = e.options?.[0]?.key; if (cle) miracles.push(cle); return cle; } });
     expect([effets(heros(profane)), opSur(ouvrir([niveau()]), grace).getState().party.flatMap(effets), miracles.length]).toMatchObject([
-      [{ passive: [{ op: 'competenceDeBase', skill: { id: 'priere' } }], duration: { scale: 'adventure' } }, { grantedTalent: { talentId: 'saint', spec: 'sigmar' }, duration: { scale: 'adventure' } }], [], 1,
+      [{ passive: [{ op: 'competenceDeBase', skill: { id: 'priere' } }], duration: { scale: 'adventure' } }, { grantedTalent: { id: 'saint', spec: 'sigmar' }, duration: { scale: 'adventure' } }], [], 1,
     ]);
     expect(effets(heros(pretre))).toMatchObject([{ sortOuvert: { spell: miracles[0], dieu: 'sigmar' }, duration: { scale: 'adventure' } }]);
   });

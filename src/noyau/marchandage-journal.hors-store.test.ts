@@ -60,7 +60,7 @@ const reprendre = () => { banc.reprendreLesEnAttente(); };
 /** Un marchandeur sans Négociateur à `valeur` en Marchandage. */
 function marchandeur(valeur = 80): Combatant {
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = h.talents.filter((x) => x.talentId !== 'negociateur');
+  h.talents = h.talents.filter((x) => x.id !== 'negociateur');
   h.skills = [...h.skills.filter((s) => s.id !== 'marchandage'), { id: 'marchandage', advances: 0 } as SkillInstance];
   h.skills[h.skills.length - 1].advances = valeur - testValue(h, { skill: { id: 'marchandage' } });
   return h;

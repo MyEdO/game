@@ -72,7 +72,7 @@ const enSelle = (b: Banc, cavalier: string, monture: string): void => {
   lu(b, cavalier).mountId = monture;
   lu(b, monture).riderId = cavalier;
 };
-const talent = (talentId: string, spec: string) => ({ talents: [{ talentId, spec, times: 1 }] }) as unknown as Partial<Combatant>;
+const talent = (talentId: string, spec: string) => ({ talents: [{ id: talentId, spec, times: 1 }] }) as unknown as Partial<Combatant>;
 
 describe('Fauche-démon (LDB 48 l.339)', () => {
   const bannir = (dr: number) => {
@@ -698,7 +698,7 @@ describe('Aspect sublimé (EDOC 103 l.27)', () => {
   };
   const LOUCHE = '"quoi":"apparenceFardee","nom":"beau"', SORT = '"quoi":"magie","nom":"beau","vents":[],"sort":true';
   it('la Perception réussie dit que quelque chose ne va pas ; avec Seconde vue, qu’un Sort est en place', () => {
-    const voyant = { talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
+    const voyant = { talents: [{ id: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
     const vus = [regarder(1), regarder(99), regarder(1, voyant), regarder(1, {}, 'ennemis')];
     expect(vus.map((j) => [j.includes(LOUCHE), j.includes(SORT)])).toEqual([[true, false], [false, false], [false, true], [false, false]]);
   });

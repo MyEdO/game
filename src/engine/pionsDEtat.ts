@@ -91,7 +91,7 @@ export interface FaitsDeLaPose { elanEnJeu: boolean; source?: EffectSource }
 /** `c` porte-t-il un Talent dont un effet au gain d'un État lit la Condition `elanEnJeu` : la perte d'élan de la pose
  *  revient à cet effet. CRB 021 l.518 */
 export function laPerteDElanRevientALEffet(c: Combatant, cat: Catalogue): boolean {
-  return effectiveTalents(c, cat).some((t) => entreeDe('talents', t.talentId, cat)?.effects
+  return effectiveTalents(c, cat).some((t) => entreeDe('talents', t.id, cat)?.effects
     ?.some((e) => e.trigger === 'onGainCondition' && flowLitLaCondition(e.flow, 'elanEnJeu')));
 }
 /** La réaction à la pose d'un État, posée par `setConditionGainedHook`. */

@@ -60,7 +60,7 @@ const manques = (groupe: string) => (porteur().activeEffects ?? []).filter((e) =
 function maniaque(calme: number, manies = true): void {
   const traits = (manies ? [{ id: MANIE, arg: DU_PREMIER }] : []) as never;
   const h = combattantDeTest({
-    id: 'h', label: 'Hans', camp: 'groupe', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ talentId: MANIE, spec: DU_SECOND, times: 1 }] : [],
+    id: 'h', label: 'Hans', camp: 'groupe', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ id: MANIE, spec: DU_SECOND, times: 1 }] : [],
   });
   h.characteristics = { ...h.characteristics, 'force-mentale': calme };
   poserLInventaire(h, [1, 2].map((n) => ({ ...itemFromTrappingById(FIOLE as never, idsDeTest)!, uid: `fiole-${n}` })));

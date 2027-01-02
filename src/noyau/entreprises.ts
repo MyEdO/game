@@ -399,7 +399,7 @@ function avantagesDe(s: EtatDesAvantages, h: Combatant): { avantage: Avantage; s
 /** L'op `op` d'un avantage de l'établissement `service` telle que la porte le héros `h` : le sort ouvert, celui de sa
  *  Bénédiction ou de son Miracle, prié sous son dieu ; un Talent qu'il a déjà, un Niveau de plus ; `undefined` : rien à ouvrir. ADE3 13 l.25-27, l.54 */
 function portee(op: PassiveMod['op'], service: PlaceService, h: Combatant): PassiveMod['op'] | undefined {
-  if (op.op === 'grantTalent' && h.talents.some((x) => x.talentId === op.talent.id && memeSpecialisation(x.spec, op.talent.spec))) return { ...op, enPlus: 1 };
+  if (op.op === 'grantTalent' && h.talents.some((x) => x.id === op.talent.id && memeSpecialisation(x.spec, op.talent.spec))) return { ...op, enPlus: 1 };
   if (op.op !== 'sortOuvert' || op.spell) return op;
   const { duMiracle, ...sans } = op;
   const spell = duMiracle ? service.miracle : service.benediction;

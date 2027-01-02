@@ -63,7 +63,7 @@ const raisonDe = (r: AdvanceResult) => (r.ok ? null : r.reason);
 /** Coût de la prochaine prise d'un Talent (`coutDuTalent`) par un héros 4e qui l'a déjà pris `n` fois. */
 function talentCost(n: number): number {
   const h = hero(0);
-  if (n) h.talents = [{ talentId: 'sang-froid', times: n }];
+  if (n) h.talents = [{ id: 'sang-froid', times: n }];
   return coutDuTalent(h, 'sang-froid');
 }
 
@@ -170,26 +170,26 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
   it('buyTalent : crée à times 1 (100 PX), puis +1 (200 PX)', () => {
     const h = hero(1000);
     expect(buyTalent(h, 'sang-froid')).toEqual({ ok: true, cost: 100 });
-    expect(h.talents.find((t) => t.talentId === 'sang-froid')!.times).toBe(1);
+    expect(h.talents.find((t) => t.id === 'sang-froid')!.times).toBe(1);
     expect(buyTalent(h, 'sang-froid')).toEqual({ ok: true, cost: 200 });
-    expect(h.talents.find((t) => t.talentId === 'sang-froid')!.times).toBe(2);
+    expect(h.talents.find((t) => t.id === 'sang-froid')!.times).toBe(2);
     expect(h.xp).toBe(1000 - 100 - 200);
   });
   it('buyTalent : le coût compte les acquisitions du Talent, toutes utilisations (LDB 07 l.105 ; LDB 10 l.17-18)', () => {
     const h = hero(1000);
-    h.talents.push({ talentId: 'haine', spec: 'peau-verte', times: 1 });
+    h.talents.push({ id: 'haine', spec: 'peau-verte', times: 1 });
     expect(buyTalent(h, 'haine', 'mort-vivant')).toEqual({ ok: true, cost: 200 });
   });
   it('buyTalent : un Talent à son Maxi est refusé (talentMax), rien n’est payé (LDB 10 l.18)', () => {
     const h = hero(1000);
     const talent = garanti(collectionDuCatalogue('talents', catalogueDuProcessus()).find((e) => typeof e.max === 'number'), 'talents', 'Talent à Maxi chiffré');
-    h.talents.push({ talentId: talent.id, times: talent.max as number });
+    h.talents.push({ id: talent.id, times: talent.max as number });
     expect(raisonDe(buyTalent(h, talent.id))).toEqual({ motif: 'talentMax' });
     expect(h.xp).toBe(1000);
   });
   it('buyTalent : un nouveau Domaine est un nouveau Talent Magie des Arcanes (LDB 46 l.180)', () => {
     const h = hero(1000);
-    h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    h.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
     expect(buyTalent(h, 'magie-des-arcanes', 'cieux')).toEqual({ ok: true, cost: 100 });
   });
 });
@@ -232,7 +232,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
       career: 'Test',
       charAdvances: { 'capacite-de-combat': 5, force: 5, endurance: 5 },
       skills: ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].map((id) => ({ id, characteristic: 'agilite', advances: 5 })),
-      talents: [{ talentId: 't1', times: 1 }],
+      talents: [{ id: 't1', times: 1 }],
       careerLevel: 1,
     });
 
@@ -270,7 +270,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     h.charAdvances = { 'capacite-de-combat': 10, force: 10, endurance: 10, agilite: 10 };
     h.skills = h.skills.map((s) => ({ ...s, advances: 10 })); // 8 compétences du Niveau 1 à 10
     expect(isCareerLevelComplete(h, 2, completionOpts(2), cat)).toBe(false); // T1 n'est PAS du niveau 2
-    h.talents = [{ talentId: 't3', times: 1 }];
+    h.talents = [{ id: 't3', times: 1 }];
     expect(isCareerLevelComplete(h, 2, completionOpts(2), cat)).toBe(true);
   });
   it('un emplacement « (Toutes) » est tenu par la mieux montée de ses spécialisations (CRB 018 l.107)', () => {

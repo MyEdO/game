@@ -114,7 +114,7 @@ function withTrait(): Combatant {
  * AUCUNE composante n'atteint le jet. Le trou est refermé par l'ABSENCE, pas par un nom inventé.
  */
 function withTalentPerime(): Combatant {
-  return hero({ talents: [{ talentId: 'talent-disparu-du-catalogue', times: 1 }] as Combatant['talents'] });
+  return hero({ talents: [{ id: 'talent-disparu-du-catalogue', times: 1 }] as Combatant['talents'] });
 }
 
 /** SÉQUELLE de traumatisme à `skillMod` (LDB 18) : le Combattant porte l'objet `Trauma`, donc son
@@ -257,7 +257,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
   /** Canal TALENT : gardé À SA SOURCE (aucun talent ne porte encore de `skillMod`, cf. `TALENT_PASSIF`).
    *  Le `src` stampé à l'émission est ce qui NOMMERA la chip le jour où l'un en portera un. */
   it('(A bis) TALENT : `talentPassiveMods` stampe le talent émetteur (garde au PRODUCTEUR)', () => {
-    const c = hero({ talents: [{ talentId: TALENT_PASSIF.id, times: 1 }] as Combatant['talents'] });
+    const c = hero({ talents: [{ id: TALENT_PASSIF.id, times: 1 }] as Combatant['talents'] });
     const mods = talentPassiveMods(c);
     expect(mods.length).toBeGreaterThan(0);
     for (const m of mods) expect(m.src).toEqual({ category: 'talents', id: TALENT_PASSIF.id });

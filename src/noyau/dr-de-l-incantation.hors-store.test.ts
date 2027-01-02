@@ -71,7 +71,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
         ...['feu', 'ombres'].map((spec) => ({ id: 'focalisation' as const, spec, characteristic: 'force-mentale' as const, advances: 30 })),
         { id: 'priere', characteristic: 'sociabilite', advances: 30 },
       ],
-      talents: [...domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })), ...talents.map((talentId) => ({ talentId, times: 1 }))],
+      talents: [...domaines.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 })), ...talents.map((talentId) => ({ id: talentId, times: 1 }))],
     } as never);
     c.resilience = 3; c.fate = 3; c.fortune = 3;
     return c;
@@ -226,7 +226,7 @@ it('l’inversion garde le DR du porteur (cœur 4e)', () => {
     const c = combattantDeTest({
       id: 'A', camp: 'groupe', wounds: blessuresDeBase(30), advantage: elanFixe(0), activeEffects: [jeton],
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }],
-      talents: ['magie-des-arcanes', ...talents].map((talentId) => ({ talentId, times: 1, ...(talentId === 'magie-des-arcanes' ? { spec: 'feu' } : {}) })),
+      talents: ['magie-des-arcanes', ...talents].map((talentId) => ({ id: talentId, times: 1, ...(talentId === 'magie-des-arcanes' ? { spec: 'feu' } : {}) })),
     } as never);
     banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', camp: 'ennemis' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);

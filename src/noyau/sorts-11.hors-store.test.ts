@@ -73,7 +73,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
@@ -231,7 +231,7 @@ describe('Guide de Frenchy (HCVM)', () => {
   it('Coup d’Boule ! frappe la tête, 5 Dégâts de plus à un mage', () => {
     const perte = (talents: object[], items: object[] = []) => { const b = ouvrir('4e', [mage(), ennemi({ talents: talents as never, items: items as never }), loin()]); lancer(b, 'coup-d-boule', { sur: ['e'] }); return blessuresPerdues(b, 'e'); };
     const nu = perte([]);
-    expect([perte([{ talentId: 'seconde-vue', times: 1 }]) - nu, perte([{ talentId: 'harmonisation-aethyrique', times: 1 }]) - nu, perte([], [{ ...objet('heaume'), equipped: true }]) < nu]).toEqual([5, 5, true]);
+    expect([perte([{ id: 'seconde-vue', times: 1 }]) - nu, perte([{ id: 'harmonisation-aethyrique', times: 1 }]) - nu, perte([], [{ ...objet('heaume'), equipped: true }]) < nu]).toEqual([5, 5, true]);
   });
   it.each([['Test réussi', 10, 0], ['Test raté', 95, 1]] as const)('Soleil Noir : 8 Dégâts de feu plus DR chaque Round, %s', (_, test, flammes) => {
     const perte = (dr: number) => { const b = ouvrir('4e', [mage(), ennemi({}, 12), loin()]); lancer(b, 'soleil-noir', { sur: [], centre: { x: 12, y: 5 }, dr }); lesDesA(5, test, () => finDuRound(b, test)); return [blessuresPerdues(b, 'e'), Math.min(1, etats(b, 'e', 'en-flammes')[0])]; };
@@ -496,7 +496,7 @@ describe('La Gueule (ADE II 13)', () => {
 });
 
 describe('Tempête de Magie (VDM 85 l.84 ; HEPG 42 l.71)', () => {
-  const FOCALISE = { skills: [{ id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 30 }], talents: [...INVOCATION as never[], { talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
+  const FOCALISE = { skills: [{ id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 30 }], talents: [...INVOCATION as never[], { id: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
   const sousLaTempete = (...phenomenes: string[]) => {
     const b = ouvrir('4e', [mage(FOCALISE), ennemi(), loin()], { magie: { phenomena: phenomenes.map((id) => ({ id })) } } as never);
     b.setState({ enSceneDepuis: 0, catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'magie-vdm-environnementale': true }) });
@@ -542,7 +542,7 @@ describe('Le reste', () => {
       lancer(b, 'oeil-de-la-bete');
       return [avant, mesure()];
     };
-    const [nu, doue] = [portee({}), portee({ talents: [...INVOCATION as never as object[], { talentId: 'vision-nocturne', times: 1 }] as never })];
+    const [nu, doue] = [portee({}), portee({ talents: [...INVOCATION as never as object[], { id: 'vision-nocturne', times: 1 }] as never })];
     expect([nu[0], nu[1] > 0, doue[1] === 2 * doue[0] && doue[0] > 0]).toEqual([0, true, true]);
   });
   const filtre = (b: Banc) => (sort(b, 'invitation-de-vanhel-a-la-danse-macabre').target as { affects: Condition }).affects;

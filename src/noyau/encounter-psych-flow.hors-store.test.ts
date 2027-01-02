@@ -325,7 +325,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
   it('Sans Peur (Ennemi) : la rangée du porteur est Accessible et nommée, celle du voisin reste déclarée (LDB 10 l.1047)', () => {
     const brave = timoreux('Brave');
     brave.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
-    brave.talents = [{ talentId: 'sans-peur', spec: 'bete', times: 1 }];
+    brave.talents = [{ id: 'sans-peur', spec: 'bete', times: 1 }];
     const autre = timoreux('Autre');
     autre.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
     banc.setState({ party: [brave, autre] });
@@ -651,7 +651,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
         const phobique = combattantDeTest({
           id: 'phobique', camp: 'groupe',
           psychTraits: [{ type: 'phobie', cible }],
-          talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }],
+          talents: [{ id: 'sans-peur', spec: groupe, times: 1 }],
         });
         const hostile = combattantDeTest({ id: 'hostile', camp: 'groupe', psychTraits: [{ type: 'animosite', cible }] });
         banc.setState({ party: [phobique, hostile] });
@@ -752,7 +752,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
 
     it('Sans Peur : la réussite suffit (LDB 10 l.1047)', () => {
       banc.recomposer(a);
-      banc.setState({ party: [heros({ talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }], psychTraits: [{ type: 'phobie', cible, indice: 3 }] })], pendingCascade: null });
+      banc.setState({ party: [heros({ talents: [{ id: 'sans-peur', spec: groupe, times: 1 }], psychTraits: [{ type: 'phobie', cible, indice: 3 }] })], pendingCascade: null });
       banc.getState().lancerLaScene(scene([ent({ id: 'source-a', statblock: ELFE })], a));
       const pc = banc.getState().pendingCascade!;
       const rangee = pc.participants[0].participants![0];

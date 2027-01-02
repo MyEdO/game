@@ -318,7 +318,7 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
 });
 
 /** `id`, prêtre de `dieu`. */
-const consacrer = (id: string, dieu: string): void => { lu(id).talents = [{ talentId: 'beni', spec: dieu, times: 1 }] as Combatant['talents']; };
+const consacrer = (id: string, dieu: string): void => { lu(id).talents = [{ id: 'beni', spec: dieu, times: 1 }] as Combatant['talents']; };
 const unNain = (id: string): void => { lu(id).groups = ['nain']; };
 const porte = () => g().pendingCascade?.participants[g().pendingCascade!.cursor];
 const repondre = (cle: 'renoncer' | 'persister'): void => {

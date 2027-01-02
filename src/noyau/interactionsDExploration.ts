@@ -184,7 +184,7 @@ export const avecLePorteurDeLOffre = (flow: Flow, porteur: EffectSource, cat: Ca
 function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
   const cat = catalogueDu(s);
   const porteurs = [
-    ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
+    ...[...new Set(effectiveTalents(h, cat).map((x) => x.id))].map((id) => ({ cle: `talents:${id}`, porteur: { kind: 'talent' as const, id }, offres: entreeDe('talents', id, cat)?.offres })),
     ...(magieDuLieu(s, h).phenomena ?? []).map(({ id, pose }) => {
       const p = findArcanePhenomenonById(id, cat);
       return { cle: `phenomena:${id}`, porteur: { kind: 'phenomene' as const, id }, offres: p && (pose || ouvertParSaRegle(p, cat)) ? p.offres : undefined };

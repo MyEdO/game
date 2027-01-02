@@ -597,7 +597,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `armure (PA) : ${(ficheDuPorteur(etat, id)?.armure ?? []).map((a) => `${a.localisation.id} ${paDeLaFiche(a)}`).join(' · ') || 'aucune'}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    ...replier(`talents : ${effectiveTalents(c, cat).map((x) => libelleDeTalent({ id: x.talentId, spec: x.spec }, nomDIndividu(etat), cat)).join(', ') || 'aucun'}`),
+    ...replier(`talents : ${effectiveTalents(c, cat).map((x) => libelleDeTalent({ id: x.id, spec: x.spec }, nomDIndividu(etat), cat)).join(', ') || 'aucun'}`),
     ...(foi ? lignesDeLaFoi(foi).flatMap(replier) : []),
     ...replier(`objets : ${(ficheDuPorteur(etat, id)?.possessions ?? []).map(possessionEcrite).join(' · ') || 'aucun'}`),
   ], 'fiche');

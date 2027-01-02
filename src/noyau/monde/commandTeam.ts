@@ -117,7 +117,7 @@ type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
 /** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1081 */
 export function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
   for (const t of effectiveTalents(c, cat)) {
-    const talent = entreeDe('talents', t.talentId, cat);
+    const talent = entreeDe('talents', t.id, cat);
     const def = talent?.chefDeGuerre;
     if (talent && def?.kind === forme) return { def: def as Extract<ChefDeGuerre, { kind: K }>, talent, niveau: t.times };
   }

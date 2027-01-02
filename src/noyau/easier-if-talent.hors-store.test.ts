@@ -41,7 +41,7 @@ describe('`FlowTest.easierIf.hasTalent` : un id de Talent (#1924)', () => {
 
   it('un héros qui porte le Talent (par id) allège la Difficulté', () => {
     const flow = testFlow({ skill: { id: 'charme' }, difficulty: 'difficile', easierIf: { hasTalent: 'beni', steps: 1 } }, EMPTY_FLOW, EMPTY_FLOW);
-    banc.setState({ party: [hero([{ talentId: 'beni', spec: 'sigmar', times: 1 }])] });
+    banc.setState({ party: [hero([{ id: 'beni', spec: 'sigmar', times: 1 }])] });
     runFlow(banc.getState, banc.setState, flow);
     const pt = testOuvert(banc.getState())!;
     expect(pt.difficulty).toBe('complexe');

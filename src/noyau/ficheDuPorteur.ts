@@ -646,7 +646,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     caracteristiques: CHAR_KEYS.filter((cle) => !isInanimate(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: caracteristiqueAbsente(c, cle, cat) ? null : effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
-        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
+        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.id === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => { const teste = attackTestOf(c, w, w.type, { cat }); return { w, teste, caracteristique: effectiveSkillCharKey(c, teste, undefined, cat) }; }).map(({ w, teste, caracteristique }) => ({
       ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: modificateursDuTest(c, teste, cat), profil: profilDArme(w, force, cat),
@@ -670,8 +670,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances, modificateurs: modificateursDuTest(c, { skill: sk }, cat),
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
-      ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),
-      id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
+      ...instance('talents', tt.id, libelleDeTalent({ id: tt.id, spec: tt.spec ?? predictionDuTalent(c, tt.id, cat) }, nom, cat), cat),
+      id: tt.id, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.id, cat)?.desc ?? null,
     })),
     sorts: entreesDeSorts(c, false, cat),
     prieres: entreesDeSorts(c, true, cat),

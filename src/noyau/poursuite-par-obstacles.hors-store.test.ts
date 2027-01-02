@@ -245,7 +245,7 @@ describe('les Obstacles (CRB 032 l.108-141)', () => {
 });
 
 describe('les Talents (CRB 021 l.161, l.278, l.510, l.538, l.628, l.656)', () => {
-  const porteur = (talentId: string, spec?: string) => heros('a', { talents: [{ talentId, times: 1, ...(spec ? { spec } : {}) }] });
+  const porteur = (talentId: string, spec?: string) => heros('a', { talents: [{ id: talentId, times: 1, ...(spec ? { spec } : {}) }] });
   /** Le DR de Talent de la rangée du Test opposé, puis du Test d'Obstacle. */
   const apport = (j: Joue) => [rangeeDe(j, 'a'), parGenre(j, 'poursuiteFranchir')[0]]
     .map((l) => (l.modsDR ?? []).reduce((n, m) => n + m.dr, 0));

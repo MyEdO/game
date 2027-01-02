@@ -27,7 +27,7 @@ import { texteAuJournal } from './journal';
 import { fixtureText } from '../i18n/fixtureText';
 
 const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 }), fenetreADessiner(etat), null, null, []);
-const beni = (dieu: string): Combatant['talents'] => [{ talentId: 'beni', spec: dieu, times: 1 }];
+const beni = (dieu: string): Combatant['talents'] => [{ id: 'beni', spec: dieu, times: 1 }];
 const pretre = (dieu: string): Combatant => ({ ...heroDuDuel(), talents: beni(dieu), sinPoints: 2 });
 /** Chaque bouton de `es`, ceux de leurs entités et de leurs choix compris. */
 const boutons = (es: readonly Element[]): Bouton[] => es.flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'entite' ? boutons(e.elements) : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []));

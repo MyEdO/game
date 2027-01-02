@@ -383,7 +383,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
       return courant()?.options?.map((o) => Number(o.key)).sort((x, y) => x - y);
     };
     expect(gainsOfferts([])).toEqual([1, 2, 10, 20]);
-    expect(gainsOfferts([{ talentId: 'tireur-d-elite', times: 1 }])).toEqual([1, 2, 3, 10, 20, 30]);
+    expect(gainsOfferts([{ id: 'tireur-d-elite', times: 1 }])).toEqual([1, 2, 3, 10, 20, 30]);
   });
 
   it('un ÉCHEC CRITIQUE ne marque rien, là où un échec simple marque son dé des unités', () => {

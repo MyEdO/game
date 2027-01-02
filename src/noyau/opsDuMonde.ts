@@ -472,7 +472,7 @@ function choisirUneSpecialisation(get: Get, set: Set, heroId: string, o: Extract
 function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEntreprise, { op: 'graceDuCulte' }>, heroId: string): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const dieu = etablissementDe(get().worldMap, ref)?.dieu;
-  const siens = membreParId(get(), heroId)?.talents.filter((x) => x.talentId === o.talent.id);
+  const siens = membreParId(get(), heroId)?.talents.filter((x) => x.id === o.talent.id);
   if (!dieu || !siens) return [];
   if (!siens.length) {
     return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [

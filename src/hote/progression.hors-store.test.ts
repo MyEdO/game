@@ -50,7 +50,7 @@ function sorcier(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' } });
   h.spells = ['flechette', 'choc'];
   h.characteristics['force-mentale'] = 25;
-  h.talents = h.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
+  h.talents = h.talents.map((x) => (x.id === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
   return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
 }
 
@@ -293,7 +293,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
   });
 
   it('un Miracle s’apprend sous les Prières du prêtre, jamais sous ses Sorts', () => {
-    const o = partie({ ...sorcier(), spells: [], xp: 500, talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }] });
+    const o = partie({ ...sorcier(), spells: [], xp: 500, talents: [{ id: 'invocation', spec: 'sigmar', times: 1 }] });
     try {
       const offerts = (id: string) => section(o.partie.etat(), id).filter((e) => e.id.startsWith('sort/offert/')).map((e) => e.id);
       expect(offerts('prieres')).toContain('sort/offert/comete-a-deux-queues');
@@ -342,7 +342,7 @@ describe('un Talent déjà possédé s’apprend à son niveau suivant, jusqu’
   /** Le libellé du geste qui apprend le Talent de carrière, au bout de sa ligne et au volet, et le refus du volet,
    *  pour un héros qui le possède `times` fois. */
   const lire = (times: number) => {
-    const o = partie({ ...heros(10_000), talents: times ? [{ talentId: TALENT, times }] : [] });
+    const o = partie({ ...heros(10_000), talents: times ? [{ id: TALENT, times }] : [] });
     try {
       const etat = o.partie.etat();
       const ligne = section(etat, 'talents').find((e): e is Puce => e.type === 'puce' && e.page !== undefined)!;

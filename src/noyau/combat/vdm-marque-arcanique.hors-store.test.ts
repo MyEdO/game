@@ -108,7 +108,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       seedBattleRng(s);
       applyMiscast(banc.getState, banc.setState, live(id), 'mineure', { suppressReveal: true, sort: SORT });
       draineCascade(banc.getState); // le dé du Tableau tombe à SON étape : la Marque n'existe qu'après
-      if (effectiveTalents(live(id)).some((t) => t.talentId === TALENT)) return (graineDeLaMarque = s);
+      if (effectiveTalents(live(id)).some((t) => t.id === TALENT)) return (graineDeLaMarque = s);
     }
     throw new Error('aucune graine ne produit la Marque du Vent');
   }
@@ -129,8 +129,8 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(talentTestSLBonus(marque, { skill: { id: 'recherche' } })).toBe(1);
     expect(talentTestSLBonus(marque, { skill: { id: 'natation' } })).toBe(0);
     // La Marque est DÉFINITIVE : acquisition structurelle, pas un effet actif qui expire.
-    expect(marque.talents.some((t) => t.talentId === TALENT)).toBe(true);
-    expect((marque.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === TALENT)).toBe(false);
+    expect(marque.talents.some((t) => t.id === TALENT)).toBe(true);
+    expect((marque.activeEffects ?? []).some((e) => e.grantedTalent?.id === TALENT)).toBe(false);
     expect(marque.activeEffects).toEqual([expect.objectContaining({ label: 'Marque de Hysh', source: { kind: 'rangee', id: 'marque-lumiere-marque-de-hysh' }, duration: { scale: 'permanent' } })]);
     expect(ficheDuPorteur(banc.getState(), marque.id)!.marques).toEqual([{ libelle: 'Marque de Hysh', renvoi: { categorie: 'effectTableRows', id: 'marque-lumiere-marque-de-hysh' }, texte: expect.stringContaining('Empreint de Hysh') }]);
   });
@@ -144,9 +144,9 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       draineCascade(banc.getState);
     }
     const marque = live(H.id);
-    expect(marque.talents.filter((t) => t.talentId === TALENT)).toHaveLength(1);
-    expect(marque.talents.find((t) => t.talentId === TALENT)!.times).toBe(1);
-    expect((marque.activeEffects ?? []).filter((e) => e.grantedTalent?.talentId === TALENT)).toHaveLength(0);
+    expect(marque.talents.filter((t) => t.id === TALENT)).toHaveLength(1);
+    expect(marque.talents.find((t) => t.id === TALENT)!.times).toBe(1);
+    expect((marque.activeEffects ?? []).filter((e) => e.grantedTalent?.id === TALENT)).toHaveLength(0);
     expect(talentTestSLBonus(marque, { skill: { id: 'recherche' } })).toBe(1);
     expect((marque.activeEffects ?? []).filter((e) => e.source?.id === 'marque-lumiere-marque-de-hysh')).toHaveLength(1);
   });

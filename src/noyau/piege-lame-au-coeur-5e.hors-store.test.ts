@@ -124,7 +124,7 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
     it('la prêtresse de Shallya : « saisir » annonce l’infraction et n’est plus le défaut ; prise, elle la paie (LDB 31 l.39)', () => {
       const { D, A } = duel(CAT_5E);
       armerLaSaisie(D);
-      vif(D).talents!.push({ talentId: 'beni', spec: 'shallya', times: 1 } as never);
+      vif(D).talents!.push({ id: 'beni', spec: 'shallya', times: 1 } as never);
       parerDUnCritique(D, A);
       const averties = etapeDuPiege()!.options!.filter((o) => o.detail?.startsWith('Infraction (Shallya)')).map((o) => o.key);
       expect([averties, etapeDuPiege()!.defaultChoice]).toEqual([['saisirEtBriser', 'saisir'], 'briser']);

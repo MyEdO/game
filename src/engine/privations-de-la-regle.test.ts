@@ -116,7 +116,7 @@ describe('Privations : la règle déclarée décide, sous chaque cœur', () => {
 
 describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.137)', () => {
   /** Les jours, sur `jours`, où un héros sans vivres confie un Test de Faim. */
-  const joursDeTest = (talents: { talentId: string; times: number }[], jours: number) => {
+  const joursDeTest = (talents: { id: string; times: number }[], jours: number) => {
     const c = combattantDeTest({ camp: 'groupe', talents });
     const tests: number[] = [];
     for (let j = 1; j <= jours; j++) dailyFoodUpkeep(c, () => null, 30, () => { tests.push(j); }, catalogue('4e'));
@@ -124,12 +124,12 @@ describe('subsisterAvecPeu, op passive du porteur (LDB 10 l.137)', () => {
   };
 
   it('un porteur de l’op ne teste la faim que tous les 3 jours ; sans elle, tous les 2', () => {
-    expect(joursDeTest([{ talentId: FRUGAL, times: 1 }], 6)).toEqual([3, 6]);
+    expect(joursDeTest([{ id: FRUGAL, times: 1 }], 6)).toEqual([3, 6]);
     expect(joursDeTest([], 6)).toEqual([2, 4, 6]);
   });
 
   it('un repas couvre aussi le jour suivant du porteur', () => {
-    const c = combattantDeTest({ camp: 'groupe', talents: [{ talentId: FRUGAL, times: 1 }] });
+    const c = combattantDeTest({ camp: 'groupe', talents: [{ id: FRUGAL, times: 1 }] });
     const cat = catalogue('4e');
     expect(jourDeVivres(c, vivresDuGroupe, 30, rng(), cat).rationConsumed).toBe(true);
     expect(jourDeVivres(c, () => null, 30, rng(), cat)).toMatchObject({ ate: true, rationConsumed: false });

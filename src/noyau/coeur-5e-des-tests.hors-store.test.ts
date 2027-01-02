@@ -236,7 +236,7 @@ describe('règles du 4e sous le cœur 5e', () => {
 
   it('la voie d’inversion manuelle n’est pas offerte : Studieux sur une Recherche étendue (CRB 024 l.50-54)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    banc.setState({ battle: null, party: [heros('H', [{ talentId: 'studieux', times: 1 }] as Combatant['talents'])] });
+    banc.setState({ battle: null, party: [heros('H', [{ id: 'studieux', times: 1 }] as Combatant['talents'])] });
     banc.getState().ouvrirLeTestEtendu({ jet: jetSeul('H', 55, { skill: { id: 'recherche' } }), label: 'Recherche', drCible: 5 });
     poserAuRound(banc, { result: { ...jet(64, 55), target: 55 } });
     expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(false);

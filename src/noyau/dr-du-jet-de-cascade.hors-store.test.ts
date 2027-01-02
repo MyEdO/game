@@ -101,7 +101,7 @@ describe('rangée de bande', () => {
   });
 
   it('la Résistance (Menace) d’une rangée prend le DR de réussite de son porteur', () => {
-    const talents = [{ talentId: 'resistance', spec: 'maladie', times: 1 }];
+    const talents = [{ id: 'resistance', spec: 'maladie', times: 1 }];
     const a = heros('a', { talents, ...DEUX_DR }); const b = heros('b', { talents });
     banc.setState({ party: [a, b] });
     startCascade(g, banc.setState, {
@@ -152,7 +152,7 @@ const LIE = 'lie-de-la-fixture';
 const CAT_DU_TALENT = catalogueAvec({ 'talents.json': [{
   id: LIE, type: 'talents', label: 'Lié', source: { book: 'livre-de-base', page: 1 }, max: 3, test: { matches: [{ skill: { id: 'calme' } }, { characteristic: 'initiative' }] },
 }] });
-const deuxFois = (id: string) => heros(id, { talents: [{ talentId: LIE, times: 2 }] });
+const deuxFois = (id: string) => heros(id, { talents: [{ id: LIE, times: 2 }] });
 /** L'étape de Calme de `actor`, montée par la porte sous le genre `kind`, valeur 50, que `over` étend. */
 const calme = (actor: Combatant, kind: GenreDEtape, over: Pick<CascadeStep, 'meta'> & { teste?: TestDesigne; second?: CascadeSecondRead; sources?: LigneDeSource[] } = {}): BuiltCascadeStep => {
   const { teste = { skill: { id: 'calme' } }, sources, ...reste } = over;

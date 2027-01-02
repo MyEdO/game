@@ -48,7 +48,7 @@ export const setChars = (c: Combatant, over: Partial<Record<CharKey, number>>): 
 export function addTalents(c: Combatant, refs: RefDesignee[], cat: Catalogue): void {
   for (const ref of refs) {
     const { id, spec } = verifiee('addTalents', 'talent', entreeDe('talents', ref.id, cat), ref, cat);
-    if (!c.talents.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec }, cat);
+    if (!c.talents.some((t) => t.id === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec }, cat);
   }
 }
 

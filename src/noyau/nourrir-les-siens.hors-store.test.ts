@@ -89,7 +89,7 @@ function voyageur({ id, talent: talentId, niveau = 1, outil, rations = 0, initia
   const cat = catalogue(coeur);
   const items = [...(outil ? [outil] : []), ...Array<string>(rations).fill('ration')].map((t, i) => (
     { ...garanti(itemFromTrappingById(t, idsDeTest, undefined, undefined, cat), t, 'objet de fixture'), uid: `${id}-${i}` }));
-  return combattantDeTest({ id, label: id, camp: 'groupe', ...(coeur === '5e' && { progression: coeur }), characteristics: { initiative }, items, skills: batelier ? [{ id: 'ramer', characteristic: 'force', advances: 50 }, { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 }] : [], talents: talentId ? [{ talentId, times: niveau }] : [] });
+  return combattantDeTest({ id, label: id, camp: 'groupe', ...(coeur === '5e' && { progression: coeur }), characteristics: { initiative }, items, skills: batelier ? [{ id: 'ramer', characteristic: 'force', advances: 50 }, { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 }] : [], talents: talentId ? [{ id: talentId, times: niveau }] : [] });
 }
 
 interface Journee { coeur?: Coeur; ou?: { lieu: string } | { route: string }; heures?: number; regles?: Composition['regles']; changer?: (party: Combatant[], cat: ReturnType<typeof catalogue>) => void }
@@ -336,7 +336,7 @@ describe('au tour de campagne', () => {
       const r = rouverte(o, jeu, (data) => ({
         ...data,
         compagnies: data.compagnies!.map((x) => (x.id !== c ? x : { ...x, reserve: x.reserve.map((m) => ({ ...m, heros: {
-          ...m.heros, talents: [{ talentId: 'oeil-du-chasseur', times: 1 }],
+          ...m.heros, talents: [{ id: 'oeil-du-chasseur', times: 1 }],
           items: objets.map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'arc livré'), uid: `uid-${id}` })),
         } })) })),
       }));
@@ -356,7 +356,7 @@ describe('au tour de campagne', () => {
 describe('les deux Talents livrés, au catalogue livré', () => {
   const cat = catalogueDuProcessus();
   const livre = (talentId: string, outil: string): Combatant => combattantDeTest({
-    id: talentId, label: talentId, camp: 'groupe', talents: [{ talentId, times: 2 }],
+    id: talentId, label: talentId, camp: 'groupe', talents: [{ id: talentId, times: 2 }],
     items: [{ ...garanti(itemFromTrappingById(outil, idsDeTest), outil, 'outil livré'), uid: outil }],
   });
   const terre = (id: string, milieu: string) => ({ id, label: id, milieux: [milieu], provenanceDesMilieux });

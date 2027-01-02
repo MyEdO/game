@@ -26,8 +26,8 @@ const CINQ = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 const CULTE = 'vieille-foi';
 const ORDINAIRE = 'solkan';
 const PRIERES = entreeDe('gods', CULTE, QUATRE)!.blessings;
-const BENI: TalentInstance = { talentId: 'beni', spec: CULTE, times: 1 };
-const INVOCATION: TalentInstance = { talentId: 'invocation', spec: CULTE, times: 1 };
+const BENI: TalentInstance = { id: 'beni', spec: CULTE, times: 1 };
+const INVOCATION: TalentInstance = { id: 'invocation', spec: CULTE, times: 1 };
 
 const sp = (id: string, cat: Catalogue) => entreeDe('spells', id, cat)!;
 const lanceur = (talents: TalentInstance[], spells: readonly string[]): Combatant =>
@@ -106,10 +106,10 @@ describe('le barème de chaque Talent de lanceur, par cœur', () => {
     expect(ids.length).toBeGreaterThan(n);
     return spellCost(lanceur([talent], ids.slice(0, n)), sp(ids[n], cat), cat);
   };
-  const mineure: TalentInstance = { talentId: 'magie-mineure', times: 1 };
-  const feu: TalentInstance = { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 };
-  const miracles: TalentInstance = { talentId: 'invocation', spec: 'myrmidia', times: 1 };
-  const chaos: TalentInstance = { talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 };
+  const mineure: TalentInstance = { id: 'magie-mineure', times: 1 };
+  const feu: TalentInstance = { id: 'magie-des-arcanes', spec: 'feu', times: 1 };
+  const miracles: TalentInstance = { id: 'invocation', spec: 'myrmidia', times: 1 };
+  const chaos: TalentInstance = { id: 'magie-du-chaos', spec: 'tzeentch', times: 1 };
 
   it('5e, Miracles : 100 à cinq connus, 200 à six, 300 à onze (CRB 021 l.352-358)', () => {
     expect([0, 1, 5, 6, 10, 11].map(prix(miracles, 'invocation', CINQ))).toEqual([0, 100, 100, 200, 200, 300]);

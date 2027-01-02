@@ -52,7 +52,7 @@ const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Comb
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
 const TRAIT = (...ids: string[]) => ({ traits: ids.map((id) => ({ id })) }) as Partial<Combatant>;
-const TALENT = (talentId: string, spec?: string) => ({ talents: [{ talentId, ...(spec ? { spec } : {}), times: 1 }] }) as never as Partial<Combatant>;
+const TALENT = (talentId: string, spec?: string) => ({ talents: [{ id: talentId, ...(spec ? { spec } : {}), times: 1 }] }) as never as Partial<Combatant>;
 
 function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);

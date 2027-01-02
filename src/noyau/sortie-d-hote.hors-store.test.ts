@@ -341,7 +341,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     { spellId: 'flechette', zone: false, focalise: true, diction: true },
   ])('#4431 — $spellId critique dissipé (focalisé : $focalise, Diction : $diction)', ({ spellId, zone, focalise, diction }) => {
     const { lanceur, cible } = duel(false, spellId);
-    if (diction) lanceur.talents.push({ talentId: 'diction-instinctive', times: 1 });
+    if (diction) lanceur.talents.push({ id: 'diction-instinctive', times: 1 });
     if (focalise) lanceur.focus = { spell: spellId, dr: 4 };
     const blessures = cible.wounds.current;
     ouvrirLIncantation(banc.getState, banc.setState, lanceur, {
@@ -586,7 +586,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       E.pos = defendu ? { x: 1, y: 0 } : { x: 3, y: 0 };
       poserLesBlessures(E, blessuresDeBase(99, 99, E));
       if (suspendu) E.traits = [{ id: 'demoniaque', value: 8 }] as never;
-      H.talents = [{ talentId: 'tir-rapide', times: 1 }];
+      H.talents = [{ id: 'tir-rapide', times: 1 }];
       H.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true }] as never;
       H.characteristics['capacite-de-tir'] = 80;
       const battle: BattleState = {

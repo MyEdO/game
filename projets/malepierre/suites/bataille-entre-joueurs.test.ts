@@ -161,7 +161,7 @@ const avecUnSorcier = memoParIdentite((save: SaveGame): SaveGame => {
     return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 60) };
   };
   const sorcier = (h: Combatant): Combatant => tenace({
-    ...h, spells: ['flechette'], characteristics: { ...h.characteristics, intelligence: 95 }, talents: [...h.talents, { talentId: 'magie-mineure', times: 1 }],
+    ...h, spells: ['flechette'], characteristics: { ...h.characteristics, intelligence: 95 }, talents: [...h.talents, { id: 'magie-mineure', times: 1 }],
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
@@ -890,7 +890,7 @@ describe('la bataille entre deux joueurs', () => {
 
   it('la Frénésie de Carl au camp adverse lui rend son Action après le coup : LDB 21 l.33', () => {
     const { banc, carl, cible, de } = carlALAttaque('present');
-    banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === carl ? { ...c, psychState: [{ type: 'frenesie' }], talents: [...c.talents, { talentId: 'frenesie', times: 1 }] } : c)) } } as never);
+    banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === carl ? { ...c, psychState: [{ type: 'frenesie' }], talents: [...c.talents, { id: 'frenesie', times: 1 }] } : c)) } } as never);
     banc.setState({ ...attaquePosee({
       attackerId: carl, targetId: cible, location: null, weaponUid: 'epee', defenseEnv: { parade: [], esquive: [] },
       result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),

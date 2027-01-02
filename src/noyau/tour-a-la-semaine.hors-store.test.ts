@@ -193,7 +193,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
   it('CRB 021 l.736 : une rente s’ajoute à la semaine de travail de son seul porteur, chez l’IA comme au groupe', () => {
     for (const porteur of [HEROS, PNJ]) {
       const { banc, ia, groupe } = auTour(c);
-      banc.setState((s) => ecrireActeur(s, [porteur], (h) => ({ ...h, talents: [...h.talents, { talentId: RENTE.id, times: 1 }] })));
+      banc.setState((s) => ecrireActeur(s, [porteur], (h) => ({ ...h, talents: [...h.talents, { id: RENTE.id, times: 1 }] })));
       const vus = suivreLesGains(banc);
       unTour(banc, { [groupe]: TRAVAILLER, [ia]: TRAVAILLER });
       expect(total(vus.get(porteur)) - total(vus.get(porteur === HEROS ? PNJ : HEROS)), porteur).toBe(toBrass({ gold: 1, silver: 0, brass: 0 }));

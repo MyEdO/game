@@ -160,7 +160,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
   });
 
   it('Porte-Bouclier (LDB 10 l.968) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {
-    poserLAttaque(hardi(), brute({ advantage: elanFixe(0), talents: [{ talentId: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
+    poserLAttaque(hardi(), brute({ advantage: elanFixe(0), talents: [{ id: 'porte-bouclier', times: 2 }], weapons: [SHIELD] }), { ...TOUCHE, parryWeapon: SHIELD });
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([
       { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
@@ -306,7 +306,7 @@ describe('la touche se prévoit après les modificateurs de touche que l’appli
 });
 
 describe('Renversement au journal : les faits du vol, à la source du talent (LDB 10)', () => {
-  const RENVERSEMENT = { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>;
+  const RENVERSEMENT = { talents: [{ id: 'renversement', times: 1 }] } as Partial<Combatant>;
   const DU_TALENT = { entite: { kind: 'talent', id: 'renversement' } };
   /** Les entrées que la validation de l'attaque verse au journal de combat. */
   const verse = () => g().battle!.log.map((l) => l.entree);

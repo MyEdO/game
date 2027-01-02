@@ -36,7 +36,7 @@ poserLesSorts(TRAIT, ZONE, COURONNE, COURONNE_ARDUE, VIGUEUR, VIGUEUR_ARDUE, REL
 
 const PROFIL = { 'capacite-de-combat': 40, 'capacite-de-tir': 35, force: 35, endurance: 35, initiative: 40, agilite: 35, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 40 } as const;
 const MAGE: Pick<Combatant, 'skills' | 'talents'> = {
-  talents: [{ talentId: 'magie-mineure', times: 1 }, { talentId: 'magie-des-arcanes', times: 1 }],
+  talents: [{ id: 'magie-mineure', times: 1 }, { id: 'magie-des-arcanes', times: 1 }],
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 30 }],
 };
 

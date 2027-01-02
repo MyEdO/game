@@ -101,14 +101,14 @@ describe('Colère des dieux — 41-45 « Votre cause est indigne » (LDB 40 l.64
 
     // Autre divinité : la Bénédiction passe.
     const ulric = structuredClone(heros(pretre.id));
-    ulric.talents = ulric.talents.map((t) => (t.talentId === 'beni' ? { ...t, spec: 'ulric' } : t));
+    ulric.talents = ulric.talents.map((t) => (t.id === 'beni' ? { ...t, spec: 'ulric' } : t));
     banc.setState({ party: [ulric, heros(allie.id)] });
     benir(pretre.id, allie.id, 45);
     expect(heros(allie.id).wounds.current).toBe(avant + 1);
 
     // Retour à l'échéance : une minute avant, le dieu refuse encore ; à l'échéance, il exauce.
     const sigmar = structuredClone(heros(pretre.id));
-    sigmar.talents = sigmar.talents.map((t) => (t.talentId === 'beni' ? { ...t, spec: 'sigmar' } : t));
+    sigmar.talents = sigmar.talents.map((t) => (t.id === 'beni' ? { ...t, spec: 'sigmar' } : t));
     banc.setState({ party: [sigmar, heros(allie.id)] });
     banc.getState().avancerLeTemps(echeance - MAINTENANT - 1);
     benir(pretre.id, allie.id, 45);

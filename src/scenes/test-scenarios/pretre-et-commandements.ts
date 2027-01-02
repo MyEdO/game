@@ -40,7 +40,7 @@ function pretre(idNeuf: FabriqueDId, cat: Catalogue, p: Pretre): Combatant {
   h.motivation = p.motivation;
   h.appearance = { ...h.appearance!, sex: p.sexe };
   h.careerSlotChoices = {};
-  h.talents = h.talents.filter((t) => t.talentId !== 'beni');
+  h.talents = h.talents.filter((t) => t.id !== 'beni');
   h.spells = [];
   addTalents(h, [{ id: 'beni', spec: p.dieu }, ...(p.invocation ? [{ id: 'invocation', spec: p.dieu }] : [])], cat);
   h.spells = [...p.spells];

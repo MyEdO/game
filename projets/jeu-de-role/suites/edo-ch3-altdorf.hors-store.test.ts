@@ -39,12 +39,12 @@ describe('la Königsplatz (EDO 20 à EDO 24)', () => {
   });
 
   it('le Sixième Sens se tait dans la ville, sauf pour un lanceur de sorts (EDO 21 l.26)', () => {
-    const avec = (h: ReturnType<typeof heros>) => ({ ...h, talents: [...h.talents, { talentId: 'sixieme-sens', times: 1 }] });
+    const avec = (h: ReturnType<typeof heros>) => ({ ...h, talents: [...h.talents, { id: 'sixieme-sens', times: 1 }] });
     arriver(PLACE, {}, [avec(heros('Un', 1, 'voleur')), avec(heros('Deux', 2, 'sorcier'))] as never);
     aller(18, 7);
     get().avancerLeTemps(5);
     draineCascade(banc.getState);
-    expect(get().party.map((h) => effectiveTalents(h).some((t) => t.talentId === 'sixieme-sens'))).toEqual([false, true]);
+    expect(get().party.map((h) => effectiveTalents(h).some((t) => t.id === 'sixieme-sens'))).toEqual([false, true]);
   });
 
   it('l’Empereur passe, le cortège s’en va, un sac disparaît', () => {
@@ -243,7 +243,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
   });
 
   it('au Sixième Sens, la filature se dit sans un jet (EDO 26 l.71)', () => {
-    get().party.forEach((h, i) => { if (!i) banc.setState({ party: get().party.map((m) => (m.id === h.id ? { ...m, talents: [...m.talents, { talentId: 'sixieme-sens', times: 1 }] } : m)) as never }); });
+    get().party.forEach((h, i) => { if (!i) banc.setState({ party: get().party.map((m) => (m.id === h.id ? { ...m, talents: [...m.talents, { id: 'sixieme-sens', times: 1 }] } : m)) as never }); });
     suivre('asseoir', 'fin');
     aller(13, 10);
     parler('josef-au-batelier');

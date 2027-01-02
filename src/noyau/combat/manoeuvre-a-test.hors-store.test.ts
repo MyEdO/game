@@ -173,7 +173,7 @@ describe('un Don ouvert par une blessure du Round', () => {
     });
   }
   it('se ferme sans blessure, s’ouvre après elle, ne s’essaie qu’une fois, et paie au meurtre', () => {
-    H.talents = [{ talentId: 'sang-de-test', times: 1 }];
+    H.talents = [{ id: 'sang-de-test', times: 1 }];
     E.characteristics = { ...E.characteristics, 'capacite-de-combat': 1, agilite: 1 };
     donner(H, MANOEUVRES.don);
     const nom = MANOEUVRES.don.label;
@@ -312,7 +312,7 @@ describe('l’IA', () => {
 
   it.each([['du Mouvement restant', 4], ['aucun Mouvement', 0]])('joue après l’Action celle que sa frappe vient d’ouvrir, %s', (_nom, mouvement) => {
     E.movement = mouvement;
-    E.talents = [{ talentId: 'sang-de-test', times: 1 }];
+    E.talents = [{ id: 'sang-de-test', times: 1 }];
     H.characteristics = { ...H.characteristics, 'capacite-de-combat': 1, agilite: 1 };
     donner(E, MANOEUVRES.gardeApres);
     expect(tourDeLIA()).toEqual([[MANOEUVRES.gardeApres.id, true]]);

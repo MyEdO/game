@@ -209,7 +209,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().journal.filter((e) => e.sorte === 'compte')).toEqual([
       entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
     ]);
-    expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
+    expect(hero().talents.some((t) => t.id === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.70).
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const reprise = activiteOuverte(banc.getState())!;
@@ -217,7 +217,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(1) }));
     banc.getState().jetValider('cascade');
-    expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(true);
+    expect(hero().talents.some((t) => t.id === 'chanceux')).toBe(true);
     expect(hero().xp).toBe(100);
   });
 
@@ -362,7 +362,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const h = hero();
     h.characteristics.endurance = 50;
     h.characteristics['force-mentale'] = 80;
-    h.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
+    h.talents = [{ id: 'machoires-d-acier', times: 1 }];
     h.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };

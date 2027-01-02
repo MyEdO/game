@@ -103,7 +103,7 @@ describe('en 4e', () => {
 it('en 5e, un cran d’écart ne vaut rien : ni ligne à la fiche, ni Calme ; deux, l’Animosité', () => {
   const cat = catalogueDuJeu5e();
   const heros = (id: string, tier: StatusTier): Combatant => ({
-    ...auStatut({ tier, standing: 1 }, cat), id, label: id, progression: '5e' as never, talents: [{ talentId: TALENT_D_ETIQUETTE, spec: 'nobles', times: 1 }] as never,
+    ...auStatut({ tier, standing: 1 }, cat), id, label: id, progression: '5e' as never, talents: [{ id: TALENT_D_ETIQUETTE, spec: 'nobles', times: 1 }] as never,
   });
   const p = lancer(cat, [heros('un-noble', 'or'), heros('un-bourgeois', 'argent'), heros('un-gueux', 'bronze')]);
   p.jouer(() => p.s().ouvrirLeLieu());

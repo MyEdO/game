@@ -95,15 +95,15 @@ describe('la carrière choisie hors table (voie A)', () => {
 
   it('la recrue à plan naît avec le Talent de carrière que vise le niveau 1 de son plan ; Magie mineure, avec ses sorts (LDB 06 l.219 ; LDB 10 l.711)', () => {
     const [tireur] = engage(profil(recrue(CHOISIE, PLAN_DU_TIREUR)));
-    expect(tireur.talents.map((t) => t.talentId)).toContain('tireur-de-precision');
+    expect(tireur.talents.map((t) => t.id)).toContain('tireur-de-precision');
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
-    expect(mage.talents.map((t) => t.talentId)).toContain('magie-mineure');
+    expect(mage.talents.map((t) => t.id)).toContain('magie-mineure');
     expect(mage.spells?.length ?? 0).toBeGreaterThan(0);
   });
 
   it('la recrue dont l’espèce porte déjà au Maxi le premier Talent que vise son plan naît avec le suivant (LDB 06 l.219 ; LDB 10 l.18)', () => {
     const membres = engage(profil(recrue(CHOISIE, PLAN_DU_GUERRIER, GUERRIERS)));
-    expect(membres.map((h) => [h.species, h.talents.filter((t) => ['guerrier-ne', 'infatigable'].includes(t.talentId)).map((t) => [t.talentId, t.times ?? 1])]))
+    expect(membres.map((h) => [h.species, h.talents.filter((t) => ['guerrier-ne', 'infatigable'].includes(t.id)).map((t) => [t.id, t.times ?? 1])]))
       .toEqual([[GUERRIERS, [['guerrier-ne', 1], ['infatigable', 1]]]]);
   });
 

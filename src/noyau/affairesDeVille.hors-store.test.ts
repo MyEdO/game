@@ -59,7 +59,7 @@ function poser(o: PartieAuGroupe, v: EtatDeVille, postes: ReturnType<typeof etat
 }
 
 /** Le héros « elu », `charme` Augmentations en Charme, sa carrière et ses Talents, `or` couronnes en bourse. */
-function auConseiller({ or, charme, sac = [], ...carriere }: { career: string; careerLevel: number; charme?: number; or?: number; sac?: string[]; talents?: { talentId: string; times: number }[] }) {
+function auConseiller({ or, charme, sac = [], ...carriere }: { career: string; careerLevel: number; charme?: number; or?: number; sac?: string[]; talents?: { id: string; times: number }[] }) {
   const h = heros('elu', 40, sac, { ...carriere, ...(charme === undefined ? {} : { skills: [{ id: 'charme', characteristic: 'sociabilite', advances: charme }] }) } as never);
   if (or) ensureBourseInstance(h, idsDeTest)!.money = { gold: or, silver: 0, brass: 0 };
   return h;
@@ -67,7 +67,7 @@ function auConseiller({ or, charme, sac = [], ...carriere }: { career: string; c
 
 /** A, ville de la Guilde gouvernée par `g`, son Guet au complet, ouverte à l'état `ville` et à la popularité `score` ; le héros « elu », de la
  *  carrière `heros`, est en `ou`, là par défaut, avec sa compagnie, qui tient A en propre si `seigneur`. */
-function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, complet = 10, manquants = 0, heros: carriere, seigneur = false, ou = A, habitants }: { score?: number; hommes?: number; complet?: number; manquants?: number; habitants?: number; seigneur?: boolean; ou?: typeof A; heros?: { career: string; careerLevel: number; charme?: number; or?: number; sac?: string[]; talents?: { talentId: string; times: number }[] } } = {}): PartieAuGroupe {
+function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, complet = 10, manquants = 0, heros: carriere, seigneur = false, ou = A, habitants }: { score?: number; hommes?: number; complet?: number; manquants?: number; habitants?: number; seigneur?: boolean; ou?: typeof A; heros?: { career: string; careerLevel: number; charme?: number; or?: number; sac?: string[]; talents?: { id: string; times: number }[] } } = {}): PartieAuGroupe {
   const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(complet) }, gouvernements: { [A]: g }, ...(habitants === undefined ? {} : { habitants }),
     party: carriere ? [auConseiller(carriere)] : [] }), 'ete', SEMAINE);
   if (carriere) jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: ou } } } as never,
@@ -276,13 +276,13 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     lesDesA(d10, adverse, () => get().jetValider('cascade'));
   };
   /** Un héros au Statut d'un conseiller, riche de `or` couronnes, portant `talents`. */
-  const beauParleur = (v: Partial<EtatDeVille>, { g = ELU, or = 20, talents = [], sac = [] }: { g?: Gouvernement; or?: number; sac?: string[]; talents?: { talentId: string; times: number }[] } = {}) =>
+  const beauParleur = (v: Partial<EtatDeVille>, { g = ELU, or = 20, talents = [], sac = [] }: { g?: Gouvernement; or?: number; sac?: string[]; talents?: { id: string; times: number }[] } = {}) =>
     ville(g, v, { heros: { career: 'marchand', careerLevel: 2, or, talents, sac } });
   const orDe = (o: PartieAuGroupe) => toBrass(bourseOf(etat(o).party[0]));
 
   it('soudoyée, une voix dit son prix, plus cher quand l’issue la dessert, et le Suborneur le rabat ; payée, elle soutient (LDB 09 l.539 ; DSLF 096 l.7-18)', () => {
     const DEUX: Gouvernement = { ...ELU, sieges: [...ELU.sieges, { id: 'octroi', label: 'L’octroi', penchants: { impot: 2 } }, { id: 'chapitre', label: 'Le chapitre', poids: 3, penchants: { foi: 2 } }] };
-    const verse = (voix: string, talents: { talentId: string; times: number }[] = []) => {
+    const verse = (voix: string, talents: { id: string; times: number }[] = []) => {
       const o = beauParleur({ affaires }, { g: DEUX, talents });
       return fermer(o, () => {
         const avant = orDe(o);
@@ -297,7 +297,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     expect(verse('temple'), 'trois dés à 5 pistoles, modéré, pliable : fois 3').toBe(15 * 12 * 3);
     expect(verse('octroi'), 'l’impôt bas dessert l’octroi : grave, fois 5').toBe(15 * 12 * 5);
     expect(verse('chapitre'), 'trois voix d’un bloc : la majorité des siens, deux fois le prix').toBe(15 * 12 * 3 * 2);
-    expect(verse('temple', [{ talentId: 'suborneur', times: 2 }])).toBe(15 * 12 * 3 * 0.8);
+    expect(verse('temple', [{ id: 'suborneur', times: 2 }])).toBe(15 * 12 * 3 * 0.8);
   });
 
   /** Le seuil du discours de l'élu devant le conseil `g`. */
@@ -388,7 +388,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   });
 
   it('au cœur 5e, le Suborneur est dispensé du Test, et toute salle s’oppose de son Calme (CRB 021 l.93 ; CRB 028 l.36)', () => {
-    const o = beauParleur({ affaires }, { talents: [{ talentId: 'suborneur', times: 1 }] }), muette = beauParleur({ affaires }, { g: { ...ELU, sieges: ELU.sieges.map(({ penchants: _p, ...x }) => x) } });
+    const o = beauParleur({ affaires }, { talents: [{ id: 'suborneur', times: 1 }] }), muette = beauParleur({ affaires }, { g: { ...ELU, sieges: ELU.sieges.map(({ penchants: _p, ...x }) => x) } });
     const discours = { deliberation: IMPOT, voix: null, issue: 'impot-bas', facon: 'discours' } as const;
     fermer(muette, () => fermer(o, () => {
       const [elu] = etat(o).party, au5e = { ...etat(muette), catalogue: CAT_5E };
@@ -420,7 +420,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     ['cooperatif', 'charme', 'mendiant', 1], ['cooperatif', 'charme', 'marchand', 0],
     ['noblesse', 'charme', 'mendiant', 1], ['noblesse', 'charme', 'marchand', 0], ['noblesse', 'subornation', 'mendiant', 0],
   ] as const)('%s, « %s » d’un %s devant une voix : %i DR (LDB 10 l.259, l.409, l.457, l.822-824)', (talentId, facon, career, apport) => {
-    const dr = (talents: { talentId: string; times: number }[]) => {
+    const dr = (talents: { id: string; times: number }[]) => {
       const o = ville(ELU, { affaires }, { heros: { career, careerLevel: 2, or: 20, talents } });
       return fermer(o, () => {
         lesDesA(5, 96, () => auSiege(o, 'peserSurUneVoix', [groupeDe(o), 'elu', IMPOT, 'temple', 'impot-bas', facon]));
@@ -430,7 +430,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
         return (etapeCourante(() => etat(o)).result as CascadeRoll).sl;
       });
     };
-    expect(dr([{ talentId, times: 1 }]) - dr([])).toBe(apport);
+    expect(dr([{ id: talentId, times: 1 }]) - dr([])).toBe(apport);
   });
 
   it('la salle démasque moins bien un visage difforme, qui ne change rien à un discours (EDOC 084 l.65)', () => {
@@ -444,7 +444,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   });
 
   it('un mensonge gagne la voix ; démasqué, la rend hostile ; le Menteur n’a personne contre lui (CRB 028 l.38 ; LDB 10 l.792)', () => {
-    const essai = (de: number, talents: { talentId: string; times: number }[] = [], adverse = 96) => {
+    const essai = (de: number, talents: { id: string; times: number }[] = [], adverse = 96) => {
       const o = beauParleur({ affaires }, { talents });
       return fermer(o, () => {
         const contre = oppositionAuConseil(etat(o), A, ELU, etat(o).party[0], { deliberation: IMPOT, voix: 'temple', issue: 'impot-bas', facon: 'mensonge' });
@@ -455,7 +455,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     };
     expect(essai(2)).toEqual([45, 'impot-bas', 0]);
     expect(essai(99)).toEqual([45, null, 4]);
-    expect(essai(2, [{ talentId: 'menteur', times: 1 }])[0]).toBeNull();
+    expect(essai(2, [{ id: 'menteur', times: 1 }])[0]).toBeNull();
   });
 
   it('le Nectar de véracité oppose sa garde de Calme au mensonge, et à lui seul ; ratée, le mensonge est démasqué (VDM 75 l.391)', () => {
@@ -481,14 +481,14 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
 
   it('un discours gagne les voix les moins lasses, au Bonus de Sociabilité et au DR, que l’Orateur multiplie ; stupéfiant d’échec, il retourne la salle (LDB 09 l.91-93)', () => {
     const FOULE: Gouvernement = { label: 'Conseil', sieges: Array.from({ length: 30 }, (_, i) => ({ id: `s${i}`, label: `Siège ${i}`, ...(i ? {} : { penchants: { impot: 2 } }) })) };
-    const essai = (de: number, { talents, tentatives = { s1: 1, s2: 4 }, adverse }: { talents?: { talentId: string; times: number }[]; tentatives?: Record<string, number>; adverse?: number } = {}) => {
+    const essai = (de: number, { talents, tentatives = { s1: 1, s2: 4 }, adverse }: { talents?: { id: string; times: number }[]; tentatives?: Record<string, number>; adverse?: number } = {}) => {
       const o = beauParleur({ affaires, tentatives }, { g: FOULE, ...(talents ? { talents } : {}) });
       return fermer(o, () => {
         auDe(o, 'parlerAuConseil', [IMPOT, 'impot-bas'], { de, ...(adverse ? { adverse } : {}) });
         return { dites: Object.keys(etat(o).villes[A].affaires![IMPOT].dites ?? {}), tentatives: etat(o).villes[A].tentatives! };
       });
     };
-    const reussi = essai(40), orateur = essai(40, { talents: [{ talentId: 'orateur', times: 1 }] });
+    const reussi = essai(40), orateur = essai(40, { talents: [{ id: 'orateur', times: 1 }] });
     const rate = essai(100, { adverse: 1, tentatives: Object.fromEntries(FOULE.sieges.map((x) => [x.id, 2])) });
     expect(reussi.dites.length).toBeGreaterThanOrEqual(3);
     expect(reussi.dites).toEqual(Array.from({ length: reussi.dites.length }, (_, i) => `s${i + 3}`));

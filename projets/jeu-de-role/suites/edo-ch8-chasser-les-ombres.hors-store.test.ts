@@ -131,7 +131,7 @@ describe('la place des Dieux et la Fosse (EDO, pages 82 et 83)', () => {
 
   it('un autel répond une fois par jour, et la première vision vaut 5 PX', () => {
     enquete(DIEUX, 1, 10);
-    banc.setState((s) => ({ party: s.party.map((h, i) => (i ? h : { ...h, talents: [...h.talents, { talentId: 'visions-sacrees', times: 1 }] })) }));
+    banc.setState((s) => ({ party: s.party.map((h, i) => (i ? h : { ...h, talents: [...h.talents, { id: 'visions-sacrees', times: 1 }] })) }));
     const avant = px();
     toucher('autel-de-sigmar-sur-la-place', 'prier'); repondre('vision');
     expect([dialogue(), gagnes(avant), su('vision')]).toEqual(['edo-ch8-message-sigmar', [5, 5], true]); ferme();

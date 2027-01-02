@@ -18,23 +18,23 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "affable",
+    "id": "affable",
     "times": 1
    },
    {
-    "talentId": "destinee",
+    "id": "destinee",
     "times": 1
    },
    {
-    "talentId": "sixieme-sens",
+    "id": "sixieme-sens",
     "times": 1
    },
    {
-    "talentId": "reflexes-foudroyants",
+    "id": "reflexes-foudroyants",
     "times": 1
    },
    {
-    "talentId": "perspicace",
+    "id": "perspicace",
     "times": 1
    }
   ],
@@ -170,29 +170,29 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "destinee",
+    "id": "destinee",
     "times": 1
    },
    {
-    "talentId": "savoir-vivre",
+    "id": "savoir-vivre",
     "spec": "guildes",
     "times": 1
    },
    {
-    "talentId": "maitre-artisan",
+    "id": "maitre-artisan",
     "spec": "explosifs",
     "times": 1
    },
    {
-    "talentId": "bonnes-jambes",
+    "id": "bonnes-jambes",
     "times": 1
    },
    {
-    "talentId": "tireur-de-precision",
+    "id": "tireur-de-precision",
     "times": 1
    },
    {
-    "talentId": "maitre-artisan",
+    "id": "maitre-artisan",
     "spec": "forgeron",
     "times": 1
    }
@@ -329,31 +329,31 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "costaud",
+    "id": "costaud",
     "times": 1
    },
    {
-    "talentId": "obstine",
+    "id": "obstine",
     "times": 1
    },
    {
-    "talentId": "impitoyable",
+    "id": "impitoyable",
     "times": 1
    },
    {
-    "talentId": "resistance-a-la-magie",
+    "id": "resistance-a-la-magie",
     "times": 1
    },
    {
-    "talentId": "vision-nocturne",
+    "id": "vision-nocturne",
     "times": 1
    },
    {
-    "talentId": "tres-fort",
+    "id": "tres-fort",
     "times": 1
    },
    {
-    "talentId": "maitre-artisan",
+    "id": "maitre-artisan",
     "spec": "brasseur",
     "times": 1
    }
@@ -479,27 +479,27 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "perspicace",
+    "id": "perspicace",
     "times": 1
    },
    {
-    "talentId": "destinee",
+    "id": "destinee",
     "times": 1
    },
    {
-    "talentId": "sens-de-l-orientation",
+    "id": "sens-de-l-orientation",
     "times": 1
    },
    {
-    "talentId": "doigts-de-fee",
+    "id": "doigts-de-fee",
     "times": 1
    },
    {
-    "talentId": "tres-fort",
+    "id": "tres-fort",
     "times": 1
    },
    {
-    "talentId": "magie-mineure",
+    "id": "magie-mineure",
     "times": 1,
     "sortsOfferts": 3
    }
@@ -635,28 +635,28 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "affable",
+    "id": "affable",
     "times": 1
    },
    {
-    "talentId": "destinee",
+    "id": "destinee",
     "times": 1
    },
    {
-    "talentId": "costaud",
+    "id": "costaud",
     "times": 1
    },
    {
-    "talentId": "doigts-de-fee",
+    "id": "doigts-de-fee",
     "times": 1
    },
    {
-    "talentId": "artiste",
+    "id": "artiste",
     "spec": "tissage",
     "times": 1
    },
    {
-    "talentId": "beni",
+    "id": "beni",
     "spec": "ulric",
     "times": 1
    }
@@ -799,34 +799,34 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "petit",
+    "id": "petit",
     "times": 1
    },
    {
-    "talentId": "resistance",
+    "id": "resistance",
     "spec": "corruption",
     "times": 1
    },
    {
-    "talentId": "sens-aiguise",
+    "id": "sens-aiguise",
     "spec": "gout",
     "times": 1
    },
    {
-    "talentId": "vision-nocturne",
+    "id": "vision-nocturne",
     "times": 1
    },
    {
-    "talentId": "maitre-artisan",
+    "id": "maitre-artisan",
     "spec": "tanneur",
     "times": 1
    },
    {
-    "talentId": "fuite",
+    "id": "fuite",
     "times": 1
    },
    {
-    "talentId": "lire-ecrire",
+    "id": "lire-ecrire",
     "times": 1
    }
   ],

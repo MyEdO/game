@@ -121,5 +121,5 @@ export function combatDeLElan(banc: Banc, scene: Scene, party: Combatant[], n: n
 }
 
 export function apprendre(c: Combatant, talentId: string): void {
-  c.talents = [...(c.talents ?? []), { talentId, times: 1 }];
+  c.talents = [...(c.talents ?? []), { id: talentId, times: 1 }];
 }

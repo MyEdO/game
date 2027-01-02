@@ -47,7 +47,7 @@ function interlude(careerId: string, prepare: (h: Combatant) => void = () => und
 }
 const lui = (banc: Banc) => banc.getState().party[0];
 const reste = (banc: Banc) => banc.getState().interlude!.perHero[lui(banc).id].left;
-const niveau = (h: Combatant, talentId: string) => effectiveTalents(h).filter((t) => t.talentId === talentId).reduce((n, t) => n + (t.times ?? 1), 0);
+const niveau = (h: Combatant, talentId: string) => effectiveTalents(h).filter((t) => t.id === talentId).reduce((n, t) => n + (t.times ?? 1), 0);
 
 describe('le Serment de Tueur (LSS 42 l.122-128)', () => {
   it('un Nain d’une autre Classe entre au premier Niveau, sans PX, pour une Activité ; il ne peut le redire', () => {
@@ -72,7 +72,7 @@ describe('le Serment de Tueur (LSS 42 l.122-128)', () => {
 describe('les Gardes de Grimnir (LSS 50 l.31-47)', () => {
   const tueur = (possede: boolean) => (h: Combatant) => {
     h.skills.push(...['theologie', 'runes'].map((spec) => ({ id: 'savoir', spec, characteristic: 'intelligence' as const, advances: 10 })));
-    h.talents = possede ? [{ talentId: TALENT, times: 1 }] : [];
+    h.talents = possede ? [{ id: TALENT, times: 1 }] : [];
   };
   const tatouer = (banc: Banc, issues: boolean[]) => {
     pratiquer(banc.getState, lui(banc).id, TATOUAGES.id);
@@ -139,6 +139,6 @@ describe('le feu-dragon (LSS 42 l.75-79)', () => {
       return refusDeLActivite(banc.getState(), id, FEU);
     };
     expect(sansLaboratoire([])).toMatchObject({ motif: 'accesReserve' });
-    expect(sansLaboratoire([{ talentId: 'concocter', times: 1 }])).toBeNull();
+    expect(sansLaboratoire([{ id: 'concocter', times: 1 }])).toBeNull();
   });
 });

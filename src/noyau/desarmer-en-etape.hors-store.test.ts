@@ -96,7 +96,7 @@ function armer(c: Combatant, cat: Catalogue, deuxMains = false): string {
 function duel(opts: { niveaux?: number; mainsPleines?: boolean; e?: Partial<Combatant>; h?: Partial<Combatant>; cat?: Catalogue } = {}): string {
   const cat = opts.cat ?? CAT;
   if (cat !== CAT) banc = ouvrirLeBanc({ catalogue: cat });
-  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: opts.niveaux === 0 ? [] : [{ talentId: TALENT, times: opts.niveaux ?? 1 }] as Combatant['talents'], ...opts.h });
+  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: opts.niveaux === 0 ? [] : [{ id: TALENT, times: opts.niveaux ?? 1 }] as Combatant['talents'], ...opts.h });
   const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
   Object.assign(H, { items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h' });
   if (opts.mainsPleines) armer(H, cat, true);
@@ -329,7 +329,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
 
   it('l’IA désarme par le verbe du joueur, l’arme au plus loin, dans la direction qui l’éloigne du porteur', () => {
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 } });
-    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ id: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
     const lame = armer(H, CAT);
     armer(E, CAT);
     engage(E, H);

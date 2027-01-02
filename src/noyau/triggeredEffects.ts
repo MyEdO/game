@@ -228,7 +228,7 @@ export function effectSourcesOf(
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme, weapon?.uid));
   // Un Talent pris sous plusieurs spécialisations ne déclenche ses effets qu'une fois, à son niveau total. HEPG 29 l.11
-  for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.talentId))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
+  for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.id))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 53-56) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans
   // `stacks`), donc dispatchés par la voie `effectsOf`/`applyTriggeredEffects` (≠ pool à pions des États).

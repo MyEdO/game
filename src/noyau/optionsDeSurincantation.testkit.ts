@@ -32,7 +32,7 @@ export function auCombat(...autres: { id: string; x: number; camp?: Combatant['c
     id: 'l', label: 'L', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(40),
     characteristics: { intelligence: 40, 'force-mentale': 30, sociabilite: 40, initiative: 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }, { id: 'priere', characteristic: 'sociabilite', advances: 45 }, { id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 60 }],
-    talents: ['morr', 'sigmar', 'rhya', 'taal', 'ranald', 'shallya', 'handrich', 'solkan'].map((spec) => ({ talentId: 'invocation', spec, times: 1 })),
+    talents: ['morr', 'sigmar', 'rhya', 'taal', 'ranald', 'shallya', 'handrich', 'solkan'].map((spec) => ({ id: 'invocation', spec, times: 1 })),
     spells: CAT['spells.json'].map((s) => s.id),
   } as Partial<Combatant>);
   const combatants = [lanceur, ...autres.map(({ id, x, camp = 'ennemis', plus }) =>

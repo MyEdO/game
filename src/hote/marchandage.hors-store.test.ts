@@ -45,7 +45,7 @@ function lire(etat: Jeu) {
 function marchand(valeur?: number) {
   setRule('test-bandes-auto', 'off');
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = [{ talentId: 'negociateur', times: 1 }];
+  h.talents = [{ id: 'negociateur', times: 1 }];
   h.skills = h.skills.filter(s => s.id !== 'marchandage');
   h.skills.push({ id: 'marchandage', advances: 45 } as (typeof h.skills)[number]);
   if (valeur !== undefined) h.skills[h.skills.length - 1].advances += valeur - testValue(h, { skill: { id: 'marchandage' } });

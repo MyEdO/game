@@ -28,7 +28,7 @@ const chars = { 'capacite-de-combat': 50, 'capacite-de-tir': 30, force: 45, endu
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'protectrice', value: 2 }] } as never;
 const SWORD: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as never;
 
-function setup(defenderTalents: { talentId: string; times: number }[]): { attacker: Combatant; defender: Combatant } {
+function setup(defenderTalents: { id: string; times: number }[]): { attacker: Combatant; defender: Combatant } {
   const defender = combattantDeTest({
     id: 'd1', label: 'Défenseur', camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: defenderTalents, traits: [], engagedWith: [], pos: { x: 1, y: 0 },
@@ -60,14 +60,14 @@ const adv = (id: string) => banc.getState().battle!.combatants.find((c) => c.id 
 describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.968)', () => {
   it('défense PERDUE au Bouclier + Porte-Bouclier 2 → le défenseur gagne 2 Avantages (consolation)', () => {
     seedBattleRng(7);
-    const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
+    const { attacker, defender } = setup([{ id: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(2); // +niveau, APRÈS la perte d'Avantage due à la Blessure
   });
 
   it('défense GAGNÉE au Bouclier → PAS de bonus Porte-Bouclier (juste le +1 normal, plus l’ancien double-compte)', () => {
     seedBattleRng(7);
-    const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
+    const { attacker, defender } = setup([{ id: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0],
       { ...loseWithShield, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur' }, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(1); // défense gagnée = +1 standard, aucun niveau de Bouclier ajouté
@@ -75,7 +75,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.968)', () => 
 
   it('défense PERDUE mais parade à l’ÉPÉE (pas un Bouclier) → aucune consolation', () => {
     seedBattleRng(7);
-    const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
+    const { attacker, defender } = setup([{ id: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0],
       { ...loseWithShield, parryWeapon: SWORD }, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(0);
@@ -91,7 +91,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.968)', () => 
   it('variante « Avantage de groupe » (Aux Armes) → pas de gain par-combattant (shieldAdvantageLevel = 0)', () => {
     seedBattleRng(7);
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
+    const { attacker, defender } = setup([{ id: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(0); // le gain va (ou non) à la réserve de camp, jamais au combattant
   });

@@ -56,7 +56,7 @@ const heros = (label: string, seed: number, valeur: number): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' } }, cat());
   return {
     ...h, characteristics: { ...h.characteristics, intelligence: valeur, 'force-mentale': valeur, initiative: valeur }, spells: [SORT],
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 8 }] as Combatant['skills'],
   };
 };
@@ -440,7 +440,7 @@ describe('l’Incantation', () => {
 
   it('une Prière se teste à Prière : elle ne gagne rien', () => {
     const maitre = poserLeMage(35);
-    banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: [...h.skills, { id: 'priere', characteristic: 'sociabilite', advances: 10 }] as Combatant['skills'], talents: [...h.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] } : h)) });
+    banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: [...h.skills, { id: 'priere', characteristic: 'sociabilite', advances: 10 }] as Combatant['skills'], talents: [...h.talents, { id: 'beni', spec: 'sigmar', times: 1 }] } : h)) });
     const { ligne } = incanter(maitre, 'benediction-de-courage');
     expect(ligne.target).toBe(ligne.base);
     expect([incantationEnCours(g())!.soutien, etape().candidats]).toEqual([undefined, undefined]);

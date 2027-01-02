@@ -222,8 +222,8 @@ describe('chaque champ de `gating`', () => {
 });
 
 it('`suppressTalents` « tous » : aucun Talent n’agit, puis tous reviennent (LDB 51 l.49)', () => {
-  lu('h1').talents = [{ talentId: 'chanceux', times: 1 }, { talentId: 'sixieme-sens', times: 1 }] as never;
-  const lire = () => effectiveTalents(lu('h1'), CAT).map((x) => x.talentId);
+  lu('h1').talents = [{ id: 'chanceux', times: 1 }, { id: 'sixieme-sens', times: 1 }] as never;
+  const lire = () => effectiveTalents(lu('h1'), CAT).map((x) => x.id);
   expect(lire()).toEqual(['chanceux', 'sixieme-sens']);
   lancer('sans-talent', 'h1');
   expect(lire()).toEqual([]);

@@ -25,7 +25,7 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
     id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 43, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [],
-    talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }],
+    talents: [{ id: 'resistance', spec: 'maladie', times: 1 }],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     fate: 2, fortune: 0,
     ...p,
@@ -41,13 +41,13 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1012-1016
   it('menace non couverte / talent absent / spec absente → indisponible', () => {
     expect(offertes(hero(), 'poison')).toEqual([]);
     expect(offertes(hero({ talents: [] }), 'maladie')).toEqual([]);
-    expect(offertes(hero({ talents: [{ talentId: 'resistance', times: 1 }] as never }), 'maladie')).toEqual([]);
+    expect(offertes(hero({ talents: [{ id: 'resistance', times: 1 }] as never }), 'maladie')).toEqual([]);
   });
 
   it('deux prises du talent (specs différentes) : chaque spec a SON usage', () => {
     const h = hero({ talents: [
-      { talentId: 'resistance', spec: 'maladie', times: 1 },
-      { talentId: 'resistance', spec: 'poison', times: 1 },
+      { id: 'resistance', spec: 'maladie', times: 1 },
+      { id: 'resistance', spec: 'poison', times: 1 },
     ] });
     prendreLUsageDeSeance(h, { id: 'resistance', spec: 'maladie' });
     expect(offertes(h, 'maladie')).toEqual([]); // consommée

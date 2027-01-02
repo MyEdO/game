@@ -803,7 +803,7 @@ export {
   type CreatorDraft,
 } from './creation/tiragesDuBrouillon';
 export { ilManqueUnDe, tiragesDeTalentAFaire } from './creation/brouillon';
-export { apercuDeLEngagement, auxDesDuPlan, type InitialisationDuRecrute } from './creation/engagement';
+export { apercuDeLEngagement, auxDesDuPlan, type ChoixDeLaRecrue, type InitialisationDuRecrute } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export {
   acquisDuBrouillon,

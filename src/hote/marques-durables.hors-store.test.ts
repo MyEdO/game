@@ -117,7 +117,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
   it('le tireur qui fait feu par Tir rapide à l’ouverture du Round perd son prochain tour au nom du talent qui le lui confère', () => {
     seedBattleRng(1);
     const { H, E } = duel();
-    E.talents = [{ talentId: TIR_RAPIDE, times: 1 }];
+    E.talents = [{ id: TIR_RAPIDE, times: 1 }];
     E.weapons = [{ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon];
     E.pos = { x: 3, y: 1 };
     franchirLeRound(banc, [H.id, E.id]);
@@ -128,7 +128,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
 
   it('le héros qui fait feu par Tir rapide perd son prochain tour au nom du talent qui le lui confère', () => {
     const { H, E } = duel();
-    H.talents = [{ talentId: TIR_RAPIDE, times: 1 }];
+    H.talents = [{ id: TIR_RAPIDE, times: 1 }];
     H.weapons = [{ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon];
     E.pos = { x: 3, y: 1 };
     franchirLeRound(banc, [E.id, H.id]);

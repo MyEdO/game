@@ -54,7 +54,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   it('Assaut féroce (onHit) : une touche du héros déclenche UNE attaque supplémentaire (1/Round)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(H.id), acted: false }, ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } }) });
     banc.getState().jetValider('cascade');
@@ -71,7 +71,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   function aSonTour(elan: number, times = 1, bataille: Partial<BattleState> = {}) {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times }];
+    H.talents = [...(H.talents ?? []), { id: 'assaut-feroce', times }];
     poserLElan(H, elan);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: true, ...bataille } });
@@ -132,7 +132,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
     expect(loup().camp).toBe('groupe');
     expect(loup().advantage).toBe(2);
-    loup().talents = [...(loup().talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    loup().talents = [...(loup().talents ?? []), { id: 'assaut-feroce', times: 1 }];
     loup().pos = { x: 11, y: 11 };
     resolveFreeAttacks(banc.getState, banc.setState, loup(), 'onHit', E, { attackType: 'melee' });
     driveChoice('avantage');
@@ -162,7 +162,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   it('Frappe réactive (onCharged) : héros MANUEL → modale de CHOIX puis Test d’Init INFLUENÇABLE ; succès → riposte', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     H.characteristics.initiative = 99; // Test d'Initiative Intermédiaire quasi-garanti
 
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
@@ -183,7 +183,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   it('Frappe réactive d’un Frénétique tenu : sa fenêtre ne prend ni l’Action ni la gratuite d’Arme de la Frénésie (LDB 21 l.33 ; #1474)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     H.characteristics.initiative = 99;
     H.psychState = [{ type: 'frenesie' }];
     const prise = banc.getState().battle!.acted;
@@ -199,7 +199,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
   it('Frappe réactive : « Renoncer » → aucune riposte (décision opt-in respectée)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
     driveChoice('non');
     expect(banc.getState().pendingCascade).toBeNull(); // pas de Test d'Init
@@ -210,7 +210,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     H.characteristics.initiative = 99; // Test d'Initiative quasi-garanti
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
     // Cadence auto : choix + Test d'Init inline. Graine 2 : la riposte rate sur un double (88) → sa

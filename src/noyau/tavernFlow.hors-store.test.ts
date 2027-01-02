@@ -865,7 +865,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : ôter `specials` de l'entrée (`tavernGames.json`). */
   it('Impératrice écarlate : le Talent Tour des souvenirs rend le Test Facile pour son seul porteur (NADJ 68 l.9)', () => {
     const [a, b] = attables([100, 100]);
-    banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { talentId: 'tour-des-souvenirs', times: 1 }] }, b] });
+    banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { id: 'tour-des-souvenirs', times: 1 }] }, b] });
     defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     expect(courante()!.participants!.map((r) => r.difficulty)).toEqual(['facile', 'accessible']);
   });

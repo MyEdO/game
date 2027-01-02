@@ -104,12 +104,12 @@ describe('Talents et hors carrière (CRB 045 l.58-60 ; CRB 018 l.67-73)', () => 
     banc.getState().acheterLeTalent(lu().id, { id: 'chat-de-gouttiere' });
     expect(lu().xp).toBe(100_000 - 100);
     banc.getState().acheterLeTalent(lu().id, { id: 'chat-de-gouttiere' });
-    expect(lu().talents.find((t) => t.talentId === 'chat-de-gouttiere')!.times).toBe(2);
+    expect(lu().talents.find((t) => t.id === 'chat-de-gouttiere')!.times).toBe(2);
     expect(lu().xp).toBe(100_000 - 200);
   });
   it('au niveau 2, un Talent du niveau 1 s’achète en 5e, pas en 4e', () => {
     const niveau2 = (p?: '5e') => ({ ...voleur(p), careerLevel: 2 });
-    const tient = (h: Combatant) => h.talents.some((t) => t.talentId === 'chat-de-gouttiere');
+    const tient = (h: Combatant) => h.talents.some((t) => t.id === 'chat-de-gouttiere');
     const cinq = banc5e(niveau2('5e'));
     cinq.banc.getState().acheterLeTalent(cinq.lu().id, { id: 'chat-de-gouttiere' });
     expect(tient(cinq.lu())).toBe(true);
@@ -129,7 +129,7 @@ describe('Talents et hors carrière (CRB 045 l.58-60 ; CRB 018 l.67-73)', () => 
     expect(lu().skills.find((s) => s.id === 'crochetage')!.advances).toBe(0);
     expect(buildAdvancementView(banc.getState(), lu()).skills.find((s) => s.skill.id === 'crochetage')!.refus).not.toBeNull();
     banc.getState().acheterLeTalent(lu().id, { id: 'discret' });
-    expect(lu().talents.some((t) => t.talentId === 'discret')).toBe(false);
+    expect(lu().talents.some((t) => t.id === 'discret')).toBe(false);
     expect(lu().xp).toBe(100_000 - 350);
   });
   it('les règles optionnelles mentor et saut de niveau du LDB ne touchent pas un héros 5e', () => {
@@ -285,13 +285,13 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
   it('Apprentissage : premier niveau d’un Talent absent, tuteur 4d10 pistoles (posé à 4), sans Test', () => {
     const { banc, lu, argent } = interlude(voleur('5e'));
     const appris = learnableTalents(lu());
-    expect(appris.some((o) => lu().talents.some((t) => t.talentId === o.id))).toBe(false);
+    expect(appris.some((o) => lu().talents.some((t) => t.id === o.id))).toBe(false);
     const o = appris[0];
     expect(o.xpCost).toBe(100);
     const avant = argent();
     pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: cleDuTalentAApprendre(o), tuteur: 4 });
     expect(activiteOuverte(banc.getState()), 'aucun Test ne s’ouvre').toBeNull();
-    expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
+    expect(lu().talents.find((t) => t.id === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);
     expect(avant - argent()).toBe(4 * PA_PER_SC);
   });

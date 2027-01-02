@@ -12,7 +12,7 @@ const CARRIERE = 'carriere-de-fixture';
 const cat = catalogueAvec({
   'talents.json': [{ id: VOYAGEUR, type: 'talents', label: 'Voyageur', source: sourceDuCoeur('4e'), max: 1, test: null, passive: [{ op: 'grantCareerSkill', remise: 5, skill: { id: 'savoir', choix: { groupe: 'region' } } }] }],
 } as never);
-const voyageur = (): Combatant => combattantDeTest({ id: 'h', camp: 'groupe', talents: [{ talentId: VOYAGEUR, times: 1 }] });
+const voyageur = (): Combatant => combattantDeTest({ id: 'h', camp: 'groupe', talents: [{ id: VOYAGEUR, times: 1 }] });
 const emplacement = (spec: string): CareerSlot => ({ key: `1:skill:0:${spec}`, niveau: 1, kind: 'skill', entry: spec, needsChoice: false, options: [{ label: 'Savoir', optionId: 'savoir', spec, wildcard: false }] });
 /** Le statut et la remise de chaque Savoir de `specs` pour `h`, sa Carrière offrant ceux d'`offerts`. */
 const lire = (h: Combatant, offerts: string[], ...specs: string[]) =>

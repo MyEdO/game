@@ -156,7 +156,7 @@ it('5e : l’échec imposé par la langue amputée l’emporte (CRB 038 l.302)',
 });
 
 it('5e : Résistance (Magie) ne se dépense pas sur un Test réussi d’office, et emporte toujours un Test d’Endurance (CRB 021 l.514)', () => {
-  const c = combattantDeTest({ id: 'p', camp: 'neutre', traits: [{ id: 'fabrique' }], talents: [{ talentId: 'resistance', spec: 'magie', times: 1 }] });
+  const c = combattantDeTest({ id: 'p', camp: 'neutre', traits: [{ id: 'fabrique' }], talents: [{ id: 'resistance', spec: 'magie', times: 1 }] });
   const banc = ouvrir('5e', c);
   const usages = () => banc.getState().party[0].usagesDeSeance;
   const soc = jeter('5e', c, { characteristic: 'sociabilite' }, 99, 'magie');

@@ -359,7 +359,7 @@ export const DONS_TUS = 'dons-tus';
 
 /** Les Traits et les Talents de `c` se taisent le temps de ses frappes nues ; la clôture `rendreLesDons` les lui rend. TOS 28 l.73 */
 export function taireLesDons(c: Combatant, label: string, cat: Catalogue): void {
-  const dons = [...(c.traits ?? []).map(({ id }) => ({ category: 'traits' as const, id })), ...effectiveTalents(c, cat).map(({ talentId }) => ({ category: 'talents' as const, id: talentId }))];
+  const dons = [...(c.traits ?? []).map(({ id }) => ({ category: 'traits' as const, id })), ...effectiveTalents(c, cat).map(({ id: talentId }) => ({ category: 'talents' as const, id: talentId }))];
   for (const don of dons) suspendSource(c, don, { scale: 'rounds', left: 1 }, label, `${DONS_TUS}-${don.category}-${don.id}`);
 }
 /** Le genre d'étape où un frappeur choisit le corps qu'il frappe, ou renonce à la frappe qui prendrait son Action. SWC 05 l.141 */

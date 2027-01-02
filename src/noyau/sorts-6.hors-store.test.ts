@@ -69,7 +69,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
@@ -244,7 +244,7 @@ describe('Morr', () => {
 
 describe('les serviteurs divins', () => {
   it.each([['oeil-de-l-aigle', 'aigle-spectral'], ['yeux-de-chat', 'chats-domestiques']])('%s : le lanceur voit par lui seul, ses Talents des sens éteints, le temps du Miracle', (id, creature) => {
-    const b = ouvrir('4e', [mage({ talents: [{ talentId: 'vision-nocturne', times: 1 }] as never }), pion('e', 'ennemis', 20)]);
+    const b = ouvrir('4e', [mage({ talents: [{ id: 'vision-nocturne', times: 1 }] as never }), pion('e', 'ennemis', 20)]);
     lancer(b, id);
     const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
     expect([envoye.creatureId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
@@ -393,7 +393,7 @@ describe('Sigmar et Taal', () => {
     const touches = ['mage', 'h', 'gob', 'e'].filter((x) => evalCondition(cible.affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b)));
     expect(touches).toEqual(['h']);
     lancer(b, 'flambeau-de-vertu', { sur: touches });
-    expect([stacks(lu(b, 'h'), 'brise'), lu(b, 'h').activeEffects!.flatMap((e) => e.grantedTalent?.talentId ?? [])]).toEqual([0, ['sans-peur']]);
+    expect([stacks(lu(b, 'h'), 'brise'), lu(b, 'h').activeEffects!.flatMap((e) => e.grantedTalent?.id ?? [])]).toEqual([0, ['sans-peur']]);
     expect(lu(b, 'mage').activeEffects!.flatMap((e) => e.passive ?? [])).toContainEqual({ op: 'peurInspiree', indice: 1, groupes: ['peau-verte'] });
   });
   it('Bondissant comme un cerf : l’Athlétisme pour sauter ne descend pas sous 0 DR, une autre Athlétisme si', () => {

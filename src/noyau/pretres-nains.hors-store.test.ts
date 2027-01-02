@@ -54,7 +54,7 @@ it('un Initié de la Forge progresse, devient Prêtre et apprend plusieurs runes
   const vue = () => buildAdvancementView(banc.getState(), lui());
   const cible = () => vue().targets.find((x) => x.id === 'pretre-de-la-forge-2')!;
   banc.actions.acheterLeTalent(id, { id: ORDINAIRE, spec: 'rune-d-alarme' });
-  expect(lui().talents.some((x) => x.talentId === ORDINAIRE), 'le Niveau 1 n’enseigne aucune rune').toBe(false);
+  expect(lui().talents.some((x) => x.id === ORDINAIRE), 'le Niveau 1 n’enseigne aucune rune').toBe(false);
   expect(vue().completed).toBe(false);
   expect([auTuteur(lui(), ORDINAIRE), auTuteur(lui(), MAITRESSE)], 'apprenti dès le Niveau 1 : un tuteur les enseigne toutes (DPG 32 l.17)').toEqual([toutes(ORDINAIRE), toutes(MAITRESSE)]);
   expect([auTuteur(nain('soldat'), ORDINAIRE), auTuteur(nain('soldat'), MAITRESSE)], 'un nain sans le métier n’en apprend aucune').toEqual([[], []]);
@@ -70,7 +70,7 @@ it('un Initié de la Forge progresse, devient Prêtre et apprend plusieurs runes
   expect(lui()).toMatchObject({ career: 'pretre-de-la-forge', careerLevel: 2 });
 
   for (const spec of ['rune-d-alarme', 'rune-de-fer', 'rune-de-bravoure']) banc.actions.acheterLeTalent(id, { id: ORDINAIRE, spec });
-  expect(lui().talents.filter((x) => x.talentId === ORDINAIRE).map((x) => x.spec)).toEqual(['rune-d-alarme', 'rune-de-bravoure']);
+  expect(lui().talents.filter((x) => x.id === ORDINAIRE).map((x) => x.spec)).toEqual(['rune-d-alarme', 'rune-de-bravoure']);
   expect(auTuteur(lui(), ORDINAIRE), 'celles de son Niveau s’achètent, les autres restent au tuteur').toEqual(toutes(ORDINAIRE).filter((r) => !duGenre(ORDINAIRE, 'rune-de-protection').includes(r)));
 });
 

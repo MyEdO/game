@@ -111,7 +111,7 @@ describe('Langue préhensile : la suite que la créature choisit après la touch
   it.each([[['nain'], [30, 1, true]], [['humain'], [expect.any(Number), 0, false]]])('l’IA prêtre de Sigmar, devant %j : elle garde la cible que son dieu protège, sans la frapper (LDB 40 l.25-31)', (groups, attendu) => {
     const cible = combattant('h', 'groupe', 5, { groups } as never);
     projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
-    toucher(combattant('e', 'ennemis', 4, { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
+    toucher(combattant('e', 'ennemis', 4, { talents: [{ id: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
     draineCascade(banc.getState);
     expect([vif('h').wounds.current, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual(attendu);
   });

@@ -152,7 +152,7 @@ describe('Distraire (LDB 10 l.362) — le distrait ne génère plus d’Avantage
 const RENVERSE: AttackResult['issue'] = { genre: 'renversement', attaquant: dataLabel('h1'), cible: dataLabel('e1') };
 
 describe('Renversement (variante AA 86 l.87-93) — vole 1 dans la réserve adverse', () => {
-  const renverseur = (): Combatant => mk('h1', 'groupe', { talents: [{ talentId: 'renversement', times: 1 }] } as Partial<Combatant>);
+  const renverseur = (): Combatant => mk('h1', 'groupe', { talents: [{ id: 'renversement', times: 1 }] } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
   const gagne = { advantageTo: 'attaquant' as const, hit: true, issue: RENVERSE };
 
@@ -195,7 +195,7 @@ it('arme sans Avantage : sa touche n’en génère pas, le tireur n’en a donc 
 
 describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distraire bloque le vol', () => {
   const renverseur = (over: Partial<Combatant> = {}): Combatant =>
-    mk('h1', 'groupe', { talents: [{ talentId: 'renversement', times: 1 }], ...over } as Partial<Combatant>);
+    mk('h1', 'groupe', { talents: [{ id: 'renversement', times: 1 }], ...over } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
   const gagne = { advantageTo: 'attaquant' as const, hit: true, issue: RENVERSE };
 
@@ -416,7 +416,7 @@ describe('startAdvantagePools — marqueurs de rencontre (Menace/Manœuvrabilit�
 
 describe('Renversement sans Dégât (LDB 10 l.1008 ; AA 86 l.93 ; #4801)', () => {
   const porteur = (id: string, camp: 'groupe' | 'ennemis', avantage: number): Combatant =>
-    mk(id, camp, { talents: [{ talentId: 'renversement', times: 1 }], advantage: elanFixe(avantage) } as Partial<Combatant>);
+    mk(id, camp, { talents: [{ id: 'renversement', times: 1 }], advantage: elanFixe(avantage) } as Partial<Combatant>);
   const melee = { type: 'melee', label: 'Épée' } as Weapon;
   const jouer = (phase: 'touche' | 'apresCoup', res: Parameters<typeof avantageDuCoup>[1], attaquant: Combatant, cible: Combatant, frappeEnRetour = false) => {
     const { get, battle } = makeGet([attaquant, cible], { groupe: 1, ennemis: 2 });

@@ -68,7 +68,7 @@ function duel(...domaines: string[]) {
   const mage = combatants.find((c) => c.camp === 'groupe')!;
   const [cible, ...autres] = combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
-  mage.talents = domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
+  mage.talents = domaines.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 }));
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 11, y: 10 };
   poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
@@ -223,7 +223,7 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
   function focaliser(domaine: string, de: number, enMer: boolean) {
     banc = ouvrirLeBanc({ desFixes: true });
     const mage = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1 });
-    mage.talents = [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+    mage.talents = [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }];
     mage.characteristics['force-mentale'] = 60;
     mage.skills = [{ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 }];
     mage.spells = ['carreau'];
@@ -282,7 +282,7 @@ describe('le composant d’un sort commun', () => {
   it('coûte le NI en sous de cuivre à un Sorcier dissident, en pistoles d’argent à un autre (LDB 49 l.5 ; LDB 46 l.116)', () => {
     const cout = (domaine: string) => {
       const mage = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
-      mage.talents = [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+      mage.talents = [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }];
       const avant = { ...withBourseMoney(mage, toMoney({ gold: 100 }), idsDeTest), spells: ['carreau'] };
       banc.setState({ party: [avant] });
       banc.getState().acheterLaComposante(avant.id, 'carreau');

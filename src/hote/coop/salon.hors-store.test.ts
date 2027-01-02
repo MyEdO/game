@@ -172,7 +172,7 @@ describe('salon — l’hôte', () => {
     const ws = await hoteAvecUnInvite(appliquer);
     const { ally } = poserLeCombat(banc.setState, { turn: -1, round: 2 });
     ally.fortune = 1;
-    ally.talents = [{ talentId: 'tir-rapide', times: 1 }];
+    ally.talents = [{ id: 'tir-rapide', times: 1 }];
     ally.weapons = [armeDeTest('arc')];
     banc.setState({
       pendingRoundStart: { round: 2 },

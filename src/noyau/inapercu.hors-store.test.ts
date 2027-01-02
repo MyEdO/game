@@ -345,7 +345,7 @@ describe('se cacher', () => {
 
   it.each([[['h1'], 'h2'], [['h1', 'h2'], undefined]] as const)('le Tir rapide de l’IA passe les invisibles %j et vise %s', (invisibles, vise) => {
     const arc = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [], range: 50 } as unknown as Weapon;
-    Object.assign(lu(e1), { weapons: [arc], pos: { x: 15, y: 11 }, talents: [{ talentId: 'tir-rapide', times: 1 }] });
+    Object.assign(lu(e1), { weapons: [arc], pos: { x: 15, y: 11 }, talents: [{ id: 'tir-rapide', times: 1 }] });
     banc.setState({ battle: { ...s().battle!, order: [e1, ...s().battle!.order.filter((id) => id !== e1)], turn: 0 } });
     for (const id of invisibles) poserSur(id, INVISIBLE);
     runPreemptShots(banc.getState, banc.setState);

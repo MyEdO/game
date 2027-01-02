@@ -28,9 +28,9 @@ const sous = (coeur: Coeur) => catalogueAvec({ 'symptoms.json': [SYMPTOME] }, { 
 const maladie = (phase: Disease['phase']): Disease =>
   ({ id: 'maladie-de-fixture', phase, minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME.id }] });
 const possede = (coeur: Coeur, phase: Disease['phase'], suspendu = false): boolean => {
-  const c = combattantDeTest({ talents: [{ talentId: TALENT, spec: 'Vue', times: 1 }], diseases: [maladie(phase)] });
+  const c = combattantDeTest({ talents: [{ id: TALENT, spec: 'Vue', times: 1 }], diseases: [maladie(phase)] });
   if (suspendu) suspendSymptom(c, SYMPTOME.id, { scale: 'rounds', left: 3 }, 'Remède');
-  return effectiveTalents(c, sous(coeur)).some((t) => t.talentId === TALENT);
+  return effectiveTalents(c, sous(coeur)).some((t) => t.id === TALENT);
 };
 
 describe('Talents suspendus par un symptôme déclaré (CRB 039 l.187)', () => {
@@ -60,8 +60,8 @@ describe('un Talent octroyé qui s’ajoute (`grantTalent.sAjoute`, DPG 34 l.45)
   });
   const niveau = (qualite: string, n: number, propres: number): number | undefined => {
     const bague = { uid: 'bague', label: 'Bague', kind: 'misc' as const, enc: 0, equipped: true, qualities: Array.from({ length: n }, () => ({ id: qualite })) };
-    const c = combattantDeTest({ items: [bague], talents: propres ? [{ talentId: PLAFONNE, times: propres }] : [] });
-    return effectiveTalents(c, avec).find((t) => t.talentId === PLAFONNE)?.times;
+    const c = combattantDeTest({ items: [bague], talents: propres ? [{ id: PLAFONNE, times: propres }] : [] });
+    return effectiveTalents(c, avec).find((t) => t.id === PLAFONNE)?.times;
   };
   it('chaque exemplaire donne un Niveau de plus, au-delà du Maxi', () => {
     expect([niveau('ajoute-7464', 1, 0), niveau('ajoute-7464', 3, 0), niveau('ajoute-7464', 2, 2)]).toEqual([1, 3, 4]);

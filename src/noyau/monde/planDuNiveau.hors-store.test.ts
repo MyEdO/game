@@ -61,7 +61,7 @@ const chasseur = (procedure: CleDeProgression): Combatant => buildHero(
   fabriqueLocale('n1'),
 );
 
-const aLeTalent = (c: Combatant, id: string) => c.talents.some((t) => t.talentId === id);
+const aLeTalent = (c: Combatant, id: string) => c.talents.some((t) => t.id === id);
 
 /** La fabrique des ids des objets remis hors partie. */
 const IDS = fabriqueLocale('p');
@@ -263,11 +263,11 @@ describe('plans de carrière livrés', () => {
     const c = buildHero(brouillonAuxJets(talent === 'défaut' ? d : withCareerTalent(d, talent === 'hors du plan' ? horsDuPlan() : talent), 'presentation'), fabriqueLocale('n1'));
     return id === undefined ? c : { ...c, id };
   };
-  const possede = (c: Combatant, ref: { id: string; spec?: string }) => c.talents.some((t) => refCouvre(ref, { id: t.talentId, spec: t.spec }));
+  const possede = (c: Combatant, ref: { id: string; spec?: string }) => c.talents.some((t) => refCouvre(ref, { id: t.id, spec: t.spec }));
   /** Le pas `p` du plan est-il atteint chez `c` ? */
   const atteint = (c: Combatant, { achat, cible }: ReturnType<typeof pasDuPlan>[number]): boolean => {
     switch (achat.genre) {
-      case 'talent': return c.talents.filter((t) => refCouvre(achat.ref, { id: t.talentId, spec: t.spec })).reduce((n, t) => n + t.times, 0) >= cible;
+      case 'talent': return c.talents.filter((t) => refCouvre(achat.ref, { id: t.id, spec: t.spec })).reduce((n, t) => n + t.times, 0) >= cible;
       case 'sort': return (c.spells ?? []).includes(achat.id);
       case 'competence': return c.skills.some((s) => refCouvre(achat.ref, s) && s.advances >= cible);
       case 'carac': return pointsDe(c, { genre: 'carac', id: achat.id }) >= cible;
@@ -309,7 +309,7 @@ describe('plans de carrière livrés', () => {
       const ecarts: string[] = [];
       for (let k = 0; k < 8; k++) {
         const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan', `heros-${k}`), 3, IDS, sourceDeLaGraine);
-        const specDe = (id: string) => porte.talents.find((t) => t.talentId === id)?.spec;
+        const specDe = (id: string) => porte.talents.find((t) => t.id === id)?.spec;
         const dieu = specDe('beni');
         if (!dieu || specDe('invocation') !== dieu) ecarts.push(`heros-${k} : Béni ${dieu}, Invocation ${specDe('invocation')}`);
         if (!(porte.spells ?? []).some((id) => (entreeDe('gods', dieu ?? '', catalogueDuProcessus())?.miracles as readonly string[] | undefined)?.includes(id))) ecarts.push(`heros-${k} : aucun Miracle de ${dieu}`);
@@ -338,7 +338,7 @@ describe('plans de carrière livrés', () => {
 
     it('un héros qui la tient de sa création ne rachète ni elle ni un sort gratuit', () => {
       const c = recrue(plan, '4e', { id: magie });
-      expect(c.talents.some((t) => t.talentId === magie)).toBe(true);
+      expect(c.talents.some((t) => t.id === magie)).toBe(true);
       const etapes = planDuNiveau(c, sourceDeLaGraine);
       expect(etapes.some((x) => x.genre === 'talent' && x.ref.id === magie)).toBe(false);
       expect(sortsMineursGratuits(etapes)).toEqual([]);
@@ -388,7 +388,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 
   it('l’objet que le dieu du héros réprouve n’est ni attendu ni remis, le reste du plan l’est (LDB 40 l.25-31)', () => {
     brancher({ 1: [{ id: 'arme-simple' }, { id: 'plastron' }, { id: 'veste-de-cuir' }] });
-    const fidele = (spec: string): Combatant => ({ ...chasseur('4e'), items: [], talents: [{ talentId: 'beni', spec, times: 1 }] });
+    const fidele = (spec: string): Combatant => ({ ...chasseur('4e'), items: [], talents: [{ id: 'beni', spec, times: 1 }] });
     const manquent = (spec: string) => ids(equipementManquant(fidele(spec)));
     expect([manquent('sigmar'), manquent('shallya'), manquent('taal')]).toEqual([
       ['arme-simple', 'plastron', 'veste-de-cuir'], ['plastron', 'veste-de-cuir'], ['arme-simple', 'veste-de-cuir'],
@@ -597,7 +597,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     c.corruption = 0;
     c.characteristics['force-mentale'] = 10;
     c.charAdvances = { ...c.charAdvances, 'force-mentale': 0 };
-    if (talentId) c.talents.push({ talentId, times: 1 });
+    if (talentId) c.talents.push({ id: talentId, times: 1 });
     return c;
   };
   const etat = (cat: Catalogue) => ({ ...HORS_COMBAT, catalogue: cat });

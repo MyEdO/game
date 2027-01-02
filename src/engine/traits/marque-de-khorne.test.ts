@@ -33,15 +33,15 @@ describe('Marque de Khorne — câblage (#516)', () => {
 
   it('Savoir-vivre : POSSESSION effective et REQUÊTABLE (#516, réfutation 1) — sur la fiche (`effectiveTalents`) et par `hasTalent`', () => {
     const talents = effectiveTalents(bearer());
-    expect(talents).toContainEqual({ talentId: 'savoir-vivre', spec: 'suivants-de-khorne', times: 1 });
+    expect(talents).toContainEqual({ id: 'savoir-vivre', spec: 'suivants-de-khorne', times: 1 });
     expect(hasTalent(bearer(), 'savoir-vivre')).toBe(true);
   });
 
   it('Savoir-vivre : pas de double-comptage si le porteur possède AUSSI le talent en PROPRE (#516)', () => {
-    const withOwn = { ...bearer(), talents: [{ talentId: 'savoir-vivre', spec: 'suivants-de-khorne', times: 2 }] } as Combatant;
+    const withOwn = { ...bearer(), talents: [{ id: 'savoir-vivre', spec: 'suivants-de-khorne', times: 2 }] } as Combatant;
     const talents = effectiveTalents(withOwn);
-    expect(talents.filter((t) => t.talentId === 'savoir-vivre')).toHaveLength(1);
-    expect(talents.find((t) => t.talentId === 'savoir-vivre')!.times).toBe(2); // l'entrée STRUCTURELLE (times réel) prime
+    expect(talents.filter((t) => t.id === 'savoir-vivre')).toHaveLength(1);
+    expect(talents.find((t) => t.id === 'savoir-vivre')!.times).toBe(2); // l'entrée STRUCTURELLE (times réel) prime
   });
 
   it('Animosité (Slaanesh) : Cible FIXE dérivée du Trait (capabilities.psychCible), pas d’instance à authorer', () => {

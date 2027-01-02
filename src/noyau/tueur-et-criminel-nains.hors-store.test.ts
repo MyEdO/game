@@ -68,7 +68,7 @@ describe('Le Tueur ne porte ni armure ni bouclier (DPG 20 l.231-237)', () => {
 describe('Le Talent Criminel (LDB 10 l.285-298 ; DPG 20 l.53)', () => {
   const REGLE = 'criminel-nain-chez-les-siens';
   const criminel = (times: number, speciesId = 'nains', careerLevel = 4, carriere = 'receleur'): Combatant =>
-    ({ ...heros(carriere, speciesId), careerLevel, talents: times ? [{ talentId: 'criminel', times }] : [] });
+    ({ ...heros(carriere, speciesId), careerLevel, talents: times ? [{ id: 'criminel', times }] : [] });
   const KARAK = lieuDeTest('karak');
   /** Le gain des Revenus de `h`, au karak ou hors de tout lieu. */
   const gain = (h: Combatant, { regle = false, karak = false, part = 100 } = {}): number => {
@@ -115,7 +115,7 @@ describe('Le Talent Criminel (LDB 10 l.285-298 ; DPG 20 l.53)', () => {
     const vu = (c: Combatant, devant: string[] | undefined, regle = false) => actorStatus(c, catalogueDuBanc({ [REGLE]: regle }), devant);
     const c = criminel(1), tenu = vu(c, undefined);
     expect([vu(c, ['criminel']), vu(c, ['nain'], true)]).toEqual([tenu, tenu]);
-    expect(vu({ ...c, talents: [...c.talents!, { talentId: 'caid', times: 1 }] }, ['humain'])).toEqual(tenu);
+    expect(vu({ ...c, talents: [...c.talents!, { id: 'caid', times: 1 }] }, ['humain'])).toEqual(tenu);
     const bas = [vu(c, ['humain']), vu(c, ['nain'])];
     expect(bas[0]).toEqual(bas[1]);
     expect(bas[0]).not.toEqual(tenu);

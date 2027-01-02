@@ -48,7 +48,7 @@ interface Montage {
 function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, suborneur, entrees = {} }: Montage = {}): Banc {
   const heros = (id: string) => {
     const h = withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(brass), idsDeTest);
-    return { ...h, ...(suborneur ? { talents: [{ talentId: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
+    return { ...h, ...(suborneur ? { talents: [{ id: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
   };
   const lieu = (id: typeof A, x: number, plus: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...plus });
   const route = (id: string, a: typeof A, b: typeof A) => ({ id, a: { id: a }, b: { id: b }, km: 2, modes: ['pied'], perilDie: 0 });
@@ -182,7 +182,7 @@ describe('la cargaison trouvée', () => {
   it('payé par le groupe, un pot-de-vin se négocie par son Suborneur, où qu’il marche (LDB 11 l.63)', () => {
     const du = (qui: 'g1' | 'g2') => {
       const banc = monter();
-      banc.setState((s) => ({ party: s.party.map((h) => (h.id === qui ? { ...h, talents: [{ talentId: 'suborneur', times: 3 }] } : h)) }));
+      banc.setState((s) => ({ party: s.party.map((h) => (h.id === qui ? { ...h, talents: [{ id: 'suborneur', times: 3 }] } : h)) }));
       return toBrass(resoudreLePrix(banc.getState(), { montant: { brass: 1000 }, payeur: 'groupe', potDeVin: true }, 'g1').montant);
     };
     expect([du('g1'), du('g2')]).toEqual([700, 700]);

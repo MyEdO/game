@@ -457,7 +457,7 @@ function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
   const promus = new Map(bandesReecrites(prev, s).flatMap((c) => {
     const meneur = chefDeBande(s, c.id)?.id;
     return effectifDeLaCompagnie(s, c.id).flatMap((h) => {
-      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.talentId === ref.id && x.spec === ref.spec));
+      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.id === ref.id && x.spec === ref.spec));
       const promu = { ...h };
       return manquent.filter((ref) => acquerirTalent(promu, ref, cat)).length ? [[h.id, promu.talents ?? []] as const] : [];
     });

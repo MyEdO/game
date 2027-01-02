@@ -143,9 +143,9 @@ export const OPS_DE_LA_FICHE = {
       if (acquis && talentAltereLesArmes(o.talent.id, cat)) recomputeLoadout(target, cat);
       return;
     }
-    const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}), ...(o.contexte ? { contexte: o.contexte } : {}) };
+    const accorde = { id: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}), ...(o.contexte ? { contexte: o.contexte } : {}) };
     target.activeEffects = target.activeEffects ?? [];
-    if (dur.scale === 'permanent' && !ctx.lancement && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.talentId, e.grantedTalent.spec) === refKey(accorde.talentId, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
+    if (dur.scale === 'permanent' && !ctx.lancement && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.id, e.grantedTalent.spec) === refKey(accorde.id, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
       sortie.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
       return;
     }
@@ -154,7 +154,7 @@ export const OPS_DE_LA_FICHE = {
       duration: dur,
       grantedTalent: accorde,
     });
-    if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
+    if (talentAltereLesArmes(accorde.id, cat)) recomputeLoadout(target, cat);
     const envers = enversDeLaCible(cible, ctx.nomDIndividu).envers;
     const dite = cible !== undefined && individuDe(cible) !== undefined ? { ...accordee, talent: { id: o.talent.id } } : accordee;
     appliquer(sansDuree(dite), dur.scale === 'permanent' ? undefined : dur, undefined, envers);

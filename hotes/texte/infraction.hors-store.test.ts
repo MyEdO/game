@@ -42,7 +42,7 @@ it('la zone en pose sur une scène à cases, ses outils disent les sorties et le
   const seul = { ...scenario, id: 'comete-a-poser', construire: (...a: Parameters<typeof scenario.construire>) => {
     const { party, ...reste } = scenario.construire(...a);
     const pretre = party.find((h) => h.id === HEROS.sigmar)!;
-    return { ...reste, party: [{ ...pretre, spells: [COMETE], talents: [...pretre.talents, { talentId: 'invocation', spec: 'sigmar', times: 1 }], skills: pretre.skills.map((k) => (k.id === 'priere' ? { ...k, advances: 170 } : k)) }] };
+    return { ...reste, party: [{ ...pretre, spells: [COMETE], talents: [...pretre.talents, { id: 'invocation', spec: 'sigmar', times: 1 }], skills: pretre.skills.map((k) => (k.id === 'priere' ? { ...k, advances: 170 } : k)) }] };
   } };
   const t = table(undefined, [seul]);
   t.nouvelle(seul.id, { graine: 7 });

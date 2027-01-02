@@ -671,7 +671,7 @@ describe('Le lieu qu’un Rituel exige (VDM 12 l.80, l.288, VDM 13 l.11)', () =>
   const sorcier = (sort: string, interlude: boolean) => {
     const ouvert = ouvrir({ sorts: [sort], interlude });
     const domaine = sortDe(ouvert.banc, sort).ritual!.domains![0]!;
-    heros(ouvert.banc).talents = [...heros(ouvert.banc).talents, { talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+    heros(ouvert.banc).talents = [...heros(ouvert.banc).talents, { id: 'magie-des-arcanes', spec: domaine, times: 1 }];
     heros(ouvert.banc).skills = [...heros(ouvert.banc).skills, { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 35 }];
     return ouvert;
   };

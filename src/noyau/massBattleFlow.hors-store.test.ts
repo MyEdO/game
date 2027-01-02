@@ -384,7 +384,7 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
       banc.getState().jetImposerLeResultat('cascade', 1, e.id);
       return (etape()!.result as CascadeRoll).sl;
     };
-    const apport = (id: string, prealable: string) => dr(id, prealable, [{ talentId: 'talent-du-banc', times: 1 }]) - dr(id, prealable, []);
+    const apport = (id: string, prealable: string) => dr(id, prealable, [{ id: 'talent-du-banc', times: 1 }]) - dr(id, prealable, []);
     expect([apport('infiltration', 'planification'), apport('sabotage', 'reperage')]).toEqual([1, 0]);
   });
 });

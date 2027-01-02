@@ -44,7 +44,7 @@ const careerLevels = collectionDuCatalogue('careerLevels', cat);
 const species = collectionDuCatalogue('species', cat);
 const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 const firstLevel = (id: string) => levelsForCareer(id, cat)[0];
-const talentConcrete = (t: { talentId: string; spec?: string }) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat);
+const talentConcrete = (t: { id: string; spec?: string }) => refLabel('talents', { id: t.id, spec: t.spec }, undefined, cat);
 
 const REIK = 'humains-reiklander';
 const TABLE = { id: 'talents-aleatoires' } as const;
@@ -189,7 +189,7 @@ describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
 
   it('LDB 06 l.168 : `createHero` sans choix tire l\'option « A ou B » au dé de la création, la même pour la même graine', () => {
     const option = (seed: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed }, cat).talents
-      .filter((t) => t.talentId === 'affable' || t.talentId === 'perspicace').map((t) => t.talentId);
+      .filter((t) => t.id === 'affable' || t.id === 'perspicace').map((t) => t.id);
     const graines = Array.from({ length: 12 }, (_, i) => i);
     const options = graines.map(option);
     expect(new Set(options.flat())).toEqual(new Set(['affable', 'perspicace']));
@@ -304,7 +304,7 @@ describe('acquerirTalent — Maxi (LDB 06 l.159, LDB 10 l.18)', () => {
     const heros = { characteristics: createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed: 3 }, cat).characteristics, talents: [] as Combatant['talents'] };
     acquerirTalent(heros, { id: 'perspicace' }, cat);
     acquerirTalent(heros, { id: 'perspicace' }, cat);
-    expect(heros.talents).toEqual([{ talentId: 'perspicace', spec: undefined, times: 1 }]);
+    expect(heros.talents).toEqual([{ id: 'perspicace', spec: undefined, times: 1 }]);
   });
 
   it('createHero : un doublon gardé au Maxi n\'ajoute pas d\'acquisition', () => {
@@ -312,7 +312,7 @@ describe('acquerirTalent — Maxi (LDB 06 l.159, LDB 10 l.18)', () => {
     const choix = { seed: 5, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } } };
     expect(resolveSpeciesTalentsDetail(sp(), choix, aLaGraine(5), cat).talents[3]).toMatchObject({ ref: { id: 'perspicace' }, tirage: { doublon: true } });
     const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', ...choix }, cat);
-    expect(hero.talents.find((t) => t.talentId === 'perspicace')?.times).toBe(1);
+    expect(hero.talents.find((t) => t.id === 'perspicace')?.times).toBe(1);
   });
 });
 
@@ -350,7 +350,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerTalent: { id: 'infatigable' }, // PAS Guerrier né (+5 CC), pour isoler les Augmentations
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
     }, sansTirage);
-    expect(manual.talents.map((t) => t.talentId)).toEqual(['affable', 'destinee', 'infatigable']);
+    expect(manual.talents.map((t) => t.id)).toEqual(['affable', 'destinee', 'infatigable']);
     expect(manual.charAdvances!['capacite-de-combat']).toBe(5);
     expect(manual.characteristics['capacite-de-combat']).toBe(35);
   });
@@ -410,7 +410,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerTalent: { id: 'sens-aiguise', spec: 'gout' },
       seed: 3,
     }, sansTirage);
-    expect(hero.talents.map((t) => t.talentId)).toEqual(['petit', 'resistance', 'sens-aiguise', 'vision-nocturne']);
+    expect(hero.talents.map((t) => t.id)).toEqual(['petit', 'resistance', 'sens-aiguise', 'vision-nocturne']);
     expect(hero.talents.find((t) => talentConcrete(t) === 'Sens aiguisé (Goût)')!.times).toBe(2);
   });
 
@@ -449,7 +449,7 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
   it('un héros Ogre porte le trait racial `ogre` (encombrance/consommation ×2) et sa Taille est Grande', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'ratier', label: 'Grosminet', seed: 3 }, cat);
     expect(hero.traits).toEqual([{ id: 'ogre' }]);
-    expect(hero.talents.some((t) => t.talentId === 'massif')).toBe(true);
+    expect(hero.talents.some((t) => t.id === 'massif')).toBe(true);
     expect(hero.size).toBe('grande');
     expect(traitConsumptionFactor(hero, cat)).toBe(2);
     expect(traitEncumbranceFactor(hero, cat)).toBe(2);
@@ -457,7 +457,7 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
 
   it('un héros Halfling (talent Petit) a une Taille Petite, sans trait racial ni facteur ×2', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings', careerId: 'marchand', label: 'Bilbon', seed: 3 }, cat);
-    expect(hero.talents.some((t) => t.talentId === 'petit')).toBe(true);
+    expect(hero.talents.some((t) => t.id === 'petit')).toBe(true);
     expect(hero.size).toBe('petite');
     expect(hero.traits ?? []).toEqual([]);
     expect(traitConsumptionFactor(hero, cat)).toBe(1);
@@ -476,7 +476,7 @@ describe('createHero — Signe astral à Talent non désigné (ADE II 19 l.164)'
       speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3,
       starId: 'les-deux-boeufs', specChoices: { [adresseDeCreation.signe(1)]: 'armurier' },
     }, sansTirage);
-    expect(hero.talents.filter((t) => t.talentId === 'maitre-artisan')).toEqual([{ talentId: 'maitre-artisan', spec: 'armurier', times: 1 }]);
+    expect(hero.talents.filter((t) => t.id === 'maitre-artisan')).toEqual([{ id: 'maitre-artisan', spec: 'armurier', times: 1 }]);
   });
 });
 
@@ -646,7 +646,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     const duNiveau = (seed: number, n: number) => {
       const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3 }, sansTirage);
       const offerts = new Set(talentSlots(levels, n, cat).flatMap((s) => s.options.map((o) => o.optionId)));
-      return h.talents.filter((t) => offerts.has(t.talentId)).map((t) => t.talentId).sort().join('+');
+      return h.talents.filter((t) => offerts.has(t.id)).map((t) => t.id).sort().join('+');
     };
     for (const n of [1, 2]) expect(new Set(graines.map((g) => duNiveau(g, n))).size, `Niveau ${n}`).toBeGreaterThan(1);
   });

@@ -162,7 +162,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
 describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.182-192)', () => {
   const voyant = (id: string, initiative: number, over: SurchargeDeCombattant = {}): Combatant => combatant({
     id, label: id.toUpperCase(), camp: 'groupe', characteristics: { initiative },
-    talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,
+    talents: [{ id: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,
   });
   /** Le d6 des Vents à 3, puis les d100 de Perception à 10 et 90. */
   const des = () => poserBattleRng(deDeLaPartie(desEnSuite([3, 10, 90], { ensuite: 50 })));
@@ -208,7 +208,7 @@ describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.761)', () => {
       }],
     });
     const avantageRestant = (catalogue: Catalogue, nombre: number) => {
-      const cible = combatant({ id: 'c', camp: 'groupe', advantage: elanFixe(2), talents: [{ talentId: idMaitrise, times: 1 }] });
+      const cible = combatant({ id: 'c', camp: 'groupe', advantage: elanFixe(2), talents: [{ id: idMaitrise, times: 1 }] });
       const adversaires = Array.from({ length: nombre }, (_, index) => combatant({ id: `e${index}` }));
       for (const e of adversaires) engage(cible, e);
       runCombatHooks('onRoundEnd', ctx([cible, ...adversaires], catalogue));

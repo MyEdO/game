@@ -37,7 +37,7 @@ function duel(plus: Partial<Combatant> = {}): { h: Combatant; e: Combatant } {
     id, label: id, camp, pos: { x, y: 2 }, weapons: [MELEE], wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 40, force: 40, agilite: 40 }, ...over,
   });
   const h = de('h', 'groupe', 2, { ...plus });
-  const e = de('e', 'ennemis', 3, { talents: [{ talentId: idDeFixture('talent', ELAN), times: 1 }], ...plus });
+  const e = de('e', 'ennemis', 3, { talents: [{ id: idDeFixture('talent', ELAN), times: 1 }], ...plus });
   engage(h, e);
   const order = ['h', 'e'];
   banc.setState({

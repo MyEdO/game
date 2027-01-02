@@ -119,7 +119,7 @@ describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51
   });
 
   it.each([[0, 1], [4, 3]])('Sans Peur, %i DR à l’option : un seul Test, à l’Indice %i (LDB 10 l.1047)', (drDOption, indice) => {
-    combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
+    combat('4e', { talents: [{ id: 'sans-peur', times: 1 }] });
     expect(lancer(['cible'], drDOption)).toEqual(['psychologieDeCombat']);
     expect(peurs().map(([, source, i]) => [source, i])).toEqual([[ETIQUETTE, indice]]);
   });
@@ -214,7 +214,7 @@ describe('l’Indice d’une Peur portée monte, ne baisse jamais, et garde le c
 
 describe('la source surmontée en un seul Test par Sans Peur (LDB 10 l.1047)', () => {
   it.each([['réussi, la Peur reste surmontée', 41, 1, true], ['manqué, la Peur monte', 99, 3, false]] as const)('%s à une relance plus forte', (_nom, de, indice, surmontee) => {
-    combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
+    combat('4e', { talents: [{ id: 'sans-peur', times: 1 }] });
     expect(lancer(['cible'], 0, { de })).toEqual(['psychologieDeCombat']);
     expect(relu('cible').psychState?.[0].calmeDR ?? 0, 'prémisse : un cumul sous l’Indice de la relance').toBeLessThan(3);
     expect(lancer(['cible'], 4)).toEqual([]);
@@ -346,7 +346,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
   });
 
   it('la Peur surmontée ne revient pas à la vue suivante', () => {
-    combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
+    combat('4e', { talents: [{ id: 'sans-peur', times: 1 }] });
     hanter();
     advanceTurn(banc.getState, banc.setState);
     expect(draineCascade(banc.getState, 60, () => 1)).toContain('psychologieDeCombat');
@@ -368,7 +368,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
   });
 
   it('au dernier Round de la zone, le Test ouvert se joue avant qu’elle ne disparaisse : elle n’en laisse rien (LDB 10 l.1047)', () => {
-    combat('4e', { talents: [{ talentId: 'sans-peur', times: 1 }] });
+    combat('4e', { talents: [{ id: 'sans-peur', times: 1 }] });
     hanter();
     zones()[0].duration = { scale: 'rounds', left: 1 };
     advanceTurn(banc.getState, banc.setState);
@@ -455,7 +455,7 @@ describe('sur le Soleil violet du livre (VDM 57 l.62-66 ; VDM 10 l.78-97)', () =
   });
 
   it('sorti de la carte, le Soleil n’éprouve pas qui il a touché en passant, pas même par un Test ouvert après lui', () => {
-    soleil(4, 20, 12, { talents: [{ talentId: 'sans-peur', times: 1 }] });
+    soleil(4, 20, 12, { talents: [{ id: 'sans-peur', times: 1 }] });
     expect(zones()).toEqual([]);
     finirLeRound();
     expect([peurs(), relu('cible').wounds.current < 90, journal().filter((l) => /Peur/.test(l))]).toEqual([[], true, []]);

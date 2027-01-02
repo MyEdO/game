@@ -184,7 +184,7 @@ export function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: 
 export const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => {
   if (!m.classes) return true;
   const couverture = entreeDe('careers', h.career, cat)?.couverture;
-  if (couverture && !couverture.sauf.some((t) => effectiveTalents(h, cat).some((x) => x.talentId === t.id && x.spec === t.spec))) return m.classes.includes(couverture.class.id);
+  if (couverture && !couverture.sauf.some((t) => effectiveTalents(h, cat).some((x) => x.id === t.id && x.spec === t.spec))) return m.classes.includes(couverture.class.id);
   const siennes = classesDeCarriere(h, undefined, cat);
   return m.classes.some((c) => siennes.has(c));
 };

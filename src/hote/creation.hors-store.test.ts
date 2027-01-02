@@ -408,7 +408,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(competences).toHaveLength(h.skills.length);
     const precisee = competences.find((c) => c.page!.elements.length)!;
     expect(precisee.libelle).toBe(`${precisee.page!.nom} (${parId<Puce>(precisee.page, 'specialisation').libelle})`);
-    expect(heros.elements.filter((e) => e.id.startsWith('talent/'))).toHaveLength(new Set(h.talents.map((x) => `${x.talentId}/${x.spec ?? ''}`)).size);
+    expect(heros.elements.filter((e) => e.id.startsWith('talent/'))).toHaveLength(new Set(h.talents.map((x) => `${x.id}/${x.spec ?? ''}`)).size);
   });
 
   it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 06 l.385-452)', () => {

@@ -233,7 +233,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       expect(etape(b)?.result).toMatchObject({ roll: 33, success: true });
       return draineEtLit(b.getState, texteRedige).join('\n');
     }
-    const HARMONISATION = [{ talentId: 'harmonisation-aethyrique', times: 1 }];
+    const HARMONISATION = [{ id: 'harmonisation-aethyrique', times: 1 }];
 
     it('SANS Harmonisation, en mer : Focalisation Critique de Vie → Imparfaite MAJEURE (au lieu de Mineure)', () => {
       const j = focalisationCritique([], { mode: 'mer' });

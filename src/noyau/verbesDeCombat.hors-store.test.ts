@@ -195,7 +195,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       const monture = b.combatants.find((c) => c.mountable)!;
       mountUp(R, monture, []);
       R.engagedWith = [];
-      R.talents = [...(R.talents ?? []), { talentId: 'sprinter', times: 1 }];
+      R.talents = [...(R.talents ?? []), { id: 'sprinter', times: 1 }];
       R.resilience = 2;
       expect([mouvementDeMarche(b, R), runMovementBonus(R), runMovementBonus(monture)], 'témoin : cheval M7, cavalier Sprinter').toEqual([7, 1, 0]);
       courir(partie, laPlusLointaine(computeRunReach(lire(partie))));

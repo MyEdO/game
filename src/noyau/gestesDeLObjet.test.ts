@@ -47,7 +47,7 @@ describe('les gestes d’un objet', () => {
 
   it('l’Évaluation manquée ce jour et la Détection tentée par chaque détecteur restent offertes, fermées, et le disent', () => {
     const { s, rosa, uid } = partie({ appraiseTriedDay: 3 });
-    rosa.talents = [...(rosa.talents ?? []), { talentId: 'detection-d-artefact', times: 1 }];
+    rosa.talents = [...(rosa.talents ?? []), { id: 'detection-d-artefact', times: 1 }];
     rosa.items!.find((i) => i.label === 'Pilon et Mortier')!.detectTriedBy = [rosa.id];
     const pilon = gestesDeLObjet(s, rosa.id, uid('Pilon et Mortier'))!;
     expect([pilon.evaluer, pilon.detecter?.refus]).toEqual([

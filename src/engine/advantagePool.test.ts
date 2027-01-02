@@ -18,7 +18,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over });
 const withTalent = (id: string, camp: Combatant['camp'] = 'groupe') =>
-  mk({ camp, talents: [{ talentId: id, times: 1 }] as never });
+  mk({ camp, talents: [{ id: id, times: 1 }] as never });
 
 describe('advantagePool — camp & réserves (AA 84 l.11-13)', () => {
   it('chacun verse à la réserve de son bloc, un neutre à celle du premier adverse au groupe', () => {

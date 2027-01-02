@@ -361,7 +361,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.309
 
 describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l.893-895 ; LDB 23 l.207)', () => {
   it('Pansement de fortune en Round de combat : la Guérison réussie gagne +1 DR au jet', () => {
-    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
+    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ id: 'pansement-de-fortune', times: 1 }] as never });
     for (let seed = 1; seed < 40; seed++) {
       combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
       seedBattleRng(seed);
@@ -376,7 +376,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
   });
 
   it('le dé fixé du soin garde le +1 DR de Pansement de fortune en Round de combat (même issue que le jet)', () => {
-    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
+    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ id: 'pansement-de-fortune', times: 1 }] as never });
     combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
     lancerLeSoin(banc);
@@ -386,7 +386,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
   });
 
   it('jeton « Pratiquer » Guérison : inverse le soin raté (82 → 28), +1 DR de Pansement de fortune en combat', () => {
-    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
+    const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ id: 'pansement-de-fortune', times: 1 }] as never });
     applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });
     combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
@@ -398,7 +398,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
 
   it('hors Round de combat : Chirurgie donne +1 DR, Pansement de fortune rien (LDB 10 l.180, l.893)', () => {
     for (const [talentId, sl] of [['chirurgie', 6], ['pansement-de-fortune', 5]] as const) {
-      const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId, times: 1 }] as never });
+      const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ id: talentId, times: 1 }] as never });
       applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });
       const al = hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3) });
       banc.setState({
@@ -411,7 +411,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
   });
 
   it('Pansement de fortune (inversion) : offert sur une Guérison ratée sous Bandages, ni sans, ni en Dextérité', () => {
-    const talents = [{ talentId: 'pansement-de-fortune', times: 1 }] as never;
+    const talents = [{ id: 'pansement-de-fortune', times: 1 }] as never;
     const cas = [
       { skills: GUERISON, bandages: true, test: 'guerison', offert: true },
       { skills: GUERISON, bandages: false, test: 'guerison', offert: false },

@@ -24,7 +24,7 @@ function elfProphete(over: Partial<Combatant> = {}): Combatant {
     career: 'mystique',
     careerLevel: 4,
     characteristics: { ...w.characteristics, 'force-mentale': 42 }, // Bonus 4 → plafond largement au-dessus de 2
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }],
     spells: [],
     xp: 500,
@@ -41,7 +41,7 @@ function sorcierHumain(): Combatant {
     career: 'sorcier',
     careerLevel: 2,
     careerSlotChoices: {},
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }],
     spells: [],
     xp: 500,
@@ -55,7 +55,7 @@ describe('acheterLeTalent — arcaneDomainGate câblé (VDM 10 l.190-192)', () =
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'cieux' });
     const after = banc.getState().party[0];
-    expect(after.talents.some((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'cieux')).toBe(false);
+    expect(after.talents.some((t) => t.id === 'magie-des-arcanes' && t.spec === 'cieux')).toBe(false);
     expect(after.xp).toBe(500); // PX non débités
     expect(banc.getState().refus?.raison).toEqual({ motif: 'progressionRefusee', qui: 'Sorcier', quoi: { talent: { id: 'magie-des-arcanes', spec: 'cieux' } }, raison: { motif: 'prevDomain', domain: { id: 'feu' }, advances: 5, known: 0, sorts: 8, augmentations: 20 } });
   });
@@ -68,7 +68,7 @@ describe('acheterLeTalent — arcaneDomainGate câblé (VDM 10 l.190-192)', () =
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'cieux' });
     const after = banc.getState().party[0];
-    expect(after.talents.some((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'cieux')).toBe(true);
+    expect(after.talents.some((t) => t.id === 'magie-des-arcanes' && t.spec === 'cieux')).toBe(true);
     expect(after.xp).toBe(400); // 500 − 100 PX (première acquisition)
   });
 });
@@ -79,7 +79,7 @@ describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'necromancie' });
     const after = banc.getState().party[0];
-    expect(after.talents.some((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'necromancie')).toBe(true);
+    expect(after.talents.some((t) => t.id === 'magie-des-arcanes' && t.spec === 'necromancie')).toBe(true);
     expect(after.xp).toBe(400);
   });
 
@@ -88,7 +88,7 @@ describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });
     const after = banc.getState().party[0];
-    expect(after.talents.find((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
+    expect(after.talents.find((t) => t.id === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
     expect(after.xp).toBe(500);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'progressionRefusee', qui: 'Sorcier', quoi: { talent: { id: 'magie-des-arcanes', spec: 'feu' } }, raison: { motif: 'talentMax' } });
   });

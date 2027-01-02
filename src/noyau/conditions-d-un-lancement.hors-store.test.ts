@@ -87,7 +87,7 @@ function ouvrir(catalogue = CAT): void {
   E = lu(duel.E.id);
   for (const c of [H, E]) {
     c.spells = LISTE.map((s) => s.id);
-    c.talents = [...c.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] as never;
+    c.talents = [...c.talents, { id: 'beni', spec: 'sigmar', times: 1 }] as never;
     c.skills = [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }, { id: 'priere', characteristic: 'sociabilite', advances: 60 }];
   }
 }

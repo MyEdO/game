@@ -740,13 +740,13 @@ export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
   const ecrits = talentsEcrits(ent);
   const imprimes = ent.heros ? [] : entreeDe('creatures', ent.creature?.id, catalogue())?.talents ?? [];
   return c.talents.map((x) => {
-    const ref = { id: x.talentId, ...(x.spec ? { spec: x.spec } : {}) };
+    const ref = { id: x.id, ...(x.spec ? { spec: x.spec } : {}) };
     const deLAuteur = ecrits.some((t) => memeRef(t, ref));
-    const prediction = predictionDuTalent(c, x.talentId, catalogue());
+    const prediction = predictionDuTalent(c, x.id, catalogue());
     return {
-      ...ref, ...(preditUneMort(x.talentId) ? { prediction: prediction ?? '' } : {}),
-      libelle: refLabelSousCatalogue('talents', { id: x.talentId, spec: x.spec ?? prediction }, undefined, catalogue()), rang: x.times,
-      max: talentMaxById(c, x.talentId, x.spec, catalogue()) ?? null, rangEditable: deLAuteur || imprimes.some((t) => (t.choix === undefined ? memeRef(t, ref) : t.id === ref.id)), deLAuteur,
+      ...ref, ...(preditUneMort(x.id) ? { prediction: prediction ?? '' } : {}),
+      libelle: refLabelSousCatalogue('talents', { id: x.id, spec: x.spec ?? prediction }, undefined, catalogue()), rang: x.times,
+      max: talentMaxById(c, x.id, x.spec, catalogue()) ?? null, rangEditable: deLAuteur || imprimes.some((t) => (t.choix === undefined ? memeRef(t, ref) : t.id === ref.id)), deLAuteur,
     };
   });
 }
@@ -773,7 +773,7 @@ export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: strin
 export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; niveau: number; libelle: string; talents: { cle: string; libelle: string }[] }[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
-  const tenus = new Set(c.talents.map((t) => refKey(t.talentId, t.spec)));
+  const tenus = new Set(c.talents.map((t) => refKey(t.id, t.spec)));
   const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
   return Object.entries(niveaux).flatMap(([carriere, parNiveau]) => {
     const levels = levelsForCareer(carriere, catalogue());

@@ -351,7 +351,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
       const [capitaine, ...compagnons] = get().party;
       set({ party: [{
         ...capitaine, shipRole: 'capitaine', skills: [...capitaine.skills, { id: 'commandement', characteristic: 'sociabilite', advances: 10 }],
-        talents: times ? [{ talentId: 'commandant-emerite', times }] : [],
+        talents: times ? [{ id: 'commandant-emerite', times }] : [],
       }, ...compagnons.map((h) => ({ ...h, shipRole: 'repos' as const }))] });
       set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
       const etape = etapeDEquipage(get, 'progression', 'equipage-progression', stakeRef('voyage', 'equipage-voyage-rapide', undefined, get().catalogue))!;

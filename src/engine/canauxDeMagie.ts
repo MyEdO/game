@@ -90,7 +90,7 @@ export interface SpellLike {
 /** Le personnage possède-t-il ce Talent, par id (structurel OU octroyé par un Trait, `effectiveTalents`) ?
  *  (Diction instinctive, Harmonisation aethyrique, Savoir-vivre (Suivants de Khorne) via Marque de Khorne…) */
 export function hasTalent(c: Combatant, talentId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return effectiveTalents(c, cat).some((t) => t.talentId === talentId && (t.times ?? 1) >= 1);
+  return effectiveTalents(c, cat).some((t) => t.id === talentId && (t.times ?? 1) >= 1);
 }
 
 /** Test de la famille Incantation, par sa Compétence. */

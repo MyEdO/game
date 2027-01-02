@@ -41,7 +41,7 @@ describe('l’achat d’un Sort (LDB 46 l.14-20)', () => {
   /** MUTATION : `depenserPx` n'émet plus son fait `px` (`progressionDuHeros.ts`) — rouge. */
   it('C12 — `acheterLeSort(S)`, 100 PX : `[E(px −100, sous le Sort), E(acquis sort)]`', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-    const h = heros({ talents: [{ talentId: TALENT_ARCANE, times: 1 }] });
+    const h = heros({ talents: [{ id: TALENT_ARCANE, times: 1 }] });
     banc.setState({ party: [h], battle: null });
     const entrees = capterLesEntrees(banc);
     banc.getState().acheterLeSort(h.id, SORT);

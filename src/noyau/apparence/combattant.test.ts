@@ -296,7 +296,7 @@ describe('porteeDuCombattant', () => {
 
   it('projette la tenue, la coiffure et les couleurs du culte, puis la tenue de base faute de culte déclaré', () => {
     const c = heros({ career: CARRIERE_DU_CULTE });
-    const vetu = (spec: string) => heros({ career: CARRIERE_DU_CULTE, talents: [{ talentId: TALENT_DE_PRIERE, spec, times: 1 }] });
+    const vetu = (spec: string) => heros({ career: CARRIERE_DU_CULTE, talents: [{ id: TALENT_DE_PRIERE, spec, times: 1 }] });
     for (const ordinaire of [c, vetu('un-autre-dieu')]) {
       expect(porteeDuCombattant(ordinaire, cat)!.portees.find((p) => p.par?.type === 'tenue')?.par?.id).toBe(TENUE_DE_BASE);
     }

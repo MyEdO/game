@@ -106,7 +106,7 @@ function talentsModifiables(ent: SceneEntity): { liste: readonly TalentEcrit[]; 
 /** La spécialisation des Talents de lanceur `ids` que tient la fiche de `ent`, `''` sans elle. */
 function specDesTalents(ent: SceneEntity, ids: readonly string[]): string {
   const c = ficheEditee(ent, NARRATIF, catalogue());
-  return c?.talents.find((t) => ids.includes(t.talentId) && t.spec)?.spec ?? '';
+  return c?.talents.find((t) => ids.includes(t.id) && t.spec)?.spec ?? '';
 }
 /** Le Domaine et le Dieu que tient la fiche de `ent`, `''` sans eux. MyEdO/game#5816 */
 export const domaineDuPersonnage = (ent: SceneEntity): string => specDesTalents(ent, talentsDeLanceur(TALENTS_DU_DOMAINE));
@@ -121,7 +121,7 @@ function aLaSpecDuParcours(ent: SceneEntity, ids: readonly string[], spec: strin
   const ecrits = talentsEcrits(ent);
   const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
   const choisis = Object.fromEntries(Object.entries(ent.talentsDeCarriere ?? {}).map(([k, refs]) => [k, refs.filter((r) => !ids.includes(r.id))]));
-  for (const id of new Set(c.talents.map((t) => t.talentId).filter((t) => ids.includes(t) && !ecrits.some((e) => e.id === t)))) {
+  for (const id of new Set(c.talents.map((t) => t.id).filter((t) => ids.includes(t) && !ecrits.some((e) => e.id === t)))) {
     const carriere = spec && Object.entries(niveaux).find(([, ns]) => ns.some((n) => n.offerts.includes(refKey(id, spec))))?.[0];
     if (carriere) choisis[carriere] = [...(choisis[carriere] ?? []), { id, spec }];
   }
@@ -139,7 +139,7 @@ function auxTalentsDeLanceur(ent: SceneEntity, ids: readonly string[], spec: str
   if (!spec) return ecrire(autres);
   const tenus = liste.filter((t) => ids.includes(t.id)).map(({ spec: _s, ...t }) => ({ ...t, spec }));
   const imprimes = parcouru.heros || parcouru.statblock ? [] : (entreeDe('creatures', parcouru.creature?.id, catalogue())?.talents ?? []).filter((t) => ids.includes(t.id) && t.spec === undefined && !tenus.some((x) => x.id === t.id)).map(({ choix: _c, ...t }) => ({ ...t, spec }));
-  const parLeParcours = ficheEditee(parcouru, NARRATIF, catalogue())?.talents.some((t) => ids.includes(t.talentId) && t.spec === spec && !tenus.some((x) => x.id === t.talentId) && !imprimes.some((x) => x.id === t.talentId));
+  const parLeParcours = ficheEditee(parcouru, NARRATIF, catalogue())?.talents.some((t) => ids.includes(t.id) && t.spec === spec && !tenus.some((x) => x.id === t.id) && !imprimes.some((x) => x.id === t.id));
   return ecrire([...autres, ...tenus, ...imprimes, ...(tenus.length || imprimes.length || parLeParcours ? [] : [{ id: ids[0], spec }])]);
 }
 
@@ -207,7 +207,7 @@ export function sortsDuPersonnage(ent: SceneEntity): { listes: ListeDeSortsDuPer
 export function aFaireEnMagie(ent: SceneEntity): string[] {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
-  const sans = (ids: readonly string[]) => c.talents.some((t) => ids.includes(t.talentId) && !t.spec);
+  const sans = (ids: readonly string[]) => c.talents.some((t) => ids.includes(t.id) && !t.spec);
   return [
     ...(sans(talentsDeLanceur(TALENTS_DU_DIEU)) ? ['choisissez le Dieu de Béni ou d’Invocation'] : []),
     ...(sans(talentsDeLanceur(TALENTS_DU_DOMAINE)) ? ['choisissez le Domaine de Magie des Arcanes'] : []),

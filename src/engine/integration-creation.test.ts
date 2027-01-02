@@ -56,7 +56,7 @@ describe('création ↔ règles 2.5 (registre combatFeatures, LDB 10)', () => {
       speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 7,
       careerTalent: { id: 'coup-puissant' },
     }, cat);
-    expect(h.talents.some((t) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat) === 'Coup puissant')).toBe(true);
+    expect(h.talents.some((t) => refLabel('talents', { id: t.id, spec: t.spec }, undefined, cat) === 'Coup puissant')).toBe(true);
     expect(featuresOf(h).some(({ def }) => def.degatsEnPlus?.some((d) => d.canal === 'melee'))).toBe(true); // câblé, pas juste affiché
   });
 });

@@ -98,7 +98,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   });
 
   it('Rapid Reload (`reduitLaRecharge`) : Recharge 2 en un geste (CRB 021 l.498)', () => {
-    const H = tireur('h', 'groupe', [arme(2, { loaded: false })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const H = tireur('h', 'groupe', [arme(2, { loaded: false })], { talents: [{ id: TALENT_RR, times: 1 }] as never });
     const banc = auTour(CAT_5E, H, tireur('e', 'ennemis', [EPEE]));
     banc.getState().rechargerLArme();
     expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
@@ -106,7 +106,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   });
 
   it('Recharge 1 et Rapid Reload : toujours prête, deux tirs sur deux tours sans recharger ; sans le talent, déchargée', () => {
-    const avec = tireur('h', 'groupe', [arme(1, { loaded: true })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const avec = tireur('h', 'groupe', [arme(1, { loaded: true })], { talents: [{ id: TALENT_RR, times: 1 }] as never });
     const banc = auTour(CAT_5E, avec, tireur('e', 'ennemis', [EPEE]));
     for (let tir = 0; tir < 2; tir++) {
       applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'h'), enJeu(banc, 'e'), enJeu(banc, 'h').weapons[0], TOUCHE, { suite: { passe: PASSE } });
@@ -127,7 +127,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       const h = enJeu(banc, 'h');
       return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, null, undefined, CAT_5E)?.arme.uid };
     };
-    expect(bascule([{ talentId: TALENT_RR, times: 1 }] as never)).toEqual({ charge: true, coup: 'am2', offerte: undefined });
+    expect(bascule([{ id: TALENT_RR, times: 1 }] as never)).toEqual({ charge: true, coup: 'am2', offerte: undefined });
     expect(bascule([])).toEqual({ charge: false, coup: undefined, offerte: 'w-arb' });
   });
 
@@ -153,7 +153,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
 
   it('Arme d’équipe 2 doublée en sous-effectif, Rapid Reload avant le doublement (AA 79 l.11-16, maison)', () => {
     const baliste: Weapon = arme(3, { qualities: [{ id: 'recharge', value: 3 }, { id: 'arme-d-equipe', value: 2 }] });
-    const rr = tireur('h', 'groupe', [baliste], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const rr = tireur('h', 'groupe', [baliste], { talents: [{ id: TALENT_RR, times: 1 }] as never });
     const nu = tireur('n', 'groupe', [baliste]);
     expect(actionsDeRecharge(rr, baliste, undefined, CAT_5E)).toBe(4);
     expect(actionsDeRecharge(rr, baliste, 1, CAT_5E)).toBe(4);

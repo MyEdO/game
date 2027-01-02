@@ -545,7 +545,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
     const agile = { characteristics: { ...fiche('modele', 'groupe', ICI.x).characteristics, 'capacite-de-combat': 10, agilite: 10 } };
     const contre = (esquive: number): number => {
-      bataille(soigneur({ skills: [], talents: [{ talentId: 'desarmer', times: 1 }] }), fiche('heros', 'groupe', ICI.x + 1, { ...agile, skills: [{ id: 'esquive', advances: esquive }] as never }));
+      bataille(soigneur({ skills: [], talents: [{ id: 'desarmer', times: 1 }] }), fiche('heros', 'groupe', ICI.x + 1, { ...agile, skills: [{ id: 'esquive', advances: esquive }] as never }));
       setEngaged(vif('soigneur'), vif('heros'));
       return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.gain;
     };
@@ -564,7 +564,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it('viser le Désarmement vaut moins contre un cocher aux rênes, qui oppose sa Conduite (CRB 021 l.195 ; EDOC 047 l.5)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
-    const [lance, arret] = [4, 0].map((allure) => contreLeCocher(allure, 'desarmement', { skills: [], talents: [{ talentId: 'desarmer', times: 1 }] })!);
+    const [lance, arret] = [4, 0].map((allure) => contreLeCocher(allure, 'desarmement', { skills: [], talents: [{ id: 'desarmer', times: 1 }] })!);
     expect(arret).toBeGreaterThan(0);
     expect(lance).toBeLessThan(arret);
   });
@@ -590,7 +590,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('le Battement prend à la réserve du camp adverse, vide au combattant visé (LDB 10 l.103 ; LDB 14 l.213)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
     const battement = (groupe: number): number | undefined => {
-      bataille(soigneur({ weapons: [EPEE], talents: [{ talentId: 'battement', times: 1 }] }), fiche('heros', 'groupe', ICI.x + 1));
+      bataille(soigneur({ weapons: [EPEE], talents: [{ id: 'battement', times: 1 }] }), fiche('heros', 'groupe', ICI.x + 1));
       setEngaged(vif('soigneur'), vif('heros'));
       banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe, ennemis: 0 } } }));
       return notes('soigneur').find(({ offre: o }) => o.actionId === 'battement')?.gain;
@@ -702,7 +702,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     const { party, scene } = duelNaval.construire(idsDeTest, cat);
     ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
     const [chanteur] = vif('cogue-duel').crewIds!.map(vif);
-    if (sait) chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ talentId: 'chanson-de-marin', spec: id, times: 1 }))];
+    if (sait) chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ id: 'chanson-de-marin', spec: id, times: 1 }))];
     chanteur.skills = [...chanteur.skills ?? [], { id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 60 }];
     deDeCombat(5);
     const { order } = banc.getState().battle!;
@@ -813,7 +813,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it.each([['un des siens au contact', true], ['seul', false]])('armer le Battement de lame, %s : il ne vaut que par qui en profite (CRB 021 l.63)', (_cas, accompagne) => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
     const { characteristics } = fiche('modele', 'groupe', ICI.x);
-    bataille(soigneur({ weapons: [BATON], skills: [], talents: [{ talentId: 'battement', times: 1 }] }), ...(accompagne ? [fiche('allie', 'ennemis', ICI.x + 2, { characteristics: { ...characteristics, force: 80 } })] : []),
+    bataille(soigneur({ weapons: [BATON], skills: [], talents: [{ id: 'battement', times: 1 }] }), ...(accompagne ? [fiche('allie', 'ennemis', ICI.x + 2, { characteristics: { ...characteristics, force: 80 } })] : []),
       fiche('heros', 'groupe', ICI.x + 1, { ...IMPASSIBLE, characteristics: { ...characteristics, 'capacite-de-combat': 60, agilite: 10 } }, 40));
     setEngaged(vif('soigneur'), vif('heros'));
     if (accompagne) setEngaged(vif('allie'), vif('heros'));
@@ -833,7 +833,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it.each([['de l’adversaire', 'heros', true], ['du sien', 'allie', false]])('le Sort %s qui sert son lanceur : le magicien le dissipe, ou le laisse (LDB 46 l.161-165)', (_cas, lanceur, dissipe) => {
-    const magicien = fiche('magicien', 'ennemis', ICI.x, { weapons: [BATON], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], skills: [{ id: 'langue', spec: 'magick', advances: 60 }] as never });
+    const magicien = fiche('magicien', 'ennemis', ICI.x, { weapons: [BATON], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }], skills: [{ id: 'langue', spec: 'magick', advances: 60 }] as never });
     bataille(magicien, fiche('allie', 'ennemis', ICI.x + 2), fiche('heros', 'groupe', ICI.x + 8));
     applyCast(banc.getState, banc.setState, PASSE, vif(lanceur), [vif(lanceur)], entreeDe('spells', 'armure-aethyrique', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);

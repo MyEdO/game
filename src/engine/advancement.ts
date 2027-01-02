@@ -294,7 +294,7 @@ export function competencesDeCompletionValidees(
 
 /** `hero` tient-il le Talent d'un des emplacements `talentSlots` (`slotRef`) ? LDB 07 l.124 */
 export function tientUnTalentDuNiveau(hero: Pick<Combatant, 'talents'>, talentSlots: CareerSlot[], designations: Record<string, string>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return talentSlots.some((slot) => hero.talents.some((t) => t.times > 0 && tientLEmplacement(slot, designations, t.talentId, t.spec, cat)));
+  return talentSlots.some((slot) => hero.talents.some((t) => t.times > 0 && tientLEmplacement(slot, designations, t.id, t.spec, cat)));
 }
 
 /** L'entrée `(id, spec)` du héros tient-elle `slot` : sa référence (`slotRef`), ou pour un joker « (Toutes) » non

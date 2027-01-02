@@ -244,7 +244,7 @@ function soignant() {
     id: 'soignant', label: 'Soignant', camp: 'groupe',
     characteristics: { intelligence: 95 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }],
-    talents: [{ talentId: 'chirurgie', times: 1 }],
+    talents: [{ id: 'chirurgie', times: 1 }],
   });
 }
 

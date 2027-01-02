@@ -27,7 +27,7 @@ export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly 
   const phares = rodeurs.flatMap((c) => (c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ caps }) =>
     (caps?.vuParLeTalent ? [{ talent: caps.vuParLeTalent.id, objet: dataLabel(itemLabel(it, cat)) }] : []))));
   return gardes.flatMap((garde) => {
-    const vu = phares.find((p) => effectiveTalents(garde, cat).some((t) => t.talentId === p.talent && (t.times ?? 1) >= 1));
+    const vu = phares.find((p) => effectiveTalents(garde, cat).some((t) => t.id === p.talent && (t.times ?? 1) >= 1));
     return vu ? [{ garde, entree: entreeDeSansObjet(nomDe(garde), { motif: 'surpriseDejouee', objet: vu.objet }) }] : [];
   });
 }

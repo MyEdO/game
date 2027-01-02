@@ -42,7 +42,7 @@ poserLeDataset('spells', (livre) => [
 const mage = (id: string, camp: Combatant['camp'], x: number): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 10 }, characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }],
-  talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], spells: SORTS,
+  talents: [{ id: 'beni', spec: 'sigmar', times: 1 }], spells: SORTS,
 });
 
 function ouvrir(camp: Combatant['camp'] = 'groupe', enCombat = true, coeur: '4e' | '5e' = '4e') {

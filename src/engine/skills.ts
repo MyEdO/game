@@ -432,7 +432,7 @@ export const competencesDuTalent = (c: Combatant, cat: Catalogue): RefDesignee[]
 /** L'op `op`, ou (`desSortsAppris`) une par Domaine des Sorts connus de `c` qu'aucun de ses Talents ne pratique. CRB 021 l.744 */
 function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): CompetenceDeBase[] {
   if (!op.desSortsAppris) return [op];
-  const pratiques = effectiveTalents(c, cat).flatMap((x) => (x.spec && castingKindOf(x.talentId, cat) === 'arcane' ? [x.spec] : []));
+  const pratiques = effectiveTalents(c, cat).flatMap((x) => (x.spec && castingKindOf(x.id, cat) === 'arcane' ? [x.spec] : []));
   const vents = (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp?.famille === 'arcane' && !sp.commun && !sp.ritual && sp.domain ? [sp.domain.id] : [];

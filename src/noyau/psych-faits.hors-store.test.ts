@@ -224,7 +224,7 @@ describe('le Talent d’un Groupe au Test de Psychologie que ce Groupe impose (L
   it.each(['haine', 'vice'])('%s : +1 DR face à ce Groupe, rien face à un autre', (talentId) => {
     const dr = (spec?: string) => {
       const { H } = combat((h, e) => {
-        h.talents = spec ? [{ talentId, spec, times: 1 }] : [];
+        h.talents = spec ? [{ id: talentId, spec, times: 1 }] : [];
         h.psychTraits = [{ type: 'animosite', cible: ciblePsy.groupe('mort-vivant') }];
         e.groups = ['mort-vivant'];
       });

@@ -40,12 +40,12 @@ it('tout Domaine que Dhar canalise en court le contrecoup, au lancer comme en Fo
 
 it('un Sort du Chaos sans Domaine le court par la famille de son Talent', () => {
   const sansDomaine = collectionDuCatalogue('spells', cat).find((s) => s.famille === 'chaos' && !s.domain && !s.isRitual)!;
-  expect(CONTRECOUPS(LANCEUR([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]), sansDomaine)).toEqual([['dhar'], ['dhar']]);
+  expect(CONTRECOUPS(LANCEUR([{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]), sansDomaine)).toEqual([['dhar'], ['dhar']]);
 });
 
 it('un Sort d’Arcane commun le court chez un nécromancien, pas chez un sorcier du Feu', () => {
   const commun = collectionDuCatalogue('spells', cat).find((s) => s.famille === 'arcane' && s.commun)!;
-  const mage = (spec: string, canal: string) => avec(canal, [{ talentId: 'magie-des-arcanes', spec, times: 1 }]);
+  const mage = (spec: string, canal: string) => avec(canal, [{ id: 'magie-des-arcanes', spec, times: 1 }]);
   expect(CONTRECOUPS(mage('necromancie', 'dhar'), commun)).toEqual([['dhar'], ['dhar']]);
   expect(CONTRECOUPS(mage('feu', 'feu'), commun)).toEqual([[], []]);
 });

@@ -203,7 +203,7 @@ describe('Activités de Classe en offre : Test du preneur, plus dur d’un Nivea
     ['leitdorf', false], ['alcatani', false], ['fanmaris', true],
   ] as const)('%s : un Guerrier garde la Difficulté Complexe ; la réussite dit son bénéfice, l’échec rien', (id, arc) => {
     for (const [success, sl, notes] of [[true, 1, [noteDe(id, 'reussite')]], [false, -1, []]] as const) {
-      const a: Combatant = { ...heros4e('A', 11, 'soldat', arc), talents: [{ talentId: 'coude-a-coude', times: 2 }] };
+      const a: Combatant = { ...heros4e('A', 11, 'soldat', arc), talents: [{ id: 'coude-a-coude', times: 2 }] };
       const banc = intermede([a]);
       const avant = banc.getState().interlude!.perHero[a.id].left;
       pratiquer(banc.getState, a.id, id);

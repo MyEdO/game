@@ -68,7 +68,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
   it('héros MANUEL gagne Sonné → choix, puis Test de Résistance influençable', () => {
     seedBattleRng(7);
     const { H } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
 
     sonner(H, 2); // déclenche onGainCondition → routé en cascade (héros manuel)
 
@@ -89,7 +89,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
   it('RAW : la pénalité d’État (Sonné ×2 = −20) est comptée UNE seule fois dans le Test (≠ testValue + combatTestPenalty = −40)', () => {
     seedBattleRng(7);
     const { H } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
     // Effet ACTIF char-QUALIFIÉ : il vit dans la valeur TESTÉE de combat et PAS dans la valeur NUE. Sans
     // lui, `base` vaudrait `rawCombatTestBase` par coïncidence et l'assert ne discriminerait rien.
     H.activeEffects = [...(H.activeEffects ?? []), { id: 'fx-e', label: 'Mystracine', duration: { scale: 'permanent' }, testModChar: 'endurance', testMod: -10 } as never];
@@ -110,7 +110,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     seedBattleRng(5);
     const { H } = setup();
     H.characteristics.endurance = 90; // Endurance élevée → Test de Résistance réussi
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
 
     sonner(H, 2);
     choisir('oui');
@@ -125,7 +125,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
 
   it('le porteur peut renoncer et conserver les deux États', () => {
     const { H } = setup();
-    H.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [{ id: 'machoires-d-acier', times: 1 }];
     sonner(H, 2);
 
     choisir('non');
@@ -138,7 +138,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     setup();
     const get = banc.getState;
     const reserve = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'R', seed: 2 }, cat);
-    reserve.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
+    reserve.talents = [{ id: 'machoires-d-acier', times: 1 }];
     reserve.characteristics.endurance = 90;
     banc.setState({
       party: [...get().party, reserve],
@@ -170,7 +170,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     setCadence('auto');
     seedBattleRng(8);
     H.characteristics.endurance = 90;
-    H.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [{ id: 'machoires-d-acier', times: 1 }];
 
     poserLEtat(H, COND.sonne, 1, cat, { duree });
 
@@ -182,7 +182,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     seedBattleRng(5);
     const { E } = setup();
     E.characteristics.endurance = 90; // Résistance réussie → retrait inline
-    E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    E.talents = [...(E.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
 
     sonner(E, 2); // ennemi → branche inline (jamais de cascade)
 
@@ -196,7 +196,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
   it('filtre `condition` : un héros qui gagne un AUTRE État (Empoisonné) ne déclenche PAS Mâchoires', () => {
     seedBattleRng(7);
     const { H } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
 
     poserLEtat(H, COND.empoisonne, 1, cat, { auteur: null }); // gain d'un AUTRE État → le filtre `condition:'sonne'` bloque
 
@@ -209,7 +209,7 @@ describe('Mâchoires d’acier — effet onGainCondition cadence-aware (brique t
     seedBattleRng(5);
     const { H } = setup();
     H.characteristics.endurance = 90;
-    H.talents = [...(H.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'machoires-d-acier', times: 1 }];
 
     sonner(H, 2);
 

@@ -39,7 +39,7 @@ function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const [graveur, allie, humain] = groupeDeScenario(idNeuf, 'tueur', 'tueur', 'soldat');
   graveur.id = 'graveur-de-test';
   graveur.label = 'Graveur de runes';
-  graveur.talents.push({ talentId: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 });
+  graveur.talents.push({ id: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 });
   renforcerCompetence(graveur, 'forgeage-de-runes', 45, undefined, cat);
   const donner = (h: Combatant, id: string, equipped = false): void => {
     poserLInventaire(h, [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idNeuf, undefined, undefined, cat), id, 'objet du scénario'), equipped }]);

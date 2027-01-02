@@ -8,7 +8,7 @@ describe('la recrue dont l’identité demande ce que la création refuse', () =
   it('un Talent de carrière que son espèce tient déjà au Maxi : la levée dit la phrase du refus. #6853', () => {
     const { partie } = ouvrirLaPartieDuRoguelite({ graine: 3, scenesDeSejour: SCENES_DE_SEJOUR, coeur: '4e' });
     try {
-      expect(() => brouillonDeLaRecrue(partie, 3, 'erudit', 'hauts-elfes', { talent: { id: 'lire-ecrire' } }, () => false))
+      expect(() => brouillonDeLaRecrue(partie, 3, 'erudit', 'hauts-elfes', { careerTalent: { id: 'lire-ecrire' } }, () => false))
         .toThrow('erudit × hauts-elfes · Talent lire-ecrire : « Lire/Écrire » : Maxi déjà atteint.');
     } finally {
       partie.fermer();

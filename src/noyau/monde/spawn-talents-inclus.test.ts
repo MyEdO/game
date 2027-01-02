@@ -120,7 +120,7 @@ it('la flèche d’un tireur allié garde la part comprise', () => {
 });
 
 it('un héros à l’épée ajoute tout son bonus', () => {
-  const h = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: { force: 40 }, talents: [{ talentId: COGNEUR, times: 2 }] });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: { force: 40 }, talents: [{ id: COGNEUR, times: 2 }] });
   poserLInventaire(h, [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!]);
   recomputeLoadout(h, cat);
   expect(coup(h)).toBe(10);

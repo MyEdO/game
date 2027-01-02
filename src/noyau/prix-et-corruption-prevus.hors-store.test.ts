@@ -104,7 +104,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 /** Meneur Négociateur à exactement 80 en Marchandage. */
 function negociateur(): Combatant {
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = [...h.talents.filter((t) => t.talentId !== 'negociateur'), { talentId: 'negociateur', times: 1 }];
+  h.talents = [...h.talents.filter((t) => t.id !== 'negociateur'), { id: 'negociateur', times: 1 }];
   h.skills = h.skills.filter((s) => s.id !== 'marchandage');
   h.skills.push({ id: 'marchandage', advances: 0 } as SkillInstance);
   h.skills[h.skills.length - 1].advances = 80 - testValue(h, { skill: { id: 'marchandage' } });

@@ -83,7 +83,7 @@ export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: 
 /** `applyTalentAcquisition` de chaque Talent du porteur, une fois par acquisition (`times`) : assemblage
  *  d'un héros (`assemblerLeHeros`) comme spawn d'une créature ou d'un statbloc (`noyau/monde/spawn.ts`). */
 export function appliquerAcquisitions(porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
-  for (const t of porteur.talents ?? []) for (let i = 0; i < (t.times ?? 1); i++) applyTalentAcquisition(porteur, t.talentId, t.spec, cat);
+  for (const t of porteur.talents ?? []) for (let i = 0; i < (t.times ?? 1); i++) applyTalentAcquisition(porteur, t.id, t.spec, cat);
 }
 
 /** Σ des `attrMods{attr}` d'effets ACTIFS (op `attrMod` exécutée — buff temporaire, ext. consommables) —
@@ -280,11 +280,11 @@ function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: s
 }
 
 /** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.741, l.887 ; CRB 021 l.566 */
-const ajoutsDuTalent = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
-  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
+const ajoutsDuTalent = (t: Pick<TalentInstance, 'id' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
+  (entreeDe('talents', t.id, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
 
 /** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.741, l.887 */
-export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
+export const competencesAjouteesPar = (t: Pick<TalentInstance, 'id' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
   ajoutsDuTalent(t, cat, []).map(({ ref }) => ref);
 
 /** Les ajouts de Compétences aux listes de carrière de `hero`, par ses Talents (`ajoutsDuTalent`) et par les effets qu'il
@@ -317,7 +317,7 @@ export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogu
 
 /** Les ops passives des Talents que `hero` a acquis et des Traits qu'il porte. */
 const passifsAppris = (hero: Combatant, cat: Catalogue): OpPassive[] => [
-  ...hero.talents.flatMap((t) => entreeDe('talents', t.talentId, cat)?.passive ?? []),
+  ...hero.talents.flatMap((t) => entreeDe('talents', t.id, cat)?.passive ?? []),
   ...(hero.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.passive ?? []),
 ];
 
@@ -331,7 +331,7 @@ export const talentsOuverts = (hero: Combatant, cat: Catalogue = catalogueDuProc
 /** Le prix en PX du Talent (`id`, `spec`) dans les listes de `hero`, le plus bas de celles qui le vendent : `pxParConnu`
  *  pour chacun déjà compté (`inclus`) ou déjà possédé de sa liste ; `undefined` si aucune ne le vend. #7491 */
 export function prixDuTalentOuvert(hero: Combatant, { id, spec }: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number | undefined {
-  const possede = (t: RefDesignee) => hero.talents.some((p) => p.talentId === t.id && memeSpecialisation(p.spec, t.spec));
+  const possede = (t: RefDesignee) => hero.talents.some((p) => p.id === t.id && memeSpecialisation(p.spec, t.spec));
   const prix = listesDeTalents(passifsAppris(hero, cat)).filter((l) => ajoutCouvre(l.talents, id, spec))
     .map((l) => l.pxParConnu * (l.inclus + l.talents.filter(possede).length));
   return prix.length ? Math.min(...prix) : undefined;
