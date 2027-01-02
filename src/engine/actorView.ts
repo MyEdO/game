@@ -45,6 +45,7 @@ import { isHeld } from './weaponLoad';
 import { sortsConnus } from './sortsDuPnj';
 import { effetsAgissants, sequellesAgissantes } from './suspension';
 import { champParesseux } from '../lib/paresseux';
+import { collecteDeLaFiche } from './fichesFigees';
 import { effectiveMovement } from './encumbrance';
 import { meleeReachRank } from './engagement';
 
@@ -57,9 +58,11 @@ export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, Effe
 
 /** Vue d'un combattant pour les Conditions d'acteur (`compare`/`relation`/`has`/`capability`) : PB +
  *  Taille/Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom + niveau des
- *  Capacités de combat agrégées. */
-export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): ActorView | undefined {
-  if (!c) return undefined;
+ *  Capacités de combat agrégées. Une par fiche tant qu'elle est figée (`surFichesFigees`). */
+export const buildActorView = (c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): ActorView | undefined =>
+  (c ? collecteDeLaFiche(c, 'vue', cat, () => [vueDe(c, cat)])[0] : undefined);
+
+function vueDe(c: Combatant, cat: Catalogue): ActorView {
   const chaosDomain = chaosDomainOf(c, cat);
   const sortsDesEtats = sortsDesEtatsDe(c);
   const immediats: Omit<ActorView, 'chars'> = {

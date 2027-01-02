@@ -204,7 +204,8 @@ export const garder = (seance: Seance) => {
     const save = seance.campagne.sauver(seance.o, new Date().toISOString());
     seance.avant = save;
     if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
-    if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
+    const { tourDeCampagne, reglageDuTour } = etat(seance);
+    if (tourDeCampagne) seance.fond?.devancer(save, !!reglageDuTour?.depuisLeCamp);
   } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
 };
 /** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la visite rendue,

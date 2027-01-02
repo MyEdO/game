@@ -1,6 +1,7 @@
 /** Les verbes de la barre : ce qu’un geste désigne, ses refus et ses offres. */
 import { placeVisee } from './placeVisee';
 import { catalogueDu } from '../engine/catalogueDu';
+import { collecteDeLaFiche } from '../engine/fichesFigees';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -588,4 +589,8 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     });
   });
 }
+
+/** Les offres de `active` dans la bataille de `s`, énumérées une fois tant que sa fiche est figée (`surFichesFigees`). */
+export const offresDuMoment = (s: ActionSelectorCtx['state'], battle: ActionSelectorCtx['battle'], active: Combatant): Offre[] =>
+  collecteDeLaFiche(active, 'offres', catalogueDu(s), () => offresDeLActif({ active, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }));
 
