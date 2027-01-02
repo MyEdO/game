@@ -155,7 +155,7 @@ export function refusDOuvertureDActivite(s: EtatDInterlude, heroId: string, def:
   if (!choisie && cibleAChoisir(s, h, def, opts)) return refusDeCibleDActivite(s, h, def, opts, choisie);
   const cible = refusDeCibleDActivite(s, h, def, opts, choisie);
   if (cible) return cible;
-  if (def.flow) return refusDesVoies(s, h, def, opts) ?? refusDeReussiteSansObjet(h, def, opts);
+  if (def.flow) return refusDesVoies(s, h, def, opts) ?? refusDeReussiteSansObjet(s, h, def, opts);
   const preJet = preJetDeLOuvrage(s, heroId, def, opts);
-  return preJet ? ('refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
+  return preJet ? ('refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(s, h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
 }

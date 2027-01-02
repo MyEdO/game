@@ -182,6 +182,7 @@ import {
   champsDePorteeDuTest,
   conditionDuTestSchema,
   menaceSchema,
+  testAuChoixSchema,
 } from './tests';
 import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
 import { porteUneOpSansMaladie } from './regimes';
@@ -1510,6 +1511,14 @@ export const DECLARATIONS_D_OPS = {
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }).optional(), auFamilier: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional(), parTalent: z.literal(true).optional() })
     .refine((o) => (o.activites === undefined) === (o.auFamilier === true), { message: 'activiteOfferte : `activites` au héros, ou `auFamilier`, dont l’espèce dit les Activités.' })
     .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette || o.parTalent), { message: 'activiteOfferte : un familier n’a ni Entreprise ni ouvrage.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" }, parTalent: { label: "pour l’ouvrage qu’un Talent mène sans atelier" } }),
+  /** Le Test de l'Activité `activite`, sur `test` au lieu du sien : ses issues jouées sur la cible (`epreuveDeLActivite`), un seul par jour de jeu.
+   *  VDM 19 l.15, l.67, l.101, l.114 */
+  testDActivite: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('testDActivite'), activite: ref('activity'), test: testAuChoixSchema }), (lire) => {
+    const cat = lire.catalogueLu('activity');
+    return (o, ctx) => { const visee = entreeDe('activities', o.activite.id, cat()); if (visee && visee.flow?.kind !== 'test') ctx.addIssue({ code: 'custom', path: ['activite'], message: `« ${o.activite.id} » n’a pas de Test à jouer.` }); };
+  }), { op: { label: "opération" }, activite: { label: "Activité" }, test: { label: "Test joué à sa place" } }),
+  /** Le héros visé quitte le groupe hors rencontre (`laisserPartirLesSortants`) et n'est plus joué. VDM 19 l.102 */
+  quitterLeGroupe: nommerChamps(z.strictObject({ op: z.literal('quitterLeGroupe') }), { op: { label: "opération" } }),
   /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ; MyEdO/game#7489 */
   modificateurDActivite: opModificateurDActiviteSchema,
   /** CRB 046 l.81 ; LDB 22 l.32 */

@@ -9,6 +9,7 @@
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
+import { testsDActiviteDuFlow } from '../engine/testDActivite';
 import { ACTIVITIES } from './index';
 import { rangeesDesSites } from './schemas/catalogue/sites';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -64,9 +65,10 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
     // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.556-563).
     const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
     const convois = ACTIVITIES.filter((a) => a.convoi).map((a) => `${a.id} → regle:mercenaires`);
+    const augures = ACTIVITIES.filter((a) => a.id === 'augure' || (a.flow && testsDActiviteDuFlow(a.flow).includes('augure'))).map((a) => `${a.id} → regle:tableau-augure`);
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...convois, ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
+      .toEqual([...augures, 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...convois, ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {

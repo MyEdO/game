@@ -16889,40 +16889,80 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 307
+      "page": 307,
+      "note": "LDB 71 ; VDM 19 l.114"
     },
     "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "testMod",
-            "amount": 10,
-            "characteristic": "endurance"
-          },
-          {
-            "op": "testMod",
-            "amount": 10,
-            "characteristic": "force-mentale"
-          },
-          {
-            "op": "testMod",
-            "amount": -10,
-            "characteristic": "agilite"
-          },
-          {
-            "op": "testMod",
-            "amount": -10,
-            "characteristic": "initiative"
-          },
-          {
-            "op": "testMod",
-            "amount": -10,
-            "characteristic": "intelligence"
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 10,
+                "characteristic": "endurance"
+              },
+              {
+                "op": "testMod",
+                "amount": 10,
+                "characteristic": "force-mentale"
+              },
+              {
+                "op": "testMod",
+                "amount": -10,
+                "characteristic": "agilite"
+              },
+              {
+                "op": "testMod",
+                "amount": -10,
+                "characteristic": "initiative"
+              },
+              {
+                "op": "testMod",
+                "amount": -10,
+                "characteristic": "intelligence"
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "kind": "choix",
+          "invite": "S'arrêter sur les visions de la mystracine ?",
+          "auJoueur": true,
+          "options": [
+            {
+              "id": "vision",
+              "label": "S'y arrêter",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "testDActivite",
+                      "activite": {
+                        "id": "augure"
+                      },
+                      "test": {
+                        "characteristic": "intelligence",
+                        "difficulty": "difficile"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "laisser",
+              "label": "Les laisser passer"
+            }
+          ]
+        }
+      ]
     },
     "consumableDuration": {
       "minutes": {
@@ -37964,490 +38004,29 @@
             "op": "atExpiry",
             "durationRounds": 1,
             "flow": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "augure"
-                },
-                "difficulty": "facile",
-                "ou": [
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
                   {
-                    "characteristic": "intelligence"
-                  }
-                ]
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "slThreshold",
-                      "op": ">=",
-                      "value": 6
+                    "op": "testDActivite",
+                    "activite": {
+                      "id": "augure"
                     },
-                    "alors": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "texte": "Choisissez deux symboles sur le Tableau des Symboles."
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "choix",
-                          "invite": "Quel symbole choisis-tu ?",
-                          "options": [
-                            {
-                              "id": "symbole",
-                              "label": "Symbole",
-                              "parmi": {
-                                "de": "rangees",
-                                "table": {
-                                  "id": "vdm-symboles-augure"
-                                }
-                              },
-                              "flow": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
-                                    {
-                                      "op": "rollTable",
-                                      "table": {
-                                        "id": "vdm-symboles-augure"
-                                      },
-                                      "rangee": "$arg"
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "kind": "choix",
-                          "invite": "Quel symbole choisis-tu ?",
-                          "options": [
-                            {
-                              "id": "symbole",
-                              "label": "Symbole",
-                              "parmi": {
-                                "de": "rangees",
-                                "table": {
-                                  "id": "vdm-symboles-augure"
-                                }
-                              },
-                              "flow": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
-                                    {
-                                      "op": "rollTable",
-                                      "table": {
-                                        "id": "vdm-symboles-augure"
-                                      },
-                                      "rangee": "$arg"
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    "sinon": {
-                      "kind": "si",
-                      "condition": {
-                        "kind": "slThreshold",
-                        "op": ">=",
-                        "value": 4
+                    "test": {
+                      "skill": {
+                        "id": "augure"
                       },
-                      "alors": {
-                        "kind": "sequence",
-                        "etapes": [
-                          {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "narrative",
-                                  "texte": "Effectuez deux lancers sur le Tableau des Symboles."
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "rollTable",
-                                  "table": {
-                                    "id": "vdm-symboles-augure"
-                                  }
-                                },
-                                {
-                                  "op": "rollTable",
-                                  "table": {
-                                    "id": "vdm-symboles-augure"
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      },
-                      "sinon": {
-                        "kind": "si",
-                        "condition": {
-                          "kind": "slThreshold",
-                          "op": ">=",
-                          "value": 2
-                        },
-                        "alors": {
-                          "kind": "sequence",
-                          "etapes": [
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "narrative",
-                                    "texte": "Choisissez un symbole sur le Tableau des Symboles."
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "kind": "choix",
-                              "invite": "Quel symbole choisis-tu ?",
-                              "options": [
-                                {
-                                  "id": "symbole",
-                                  "label": "Symbole",
-                                  "parmi": {
-                                    "de": "rangees",
-                                    "table": {
-                                      "id": "vdm-symboles-augure"
-                                    }
-                                  },
-                                  "flow": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "rollTable",
-                                          "table": {
-                                            "id": "vdm-symboles-augure"
-                                          },
-                                          "rangee": "$arg"
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        "sinon": {
-                          "kind": "sequence",
-                          "etapes": [
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "narrative",
-                                    "texte": "Effectuez un lancer sur le Tableau des Symboles."
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "rollTable",
-                                    "table": {
-                                      "id": "vdm-symboles-augure"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "kind": "choix",
-                    "invite": "Que vaut ton présage au premier Test ?",
-                    "auJoueur": true,
-                    "options": [
-                      {
-                        "id": "contraire",
-                        "label": "−1 DR",
-                        "parmi": {
-                          "de": "rangees",
-                          "table": {
-                            "id": "vdm-symboles-augure"
-                          },
-                          "portees": true
-                        },
-                        "flow": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "rollTable",
-                                "table": {
-                                  "id": "vdm-symboles-augure"
-                                },
-                                "rangee": "$arg",
-                                "inverse": true
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "id": "garder",
-                        "label": "+1 DR"
-                      }
-                    ]
-                  },
-                  {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "slThreshold",
-                      "op": ">=",
-                      "value": 4
-                    },
-                    "alors": {
-                      "kind": "choix",
-                      "invite": "Que vaut ton présage au premier Test ?",
-                      "auJoueur": true,
-                      "options": [
+                      "difficulty": "facile",
+                      "ou": [
                         {
-                          "id": "contraire",
-                          "label": "−1 DR",
-                          "parmi": {
-                            "de": "rangees",
-                            "table": {
-                              "id": "vdm-symboles-augure"
-                            },
-                            "portees": true
-                          },
-                          "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "rollTable",
-                                  "table": {
-                                    "id": "vdm-symboles-augure"
-                                  },
-                                  "rangee": "$arg",
-                                  "inverse": true
-                                }
-                              ]
-                            }
-                          }
-                        },
-                        {
-                          "id": "garder",
-                          "label": "+1 DR"
+                          "characteristic": "intelligence"
                         }
                       ]
                     }
                   }
                 ]
-              },
-              "echec": {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": "<=",
-                  "value": "stupefiant"
-                },
-                "alors": {
-                  "kind": "sequence",
-                  "etapes": [
-                    {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "narrative",
-                            "texte": "Effectuez trois lancers sur le Tableau des Symboles. Les symboles sont inversés."
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "rollTable",
-                            "table": {
-                              "id": "vdm-symboles-augure-inverses"
-                            }
-                          },
-                          {
-                            "op": "rollTable",
-                            "table": {
-                              "id": "vdm-symboles-augure-inverses"
-                            }
-                          },
-                          {
-                            "op": "rollTable",
-                            "table": {
-                              "id": "vdm-symboles-augure-inverses"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                "sinon": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "slThreshold",
-                    "op": "<=",
-                    "value": -4
-                  },
-                  "alors": {
-                    "kind": "sequence",
-                    "etapes": [
-                      {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "texte": "Effectuez deux lancers sur le Tableau des Symboles. Les symboles sont inversés."
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "rollTable",
-                              "table": {
-                                "id": "vdm-symboles-augure-inverses"
-                              }
-                            },
-                            {
-                              "op": "rollTable",
-                              "table": {
-                                "id": "vdm-symboles-augure-inverses"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  },
-                  "sinon": {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "slThreshold",
-                      "op": "<=",
-                      "value": -2
-                    },
-                    "alors": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "texte": "Effectuez un lancer sur le Tableau des Symboles. Le symbole est inversé."
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "rollTable",
-                                "table": {
-                                  "id": "vdm-symboles-augure-inverses"
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    },
-                    "sinon": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "narrative",
-                            "texte": "Aucune information n'est reçue."
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
               }
             }
           }
@@ -38474,6 +38053,281 @@
         "jours": 66
       }
     }
+  },
+  {
+    "id": "liqueur-de-reve",
+    "type": "trappings",
+    "label": "Liqueur de rêve",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liqueur-de-reve",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "9de21ebca9ccc621"
+        }
+      ]
+    },
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 46,
+      "note": "VDM 19 l.96-106"
+    },
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Liqueur de rêve — Résistance à l'alcool",
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "intoxicate"
+                    },
+                    {
+                      "op": "intoxicate",
+                      "tantQuIvre": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sixieme-sens"
+                          }
+                        },
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "perception-de-la-magie"
+                          }
+                        },
+                        {
+                          "op": "testMod",
+                          "skills": [
+                            {
+                              "id": "intuition"
+                            }
+                          ],
+                          "amount": 2,
+                          "unite": "dr"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "choix",
+                "invite": "Que t'apporte le rêve ?",
+                "auJoueur": true,
+                "options": [
+                  {
+                    "id": "vision",
+                    "label": "Une vision",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testDActivite",
+                            "activite": {
+                              "id": "augure"
+                            },
+                            "test": {
+                              "characteristic": "intelligence",
+                              "difficulty": "intermediaire"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "chance",
+                    "label": "Un Point de Chance",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "gainResource",
+                            "resource": "fortune",
+                            "amount": 1,
+                            "temporary": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "moderee",
+                "nature": "physique"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "label": "Liqueur de rêve — entendre l'appel",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "appel-des-vignobles"
+                      },
+                      "facteur": {
+                        "id": "appel-entendu"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "jauge": {
+                      "id": "appel-des-vignobles"
+                    }
+                  },
+                  "op": ">",
+                  "value": {
+                    "who": "target",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Résister à l'appel des vignobles ?",
+                  "options": [
+                    {
+                      "id": "destin",
+                      "label": "Dépenser un Point de Destin",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "gainResource",
+                              "resource": "fate",
+                              "amount": -1
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "partir",
+                      "label": "Partir pour les Montagnes Grises",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "quitterLeGroupe"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "liquide": true,
+    "groupes": [
+      "alcool",
+      "stupefiants"
+    ],
+    "maison": "Aucun livre français ne chiffre la liqueur de rêve (« hautement dangereuse ; sa vente et sa consommation sont interdites dans l'Empire ») : Exotique, 5 CO le verre, au-dessus du Vin légendaire (4 pistoles, TAV 16 l.39-41). Valeurs maison révisables."
   },
   {
     "id": "potion-de-focalisation",

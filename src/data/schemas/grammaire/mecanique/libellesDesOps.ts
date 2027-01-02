@@ -235,6 +235,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   planquePillee: 'Planque pillée',
   coutDActivite: 'Coût d’une Activité de l’intermède (±)',
   activiteOfferte: 'Activité offerte sans dépense (intermède)',
+  testDActivite: 'Test d’une Activité, joué autrement',
+  quitterLeGroupe: 'Quitter le groupe',
   revenusObliges: 'Revenus obligés pendant la période (intermède)',
   financementInterdit: 'Aucun créancier pour développer (intermède)',
   niveauProvisoire: 'Niveau suivant de l’Entreprise pour la période (intermède)',

@@ -22,6 +22,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import type { activityResolverSchema } from '../data/schemas/grammaire/issuesDActivite';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { testsDActiviteDuFlow } from './testDActivite';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
 import type { ModLine } from './combat';
 import { cleDuTeste, peutTenter, refusNePeutTenter, testeDeLaCle, testValue } from './skills';
@@ -267,11 +268,11 @@ export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'comb
  */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`) ; entrée
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`, `testDActivite`) ; entrée
  *  à résolveur : `test`/`freeSkill` déclarés. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
  *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. */
 export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined));
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined)) || testsDActiviteDuFlow(def.flow).length > 0;
   return !!def.test || !!def.freeSkill;
 }
 
