@@ -357,7 +357,10 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     const aLEpaule = vers([[-L * 0.3 * v, haut + L * 0.8], -0.32 * v], [[(corps.bras![1].epaule[0] + L * 0.1) * part(v / 0.5), haut + L * 0.5], 0.7 * part(v / 0.5)], part((-5 - angle) / 30));
     /** Elle part de là où il la tenait de profil, et y arrive. */
     const [{ ou: [X, Y] }, p] = [droite, RAD * inclinaison], [cp, sp, y] = [Math.cos(p), Math.sin(p), Y - corps.hanche], auProfil: [Point, number] = [[y * sp - X * cp, corps.hanche + X * sp + y * cp], -(droite.angle! + p)];
-    const auPoint = vers(vers(vers(aLEpaule, [[-L * 0.3 * v, haut - L * 0.98], -RAD * angle * 0.6 * v], haute), [[-L * 0.3 * v, haut + L * 0.84], v * (Math.PI - RAD * angle) - Math.PI], basse), auProfil, part((v - 0.4) / 0.6));
+    const autourDeLEpaule = vers(vers(vers(aLEpaule, [[-L * 0.3 * v, haut - L * 0.98], -RAD * angle * 0.6 * v], haute), [[-L * 0.3 * v, haut + L * 0.84], v * (Math.PI - RAD * angle) - Math.PI], basse), auProfil, part((v - 0.4) / 0.6));
+    const auPoint = objet === 'arme' && A.saisie && jeu.length === 1 && aUneHampe(corps)
+      ? vers(vers([[0, haut + L * 0.5], 0], auProfil, adoucie(v)), autourDeLEpaule, basse)
+      : autourDeLEpaule;
     /** Il se redresse en passant de face, et se repenche du côté où il va : ses mains restent où elles vont. */
     const incline = -p * v, [cv, sv, yv] = [Math.cos(incline), Math.sin(incline), auPoint[0][1] - corps.hanche], saPlace: Point = [auPoint[0][0] * cv + yv * sv, corps.hanche - auPoint[0][0] * sv + yv * cv];
     /** Une arme baissée se tourne aussi vers nous en passant devant lui : son bout reste au-dessus du sol. */

@@ -429,10 +429,13 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
     const k = adoucie(fenetre(ms, court.de, Math.min(court.a, court.de + ELAN_MS))), x = origine.x * (1 - k);
     /** La longueur du pas reste la même aux changements de vitesse. */
     marche.vitesse = longueur / (court.a - court.de);
-    marche.ampleur = 1;
+    const vitesse = course(corps, marche), duree = VOLTE_MS * (0.7 - 0.2 * vitesse);
+    const freine = tourne && corps.deCote ? 1 - adoucie(fenetre(ecart, duree, VOLTE_MS)) : 0;
+    marche.ampleur = 1 - 0.8 * freine;
     marche.depart = origine.allure;
     marche.chemin = Math.max(0, marche.chemin + (origine.allure.versLaGauche ? -1 : 1) * (x - origine.x));
     const a = enMarche(corps, marche, versLaGauche);
+    if (freine && ecart >= duree) a.plie = 0.32 * vitesse * freine;
     /** Au bout d'une charge, l'arme se lève pour s'abattre ; ce qui se tient à deux mains passe derrière la tête. */
     const arme = court.charge && f.arme && f.deux ? adoucie(fenetre(ms, court.a - 480, court.a - 60)) : 0;
     const haute = arme ? jouer(corps, 0, [[0, 0, 'elanHaut', 'doux', estVoute(corps) ? { arme: LEVEE_DE_HAUT } : {}]], { echelle: 1, versLaGauche, objet: 'arme', aDeux: 1 }).allure.mains : null;
@@ -446,9 +449,7 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
     const buste = (avantLui || jete) && { penche: reste(avantLui?.penche, (a.penche ?? 0) + jete), hoche: reste(avantLui?.hoche, (a.hoche ?? 0) - 0.4 * jete), torse: reste(avantLui?.torse, a.torse) };
     const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
     const allure: Allure = { ...a, ...buste, visage: court.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] };
-    if (!tourne || ecart >= VOLTE_MS) return { place, allure };
-    const vitesse = course(corps, marche), duree = VOLTE_MS * (1 - 0.3 * vitesse);
-    if (ecart >= duree) return { place, allure };
+    if (!tourne || ecart >= duree) return { place, allure };
     const pivot = jouer(corps, volte + (ms - volte) * VOLTE_MS / duree, [[0, 0, 'garde', 'doux', saisir(corps, allure)]], {
       echelle: 1, versLaGauche: avant < 0, demiTour: volte, visage: allure.visage, objet: f.arme ? 'arme' : undefined, aDeux: f.deux ? 1 : 0, traineDe: false,
     });
@@ -478,9 +479,9 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
       main.balance = (main.balance ?? 0) * (1 - tend);
     }
   }
-  if (f.bond && f.mord !== null) {
+  if (f.bond && f.porte !== null) {
     const [dx, dy] = f.bond.ecart;
-    const [avance, leve] = suivre(ms - f.mord, [
+    const [avance, leve] = suivre(ms - f.porte, [
       [-200, 0, 0], [-95, 0.52, 1], [-25, 1, 0.14], [0, 1, 0], [205, 1, 0],
       [300, 0.94, 0.15], [440, 0.48, 0.7], [585, 0, 0],
     ]);
@@ -537,8 +538,13 @@ export function armePardevant(el: HTMLElement, pied: () => Point, s: number, ms:
 export function griffeAuChoc(el: HTMLElement): Point | null {
   const f = figurants.get(el);
   if (!f?.bond?.griffe || mouvementReduit()) return null;
+  if (f.corps.bras) return mainAuChoc(f);
   const { place, allure } = enScene(f, f.choc), griffe = griffeDeLaBete(f.corps, allure);
   return griffe && [place.x - PIED[0] + griffe[0], place.y - PIED[1] + griffe[1]];
+}
+function mainAuChoc(f: Figurant): Point {
+  const { place, allure } = enScene(f, f.choc), [x, y] = mainEnScene(f.corps, place, allure, 1);
+  return [x - PIED[0], y - PIED[1]];
 }
 /** Où est la gueule du pion `el`, telle que l'écran la montre, de son pied, aux unités de la figurine. */
 export function gueuleDe(el: HTMLElement): Point | null {
@@ -813,13 +819,15 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     f.fenteAuSol = [dx - sens * Math.min(bord, Math.abs(dx) * 0.4) - front[0], arret ? dy - front[1] : dy];
     return frontAuChoc(f);
   }
-  if (mord) {
-    f.mord = f.choc;
-    const bouche = (arret || flanc) && gueuleA(f, f.choc);
-    if (bouche) {
-      const jambe = Math.min((flanc ?? 0) * 0.65, Math.abs(dx) * 0.4);
-      f.bond = { pente: 0, griffe: false, ecart: [dx - sens * jambe - bouche[0], dy - (arret ? 0 : Math.min(coeur, -bouche[1])) - bouche[1]] };
-      return gueuleA(f, f.choc);
+  if (mord) f.mord = f.choc;
+  const griffe = !mord && choix === ASSAUTS_A.griffes && voulu === 'taille';
+  if ((mord || griffe) && !manque && (arret || flanc !== undefined)) {
+    const contact = () => griffe ? mainAuChoc(f) : gueuleA(f, f.choc);
+    const point = contact();
+    if (point) {
+      const bord = arret ? 0 : Math.min(flanc ? flanc * 0.65 : 12 * echelleCible, Math.abs(dx) * 0.4);
+      f.bond = { pente: 0, griffe, ecart: [dx - sens * bord - point[0], dy - (arret ? 0 : Math.min(coeur, -point[1])) - point[1]] };
+      return contact();
     }
   }
   if (!arme) return gueule && [gueule[0] + au, gueule[1]];

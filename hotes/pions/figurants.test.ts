@@ -8,6 +8,7 @@ import {
   auChoc,
   CHOC_DE_LA_CHARGE_MS,
   gueuleDe,
+  griffeAuChoc,
   leLongDeLArme,
   mainLibre,
   avantLeTir,
@@ -349,6 +350,49 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const [el, vers] = [poser(GOULE, 1), poser(ORC, -1)];
     for (const dx of [60, 200]) for (let graine = 0; graine < 6; graine++) for (const pare of [false, true])
       expect(() => frapper(el, vers, [dx, 0], 60, 700, graine, 1, { pare }), `${dx} ${graine}`).not.toThrow();
+  });
+
+  it.each([
+    { geste: 'morsure', mord: true },
+    { geste: 'griffure', mord: false },
+  ])('la goule bondit sur l’orc pour sa $geste puis retrouve ses appuis', ({ mord }) => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(GOULE, 1), vers = poser(ORC, -1);
+    const dx = 170, dy = 8, coeur = 40;
+    const contact = frapper(el, vers, [dx, dy], coeur, AVANT_LE_CHOC_MS, 0, 1, { mord, flanc: 0 })!;
+    a(el, AVANT_LE_CHOC_MS);
+    auChoc(el);
+    expect(el.classList.contains('en-bond')).toBe(true);
+    expect(mord ? gueuleDe(el) : griffeAuChoc(el)).toEqual(contact);
+    if (mord) expect(griffeAuChoc(el)).toBeNull();
+    expect(dx - contact[0]).toBeGreaterThan(0);
+    expect(dx - contact[0]).toBeLessThan(DEMI_CASE);
+    expect(Math.abs(dy - coeur - contact[1])).toBeLessThan(DEMI_CASE);
+    expect(appui(el, AVANT_LE_CHOC_MS + 800)).toBeCloseTo(0);
+    expect(el.classList.contains('en-bond')).toBe(false);
+  });
+
+  it('la goule surprise au contact repart de sa victime', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(GOULE, 1), vers = poser(ORC, -1);
+    frapper(el, vers, [125, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { mord: true, flanc: 0 });
+    a(el, AVANT_LE_CHOC_MS);
+    auChoc(el);
+    const [x, y] = gueuleDe(el)!;
+    recevoir(el, 'touche', 1, 700, 1, false);
+    const [X, Y] = gueuleDe(el)!;
+    expect(Math.hypot(X - x, Y - y)).toBeLessThan(3);
+  });
+
+  it('la goule qui manque sa morsure reste hors de portée du géant', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(GOULE, -1), vers = poser(apparence('geant-essai', 'rat-ogre'), 1);
+    const dx = -170, flanc = 60;
+    frapper(el, vers, [dx, 0], 150, AVANT_LE_CHOC_MS, 0, 1, { mord: true, manque: true });
+    expect(Math.abs(appui(el, AVANT_LE_CHOC_MS))).toBeLessThan(DEMI_CASE);
+    auChoc(el);
+    expect(gueuleDe(el)![0]).toBeGreaterThan(dx + flanc);
+    expect(el.classList.contains('en-bond')).toBe(false);
   });
 
   it('la goule bondit jusqu’à la jambe du géant, y plante les dents puis retrouve ses appuis', () => {
