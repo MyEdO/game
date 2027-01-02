@@ -904,8 +904,9 @@ export {
   type RefusDeSauvegarde,
   CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
+export { sauvegardeAuFormatCourant } from './persistance/relecture';
 export { type SaveGame } from './persistance/formeDeLaSave';
-export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
+export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS, FORMAT_SAVE } from './persistance/formats.generated';
 export { CADRE, LARGEUR_DU_SYMBOLE, UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
 export { kmDuTrace } from './mesureDesRoutes';
 export {
