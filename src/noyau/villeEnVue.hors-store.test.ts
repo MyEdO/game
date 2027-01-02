@@ -68,7 +68,7 @@ describe('villeEnVue', () => {
 
   it('à prix dit, le Suborneur qui peut payer passe devant une bourse plus grosse (LDB 11 l.63)', () => {
     const [soudoyer] = vue({ caisse: 1e6, affaires: AFFAIRES, percees: { temple: { integrite: 'pliable', revenu: 180 } } }, { voix: 'temple', issue: 'plus-d-hommes', deliberation: 'regler-le-guet' }, {
-      seuls: true, plus: (h) => ({ ...withBourseMoney(h, { gold: h.id === 'mira' ? 11 : 10, silver: 0, brass: 0 }, idsDeTest), talents: h.id === 'mira' ? [] : [{ talentId: 'suborneur', times: 3 }] }),
+      seuls: true, plus: (h) => ({ ...withBourseMoney(h, { gold: h.id === 'mira' ? 11 : 10, silver: 0, brass: 0 }, idsDeTest), talents: h.id === 'mira' ? [] : [{ id: 'suborneur', times: 3 }] }),
     })!.voix!.peser.filter((p) => p.facon === 'subornation');
     expect(soudoyer).toMatchObject({ prix: 180 * 3 * 0.7, sansTest: true, refus: null, geste: { args: expect.arrayContaining(['bjorn']) } });
   });

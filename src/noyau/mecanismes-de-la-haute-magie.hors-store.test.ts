@@ -167,11 +167,11 @@ describe('Relances gardées pour un Domaine (HEPG 40)', () => {
   it('la manœuvre se trace avec un nécessaire d’écriture et Lire/Écrire, sur un Test de Savoir (Magie) réussi', () => {
     const tenter = (champs: SurchargeDeCombattant, de: number) => {
       const { banc, acteur } = ouvrirLeCombat();
-      Object.assign(acteur('lanceur'), { talents: [{ talentId: HAUTE, times: 1 }, { talentId: 'lire-ecrire', times: 1 }], items: [itemFromTrappingById('necessaire-d-ecriture', idsDeTest)!], ...champs });
+      Object.assign(acteur('lanceur'), { talents: [{ id: HAUTE, times: 1 }, { id: 'lire-ecrire', times: 1 }], items: [itemFromTrappingById('necessaire-d-ecriture', idsDeTest)!], ...champs });
       banc.getState().manoeuvrerSurSoi('runes-des-cadai');
       const etapes = draineEtapes(banc.getState, 20, (e) => (e.kind === 'testDeclenche' ? de : undefined));
       return [etapes.length > 0, runes(acteur('lanceur'))];
     };
-    expect([tenter({}, 1), tenter({}, 99), tenter({ items: [] }, 1), tenter({ talents: [{ talentId: HAUTE, times: 1 }] }, 1)]).toEqual([[true, 1], [true, 0], [false, 0], [false, 0]]);
+    expect([tenter({}, 1), tenter({}, 99), tenter({ items: [] }, 1), tenter({ talents: [{ id: HAUTE, times: 1 }] }, 1)]).toEqual([[true, 1], [true, 0], [false, 0], [false, 0]]);
   });
 });

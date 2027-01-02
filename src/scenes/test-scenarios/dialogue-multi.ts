@@ -84,7 +84,7 @@ export const scenario: TestScenario = {
     'dans le MÊME dialogue — la réponse masquée ne consomme pas de numéro (touche 1 = 1ʳᵉ visible).',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'tueur', 'sorcier', 'chasseur'], cat),
     scene: construireAuberge(cat),
   }),
 };

@@ -1,3 +1,4 @@
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { resolution } from '../engine/resolution.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -22,7 +23,6 @@ import { nomEnVue } from '../noyau/index';
 import { finishVictory } from '../noyau/combat/victoire';
 import { bandRowOfStep, bandStep } from '../noyau/bandes';
 import { choiceStep, monoStep } from '../noyau/rollSeam';
-import { flowStakeRef } from '../data';
 import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Bouton, Entite, Ligne } from './elements';
@@ -441,11 +441,11 @@ describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
       id: 'choix', kind: 'choixDeFlux', label: fixtureText('Chute'), actorId: heros.id,
       options: [{ key: 'sauter', label: fixtureText('Sauter') }, { key: 'tenter', label: fixtureText('Tenter') }],
     })!;
-    const declaration = { ...choix, stake: flowStakeRef('chute-choix', { values: { metres: 4 } }) };
+    const declaration = { ...choix, stake: stakeRef('flux', 'chute-choix', { values: { metres: 4 } }, catalogueDuProcessus()) };
     expect(enjeu(declaration)).toEqual([expect.stringContaining('chute pleine de 4 m')]);
     expect(enjeu({ ...declaration, actorId: cache.id })).toEqual([]);
     expect(enjeu({ ...declaration, kind: 'fleuveChoixDObstacle' })).toEqual([expect.stringContaining('chute pleine de 4 m')]);
-    const stake = flowStakeRef('chute-test', { values: { metres: 4 } });
+    const stake = stakeRef('flux', 'chute-test', { values: { metres: 4 } }, catalogueDuProcessus());
     const rang = (actor: typeof heros) => bandRowOfStep(monoStep({
       id: actor.id, kind: 'protection', label: fixtureText('Test'), actor, difficulty: 'intermediaire', stake,
       ligne: { test: { characteristic: 'agilite' } },

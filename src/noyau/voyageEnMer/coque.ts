@@ -176,7 +176,7 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   const cat = catalogueDu(s);
   const v = entreeDe('vehicles', vessel.vehicleId, cat);
   if (!v?.ship) return null;
-  const hull = vehicleCombatant(v, vessel.uid, voie);
+  const hull = vehicleCombatant(v, vessel.uid, voie, cat);
   if (!hull) return null;
   hull.camp = 'groupe';
   lierLaCoqueDeCampagne(hull, vessel);

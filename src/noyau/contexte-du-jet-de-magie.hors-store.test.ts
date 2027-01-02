@@ -394,7 +394,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
 describe('une incantation réécrite se juge en mer comme son premier jet (MDG 11 l.9)', () => {
   /** L'issue au dé `de` du Sort du Domaine A en mer, puis réécrite par `reecrire`. */
   function reecrite(de: number, reecrire: () => void) {
-    const { w } = auCombat(lanceur({ camp: 'groupe', fortune: 1, resolve: 1, resilience: 1, talents: [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });
+    const { w } = auCombat(lanceur({ camp: 'groupe', fortune: 1, resolve: 1, resilience: 1, talents: [{ id: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }] }), { enMer: true });
     imposerLesD100(de);
     apercuEtJet(w, SORT_A, {});
     const premier = incantationEnCours(g())!.result!;
@@ -428,7 +428,7 @@ describe('un Sort sans NI chiffré se refuse, une Prière jamais (LDB 46 l.24 ; 
   });
 
   it('une Prière sans NI s’incante : lancée sur un Test réussi', () => {
-    const { w, h } = auCombat(lanceur({ spells: [PRIERE_SANS_NI.id], talents: [{ talentId: 'beni', times: 1 }] }));
+    const { w, h } = auCombat(lanceur({ spells: [PRIERE_SANS_NI.id], talents: [{ id: 'beni', times: 1 }] }));
     expect(refusDuLancer(g(), w, h, sort(PRIERE_SANS_NI.id))).toBeNull();
     expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([PRIERE_SANS_NI.id]);
     imposerLesD100(23);
@@ -443,7 +443,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       banc = ouvrirLeBanc(fond ? { catalogue: fond() } : {});
       banc.recomposer(catalogueDuContexte(g().catalogue));
     });
-    const muet = () => lanceur({ talents: [{ talentId: 'beni', times: 1 }], traumas: avecSequelles([], [traumaById('langue-amputee', 'tete', g().catalogue)]) });
+    const muet = () => lanceur({ talents: [{ id: 'beni', times: 1 }], traumas: avecSequelles([], [traumaById('langue-amputee', 'tete', g().catalogue)]) });
     const sortDe = (id: string) => garanti(entreeDe('spells', id, g().catalogue), id, 'sort de fixture');
 
     it('l’Incantation est refusée avant le dé, dont un 03 lancerait le Sort', () => {

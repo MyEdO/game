@@ -56,7 +56,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
     return eclairageDeLaCase({ x: cases, y: 1 }, sceneLightField(vision, CAT, regard.extensionTiles).light, regard, CAT);
   };
   const nu = combattantDeTest({ id: 'nu', pos: ICI });
-  const nocturne = (niveau: number) => combattantDeTest({ id: `nv${niveau}`, pos: ICI, talents: [{ talentId: 'vision-nocturne', times: niveau }] });
+  const nocturne = (niveau: number) => combattantDeTest({ id: `nv${niveau}`, pos: ICI, talents: [{ id: 'vision-nocturne', times: niveau }] });
 
   it('le jour, une case à 42 cases est en pleine lumière : le rayon de vue n’y entre pas', () => {
     expect(eclairage(scene(50, 'jour'), nu, 42)).toBe('plein');

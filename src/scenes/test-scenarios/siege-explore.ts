@@ -22,7 +22,7 @@ export const scenario: TestScenario = {
     'toits, relief, brouillard). Le mode combat ne gêne plus l\'inspection de la carte.',
   partyNote: 'Explorez librement : montez au rempart par la rampe du flanc gauche, faites le tour de l\'enceinte. Aucune rencontre ne démarre.',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'chasseur', 'sorcier', 'tueur'], cat),
     scene: buildScene({ ...spec(cat), id: 'siege-explore', label: 'Siège — exploration (sans combat)' }, cat),
   }),
 };

@@ -160,7 +160,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   });
 
   it('Dual Wielder : offre après un raté, sans Momentum et hors du compte du Turn, jamais enchaînée (CRB 021 l.232)', () => {
-    duel(heros({ talents: [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }] }), ennemi());
+    duel(heros({ talents: [{ id: idDeFixture('talent', DEUX_ARMES), times: 1 }] }), ennemi());
     attaquer('m', rate());
     expect(etapes()).toEqual(['choixDeclenche']);
     repondre('oui');
@@ -182,7 +182,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   });
 
   it('Dual Wielder, arme Parry après un premier coup raté : opposée (CRB 086 l.246)', () => {
-    duel(heros({ talents: [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }], weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [{ id: PARADE }] })] }), ennemi());
+    duel(heros({ talents: [{ id: idDeFixture('talent', DEUX_ARMES), times: 1 }], weapons: [arme('m', 'main'), arme('o', 'secondaire', { qualities: [{ id: PARADE }] })] }), ennemi());
     attaquer('m', rate());
     repondre('oui');
     lancerLaFrappe();
@@ -190,7 +190,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   });
 
   it('après le oui à une attaque gratuite à la touche qui a payé le Momentum, pas d’offre (CRB 037 l.21)', () => {
-    duel(heros({ talents: [{ talentId: idDeFixture('talent', ASSAUT), times: 1 }] }), ennemi());
+    duel(heros({ talents: [{ id: idDeFixture('talent', ASSAUT), times: 1 }] }), ennemi());
     attaquer('m', touche());
     expect(etapes(), 'l’offre de l’Assaut seule').toEqual(['choixDeclenche']);
     repondre('oui');
@@ -201,7 +201,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   });
 
   it('après le non à une attaque gratuite à la touche, l’offre de la seconde arme suit (CRB 036 l.214)', () => {
-    duel(heros({ talents: [{ talentId: idDeFixture('talent', ASSAUT), times: 1 }] }), ennemi());
+    duel(heros({ talents: [{ id: idDeFixture('talent', ASSAUT), times: 1 }] }), ennemi());
     attaquer('m', touche());
     repondre('non');
     expect(etapes()).toEqual(['choixDeclenche']);
@@ -291,7 +291,7 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
     ['sans attaque gratuite à la touche', [DEUX_ARMES], ['m', 'o']],
     ['après l’Assaut qui ouvre la défense du héros', [DEUX_ARMES, ASSAUT], ['m', 'm', 'o']],
   ] as const)('Dual Wielder %s : l’autre main frappe (CRB 021 l.232 ; CRB 036 l.214)', (_cas, talents, frappes) => {
-    const e = combattant('e', 'ennemis', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], talents: talents.map((t) => ({ talentId: idDeFixture('talent', t), times: 1 })) });
+    const e = combattant('e', 'ennemis', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], talents: talents.map((t) => ({ id: idDeFixture('talent', t), times: 1 })) });
     const { a, d } = duel(e, combattant('c', 'groupe', 1, { weapons: [arme('epee', 'main')] }));
     banc.setState({ party: [d], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
     applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
@@ -321,7 +321,7 @@ describe('Le Maniement de deux armes du LDB, réservé à son talent (LDB 10 l.7
 
   it.each([
     ['cœur 4e sans le Maniement de deux armes', () => catalogueDuBanc(), []],
-    ['cœur 5e avec Dual Wielder', () => CAT_5E, [{ talentId: idDeFixture('talent', DEUX_ARMES), times: 1 }]],
+    ['cœur 5e avec Dual Wielder', () => CAT_5E, [{ id: idDeFixture('talent', DEUX_ARMES), times: 1 }]],
   ] as const)('%s : « des deux armes » n’est offert ni à la fenêtre, ni à la bascule, ni à l’IA', (_cas, cat, talents) => {
     duel(heros({ talents: [...talents] }), ennemi(), cat());
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', weaponUid: 'm', location: 'corps' } as never) });

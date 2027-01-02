@@ -34,7 +34,7 @@ const lire = (scene: unknown) => parserSousCatalogue(sceneSchema, scene, catalog
 describe('l’équipage et les servants d’une scène', () => {
   it.each([['tueur', 'soldat'], ['soldat', 'tueur']] as const)('les emplacements désignent les héros du groupe qui la joue (%s, %s)', (...groupe) => {
     const banc = ouvrirLeBanc({ graine: 3 });
-    banc.setState({ party: groupeDeScenario(idsDeTest, ...groupe) });
+    banc.setState({ party: groupeDeScenario(idsDeTest, groupe) });
     const [premier, second] = banc.getState().party.map((h) => h.id);
     banc.actions.entrerDansLaScene(enRade(), ['enc']);
     const coque = garanti(inBattleId(banc.getState().battle, 'coque'), 'coque', 'combattant');
@@ -44,10 +44,10 @@ describe('l’équipage et les servants d’une scène', () => {
 
   it('la coque gardée d’un combat à l’autre embarque les héros du groupe du moment', () => {
     const banc = ouvrirLeBanc({ graine: 3 });
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'tueur', 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['tueur', 'soldat']) });
     banc.actions.entrerDansLaScene(enRade(), ['enc']);
     finalizeBattle(banc.getState, banc.setState);
-    banc.setState({ battle: null, mode: 'exploration', party: groupeDeScenario(idsDeTest, 'chasseur', 'soldat') });
+    banc.setState({ battle: null, mode: 'exploration', party: groupeDeScenario(idsDeTest, ['chasseur', 'soldat']) });
     expect(banc.getState().fichesDesPnj.map((g) => g.fiche.id), 'témoin : la coque gardée').toContain('coque');
     const [premier, second] = banc.getState().party.map((h) => h.id);
     const coque = ficheDuPnjDeScene(banc.getState(), 'coque', null);
@@ -56,7 +56,7 @@ describe('l’équipage et les servants d’une scène', () => {
 
   it('une fiche gardée sans équipage, telle que des dés de naissance la posent, l’embarque', () => {
     const banc = ouvrirLeBanc({ graine: 3 });
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'tueur', 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['tueur', 'soldat']) });
     banc.actions.lancerLaScene(enRade());
     const nee = garanti(ficheDuPnjDeScene(banc.getState(), 'coque', null), 'coque', 'fiche');
     banc.setState((s) => ({ fichesDesPnj: registreAvecLesFiches(s.fichesDesPnj, 'rade', [{ ...nee, crewIds: undefined, postes: nee.postes?.map((p) => ({ ...p, crewIds: undefined })) }]) }));

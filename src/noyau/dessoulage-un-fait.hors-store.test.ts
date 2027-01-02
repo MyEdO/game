@@ -3,6 +3,7 @@
  * heures et la dit par le fait `ivresse` −1 et son délai ; à cette échéance, l'ivresse part et la gueule de bois du
  * Tableau d'Ivresse se joue. LDB 09 l.483
  */
+import { APPARENCES_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
 import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -28,7 +29,7 @@ const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil (nuit forcée)', citation: 'LDB 18', group: 'Voyage', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false },
+    APPARENCES_DU_BANC,
     { type: 'reglesOptionnelles', id: 'marche-tenir-comptes', label: 'Tenir les comptes (Statut)', citation: 'LDB 59 l.9', group: 'Marché', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', citation: 'AA 66 l.9', group: 'Possessions', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', citation: 'LDB 18 l.338', group: 'Voyage', kind: 'flag', default: false },

@@ -40,6 +40,8 @@ import {
 import type { IdDeCompagnie } from '../designations';
 import { decorVise } from './decorVise';
 import { ciblesDesLancements } from '../etapeDIncantation';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -54,7 +56,7 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
  *  `porteurParId` y ajoute les héros hors de la file. #4860 #7465 */
 export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'serieSubie' | 'sequence' | 'pnjsHeberges' | 'pendingCascade' | 'suspendedCascades' | 'possessions' | 'travelPlan' | 'scene'> & CatalogueDeLaPartie>): readonly Combatant[] {
   const party = s.party ?? [];
-  const cibles = ciblesDesLancements(s), vises = cibles.flatMap((id) => decorVise(s.scene, id, s.catalogue) ?? []);
+  const cibles = ciblesDesLancements(s), vises = cibles.flatMap((id) => decorVise(s.scene, id, catalogueDu(s)) ?? []);
   if (!s.battle) {
     const coque = s.travelPlan?.vehicle;
     return [...party, ...combattantsDeLaSerie(s), ...fichesDeLaCourse(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche), ...betesActrices(s), ...(coque && cibles.includes(coque.id) ? [coque] : []), ...vises];
@@ -91,7 +93,7 @@ function acteurApresLeReport(s: Pick<Jeu, 'battle' | 'possessions'> & Partial<Ca
 
 /** La bête ou le serviteur `p` : sa copie de la file jusqu'au report (`apresLeReport`), sa projection sinon. #4860 #7465 */
 export function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, p: PossessionVivante): Combatant {
-  return (apresLeReport(s) ? undefined : inBattleId(s.battle, p.uid)) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue);
+  return (apresLeReport(s) ? undefined : inBattleId(s.battle, p.uid)) ?? tablesPosees().projeterLaBeteHorsRencontre(p, catalogueDu(s));
 }
 
 /** Les bêtes et les serviteurs des `possessions`, et l'uid des bêtes nées en Personnage (`estNeeEnPersonnage`). MyEdO/game#5982 */
@@ -110,7 +112,7 @@ export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[
   const visees = betes.filter((p) => cibles.includes(p.uid));
   const suivent = nees.size && party && compagnies && compagnieDuGroupe !== undefined
     ? betesHorsRencontre({ battle: null, party, possessions, compagnies, compagnieDuGroupe, detenus, catalogue }).filter((c) => nees.has(c.id)) : [];
-  return [...suivent, ...visees.filter((p) => !suivent.some((c) => c.id === p.uid)).map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, catalogue))];
+  return [...suivent, ...visees.filter((p) => !suivent.some((c) => c.id === p.uid)).map((p) => tablesPosees().projeterLaBeteHorsRencontre(p, catalogueDu(s)))];
 }
 
 /** Les membres vivants du groupe engagé (`party`), damnés exclus (LDB 19 l.89), lus dans `acteursEnJeu` : en combat comme après le report, jamais une
@@ -426,8 +428,8 @@ export function coqueParId(state: Jeu, id: string): Combatant | undefined {
  * seconde définition de « hors d'action » ferait mener, pivoter et grimper un Inconscient. Prédicat
  * CANONIQUE de l'ÉLECTION DU MENEUR. Garde : `src/hero-debout-guard.test.ts`.
  */
-export function estDebout(h: Combatant): boolean {
-  return !isOutOfAction(h) && h.wounds.current > 0;
+export function estDebout(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !isOutOfAction(h, cat) && h.wounds.current > 0;
 }
 
 /**
@@ -435,8 +437,8 @@ export function estDebout(h: Combatant): boolean {
  * d'action exclus (`isOutOfAction`, LDB 16 l.113 ; MDG 72 l.34). Population, pas élection : qui MÈNE
  * un Test se désigne par la porte du Test de groupe (`candidatsDuTest`, `noyau/rollSeam.ts`).
  */
-export function equipageApte(party: readonly Combatant[]): Combatant[] {
-  return party.filter((h) => !isOutOfAction(h));
+export function equipageApte(party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return party.filter((h) => !isOutOfAction(h, cat));
 }
 
 /**
@@ -455,9 +457,9 @@ export function niMortNiATerre(h: Combatant): boolean {
  * le cap d'entrée de scène et les lampes portées (`noyau/visionState.ts` `sceneLightSources`). #1362, #4530. PRIVÉ : les
  * appelants passent par `meneurDuMonde`.
  */
-function partyLeaderOf({ party, meneurChoisi }: MondeDuMeneur): Combatant | undefined {
+function partyLeaderOf({ party, meneurChoisi }: MondeDuMeneur, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const choisi = meneurChoisi === null ? undefined : party.find((h) => h.id === meneurChoisi);
-  return (choisi && estDebout(choisi) ? choisi : undefined) ?? party.find(estDebout) ?? party[0];
+  return (choisi && estDebout(choisi, cat) ? choisi : undefined) ?? party.find((h) => estDebout(h, cat)) ?? party[0];
 }
 
 /**
@@ -466,9 +468,9 @@ function partyLeaderOf({ party, meneurChoisi }: MondeDuMeneur): Combatant | unde
  * accomplir (escalade, chute volontaire, enjambée d'une croisée), qui refusent plutôt que de les faire accomplir par un
  * corps à terre. PRIVÉ : les appelants passent par `meneurDeboutDuMonde`.
  */
-function partyLeaderDeboutOf(monde: MondeDuMeneur): Combatant | undefined {
-  const meneur = partyLeaderOf(monde);
-  return meneur && estDebout(meneur) ? meneur : undefined;
+function partyLeaderDeboutOf(monde: MondeDuMeneur, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const meneur = partyLeaderOf(monde, cat);
+  return meneur && estDebout(meneur, cat) ? meneur : undefined;
 }
 
 /**
@@ -478,13 +480,13 @@ function partyLeaderDeboutOf(monde: MondeDuMeneur): Combatant | undefined {
 export type MondeDuMeneur = Pick<Jeu, 'party' | 'meneurChoisi'>;
 
 /** MENEUR du monde, lu sur l'ÉTAT — signature de tous les lecteurs. */
-export function meneurDuMonde(monde: MondeDuMeneur): Combatant | undefined {
-  return partyLeaderOf(monde);
+export function meneurDuMonde(monde: MondeDuMeneur, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  return partyLeaderOf(monde, cat);
 }
 
 /** MENEUR DEBOUT du monde, lu sur l'ÉTAT — même meneur, sans le dernier repli (cf. `partyLeaderDeboutOf`). */
-export function meneurDeboutDuMonde(monde: MondeDuMeneur): Combatant | undefined {
-  return partyLeaderDeboutOf(monde);
+export function meneurDeboutDuMonde(monde: MondeDuMeneur, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  return partyLeaderDeboutOf(monde, cat);
 }
 
 /**

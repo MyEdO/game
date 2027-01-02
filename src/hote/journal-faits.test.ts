@@ -53,7 +53,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   const critique = (sur: Partial<CritiqueDeCoque> = {}): EntreeDuJournal =>
     ({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', rangee: { category: RANGEES, id: 'coque-abimee' }, ...sur } });
   const coque = () => inanimateCombatant({ id: 'coque', refId: 'diligence', label: 'Coque', bodyShape: 'vehicule', hull: { e: 45, woundsB: 50 } });
-  const lignes = (entrees: readonly EntreeDuJournal[]): (string | null)[] => entrees.map(redigerLEntree);
+  const lignes = (entrees: readonly EntreeDuJournal[]): (string | null)[] => entrees.map((e) => redigerLEntree(e));
   /** Les rangées de la table maritime livrée, chacune avec sa Localisation. */
   const rangeesMaritimes = rangeesDeCritiqueDeCoque(catalogueDuProcessus()).flatMap(({ document, rangee }) => (document.tables.includes('navire') ? [{ loc: document.localisation.id, rangee }] : []));
 
@@ -186,7 +186,7 @@ describe('le journal rédige les lignes de grappin (MSRC 43 l.68-70 ; EDO 80 l.1
       grappin({ genre: 'rompue', nom: fixtureText('Ligne de grappin (Pirate)') }),
       grappin({ genre: 'echappee' }),
     ];
-    expect(entrees.map(redigerLEntree)).toEqual([
+    expect(entrees.map((e) => redigerLEntree(e))).toEqual([
       t('grappins.tientSaLigne', { name: 'Pirate' }),
       t('grappins.halage', { ship: barge, n: 2 }),
       t('grappins.halageRetenu', { ship: barge, raison: humanizeRefus({ motif: 'pose', pose: 'echouage', navire: barge }) }),

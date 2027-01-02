@@ -347,7 +347,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
 
   it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.498)', () => {
     const { E } = field();
-    E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
+    E.talents = [{ id: 'frappe-reactive', times: 1 }];
     E.characteristics.initiative = 99;
     charger(E, false);
     expect(brise(E.id)).toBe(1);
@@ -356,7 +356,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
 
   it('CHARGE sur qui a épuisé sa Frappe réactive → rien n’a joué, la Charge s’annule encore', () => {
     const { H, E } = field();
-    E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
+    E.talents = [{ id: 'frappe-reactive', times: 1 }];
     E.freeAttacksThisRound = { 'frappe-reactive': 1 };
     charger(E);
     expect(brise(E.id)).toBe(0);

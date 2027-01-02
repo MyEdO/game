@@ -36,5 +36,5 @@ export function etapeSansBarriere(get: Get, c: Combatant, geom: Combatant, chemi
 /** `c`, au corps `geom`, doit-il sur `trajet` le Test d'une barrière ? VDM 27 l.122-129 */
 export const eprouveUneBarriere = (get: Get, c: Combatant, geom: Combatant, trajet: readonly Pt[]): boolean => {
   const { battle, scene, catalogue: cat } = get();
-  return !!battle && zonesEnJeu({ battle }).some((z) => barriereFranchie(z, c, trajet, poseurDeLaZone(z, battle.combatants), scene, cat, { ...geom, pos: c.pos }));
+  return !!battle && zonesEnJeu({ battle }, cat).some((z) => barriereFranchie(z, c, trajet, poseurDeLaZone(z, battle.combatants), scene, cat, { ...geom, pos: c.pos }));
 };

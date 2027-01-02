@@ -1,6 +1,5 @@
 /**
- * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE, À ZÉRO SIÈGE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md`
- * § 3.8, § 3.12) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent deux tours ; au premier, la
+ * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE, À ZÉRO SIÈGE (MyEdO/game#5753) : trois compagnies de l'IA de cinq membres, de deux factions hostiles, jouent deux tours ; au premier, la
  * ligue seule prend E sans combat ; au second, la guilde et la ligue se rencontrent en D, rencontre jouée en `auto` dans
  * sa partie dérivée et rendue au monde : les morts et les Blessures reviennent aux réserves, le vainqueur prend le lieu, la
  * compagnie du groupe et la scène du monde ne bougent pas ; l'ordre, le départ, la rencontre, l'issue, la prise et la clôture
@@ -203,7 +202,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       autre.o.partie.fermer();
       rouverte?.partie.fermer();
     }
-  }, 120_000);
+  });
 });
 
 describe('un membre quitte sa compagnie pendant la rencontre (MyEdO/game#5215)', () => {

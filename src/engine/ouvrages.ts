@@ -44,7 +44,7 @@ const SOURCES_DE_RUNES = ['runes', 'runesMajeures'] as const;
 export const runesGravables = (cat: Catalogue): string[] => SOURCES_DE_RUNES.flatMap((specsSource) => poolDeSpecs({ specsSource }, cat));
 
 /** Les runes que `artisan` a apprises et qui se gravent. DPG 33 l.7 */
-export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ talentId, spec }) =>
+export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ id: talentId, spec }) =>
   (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) && entreeDe('qualities', spec, cat)?.rune?.dr !== undefined ? [spec] : [])))];
 
 /** Les DR à réunir pour graver la rune `id` par `o`, et la Difficulté de ses Tests. DPG 33 l.7-13 */

@@ -126,7 +126,7 @@ export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap
   const cat = etat.catalogue;
   const regime = garanti(hasBladeTrap(parade, cat), parade.uid, 'régime de la parade Piège-lame');
   const objet = objetSourceDeLArme(attaquant, pbt.weapon);
-  const saisie = regime === 'arrachement' && spendableAdvantage(etat.battle, defenseur) > 0 && !!objet && !!mainLibrePour(defenseur, objet, cat)
+  const saisie = regime === 'arrachement' && spendableAdvantage(etat.battle, defenseur, cat) > 0 && !!objet && !!mainLibrePour(defenseur, objet, cat)
     && effectSourcesOf(defenseur, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat, 'onSaisieEnLAir').length > 0;
   const faits = faitsDeLaSaisie(defenseur, attaquant, pbt.weapon, cat);
   const offerte = saisie && (tenuParUnHumain(etat, defenseur.id) || !enfreint(defenseur, faits, etat.gameTime, cat));
@@ -370,7 +370,7 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   if (entreeDe('regles', 'tir-en-mouvement', cat)?.avantLeTir) return { motif: 'stanceSansObjet' };
   if (battle.movementUsed > 0) return { motif: 'movementStarted' };
-  if (vehiculeDeBord(battle.combatants, c) || mountMovement(battle, c, echelle, cat) <= 0) return { motif: 'stanceNoMovementToYield' };
+  if (vehiculeDeBord(battle.combatants, c, cat) || mountMovement(battle, c, echelle, cat) <= 0) return { motif: 'stanceNoMovementToYield' };
   return null;
 }
 

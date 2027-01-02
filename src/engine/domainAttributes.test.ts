@@ -214,7 +214,7 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
     const t = mk({ id: 't', camp: 'ennemis' });
     applyDomain(w, t, 'feu');
     expect(hasCondition(t, 'en-flammes', CATALOGUE)).toBe(true);
-    const immune = mk({ id: 'i', camp: 'ennemis', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
+    const immune = mk({ id: 'i', camp: 'ennemis', talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
     applyDomain(w, immune, 'feu');
     expect(hasCondition(immune, 'en-flammes', CATALOGUE)).toBe(false);
     const ally = mk({ id: 'a', camp: 'groupe' }); // même camp que le lanceur → pas adversaire
@@ -274,7 +274,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
       characteristics: { ...mk().characteristics, endurance: 20 } as Combatant['characteristics'] }, 5, 6);
     // voisin avec le Talent (Cieux) : exempté par la Condition Flow `has talent`.
     const nearTalent = at({ id: 't', camp: 'ennemis',
-      talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] as Combatant['talents'] }, 4, 5);
+      talents: [{ id: 'magie-des-arcanes', spec: 'cieux', times: 1 }] as Combatant['talents'] }, 4, 5);
     const farFoe = at({ id: 'f', camp: 'ennemis' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];

@@ -169,7 +169,7 @@ describe('l’espace clos de l’attaquant, aux deux cœurs', () => {
   });
 
   it('le Talent Combattant en espace clos ignore la pénalité ; Tireur d’élite garde son effet sur la Taille au tir (LDB 10)', () => {
-    const talent = (talentId: string) => [{ talentId, times: 1 }];
+    const talent = (talentId: string) => [{ id: talentId, times: 1 }];
     const aguerri = mk('a', 3, 1, { camp: 'groupe', weapons: [LANCE], talents: talent('aguerri-du-banc') });
     expect([montants(lignes(CLOS, CAT_4E, COULOIR, aguerri, mk('c', 4, 1), LANCE)), montants(lignes(CLOS, CAT_5E, COULOIR, aguerri, mk('c', 4, 1), LANCE))]).toEqual([[], []]);
     const PLAINE = plan('..........', '..........');
@@ -206,7 +206,7 @@ describe('la Parade en espace clos, à l’arme de parade en vigueur', () => {
   });
 
   it('le Talent Combattant en espace clos lève la pénalité de la Parade (LDB 10 « Combattant en espace clos »)', () => {
-    expect(parade(CAT_4E, COULOIR, pareur({ talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }), HALLEBARDE)).toEqual([]);
+    expect(parade(CAT_4E, COULOIR, pareur({ talents: [{ id: 'aguerri-du-banc', times: 1 }] }), HALLEBARDE)).toEqual([]);
   });
 
   it('la fenêtre de défense : la hallebarde porte −20 à l’attente ; déclarée la dague, la ligne quitte l’attente et le jet (LDB 14 l.74)', () => {
@@ -277,7 +277,7 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
   const COULOIR = plan('#######', '.......', '#######');
   const PLACE = plan('.......', '.......', '.......');
   const ESQUIVE = { skill: { id: 'esquive' } };
-  const agile = (over: Parameters<typeof mk>[3] = {}) => mk('d', 4, 1, { talents: [{ talentId: 'combattant-en-espace-clos', times: 2 }], ...over });
+  const agile = (over: Parameters<typeof mk>[3] = {}) => mk('d', 4, 1, { talents: [{ id: 'combattant-en-espace-clos', times: 2 }], ...over });
   const dr = (cat: Catalogue, scene: Scene | null, c: Combatant, partyPos = { x: 0, y: 0 }) =>
     lireLePorteur(ouvrirLeBanc({ catalogue: cat, etat: { scene, partyPos, party: [c] } }).getState(), { porteur: c.id, teste: ESQUIVE }, cibleDuTest(50)).reussite;
 

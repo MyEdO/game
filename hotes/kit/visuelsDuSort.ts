@@ -1,4 +1,5 @@
 /** Les visuels d’un sort posé et d’une attaque de bête. */
+import { VISUELS_DES_DOMAINES } from './visuelsDesDomaines';
 import {
   anneau,
   bosses,
@@ -44,6 +45,7 @@ import {
 
 /** Les visuels d’un sort posé et d’une attaque de bête. */
 export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
+  ...VISUELS_DES_DOMAINES,
   /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible. LDB 48 l.743 */
   ronces: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
@@ -300,7 +302,7 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
     const y = pied - CORPS * k, r = hasard(graine), penche = 0.75 + r() * 0.2, [dx, dy] = [sens * Math.cos(penche), Math.sin(penche)];
     /** Quatre entailles fines, d'un seul coup de patte, qui ne sortent pas du corps. */
     const traits = [-1.5, -0.5, 0.5, 1.5].map((o) => {
-      const long = (21 - Math.abs(o) * 4 + r() * 3) * k, [ox, oy] = [x + sens * k + o * 4.8 * k * dy * sens - dx * long * 0.5, y + 3 * k - o * 4.8 * k * dx * sens - dy * long * 0.5];
+      const long = (18 - Math.abs(o) * 4 + r() * 3) * k, [ox, oy] = [x + sens * k + o * 4.2 * k * dy * sens - dx * long * 0.5, y - o * 4.2 * k * dx * sens - dy * long * 0.5];
       return Array.from({ length: 12 }, (_, i): Point => { const s = i / 11, creux = Math.sin(s * Math.PI) * 2.6 * k * sens; return [ox + dx * long * s - dy * creux, oy + dy * long * s + dx * creux]; });
     });
     /** Du bout de chaque entaille partent une ou deux gouttes, chacune à son heure. */
@@ -309,11 +311,13 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
       dureeMs: 640,
       peindre(ctx, ms) {
         traits.forEach((pts, i) => {
-          const d = i * 9, p = pts.slice(0, Math.max(3, Math.ceil(12 * sortie(fenetre(ms, d - 30, d + 60))))), ferme = 1 - fenetre(ms, 230 + i * 20, 380 + i * 20);
-          if (ferme <= 0) return;
-          const l = (ms < d + 70 ? 4 : 3 * (0.45 + 0.55 * (1 - fenetre(ms, 130, 330)))) * ferme;
-          pinceau(ctx, p, (l + 1.7 * ferme) * k, ENCRE);
-          pinceau(ctx, p, l * k, ms < d + 70 ? LUMIERE : melange(SANG, couleur, 0.35));
+          const t = ms - 12 * i, ferme = 1 - fenetre(t, 125, 305);
+          if (t < 0 || ferme <= 0) return;
+          const p = pts.slice(0, Math.max(3, Math.ceil(12 * sortie(fenetre(t, -16, 85)))));
+          const l = (i === 1 || i === 2 ? 2 : 1.45) * k * ferme;
+          pinceau(ctx, p, l + 1.1 * k * ferme, ENCRE);
+          pinceau(ctx, p, l, melange(SANG, couleur, 0.35));
+          pinceau(ctx, p.slice(-6), 1.15 * k * (1 - fenetre(t, 45, 98)), LUMIERE);
         });
         gouttes.forEach((g, i) => gicler(ctx, g, ...traits[i][11], (ms - departs[i]) / 1000, pied, k, melange(SANG, ENCRE, 0.12), 1 - fenetre(ms, 420, 640)));
       },
@@ -595,22 +599,22 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
   },
   /** La magie qui se dissipe aux mains du lanceur dont l'incantation échoue : une lueur qui crachote, des filets de sa
    *  teinte qui se brisent, puis une bouffée de fumée grise qui monte et s'efface. */
-  dissipation: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k * 1.1;
+  dissipation: (px, pied, { couleur, echelle, graine, vers }) => {
+    const [x, y] = vers ?? [px, pied - CORPS * echelle * 1.1], k = echelle * 0.65;
     const r = hasard(graine);
-    /** Huit morceaux d'un sceau : chacun son arc de cercle et sa branche. */
-    const HUITIEME = Math.PI / 4, morceaux = Array.from({ length: 8 }, (_, i) => ({ a: i * HUITIEME, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));
+    /** Chaque sort dessine son étoile, chaque branche emporte son arc du sceau. */
+    const branches = 4 + graine % 5, secteur = 2 * Math.PI / branches, morceaux = Array.from({ length: branches }, (_, i) => ({ a: i * secteur, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));
     const grains = gerbe(r, 16, { v: [16, 60], t: [0.9, 2], d: [0, 160] }), fumees = gerbe(r, 9, { v: [2, 11], t: [5, 9] }), CASSE = 330, R = 19;
     return {
-      dureeMs: 1100,
+      dureeMs: 1100, frappeMs: CASSE,
       peindre(ctx, ms) {
         const casse = fenetre(ms, CASSE, 900), vie = 1 - fenetre(ms, 560, 900), ouvre = sortie(fenetre(ms, 0, 150)), faiblit = ms > 170 && ms < CASSE ? 0.55 + 0.45 * Math.sign(Math.sin(ms / 17)) : 1, tour = ms / 700, teinte = melange(couleur, '#8a8480', 0.7 * casse);
         if (casse > 0) nuee(ctx, fumees.map((f) => ({ x: x + Math.cos(f.a) * f.v * k * sortie(casse), y: y + Math.sin(f.a) * f.v * k * 0.9 - (12 + 26 * casse) * k, rayon: f.t * k * (0.4 + casse) * (1 - 0.5 * casse), b: f.b })), '#8a8480', 1 - fenetre(casse, 0.4, 1));
         if (vie > 0) for (const [large, encre] of [[3.8 * vie, ENCRE], [1.9 * vie, melange(teinte, faiblit < 1 ? ENCRE : LUMIERE, 0.3)]] as const) for (const m of morceaux) {
-          const milieu = m.a + tour + HUITIEME / 2, [dx, dy] = [Math.cos(milieu) * m.va * sortie(casse), Math.sin(milieu) * m.va * sortie(casse) + m.tombe * casse * casse], [cx, cy] = [Math.cos(milieu) * R * 0.8, Math.sin(milieu) * R * 0.8], pivot = m.tourne * casse;
+          const milieu = m.a + tour + secteur / 2, [dx, dy] = [Math.cos(milieu) * m.va * sortie(casse), Math.sin(milieu) * m.va * sortie(casse) + m.tombe * casse * casse], [cx, cy] = [Math.cos(milieu) * R * 0.8, Math.sin(milieu) * R * 0.8], pivot = m.tourne * casse;
           const au = (a: number, rayon: number): Point => { const [px, py] = [Math.cos(a + tour) * rayon * ouvre - cx, Math.sin(a + tour) * rayon * ouvre - cy]; return [x + (cx + dx + px * Math.cos(pivot) - py * Math.sin(pivot)) * k, y + (cy + dy + px * Math.sin(pivot) + py * Math.cos(pivot)) * k]; };
-          trace(ctx, Array.from({ length: 9 }, (_, i) => au(m.a + (i / 8) * HUITIEME, R)), large * k, encre);
-          trace(ctx, [au(m.a, R * 0.86), au(m.a + HUITIEME / 2, R * 0.42), au(m.a + HUITIEME, R * 0.86)], large * 0.8 * k, encre);
+          trace(ctx, Array.from({ length: 9 }, (_, i) => au(m.a + (i / 8) * secteur, R)), large * k, encre);
+          trace(ctx, [au(m.a, R * 0.86), au(m.a + secteur / 2, R * (branches % 2 ? 0.24 : 0.54)), au(m.a + secteur, R * 0.86)], large * 0.8 * k, encre);
         }
         if (casse > 0) for (const g of grains) { const v = fenetre(ms, CASSE + g.d, CASSE + 420 + g.d); if (v > 0 && v < 1) tache(ctx, x + Math.cos(g.a) * (R * 0.6 + g.v * sortie(v)) * k, y + (Math.sin(g.a) * (R * 0.6 + g.v * sortie(v)) + 24 * v * v) * k, g.t * k * (1 - v), g.b, melange(couleur, LUMIERE, 0.3), ENCRE); }
         contact(ctx, x, y, 20 * k, 0.6, (ms >= CASSE ? 1 : 0) - fenetre(ms, CASSE, CASSE + 80));

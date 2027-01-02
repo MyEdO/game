@@ -34,7 +34,7 @@ const brouillon = (graine: number, c = cat): CreatorDraft => withCareer(withSpec
 /** Le brouillon complet à la variante `facultatif`. */
 const complet = (facultatif: string): CreatorDraft => brouillonAuxJets(withVariante(brouillon(4242), facultatif, cat), 'presentation', cat);
 const mecanique = (c: Combatant) => ({
-  talents: c.talents.map((t) => [refKey(t.talentId, t.spec), t.times]).sort(),
+  talents: c.talents.map((t) => [refKey(t.id, t.spec), t.times]).sort(),
   traits: (c.traits ?? []).map((t) => cle(t)).sort(),
   liveTraits: (c.liveTraits ?? []).map((t) => cle(t)).sort(),
   mutations: (c.mutations ?? []).map((m) => m.id).sort(),
@@ -82,7 +82,7 @@ describe('la variante d’espèce à la création (#6003)', () => {
 
   it('une Taille devient son Talent, et la Taille du héros', () => {
     const h = buildHero(complet(cle({ id: TAILLE, arg: TAILLE_DU_TALENT })), fabriqueLocale('h'), undefined, cat);
-    expect(h.talents.map((t) => t.talentId)).toContain(TALENT_DE_TAILLE);
+    expect(h.talents.map((t) => t.id)).toContain(TALENT_DE_TAILLE);
     expect([h.size, h.traits!.map((t) => t.id)]).toEqual([TAILLE_DU_TALENT, [PORTE]]);
   });
 

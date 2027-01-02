@@ -192,7 +192,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet (LDB 10 l.362)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
-    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
+    const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ id: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
     const h = combattant({ id: 'h', pos: { x: 6, y: 5 }, weapons: arme, advantage: elanFixe(2) });
     poser(banc, [e, h], 'e');
     deDeCombat(5);
@@ -209,7 +209,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('la dissipation de l’IA nomme la dissipation sur son jet et sur son cumul', () => {
     const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
     const maudit = combattant({ id: 'h', pos: { x: 9, y: 9 }, activeEffects: [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 9, casterId: 'x', label: 'Maléfice' } }] as never });
-    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
     ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, fixtureText('Dissipation'));
@@ -240,7 +240,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('l’attaque gratuite qu’accorde un talent nomme son talent, à son porteur, avant la frappe', () => {
     const { H, E } = duel();
-    H.talents = [{ talentId: TALENT, times: 1 }] as never;
+    H.talents = [{ id: TALENT, times: 1 }] as never;
     const avant = g().battle!.log.length;
     resolveFreeAttacks(g, banc.setState, H, 'onHit', E);
     expect(gestes(avant).slice(0, 1)).toEqual([[H.id, { kind: 'talent', id: TALENT }]]);
@@ -256,7 +256,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 
   it('l’attaque gratuite qu’un talent n’accorde pas (cible hors de combat) ne rend ni geste ni ligne', () => {
     const { H, E } = duel();
-    H.talents = [{ talentId: TALENT, times: 1 }] as never;
+    H.talents = [{ id: TALENT, times: 1 }] as never;
     E.dead = true;
     const avant = g().battle!.log.length;
     resolveFreeAttacks(g, banc.setState, H, 'onHit', E);
@@ -288,7 +288,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
 
   it('la dissipation paie l’Action', () => {
     const langue = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never;
-    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
+    poser(banc, [combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, skills: langue, talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
     ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, fixtureText('Dissipation'));
@@ -314,7 +314,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   });
 
   it('Distraire paie le Mouvement, l’Action reste', () => {
-    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
+    poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ id: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
     deDeCombat(5);
     g().tenterDeDistraire('e');
     draineCascade(g, 5);

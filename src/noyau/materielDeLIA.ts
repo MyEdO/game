@@ -177,7 +177,7 @@ export function dissiper(x: Plateau, { args: { spellId, casterId } }: Offre): re
   const vise = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === casterId);
   const etape = vise && etapeDeDissipation(x.get, moi, vise);
   if (!vise || !etape?.teste || 'puissance' in etape.teste) return [];
-  const chance = chancesDuJet(s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape)) * Math.min(1, Math.max(1, drsMedians(cat).drDOption) / Math.max(1, vise.ni));
+  const chance = chancesDuJet(s, { ...jetDeLEtape(etape, cat), teste: etape.teste }, cibleDe(etape)) * Math.min(1, Math.max(1, drsMedians(cat).drDOption) / Math.max(1, vise.ni));
   const lanceur = inBattleId(battle, casterId) ?? moi;
   const duSortSeul: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: spellOps(entreeDe('spells', vise.spellId, cat)?.effects, 'target').filter((op) => op.op !== 'condition') } };
   const duSort = battle.combatants.filter((c) => !c.dead).reduce((n, c) => {
@@ -233,7 +233,7 @@ export function mettrePiedATerre(x: Plateau): readonly Evaluation[] {
   const { imposee, action } = x.decision;
   if (!monture || !scene || !(imposee === 'montureEmportee' || isActionLocked(monture, x.cat) || (action.kind === 'fin' && !x.battle.acted))) return [];
   const aPied = (mouvementPris: boolean): number => noteApres(x, (battle, moi) => {
-    dismount(battle, scene, moi, []);
+    dismount(battle, scene, moi, [], x.cat);
     return mouvementPris ? prendreToutLeMouvement(battle, moi, echelleDe(scene), x.cat) : {};
   });
   const enSelle = HORIZON_DE_BENEFICE * noteDe(x.decision, x.moi, x.foe, x.cat);

@@ -94,7 +94,7 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
     const r = role && J.ROLES[role];
     const cat = e.etat.catalogue;
     const p = J.profil(c.c.career, cat);
-    const propre = p && J.identiteDuProfil(p, cat).identite.talent.id;
+    const propre = p && J.identiteDuProfil(p, cat).identite.careerTalent.id;
     const talent = talentsAcquis(c.c, cat).find((t) => t.id === propre);
     const v = voieLisible(c, cat);
     return carteDeRecrue({

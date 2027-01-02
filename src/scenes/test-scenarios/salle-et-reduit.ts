@@ -74,6 +74,6 @@ export const scenario: TestScenario = {
     'Ce que le groupe connaît d’une scène au combat (#5200) : la salle murée, sa porte ouverte et sa porte fermée, ses ' +
     'décors et la bourse posée ; le réduit derrière la porte fermée, son coffre compris, reste inconnu.',
   partyNote: 'Soldat et Tueur, face à deux gobelins.',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'tueur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'tueur'], cat), scene: construireScene(cat) }),
   autoCombat: 'enc-salle',
 };

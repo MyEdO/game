@@ -147,6 +147,8 @@ const champs = {
   blocked: blocageDeLivraison.optional(),
   /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 043 l.47 */
   autrement: z.literal(true).optional(),
+  /** Ce que mime la figurine de qui la joue (`hotes/pions/gestesDesActions.ts`). */
+  mime: z.enum(['roulade']).optional(),
   /** SORTIE D'INTERLUDE ATTEIGNABLE À ÉCHAP (`surface: 'interlude'` uniquement) : `false` = son
    *  geste COMMET quelque chose (un renoncement, un placement) — la touche d'annulation ne
    *  doit jamais le déclencher, seul le clic explicite le fait. `true` = la sortie ne perd rien
@@ -205,6 +207,7 @@ const doc = document(
     encouragement: { label: 'Encouragement', hint: 'Ce que gagnent aux Tests de Psychologie ceux que l’acte encourage' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     autrement: { label: 'Autre Test', hint: 'L’action joue le second Test qui retire l’État, au lieu du premier' },
+    mime: { label: 'Mime', hint: 'Mouvement que joue la figurine de l’auteur de l’action' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },
     role: { label: 'Rôle de la sortie', hint: 'Valide le geste, ou y renonce — la proéminence du bouton s’en déduit' },

@@ -17,10 +17,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-export function difficultyText(difficulty: Difficulty, combined?: number): string {
+export function difficultyText(difficulty: Difficulty, combined?: number, cat: Catalogue = catalogueDuProcessus()): string {
   return combined != null
     ? t('difficulty.combinee', { mod: avecSigne(combined) })
-    : libelleDeDifficulte(difficulty, coeurDeLaPartie(catalogueDuProcessus()));
+    : libelleDeDifficulte(difficulty, coeurDeLaPartie(cat));
 }
 

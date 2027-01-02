@@ -27,7 +27,7 @@ describe('Contrôle de la Frénésie (LDB 10 l.249-253) — fin de Round, opt-in
 
   function setup(withTalent = true) {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    if (withTalent) hero.talents = [...hero.talents, { talentId: 'controle-de-la-frenesie', times: 1 }];
+    if (withTalent) hero.talents = [...hero.talents, { id: 'controle-de-la-frenesie', times: 1 }];
     banc.setState({ party: [hero] });
     banc.getState().lancerLaScene(testScene());
     seedBattleRng(7);
@@ -102,7 +102,7 @@ describe('Contrôle de la Frénésie (LDB 10 l.249-253) — fin de Round, opt-in
 
   it('IA (créature) portant le talent en Frénésie : JAMAIS exercé — pas de jet, pas de sortie (politique documentée)', () => {
     const { E } = setup();
-    E.talents = [{ talentId: 'controle-de-la-frenesie', times: 1 }];
+    E.talents = [{ id: 'controle-de-la-frenesie', times: 1 }];
     (E.psychState ??= []).push({ type: 'frenesie' });
     seedBattleRng(99);
     const probeBefore = battleRng().int(1, 100);

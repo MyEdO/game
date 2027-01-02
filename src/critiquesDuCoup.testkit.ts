@@ -70,7 +70,7 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
   const combatants = ouvrirLaBataille(leHeros(), { mode: tenu ? 'hote' : 'local', mySeat: 0, gmSeat: tenu ? 1 : undefined });
   banc.getState().ensemencerLeTirage(seed);
   const [H, ...ennemis] = combatants;
-  if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
+  if (frappeBlessante) H.talents = [...(H.talents ?? []), { id: 'frappe-blessante', times: 1 }];
   if (vehicule) combatants[1] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine, undefined, CAT);
   const [cible, pretre] = ennemis;
   if (coque != null) poserLesBlessures(cible, { ...cible.wounds, current: coque });
@@ -86,7 +86,7 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
     if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
     poserLesBlessures(cible, blessuresDeBase(20, current, cible));
     cible.important = important;
-    if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }];
+    if (chanceux) cible.talents = [...(cible.talents ?? []), { id: 'chanceux', times: 1 }];
   }
   const res = rederivePassiveAttack(H, cible, arme, { roll, target: 90, success: true, sl: 0, isDouble: double } as never, 'melee', {}, 'corps', retenu);
   const auJet = { critical: res.critical, woundsLost: res.woundsLost ?? 0, cause: causeDuCoupCritique(res), critLocation: res.critLocation, ligne: texteRedige(coupAuJet(cible, coupAApplique(res, grapple, cible), arme, H).entree) };

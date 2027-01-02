@@ -106,7 +106,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(courantes(h)).toEqual(COURANTES_HALFLING);
     expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['herboriste', 1, { herboriste: 1 }]);
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(HALFLING_HERBORISTE.skills.map((s) => [s.id, s.spec, s.advances]));
-    expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(HALFLING_HERBORISTE.talents.map((t) => [t.id, t.spec, t.times]));
+    expect(h.talents.map((t) => [t.id, t.spec, t.times])).toEqual(HALFLING_HERBORISTE.talents.map((t) => [t.id, t.spec, t.times]));
     expect(designationsFor(h, 'herboriste', cat)).toEqual({ '1:talent:0:bon-marcheur*': 'bon-marcheur|regions-boisees' });
     expect(h.size).toBe('petite');
   });
@@ -122,7 +122,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     const f = PRETRE_PUIS_HORS_LA_LOI;
     expect(courantes(h)).toEqual(tableTotale(CHAR_KEYS, (k) => f.initiales[k] + (f.charAdvances[k] ?? 0)));
     expect([h.career, h.careerLevel, h.careerHistory]).toEqual(['hors-la-loi', 3, PRETRE_PUIS_HORS_LA_LOI.parcours.carrieres]);
-    expect(h.talents.map((t) => [t.talentId, t.spec, t.times])).toEqual(f.talents.map((t) => [t.id, t.spec, t.times]));
+    expect(h.talents.map((t) => [t.id, t.spec, t.times])).toEqual(f.talents.map((t) => [t.id, t.spec, t.times]));
     expect(h.skills.map((s) => [s.id, s.spec, s.advances])).toEqual(f.skills.map((s) => [s.id, s.spec, s.advances]));
     expect(designationsFor(h, 'pretre', cat)).toEqual({ '1:talent:1:beni*': 'beni|ulric' });
     expect(designationsFor(h, 'hors-la-loi', cat)).toEqual({});
@@ -134,7 +134,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
 
   it('le Maxi en Bonus de Caractéristique se lit sur la fiche imprimée, ses +N de Talents comptés une fois (LDB 10 l.17)', () => {
     const fiche = (fois: number): FicheDeHeros => ({ ...HALFLING_HERBORISTE, initiales: { ...HALFLING_HERBORISTE.initiales, endurance: 45 }, charAdvances: {}, talents: [{ id: 'dur-a-cuire', times: fois }, { id: 'tres-resistant', times: 1 }] });
-    expect(heroDeFiche(fiche(4), idsDeTest, cat).talents.find((t) => t.talentId === 'dur-a-cuire')?.times).toBe(4);
+    expect(heroDeFiche(fiche(4), idsDeTest, cat).talents.find((t) => t.id === 'dur-a-cuire')?.times).toBe(4);
     expect(() => heroDeFiche(fiche(5), idsDeTest, cat)).toThrow(/Maxi/);
   });
 

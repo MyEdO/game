@@ -174,7 +174,7 @@ export type StructureData = EntreeDe<typeof structuresDef>;
 /** Un Talent d'un personnage, avec ses niveaux et sa spécialisation. */
 export interface TalentInstance {
   /** id STABLE du Talent (langue-indépendant) ; la spec est séparée (plus de libellé concret stocké). */
-  talentId: string;
+  id: string;
   spec?: string;
   times: number;
   /** Le nombre de Sorts qu'il offre, fixé à son acquisition quand son barème le tire d'un Bonus (`fixerLesSortsOfferts`). LDB 10 l.711 */

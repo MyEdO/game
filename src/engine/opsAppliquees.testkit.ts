@@ -50,7 +50,7 @@ export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Appl
 
 const unique = (op: OpAppliquee, duree?: DureeDuFait, arme?: ObjetTenu): EffetAttendu[] => [{ op, ...(duree ? { duree } : {}), ...(arme ? { arme } : {}) }];
 const PENDANT_3_ROUNDS = { defaultDurationRounds: 3 } as const;
-const PRETRESSE_BENIE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', camp: 'groupe', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] });
+const PRETRESSE_BENIE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', camp: 'groupe', talents: [{ id: 'beni', spec: 'ulric', times: 1 }] });
 const GARDE: GameOp = { op: 'gardeDesCommandements', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } };
 
 /** L'épée que le porteur de la matrice tient en main, dans son set actif. */
@@ -148,7 +148,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'fouleComptee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'fouleComptee', isole: true }], attendus: () => unique({ op: 'fouleComptee', isole: true }, { rounds: 3 }) },
   { nom: 'drDeFocalisationDouble', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'drDeFocalisationDouble', domains: ['dhar'] }], attendus: () => unique({ op: 'drDeFocalisationDouble', domains: ['dhar'] }, { rounds: 3 }) },
   { nom: 'partagerLesTraitsPsy', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'partagerLesTraitsPsy' }], attendus: () => unique({ op: 'partagerLesTraitsPsy' }, { rounds: 3 }) },
-  { nom: 'perdreUnAcquis', porteur: { talents: [{ talentId: 'beni', times: 1 }] }, ops: [{ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }], attendus: () => unique({ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }) },
+  { nom: 'perdreUnAcquis', porteur: { talents: [{ id: 'beni', times: 1 }] }, ops: [{ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }], attendus: () => unique({ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }) },
   { nom: 'copierCaracteristique', ops: [{ op: 'copierCaracteristique', characteristics: ['force-mentale'] }], attendus: () => unique({ op: 'copierCaracteristique', characteristics: ['force-mentale'] }) },
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
@@ -165,7 +165,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   { nom: 'skillMod', ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }], attendus: () => unique({ op: 'skillMod', skill: { id: 'calme' }, mod: 20 }) },
   {
-    nom: 'deitySkillMod', porteur: { talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] }, ops: [{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 }],
+    nom: 'deitySkillMod', porteur: { talents: [{ id: 'beni', spec: 'ulric', times: 1 }] }, ops: [{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 }],
     attendus: (c) => deitySkills(priestCult(c)).map((id) => ({ op: { op: 'skillMod', skill: { id }, mod: -10 }, duree: { minutes: 60 } })),
   },
   { nom: 'skillDRBonus (Compétence)', ops: [{ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }], attendus: () => unique({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 }) },

@@ -61,6 +61,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { DefenseEnCours } from './pendings/defense';
 import { etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Fenêtres HORS-modale indexées par leur `pending*` (#1016) — la possession du CLIC DE CARTE s'y
  *  prend quand `targetingHolder` désigne l'une d'elles. */
@@ -417,8 +418,8 @@ const ROUTES_DES_SIEGES: Readonly<Record<Exclude<SiegeDuGeste, 'main'>, Route>> 
   utilisateurDeLObjet: parQui(utilisateurDeLObjet),
 };
 /** Le siège de celui que `qui` lit de l'objet du 1ᵉʳ argument ; personne, sans lui. */
-function parQui(qui: (s: Jeu, uid: string) => string | undefined): Route {
-  const lu = (s: Jeu, [uid]: readonly unknown[]): string | undefined => (typeof uid === 'string' && uid ? qui(s, uid) : undefined);
+function parQui(qui: (s: Jeu, uid: string, cat: Catalogue) => string | undefined): Route {
+  const lu = (s: Jeu & Partial<CatalogueDeLaPartie>, [uid]: readonly unknown[]): string | undefined => (typeof uid === 'string' && uid ? qui(s, uid, catalogueDu(s)) : undefined);
   return {
     rule: (s, seat, args) => {
       const id = lu(s, args);

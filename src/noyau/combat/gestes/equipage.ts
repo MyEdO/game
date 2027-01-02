@@ -107,7 +107,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (!ship) return;
       const aeronef = estUnAeronef(ship.creatureId, catalogue);
       if (aeronef ? refuseParSonEntree(get, set, entreeDeManoeuvre(ship, catalogue), active, battle) : battle.acted || !canTakeAction(active, catalogue)) return;
-      if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 43 l.70
+      if (estAmarree(battle, ship.id, catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 43 l.70
       ouvrirLaManoeuvre(get, set, ship, active);
     },
     // MDG 73 l.73
@@ -139,7 +139,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (place && 'refus' in place) return;
       const admis = franchirLEchange(get, set, active, vehicule, place?.avec, [poste], { verbe: 'servirLePoste', args: [poste.item.uid] });
       if (!admis) return;
-      const aCote = place?.saut && scene ? nearestFreeFoot(battle, scene, vehicule, active) : undefined;
+      const aCote = place?.saut && scene ? nearestFreeFoot(battle, scene, vehicule, active, catalogue) : undefined;
       const faits = station && place ? prendreStation(battle, scene, active, { vehicule, station }, { idNeuf: get().forgerUnId, catalogue }, place.avec) : [];
       set({ battle: { ...battle, ...(station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, evLines(faits, 'etat', active.id)) } });
       for (const { passe, servant, poste: piece } of admis.pieces) {

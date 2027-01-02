@@ -148,7 +148,7 @@ describe('Construct (CRB 115 l.70 ; lecture A42 de #6165)', () => {
 });
 
 describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
-  const brave = (spec?: string) => porteur({ talents: [{ talentId: 'sans-peur', times: 1, ...(spec ? { spec } : {}) }] });
+  const brave = (spec?: string) => porteur({ talents: [{ id: 'sans-peur', times: 1, ...(spec ? { spec } : {}) }] });
   it('immunisé à la Peur, pas à la Terreur, du groupe choisi ; sans spécialisation, de toute source', () => {
     expect([
       psychImmuneToFrom(brave('skaven'), ennemi('skaven'), 'peur', CRB),
@@ -200,7 +200,7 @@ describe('Cold-blooded (CRB 115 l.62)', () => {
 });
 
 describe('Stout-hearted (CRB 021 l.624)', () => {
-  const vaillant = () => porteur({ talents: [{ talentId: 'coeur-vaillant', times: 1 }] });
+  const vaillant = () => porteur({ talents: [{ id: 'coeur-vaillant', times: 1 }] });
   it('le premier gain de Brisé de la rencontre compte un pion de moins, les suivants non', () => {
     const c = vaillant();
     expect([jouer(c, { op: 'condition', id: { id: 'brise' }, value: 2 }, CRB), jouer(c, { op: 'condition', id: { id: 'brise' }, value: 2 }, CRB)]).toEqual([1, 3]);
@@ -211,7 +211,7 @@ describe('Stout-hearted (CRB 021 l.624)', () => {
 });
 
 describe('Frightening (CRB 021 l.290)', () => {
-  const effrayant = (size: Combatant['size'], times = 1) => porteur({ size, talents: [{ talentId: 'effrayant', times }] });
+  const effrayant = (size: Combatant['size'], times = 1) => porteur({ size, talents: [{ id: 'effrayant', times }] });
   it('Peur 1, ou 2 si le porteur est Grand', () => {
     expect([talentFearIndice(effrayant('moyenne'), CRB), talentFearIndice(effrayant('grande'), CRB)]).toEqual([1, 2]);
   });
@@ -221,14 +221,14 @@ describe('Frightening (CRB 021 l.290)', () => {
 });
 
 describe('Battle Rage (CRB 021 l.59)', () => {
-  const rage = () => porteur({ talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }] });
+  const rage = () => porteur({ talents: [{ id: 'controle-de-la-frenesie', times: 1 }] });
   it('entre en Frénésie sans Test et n’en sort pas Exténué ; témoin 4e : non (LDB 10 « Contrôle de la Frénésie »)', () => {
     expect([frenesieMaitrisee(rage(), CRB), frenesieMaitrisee(rage(), LDB)]).toEqual([true, false]);
   });
 });
 
 describe('Flagellant (CRB 021 l.274)', () => {
-  const flagellant = () => porteur({ talents: [{ talentId: 'flagellant', times: 1 }], traumas: [{ label: 'Séquelle', location: 'corps', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } as never] });
+  const flagellant = () => porteur({ talents: [{ id: 'flagellant', times: 1 }], traumas: [{ label: 'Séquelle', location: 'corps', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } as never] });
   it('les pénalités des Blessures critiques hors amputation sont ignorées ; témoin 4e : subies (LDB 10 « Flagellant »)', () => {
     const c = flagellant();
     expect([effectiveChar(c, 'force', CRB) - effectiveChar(c, 'force', LDB)]).toEqual([10]);

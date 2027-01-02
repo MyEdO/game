@@ -57,7 +57,7 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
 
 /** Le meneur `h`, porteur du Talent, au contact des adversaires `ennemis`, à son tour. */
 function duel(...ennemis: Combatant[]): { H: Combatant } {
-  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
+  const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ id: TALENT, times: 1 }] as Combatant['talents'] });
   const combatants = [H, ...ennemis];
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -138,7 +138,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
   });
 
   it('le Test `contre` figé garde sa spécialisation : l’adversaire jette SA Langue (Magick), pas une autre Langue', () => {
-    const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: 'distraire-specialise-de-la-fixture', times: 1 }] as Combatant['talents'] });
+    const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ id: 'distraire-specialise-de-la-fixture', times: 1 }] as Combatant['talents'] });
     const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, skills: [
       { id: 'langue', spec: 'bataille', characteristic: 'intelligence', advances: 0 },
       { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 25 },
@@ -179,7 +179,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
   it('l’IA distrait par le verbe du joueur : l’adversaire armé qui a de l’Avantage est distrait (LDB 10 l.362)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] as never;
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, weapons: arme, advantage: elanFixe(2), characteristics: { ...CARS, 'force-mentale': 10 } });
-    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, weapons: arme, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, agilite: 70 } });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, weapons: arme, talents: [{ id: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, agilite: 70 } });
     const order = ['e', 'h'];
     banc.setState({
       mode: 'battle', party: [H], scene: emptyScene('distraire'), pendingCascade: null,

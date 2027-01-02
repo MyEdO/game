@@ -79,7 +79,7 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     expect(garder(cede, 1, cat), 'garder un autre laisse l’échange').toBe(cede);
     expect(cedes(ceder(cede, 1, cat), cat), 'un autre cédé déplace l’échange').toEqual(tires.map((_, i) => i === 0));
     expect(refusDuBrouillon(cede, cat)).toBeNull();
-    const heros = (x: CreatorDraft) => { const h = buildHero(x, idsDeTest, 'don', cat); return { talents: h.talents.map((y) => y.talentId), don: h.skills.find((s) => s.id === DON)?.advances }; };
+    const heros = (x: CreatorDraft) => { const h = buildHero(x, idsDeTest, 'don', cat); return { talents: h.talents.map((y) => y.id), don: h.skills.find((s) => s.id === DON)?.advances }; };
     const avant = heros(d);
     expect(avant.don).toBeUndefined();
     expect(heros(cede)).toEqual({ talents: avant.talents.filter((id) => id !== tires[1]), don: 5 });
@@ -169,7 +169,7 @@ describe('les tirages voisins d’un Talent cédé, création 4e (LDB 06 l.168)'
     expect(speciesTalentRandomDrawn(change, cat).map((x) => [x.ref.id, x.rang, x.abandonne])).toEqual([[dansLOption.id, 0, false]]);
     expect(cedes(change, cat)).toEqual([false]);
     const heros = buildHero(brouillonAuxJets(change, 'presentation', cat), idsDeTest, 'don', cat);
-    expect([heros.talents.some((x) => x.talentId === dansLOption.id), heros.skills.some((x) => x.id === DON)]).toEqual([true, false]);
+    expect([heros.talents.some((x) => x.id === dansLOption.id), heros.skills.some((x) => x.id === DON)]).toEqual([true, false]);
   });
 
   it('un Talent tiré deux fois au-delà de son Maxi ne se cède pas, ni le double ni l’original ; un autre se cède (LDB 10 l.18 ; VDM 20 l.18)', () => {

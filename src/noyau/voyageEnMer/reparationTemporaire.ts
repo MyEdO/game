@@ -25,10 +25,11 @@ import type { SourceDuFait } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
 import { REPARATION_TEMPORAIRE, coqueDuNavireDeCampagne, voyageShip, persistHullWounds } from './coque';
 import { ligneDuVaisseau } from './avaries';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** La coque de `navire` est tenue par une réparation temporaire. MDG 69 l.15 ; MSRC 30 l.13 */
-export function reparationTemporaireTient(navire: Pick<CampaignVessel, 'conditions'>): boolean {
-  return hasCondition({ conditions: navire.conditions ?? [] }, REPARATION_TEMPORAIRE);
+export function reparationTemporaireTient(navire: Pick<CampaignVessel, 'conditions'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasCondition({ conditions: navire.conditions ?? [] }, REPARATION_TEMPORAIRE, cat);
 }
 
 /** Pose la réparation temporaire sur la coque de trajet sous la `source`, et sur le navire de campagne qu'elle porte.
@@ -41,7 +42,7 @@ export function poserLaReparationTemporaire(get: Get, set: Set, source: SourceDu
  *  `source` ; rien si elle n'en porte pas. MDG 69 l.5-15 ; MSRC 30 l.5-13 */
 export function leverLaReparationTemporaire(get: Get, set: Set, source: SourceDuFait): Applique {
   return ecrireLaReparationTemporaire(get, set, (coque, cat) =>
-    (reparationTemporaireTient(coque) ? retirerLEtat(coque, REPARATION_TEMPORAIRE, 'tous', cat, source) : []));
+    (reparationTemporaireTient(coque, cat) ? retirerLEtat(coque, REPARATION_TEMPORAIRE, 'tous', cat, source) : []));
 }
 
 /** Le `geste` sur la réparation temporaire de la coque tenue : celle du trajet, sinon la coque bâtie du navire de
@@ -64,7 +65,7 @@ export function etapeDeLaReparationTemporaire(
   get: Get, hull: Combatant, id: string, kind: 'mer-reparation-temporaire' | 'fleuve-reparation-temporaire', difficulty: Difficulty, failDamage: Tirage,
 ): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
-  if (!reparationTemporaireTient(hull)) return undefined;
+  if (!reparationTemporaireTient(hull, cat)) return undefined;
   return monoStep({
     id, kind, monde: nomDe(hull), icon: 'voyage/reparer',
     label: composeRollLabel(hull, t('sv.reparationTemporaire'), { characteristic: 'endurance' }, cat),

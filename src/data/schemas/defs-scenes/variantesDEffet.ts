@@ -267,7 +267,7 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
  *  du groupe (`servicesDuLieu`). L'offre d'un établissement l'écrit sans `etablissement` ni `compagnie`, que sa prise
  *  remplit (`avecLEtablissement`) ; ailleurs, `etablissement` est exigé (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`).
  *  `difficulty` : celle du Test de Ragot de l'écran `rumeurs` (TAV 21-23).
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
+ *  #5477 */
 export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   type: z.literal('ouvrirLEtablissement'),
   ecran: enumNomme({ repos: 'Repos', rumeurs: 'Rumeurs', boutique: 'Boutique', marche: 'Marché', port: 'Port' }),
@@ -303,7 +303,7 @@ const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
  *  prise remplit avec les apports de sa composition (`entreprise`, `flowDeLActivite`) et la Source que relève au choix le
  *  niveau atteint (`releve`) ; celle qui développe l'établissement de la sorte `sorte` que tient son preneur l'écrit sans
  *  `cible` non plus ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
- *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 ; DSLF 059 l.13 */
+ *  ADE3 06 l.46 ; ADE3 08 l.5 ; DSLF 059 l.13 */
 export const developperSchema = nommerChamps(z.strictObject({
   type: z.literal('developper'),
   target: refDeLieuSchema.optional(),

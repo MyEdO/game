@@ -78,5 +78,5 @@ export const scenario: TestScenario = {
   tests: 'Deux mercenaires et leurs tarifs : mener une Activité à la place du héros (`confierUneActivite`, revers sur Maladresse et sur Échec Impressionnant) ou l’y aider (`seFaireAider`), au prochain interlude.',
   partyNote: 'Soldat · Chasseur',
   money: { gold: 10, silver: 0, brass: 0 },
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireTaverne(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'chasseur'], cat), scene: construireTaverne(cat) }),
 };

@@ -59,7 +59,7 @@ function finirLeJour(): string[] {
 const reperes = () => get().journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'zoneDeMer' ? [[e.detail.dr, e.detail.repere]] : []));
 const modificateurs = (etape: CascadeStep) => etape.meta?.aggregateDRMods?.map((m) => [m.label, m.dr]) ?? [];
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest)!;
-const talent = (talentId: string) => ({ talentId, times: 1 });
+const talent = (talentId: string) => ({ id: talentId, times: 1 });
 
 beforeEach(() => { banc = ouvrirLeBanc(); });
 

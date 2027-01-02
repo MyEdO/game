@@ -77,7 +77,7 @@ describe('resoudreFlowTest — qui allège : le sujet d’un Test subi, le group
   });
 
   it('un Talent allège et se nomme par son id', () => {
-    const beni = combattantDeTest({ id: 'b', talents: [{ talentId: 'beni', times: 1 }] });
+    const beni = combattantDeTest({ id: 'b', talents: [{ id: 'beni', times: 1 }] });
     const d = resoudreFlowTest({ skill: PERCEPTION, difficulty: 'difficile', easierIf: { hasTalent: 'beni', steps: 2 } }, { cc, catalogue, sujet: beni });
     expect(d).toMatchObject({ difficulty: 'intermediaire', allegePar: { talent: 'beni' } });
   });

@@ -240,11 +240,11 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
   ])('%s : %s %s', (id, talentId, spec, reponse, porteur = 'l', effet) => {
     const niveau = (deja: boolean) => {
       const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { groups: ['humain', 'myrmidien'] } });
-      if (deja) (combat.qui(porteur).talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
+      if (deja) (combat.qui(porteur).talents ??= []).push({ id: talentId, ...(spec ? { spec } : {}), times: 1 });
       lancer(combat, id, porteur, undefined, combat.qui(porteur).pos!.x, effet);
       if (reponse) repondre(combat.banc, reponse);
       jouer(combat);
-      return effectiveTalents(combat.qui(porteur), CAT).filter((t) => t.talentId === talentId && (deja ? t.spec === spec : true)).map((t) => t.times);
+      return effectiveTalents(combat.qui(porteur), CAT).filter((t) => t.id === talentId && (deja ? t.spec === spec : true)).map((t) => t.times);
     };
     expect([niveau(false), niveau(true)]).toEqual([[1], [2]]);
   });
@@ -258,34 +258,34 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
       const { qui, banc: { getState, setState } } = combat;
       const { characteristics, skills, talents, spells } = structuredClone(qui('l'));
       Object.assign(qui('m'), { characteristics, skills, talents, spells, pos: { x: 2, y: 5 } });
-      if (deja) (qui('c').talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
+      if (deja) (qui('c').talents ??= []).push({ id: talentId, ...(spec ? { spec } : {}), times: 1 });
       const niveaux = ['l', 'm'].map((lanceur) => {
         const b = getState().battle!;
         setState({ battle: { ...b, turn: b.order.indexOf(lanceur), acted: false, action: null, selectedSpellId: null } });
         lancer(combat, id, 'c', undefined, x, effet, lanceur);
         if (reponse) repondre(combat.banc, reponse);
         jouer(combat);
-        return effectiveTalents(qui('c'), CAT).filter((t) => t.talentId === talentId).map((t) => [t.spec, t.times]);
+        return effectiveTalents(qui('c'), CAT).filter((t) => t.id === talentId).map((t) => [t.spec, t.times]);
       });
-      expect((qui('c').activeEffects ?? []).filter((e) => e.grantedTalent?.talentId === talentId), 'prémisse : deux lancers').toHaveLength(2);
+      expect((qui('c').activeEffects ?? []).filter((e) => e.grantedTalent?.id === talentId), 'prémisse : deux lancers').toHaveLength(2);
       return niveaux;
     };
     expect([deuxFois(false), deuxFois(true)]).toEqual([[[[spec, 1]], [[spec, 1]]], [[[spec, 2]], [[spec, 2]]]]);
   });
   it.each([[0, 3], [1, 4]])('Couronne de flammes, %i Seigneur de guerre possédé, deux prises : %i (LDB 48 l.237-239)', (deja, attendu) => {
     const combat = auCombat({ id: 'c', x: 3 });
-    if (deja) combat.qui('l').talents!.push({ talentId: 'seigneur-de-guerre', times: deja });
+    if (deja) combat.qui('l').talents!.push({ id: 'seigneur-de-guerre', times: deja });
     lancer(combat, 'couronne-de-flammes', 'l', () => prendre(combat.banc, 'couronne-de-flammes', 'seigneur-de-guerre', 'seigneur-de-guerre'));
     jouer(combat);
-    expect(effectiveTalents(combat.qui('l'), CAT).filter((t) => t.talentId === 'seigneur-de-guerre').map((t) => t.times)).toEqual([attendu]);
+    expect(effectiveTalents(combat.qui('l'), CAT).filter((t) => t.id === 'seigneur-de-guerre').map((t) => t.times)).toEqual([attendu]);
   });
   it('Cœurs ardents : Sans peur s’ajoute à celui d’un Ennemi, et vaut contre tous (LDB 48 l.227 ; LDB 10 l.1047)', () => {
     const rangs = (deja: boolean) => {
       const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' });
-      if (deja) combat.qui('c').talents = [{ talentId: 'sans-peur', spec: 'bete', times: 1 }];
+      if (deja) combat.qui('c').talents = [{ id: 'sans-peur', spec: 'bete', times: 1 }];
       lancer(combat, 'coeurs-ardents', 'c');
       return ['bete', 'peau-verte'].map((spec) => effectiveTalents(combat.qui('c'), CAT)
-        .filter((t) => refCouvre({ id: t.talentId, spec: t.spec }, { id: 'sans-peur', spec })).reduce((n, t) => n + t.times, 0));
+        .filter((t) => refCouvre({ id: t.id, spec: t.spec }, { id: 'sans-peur', spec })).reduce((n, t) => n + t.times, 0));
     };
     expect([rangs(false), rangs(true)]).toEqual([[1, 1], [2, 1]]);
   });

@@ -90,7 +90,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / LDB 16 l.
   const prisEnEmbuscade = (talentId: string, ...des: number[]): boolean => {
     setCadence('rapide');
     const MOYEN = { initiative: 40, agilite: 40 } as never;
-    const guetteur = C({ id: 'h', characteristics: MOYEN, talents: [{ talentId, times: 1 }] });
+    const guetteur = C({ id: 'h', characteristics: MOYEN, talents: [{ id: talentId, times: 1 }] });
     const embusqueur = C({ id: 'e', camp: 'ennemis', characteristics: MOYEN });
     banc.setState({ battle: { combatants: [guetteur, embusqueur], order: ['h', 'e'], turn: -1, round: 1, log: [], over: null } as never, pendingLogQueue: [], pendingCascade: null });
     imposerLesD100(35, 99, ...des, 99, 99, 99);

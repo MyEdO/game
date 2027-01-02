@@ -177,7 +177,7 @@ function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string, c
   const plafonds = new Map<string, number>();
   for (const allieId of d.allies) {
     const h = porteurParId(s, allieId) ?? placeDuHeros(s, allieId)?.heros;
-    if (h && !h.dead && !reserveEstFermee(h, 'fortune', cat)) plafonds.set(allieId, fortuneMax(h));
+    if (h && !h.dead && !reserveEstFermee(h, 'fortune', cat)) plafonds.set(allieId, fortuneMax(h, cat));
   }
   const acteurs = plafonds.size ? ecrireActeur(s, [...plafonds.keys()], (h) => ({ ...h, fortune: plafonds.get(h.id) })) : {};
   return { ...acteurs, ...(d.px === undefined ? { succession: ouvrirLeDroit(s.succession, defuntId, { don: 'destin' }) } : {}) };

@@ -208,7 +208,7 @@ const competenceDuPilote = (s: EtatDuVol): RefDesignee => competenceDePilotage(s
 
 /** Les héros aptes qui savent piloter le navire de campagne. EER 014 l.7 */
 const pilotesCapables = (s: EtatDuVol): Combatant[] =>
-  equipageApte(s.party).filter((h) => possesses(h, competenceDuPilote(s), catalogueDu(s)));
+  equipageApte(s.party, catalogueDu(s)).filter((h) => possesses(h, competenceDuPilote(s), catalogueDu(s)));
 
 /** Les pilotes se relaient-ils jour et nuit (`heuresParPilote`) ? */
 export const volDeNuit = (s: EtatDuVol): boolean =>
@@ -224,7 +224,7 @@ export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLi
   const fiche = garanti(entreeDe('vehicles', vessel.vehicleId, cat), vessel.vehicleId, 'fiche de l’aéronef');
   if (!pilotesCapables(s).length) return refusPersonneNePeutTenter({ skill: competenceDuPilote(s) });
   const inscrits = nombreDInscrits(vessel);
-  const aBord = equipageApte(s.party).length + inscrits;
+  const aBord = equipageApte(s.party, cat).length + inscrits;
   const minimum = fiche.ship?.crew ?? 0;
   if (aBord < minimum) return { motif: 'equipageSousLeMinimum', n: aBord, minimum };
   const places = (fiche.stations ?? []).reduce((n, { count: nombre }) => n + (nombre ?? Infinity), 0);
@@ -290,7 +290,7 @@ export const idDEtape = (get: Get, kind: string): string => idDansLaSequence(get
 function etapeDePilotage(get: Get, spec: EtapeDeVol): BuiltCascadeStep | undefined {
   const s = get();
   return testDuPilote({ ...spec, id: idDEtape(get, spec.kind) }, {
-    hull: coqueDuVol(s), membres: equipageApte(s.party), competence: competenceDuPilote(s), surcharge: surchargeDuNavireDeCampagne(s, s.catalogue),
+    hull: coqueDuVol(s), membres: equipageApte(s.party, s.catalogue), competence: competenceDuPilote(s), surcharge: surchargeDuNavireDeCampagne(s, s.catalogue),
   }, s.catalogue);
 }
 
@@ -313,7 +313,7 @@ export function issueDuPilote(get: Get, step?: CascadeStep): { reussi: boolean; 
 /** Qui tranche les choix du vol : le pilote attendu, à défaut le premier du groupe. EER 014 l.7 */
 export const decideur = (get: Get): string => {
   const { party, catalogue } = get();
-  return testeurPrevu({ membres: equipageApte(party) }, { skill: competenceDuPilote(get()) }, catalogue)?.id ?? party[0].id;
+  return testeurPrevu({ membres: equipageApte(party, catalogue) }, { skill: competenceDuPilote(get()) }, catalogue)?.id ?? party[0].id;
 };
 
 export const enjeu = (id: GenreDEnjeu<'voyage'>, cat: Catalogue, values?: Record<string, string | number>): StakeRef => stakeRef('voyage', id, values && { values }, cat);
@@ -340,7 +340,7 @@ export function ouvrirLaTranche(get: Get, set: Set): SuiteDeVol {
   if (revueDue(get) === undefined) return tenirLaTranche(get, set);
   const guet = altitude > 0 && tempeteEnVue(windForce, windDir, catalogue) ? monoStep({
     id: idDEtape(get, 'volGuet'), kind: 'volGuet', label: t('air.guet'), icon: 'interface/attention', difficulty: navigationAerienne(catalogue).guet.difficulty,
-    groupe: { membres: equipageApte(party) }, test: { skill: { id: 'perception' } }, contexte: 'objetsEloignes', stake: enjeu('vol-guet', catalogue),
+    groupe: { membres: equipageApte(party, catalogue) }, test: { skill: { id: 'perception' } }, contexte: 'objetsEloignes', stake: enjeu('vol-guet', catalogue),
   }, catalogue) : undefined;
   return suspendre(guet ?? etapeDeRevue(get, 'volRevueDuVent'));
 }
@@ -442,7 +442,7 @@ function remorquer(get: Get, set: Set, reste: number): SuiteDeVol {
   const dejaTire = leJour(get).tranches.reduce((n, tr) => n + (!tr.propulsion && tr.km > 0 ? tr.minutes : 0), 0);
   const aFaire = travelPlan!.km - travelPlan!.kmDone;
   const jusquAuBut = Math.ceil((aFaire / kmh) * 60);
-  const minutes = equipageApte(party).length ? Math.min(reste, heuresParJour * 60 - dejaTire, jusquAuBut) : 0;
+  const minutes = equipageApte(party, catalogue).length ? Math.min(reste, heuresParJour * 60 - dejaTire, jusquAuBut) : 0;
   if (minutes > 0) cloreLaTranche(get, set, { minutes, km: minutes === jusquAuBut ? aFaire : (kmh * minutes) / 60 });
   else cloreLaTranche(get, set, { minutes: reste, km: 0 });
   return ouvrirLaTranche(get, set);

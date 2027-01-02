@@ -36,7 +36,7 @@ function pause(niveaux: Partial<Record<string, number>>, blessures: Partial<Reco
   const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
     const times = niveaux[id];
-    return Object.assign(c, { id, camp, pos, fortune: 0, fate: 0, resilience: 0, wounds: blessuresDeBase(blessures[id] ?? 200, 200, c), weapons: [ARC()], talents: times ? [{ talentId: 'tir-rapide', times }] : [] });
+    return Object.assign(c, { id, camp, pos, fortune: 0, fate: 0, resilience: 0, wounds: blessuresDeBase(blessures[id] ?? 200, 200, c), weapons: [ARC()], talents: times ? [{ id: 'tir-rapide', times }] : [] });
   };
   const [h1, h2, e1, e2] = [mk('h1', 'groupe', { x: 0, y: 0 }), mk('h2', 'groupe', { x: 0, y: 9 }), mk('e1', 'ennemis', { x: 5, y: 0 }), mk('e2', 'ennemis', { x: 5, y: 9 })];
   const battle = { combatants: [h1, h2, e1, e2], order: ['h1', 'h2', 'e1', 'e2'], turn: 3, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
@@ -192,7 +192,7 @@ describe('Tir rapide : une étape avant le jet retient le tir, elle ne le perd p
     lancer();
     cliquerSurLeCombattant(banc.getState, 'e1');
   };
-  const PRETRE: Partial<Combatant> = { talents: [{ talentId: 'tir-rapide', times: 1 }, { talentId: 'beni', spec: 'verena', times: 1 }] as Combatant['talents'] };
+  const PRETRE: Partial<Combatant> = { talents: [{ id: 'tir-rapide', times: 1 }, { id: 'beni', spec: 'verena', times: 1 }] as Combatant['talents'] };
   const SANS_DEFENSE: Partial<Combatant> = { conditions: [{ id: 'surpris', value: 1 }] as Combatant['conditions'] };
   const repondre = (cle: string) => { expect(avanceEtapeCascade(g, undefined, () => cle)).toBe('infraction'); banc.avancer(1); };
 

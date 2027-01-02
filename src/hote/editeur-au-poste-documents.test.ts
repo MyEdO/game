@@ -10,6 +10,8 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { auPoste, refusDe, type Edition } from './auPoste.testkit';
 import type { Bouton, Choix, Formulaire, Ligne } from './elements';
 import { traits } from '../data';
+import { pretire } from '../data/pregens';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { parseTraitInstance } from '../data/refFormatLivre';
@@ -272,7 +274,7 @@ describe('l’éditeur de carte au poste, les scènes du projet', () => {
 });
 
 describe('l’éditeur de carte au poste, l’essai', () => {
-  it('« Tester la scène » rend l’essai de la scène éditée, à jour, par le groupe vitrine', () => {
+  it('« Tester la scène » rend l’essai de la scène éditée, à jour, par le groupe que l’hôte remet', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const ouverte = editer({ ouvrir: CAMPAGNE });
     const seconde = (ouverte.vue.zones['editeur.scenes'][0] as Choix).valeurs[1];
@@ -280,10 +282,10 @@ describe('l’éditeur de carte au poste, l’essai', () => {
     editer({ type: 'nommer', args: ['Relais de poste'] });
     const { essai } = editer(boutonDe(ailleurs, 'tester').jeu);
     if (!essai) throw new Error('aucun essai');
-    let rang = 0;
-    const lance = essai.valeur((genre) => `${genre}-${++rang}`);
+    const groupe = [pretire(idsDeTest, 'wanda-weltschmertz')];
+    const lance = essai.valeur(groupe);
     expect({ id: lance.scene.id, nom: lance.scene.label }, 'la scène éditée, à jour').toEqual({ id: seconde.id.slice('scenes/'.length), nom: 'Relais de poste' });
-    expect(lance.party.length, 'jouée par le groupe vitrine').toBeGreaterThan(0);
+    expect(lance.party, 'jouée par le groupe remis').toEqual(groupe);
   });
 });
 

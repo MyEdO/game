@@ -149,7 +149,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     const porteur = vue(cible.id);
     porteur.aiControlled = true;
     porteur.characteristics.endurance = 90;
-    porteur.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
+    porteur.talents = [{ id: 'machoires-d-acier', times: 1 }];
     seedBattleRng(8);
 
     lancerChamon(mage, porteur);

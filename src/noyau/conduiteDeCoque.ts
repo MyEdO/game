@@ -190,8 +190,8 @@ type Visee = NonNullable<Extract<GameOp, { op: 'avancerLaCoque' }>['vers']>;
 function courseAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: Combatant, cap: Dir8, cases: number, cat: Catalogue): { rang: number; pos: Pt }[] {
   const depart = garanti(coque.pos, coque.id, 'case de la coque'), { gx, gy } = DIR8_DELTA[cap];
   const pas = scene.deplacement === 'libre' ? 1 / Math.hypot(gx, gy) : 1;
-  const porteur = corpsQuiPorte(battle.combatants, cible);
-  const sansCible = { combatants: battle.combatants.filter((c) => corpsQuiPorte(battle.combatants, c) !== porteur) };
+  const porteur = corpsQuiPorte(battle.combatants, cible, cat);
+  const sansCible = { combatants: battle.combatants.filter((c) => corpsQuiPorte(battle.combatants, c, cat) !== porteur) };
   const a = (rang: number) => ({ rang, pos: { ...depart, x: depart.x + gx * pas * rang, y: depart.y + gy * pas * rang } });
   const course = [a(0)];
   for (let ici = course[0]; ici.rang < cases; ici = course[course.length - 1]) {
@@ -205,7 +205,7 @@ function courseAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible:
 /** La route de `coque` au virage `virage`, jusqu'où `cible` ne la gêne pas : ses ancres, le rang où elle est au contact de `cible`
  *  sur le point de la couvrir (`contact`), ou la jouxte et passe sans jamais la couvrir (`flanc`). SWC 05 l.141 */
 function routeAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: Combatant, cap: Dir8, cases: number, vers: Visee, cat: Catalogue): { rang: number; chemin: Pt[] } | null {
-  const porteur = corpsQuiPorte(battle.combatants, cible);
+  const porteur = corpsQuiPorte(battle.combatants, cible, cat);
   const course = courseAuCap(scene, battle, coque, cible, cap, cases, cat), pas = course.slice(1);
   const couvre = pas.findIndex(({ pos }, i) => !laCoqueTient(scene, battle, coque, course[i].pos, pos, cat));
   const arrivee = vers === 'contact' ? couvre : couvre < 0 ? pas.findIndex((_, i) => auContact(scene, { ...coque, pos: course[i].pos }, porteur, cat)) : -1;

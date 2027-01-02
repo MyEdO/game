@@ -131,8 +131,8 @@ export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string):
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
  *  Idempotent (LDB 13 l.169-171) ; rend l'élan de poste que le lien fait perdre (`setEngaged`). À appeler sur TOUTE attaque de mêlée résolue
  *  (touche ou non : « ou que vous êtes attaqué » LDB 13 l.171). */
-export function engage(a: Combatant, b: Combatant): Applique {
-  const dits = setEngaged(a, b);
+export function engage(a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const dits = setEngaged(a, b, cat);
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.meleeThisRound ??= [];
     if (!x.meleeThisRound.includes(y.id)) x.meleeThisRound.push(y.id);
@@ -142,11 +142,11 @@ export function engage(a: Combatant, b: Combatant): Applique {
 
 /** Pose le lien Engagé symétriquement, sans marquer de coup échangé, et rend l'élan de poste que chacun y perd (`perdreLElanDePoste`). Idempotent.
  *  LDB 13 l.169-171 ; DPG 34 l.407 */
-export function setEngaged(a: Combatant, b: Combatant): Applique {
+export function setEngaged(a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   return ([[a, b], [b, a]] as const).flatMap(([x, y]) => {
     x.engagedWith ??= [];
     if (!x.engagedWith.includes(y.id)) x.engagedWith.push(y.id);
-    return direLElan(x, perdreLElanDePoste(x));
+    return direLElan(x, perdreLElanDePoste(x, cat));
   });
 }
 

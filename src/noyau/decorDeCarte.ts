@@ -6,7 +6,7 @@
  * fragment SVG au cadre de la carte (`CADRE`), aux attributs de son motif (`SEMIS_DES_MOTIFS`, `STYLES_DES_MOTIFS`) ;
  * et la zone de chaque région (`WorldMap.regions`) aux couleurs de son tenant. Les fragments se peignent du premier au
  * dernier : le sol, les fonds des zones semées, les aplats, les zones des régions, les tracés ; les poses par-dessus.
- * MyEdO/game#5696, MyEdO/game#5490 (plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8). PUR.
+ * MyEdO/game#5696, MyEdO/game#5490. PUR.
  */
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';

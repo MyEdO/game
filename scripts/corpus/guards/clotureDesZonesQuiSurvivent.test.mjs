@@ -9,7 +9,8 @@
 // (`valeursDAcquisition`, `racinesBalayees.mjs`) ; ses fichiers et les modules des dossiers qu'elle descend entrent
 // dans la clôture, jusqu'au point fixe ; une valeur hors de la liste, vide ou introuvable, et un chargeur que la lecture
 // ne suit pas (`chargeur` de `sitesDeModule`), sont rouges. Les modules que le runner de Vite charge se nomment en
-// toutes lettres depuis la racine (`modulesDuRunner`) : une ligne d'`entreeDHote` ou un chemin `/…`.
+// toutes lettres depuis la racine (`modulesDuRunner`) : une ligne d'`entreeDHote` ou un chemin `/…` ; le paquet que bâtit
+// `chargerLHote` ne porte qu'eux, et son import est le seul que la lecture ne suit pas (`PAQUET_D_HOTE`).
 // Mesuré sur l'arbre de travail, rouge sur des transits forgés.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -158,6 +159,8 @@ function entreesDesEnfants(rel, sourceFile, sites, depot, racine, image) {
 const LIGNE_D_ENTREE = /^\s*(?:import|export\b.*?\bfrom)\s+['"](\/[^'"]*)['"];?\s*$/s
 const LIGNE_INTERPOLEE = /^\s*(?:import|export)\b/
 const ENTREE_D_HOTE = /\/(?:entree-d-hote|charger)\.mjs$/
+/** L'import du paquet bâti d'une entrée d'hôte, dont les modules se nomment à l'entrée. MyEdO/game#5195 */
+const PAQUET_D_HOTE = Object.freeze({ module: 'scripts/charger-l-hote.mjs', texte: 'import(pathToFileURL(paquet).href)' })
 const CHEMIN_DE_MODULE = new RegExp(String.raw`^\/(?!@)[^\s'"]+` + MOTIF_D_EXTENSION + '$')
 
 /** Les modules que `sourceFile` nomme au runner de Vite : ceux des lignes d'une entrée d'hôte (`entreeDHote`), et ses
@@ -225,7 +228,8 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
     const rel = relDe(a)
     for (const { acquisition, spec } of sites)
       if (acquisition && spec !== null && cibleLexicale(a, spec, racine) === null && paquetDe(spec) !== null) paquets.set(rel, [...(paquets.get(rel) ?? []), paquetDe(spec)])
-    const juges = sites.filter((s) => s.genre === 'chargeur' || (s.acquisition && s.spec === null)).map((s) => ({
+    const duPaquet = (s) => rel === PAQUET_D_HOTE.module && s.texte.replace(/\s+/g, ' ') === PAQUET_D_HOTE.texte
+    const juges = sites.filter((s) => s.genre === 'chargeur' || (s.acquisition && s.spec === null && !duPaquet(s))).map((s) => ({
       site: `${rel}:${s.ligne} « ${s.texte.replace(/\s+/g, ' ')} »`,
       valeurs: s.genre === 'chargeur' ? null : valeursDAcquisition(rel, sourceFile, s.noeud.arguments?.[0], depot),
     }))
@@ -581,6 +585,18 @@ test('CLÔTURE : un module que le runner de Vite charge par une ligne d’entré
     [`pions : projets/roguelite/x.ts ← scripts/pont.mjs:2 « "export { x } from '/projets/roguelite/x.ts';" » (runner)`])
   assert.deepEqual(lire(`"export { x } from '/scripts/absent.ts';"`), [`pions : module du runner introuvable — scripts/pont.mjs:2 « "export { x } from '/scripts/absent.ts';" »`])
   assert.deepEqual(lire("`export { x } from '${m}';`"), ["pions : module du runner interpolé — scripts/pont.mjs:2 « `export { x } from '${m}';` »"])
+})
+
+test('CLÔTURE : le paquet bâti d’une entrée d’hôte passe à son seul site, son entrée lue ; la même forme ailleurs, ou un autre import calculé à ce module, est rouge (MyEdO/game#5195)', () => {
+  const paquet = "import { pathToFileURL } from 'node:url';\nexport const chargerLHote = (paquet, autre) => import(pathToFileURL(paquet).href);\n"
+  const lire = (module, texte) => forger({
+    'hotes/pions/x.mjs': `import { chargerLHote } from '../../${module}';\nexport const x = chargerLHote(['/scripts/dep.ts']);\n`,
+    'scripts/dep.ts': "import 'react';\n",
+    [module]: texte,
+  })
+  assert.deepEqual(lire('scripts/charger-l-hote.mjs', paquet), ['pions : paquet react ← scripts/dep.ts'])
+  assert.equal(rougeAuSite(lire('scripts/autre.mjs', paquet), 'pions', 'scripts/autre.mjs:2'), 'rouge au site')
+  assert.equal(rougeAuSite(lire('scripts/charger-l-hote.mjs', paquet.replace('paquet).href', 'autre).href')), 'pions', 'scripts/charger-l-hote.mjs:2'), 'rouge au site')
 })
 
 test('CLÔTURE : une acquisition calculée partagée par deux groupes, ou atteinte d’un module de production, est rouge dans chacun', () => {

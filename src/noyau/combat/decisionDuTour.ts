@@ -87,7 +87,7 @@ function decider({ get, acteur, battle, geom }: Pick<DecisionDuTour, 'get' | 'ac
   const { catalogue, scene } = get();
   const retenue = (decision: DecisionDeLIA, contourne?: MoveEnv) => ({ decision, action: decision.action, classement: consumeAiRanking(), contourne });
   const ouverte = retenue(decisionNotee(input));
-  const { fermees, tests } = barrieresATest(zonesEnJeu({ battle }), acteur, battle.combatants, catalogue);
+  const { fermees, tests } = barrieresATest(zonesEnJeu({ battle }, catalogue), acteur, battle.combatants, catalogue);
   if (!tests.length) return ouverte;
   const env = moveEnv(scene!, { ...battle, zones: fermees }, geom, catalogue);
   const parContournement = retenue(decisionNotee({ ...input, env, zonePosee: undefined, memoDeLaDecision: nouveauMemoDeLaDecision() }), env);

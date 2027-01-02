@@ -1,9 +1,8 @@
 /**
  * Schéma de `stakes.json` — l'ENJEU d'un jet de cascade (#1117, collection #1681) : ce que le jet met
  * en jeu, et le FOYER de la règle qui l'exige. Chargé en `STAKES` (`src/data/index.ts`), lu par
- * `resolveStake` à la clé `{ dataset: cascade, kind: id }`, construite par `stakeRef` et ses portes
- * typées (`nightStakeRef`, `voyageStakeRef`, `flowStakeRef`, `combatStakeRef`), chacune typée par l'union
- * des ids de sa cascade.
+ * `resolveStake` à la clé `{ dataset: cascade, kind: id }`, construite par `stakeRef` (`combatStakeRef` au
+ * combat), typé par l'union des ids de sa cascade.
  *
  * Le discriminant `cascade` dit QUELLE famille de jets l'entrée sert (ses valeurs sont celles de
  * `StakeKey.dataset`, `schemas/catalogue/enjeux.ts`) ; l'`id` est la seule identité de l'enjeu (#2968 L19).

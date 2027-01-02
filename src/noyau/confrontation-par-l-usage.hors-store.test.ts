@@ -16,7 +16,10 @@ import { applyOps } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
 import type { Combatant } from '../engine/types';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLaCompagnie, reserveDuHeros } from './compagnies';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/scene.testkit';
 
@@ -28,8 +31,9 @@ const ELLE = { id: '$arg' };
 poserLeDataset('groups', (livre) => [...livre, ...[DU_PREMIER, DU_SECOND].map((id) => ({ id, type: 'groups', label: id, source }) as never)]);
 poserLeDataset('psychologies', (livre) => [...livre, {
   id: MANIE, type: 'psychology', label: MANIE, targets: ['groupe'], resolution: 'simple', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' },
-  gating: { action: 'none' }, marqueCouleur: '#808080', rendu: null, source,
+  manque: 'en-manque', gating: { action: 'none' }, marqueCouleur: '#808080', rendu: null, source,
   effects: [{ trigger: 'onEtatPsychologique', psychType: MANIE, on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: { kind: 'roundDeCombat' } }, alors: ops(
+    { op: 'effetDurable', effet: 'vice-au-grand-jour', sansEcheance: true, finDeScene: true },
     { op: 'endPsych', instance: 'courante' }, { op: 'leverLEffetDurable', effet: 'en-manque', groupe: ELLE }, { op: 'effetDurable', effet: 'vice-assouvi', groupe: ELLE, durationHours: 24 }) } }],
 } as never]);
 poserLeDataset('traits', (livre) => [...livre, {
@@ -56,7 +60,7 @@ const manques = (groupe: string) => (porteur().activeEffects ?? []).filter((e) =
 function maniaque(calme: number, manies = true): void {
   const traits = (manies ? [{ id: MANIE, arg: DU_PREMIER }] : []) as never;
   const h = combattantDeTest({
-    id: 'h', label: 'Hans', camp: 'groupe', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ talentId: MANIE, spec: DU_SECOND, times: 1 }] : [],
+    id: 'h', label: 'Hans', camp: 'groupe', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ id: MANIE, spec: DU_SECOND, times: 1 }] : [],
   });
   h.characteristics = { ...h.characteristics, 'force-mentale': calme };
   poserLInventaire(h, [1, 2].map((n) => ({ ...itemFromTrappingById(FIOLE as never, idsDeTest)!, uid: `fiole-${n}` })));
@@ -97,6 +101,38 @@ describe('l’usage d’un objet confronte à ses Groupes la psychologie de qui 
     expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([0, 4]);
     g().avancerLHorloge(MINUTES_PER_DAY);
     expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([1, 5]);
+  });
+});
+
+describe('un héros en réserve va de lui-même à la Cible qui lui manque (ADE II 08 l.168 ; MyEdO/game#8136)', () => {
+  const enReserve = () => reserveDuHeros(g(), 'r')!.membre.heros;
+  const effets = (id: string) => (enReserve().activeEffects ?? []).filter((e) => e.effectId === id).length;
+  /** Le maniaque au groupe, et son pareil en réserve, d'une compagnie de l'IA ou du groupe (`auGroupe`). */
+  function avecUnAbsent(auGroupe = false): void {
+    maniaque(1);
+    const reserve = [{ heros: { ...structuredClone(porteur()), id: 'r', label: 'Otto' }, lieu: null }];
+    banc.setState((s) => ({ profilsDeCompagnie: { absents: { effectif: 1, recrues: [], periode: 365 * MINUTES_PER_DAY } as never }, compagnies: auGroupe ? avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, reserve }))
+      : [...s.compagnies, { id: 'ia', label: 'Autre', reserve, position: { lieu: lieuDeTest('ailleurs') }, pilotage: { profil: 'absents' as never, dernierTour: 0 } }] }));
+  }
+
+  it.each([['il s’y abandonne : le manque est levé et nul témoin n’en est gardé', 90, [0, 2, 0]], ['il y résiste : le manque demeure', 3, [6, 0, 0]]])('l’entretien lui fait jouer son Test sans fenêtre ; %s', (_, face, attendus) => {
+    avecUnAbsent();
+    lesDesA(5, face, () => g().laisserPasserLeTemps(3 * MINUTES_PER_DAY));
+    expect([effets('en-manque'), effets('vice-assouvi'), effets('vice-au-grand-jour')]).toEqual(attendus);
+    expect(manques(DU_PREMIER)).toBe(3);
+    expect(g().pendingCascade?.participants.some((e) => e.psychologieDeRencontre) ?? false).toBe(false);
+  });
+
+  it('qui a résisté affronte son manque de nouveau le lendemain', () => {
+    avecUnAbsent();
+    const jour = (face: number) => { banc.setState({ pendingCascade: null }); lesDesA(5, face, () => g().laisserPasserLeTemps(MINUTES_PER_DAY)); return effets('en-manque'); };
+    expect([jour(3), jour(3), jour(90)]).toEqual([2, 4, 0]);
+  });
+
+  it('en réserve du groupe, son Test s’ouvre à son joueur', () => {
+    avecUnAbsent(true);
+    g().laisserPasserLeTemps(MINUTES_PER_DAY);
+    expect(g().pendingCascade?.participants.filter((e) => e.psychologieDeRencontre).map((e) => e.actorId)).toEqual(['r', 'r']);
   });
 });
 

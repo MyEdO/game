@@ -87,7 +87,7 @@ import {
 
 /** Le Test que la machine d'un véhicule demande en route. EW 16 l.35-39 */
 export const epreuveDeRoute = ({ competence, difficulty, heures }: NonNullable<TrajetEnVue['modes'][number]['epreuve']>, cat: Catalogue): string =>
-  t(heures === 1 ? 'ecran.carte.epreuveHoraire' : 'ecran.carte.epreuve', { competence: refLabel('skills', competence, undefined, cat), difficulte: difficultyText(difficulty), heures });
+  t(heures === 1 ? 'ecran.carte.epreuveHoraire' : 'ecran.carte.epreuve', { competence: refLabel('skills', competence, undefined, cat), difficulte: difficultyText(difficulty, undefined, cat), heures });
 
 /**
  * Les zones de la fiche que l'hôte tient ouverte (`FicheOuverte`), vides sans elle.

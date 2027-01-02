@@ -32,7 +32,7 @@ export function ouvrirLeCombatDeSorts(
   const lanceur = combattantDeTest({
     id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
-    talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }], spells: sorts.map((s) => s.id), ...surcharge,
+    talents: [{ id: 'invocation', spec: 'sigmar', times: 1 }, { id: 'beni', spec: 'sigmar', times: 1 }], spells: sorts.map((s) => s.id), ...surcharge,
   });
   const visee = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 9, y: 6 }, wounds: blessuresDeBase(60), ...cible });
   const combatants = [lanceur, visee, ...autres];

@@ -376,7 +376,7 @@ describe('Tests nommés du repos, du soin, de la peur et du voyage — la fiche 
 
   it('Vents Tourbillonnants : le Test de `reperer-les-vents` (LDB 46 l.184)', () => {
     const { H } = auCombat();
-    H.talents = [...(H.talents ?? []), { talentId: 'seconde-vue', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'seconde-vue', times: 1 }];
     tirerLesVents(g, banc.setState);
     const etape = g().pendingCascade!.participants.find((e) => e.kind === 'ventsReperes')!;
     expect(etape).toMatchObject({ actorId: H.id, teste: { skill: testDeFiche('reperer-les-vents', 'reperer').skill }, difficulty: testDeFiche('reperer-les-vents', 'reperer').difficulty });

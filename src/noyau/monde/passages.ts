@@ -50,7 +50,7 @@ export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = 
 
 /** Les passages sous l'empreinte de `c`, un par règle. */
 function passagesSous(scene: Scene, c: Combatant, cat: Catalogue): PassageDeRegle[] {
-  if (scene.deplacement === 'libre' || !c.pos || porteParLaScene(c)) return [];
+  if (scene.deplacement === 'libre' || !c.pos || porteParLaScene(c, cat)) return [];
   const { z = 0 } = c.pos;
   const parRegle = new Map<string, PassageDeRegle>();
   for (const { x, y } of footprintTiles(c.pos, footprintN(c, cat))) {
@@ -100,7 +100,7 @@ export function maladresseDuPassage(scene: Scene, c: Combatant, cat: Catalogue):
 /** La règle du passage qui ne s'ouvre à `c` qu'À Terre, sous lui ou à une case de lui ; `undefined` si aucun, ou s'il y
  *  est déjà. LSS 38 l.15, l.25 */
 export function passageARamper(scene: Scene, c: Combatant, cat: Catalogue): string | undefined {
-  if (!c.pos || c.mountId || porteParLaScene(c) || isOutOfAction(c, cat) || hasCondition(c, COND.aTerre, cat)) return undefined;
+  if (!c.pos || c.mountId || porteParLaScene(c, cat) || isOutOfAction(c, cat) || hasCondition(c, COND.aTerre, cat)) return undefined;
   const { x, y, z = 0 } = c.pos;
   const cases = [{ x, y }, ...DIR8_ORDER.map((d) => ({ x: x + DIR8_DELTA[d].gx, y: y + DIR8_DELTA[d].gy }))];
   for (const p of cases) {

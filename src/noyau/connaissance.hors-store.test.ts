@@ -202,5 +202,5 @@ describe('l’IA ne choisit que dans son brouillard (MyEdO/game#7023)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 });

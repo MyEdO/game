@@ -1,7 +1,6 @@
 /**
  * LES EFFETS PROPRES À L'ENTRE-DEUX-AVENTURES : ce que joue le Flow d'une Activité et qu'aucune op ne dit. Chacun lit, sur le
- * porteur de son Flow, la composition du héros (`PorteurDuFlow.composition`). LDB 23 ; CRB 048 ;
- * `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+ * porteur de son Flow, la composition du héros (`PorteurDuFlow.composition`). LDB 23 ; CRB 048
  */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';

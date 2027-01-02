@@ -74,14 +74,14 @@ describe('la pose d’un tour perdu parle', () => {
   });
 
   it('Tir rapide de l’IA et du joueur : en tête des entrées du tireur, avant le coup, le seul tour perdu que le talent pose', () => {
-    const ia = arene(2, { e: { talents: [{ talentId: 'tir-rapide', times: 1 }] } });
+    const ia = arene(2, { e: { talents: [{ id: 'tir-rapide', times: 1 }] } });
     advanceTurn(banc.getState, banc.setState);
     g().fenetreValider('debutDuRound');
     expect(defenseEnCours(g()), 'chemin : le tir de l’IA attend la défense du héros').toMatchObject({ attackerId: 'e', defenderId: 'h' });
     jouerLaDefense(g);
     expect(deLActeur(g().battle!.log, 'e').find((e) => e.entree.sorte === 'fait'), 'IA').toEqual(pose(ia.e, TIR_RAPIDE, 'tir'));
 
-    const joueur = arene(-1, { h: { talents: [{ talentId: 'tir-rapide', times: 1 }] } });
+    const joueur = arene(-1, { h: { talents: [{ id: 'tir-rapide', times: 1 }] } });
     banc.setState({ pendingRoundStart: { round: 2 } as never });
     g().fenetreChoisir('debutDuRound', 'viser', 'h');
     g().fenetreValider('debutDuRound');

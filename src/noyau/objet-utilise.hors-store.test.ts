@@ -150,7 +150,7 @@ describe('un objet dont on dépense l’usage', () => {
 
 describe('un pouvoir à recharge qui se dépense hors du sac', () => {
   const lanceur = () => heros([porte(BAGUETTE, 'o', 'vitalite-puisee')], {
-    talents: [{ talentId: 'magie-des-arcanes', times: 1 }], spells: [SORT], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
+    talents: [{ id: 'magie-des-arcanes', times: 1 }], spells: [SORT], skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
   const enAttente = () => (banc.getState().pendingCascade?.participants ?? []).filter((e) => !e.committed).map((e) => e.kind);
 

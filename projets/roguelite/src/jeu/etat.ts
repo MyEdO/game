@@ -82,7 +82,7 @@ function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
   const espece = especeDeLaRecrue(e.session.partie, prendreUneGraine(e), p.id);
   const rng = tirer(e);
   const { identite: propre } = identiteDuProfil(p, e.etat.catalogue);
-  const identite = p.dieux ? { ...propre, talent: { ...propre.talent, spec: choisir(rng, p.dieux) } } : propre;
+  const identite = p.dieux ? { ...propre, careerTalent: { ...propre.careerTalent, spec: choisir(rng, p.dieux) } } : propre;
   return { espece, identite };
 }
 
@@ -106,7 +106,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
     dotations.push(...remiseDuPlanALaRecrue(apercu, dotations, graine));
     const initialisation: InitialisationDuRecrute = {
       dotations,
-      designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1).map(({ niveau, ...ref }) => ({ niveau, ref })),
+      designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1),
     };
     const id = e.etat.forgerUnId('hero');
     return auxDesDuPlan({ id, brouillon, niveau: p.niveau, initialisation, plan: p.id }, id, partie.leverLeTirage, e.etat.catalogue);

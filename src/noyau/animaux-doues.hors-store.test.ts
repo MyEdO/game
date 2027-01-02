@@ -24,7 +24,7 @@ const CO = 240;
 
 function interludeDe(talents: string[] = [], skills: Combatant['skills'] = []) {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 }), { gold: 500, silver: 0, brass: 0 }, idsDeTest);
-  h.talents = talents.map((talentId) => ({ talentId, times: 1 }));
+  h.talents = talents.map((talentId) => ({ id: talentId, times: 1 }));
   h.skills.push(...skills);
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(2);

@@ -104,7 +104,7 @@ const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix:
 /** L'entrée telle que son producteur la joue : le Flow d'une Activité passe par sa composition (`flowDeLActivite`). */
 function entreeJouee(fichier: string, entree: unknown): unknown {
   const { flow, ...def } = entree as ActivityDef;
-  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, COMPOSITION) } : entree;
+  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, COMPOSITION, catalogueDuProcessus()) } : entree;
 }
 
 /** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE), jouée (`entreeJouee`). Un Flow qui tire des

@@ -234,7 +234,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(effectif.map((h) => maladiesDe(h).flatMap(([id]) => (id === MALADIE ? [id] : []))), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
     expect([premier, second], 'l’écran de chaque tour').toEqual([...TENUE[porteur]]);
-  }, 120_000);
+  });
 
   it.each(PORTEURS)('%s : à son lieu, un seul de ses voyageurs joue l’arrivée de son profil de voyage (EDOC 055 l.15, MyEdO/game#4155)', (porteur) => {
     const { o, c } = enMarche(porteur, A_L_ARRIVEE);
@@ -244,7 +244,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     if (porteur === 'detache-absent-puis-revenu') revenir(o);
     ecranDuTour(o);
     expect([trajetDe(o, c), malades()]).toEqual([undefined, 1]);
-  }, 120_000);
+  });
 
   it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {
     const { o, c } = enMarche(porteur, AU_DETOUR);
@@ -259,7 +259,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
       .toEqual({ etapes: 2 + etapesOuvertes!, heures: etapes! / 2, minutes: etapes! * 30 });
     const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
     expect(effectif.map((h) => maladiesDe(h).flatMap(([id]) => (id === MALADIE ? [id] : []))), 'la branche de chacun jouée sur lui').toEqual(effectif.map(() => [MALADIE]));
-  }, 120_000);
+  });
 
   it.each(PORTEURS)('%s : la rangée des vivres gâtés posée, chaque Étape finit par un Test de Faim de chaque voyageur au sac vide (Lustria 83 l.119)', (porteur) => {
     const { o, c } = enMarche(porteur, AUX_VIVRES);
@@ -273,7 +273,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(affames.length, 'prémisse : une fin par Étape').toBe(2);
     expect(affames.flat(), 'prémisse : des sacs vides').not.toHaveLength(0);
     expect(relevees.filter((r) => r.kind === 'faim').map((r) => r.participants), 'chaque Étape, la dernière comprise').toEqual(affames.filter((ids) => ids.length));
-  }, 120_000);
+  });
 
   it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 052 l.43 ; Lustria 83 l.72)', (porteur) => {
     const { o, c } = enMarche(porteur);
@@ -284,7 +284,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const tourDeCampagne = structuredClone(o.partie.etat().tourDeCampagne!);
     tourDeCampagne.trajets[c]!.stage!.results.push({ activityId: 'abri', actorId: 'x', success: true, sl: 1, ops: [], extenue: false, stageOutcome: 'abri' } as never);
     expect(evalCondition({ kind: 'issueDEtape', issue: 'abri' }, conditionCtxDe({ ...(o.partie.etat() as Jeu), tourDeCampagne }, c), cat(o))).toBe(true);
-  }, 120_000);
+  });
 
   it.each(PORTEURS)('%s : la surface de la chaîne suit la tenue de sa compagnie', (porteur) => {
     const { o, c } = enMarche(porteur);
@@ -298,7 +298,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la reprise après une Étape muette ne lève pas : la première Étape jouée sans écran, siège absent, la suite à l’écran au retour du siège', () => {
     const { o, c } = enMarche('detache-absent-puis-revenu');
@@ -312,7 +312,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(ecran, 'siège revenu : la suite à l’écran').toBe(true);
     expect(relevees.slice(muettes).filter((r) => r.kind === 'etape-meteo' || r.kind === 'etapeFinDEtape').map((r) => [r.kind, Number(r.meta.etape)]))
       .toEqual([['etapeFinDEtape', 0], ['etape-meteo', 1], ['etapeFinDEtape', 1]]);
-  }, 120_000);
+  });
 });
 
 describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit avant l’arrivée (MyEdO/game#7127)', () => {
@@ -327,7 +327,7 @@ describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit ava
     const seuil = depart + Math.floor((arrivee - depart) / 2) + 1;
     expect(relevees.filter((x) => x.kind === 'etape-meteo').map((x) => [Number(x.meta.etape), x.minute]), 'la seconde Étape, une fois, à la minute de son seuil').toEqual([[1, seuil]]);
     expect(indexDes(relevees, 'etapeFinDEtape')).toEqual([0, 1]);
-  }, 120_000);
+  });
 
   it('l’Exposition de la dernière Étape précède le fait `arrivee` et la visite, une fois', () => {
     const o = defricheursEnMarche();
@@ -340,7 +340,7 @@ describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit ava
     expect({ arrivee: derniere.faits.includes('arrivee'), affaires: derniere.affaires }, 'avant l’arrivée et la visite').toEqual({ arrivee: false, affaires: 0 });
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
     expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite attend, après').toHaveLength(1);
-  }, 120_000);
+  });
 
   it('un seul fait `arrivee`, après la dernière Exposition : l’ouvreur ne rejoue pas l’Étape d’un trajet arrivé', () => {
     const o = defricheursEnMarche();
@@ -351,7 +351,7 @@ describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit ava
     expect(arrivees).toHaveLength(1);
     const apres = relevees.filter((r) => r.faits.includes('arrivee')).map((r) => r.kind);
     expect(apres.filter((k) => k === 'etape-meteo' || k === 'etapeFinDEtape' || k === 'etapeExposition'), 'aucune Étape après l’arrivée').toEqual([]);
-  }, 120_000);
+  });
 });
 
 it('une compagnie morte tout entière en route avant son Test au départ finit son trajet sans le jouer, le tour rendu (MyEdO/game#7770)', () => {
@@ -367,7 +367,7 @@ it('une compagnie morte tout entière en route avant son Test au départ finit s
   resoudreLeTour(r);
   expect(relevees.filter((x) => x.kind === 'etapeOrientation'), 'le Test au départ, une fois').toHaveLength(1);
   expect(trajetDe(r, c), 'le trajet fini').toBeUndefined();
-}, 120_000);
+});
 
 /** Les Défricheurs en marche, `r1` détaché auprès d'eux. */
 function defricheursEnMarche(profil = AU_TIRAGE): PartieAuGroupe {
@@ -390,7 +390,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     expect(bilan, 'le bilan de la première Étape').toBeDefined();
     const recues = (bilan!.releve as [string, number][]).reduce((n, [, k]) => n + k, 0) - avant.reduce((n, [, k]) => n + (k as number), 0);
     expect(recues, 'les rations du fourrage de r1, données aux voyageurs').toBeGreaterThan(0);
-  }, 120_000);
+  });
 
   it('le fourrage de l’Étape échappe aux vivres gâtés, et ceux qu’il ravitaille au Test de Faim de l’Étape ; le rationnement n’en dispense pas (Lustria 83 l.119)', () => {
     const EMPORTEE = 'ration-du-depart';
@@ -410,7 +410,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     expect(restantes, 'celles du fourrage restent').toEqual(expect.arrayContaining(Object.values(ravitailles).flat()));
     const testes = epreuvesDeFaimDeLEtape(() => r.partie.etat() as never, { compagnie: 'compagnie-1' as never }).flatMap((e) => (e.participants ?? []).map((p) => p.id));
     expect(testes).toEqual(effectif.filter((h) => !ravitailles[h.id] && !rationCount(h)).map((h) => h.id));
-  }, 120_000);
+  });
 
   it.each([['vide', false], ['non vide', true]] as const)('la Rencontre de l’Étape tire une fois sur la table des maux, sur chaque porteur de la compagnie, la compagnie du groupe %s', (_, garnie) => {
     const o = defricheursEnMarche();
@@ -424,7 +424,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     const s = o.partie.etat() as Jeu;
     const malades = [...effectifDeLaCompagnie(s, 'compagnie-1'), ...s.party].map((h) => [h.id, maladiesDe(h).map(([id]) => id)]);
     expect(malades).toEqual([['d1', [MALADIE]], ['r1', [MALADIE]], ...(garnie ? [['g1', []]] : [])]);
-  }, 120_000);
+  });
 
   it('le choix de table va au détaché ; le membre de l’IA tient son rôle inféré, ses jets silencieux', () => {
     const o = defricheursEnMarche(AU_CHOIX);
@@ -435,7 +435,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     expect(Object.keys(trajetDe(o, 'compagnie-1')!.postes ?? {}).sort(), 'chaque voyageur tient un poste').toEqual(['d1', 'r1']);
     const [d1] = effectifDeLaCompagnie(s, 'compagnie-1');
     expect([d1.id, jetSurfaced(s, d1)], 'les jets de d1 restent silencieux').toEqual(['d1', false]);
-  }, 120_000);
+  });
 
   it('un réserviste logé de la compagnie du groupe ne reçoit aucune Étape', () => {
     const o = lancerAuxEtapes();
@@ -457,7 +457,7 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     } finally {
       r.partie.fermer();
     }
-  }, 120_000);
+  });
 });
 
 describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
@@ -476,7 +476,7 @@ describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
     if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
     const p = relue.data.possessions.find((x) => x.uid === 'mule');
     expect(maladiesDe(p?.nature === 'bete' ? p.corps : undefined), 'relue').toEqual(declaree);
-  }, 120_000);
+  });
 
   it('sous un temps qui l’effraie, la bête en selle d’un détaché s’enfuit du trajet de sa compagnie, et la fuite se relit après sauvegarde (Lustria 83 l.56)', () => {
     const o = defricheursEnMarche();
@@ -488,7 +488,7 @@ describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
     const relue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-17T00:00:00.000Z')), null);
     if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
     expect(relue.data.tourDeCampagne?.trajets['compagnie-1']?.montureEnFuite, 'relue').toEqual(enFuite);
-  }, 120_000);
+  });
 
   it('hors tour, aucune bête d’un réserviste du groupe, logé ou non, n’entre au repos ni à l’entretien', () => {
     const heros = (id: string) => combattantDeTest({ id, camp: 'groupe', label: id });
@@ -518,7 +518,7 @@ describe('la save de l’état d’Étape (MyEdO/game#7127)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 });
 
 describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
@@ -538,7 +538,7 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     expect(camp.length, 'prémisse : le campeur réussit, son camp se joue').toBeGreaterThan(0);
     expect(camp[0].releve, 'le premier DR rend des Blessures à d1').toBeGreaterThan(3);
     expect(s.journal.slice(avant).some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === 'd1'), 'au journal').toBe(true);
-  }, 120_000);
+  });
 });
 
 describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 048 l.9)', () => {
@@ -552,7 +552,7 @@ describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 048 l.9)', 
     do resoudreLeTour(o); while (trajetDe(o, c) && ++n < 6);
     expect(trajetDe(o, c), 'arrivée').toBeUndefined();
     expect(indexDes(relevees, 'etapeFinDEtape')).toEqual([0, 1, 2]);
-  }, 60_000);
+  });
 });
 
 describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', () => {
@@ -575,14 +575,14 @@ describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', 
     const { fins, camps, faims } = marcheSansVivres(AU_RESUME);
     expect(fins, 'prémisse : deux Étapes').toHaveLength(2);
     expect({ camps, faims }).toEqual({ camps: [], faims: fins });
-  }, 120_000);
+  });
   it('des vivres assurés pour une Étape la couvrent, pas la suivante (Lustria 88 l.68)', () => {
     const { fins, faims } = marcheSansVivres(AU_RESUME, [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: { etapes: 1 } }]);
     expect(faims).toEqual(fins.slice(1));
-  }, 120_000);
+  });
   it('sans ce résumé, chaque nuit a son Test de camp et la Faim suit le rythme de ses jours', () => {
     const { fins, camps, faims } = marcheSansVivres(AU_JOUR);
     expect(camps.length).toBeGreaterThan(fins.length);
     expect(faims).not.toEqual(fins);
-  }, 120_000);
+  });
 });

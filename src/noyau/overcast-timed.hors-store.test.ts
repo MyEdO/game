@@ -35,7 +35,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false });
 
 function pair() {
-  const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
+  const [priest, ally] = groupeDeScenario(idsDeTest, ['pretre', 'soldat']);
   return { priest, ally };
 }
 

@@ -205,7 +205,7 @@ export function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatan
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const minimum = propulsionEnJeu(get, ship).crew;
   const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
-  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length - tombesDuBord(etat.battle) };
+  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h), catalogue), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length - tombesDuBord(etat.battle) };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
   const valides = exposedCrew(named);

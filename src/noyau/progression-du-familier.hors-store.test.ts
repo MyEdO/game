@@ -146,7 +146,7 @@ describe.each([['4e', true], ['4e', false], ['5e', true], ['5e', false]] as cons
 
     const talent = vue().talents.find((t) => t.talentId === 'assistant-animal')!;
     acheter(() => g().acheterLeTalent(UID, { id: 'assistant-animal' }), talent.nextCost);
-    expect(bete().talents.find((t) => t.talentId === 'assistant-animal')?.times).toBe(1);
+    expect(bete().talents.find((t) => t.id === 'assistant-animal')?.times).toBe(1);
 
     const ouvert = vue().skillSlotsOpen.find((s) => s.options.some((o) => o.skill.id === 'langue'))!;
     acheter(() => g().designerLeCreneau(UID, ouvert.slotKey, ouvert.options[0].skill), 0);
@@ -320,7 +320,7 @@ describe('le Trait qu’ouvre un Niveau de carrière (ADE3 71 l.5, l.15 ; ADE3 7
     const { b, g, bete, vue } = j;
     const trait = SIEN(j);
     const octroyes = trait.aura!.passive!.flatMap((op) => (op.op === 'grantTalent' ? [op.talent.id] : []));
-    const possedes = () => effectiveTalents(g().party[0], g().catalogue).map((t) => t.talentId);
+    const possedes = () => effectiveTalents(g().party[0], g().catalogue).map((t) => t.id);
     expect(octroyes.length).toBeGreaterThan(0);
     expect(possedes()).not.toEqual(expect.arrayContaining(octroyes));
     const entrees = capterLesEntrees(b);
@@ -424,7 +424,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     engager(j);
     const { b, g, cat } = j;
     const garde = g().battle!.combatants.find((c) => c.camp === 'ennemis')!;
-    garde.talents = talent ? [{ talentId: TALENT, times: 1 }] : [];
+    garde.talents = talent ? [{ id: TALENT, times: 1 }] : [];
     b.setState({ battle: { ...g().battle!, combatants: [combattant(g, UID), garde] } });
     imposerLesD100(99, 1, 99);
     applySurprise(g, b.setState, 'ennemis');

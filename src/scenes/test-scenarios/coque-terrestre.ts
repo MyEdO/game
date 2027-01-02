@@ -20,7 +20,7 @@ export const scenario: TestScenario = {
     'taille réelle, sans nom flottant ; au premier pas, le combat, où elle reste un seul modèle, immobile.',
   partyNote: 'Faites un pas vers l’est : le combat s’ouvre, la diligence et un brigand en face.',
   construire: (idNeuf, cat) => ({
-    party: tousLesHerosDeScenario(idNeuf),
+    party: tousLesHerosDeScenario(idNeuf, cat),
     scene: buildScene({
       id: 'coque-terrestre',
       label: 'Pré de la diligence',

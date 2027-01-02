@@ -54,7 +54,7 @@ const DE_LA_SUITE = catalogueAvec({
 const CAT = catalogueDeTest({ ...livreDe(DE_LA_SUITE), 'activities.json': [...livreDe(DE_LA_SUITE)['activities.json']!].reverse() });
 
 const objet = (id: string, champs: Partial<ItemInstance> = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, ...champs });
-const apprise = (talentId: string, spec: string) => ({ talentId, spec, times: 1 });
+const apprise = (talentId: string, spec: string) => ({ id: talentId, spec, times: 1 });
 /** `A`, à la Compétence de gravure et aux trois runes apprises, outillé en forgeron. */
 const graveur = (items: ItemInstance[]): Combatant => outiller(combattantDeTest({
   id: A, label: 'Ana', camp: 'groupe', skills: [{ id: GRAVURE, characteristic: 'dexterite', advances: 30 }], items,

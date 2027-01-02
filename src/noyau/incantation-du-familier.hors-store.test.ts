@@ -49,7 +49,7 @@ const lu = (id: string) => porteurParId(g(), id)!;
 /** Un maître du Domaine du Feu et son familier de sorts, né par l'op du Rituel (`naitreLeFamilier`). */
 function naitre(fiche: 'familier-de-sorts' | 'familier-de-pouvoir' | 'familier-de-combat' = 'familier-de-sorts'): { maitre: string; bete: string } {
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1 }, g().catalogue);
-  const maitre: Combatant = { ...nu, careerLevel: 4, xp: 500, spells: [ARMURE, 'cauteriser', 'creer-un-familier'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+  const maitre: Combatant = { ...nu, careerLevel: 4, xp: 500, spells: [ARMURE, 'cauteriser', 'creer-un-familier'], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }], possessions: [] });
   applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domain: { id: 'feu' }, traits: [] } }] },
     { idNeuf: idsDeTest, auteurId: maitre.id });
@@ -245,7 +245,7 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
   const p = possession();
   banc.setState({
     party: g().party.map((h) => ({ ...h, corruption: 2 })),
-    possessions: [{ ...p, corps: { ...p.corps, spells: ['restauration'], talents: [...p.corps!.talents!, { talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } }],
+    possessions: [{ ...p, corps: { ...p.corps, spells: ['restauration'], talents: [...p.corps!.talents!, { id: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } }],
   });
   castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration', null);
   expect(g().refus).toBeNull();
@@ -344,7 +344,7 @@ describe('les Rituels d’un lanceur du Chaos (VDM 12 l.23, l.139)', () => {
 
   it('s’apprend à ses PX imprimés, réduits pour qui la rubrique Type nomme', () => {
     const cat = g().catalogue;
-    const c = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Chaos', seed: 1 }, cat), spells: [], talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] };
+    const c = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Chaos', seed: 1 }, cat), spells: [], talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] };
     const sort = (id: string) => entreeDe('spells', id, cat)!;
     expect(verdictApprentissage(c, sort('creer-un-familier'), cat)).toBe('eligible');
     expect([prixDuSort(c, sort('creer-un-familier'), [], cat), prixDuSort(c, sort('art-de-la-malediction'), [], cat)]).toEqual([250, 100]);

@@ -87,7 +87,7 @@ export interface ServiceDuLieu {
  *  LDB 58 l.36 ; MyEdO/game#6083 */
 export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money {
   if (nuit.offerte) return fromBrass(0);
-  if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h));
+  if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h, cat));
   return garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, jours: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
 }
 

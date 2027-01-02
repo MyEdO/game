@@ -21,7 +21,7 @@ const COQUE = 'enemy-enc-0';
 const OCCUPANT = 'enemy-enc-1';
 /** Le chasseur de scénario, sa fronde en main. */
 function frondeur(idNeuf: FabriqueDId): Combatant {
-  const [h] = groupeDeScenario(idNeuf, 'chasseur');
+  const [h] = groupeDeScenario(idNeuf, ['chasseur']);
   const { uid } = h.items!.find((i) => i.trappingId === 'fronde')!;
   h.loadouts = [{ id: 'fronde', main: uid }];
   h.activeLoadoutId = 'fronde';
@@ -59,7 +59,7 @@ function lireLeTexte<T>(texte: string, lire: (etat: Jeu) => T): T {
 }
 
 describe('viser une charrette par l’hôte texte', () => {
-  it('l’offre se lit, un emplacement étranger se refuse, les roues visées la renversent', { timeout: 120_000 }, () => {
+  it('l’offre se lit, un emplacement étranger se refuse, les roues visées la renversent', () => {
     const t = table(undefined, [SCENARIO]);
     const n = t.nouvelle(SCENARIO.id, { graine: 7, desFixes: true });
     expect(n.erreur, n.texte).toBeNull();

@@ -95,7 +95,7 @@ function sansNoble(o: PartieAuGroupe): PartieAuGroupe {
   const save = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
   o.partie.fermer();
   save.data.compagnies = save.data.compagnies!.map((c) => (c.faction !== 'recherches' ? c
-    : { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, talents: m.heros.talents?.filter((x) => x.talentId !== 'noblesse') } })) }));
+    : { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, talents: m.heros.talents?.filter((x) => x.id !== 'noblesse') } })) }));
   return recharger(save);
 }
 const LA_TRAQUE_REUSSIT = { ...LA_SOMMATION_REUSSIT, ragot: 1, perception: 1, pistage: 1 };

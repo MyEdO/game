@@ -1,5 +1,5 @@
 /**
- * LES PALIERS D'UNE CROISSANCE (MyEdO/game#5480, `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : ce que déclare une
+ * LES PALIERS D'UNE CROISSANCE (MyEdO/game#5480) : ce que déclare une
  * croissance de `croissances.json`, chaque palier relevant la Taille ou la Richesse du lieu qui l'atteint, son prérequis
  * évalué au lieu (`tailleDuLieu`, `richesseDuLieu`, `src/noyau/worldMap.ts`). Lustria 86 l.64
  */

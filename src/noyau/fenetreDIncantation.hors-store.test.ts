@@ -24,7 +24,7 @@ const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellDat
 });
 
 describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
-  const NECROMANT = [{ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 }];
+  const NECROMANT = [{ id: 'magie-des-arcanes', spec: 'necromancie', times: 1 }];
   const RITUEL = epreuve('rituel-reduit-de-test', {
     cn: 50, isRitual: true,
     ritual: { type: 'Domaine de test', domains: [], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '', reduced: { cn: 25, xp: 100, domains: ['necromancie'] } },

@@ -31,7 +31,7 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 function pose(x: number, lanceur: Partial<Combatant> = {}): Banc {
   const b = ouvrir('4e', [
     pion('pretre', 'ennemis', 5, {
-      skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 50 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 }], talents: [{ talentId: 'invocation', times: 1 }],
+      skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 50 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 }], talents: [{ id: 'invocation', times: 1 }],
       spells: [GRANDE.id], weapons: [EPEE], movement: 4, ...lanceur,
     } as unknown as Partial<Combatant>),
     pion('blesse', 'ennemis', 6, { wounds: { ...blessuresDeBase(60), current: 10 }, conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Partial<Combatant>),
@@ -88,7 +88,7 @@ describe('l’IA tient sa prière', () => {
     expect(reste(b)).toBeGreaterThan(0);
   });
   it('sans l’incantation en Action gratuite qui la romprait', () => {
-    const b = enPriere(12, GRANDE.id, { spells: [GRANDE.id, TRAIT.id], talents: [{ talentId: 'invocation', times: 1 }, { talentId: 'incantation-libre-de-test', times: 1 }], advantage: elanFixe(2) } as unknown as Partial<Combatant>);
+    const b = enPriere(12, GRANDE.id, { spells: [GRANDE.id, TRAIT.id], talents: [{ id: 'invocation', times: 1 }, { id: 'incantation-libre-de-test', times: 1 }], advantage: elanFixe(2) } as unknown as Partial<Combatant>);
     const libre = (action: Parameters<typeof incantationLibreVoulue>[3]) => incantationLibreVoulue(b.getState, lu(b, 'pretre'), pesee(b), action);
     expect([libre({ kind: 'fin' })?.spell, libre({ kind: 'prier' })]).toEqual([TRAIT.id, null]);
   });

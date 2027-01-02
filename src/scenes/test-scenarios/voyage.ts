@@ -84,20 +84,20 @@ const FICHES = {
  *  parler le bilan de nuit (blessée, sans rations, Vérole contagieuse, cauchemars). */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   // Chasseur — Plein air (Survie) : sa réussite dispense le groupe d'Exposition. Porte les rations du groupe.
-  const bjorn = heroDeFiche(FICHES.bjorn, idNeuf);
+  const bjorn = heroDeFiche(FICHES.bjorn, idNeuf, cat);
   bjorn.travelRole = { activityId: 'plein-air' };
   renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
-  poserLInventaire(bjorn, [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!]);
+  poserLInventaire(bjorn, [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn, cat), cat)!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn, cat), cat)!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn, cat), cat)!]);
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.
-  const mira = heroDeFiche(FICHES.mira, idNeuf);
+  const mira = heroDeFiche(FICHES.mira, idNeuf, cat);
   mira.travelRole = { activityId: 'rester-aux-aguets' };
   renforcerCompetence(mira, 'perception', 50, undefined, cat);
   mira.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   // Érudit — Établir des cartes (Métier Cartographe) : Test étendu cumulé ; PX pour l'Apprentissage (interlude).
-  const aldric = heroDeFiche(FICHES.aldric, idNeuf);
+  const aldric = heroDeFiche(FICHES.aldric, idNeuf, cat);
   aldric.travelRole = { activityId: 'etablir-cartes' };
   renforcerCompetence(aldric, 'metier', 70, 'cartographe', cat);
   aldric.xp = 300;
@@ -105,12 +105,12 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 
   // Soldate — Approvisionnement (Survie FAIBLE → Rencontres dangereuses) ET « mauvais état » : blessée,
   // SANS rations (faim RAW), Vérole Urticante contagieuse (LDB 20), cauchemars (Test de Calme/nuit).
-  const greta = heroDeFiche(FICHES.greta, idNeuf);
+  const greta = heroDeFiche(FICHES.greta, idNeuf, cat);
   greta.travelRole = { activityId: 'approvisionnement' };
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   poserLesBlessures(greta, { ...greta.wounds, current: Math.max(1, greta.wounds.max - 6) });
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } }, cat)!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   poserLesBlessures(bjorn, { ...bjorn.wounds, current: Math.max(1, bjorn.wounds.max - 8) }); // un blessé de plus → jet de Récupération de nuit
 

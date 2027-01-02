@@ -13,7 +13,7 @@ export interface TraceDuCorps extends Trace {
   /** Il porte la lumière de la scène sur son bord : le plus grand aplat de sa pièce. */
   bord: boolean;
 }
-export interface PieceDuCorps { nom: string; parent?: string; pivot: Point; boite: Boite; traces: TraceDuCorps[] }
+export interface PieceDuCorps extends Omit<Piece, 'traces'> { boite: Boite; traces: TraceDuCorps[] }
 
 /** Un bras : ses trois points au repos, la longueur et l'angle de ses deux os. */
 export interface Bras { epaule: Point; coude: Point; poignet: Point; longueurs: readonly [haut: number, bas: number]; angles: readonly [haut: number, bas: number] }
@@ -97,9 +97,10 @@ const plusGrandAplat = (traces: readonly TraceDuCorps[]) =>
 function piecesDuCorps(pieces: readonly Piece[]): PieceDuCorps[] {
   const boites = new Map<string, Boite>();
   for (const { nom, traces } of pieces) boites.set(nom, union([...(boites.has(nom) ? [boites.get(nom)!] : []), ...traces.map((t) => t.boite)]));
-  const lues = pieces.map(({ nom, parent, pivot, traces }): PieceDuCorps => {
-    const boite = boites.get(nom)!;
-    return { nom, ...(parent ? { parent } : {}), pivot, boite, traces: traces.map((t) => ({ ...t, lignes: lignesDe(t.segments, nom === 'robe' ? SERRE * (-pivot[1] / HANCHE_ETALON) : Infinity), large: t.boite[2] / boite[2], haut: t.boite[3] / boite[3], bord: false })) };
+  const lues = pieces.map((piece): PieceDuCorps => {
+    const { nom, pivot, traces } = piece;
+    const boite = nom === 'dos' ? union(traces.map((t) => t.boite)) : boites.get(nom)!;
+    return { ...piece, boite, traces: traces.map((t) => ({ ...t, lignes: lignesDe(t.segments, nom === 'robe' ? SERRE * (-pivot[1] / HANCHE_ETALON) : Infinity), large: t.boite[2] / boite[2], haut: t.boite[3] / boite[3], bord: false })) };
   });
   for (const nom of boites.keys()) {
     const les = lues.filter((q) => q.nom === nom), aplat = plusGrandAplat(les.flatMap((q) => q.traces));

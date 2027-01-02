@@ -71,7 +71,7 @@ describe('les chemins', () => {
     expect(longueur).toBeLessThan(aVol * 1.1);
     expect([...new Set(points.map((p) => Math.floor(p.z ?? 0)))]).toEqual([0, 1, 2]);
     expect(espace(scene, (id) => !id.startsWith('emprise|greffe-sud|')).pour(HOMME_M).cheminsDepuis(rue).vers(chambre)).toBeNull();
-  }, 60_000);
+  });
 
   it('prend l’autre porte quand la première est fermée, aucune quand les deux le sont', () => {
     const scene = villeDe([maison('m', [10, 10, 22, 20], [0, 2])]);

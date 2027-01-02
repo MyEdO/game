@@ -146,7 +146,7 @@ export function mutationDeLaScene(courante: SceneDeLaPartie, auteur: Scene, cat:
 /** La scène que rend la mutation `mutation` de `auteur` : sa base aux poses des navires de la mutation
  *  (`sceneDeBase`), clonée, la mutation appliquée (`applyMutation`, `partySize`). PUR. */
 export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
-  const base = sceneDeBase(auteur, naviresDe(applyMutation(auteur, mutation), cat), cat);
+  const base = sceneDeBase(auteur, naviresDe(applyMutation(auteur, mutation, undefined, cat), cat), cat);
   return applyMutation(base, mutation, partySize, cat);
 }
 

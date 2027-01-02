@@ -152,7 +152,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
   });
 
   it('la retraite couverte du Drilled est refusée à l’Encerclé (CRB 021 l.228)', () => {
-    const D = etre('groupe', 10, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
+    const D = etre('groupe', 10, 12, { talents: [{ id: ID_DRILL, times: 1 }] });
     const { H, E } = encercle(CAT_5E, regle('encercle-seuil', CAT_5E), undefined, [D]);
     for (const e of E) setEngaged(vif(D), vif(e));
     banc.getState().rompreLEngagement();
@@ -163,7 +163,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
     const seuil = regle('encercle-seuil', CAT_5E);
     const releve = avecPorteurs({ regles: { 'encercle-seuil': seuil + 1 }, coeur: '5e' });
     for (const [cat, ouvert] of [[releve, true], [CAT_5E, false]] as const) {
-      const D = etre('groupe', 12, 12, { talents: [{ talentId: ID_DRILL, times: 1 }] });
+      const D = etre('groupe', 12, 12, { talents: [{ id: ID_DRILL, times: 1 }] });
       const { H, E } = encercle(cat, seuil, undefined, [D]);
       for (const e of E) setEngaged(vif(D), vif(e));
       poserLElan(vif(H), 1);

@@ -156,7 +156,7 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
   it('un demi-homme ne pèse que la moitié : perdu, il ne fait pas tester la bande que la même perte d’un homme entier ébranle (MyEdO/game#5215)', () => {
     const banc = rencontre({}, ['b1', 'b2', 'b3']);
     const ids = mutants(banc);
-    combattant(banc, ids[0]!).talents.push({ talentId: idDeFixtureSousCatalogue('talent', DEMI, undefined, banc.getState().catalogue), times: 1 });
+    combattant(banc, ids[0]!).talents.push({ id: idDeFixtureSousCatalogue('talent', DEMI, undefined, banc.getState().catalogue), times: 1 });
     abattre(banc, ids[0]!);
     expect(etapeDeDeroute(banc), 'un demi sur deux et demi, sous le quart').toBeUndefined();
     abattre(banc, ids[1]!);
@@ -288,7 +288,7 @@ describe('la bande du groupe', () => {
       const cibles = ids.map((id) => combattant(banc, id));
       for (const c of cibles) poserLesBlessures(c, { ...c.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cibles[0]!);
-      lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
+      lanceur.talents = [...lanceur.talents, { id: 'diction-instinctive', times: 1 }];
       imposerLesD100(...ids.map(() => 100));
       applyCast(banc.getState, banc.setState, PASSE, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
       tirerLesLocalisations(banc.getState, 1);
@@ -335,7 +335,7 @@ describe('la bande du groupe', () => {
       const cible = combattant(banc, 'b1');
       poserLesBlessures(cible, { ...cible.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cible);
-      lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
+      lanceur.talents = [...lanceur.talents, { id: 'diction-instinctive', times: 1 }];
       imposerLesD100(1);
       applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
       expect([cible.wounds.current, deroutes(banc)], 'chemin : à 0 Blessure, le Critique à venir').toEqual([0, 0]);

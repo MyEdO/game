@@ -67,7 +67,7 @@ describe('MyEdO/game#7804 : rejouer un signalement', () => {
     expect(readFileSync(`${fichier}.html`, 'utf8')).toBe(s.document);
     expect(readFileSync(`${fichier}.png`)).toEqual(IMAGE);
     expect(JSON.parse(readFileSync(`${fichier}.partie-1.json`, 'utf8'))).toEqual({ ...JSON.parse(JSON.stringify(arrivee)), savedAt: s.quand });
-  }, 120_000);
+  });
 
   it('rejoue le texte qu’un joueur a collé, coupé en lignes par sa messagerie, et refuse un texte tronqué', async () => {
     const { s, arrivee } = signalement();
@@ -78,7 +78,7 @@ describe('MyEdO/game#7804 : rejouer un signalement', () => {
     expect(existsSync(`${fichier}.html`)).toBe(false);
     expect(JSON.parse(readFileSync(`${fichier}.partie-1.json`, 'utf8'))).toEqual({ ...JSON.parse(JSON.stringify(arrivee)), savedAt: s.quand });
     await expect(rejouer('coupe.txt', texte.slice(0, -100), JEU)).rejects.toThrow('le texte collé est incomplet');
-  }, 120_000);
+  });
 
   it('nomme le premier écart et rend 1', async () => {
     const { s } = signalement();
@@ -87,7 +87,7 @@ describe('MyEdO/game#7804 : rejouer un signalement', () => {
     const { code, sortie } = await rejouer('ecart.txt', { ...s, parties: [{ ...partie, appels: [{ ...premier, empreinte: 'une autre' }, ...suite] }] }, JEU);
     expect(sortie).toContain(`écart à l’appel 1, ${premier.geste} : attendu une autre`);
     expect(code, sortie).toBe(1);
-  }, 120_000);
+  });
 
   it('écrit l’ouvrage d’un atelier, sans jeu à nommer, et en attend un quand le signalement porte une partie', async () => {
     const { s } = signalement();
@@ -97,5 +97,5 @@ describe('MyEdO/game#7804 : rejouer un signalement', () => {
     expect(sortie).toContain('ouvrage « bourg »');
     expect(readFileSync(`${fichier}.ouvrage.json`, 'utf8')).toBe(contenu);
     await expect(rejouer('sans-jeu.txt', s)).rejects.toThrow('son jeu attendu');
-  }, 120_000);
+  });
 });

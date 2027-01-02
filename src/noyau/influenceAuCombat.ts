@@ -197,7 +197,7 @@ export function adversairesSensibles(battle: BattleState | null, scene: Scene | 
   if (!battle || !scene) return [];
   const distance = (c: Combatant) => distanceEntre(echelleDe(scene), mover.pos!, c.pos!); // `withinVoice` : l'un et l'autre placés
   const fm = (c: Combatant) => effectiveChar(c, 'force-mentale', cat);
-  return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== 'neutre' && withinVoice(scene, mover, s) && sensibleAuCharme(mover, s, cat), cat)]
+  return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== 'neutre' && withinVoice(scene, mover, s, cat) && sensibleAuCharme(mover, s, cat), cat)]
     .sort((a, b) => fm(a) - fm(b) || distance(a) - distance(b));
 }
 

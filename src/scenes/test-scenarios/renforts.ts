@@ -54,6 +54,6 @@ export const scenario: TestScenario = {
     'Déclencheurs en combat : le pas d’un héros au-delà de la corde (zone au camp du groupe) fait entrer un gobelin, et le ' +
     'Round 2 un allié ; chacun prend son rang d’Initiative et agit au Round suivant ou dans le sien.',
   partyNote: 'Soldat · Répurgateur',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'repurgateur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'repurgateur'], cat), scene: construireScene(cat) }),
   autoCombat: 'enc-guet',
 };

@@ -53,7 +53,7 @@ import { purgeClockEffects } from './entretien/horloge';
 import { carteEcrite, lieuDuGroupe } from './worldMap';
 import { COND } from '../engine/etatsNommes';
 
-const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
+const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ id: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
 /** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */
 
 describe('percer un voile au prix d’un Test', () => {
@@ -128,7 +128,7 @@ describe('lire une personne', () => {
   });
 
   it('Connais Ton Ennemi : la cible dit son profil, ses Traits, ses Compétences et ses Talents (AA 40 l.23)', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7, { traits: [{ id: 'infravision' }], skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 5 }], talents: [{ talentId: 'chanceux', times: 1 }] } as unknown as Partial<Combatant>), loin()]);
+    const b = ouvrir('4e', [mage(), pion('a', 'ennemis', 7, { traits: [{ id: 'infravision' }], skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 5 }], talents: [{ id: 'chanceux', times: 1 }] } as unknown as Partial<Combatant>), loin()]);
     lancer(b, 'connais-ton-ennemi', { sur: ['a'] });
     expect(reveles(b).map((f) => f.quoi).sort()).toEqual(['competences', 'profil', 'talents', 'traits']);
   });
@@ -496,12 +496,12 @@ describe('sentir la magie', () => {
   });
 
   it.each([[40, { quoi: 'sorcier', oui: true }, 1], [1, { quoi: 'specialisation', domaine: 'feu' }, 2]] as const)('Perception de la magie : au dé %i, le lanceur de Sorts se sent, à 6 DR sa Focalisation (LDB 10 l.913-919)', (de, dernier, n) => {
-    const b = ouvrir('4e', [VOYANT({ talents: [{ talentId: 'perception-de-la-magie', times: 1 }] } as unknown as Partial<Combatant>), pion('a', 'ennemis', 8, SORCIER), loin()]);
+    const b = ouvrir('4e', [VOYANT({ talents: [{ id: 'perception-de-la-magie', times: 1 }] } as unknown as Partial<Combatant>), pion('a', 'ennemis', 8, SORCIER), loin()]);
     inspecter(b, 'a', de, 'talents/perception-de-la-magie');
     expect(reveles(b)).toHaveLength(n);
     expect(reveles(b)[n - 1]).toMatchObject(dernier);
   });
-  const SORCIER = { talents: [{ talentId: 'magie-des-arcanes', times: 1, spec: 'feu' }], skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] } as unknown as Partial<Combatant>;
+  const SORCIER = { talents: [{ id: 'magie-des-arcanes', times: 1, spec: 'feu' }], skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }] } as unknown as Partial<Combatant>;
 
   it('Vision de la Mort : elle sent Shyish, et rien d’un sort de Feu (ISS 14 l.43)', () => {
     const b = ouvrir('4e', [mage(), pion('ami', 'groupe', 6, { characteristics: { initiative: 60, 'force-mentale': 90 } as never }), pion('feu', 'ennemis', 8), pion('mort', 'ennemis', 9), loin()]);

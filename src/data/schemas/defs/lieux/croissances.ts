@@ -1,6 +1,5 @@
 /**
- * Schéma de `croissances.json` — les CROISSANCES d'un lieu (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md`
- * § 3.3) : les paliers où une agglomération relève sa Taille ou sa Richesse, chacun à son prérequis évalué au lieu.
+ * Schéma de `croissances.json` — les CROISSANCES d'un lieu (MyEdO/game#5480) : les paliers où une agglomération relève sa Taille ou sa Richesse, chacun à son prérequis évalué au lieu.
  * Désignée par `ref('croissance')` depuis un lieu de la carte (`MapPlace.croissance`) et la Condition `croissance` ;
  * `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération qui n'en déclare aucune
  * (`croissanceDuLieu`) ; `commerce` : la Condition, évaluée au lieu qui la déclare, sans laquelle il ne commerce pas avec

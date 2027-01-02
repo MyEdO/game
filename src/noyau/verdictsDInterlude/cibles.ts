@@ -13,7 +13,7 @@ import {
 import { reecrireFlow } from '../../engine/marcheDuFlux';
 import type { Condition, FlowTest } from '../../engine/flowCore';
 import type { Flow, FlowDeScene, TestDeScene, TestEtendu } from '../../data/schemas/defs-scenes/effets';
-import { activityStakeRef } from '../../data';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { VoiesComposees } from './voiesDuTest';
 import { garanti } from '../../lib/garanti';
 import type { SpellData } from '../../data';
@@ -224,16 +224,16 @@ function avecSesVoies({ aComposer: _, ...test }: TestDeScene, { voies: [premiere
  *  chaque feuille d'ops et chaque Test étendu passés par `opsCiblees`, le Test à composer jeté sur ses voies (`avecSesVoies`), la Bénédiction et sa divinité nommant le sort qu'elle laisse à
  *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, l'artefact commandé à ses capacités choisies, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, le Contact établi de la seule sorte choisie (`etablirUnContact`, Condition `soutien`), chaque Effet `developper` sans
- *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
+ *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`stakeRef`) quand
  *  elle a un enjeu et que le Test ne porte pas déjà le sien, modifié par la Difficulté des ingrédients de l'ouvrage quand
  *  elle n'est pas nulle, ses modificateurs qui lisent la Taille du lieu figés sur elle, retirés sans elle, l'objet à
  *  composer et son prix écrits de l'objet composé, payé à sa remise quand il est introuvable au marché, l'objet écoulé, la
  *  mise figée sur le montant, le héros dont le Statut change et son sens, l'identité d'emprunt. Immuable. AA 85 l.54-58 ; ADE II 34 l.11 ; #1117 ; VDM 75 l.255 ; Lustria 86 l.82 ; Lustria 88 l.9, l.27, l.33, l.39-41, l.76 ; LDB 23 l.116 ; DSLF 040 l.11-37 */
 export function flowDeLActivite(
-  def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
+  def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation: SpecialisationChoisie | undefined, choix: ChoixDuFlow, cat: Catalogue,
 ): FlowDeScene {
   const { batiment, ouvrage: commande, benediction, dieu, possession, montant, taille, entreprise, cible, rejoint, releve, objet, periode, contact, auNoir, ecoule, clientele, designee, vise: heroVise, sens, identite, voies } = choix;
-  const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
+  const enjeu = def.stake ? stakeRef('activite', def.id, undefined, cat) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
   const testDeLActivite = <T extends FlowTest | TestEtendu>(pose: T): T => {

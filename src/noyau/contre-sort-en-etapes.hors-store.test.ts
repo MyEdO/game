@@ -103,7 +103,7 @@ function lanceur(id: string, camp: 'groupe' | 'ennemis', intelligence: number, a
   return combattantDeTest({
     id, label: id, camp, characteristics: { intelligence, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: avances }],
-    talents: [...(domaine ? [{ talentId: ARCANES, spec: domaine, times: 1 }] : []), ...talents],
+    talents: [...(domaine ? [{ id: ARCANES, spec: domaine, times: 1 }] : []), ...talents],
   });
 }
 
@@ -267,7 +267,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     const ogre = combattantDeTest({
       id: 'ogre', label: 'ogre', camp: 'groupe', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
-      talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }],
+      talents: [{ id: ARCANES, spec: 'feu', times: 1 }],
     });
     const rangee = rangeeDe([lanceur('w1', 'groupe', 50, 20, 'feu'), ogre], ['soutenu', 'soutenu'], 'ogre');
     expect(bandeDuContreSort().participants!.map((p) => p.id), 'Endurance 70 + 10 l’emporte sur Intelligence 50 + 20').toEqual(['ogre']);
@@ -277,7 +277,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
   it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.165)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
     const sorciere = combattantDeTest({ id: 'sorciere', label: 'sorciere', camp: 'groupe', characteristics: { intelligence: 70, 'force-mentale': 40 },
-      traits: [{ id: LANCEUR_DE_SORTS }], talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }] });
+      traits: [{ id: LANCEUR_DE_SORTS }], talents: [{ id: ARCANES, spec: 'feu', times: 1 }] });
     const rangee = rangeeDe([sorciere, lanceur('w2', 'groupe', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'sorciere');
     expect(bandeDuContreSort().participants!.map((p) => p.id)).toEqual(['sorciere']);
     expect([rangee.base, rangee.target], 'Intelligence 70, soutenue par w2').toEqual([70, 80]);
@@ -408,7 +408,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
 
 describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
   it('la rangée prend les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
-    const talents = [{ talentId: TALENT_LIE, times: 1 }];
+    const talents = [{ id: TALENT_LIE, times: 1 }];
     incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 60, 20, undefined, talents), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
     declarer('solo');
@@ -457,7 +457,7 @@ describe('Contre-sort à Altdorf (EDO 21 l.25)', () => {
   });
 
   it('la voie retenue compte le DR du lieu : la Langue (Magick) y passe devant une Résistance à la Magie de 5 points plus haute', () => {
-    const w = lanceur('w', 'groupe', 40, 20, undefined, [{ talentId: 'resistance-a-la-magie', times: 1 }]);
+    const w = lanceur('w', 'groupe', 40, 20, undefined, [{ id: 'resistance-a-la-magie', times: 1 }]);
     w.characteristics['force-mentale'] = 65;
     const parLangue = (phenomena: { id: string }[]) => !!voieDuContreSort(w, { phenomena }, g().catalogue).skill;
     expect([parLangue([]), parLangue(ALTDORF)]).toEqual([false, true]);
@@ -487,7 +487,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
   /** Ilyanwe, un Talent lié à Langue (Magick) ×1 et un plastron de 2 PA, contre seule l'incantation figée à DR 0 :
    *  sa rangée après la voie `voie`. */
   function rangeeApres(voie: (id: string) => void): { sl?: number; roll?: number; target: number } {
-    const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21, undefined, [{ talentId: TALENT_LIE, times: 1 }]);
+    const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21, undefined, [{ id: TALENT_LIE, times: 1 }]);
     poserLInventaire(ilyanwe, [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }]);
     ilyanwe.resilience = 1;
     incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });

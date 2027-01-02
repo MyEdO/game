@@ -90,7 +90,7 @@ export interface SpellLike {
 /** Le personnage possède-t-il ce Talent, par id (structurel OU octroyé par un Trait, `effectiveTalents`) ?
  *  (Diction instinctive, Harmonisation aethyrique, Savoir-vivre (Suivants de Khorne) via Marque de Khorne…) */
 export function hasTalent(c: Combatant, talentId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return effectiveTalents(c, cat).some((t) => t.talentId === talentId && (t.times ?? 1) >= 1);
+  return effectiveTalents(c, cat).some((t) => t.id === talentId && (t.times ?? 1) >= 1);
 }
 
 /** Test de la famille Incantation, par sa Compétence. */
@@ -449,8 +449,8 @@ export function aChacunDeSesVents<S extends Pick<SpellLike, 'ventsDeMagie'>>(spe
 
 /** Les Vents que `c` peut canaliser pour `spell` au-delà de ceux de son Domaine : ceux d'un effet qui le lui ouvre
  *  (`sortOuvert.canal`). EDOC 104 l.25 */
-export const canauxOuverts = (c: Combatant, spell: Pick<SpellLike, 'id'>): string[] =>
-  sortsOuverts(c).flatMap((o) => (o.spell === spell.id && o.canal !== undefined ? [o.canal] : []));
+export const canauxOuverts = (c: Combatant, spell: Pick<SpellLike, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] =>
+  sortsOuverts(c, cat).flatMap((o) => (o.spell === spell.id && o.canal !== undefined ? [o.canal] : []));
 
 /** Les Vents que canalise un Sort sans Domaine : celui de sa famille, sinon celui du Talent qui l'ouvre à `c`
  *  (`domains.famille`). EDOC 098 l.9 ; CRB 070 l.100 */
@@ -464,7 +464,7 @@ function canauxDeLaFamille(c: Combatant, spell: SpellLike, cat: Catalogue): stri
 /** Les Focalisations que `c` teste pour `spell`, une par Domaine canalisé : au canal que porte `spell`, sinon à celui de sa
  *  Focalisation en cours, sinon à celui du Domaine, sinon à un canal ouvert. LDB 46 l.133 ; EDOC 104 l.25 */
 export function focalisationsTestees(c: Combatant, spell: SpellLike, cat: Catalogue): (RefDesignee | undefined)[] {
-  const ouverts = canauxOuverts(c, spell);
+  const ouverts = canauxOuverts(c, spell, cat);
   const choisi = [spell.canal, c.focus?.spell === spell.id ? c.focus?.canal : undefined].find((v) => v !== undefined && ouverts.includes(v));
   return domainesCanalises(c, spell, cat).map((d) =>
     (choisi === undefined ? undefined : focalisationDuDomaine(c, choisi, cat))
@@ -538,7 +538,7 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
   const source = sortFocalise(c, cat);
   if (!source || !isArcaneSpell(spell)) return false;
   const [servis, reserve] = [spell, source].map((s) => focalisationsTestees(c, s, cat));
-  const ouverts = canauxOuverts(c, spell);
+  const ouverts = canauxOuverts(c, spell, cat);
   return servis.length === reserve.length && servis.every((f) => reserve.some((r) => r !== undefined
     && ((f !== undefined && memeSpecialisation(f.spec, r.spec)) || (r.spec !== undefined && ouverts.includes(r.spec)))));
 }

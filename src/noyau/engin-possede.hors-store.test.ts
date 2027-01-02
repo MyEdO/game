@@ -75,7 +75,7 @@ describe('l’engin possédé', () => {
   /** Un groupe mené par un nain devant une porte à prendre, la baliste qu'il vient d'acheter livrée. */
   function acheteur() {
     const banc = ouvrirLeBanc({ graine: 2 });
-    const party = groupeDeScenario(idsDeTest, 'tueur', 'soldat', 'chasseur');
+    const party = groupeDeScenario(idsDeTest, ['tueur', 'soldat', 'chasseur']);
     banc.setState({ party });
     const scene = buildScene({
       id: 'porte', label: 'Porte', size: [14, 18], terrain: 'pave', ambientLight: 'jour', heroStart: [6, 10],
@@ -226,7 +226,7 @@ describe('les pièces du navire de campagne', () => {
   });
   function enMer() {
     const banc = ouvrirLeBanc({ graine: 2 });
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'tueur', 'soldat', 'chasseur') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['tueur', 'soldat', 'chasseur']) });
     banc.actions.lancerLaScene(buildScene({ id: 'quai', label: 'Quai', size: [8, 8], terrain: 'pave', ambientLight: 'jour', heroStart: [2, 2] }));
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
     const combat = (coque: string, postes?: string[]): ShipPoste[] => {

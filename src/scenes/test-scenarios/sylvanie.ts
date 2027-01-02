@@ -15,7 +15,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 
 /** L'apothicaire du groupe, à la barre du chaland. MSRC 27 l.5-11 */
 function timoniere(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const apothicaire = herosDeScenario(idNeuf, 'apothicaire');
+  const apothicaire = herosDeScenario(idNeuf, 'apothicaire', cat);
   renforcerCompetence(apothicaire, 'ramer', 40, undefined, cat);
   renforcerCompetence(apothicaire, 'voile', 40, 'chaland', cat);
   return apothicaire;
@@ -107,7 +107,7 @@ export const scenario: TestScenario = {
     const barge = entreeDe('vehicles', 'barge-fluviale', cat)!;
     const max = barge.hull!.char.B;
     return {
-      party: [timoniere(idNeuf, cat), ...groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'pretre')],
+      party: [timoniere(idNeuf, cat), ...groupeDeScenario(idNeuf, ['soldat', 'chasseur', 'pretre'], cat)],
       scene: construireQuai(cat),
       extraScenes: [
         construireHalte('templehof', 'Templehof', cat), construireHalte('schwartzhafen', 'Schwartzhafen', cat),

@@ -247,9 +247,9 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
     ...passifsAvecLesTraits(c, cat).flatMap((m) => (m.op.op === 'testMod' && (m.op.unite === 'avantage' || (m.op.unite === 'desavantage' && m.kind !== 'etat')) && m.src && etatScopeApplies(c, m.op, ctx, cat) ? [{ ref: m.src, sens: m.op.unite }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
-        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches
+        const donne = entreeDe('talents', t.id, cat)?.test?.matches
           .filter((m) => matchApplies(m, c, t, sujet, whenHolds, cat)).map((m) => m.donne).find((d) => d === 'avantage' || d === 'unites');
-        return donne ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+        return donne ? [{ ref: { category: 'talents' as const, id: t.id }, sens: donne }] : [];
       }),
   ];
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref: cibleEnVue(ref), sens, cause: `${ref.category}/${ref.id}` }));

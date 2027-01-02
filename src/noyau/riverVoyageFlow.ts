@@ -568,7 +568,7 @@ const NAVIGATION_DU_BARREUR: ReadonlySet<string> = new Set([
 function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof GENRES_D_ETAPE>): PartDeTable<'appliers', typeof GENRES_D_ETAPE> {
   const suivi = (kind: string, applier: CascadeApplier): CascadeApplier => (get, set, step, hero, ctx) => {
     const coque = get().travelPlan?.vehicle;
-    const tenait = !!coque && reparationTemporaireTient(coque);
+    const tenait = !!coque && reparationTemporaireTient(coque, get().catalogue);
     const avant = coque?.wounds.current;
     const issue = applier(get, set, step, hero, ctx);
     const { catalogue, travelPlan } = get();
@@ -806,7 +806,7 @@ const APPLIERS = {
     const { porteAbimee = 0, blessuresDeLaPorte = Infinity } = travelPlan!.river!;
     if (porteAbimee > blessuresDeLaPorte) return { insert: [travauxDeLaPorte(get, step.id, { dehors: true })] };
     const barreur = party.find((h) => h.id === ctx.steps.find((s) => s.kind === 'fleuveNavigation')?.actorId);
-    return entrerDansLEcluse(get, set, step.id, barreur ? [barreur] : equipageApte(party));
+    return entrerDansLEcluse(get, set, step.id, barreur ? [barreur] : equipageApte(party, catalogue));
   },
   /** La réussite fait entrer le bateau ; l'échec le heurte (`heurterLEcluse`), d'un choc au sort quand son palier en a
    *  plusieurs. MSRC 24 l.23-36 */

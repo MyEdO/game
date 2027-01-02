@@ -206,10 +206,10 @@ export const GENRES_D_ETAPE = [DEUX_JETS, DES_DE_LIGNE] as const;
 export const TABLES = {
   appliers: {
     /** Rend à la séquence le Test retenu, sa ligne au total des dés. EDO 21 l.25 */
-    [DES_DE_LIGNE]: (_get, _set, step) => {
+    [DES_DE_LIGNE]: (get, _set, step) => {
       const dr = step.de?.result?.total;
       // eslint-disable-next-line murs/marques -- porte du seam : le Test retenu, sorti d'un constructeur, revient à sa séquence.
-      return step.testRetenu && dr !== undefined ? { insert: [testAuxDesTombes(step.testRetenu, dr) as BuiltCascadeStep] } : undefined;
+      return step.testRetenu && dr !== undefined ? { insert: [testAuxDesTombes(step.testRetenu, dr, get().catalogue) as BuiltCascadeStep] } : undefined;
     },
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
      *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.181 */

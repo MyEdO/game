@@ -104,7 +104,7 @@ describe('une option prise en jeu à la place d’un Point de Destin (DPG 19 l.1
 });
 
 describe('le Test de chaque semaine (HEPG 19 l.25 ; HEPG 20 l.28-30)', () => {
-  const talent = (talentId: string, spec: string) => ({ talentId, spec, times: 1 });
+  const talent = (talentId: string, spec: string) => ({ id: talentId, spec, times: 1 });
   /** Les Tests qu'ouvrent à un héros des Talents `talents`, à la jauge `score`, les huit jours de la semaine de rang `semaine`. */
   function tests(semaine: number, score: number, talents: Combatant['talents']): string[] {
     const h = heros({ talents, jauges: { [JAUGE]: { score } } });
@@ -131,7 +131,7 @@ describe('le Test de chaque semaine (HEPG 19 l.25 ; HEPG 20 l.28-30)', () => {
 
 describe('le plafond d’Activités (HEPG 20 l.24)', () => {
   const accordees = (spec: string): number => {
-    const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, etat: { party: [heros({ talents: [{ talentId: AGES, spec, times: 1 }] })], screen: 'interlude', bank: [] } });
+    const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, etat: { party: [heros({ talents: [{ id: AGES, spec, times: 1 }] })], screen: 'interlude', bank: [] } });
     banc.actions.ouvrirLInterlude(3);
     draineEtapes(banc.getState, 80, poseSansEffet);
     return banc.getState().interlude!.perHero.h.granted;

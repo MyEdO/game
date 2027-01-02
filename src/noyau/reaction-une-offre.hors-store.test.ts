@@ -82,7 +82,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
   it.each(['oui', 'non'] as const)('A : une IA charge un héros MANUEL porteur de Frappe réactive — UNE offre (%s), puis le tour du chargeur reprend', (reponse) => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     H.characteristics.initiative = 99;
     E.pos = { x: 15, y: 10 };
     const b = banc.getState().battle!;
@@ -114,7 +114,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    E.talents = [...(E.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    E.talents = [...(E.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     E.characteristics.initiative = 99;
     H.pos = { x: 15, y: 10 };
     const b = banc.getState().battle!;
@@ -130,7 +130,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
   it('d : une Charge sans bonus d’Avantage (LDB 15 l.35-37) émet onCharged — la riposte est offerte', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     E.movement = 8;
     E.pos = { x: 13, y: 10 };
     const avantage = E.advantage;
@@ -164,7 +164,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
   it('C2 : une IA À Terre qui rampe au contact ne Charge pas (LDB 15 l.35 ; LDB 16 l.35)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'frappe-reactive', times: 1 }];
     E.movement = 8;
     E.pos = { x: 12, y: 10 };
     poserLEtat(E, 'a-terre', 1, banc.getState().catalogue);
@@ -313,7 +313,7 @@ describe('#3159 — enveloppe et arme', () => {
     tiers.characteristics.agilite = 1;
     poserLesBlessures(tiers, { ...tiers.wounds, current: 99 });
     if (enAtout) poser(porteur, ATOUT, true);
-    else porteur.talents = [...(porteur.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    else porteur.talents = [...(porteur.talents ?? []), { id: 'assaut-feroce', times: 1 }];
     doAttack(banc.getState, banc.setState, PASSE, porteur, tiers);
     fermerLaSequence();
     expect(banc.getState().battle!.log.some((l) => l.actorId === porteur.id && l.kind === 'attaque'), 'la touche principale a eu lieu').toBe(true);

@@ -3,11 +3,12 @@
  * qu'il a résolues sur place quand aucun siège ne tient leurs porteurs. La manche est alors close :
  * le socle de séquence la clôt (`closeSequenceRound`) au lieu de rester ouverte sans fenêtre ni suite.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { combatStakeRef } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { monoStep } from './rollSeam';
 import { startSequence, activeSequence } from './sequenceCore';
@@ -37,7 +38,7 @@ describe('#1595 — une manche résolue en branche I se clôt', () => {
         const step = monoStep({
           id: `m-${seq.manche}`, kind: cleDeFixture('sondeMancheI'), label: fixtureText('Manche'), actor: g().party[0],
           difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 50, target: 50 },
-          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }),
+          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }, catalogueDuProcessus()),
         });
         return step ? { title: fixtureText('Manche'), steps: [step] } : undefined;
       },

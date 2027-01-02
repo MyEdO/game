@@ -141,7 +141,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
       expect(offertes(armer([], contre('peau-verte'))).vues).toEqual([]);
     });
     it('le Talent Rancune ancestrale en est une', () => {
-      const h = { ...armer([], contre('peau-verte')), talents: [{ talentId: 'rancune-ancestrale', times: 1, spec: 'skaven' }] } as Combatant;
+      const h = { ...armer([], contre('peau-verte')), talents: [{ id: 'rancune-ancestrale', times: 1, spec: 'skaven' }] } as Combatant;
       expect(offertes(h).vues).toEqual([['peau-verte', 'skaven']]);
     });
   });

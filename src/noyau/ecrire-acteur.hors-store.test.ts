@@ -32,7 +32,7 @@ const SOLDAT = { idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: '
 
 function poserGroupe(): Combatant {
   const hero = createHero(SOLDAT);
-  hero.talents.push({ talentId: 'magie-mineure', times: 1 });
+  hero.talents.push({ id: 'magie-mineure', times: 1 });
   hero.spells = [];
   banc.setState({ battle: null, party: [hero], pendingCascade: null, pendingRoundStart: null, journal: [] });
   banc.getState().lancerLaScene(testScene());

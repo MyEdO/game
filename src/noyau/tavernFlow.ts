@@ -372,7 +372,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (seul && seul.id !== game.id) return { refus: { motif: 'offreAbsente', action: dataLabel(game.label) } };
   const challenger = s.party.find((h) => h.id === heroId);
   if (!challenger) return { refus: { motif: 'challengerAbsent', jeu: { id: game.id } } };
-  if (!peutTenter(challenger, undefined, cat)) return { refus: refusNePeutTenter(challenger, { action: dataLabel(game.label) }) };
+  if (!peutTenter(challenger, undefined, cat)) return { refus: refusNePeutTenter(challenger, { action: dataLabel(game.label) }, cat) };
   const opp = opts.opponent;
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.nature, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
@@ -384,7 +384,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE, cat);
   if (!opponentActor) return { refus: { motif: 'adversaireAbsent', jeu: { id: game.id } } };
-  if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }) };
+  if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }, cat) };
   if (opts.allyProfil !== undefined && !allie) return { refus: { motif: 'coequipierSansProfil', jeu: { id: game.id }, profil: { id: opts.allyProfil } } };
   // TAV 24 l.7 ; « on ne mise que ce qu'on a » (arbitrage en tête du bloc AL-ZAHR).
   const miseurs = [challenger, ...(opp.nature === 'heros' ? [opponentActor] : [])];
@@ -582,8 +582,8 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
   const jeu = findTavernGameById(p.gameId, cat);
   if (!jeu || !seJoueEnOpposition(jeu) || jeu.sides?.length) return null;
   const jugee = sansLesGardes({ steps: s.pendingCascade?.participants ?? [], index: -1 }, cat).steps.find((x) => x.id === etape.id) ?? etape;
-  const jets = jetsDesCamps(get, p, jugee);
-  const issue = jets ? issueDeLaManche(jeu, seq, jets) : null;
+  const jets = jetsDesCamps(get, p, jugee, cat);
+  const issue = jets ? issueDeLaManche(jeu, seq, jets, cat) : null;
   return { joueurId: p.challengerId, adversaireId: idAdverse(p), issue };
 }
 
@@ -601,11 +601,11 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
  * porteurs que le verdict nomme.
  */
 function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
-  const { seq } = ctx;
+  const { seq } = ctx, cat = ctx.get().catalogue;
   const p = seq.chargeUtile;
-  const game = findTavernGameById(p.gameId, ctx.get().catalogue);
+  const game = findTavernGameById(p.gameId, cat);
   if (game?.roundShape === 'thrower') return torchonClose(ctx);
-  if (game?.roundShape === 'team') return tavernTeamClose(ctx, game);
+  if (game?.roundShape === 'team') return tavernTeamClose(ctx, game, cat);
   if (game?.roundShape === 'pot') return potClose(ctx);
   if (game?.roundShape === 'volley') return volleyClose(ctx);
   // CHOIX d'option d'une manche ORDINAIRE : la décision se pose, le jet suivra (l.26).
@@ -614,12 +614,12 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
     const retenu = Object.fromEntries(choix.map((s) => [s.actorId ?? '', Number(s.chosen ?? 0)]));
     return { suite: 'poursuivre', chargeUtile: { ...p, choices: { ...(p.choices ?? {}), ...retenu } } };
   }
-  if (game?.sides?.length) return sidesClose(ctx, game);
+  if (game?.sides?.length) return sidesClose(ctx, game, cat);
   if (game?.combined) return combinedClose(ctx, game);
-  const sides = tavernSides(ctx);
+  const sides = tavernSides(ctx, cat);
   if (!game || !sides) return { suite: 'fin', issue: 'egalite' };
 
-  const { gagnant: manche, dr, departage, seRemise } = issueDeLaManche(game, seq, sides);
+  const { gagnant: manche, dr, departage, seRemise } = issueDeLaManche(game, seq, sides, cat);
   const lu = departage ? departageLu(seq.parametres.tieBreak, departage.joueur, departage.adversaire) : undefined;
 
   // PORTEURS des effets de manche (famille 4) : le vainqueur et le perdant de la manche (NADJ 57 l.7,
@@ -641,7 +641,7 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const { cumuls, atteints, perdants } = sequenceCumulsDeLaManche(seq, {
     [CAMP_PLAYER]: { success: sides.joueur.success, sl: avance(CAMP_PLAYER), isDouble: sides.joueur.isDouble },
     [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: avance(CAMP_OPPONENT), isDouble: sides.adversaire.isDouble },
-  });
+  }, cat);
   if (perdants.length) {
     const issue: TavernGameResult['winner'] = perdants.length > 1 ? 'egalite' : perdants[0] === CAMP_PLAYER ? 'adversaire' : 'joueur';
     return { suite: 'fin', issue, cumuls, chargeUtile: { ...suite, last: { dr } }, porteurs };

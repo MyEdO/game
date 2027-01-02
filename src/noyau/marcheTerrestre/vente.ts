@@ -203,7 +203,7 @@ export function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, is
 function conclusionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueDuNegoce, opposition: CascadeStepMeta | undefined, cat: Catalogue): BuiltCascadeStep {
   const lot = lotDeCargaison(vueDuMarche(s), v.lotId, cat)?.lot;
   const charme = !!s.landMarket && !!lot && illiciteALaHalle(s.landMarket, lot, cat) && !!testeurPrevu({ membres: vueDuMarche(s).party }, CHARME, cat);
-  return etapeDeConclusion(s, LAND_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteALaHalle(s, v, issue, cat), opposition, charme);
+  return etapeDeConclusion(s, LAND_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteALaHalle(s, v, issue, cat), opposition, charme, cat);
 }
 
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta` ; annulée, la conclusion à la Mise à prix,

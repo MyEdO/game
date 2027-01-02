@@ -40,12 +40,12 @@ export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boo
   const otes = Object.keys(prets).filter((uid) => !portes.has(uid));
   if (!mis.length && !otes.length) return false;
   const restent = Object.fromEntries(Object.entries(prets).filter(([uid]) => portes.has(uid)));
-  for (const uid of otes) varierLaReserve(c, 'fortune', -prets[uid]);
+  for (const uid of otes) varierLaReserve(c, 'fortune', -prets[uid], cat);
   for (const [uid, points] of mis) {
     const objet = garanti(c.items?.find((it) => it.uid === uid), uid, 'objet porté');
     restent[uid] = objet.chanceDonnee ? 0 : points;
     objet.chanceDonnee = true;
-    varierLaReserve(c, 'fortune', restent[uid]);
+    varierLaReserve(c, 'fortune', restent[uid], cat);
   }
   if (Object.keys(restent).length) c.chancePretee = restent;
   else delete c.chancePretee;
@@ -71,7 +71,7 @@ export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcess
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
   const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? e.regainDeFortune.plafond ?? [] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
-  return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds)) };
+  return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds), cat) };
 }
 
 /** Moment du Sauvetage par le Destin (`momentDuDestinSchema`). LDB 17 l.29 ; CRB 025 l.25-27 */

@@ -57,7 +57,7 @@ export function talentsFromBook(list: readonly TalentRef[] | undefined, cat: Cat
   const out: TalentInstance[] = [];
   for (const ref of list ?? []) {
     const t = entreeDe('talents', ref.id, cat);
-    if (t) out.push({ talentId: t.id, spec: ref.spec, times: ref.times ?? 1 });
+    if (t) out.push({ id: t.id, spec: ref.spec, times: ref.times ?? 1 });
   }
   return out;
 }
@@ -125,8 +125,8 @@ export const traitsDeLIndividu = (
   ...traitsDuPorteur(poses, porteur, ({ min, max }, graine, trait) => {
     const de = { n: 1, sides: max - min + 1, plus: min - 1 };
     return totalDuDe(de, des(`fourchette:${graine}`)(de, tr('pnj.de.indice', { trait: refLabel('traits', { id: trait }, undefined, cat) })));
-  }, dejaPortes),
-  ...gagnes.map((t) => resoudreTrait(t)),
+  }, dejaPortes, cat),
+  ...gagnes.map((t) => resoudreTrait(t, undefined, cat)),
 ];
 
 /** Profil de l'individu au spawn : ses Caractéristiques aléatoires demandées, tirées sur le profil imprimé, `chars` et ses

@@ -77,7 +77,7 @@ export const scenario: TestScenario = {
   rules: { 'jeux-de-taverne': true },
   money: { gold: 4, silver: 0, brass: 0 },
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'chasseur'], cat),
     scene: construireScene(cat),
     extraScenes: [buildScene({ id: BOURG, label: 'Bourg voisin', desc: 'Arène de test.', size: [6, 6], heroStart: [3, 3] }, cat)],
     worldMap: carteEcrite({

@@ -57,7 +57,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
 
   it.each([[4, 'E2'], [12, 'E1']] as const)('le plus proche est protégé par son dieu et le plus blessé, l’autre en x = %i : la cible imposée est %s (LDB 21 l.33 ; LDB 40 l.25-31)', (x, attendue) => {
     const { H, E1, E2 } = setup();
-    H.talents = [...H.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }];
+    H.talents = [...H.talents, { id: 'beni', spec: 'sigmar', times: 1 }];
     E1.groups = ['nain'];
     poserLesBlessures(E1, { ...E1.wounds, current: 1 });
     E2.pos = { x, y: 10 };
@@ -80,7 +80,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     // frénétique « doit se déplacer à son maximum vers l'ennemi le plus proche pour l'attaquer ».
     const b = banc.getState().battle!;
     const Hc = b.combatants.find((c) => c.id === H.id)!;
-    Hc.talents = [...(Hc.talents ?? []), { talentId: 'frenesie', times: 1 }]; // talent Frénésie → attaque d'arme libre dispo (donnée)
+    Hc.talents = [...(Hc.talents ?? []), { id: 'frenesie', times: 1 }]; // talent Frénésie → attaque d'arme libre dispo (donnée)
     banc.setState({ battle: { ...b, acted: true }, pendingCascade: null });
     banc.abandonner();
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true }); // E1 à 2 cases → CHARGE (déplacement + attaque)

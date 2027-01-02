@@ -1,5 +1,5 @@
 import type { CielDeMer } from './ciel';
-import type { Id } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
@@ -37,7 +37,7 @@ import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
 import type { MotifDuVote } from './gouvernement';
-import type { Equipe } from './relations';
+import type { CampDeLaRencontre, Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
 import type { WindDirection } from './navigationAuVent';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
@@ -46,14 +46,14 @@ import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
 import type { Echelle } from '../geometry/grid';
-import type { CampDeLaRencontre } from './relations';
 import type { DiceSpec } from './dice';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
 import type { EtenduMene, FaitDuGrappin, RaisonDuRefus, SortDesPrisonniers } from './raisonsDuRefus';
 import { type BattleOutcome, type BattleOutcomeTarget, type BattleTestModPool } from './resolutionDActivite';
 import type { ButDeCampagne } from './butsDeCampagne';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -341,12 +341,12 @@ type DeDuTest = { roll: number; target: number; drComptes?: number; success: boo
 
 /** Le camp `nom` d'un jet de `sujet` tombé `jet`, son palier Stupéfiant posé de son DR et de son dé (`palierDuJet`).
  *  LDB 12 l.104-114, l.127 */
-export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }): CampDuJet & { nom: N; dr: number };
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp): CampDuJet;
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl, sansDe }: DeDuTest | DeDuCamp): CampDuJet {
-  const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
+export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }, cat?: Catalogue): CampDuJet & { nom: N; dr: number };
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp, cat?: Catalogue): CampDuJet;
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl, sansDe }: DeDuTest | DeDuCamp, cat: Catalogue = catalogueDuProcessus()): CampDuJet {
+  const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll, cat) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
   // eslint-disable-next-line murs/marques -- #5791 : l'unique cast de la marque, forger le camp EST le corps de métier de `campDuJet`.
-  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }), ...palier, ...(sansDe ? { sansDe } : {}) } as CampDuJet;
+  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }, undefined, cat), ...palier, ...(sansDe ? { sansDe } : {}) } as CampDuJet;
 }
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */

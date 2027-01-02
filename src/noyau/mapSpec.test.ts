@@ -16,7 +16,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { CAT } from './mapSpec.testkit';
 
-const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, CAT);
+const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, catalogueDuProcessus());
 
 /** GOLDEN = spécification exécutable du format `MapSpec`. Chaque bloc verrouille une section de la
  *  compilation `buildScene` (headless-editor). L'ordre de compilation est figé par ces attentes. */

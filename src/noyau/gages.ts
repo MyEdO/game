@@ -55,6 +55,7 @@ import { type RollRequest } from './jetMonte';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entrepris } from './gardesDuTest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const PAIE_DOUBLE = 'paieDouble';
 const ORDRE_A_L_ENGAGE = 'ordreALEngage';
@@ -110,8 +111,8 @@ const auTermeDeSonService = (s: Pick<JeuDuNoyau, 'faitsDuTour' | 'catalogue'>, h
   !!francTireur(h, s.catalogue)?.sansRenouvellement && s.faitsDuTour.some(({ fait }) => fait.genre === 'issue' && !!fait.engages?.some((e) => e.id === h.id));
 
 /** L'employeur debout du groupe engagé : son meneur parmi les membres qui ne sont pas à gages. */
-const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurChoisi'>): Combatant | undefined =>
-  meneurDeboutDuMonde({ party: party.filter((h) => !h.gages), meneurChoisi });
+const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurChoisi'>, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined =>
+  meneurDeboutDuMonde({ party: party.filter((h) => !h.gages), meneurChoisi }, cat);
 
 /** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 74 l.197 */
 export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
@@ -182,7 +183,7 @@ const testDuDanger: CombatHook = {
   phase: 'onCombatStart',
   run: ({ get, set, battle, audience = [] }) => {
     if (!battle.dangereuse || !vivantsAGages(get().party).some((h) => audience.some((c) => c.id === h.id))) return;
-    const meneur = employeurDebout(get());
+    const meneur = employeurDebout(get(), get().catalogue);
     if (!meneur) return marquerLaSemaine(get, set);
     openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger', undefined, get().catalogue) }, PAIE_DOUBLE);
   },
@@ -197,12 +198,12 @@ function bacler(get: Get, set: Set, id: string): void {
 
 /** L'employeur debout de la compagnie `compagnie` dans la rencontre `battle` : son meneur parmi ses membres engagés que
  *  personne n'emploie. AA 74 l.203-206 */
-function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompagnie): Combatant | undefined {
+function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const siens = battle.combatants.filter((c) => {
     const place = c.gages || c.conscience !== undefined ? undefined : placeDuHeros(s, c.id);
     return place && compagnieDeLaPlace(s, place) === compagnie;
   });
-  return meneurDeboutDuMonde({ party: siens, meneurChoisi: s.meneurChoisi });
+  return meneurDeboutDuMonde({ party: siens, meneurChoisi: s.meneurChoisi }, cat);
 }
 
 /** À son entrée dans une rencontre, chaque employé d'une compagnie engagée que sa Conscience professionnelle fait bâcler
@@ -217,7 +218,7 @@ const travailEnRencontre: CombatHook = {
       const bacle = conscienceDe(h.conscience, cat)?.bacle;
       const place = bacle && placeDuHeros(get(), h.id);
       if (!bacle || !place) continue;
-      const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
+      const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place), cat);
       if (!employeur) bacler(get, set, h.id);
       else if (bacle.ordre) {
         const etape = monoStep({

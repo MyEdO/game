@@ -169,12 +169,12 @@ describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3
   });
 
   it('Talent à `grantSpecGroups` → les Groupes du culte que nomme sa spécialisation ; sans elle, rien', () => {
-    expect(groupesDe({ talents: [{ talentId: 'talent-beni', spec: 'dieu-du-test' }] }, cat)).toEqual(['culte-du-test']);
-    expect(groupesDe({ talents: [{ talentId: 'talent-beni' }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ id: 'talent-beni', spec: 'dieu-du-test' }] }, cat)).toEqual(['culte-du-test']);
+    expect(groupesDe({ talents: [{ id: 'talent-beni' }] }, cat)).toEqual([]);
   });
 
   it('le culte n’est lu QUE via un Talent porteur de `grantSpecGroups` (le `spec` seul ne suffit pas)', () => {
-    expect(groupesDe({ talents: [{ talentId: 'talent-invocation', spec: 'dieu-du-test' }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ id: 'talent-invocation', spec: 'dieu-du-test' }] }, cat)).toEqual([]);
   });
 
   it('cibles spéciales : un joker matche toujours, ses `exceptGroups` le retranchent', () => {
@@ -309,8 +309,8 @@ describe('selonLOrdreDesGroupes — l’ordre de `groups.json`', () => {
 
 describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 084 l.119-141 ; #3045)', () => {
   it('un Talent porté accorde ses `grantGroups` ; un Talent sans Groupe, rien', () => {
-    expect(groupesDe({ talents: [{ talentId: 'talent-a-groupes' }] }, cat)).toEqual(['groupe-du-talent']);
-    expect(groupesDe({ talents: [{ talentId: 'talent-sans-groupe' }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ id: 'talent-a-groupes' }] }, cat)).toEqual(['groupe-du-talent']);
+    expect(groupesDe({ talents: [{ id: 'talent-sans-groupe' }] }, cat)).toEqual([]);
   });
 
   it('un Trait octroie un Talent dont les Groupes sont lus dans le même catalogue', () => {
@@ -319,8 +319,8 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 084 l.119-141 
   });
 
   it('la spécialisation d’un Talent qui nomme un Domaine porteur accorde ses Groupes ; sans spécialisation, aucun', () => {
-    expect(groupesDe({ talents: [{ talentId: 'talent-du-domaine', spec: 'domaine-du-test' }] }, cat)).toEqual(['groupe-du-domaine']);
-    expect(groupesDe({ talents: [{ talentId: 'talent-du-domaine' }] }, cat)).toEqual([]);
+    expect(groupesDe({ talents: [{ id: 'talent-du-domaine', spec: 'domaine-du-test' }] }, cat)).toEqual(['groupe-du-domaine']);
+    expect(groupesDe({ talents: [{ id: 'talent-du-domaine' }] }, cat)).toEqual([]);
   });
 
   it('l’argument d’un Trait qui nomme un Domaine porteur accorde ses Groupes, retirés de la vue perçue si le Trait est dissimulé', () => {

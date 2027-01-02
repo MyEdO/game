@@ -48,7 +48,7 @@ function createur(id: string, { savoir, talent, metier }: Dons): Combatant {
       ...(savoir === undefined ? [] : [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence' as const, advances: avances(savoir, 'intelligence') }]),
       ...(metier === undefined ? [] : [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite' as const, advances: avances(metier, 'dexterite') }]),
     ],
-    talents: savoir === undefined || talent === false ? [] : [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: savoir === undefined || talent === false ? [] : [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   };
   return metier === undefined ? nu : outiller(nu);
 }

@@ -7,7 +7,7 @@ Ticket: #7384
 
 ## Réconciliation (décisions)
 
-Même frontière qu'au tome 4 (`docs/plans/2026-12-04-lrc-lrcc-pdtc-inventaire-entites.md`) : le catalogue reçoit ce qui sert hors de la campagne, le scénario attend l'adaptation de l'aventure.
+Même frontière qu'au tome 4 : le catalogue reçoit ce qui sert hors de la campagne, le scénario attend l'adaptation de l'aventure.
 
 | Livre | Contenu | Couche | Disposition |
 |---|---|---|---|

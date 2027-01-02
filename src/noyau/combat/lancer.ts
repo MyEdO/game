@@ -473,7 +473,7 @@ export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, tou
     (c) => c.id !== caster.id && !touchees.includes(c.id) && !isOutOfAction(c, catalogue) && !refusDuDetourne(get, caster, c) && surLaLigne(c)
       && (mesures.initialRange == null || ecart(c) <= mesures.initialRange)
       && !enfreint(caster, faitsDuSort(caster, [c], spell, catalogue, 'aChoisir'), gameTime, catalogue),
-    (_centre, c) => distanceDeCombat(scene, prev, c, catalogue),
+    (_centre, c) => distanceDeCombat(scene, prev, c, catalogue), catalogue,
   )[0];
 }
 
@@ -493,7 +493,7 @@ export const toucheDuLancer = (lancer: LancerDuSort, cible: Combatant, mres: Tou
 
 /** Le jet du lancer `res` au DR `sl` que subit la cible : celui auquel elle s’oppose. ADE3 34 l.65 ; CRB 067 l.482 */
 export const jetSubi = (res: CastResult, sl: number, cat: Catalogue): TestResult =>
-  (sl === res.sl ? castTestOf(res, cat) : bumpSL(castTestOf(res, cat), sl - res.sl, getTestPolicy(cat)));
+  (sl === res.sl ? castTestOf(res, cat) : bumpSL(castTestOf(res, cat), sl - res.sl, getTestPolicy(cat), cat));
 
 /** Joue les effets que le Sort `lancer` réserve aux structures (`SpellTarget.structures`) sur chaque structure, mur ou porte que
  *  la pose franchit, les faces de son arête qui sont sur la carte comprises, et abat celles qui s'effondrent. LRCC 23 l.195-197 */
@@ -503,7 +503,7 @@ export function toucherLesStructures(get: Get, set: SetFn, caster: Combatant, { 
   if (!flow || !battle || !scene) return [];
   const cible = (pos: Pt): boolean => zoneCovers({ tiles: cases, altitude: centre.altitude }, { pos }, scene, cat);
   const franchies = [...battle.combatants.filter((c) => isStructure(c) && !isOutOfAction(c, cat)), ...obstaclesNus(scene, cat)]
-    .filter((s) => (s.zoneTenue ? zonesEnJeu({ battle }).some((z) => z.id === s.id && z.tiles.some(cible)) : (s.structureEdge ? structureFaceCells(s).filter((pos) => inMapBounds(scene.dimensions, pos)) : [s.pos!]).every(cible)));
+    .filter((s) => (s.zoneTenue ? zonesEnJeu({ battle }, cat).some((z) => z.id === s.id && z.tiles.some(cible)) : (s.structureEdge ? structureFaceCells(s).filter((pos) => inMapBounds(scene.dimensions, pos)) : [s.pos!]).every(cible)));
   return franchies.flatMap((s) => {
     const lignes = runCastFlow(get, set, s, caster, flow, ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption, duree, ...(sourceSpell ? { sourceSpell } : {}) }));
     if (s.effondree) collapseStructure(get, set, s);

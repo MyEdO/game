@@ -53,13 +53,12 @@ import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { partyFullyMounted, type Allure } from '../engine/mountTravel';
 import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
-import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
 import { fenetreDuJeu } from './combatAuto';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort, menaceDe } from './compagnies';
@@ -100,13 +99,14 @@ import { artefactsDe } from '../engine/items/inventaire';
 import { itemLabel } from '../engine/items/don';
 import { estTenueParUnSiege } from './sieges';
 import { coqueDeDescente } from './etatDeLaDescente';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: IconId }
 
 /** Le mode `mode` en vue. PUR. */
-export function modeEnVue(mode: TravelMode): ModeEnVue {
-  return { id: mode, nom: garanti(travelModeLabels()[mode], mode, 'mode de voyage'), icone: travelModeIcon(mode) };
+export function modeEnVue(mode: TravelMode, cat: Catalogue = catalogueDuProcessus()): ModeEnVue {
+  return { id: mode, nom: garanti(travelModeLabels(cat)[mode], mode, 'mode de voyage'), icone: travelModeIcon(mode, cat) };
 }
 
 /** Un mode de voyage d'un trajet : son id et son nom, le verbe qui part (`geste`, sans cadence : la traversée prend la
@@ -250,8 +250,8 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
 function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, mode: TravelMode, passage: DevisDeTrajet['passage']): ClasseDuTrajet[] {
   const offre = passage?.offre;
   if (!offre || offre.couvert) return [];
-  const noms = vehicleTravel(mode, catalogueDu(s))?.classes ?? [];
-  return Object.keys(offre.tarif.price).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue, catalogueDu(s)) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
+  const cat = catalogueDu(s), noms = vehicleTravel(mode, cat)?.classes ?? [];
+  return Object.keys(offre.tarif.price).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, cat, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
     id, nom: garanti(noms.find((c) => c.id === id), id, 'classe de passage').label, prix: fromBrass(prix),
     geste: { verbe: 'partirEnVoyage', args: [route.id, mode, { classeId: id }] }, refus: refusDeDepart(s, route.id, mode, { classeId: id }),
   }));
@@ -269,7 +269,7 @@ const idDuMode = ({ mode, uid, rame, conduite: { allure, rythme } = {} }: Depart
 export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, ici: IdDeLieu): ModeDuTrajet[] {
   const cat = catalogueDu(s);
   const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
-  const offerts = [...modesDuTrajet(route.modes, !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions), vehicules).flatMap((mode) => {
+  const offerts = [...modesDuTrajet(route.modes, !!regle('voyage-allures', cat) && partyFullyMounted(s.party, s.possessions, cat), vehicules).flatMap((mode) => {
     const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
     const force = !mene && !s.tourDeCampagne && route.modes.includes(mode) ? rameAForcer(coqueDeDescente(s, route, mode, cat), cat) : undefined;
     return [...(mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite })), ...(force ? [{ mode, conduite: { rythme: force }, rame: true } satisfies DepartOffert] : [])];
@@ -287,7 +287,7 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
     const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
     return [{
       id: idDuMode(offert), conduite: opts ?? null,
-      mode: modeEnVue(mode), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null, aSoi: !!bateau,
+      mode: modeEnVue(mode, cat), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null, aSoi: !!bateau,
       geste: !marche.donne && sePrepare({ ...s, catalogue: cat }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici), opts] : [route.id, mode] }
         : marche.geste,
       refus: marche.refus,

@@ -150,7 +150,7 @@ export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'batt
  *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 052 l.29, l.33 ;
  *  Lustria 83 l.48, l.56 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
-  const zones = zonesEnJeu(etat);
+  const zones = zonesEnJeu(etat, catalogueDu(etat));
   const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;
   return { fumee: losBlockingTiles(zones, percees), porteeM: meteoDuLieu(etat).visibiliteM };
 }

@@ -1,6 +1,7 @@
 /**
  * LA COMPAGNIE JOUÉE (MyEdO/game#5474, L3f) : l'écran du lieu joue une autre compagnie (`fenetreChoisir('ecranDuLieu',
- * 'jouer', …)`), le groupe engagé rendu à la réserve de la compagnie qu'il quitte, sans que personne change de lieu ; une
+ * 'jouer', …)`), le groupe engagé rendu à la réserve de la compagnie qu'il quitte et les membres de celle-ci engagés d'office
+ * (MyEdO/game#5558), sans que personne change de lieu ; une
  * compagnie se forme au lieu du groupe, jamais en route ; un héros ne passe d'une compagnie à une autre qu'entre deux
  * compagnies au même lieu, la compagnie du groupe hors de la route (`refusDeChangerDeCompagnie`).
  *
@@ -95,19 +96,42 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   let A: IdDeCompagnie, B: IdDeCompagnie, C: IdDeCompagnie;
   beforeEach(() => ({ A, B, C } = ouvrir()));
 
-  it('le groupe engagé passe à la réserve de sa compagnie, sans logement ; la compagnie jouée devient celle du groupe, hors de la scène, l’écran sur son lieu', () => {
+  it('le groupe engagé passe à la réserve de sa compagnie, sans logement ; la compagnie jouée devient celle du groupe, ses membres engagés, hors de la scène, l’écran sur son lieu', () => {
     expect([g().party.map((h) => h.id), Object.keys(g().net.rangs).sort(), g().enSceneDepuis !== null, lieuEnVue(g())?.nom]).toEqual([['a1', 'a2'], ['a1', 'a2'], true, 'Bourg']);
     g().fenetreChoisir('ecranDuLieu', 'jouer', C);
     const s = g();
     expect(compagnieParId(s, A)?.reserve).toEqual([{ heros: expect.objectContaining({ id: 'a1' }), lieu: null }, { heros: expect.objectContaining({ id: 'a2' }), lieu: null }]);
-    expect([s.party, s.compagnieDuGroupe, s.net.rangs, s.enSceneDepuis, s.lieuOuvert, lieuEnVue(s)?.nom]).toEqual([[], C, {}, null, true, 'Hameau']);
+    expect([s.party.map((h) => h.id), s.compagnieDuGroupe, s.net.rangs, s.enSceneDepuis, s.lieuOuvert, lieuEnVue(s)?.nom]).toEqual([['c1'], C, { c1: 0 }, null, true, 'Hameau']);
     expect([compagnieParId(s, A)?.position, positionDuGroupe(s)]).toEqual([{ lieu: X }, { lieu: Y }]);
   });
 
-  it('« Explorer » entre dans la scène du lieu de la compagnie jouée, le groupe vide, et l’y tient depuis l’entrée', () => {
+  it('« Explorer » entre dans la scène du lieu de la compagnie jouée, ses membres en groupe, et l’y tient depuis l’entrée', () => {
     g().fenetreChoisir('ecranDuLieu', 'jouer', C);
     g().fenetreFermer('ecranDuLieu');
-    expect([g().scene?.id, g().party, g().lieuOuvert, g().enSceneDepuis, g().pendingCascade]).toEqual(['scene-hameau', [], false, g().gameTime, null]);
+    expect([g().scene?.id, g().party.map((h) => h.id), g().lieuOuvert, g().enSceneDepuis, g().pendingCascade]).toEqual(['scene-hameau', ['c1'], false, g().gameTime, null]);
+  });
+
+  it('un membre logé au lieu ne s’engage pas d’office ; la taille du groupe borne les autres, et qui part revient le premier (MyEdO/game#5558)', () => {
+    g().recruterLeHeros(engage('b2'), B);
+    g().recruterLeHeros(engage('b3'), B);
+    const loge = { noeud: { lieu: X }, depuis: g().gameTime };
+    banc.setState((s) => ({ tailleDuGroupe: 1, compagnies: s.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'b1' ? { ...m, lieu: loge } : m)) })) }));
+    g().fenetreChoisir('ecranDuLieu', 'jouer', B);
+    expect([g().party.map((h) => h.id), compagnieParId(g(), B)?.reserve.map((m) => m.heros.id)]).toEqual([['b2'], ['b1', 'b3']]);
+    banc.setState({ tailleDuGroupe: 2 });
+    g().fenetreChoisir('ecranDuLieu', 'jouer', A);
+    expect(g().party.map((h) => h.id)).toEqual(['a1', 'a2']);
+    g().fenetreChoisir('ecranDuLieu', 'jouer', B);
+    expect(g().party.map((h) => h.id)).toEqual(['b2', 'b3']);
+  });
+
+  it.each([
+    ['un navire que le groupe mène', { vessel: { uid: 'nef', vehicleId: 'cogue' } }, { motif: 'navireArme' }],
+    ['un site qu’il visite', { site: { lieu: X } }, { motif: 'siteDejaOuvert' }],
+  ] as const)('refuse %s : il ne suit pas une autre compagnie (MyEdO/game#5558)', (_cas, etat, refus) => {
+    banc.setState(etat as never);
+    g().fenetreChoisir('ecranDuLieu', 'jouer', C);
+    expect([g().compagnieDuGroupe, dernier()]).toEqual([A, refus]);
   });
 
   it('offre EXACTEMENT les compagnies autres que celle du groupe, celle hors des lieux refusée', () => {

@@ -219,7 +219,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('au complet du jeu (`compagniesAuPlus`), la réponse attend : son grief n’en compte aucune, et elle se lève la place faite (MyEdO/game#8005)', () => {
     const auPlus = (compagniesAuPlus: number) => ({ ...JEU, reglageDuTour: { ...REGLAGE, compagniesAuPlus } }) as JeuOuvert;
@@ -235,7 +235,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la Condition `grief` (MyEdO/game#7115) : fausse sans grief ; un objet grevé détenu la rend vraie à tout contexte, `detenu` à celui de la seule compagnie qui le détient, de l’IA comprise', () => {
     const o = lancer();
@@ -255,7 +255,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('l’objet change de compagnie : `grief-deplace`, et la réponse vise le nouveau détenteur où il se tient', () => {
     const o = lancer();
@@ -274,7 +274,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('hors de son territoire, le grief de l’or dort ; revenu dans la jungle, il réclame', () => {
     const o = lancer();
@@ -289,7 +289,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('l’auteur qui ne détient plus l’objet est poursuivi dans sa portée, pas hors d’elle ; dissous, il n’est réclamé en aucun lieu (MyEdO/game#7023)', () => {
     let o = lancer();
@@ -329,7 +329,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la réponse dont la cible a quitté sa portée marche vers son foyer et y rentre, avant tout oubli (MyEdO/game#7129 ; MyEdO/game#7224)', () => {
     const { o, vengeur } = reponseSansCible();
@@ -340,7 +340,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la réponse dont l’auteur est dissous et l’objet sans détenteur ne poursuit personne : elle rentre (MyEdO/game#7224)', () => {
     let o = lancer();
@@ -361,7 +361,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la réponse qui rentre sans repli ni abri tient : elle ne chasse pas (MyEdO/game#7224)', () => {
     const { o, vengeur } = reponseSansCible();
@@ -372,7 +372,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('vaincue, la réponse à la stèle (`releve`) est relevée une fois ; à 0 relève, ni l’or ni la stèle ne relèvent', () => {
     const relevees = (regles: Record<string, unknown>) => {
@@ -389,7 +389,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     };
     expect(relevees({}), 'la relève de la stèle, au site').toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES], [OBJETS.stele, RUINES]]);
     expect(relevees({ 'reponse-au-pillage-releves': 0 })).toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES]]);
-  }, 60_000);
+  });
 
   it('la réponse suit les voleurs : deux objets de la même poursuite, du même site, chez un même détenteur, lèvent une seule réponse, vaincue sans relève (MyEdO/game#7208)', () => {
     let o = lancer({}, CARTE, JEU_DE_L_OR);
@@ -408,7 +408,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('deux objets de la même poursuite chez deux détenteurs, ou de deux sites chez un même détenteur, lèvent deux réponses (MyEdO/game#7208)', () => {
     let o = lancer({}, CARTE, JEU_DE_L_OR);
@@ -435,7 +435,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la réponse se lève sans richesse de départ, la levée de la faction avec (Lustria 85 l.27 ; MyEdO/game#7208)', () => {
     let o = lancer({}, CARTE, JEU_RICHE);
@@ -453,7 +453,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse donnée (MyEdO/game#7770)', () => {
     const gardes: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
@@ -474,7 +474,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('un site que nulle puissance ne tient ni n’occupe : le grief naît sans lésée, rien ne se lève', () => {
     const o = lancer({}, { ...CARTE, regions: [{ id: JUNGLE, label: 'Jungle' }] });
@@ -487,7 +487,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('la sauvegarde garde les griefs ; une faction lésée inconnue ou une activité sans poursuite est refusée', () => {
     const o = lancer();
@@ -504,5 +504,5 @@ describe('les griefs (MyEdO/game#6501)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 });

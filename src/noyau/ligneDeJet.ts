@@ -356,7 +356,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
     ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
     ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].filter((s) => !imposee || s.sens === 'desavantage')
-      .reduce(avecSource, imposee ? cible : cibleSoutenue(cible, spec.soutien)), policy)),
+      .reduce(avecSource, imposee ? cible : cibleSoutenue(cible, spec.soutien)), policy, cat)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),

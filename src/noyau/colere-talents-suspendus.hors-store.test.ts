@@ -47,7 +47,7 @@ function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
   return { m, lignes };
 }
 
-const possede = (p: Combatant, id: string) => effectiveTalents(p).some((t) => t.talentId === id);
+const possede = (p: Combatant, id: string) => effectiveTalents(p).some((t) => t.id === id);
 const echeances = (p: Combatant) => (p.activeEffects ?? []).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null));
 
 describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 l.77, l.79)', () => {

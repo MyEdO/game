@@ -779,7 +779,7 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'cureCriticalWound': return !op.sequelle && !op.regeneration;
     case 'objetPerdu': return op.tirage === 'auHasard';
-    case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut));
+    case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut, cat));
     case 'damageArmour': return op.auHasard !== undefined;
     case 'oublierLeSort': return op.auHasard === true;
     case 'push': return op.direction === 'auHasard' || porteUnDe(op);

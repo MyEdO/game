@@ -30,7 +30,7 @@ export type Objet = { trappingId: string; spec?: string; qualities?: QualityInst
 export function partir(postes: Postes = {}, { actif = true, objets = [], savoir, avancees = [], talents = [], milieu = 'colline', regles = {}, ...route }: Partial<MapRoute> & { actif?: boolean; objets?: readonly Objet[]; savoir?: string; avancees?: readonly SkillInstance[]; talents?: readonly string[]; milieu?: string; regles?: Record<string, boolean> } = {}): void {
   const skills = [...avancees, ...(savoir ? [{ id: 'savoir', spec: savoir, characteristic: 'intelligence', advances: 1 } as SkillInstance] : [])];
   banc = ouvrirLeBanc({ catalogue: catalogueAvec(livreDeLaBete(), { regles: { 'voyage-en-pleine-nature': actif, 'voyage-etapes': true, ...regles } }), desFixes: true });
-  banc.setState({ party: ['h', 'k'].map((id) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), skills, talents: talents.map((talentId) => ({ talentId, times: 1 })), items: objets.map((objet, i) => ({ ...itemFromTrappingById(objet.trappingId, idsDeTest)!, ...objet, uid: `objet-${id}-${i}` })) })), gameTime: campaignStart() });
+  banc.setState({ party: ['h', 'k'].map((id) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), skills, talents: talents.map((talentId) => ({ id: talentId, times: 1 })), items: objets.map((objet, i) => ({ ...itemFromTrappingById(objet.trappingId, idsDeTest)!, ...objet, uid: `objet-${id}-${i}` })) })), gameTime: campaignStart() });
   get().chargerLeProjet({
     scenes: [
       ...['scene-pa', 'scene-pb'].map((id) => ({ ...emptyScene(id, 24, 16), id, label: id })),

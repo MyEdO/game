@@ -106,7 +106,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
 
   it('Acrobaties équestres tire dans toutes les directions', () => {
     selle('groupe', arc);
-    cavalier.talents = [{ talentId: 'acrobaties-equestres', times: 1 }];
+    cavalier.talents = [{ id: 'acrobaties-equestres', times: 1 }];
     epuiser();
     expect(ouverts()).toEqual(DIR8_ORDER);
   });
@@ -158,7 +158,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     /** Le couple attend, et seuls restent les adversaires `restent`. */
     const attendre = (camp: 'groupe' | 'ennemis', restent: Dir8[]) => {
       selle(camp, { ...pistolet('main'), uid: 'pistolet', qualities: [{ id: 'pistolet' }], loaded: true } as Weapon); // CRB 021 l.254
-      cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
+      cavalier.talents = [{ id: 'tir-rapide', times: 1 }];
       banc.setState((s) => {
         const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));
         const order = [...restent.map((d) => `cible-${d}`), cavalier.id, monture.id];

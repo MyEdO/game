@@ -4,14 +4,13 @@
  * Niveau de Carrière −1 (min 0).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { fromBrass } from '../engine/money';
 import { verserEnBourse } from './bourse.testkit';
 import { testScene } from '../scenes/scene.testkit';
-import { setRule, resetRule } from '../engine/policy';
 import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { interludeEnVue } from './interludeEnVue';
 
@@ -41,8 +40,6 @@ function openInterlude(heroId: string, left = 3, granted = left) {
 }
 
 describe('Faveurs (LDB 23 l.137-149, #509)', () => {
-  afterEach(() => { resetRule('faveur-rumeur-se-repand'); });
-
   it('grantFavor : crée une Faveur portée par le héros', () => {
     const heroId = setup();
     banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
@@ -170,7 +167,7 @@ describe('Faveurs (LDB 23 l.137-149, #509)', () => {
   });
 
   it('Rupture, règle maison désactivée (`faveur-rumeur-se-repand`) : le Niveau ne bouge pas', () => {
-    setRule('faveur-rumeur-se-repand', false);
+    banc.recomposer(catalogueDuBanc({ 'faveur-rumeur-se-repand': false }));
     const heroId = setup();
     banc.setState({ party: banc.getState().party.map((h) => (h.id === heroId ? { ...h, careerLevel: 2 } : h)) });
     banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');

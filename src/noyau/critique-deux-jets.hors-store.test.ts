@@ -69,7 +69,7 @@ const opsDeSauvagerie = (cat: Catalogue): GameOp[] => opsDuSort(entreeDe('spells
 /** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
 function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: Benit; lieu?: HitLocation; pb?: number }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const a = combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const a = combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ id: talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', camp: 'ennemis', pos: { x: 2, y: 1 } });
   if (opts.pb !== undefined) poserLesBlessures(c, { ...c.wounds, current: opts.pb });
   const { invocateur = a.id, absent } = opts.benit ?? {};

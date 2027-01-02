@@ -91,13 +91,13 @@ describe('Silence (ZI 49 l.34-46)', () => {
     }
   });
   it('la mèche prise de force suspend le Talent Chanceux de qui la porte, au fourreau compris', () => {
-    const talents = [{ talentId: 'chanceux', times: 1 }] as Combatant['talents'];
+    const talents = [{ id: 'chanceux', times: 1 }] as Combatant['talents'];
     const lame = (qualites: string[]) => {
       const c = porteur('h', 'groupe', 0, 'silence', { talents });
       poserLInventaire(c, [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }]);
       c.loadouts = [{ id: 'main' }, { id: 'autre', main: 'silence' }] as Combatant['loadouts'];
       recomputeLoadout(c);
-      return effectiveTalents(c, cat).some((x) => x.talentId === 'chanceux');
+      return effectiveTalents(c, cat).some((x) => x.id === 'chanceux');
     };
     expect([lame([]), lame(['meche-prise-de-force'])]).toEqual([true, false]);
   });

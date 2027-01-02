@@ -34,7 +34,7 @@ export const get = () => banc.getState();
 /** Un héros sans Sixième Sens, qui devance les filatures. */
 export const heros = (label: string, seed: number, careerId: string, speciesId = 'humains-reiklander') => {
   const h = createHero({ idNeuf: idsDeTest, speciesId, careerId, label, seed });
-  return { ...h, id: `h-${seed}`, talents: h.talents.filter((t) => t.talentId !== 'sixieme-sens') };
+  return { ...h, id: `h-${seed}`, talents: h.talents.filter((t) => t.id !== 'sixieme-sens') };
 };
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
 

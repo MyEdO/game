@@ -215,7 +215,7 @@ describe.each(COEURS)('le jet du porteur, cœur %s', (coeur) => {
     expect(sans).toBeUndefined();
     expect(String(avec![1]).padStart(2, '0')).toBe([...String(avec![0]).padStart(2, '0')].reverse().join(''));
   });
-  const DEFI = { talents: [{ talentId: 'defi-a-la-magie', times: 1 }] };
+  const DEFI = { talents: [{ id: 'defi-a-la-magie', times: 1 }] };
   it('Défi à la magie : le Test qu’un Sort impose s’inverse, un autre non (DPG 21 l.145)', () => {
     const oppose = (reste: Partial<Combatant>) => {
       const banc = auCombat(coeur, [ennemi('mage', 4, null), corps('h', 0, null, reste)], 82);
@@ -239,7 +239,7 @@ it('dissiper par Force Mentale : Valaya et le Défi à la magie y donnent l’Av
     return soldeAttendu(banc.getState(), { porteur: 'h', teste: { characteristic: 'force-mentale' }, contexte }, cibleDuTest(40));
   };
   const VALAYA = () => corps('h', 0, grave('relique', ['rune-maitresse-de-valaya']));
-  const DEFI = () => corps('h', 0, null, { talents: [{ talentId: 'defi-a-la-magie', times: 1 }] });
+  const DEFI = () => corps('h', 0, null, { talents: [{ id: 'defi-a-la-magie', times: 1 }] });
   expect([solde('dissipation', corps('h', 0, null)), solde('dissipation', VALAYA()), solde('dissipation', DEFI()), solde(undefined, VALAYA()), solde(undefined, DEFI())]).toEqual([0, 1, 1, 0, 0]);
 });
 

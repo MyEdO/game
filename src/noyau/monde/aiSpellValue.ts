@@ -838,14 +838,14 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche' | 'genre'>;
 
 /** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 96 l.110 */
-const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null): Combatant[] =>
-  [...new Set(centres.flatMap((centre) => (centre.pos ? combatantsWithinRadius(scene, centre.pos, centre.altitude, porteeEnCases(metres, echelleDe(scene)), combatants, (c) => !c.dead) : [centre])))];
+const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null, cat: Catalogue = catalogueDuProcessus()): Combatant[] =>
+  [...new Set(centres.flatMap((centre) => (centre.pos ? combatantsWithinRadius(scene, centre.pos, centre.altitude, porteeEnCases(metres, echelleDe(scene)), combatants, (c) => !c.dead, undefined, cat) : [centre])))];
 
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
-  if ('autourDe' in n.who) return dansLAire({ auteur: [auteur], cible: [cible], lesDeux: [cible, auteur] }[n.who.autourDe], n.who.radiusM, combatants, scene);
+  if ('autourDe' in n.who) return dansLAire({ auteur: [auteur], cible: [cible], lesDeux: [cible, auteur] }[n.who.autourDe], n.who.radiusM, combatants, scene, cat);
   if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));

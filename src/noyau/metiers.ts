@@ -29,7 +29,7 @@ export const recruteAuService = ({ offres }: Pick<ResolvedPlaceService, 'offres'
 /** L'établissement que tient l'entité `id` de la scène, s'il n'est pas fermé à la faction du groupe (`fermeALaFaction`). */
 export function etablissementTenu(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): ResolvedPlaceService | null {
   const tenu = s.scene?.entities.find((e) => e.id === id)?.etablissement?.id;
-  return (tenu !== undefined && servicesDuLieu(s).find((x) => x.id === tenu && !fermeALaFaction(x.acces ?? {}, conditionCtxDe(s)))) || null;
+  return (tenu !== undefined && servicesDuLieu(s).find((x) => x.id === tenu && !fermeALaFaction(x.acces ?? {}, conditionCtxDe(s), catalogueDu(s)))) || null;
 }
 
 /** Le métier du personnage `id` de la scène, au genre qu'il a ; `null` : rien ne le dit, sa tenue (`appearance.tenue`) n'étant qu'un habit. */

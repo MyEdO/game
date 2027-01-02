@@ -8,6 +8,8 @@ import type { bulleSchema, niveauDeDifficulteSchema } from '../data/schemas/defs
 import { ficheDEntite, sourceDeLaGraine, type Livre, type RecrueDuProfil, type SceneEntity } from '../noyau';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { apparenceDuCombattant } from './figurinesEnVue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Ce que le guide dit devant ce qu'il montre (`bulleSchema`). */
 export type Bulle = z.output<typeof bulleSchema>;
@@ -32,4 +34,4 @@ export interface Guide {
 }
 
 /** L'apparence de qui parle au joueur. */
-export const apparenceDuGuide = ({ qui }: Pick<Guide, 'qui'>) => apparenceDuCombattant(ficheDEntite(qui, () => undefined, sourceDeLaGraine));
+export const apparenceDuGuide = ({ qui }: Pick<Guide, 'qui'>, cat: Catalogue = catalogueDuProcessus()) => apparenceDuCombattant(ficheDEntite(qui, () => undefined, sourceDeLaGraine, undefined, cat), cat);

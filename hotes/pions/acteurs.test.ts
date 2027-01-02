@@ -2,19 +2,22 @@
 import { describe, expect, it } from 'vitest';
 import gardeRobe from '../../src/data/garde-robe.json';
 import { figurineDe, sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { boucheDuCanon } from '../kit/animation/acteur';
 import { aUneHampe, estVoute, gardeDe } from '../kit/animation/gardes';
 import { porter } from '../kit/animation/gestes';
 import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, longueurDuBras, phaseDe, portee, type Allure } from '../kit/animation/pose';
 import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
-import { enMainAuTir, tir, viser } from '../kit/animation/tirs';
+import { enMainAuTir, pointerLeCanon, tir, viser } from '../kit/animation/tirs';
 import { acteurDe } from './acteurs';
 import { chasseur } from './cinematiques/bancDesGestes';
 import { troupeDuRoi } from './cinematiques/troupeDuRoi';
 
 /** Les têtes au cou tranché, que leur dessin ne monte pas au-dessus du centre du visage. */
 const SANS_VISAGE = gardeRobe.filter((t) => t.kind === 'tete' && t.sommet === 0).map((t) => t.id);
-const acteurs = sectionsDeLaGalerie().flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence), decapite: SANS_VISAGE.some((id) => p.id.startsWith(`${id}-`)) }] : []));
-const aDeuxBras = acteurs.filter(({ corps }) => corps.bras);
+const acteursDe = (sections: ReturnType<typeof sectionsDeLaGalerie>) => sections.flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence), decapite: SANS_VISAGE.some((id) => p.id.startsWith(`${id}-`)) }] : []));
+const SECTIONS = sectionsDeLaGalerie(), acteurs = acteursDe(SECTIONS);
+/** Les corps à deux bras, sans la section des armes : un même homme y tient chacune. */
+const aDeuxBras = acteursDe(SECTIONS.filter((s) => s.id !== 'armes')).filter(({ corps }) => corps.bras);
 const loin = ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) => Math.hypot(c - a, d - b);
 /** Les ids de `liste` que `faux` retient. */
 const ids = <T extends { id: string }>(liste: readonly T[], faux: (a: T) => boolean) => liste.filter(faux).map((a) => a.id);
@@ -170,6 +173,15 @@ describe('les acteurs tournés de trois quarts', () => {
   it('gardent à part les pans d’un manteau ouvert, qui ne marchent pas avec leurs jambes', () => {
     const { pieces } = chasseur('epee').deCote!, tracesDe = (nom: RegExp) => pieces.filter((q) => nom.test(q.nom)).flatMap((q) => q.traces);
     expect([tracesDe(/^pan(-fond)?$/).length > 0, tracesDe(/^(jambe|tibia|pied)-/).filter((t) => t.pan)]).toEqual([true, []]);
+  });
+
+  it.each([-1, 1] as const)('le canon au lâcher pointe de sa bouche vers la cible dans le sens %i', (sens) => {
+    const corps = chasseur('pistolet'), cible = [108 * sens, -3] as const;
+    const { x, allure } = jouer(corps, 800, tir('poing', 800, { x: 0, sens, echelle: 1 }), { echelle: 1, versLaGauche: sens < 0, ...enMainAuTir('poing', 0) });
+    const place = { x, y: 0, echelle: 1 }, { bouche, pente } = pointerLeCanon(corps, place, allure, 'poing', cible);
+    const vise = viser(corps, allure, 'poing', 0, pente), angle = (vise.mains![1].angle ?? 0) + (vise.penche ?? 0);
+    expect(boucheDuCanon(corps, place, vise)).toEqual(bouche);
+    expect(Math.atan2(cible[1] - bouche[1], sens * (cible[0] - bouche[0]))).toBeCloseTo(angle - Math.PI / 2, 2);
   });
 
   it('tendent l’arc de la main du fond, la corde dans l’autre, et lèvent le tout vers leur cible', () => {

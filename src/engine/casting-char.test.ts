@@ -40,9 +40,9 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
   });
 
   it('lanceur ogre, hors du Domaine de la Gueule : Langue (Magick) sur Endurance (ADE II 13 l.15)', () => {
-    const ogre = mk({ skills: [langue('intelligence')], traits: [{ id: 'ogre' }], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const ogre = mk({ skills: [langue('intelligence')], traits: [{ id: 'ogre' }], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(castingValue(ogre, incantationArcane())).toBe(40);
-    expect(castingValue(mk({ skills: [langue('intelligence')], talents: [{ talentId: 'magie-des-arcanes', spec: 'gueule', times: 1 }] }), incantationArcane())).toBe(30);
+    expect(castingValue(mk({ skills: [langue('intelligence')], talents: [{ id: 'magie-des-arcanes', spec: 'gueule', times: 1 }] }), incantationArcane())).toBe(30);
   });
 });
 

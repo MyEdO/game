@@ -224,7 +224,7 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
     expect(c.wounds.max).toBe(15);
     expect([valeur(c, 'focalisation', 'bete'), valeur(c, 'calme'), valeur(c, 'esquive'), valeur(c, 'intuition'), valeur(c, 'langue', 'magick'), valeur(c, 'corps-a-corps', 'base'), valeur(c, 'perception')])
       .toEqual([50, 50, 45, 50, 45, 45, 50]);
-    expect(c.talents.map((t) => t.talentId)).toEqual(expect.arrayContaining(['diction-instinctive', 'magie-des-arcanes', 'magie-mineure', 'seconde-vue']));
+    expect(c.talents.map((t) => t.id)).toEqual(expect.arrayContaining(['diction-instinctive', 'magie-des-arcanes', 'magie-mineure', 'seconde-vue']));
     expect(indice(c, 'cornes')).toBe(7);
   });
 
@@ -347,7 +347,7 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
     expect([indice(c, 'arme'), indice(c, 'morsure')]).toEqual([10, 9]);
     expect(c.traits!.filter((t) => t.id === 'armure' || t.id === 'taille').map((t) => [t.id, t.value ?? t.arg])).toEqual([['armure', 3], ['taille', 'enorme']]);
     expect(c.traits!.map((t) => t.id)).toEqual(expect.arrayContaining(['resistance-a-la-magie', 'vision-nocturne', 'insensible-a-la-douleur']));
-    expect(c.talents.map((t) => t.talentId).sort()).toEqual(['bon-marcheur', 'nomade']);
+    expect(c.talents.map((t) => t.id).sort()).toEqual(['bon-marcheur', 'nomade']);
   });
 
   it('Troll + Troll des rivières + Sorcière = Grua Gribbleback (TT 10 l.319-335)', () => {
@@ -384,7 +384,7 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
 
 describe('gabarit de créature — option à Talents et variante de cœur (TOS 17 l.93-119 ; CCF 06)', () => {
   const chevalier = (options: string[], sous: typeof cat) => spawnEnemy({ ref: GOR.id, gabarits: fixtures([{ id: 'chevalier-de-test', choix: { options } }]) }, 'gor-1', undefined, sourceDeLaGraine, undefined, sous);
-  const relever = (c: Combatant) => [c.characteristics.force, c.characteristics.endurance, c.talents.map((t) => t.talentId)];
+  const relever = (c: Combatant) => [c.characteristics.force, c.characteristics.endurance, c.talents.map((t) => t.id)];
 
   it('le Talent de l’option naît avec elle, et seulement prise', () => {
     expect(relever(chevalier([], cat))).toEqual([45, 50, ['vigilance']]);
@@ -543,7 +543,7 @@ describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
   });
 
   it('la note « swap » pose un Talent facultatif (SYL 19 l.39)', () => {
-    const talents = (optionals?: Parameters<typeof spawnEnemy>[4]) => spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, sourceDeLaGraine, optionals, cat).talents!.map((t) => t.talentId);
+    const talents = (optionals?: Parameters<typeof spawnEnemy>[4]) => spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, sourceDeLaGraine, optionals, cat).talents!.map((t) => t.id);
     const sans = talents();
     expect(talents({ optionals: [{ note: 'swap', label: 'Sixième sens', remove: [], grant: [], ajouteTalents: [{ id: 'sixieme-sens' }] }] })).toEqual([...sans, 'sixieme-sens']);
   });
@@ -592,7 +592,7 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
 
   it('l’option qui ouvre un second Domaine en donne le Talent et les Sorts, en plus ; pas deux fois le même', () => {
     const c = spawnEnemy({ ref: NOTRE.id, gabarits: gabarit('bete', ['second-domaine']) }, 'n', undefined, sourceDeLaGraine, undefined, reserve);
-    expect(c.talents.filter((x) => x.talentId === 'magie-des-arcanes').map((x) => x.spec)).toEqual(['bete', 'feu']);
+    expect(c.talents.filter((x) => x.id === 'magie-des-arcanes').map((x) => x.spec)).toEqual(['bete', 'feu']);
     const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domain?.id);
     expect([c.spells!.length, domaines.filter((x) => x === 'feu').length]).toEqual([3, 1]);
     expect(refus(NOTRE.id, 'feu', ['second-domaine'])).toBe(1);

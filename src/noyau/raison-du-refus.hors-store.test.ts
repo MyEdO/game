@@ -2,6 +2,8 @@
  * Un refus de tentative est une raison typée (`RaisonDuRefus`) produite à sa source, portée au journal par l'entrée
  * `refus` et rédigée par la table unique `humanizeRefus`. LDB 09 l.30 ; #6719
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -23,7 +25,6 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep } from './bandes';
 import { monoStep } from './rollSeam';
 import { rollStep } from './jetMonte';
-import { combatStakeRef } from '../data';
 import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
 import { attackPlan } from './combat/resolution';
 import { firedAttackBlock } from './combat/environnement';
@@ -569,7 +570,7 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
     banc.setState({ party: [], journal: [], pendingCascade: null, battle: null });
     const refus = refusNePeutTenter(ko, { skill: { id: 'ragot' } });
     const step = monoStep({
-      id: 'mono', kind: MONO, label: t('mf.rechercheActive'), actor: ko, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot'),
+      id: 'mono', kind: MONO, label: t('mf.rechercheActive'), actor: ko, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot', undefined, catalogueDuProcessus()),
       ligne: { test: { skill: { id: 'ragot' } }, refus },
     })!;
     const avant = banc.getState().journal.length;

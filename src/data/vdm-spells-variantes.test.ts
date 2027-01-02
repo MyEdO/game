@@ -43,7 +43,7 @@ const sorcier = (): Combatant =>
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'focalisation', characteristic: 'force-mentale', spec: 'mort', advances: 30 }, { id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 30 }],
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'mort', times: 1 }],
   }));
 
 describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais par le livre)', () => {

@@ -128,7 +128,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
 
   it('anneau : les Traits, les Talents et le DR de sa fiche', () => {
     const b = partie(heros([instance('anneau-du-banc', 'o', [{ id: 'lunaire' }], { equipped: true })]));
-    const lu = () => [(porteur(b).traits ?? []).some((t) => t.id === 'spectral'), effectiveTalents(porteur(b), cat).some((x) => x.talentId === 'sixieme-sens'), skillDRBonus(porteur(b), { id: 'perception' }, undefined, cat)];
+    const lu = () => [(porteur(b).traits ?? []).some((t) => t.id === 'spectral'), effectiveTalents(porteur(b), cat).some((x) => x.id === 'sixieme-sens'), skillDRBonus(porteur(b), { id: 'perception' }, undefined, cat)];
     expect(lu()).toEqual([false, false, 0]);
     b.setState({ gameTime: MINUIT });
     expect(lu()).toEqual([true, true, 1]);
@@ -204,7 +204,7 @@ describe('les exigences d’un dieu, 32 jours de suite', () => {
     expect(b.getState().party[1].items![0].magieEndormie?.id).toBe('devote');
   });
   it('un prêtre de ce dieu : depuis son dernier Péché', () => {
-    const b = partie(heros([benie()], { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }));
+    const b = partie(heros([benie()], { talents: [{ id: 'beni', spec: 'sigmar', times: 1 }] as never }));
     expect(dort(b)).toBeUndefined();
     b.setState({ gameTime: MIDI + 20 * JOUR });
     applyEffects(b.getState, b.setState, [{ type: 'giveSin', heroId: 'h', amount: 1 }] as never);

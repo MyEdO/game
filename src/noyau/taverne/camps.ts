@@ -17,6 +17,8 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDeCompte, entreeDeGeste, type EntreeDuJournal } from '../../engine/journal';
 import { CAMP_OPPONENT, CAMP_PLAYER, type TavernPayload, tavernSides } from './partie';
 import { TAVERN_SIDE_KIND } from './genres';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /* ── LES CAMPS ASYMÉTRIQUES (Alvatafl, `NADJ 56 l.7-10`) ───────────────────────────────────────
  * « Le total obtenu par le joueur elfe indique combien de pièces naines sont prises ce tour. Le total
@@ -67,7 +69,7 @@ export function sidesOf(game: TavernGame, p: TavernPayload): { mien: SequenceSid
 }
 
 /** RÉDUCTEUR DE CLÔTURE d'une manche à camps asymétriques (`NADJ 56 l.7-10`). */
-export function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): SequenceVerdict<TavernPayload> {
+export function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame, cat: Catalogue = catalogueDuProcessus()): SequenceVerdict<TavernPayload> {
   const { seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const camps = sidesOf(game, p);
@@ -83,11 +85,11 @@ export function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGam
       log: [entreeDeGeste({ id: challenger.id, nom: nomDe(challenger) }, { verbe: 'menerLeCamp', camp: { id: elu.id, nom: elu.label } })],
     };
   }
-  const jets = tavernSides(ctx);
+  const jets = tavernSides(ctx, cat);
   if (!jets) return { suite: 'fin', issue: 'egalite' };
   const { mien, sien } = camps;
   const total = (tr: TestResult, acteur: Combatant | undefined, nue?: number): number =>
-    roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, nue);
+    roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, nue, cat);
   const prise = (t2: number, side: SequenceSide): number => Math.max(0, Math.ceil(t2 / Math.max(1, side.div)));
   const cumuls = {
     [CAMP_PLAYER]: (seq.cumuls[CAMP_PLAYER] ?? 0) + prise(total(jets.joueur, jets.acteurDuJoueur), mien),

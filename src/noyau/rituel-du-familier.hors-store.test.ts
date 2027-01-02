@@ -56,8 +56,8 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
   ];
   h.talents = [
-    ...h.talents, ...domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })),
-    ...(o.chaos ? [{ talentId: 'magie-du-chaos', spec: o.chaos, times: 1 }] : []),
+    ...h.talents, ...domaines.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 })),
+    ...(o.chaos ? [{ id: 'magie-du-chaos', spec: o.chaos, times: 1 }] : []),
   ];
   h.spells = o.sorts ?? [RITUEL];
   poserLInventaire(h, (o.objets ?? [OBJET]).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) })));
@@ -140,7 +140,7 @@ describe('du lancement à la bête née (VDM 12 l.137-173)', () => {
     const ne = aboutir(b);
     expect(estNeeEnPersonnage(ne)).toBe(true);
     expect(ne).toMatchObject({ ref: { id: categorie }, ownerId: mage(b).id, learnedTraits: ['vol'], valeursDesTraitsAppris: { vol: 20 } });
-    expect(ne.corps!.talents!.map((x) => x.talentId)).toContain('empreint-d-aqshy');
+    expect(ne.corps!.talents!.map((x) => x.id)).toContain('empreint-d-aqshy');
     expect([echecs(b), mage(b).focus, incantationEnCours(b.getState())]).toEqual([0, undefined, null]);
   });
 });

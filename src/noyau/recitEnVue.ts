@@ -37,7 +37,7 @@ export function recitEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalogu
   return {
     issue: r.then ? 'embuscade' : arrive ? 'arrivee' : r.status === 'interrupted' ? 'interruption' : 'arret',
     depart: r.depart, arrivee: r.arrivee, route: r.route, de: nom(r.depart), vers: nom(r.arrivee),
-    mode: modeEnVue(r.mode),
+    mode: modeEnVue(r.mode, cat),
     distance: distanceDeRoute(r.km, enMer),
     reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), enMer),
     dureeMin: r.dureeMin ?? null,

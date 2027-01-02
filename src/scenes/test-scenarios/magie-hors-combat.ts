@@ -39,7 +39,7 @@ export const scenario: TestScenario = {
 };
 
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [wiz, priest] = groupeDeScenario(idNeuf, 'sorcier', 'pretre');
+  const [wiz, priest] = groupeDeScenario(idNeuf, ['sorcier', 'pretre'], cat);
   // Sorcier : ajoute un Sort d'Arcane FOCALISABLE (les sorts pré-tirés Fléchette/Choc sont de la
   // Magie mineure, NON focalisable) pour exercer le bouton « Focaliser » hors combat.
   if (!wiz.spells?.includes('armure-aethyrique')) wiz.spells = ['armure-aethyrique', ...(wiz.spells ?? [])];

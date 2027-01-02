@@ -168,7 +168,7 @@ describe('Les portes jumelles (TOS 28 l.27-33)', () => {
 describe('La frappe à la ronde (TOS 28 l.73)', () => {
   poserLesSorts(...SORTS);
   it('la cible frappe chacun de ses voisins, amis compris, elle exceptée, ses dons tus jusqu’au bout', () => {
-    const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95 }, talents: [{ talentId: 'coup-puissant', times: 1 }],
+    const { banc, acteur } = ouvrir({ characteristics: { 'capacite-de-combat': 95 }, talents: [{ id: 'coup-puissant', times: 1 }],
       weapons: [{ uid: 'epee', label: 'Épée', type: 'melee', damage: { flat: 6, plusBF: false }, qualities: [] }] }, [temoin('ami', 10), temoin('autre', 9, 7), temoin('loin', 14)]);
     deDeCombat(11);
     incanterEnCombat(banc, SPASME, { jusqua: 'jetDAttaque' });

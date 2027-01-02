@@ -82,7 +82,7 @@ describe('lecteurs-de-porte-guard', () => {
       .filter((l) => !l.auDeclarant && !(l.file === SCENE && eprouves.has(l.symbole) && statiques.has(l.symbole)))
       .map((l) => `${l.file}:${l.line} (${l.symbole}) lit \`WallSeg.${l.field}\` — passe par \`porteEnJeu\` (jeu) ou \`porteAuteur\`/\`secretAuteur\` (document), ${SCENE}`);
     expect(fautes).toEqual([]);
-  }, 150_000);
+  });
 
   it('contrat positif : les lecteurs admis sont les deux prédicats auteur et la validation du schéma', () => {
     const admis = lectures().filter((l) => l.file === SCENE || l.auDeclarant).map((l) => `${l.file} @${l.symbole}.${l.field}`);
@@ -96,5 +96,5 @@ describe('lecteurs-de-porte-guard', () => {
       expect(predicatsEprouves().has(p), `${p} non éprouvé par ${TEST_DES_PREDICATS}`).toBe(true);
       expect(lecturesStatiques().has(p), `${p} n’est plus une lecture statique`).toBe(true);
     }
-  }, 150_000);
+  });
 });

@@ -1,6 +1,5 @@
 /**
- * LA NUIT DU GROUPE AU MONDE SOUS LE TOUR DE CAMPAGNE (MyEdO/game#7163 ; plan `docs/plans/2026-12-03-tour-de-campagne.md`
- * § 3.15, « La nuit ») : dans un jeu à tour, le groupe engagé posé à un lieu dort à chaque aube franchie en dormeur
+ * LA NUIT DU GROUPE AU MONDE SOUS LE TOUR DE CAMPAGNE (MyEdO/game#7163) : dans un jeu à tour, le groupe engagé posé à un lieu dort à chaque aube franchie en dormeur
  * (`nuitDuDormeur`, LDB 18 l.294), sa dernière aube dormie en `lastNightDay` : des tours d'un jour ne lui laissent
  * aucun Exténué de privation de sommeil (LDB 16 l.92, règle maison `voyage-privation-de-sommeil`). Hors jeu à tour, le
  * même temps passé sans repos garde la privation.

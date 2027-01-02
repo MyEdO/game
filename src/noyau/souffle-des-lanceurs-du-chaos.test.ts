@@ -36,7 +36,7 @@ function souffler(coeur: Coeur, talent: Omit<TalentInstance, 'times'>, sort = AV
   const spell = garanti(entreeDe('spells', sort.id, cat), sort.id, 'sort');
   return souffleDuSort(caster, spell, garanti(spell.breathAttack, sort.id, 'Souffle du Sort'), {}, cat);
 }
-const chaos = (spec?: string) => ({ talentId: 'magie-du-chaos', ...(spec ? { spec } : {}) });
+const chaos = (spec?: string) => ({ id: 'magie-du-chaos', ...(spec ? { spec } : {}) });
 
 describe('un lanceur de Magie du Chaos (LDB 47 l.505 ; CRB 070 l.445-453)', () => {
   it.each([
@@ -55,7 +55,7 @@ describe('un lanceur de Magie du Chaos (LDB 47 l.505 ; CRB 070 l.445-453)', () =
 
 describe('un Domaine des Arcanes garde son Type et ses Dégâts, table ou non', () => {
   it.each([HORS_TABLE, DE_FEU].map((d) => [d.id, d.arcane!.id] as const))('4e, %s : %s', (spec, type) => {
-    const talent = { talentId: 'magie-des-arcanes', spec };
+    const talent = { id: 'magie-des-arcanes', spec };
     expect(souffler('4e', talent).type).toBe(type);
     expect(souffler('4e', talent)).toEqual(souffler('4e', talent, SANS));
   });

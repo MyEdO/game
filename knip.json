@@ -33,7 +33,7 @@
     "hotes/godot/asset/{couches,epingles,etatsDuGabarit,gabarit,importer,manifesteDeBase,modeles,release,silhouettes,son,texture,transfert}.ts!",
     "hotes/godot/asset/evaluateur/{candidatsDAppui,chargement,echantillonnage,evaluer,gabarit,grilleDesAppuis,ranger,temoin}.ts!",
     "hotes/godot/asset/evaluateur/gardes/{etirement,poids,silhouettes}.ts!",
-    "hotes/ancien/editeur/page.ts!",
+    "scripts/web/editeur.ts!",
     "hotes/pions/compendium/page.ts!",
     "hotes/pions/{animation,cinematiques,galerie,galerieDesDecors,plancheDuKit}.ts!",
     "src/scenes/villes/interieurs.ts!"

@@ -325,7 +325,7 @@ export function jetNaturelDIncantation(
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible, rituel: p.rituel }, cat);
-  const vents = ventsAnnonces(ventsDuLancement(s, p), lanceur, spell, jete);
+  const vents = ventsAnnonces(ventsDuLancement(s, p), lanceur, spell, jete, cat);
   const soutien = soutienDeLIncantation(s, lanceur, spell, cat);
   const missile = p.missile && !sansCible;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
@@ -459,7 +459,7 @@ function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellDa
     return actifs < valeurSansTirage(plusieursExemplaires, caster, catalogueDu(s)) ? null : { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } };
   }
   if (!castInfoIsPrayer(spell) && coeurDeLaPartie(catalogueDu(s)) === '5e') return null;
-  return isSpellActive(spell.id, caster.id, porteursDeSorts(s), zonesEnJeu(s), catalogueDu(s)) ? { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } : null;
+  return isSpellActive(spell.id, caster.id, porteursDeSorts(s), zonesEnJeu(s, catalogueDu(s)), catalogueDu(s)) ? { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } : null;
 }
 
 /** Le sort élu de l'action d'incantation de `active` (`selectedSpellId`, `selectedSupportUid`), tel que son lancement le joue. */
@@ -724,7 +724,7 @@ function etapeDesVents(get: Get, lanceur: Combatant, pc: IncantationDue): BuiltC
 }
 
 /** Les zones en jeu du Sort `spellId` de `casterId`. */
-export const zonesDuLancer = (battle: BattleState | null, { spellId, casterId }: PendingZoneADeplacer): BattleZone[] => zonesEnJeu({ battle }).filter((z) => isFromSpell(z, spellId, casterId));
+export const zonesDuLancer = (battle: BattleState | null, { spellId, casterId }: PendingZoneADeplacer, cat: Catalogue = catalogueDuProcessus()): BattleZone[] => zonesEnJeu({ battle }, cat).filter((z) => isFromSpell(z, spellId, casterId));
 
 /** Le choix `choisi` que le lanceur fait pour le sort en attente, son effet ou la forme de son arme, passe-t-il la porte d'infraction ? `geste` le
  *  refait. LDB 40 l.25-31 ; LDB 41 l.76 */
@@ -744,7 +744,7 @@ export function occupantsVises(
   // `excludesCaster` (`SpellTarget` kind:'area', `src/engine/spellRange.ts`) : le lanceur n'est pas
   // compté parmi les combattants touchés par sa propre Zone d'Effet.
   const excludesCaster = spell.target?.kind === 'area' && spell.target.excludesCaster === true;
-  const admis = (c: Combatant): boolean => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat) || (spell.target?.kind === 'area' && !!spell.target.inconscients && hasCondition(c, COND.inconscient)));
+  const admis = (c: Combatant): boolean => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat) || (spell.target?.kind === 'area' && !!spell.target.inconscients && hasCondition(c, COND.inconscient, cat)));
   const abrites = zonesDuSort(spell, caster, cat).some((z) => z.abri);
   const { centre, cases } = pose;
   const visee = choixDeCiblesRetenu(choixDeCiblesDuSort(spell.target), choixDeCibles)?.auCentre ? { centre, cases: cases.filter((c) => memeCase(c, centre)) } : pose;
@@ -787,7 +787,7 @@ export function visesAutourDuLanceur(s: JeuAvecCatalogue, caster: Combatant, spe
 export function sortsDissipables(s: JeuAvecCatalogue): DispellableSpell[] {
   const cat = catalogueDu(s);
   const presents = [...porteursDeSorts(s), ...(s.battle ? [] : invocationsEnScene(s))];
-  return dispellableSpellsOn(presents, zonesEnJeu(s), ({ spellId, casterId }) => {
+  return dispellableSpellsOn(presents, zonesEnJeu(s, cat), ({ spellId, casterId }) => {
     const sort = resolveSpell(spellId, cat);
     const lanceur = presents.find((c) => c.id === casterId);
     return sort && lanceur && !castInfoIsPrayer(sort) ? niSansFocalisation(sort, lanceur, magieDuLieu(s, lanceur), cat) : undefined;

@@ -150,7 +150,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     if (refus) return void refuserGeste(get, set, refus);
     const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
     const heroStart = target.entities.find((e) => e.kind === 'heroStart');
-    const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
+    const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target, get().catalogue);
     // Orientation d'ENTRÉE : authorée SEULEMENT si on spawne réellement au heroStart (ni `pos` forcé
     // ni point d'entrée nommé) ; sinon vers le CONTENU de la NOUVELLE carte (le cap hérité de
     // l'ancienne scène n'a aucun sens ici — en POV il peut regarder le vide hors-carte).
@@ -212,7 +212,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
-    const meneur = meneurDuMonde(get());
+    const meneur = meneurDuMonde(get(), get().catalogue);
     if (meneur) emettreLeDeplacement(get, set, meneur);
     if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
     bus.emit(EVT.SCENE_DIRTY);
@@ -232,7 +232,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const s = get();
     const scene = registerScene(authored, s.catalogue);
     const start = scene.entities.find((e) => e.kind === 'heroStart');
-    const pos = startOf(scene) ?? findFreeTile(scene);
+    const pos = startOf(scene) ?? findFreeTile(scene, s.catalogue);
     // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
     // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), le
     // tour de campagne et l'archive de ses faits (`faitsDuTour`), les réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la
@@ -247,7 +247,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
     const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
     const debut = campaignStart(s.catalogue);
-    const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure));
+    const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure), s.catalogue);
     set({
       ...neuf,
       enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,

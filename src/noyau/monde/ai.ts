@@ -60,6 +60,7 @@ import {
   proposerLeBut,
 } from './ai/propositions';
 import { restrict } from './ai/valeurs';
+import { catalogueDu } from '../../engine/catalogueDu';
 
 /** Choisit l'action d'un ennemi pour son tour. Pure et déterministe. */
 export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisionNotee(input).action;
@@ -92,7 +93,7 @@ function choisir(ia: Choix): DecisionDeLIA {
   const jouables = ia.candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && !input.cibleInterdite?.(c.targetId)
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
-  const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, ia.spells, hasAutoClimb(enemy, input.catalogue))) : jouables;
+  const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, ia.spells, hasAutoClimb(enemy, catalogueDu(input)))) : jouables;
   compterLesAppuis(ia, permis);
   compterLesPerils(ia);
   tracerLeClassement(ia.candidates);

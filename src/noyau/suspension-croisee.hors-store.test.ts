@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/scene.testkit';
@@ -15,7 +15,6 @@ import type { CascadeStep } from './pendings/cascade';
 import { scenePlanDefects } from './planDefects';
 import { buildScene } from './mapSpec';
 import { patchWall } from './sceneEdit/murs';
-import { resetRule, setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { emptyScene } from './monde/sceneNeuve';
@@ -246,15 +245,11 @@ describe('combat : l’allège et la hauteur descendue en se suspendant se paien
   });
 
   it('mode `libre` : la suspension ne coûte rien de plus que le pas et l’allège', () => {
-    setRule('fenetre-suspension', 'libre');
-    try {
-      setup();
-      g().franchirLArete(rue, 'chute');
-      avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
-      drainerChutes();
-      expect(g().battle!.movementUsed).toBe(2);
-    } finally {
-      resetRule('fenetre-suspension');
-    }
+    banc.recomposer(catalogueDuBanc({ 'fenetre-suspension': 'libre' }));
+    setup();
+    g().franchirLArete(rue, 'chute');
+    avanceEtapeCascade(g, undefined, () => 'suspendreSauter');
+    drainerChutes();
+    expect(g().battle!.movementUsed).toBe(2);
   });
 });

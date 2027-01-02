@@ -47,7 +47,7 @@ function createur(id: string, { savant = true, artisan = true } = {}): Combatant
       ...(savant ? [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence' as const, advances: avances('intelligence') }] : []),
       ...(artisan ? [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite' as const, advances: avances('dexterite') }] : []),
     ],
-    talents: savant ? [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] : [],
+    talents: savant ? [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] : [],
   };
 }
 

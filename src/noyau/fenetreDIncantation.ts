@@ -395,7 +395,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const ni = res?.niRequired ?? castingNumberOf(sort, magieDuLieu(s, lanceur), pc.rituel?.niMods, lanceur, cat) ?? null;
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
-  const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
+  const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res), undefined, undefined, cat).success } : null;
   // Un jet que sa garde fait manquer ne se lit plus (`gardesDuTest.manqueePar`). VDM 75 l.211
   const apercu = castInfo(sort).sansTest || res?.sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
   const auLancement = choixDuLancement(sortARegler(pc, cat)?.effects);
@@ -504,8 +504,8 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellData): IssueDuLance
   const res = pc?.result;
   if (!pc || !res) return null;
   if (res.dispelled || (res.cast && contreSortAttendu(s, pc).length > 0)) return null;
-  const jet = issueDuJetDIncantation(sort, res);
-  const critique = incantationCritique(res, sort, s.catalogue);
+  const jet = issueDuJetDIncantation(sort, res, undefined, catalogueDu(s));
+  const critique = incantationCritique(res, sort, catalogueDu(s));
   const cible = actorIn(s, pc.targetId);
   switch (jet.genre) {
     case 'lance': return pc.missile && res.issue && cible

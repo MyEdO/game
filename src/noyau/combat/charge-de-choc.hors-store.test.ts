@@ -134,7 +134,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
 
   it.each<[string, string, [number, boolean, number]]>([['héros', 'renoncer', [1, false, 0]], ['héros', 'persister', [1, true, 2]], ['machine', '', [0, false, 0]]])('renverser une protégée est l’acte du cavalier : %s, %s (LDB 40 l.25-31)', (qui, choix, attendu) => {
     const id = charge();
-    vif(id).talents = [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never;
+    vif(id).talents = [{ id: 'beni', spec: 'sigmar', times: 1 }] as never;
     vif('a').groups = ['nain'];
     rate('a');
     const portes = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'infraction').length;

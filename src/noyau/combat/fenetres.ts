@@ -234,10 +234,10 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');
         const pause = garanti(get().pendingRoundStart, heroId, 'pause de début de Round');
-        const free = freeActFirst(hero, pause);
+        const free = freeActFirst(hero, pause, get().catalogue);
         const places = [...(pause.places ?? []).filter((id) => id !== heroId), heroId];
         const order = [heroId, ...battle.order.filter((id) => id !== heroId)];
-        const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(canStrikeFirst(hero.weapons) ? { rapide: true as const } : {}) });
+        const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(canStrikeFirst(hero.weapons, get().catalogue) ? { rapide: true as const } : {}) });
         const promouvoir = () => set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [ordre]) }, pendingRoundStart: { ...pause, places } });
         if (free) promouvoir();
         else depenserLaChance(hero, get, set, (depense) => { promouvoir(); depense(); });
@@ -542,7 +542,7 @@ function reglagesDeLEtape(get: Get, set: Set) {
       const e = pc?.participants[pc.cursor];
       const attaquant = e?.id === garanti(pid, 'cascade', 'étape de la manœuvre') ? inBattleId(get().battle, e.actorId) : undefined;
       if (!pc || !e || !attaquant) return;
-      const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
+      const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant, get().catalogue)));
       const { attaque, cible, passe } = e.meta ?? {};
       const etape = etapeDeManoeuvre(get, attaquant, { attaque: garanti(attaque, e.id, 'manœuvre'), ...(typeof cible === 'string' ? { cible } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
       if (etape) poserLaCourante(get, set, etape);

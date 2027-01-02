@@ -172,9 +172,9 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   const AVANT = 3;
   for (const [cas, poser] of [
     ['attaquant sans Renversement', () => {}],
-    ['attaquant à Renversement (LDB 10)', (_h: Combatant, e: Combatant) => { e.talents = [...e.talents, { talentId: 'renversement', times: 1 }]; }],
+    ['attaquant à Renversement (LDB 10)', (_h: Combatant, e: Combatant) => { e.talents = [...e.talents, { id: 'renversement', times: 1 }]; }],
     ['héros Porte-Bouclier paré au Bouclier (LDB 10 l.968)', (h: Combatant) => {
-      h.talents = [...h.talents, { talentId: 'porte-bouclier', times: 1 }];
+      h.talents = [...h.talents, { id: 'porte-bouclier', times: 1 }];
       h.weapons = [weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, findTrappingById)!)];
     }],
   ] as const) it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
@@ -222,7 +222,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
 function deuxHerosBlindes() {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
-  E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
+  E.talents = [...E.talents, { id: 'diction-instinctive', times: 1 }];
   for (const c of [H, T!]) blinde(c);
   return { banc, H, E, T: T! };
 }
@@ -351,7 +351,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
 
   it('le Test qu’un Sort à Dégâts pose avant son Critique létal (LDB 46 l.30)', () => {
     const { banc, H, E } = casque(6);
-    E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
+    E.talents = [...E.talents, { id: 'diction-instinctive', times: 1 }];
     const avant = etatDuPorteur(H);
     const sonne = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] } };
     const sort = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [

@@ -57,7 +57,7 @@ export function optionsDuLancement(
   if (sort.famille === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   const domaine = domaineDuLancement(lanceur, sort, cat);
   const regissant = domaineQuiRegit(lanceur, sort, cat);
-  const talents = [...new Set(effectiveTalents(lanceur, cat).filter((t) => (t.times ?? 1) >= 1).map((t) => t.talentId))];
+  const talents = [...new Set(effectiveTalents(lanceur, cat).filter((t) => (t.times ?? 1) >= 1).map((t) => t.id))];
   const porteurs = [
     { porteur: `spells:${sort.id}` as const, source: { kind: 'sort', id: sort.id } as const, groupes: [...sort.surincantation ?? [], ...traitsEnOptions(lanceur, sort, forme, cat)] },
     ...(regissant === undefined ? [] : [{ porteur: `domains:${regissant}` as const, source: { kind: 'domaine', id: regissant } as const, groupes: entreeDe('domains', regissant, cat)?.surincantation ?? [] }]),

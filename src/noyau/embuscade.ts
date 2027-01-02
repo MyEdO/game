@@ -1,5 +1,5 @@
 /**
- * L'EMBUSCADE SUR UNE ROUTE (MyEdO/game#7467, plan `docs/plans/2026-12-22-embuscades-de-hors-la-loi.md`) : au pas du tour où
+ * L'EMBUSCADE SUR UNE ROUTE (MyEdO/game#7467) : au pas du tour où
  * une compagnie passe le milieu d'une route guettée, elle repère la bande ou non ; montée ou en voiture, elle évite son
  * barrage ou s'y arrête ; arrêtée, la bourse ou la vie. En mer, elle court devant le navire de la bande (MyEdO/game#8024). DSLF 099 l.3-21 ;
  * MDG 65 l.5-50

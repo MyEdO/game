@@ -22,14 +22,14 @@ import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-export type Porteur = { catalogue: Catalogue; ou: string; traits: TraitList; nativeTalents: { talentId: string; times: number }[]; spawn: () => Combatant };
+export type Porteur = { catalogue: Catalogue; ou: string; traits: TraitList; nativeTalents: { id: string; times: number }[]; spawn: () => Combatant };
 
 export const SPAWN_TRAITS = new Set(['mutation', 'corruption-mentale', 'marque-de-tzeentch']);
 const porteMutation = (traits: TraitsDesignes | undefined): boolean => (traits ?? []).some((t) => SPAWN_TRAITS.has(t.id));
 export const ORIGINE = { x: 0, y: 0 };
 
-function talentsNatifs(refs: { id: string; times?: number }[] | undefined, cat: Catalogue): { talentId: string; times: number }[] {
-  return (refs ?? []).flatMap((r) => (entreeDe('talents', r.id, cat) ? [{ talentId: r.id, times: r.times ?? 1 }] : []));
+function talentsNatifs(refs: { id: string; times?: number }[] | undefined, cat: Catalogue): { id: string; times: number }[] {
+  return (refs ?? []).flatMap((r) => (entreeDe('talents', r.id, cat) ? [{ id: r.id, times: r.times ?? 1 }] : []));
 }
 
 export function porteursDuNarratif(ou: string, narratif: NarratifBlock, cat: Catalogue): Porteur[] {
@@ -98,8 +98,8 @@ export function fautesDuPorteur(p: Porteur): string[] {
   for (const m of mutations) for (const ref of m.talentsAcquis ?? []) acquis.set(ref.id, (acquis.get(ref.id) ?? 0) + 1);
   for (const m of mutations) for (const op of m.passive ?? []) {
     if (op.op !== 'grantTalent') continue;
-    const natif = p.nativeTalents.filter((t) => t.talentId === op.talent.id).reduce((s, t) => s + t.times, 0);
-    const porte = (c.talents ?? []).filter((t) => t.talentId === op.talent.id).reduce((s, t) => s + (t.times ?? 1), 0);
+    const natif = p.nativeTalents.filter((t) => t.id === op.talent.id).reduce((s, t) => s + t.times, 0);
+    const porte = (c.talents ?? []).filter((t) => t.id === op.talent.id).reduce((s, t) => s + (t.times ?? 1), 0);
     const attendu = natif + (acquis.get(op.talent.id) ?? 0);
     if (!attendu) fautes.push(`${p.ou} : (c) talent « ${op.talent.id} » ni acquis ni natif`);
     else if (porte !== attendu) fautes.push(`${p.ou} : (c) talent « ${op.talent.id} » porté ${porte} fois, attendu ${attendu} (natif ${natif})`);

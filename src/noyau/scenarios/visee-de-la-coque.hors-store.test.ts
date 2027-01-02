@@ -98,7 +98,7 @@ function combatContreLaCoque(pos: Case): { H: Combatant; coque: Combatant } {
   const H = b.combatants.find((c) => c.camp === 'groupe' && !c.aiControlled)!;
   for (const c of b.combatants) if (c !== H && c !== coque && c.id !== TIMONIER) c.dead = true;
   H.weapons = [ARC()];
-  H.talents = [...(H.talents ?? []), { talentId: 'tir-rapide', times: 1 }];
+  H.talents = [...(H.talents ?? []), { id: 'tir-rapide', times: 1 }];
   placeCombatant(H, g().scene, pos);
   return { H, coque };
 }

@@ -27,7 +27,7 @@ const COURONNE = 240;
 function pretreA(ici: string, dieu: string, peche: number, brass = 10 * COURONNE): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 1 });
-  pretre.talents = ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'];
+  pretre.talents = ['beni', 'invocation'].map((talentId) => ({ id: talentId, spec: dieu, times: 1 })) as Combatant['talents'];
   pretre.sinPoints = peche;
   banc.actions.fixerLeGroupe([withBourseMoney(pretre, fromBrass(brass), idsDeTest)]);
   expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();

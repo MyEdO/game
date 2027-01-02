@@ -42,7 +42,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const battle = get().battle;
       const scene = get().scene;
       const immobile = { parcourus: 0, heurte: null };
-      const corps = (battle && !op.decor && corpsQuiRecule(battle.combatants, cible)) || decorVise(scene, op.decor ?? cible.id, get().catalogue);
+      const corps = (battle && !op.decor && corpsQuiRecule(battle.combatants, cible, get().catalogue)) || decorVise(scene, op.decor ?? cible.id, get().catalogue);
       const decor = !!corps && !inBattleId(battle, corps.id);
       if (!scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
       const subi = decor ? 1 : echelleDesDeplacementsSubis(corps, get().catalogue);

@@ -183,7 +183,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   it('castSpell : le Projectile d’un Sort Souffle ne touche pas par l’Incantation', () => {
     const lanceur = combat('groupe', [victime('t1', 'ennemis', 5)], {
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }],
-      talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }],
+      talents: [{ id: 'magie-du-chaos', spec: 'nurgle', times: 1 }],
       spells: ['flot-de-test'],
     } as Partial<Combatant>);
     castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test', null);

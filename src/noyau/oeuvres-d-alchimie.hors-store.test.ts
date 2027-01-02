@@ -86,7 +86,7 @@ describe('le prisme de pouvoir (VDM 21 l.148-166)', () => {
   function sorcier(spec?: string, dominant: string | null = 'dhar'): { uid: string } {
     const prisme = neuf('prisme-de-pouvoir');
     banc.setState({
-      party: [combattantDeTest({ id: 's', label: 'S', camp: 'groupe', items: [prisme], talents: spec ? [{ talentId: 'magie-des-arcanes', spec, times: 1 }] : [], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 60 } as SkillInstance] })],
+      party: [combattantDeTest({ id: 's', label: 'S', camp: 'groupe', items: [prisme], talents: spec ? [{ id: 'magie-des-arcanes', spec, times: 1 }] : [], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 60 } as SkillInstance] })],
     });
     banc.getState().chargerLeProjet({ scenes: [{ ...emptyScene('lieu', 10, 10), ...(dominant && { magie: { saturationLevelId: 'elevee', dominantWinds: [dominant] } }) }], entryId: 'lieu', projet: null } as never);
     return { uid: prisme.uid };

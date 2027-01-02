@@ -16,6 +16,7 @@ import { dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ChoixNomme } from './reglages';
 import type { IdDeLigneDeButin } from './designations';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** L'évaluation de la fenêtre du butin ; `null` : aucune ligne à évaluer. */
 export interface FenetreDuButin {
@@ -33,12 +34,12 @@ const estUnButin = (cle: string | undefined): cle is keyof typeof BUTINS => cle 
 
 /** La fenêtre du butin qui tient la main, `null` hors d'elle. Chaque ligne porte le refus du geste qu'elle offre,
  *  `evaluerLObjet(aEvaluer)` au mode par défaut (`refusDEvaluation`). PUR. */
-export function fenetreDuButin(s: Jeu): FenetreDuButin | null {
+export function fenetreDuButin(s: Jeu, cat: Catalogue = catalogueDuProcessus()): FenetreDuButin | null {
   const cle = fenetreDuJeu(s)?.cle;
   if (!estUnButin(cle)) return null;
   const jour = dayIndex(s.gameTime);
   const lignes = (s[BUTINS[cle]]?.gear ?? []).map((g) => ({
-    valeur: g.uid, libelle: g.label, refus: refusDEvaluation(s.party, cibleDeLaLigne({ ...s, catalogue: catalogueDuProcessus() }, g), MODE_D_EVALUATION_PAR_DEFAUT, jour),
+    valeur: g.uid, libelle: g.label, refus: refusDEvaluation(s.party, cibleDeLaLigne({ ...s, catalogue: cat }, g), MODE_D_EVALUATION_PAR_DEFAUT, jour, cat),
   }));
   if (!lignes.length) return { evaluer: null };
   return {

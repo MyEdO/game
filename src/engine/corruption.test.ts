@@ -258,7 +258,7 @@ describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (
     const c = hero({ characteristics: { ...hero().characteristics, sociabilite: 15 } });
     attacherLaMutation(c, crete, [], [], cat);
     attacherLaMutation(c, crete, [], [], cat);
-    expect(c.talents).toEqual([{ talentId: 'attirant', spec: 'mutants-et-hommes-betes', times: 1 }]);
+    expect(c.talents).toEqual([{ id: 'attirant', spec: 'mutants-et-hommes-betes', times: 1 }]);
   });
   it('le détachement rend l’instance acquise par l’attache', () => {
     const crete = mutationById('crete-du-test', cat)!;
@@ -269,11 +269,11 @@ describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (
   });
   it('au Maxi, l’attache n’acquiert rien et le détachement ne retire rien', () => {
     const bicephale = mutationById('bicephale-du-test', cat)!;
-    const c = hero({ talents: [{ talentId: 'ambidextre', times: 2 }] });
+    const c = hero({ talents: [{ id: 'ambidextre', times: 2 }] });
     attacherLaMutation(c, bicephale, [], [], cat);
-    expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
+    expect(c.talents).toEqual([{ id: 'ambidextre', times: 2 }]);
     detachMutation(c, bicephale);
-    expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
+    expect(c.talents).toEqual([{ id: 'ambidextre', times: 2 }]);
   });
 });
 

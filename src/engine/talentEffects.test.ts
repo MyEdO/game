@@ -63,7 +63,7 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
     expect(talentCharBonusById('chance', cat)).toBe(null);
   });
   it('applyTalentAcquisition : +5 passif, valeur effective = 35, AUCUNE Augmentation comptée', () => {
-    const h = hero({ talents: [{ talentId: plusCinq('force'), times: 1 }] });
+    const h = hero({ talents: [{ id: plusCinq('force'), times: 1 }] });
     applyTalentAcquisition(h, plusCinq('force'), undefined, cat); // le talent est déjà dans la liste
     // La valeur brute reste 30 (non cuite) ; le passif charMod la porte — caracDeProfil = 35.
     expect(h.characteristics.force).toBe(30);
@@ -71,7 +71,7 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
     expect(h.charAdvances?.force ?? 0).toBe(0);
   });
   it('+1 Mouvement : passif moveMod, le Mouvement brut reste inchangé (LDB 10)', () => {
-    const h = hero({ talents: [{ talentId: 'mouvement', times: 1 }] });
+    const h = hero({ talents: [{ id: 'mouvement', times: 1 }] });
     applyTalentAcquisition(h, 'mouvement', undefined, cat);
     expect(h.movement).toBe(4);
     expect(passiveMods(h, cat).map((m) => m.op)).toEqual([{ op: 'moveMod', mod: 1 }]);
@@ -80,7 +80,7 @@ describe('« +5 à votre Caractéristique de départ » (LDB 10 — ne compte pa
 
 describe('attributs dérivés des talents', () => {
   it('+BE Points de Blessure par acquisition, qui suivent le BE (LDB 10 l.382)', () => {
-    const h = hero({ talents: [{ talentId: 'blessures-par-be', times: 1 }] });
+    const h = hero({ talents: [{ id: 'blessures-par-be', times: 1 }] });
     expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 3); // BF+2BE+BFM + talent
     h.talents[0].times = 2;
     expect(blessuresPosees(h, undefined, undefined, cat).max).toBe(3 + 2 * 3 + 3 + 6);
@@ -89,11 +89,11 @@ describe('attributs dérivés des talents', () => {
   });
   it('Chance max = Destin + niveaux (LDB 10)', () => {
     expect(fortuneMax(hero(), cat)).toBe(2);
-    expect(fortuneMax(hero({ talents: [{ talentId: 'chance', times: 2 }] }), cat)).toBe(4);
+    expect(fortuneMax(hero({ talents: [{ id: 'chance', times: 2 }] }), cat)).toBe(4);
   });
   it('Détermination max = Résilience + niveaux (LDB 10)', () => {
     expect(resolveMax(hero(), cat)).toBe(1);
-    expect(resolveMax(hero({ talents: [{ talentId: 'determination', times: 1 }] }), cat)).toBe(2);
+    expect(resolveMax(hero({ talents: [{ id: 'determination', times: 1 }] }), cat)).toBe(2);
   });
 });
 
@@ -101,10 +101,10 @@ describe('« Ajoutez la Compétence X à n\'importe quelle Carrière que vous en
   it('la spec du talent comble l’emplacement « Au choix » ; une spec fixe passe telle quelle ; sans op, rien', () => {
     const h = hero({
       talents: [
-        { talentId: 'artisan', spec: 'forgeron', times: 1 },
-        { talentId: 'langue-magick', times: 1 },
-        { talentId: 'chant', times: 1 },
-        { talentId: 'sans-passif', times: 1 },
+        { id: 'artisan', spec: 'forgeron', times: 1 },
+        { id: 'langue-magick', times: 1 },
+        { id: 'chant', times: 1 },
+        { id: 'sans-passif', times: 1 },
       ],
     });
     // Refs STRUCTURÉES (id, spec) — l'affichage (refLabel/specLabel) se fait au point d'usage, pas ici.
@@ -118,7 +118,7 @@ describe('« Ajoutez la Compétence X à n\'importe quelle Carrière que vous en
 
 describe('« Le Talent X est ajouté à la liste des Talents de vos Carrières » (LDB 10, op grantCareerTalent)', () => {
   it('l’op grantCareerTalent ajoute son Talent aux carrières ; un talent sans op → rien', () => {
-    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'frenesie-en-carriere', times: 1 }] }), cat)).toEqual([{ id: 'frenesie' }]);
-    expect(careerTalentAdditions(hero({ talents: [{ talentId: 'sans-passif', times: 1 }] }), cat)).toEqual([]);
+    expect(careerTalentAdditions(hero({ talents: [{ id: 'frenesie-en-carriere', times: 1 }] }), cat)).toEqual([{ id: 'frenesie' }]);
+    expect(careerTalentAdditions(hero({ talents: [{ id: 'sans-passif', times: 1 }] }), cat)).toEqual([]);
   });
 });

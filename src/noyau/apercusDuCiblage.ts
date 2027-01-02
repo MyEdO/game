@@ -116,7 +116,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   const combattants = s.battle?.combatants ?? [];
   if (isPassengerInBattle(target, combattants, isMerScene(s.scene), cat))
     return { reason: 'cibleInattaquable', refus: { motif: 'bordeeSurPassager', qui: nomDe(target), navire: nomDe(garanti(shipOfCrew(combattants, target.id), target.id, 'navire du passager')) } };
-  const chargees = bearingPostes(ship, side); // MDG 57 l.37
+  const chargees = bearingPostes(ship, side, cat); // MDG 57 l.37
   if (!chargees.length) {
     const montees = (ship.postes ?? []).filter((p) => p.side === side && !seLargue(p.item, cat));
     const coincee = montees.find((p) => p.loaded !== false && p.minuterie); // DPG 30 l.165-167
@@ -225,8 +225,8 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
 
 /** La pièce de `target` que le clic d'`active` rejoint (`serveTargetPoste`) ; aucune sous une attaque qu'il a armée, qui la vise. AA 79 l.7 */
 export function pieceQueLeClicSert(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant): ShipPoste | undefined {
-  const { battle, scene, catalogue } = get();
-  return battle && battle.selectedAttack === undefined ? serveTargetPoste(scene, active, target, battle.combatants, catalogue) : undefined;
+  const { battle, scene } = get();
+  return battle && battle.selectedAttack === undefined ? serveTargetPoste(scene, active, target, battle.combatants, catalogueDu(get())) : undefined;
 }
 
 /**

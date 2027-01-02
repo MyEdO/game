@@ -12,7 +12,7 @@ import { inBattleId } from './monde/combatants';
 /** Le groupe de quatre héros devant une porte, son premier propriétaire d'un bélier, dans une rencontre où `siege` donne l'assaut. */
 function devantLaPorte(siege: 'groupe' | 'ennemis' | undefined) {
   const banc = ouvrirLeBanc({ graine: 2 });
-  const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur', 'sorcier', 'tueur');
+  const party = groupeDeScenario(idsDeTest, ['soldat', 'chasseur', 'sorcier', 'tueur']);
   banc.setState({ party });
   banc.actions.lancerLaScene(buildScene({
     id: 'devant-la-porte', label: 'Devant la porte', size: [14, 18], terrain: 'pave', ambientLight: 'jour', heroStart: [6, 10],
@@ -53,7 +53,7 @@ describe('une machine de siège possédée entre en bataille (MyEdO/game#7632)',
 describe('un engin de siège s’achète (MyEdO/game#7632)', () => {
   it('son article porte le prix du livre et l’unité `engin` ; livré, il est la possession de son acheteur', () => {
     const banc = ouvrirLeBanc();
-    const [hero] = groupeDeScenario(idsDeTest, 'soldat');
+    const [hero] = groupeDeScenario(idsDeTest, ['soldat']);
     banc.setState({ party: [hero], possessions: [] });
     const { catalogue } = banc.getState();
     expect(unitIdsOfKind('engin', catalogue)).toContain('belier-ade2');

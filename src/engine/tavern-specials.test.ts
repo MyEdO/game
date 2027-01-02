@@ -21,7 +21,7 @@ const arene = entreeDe('tavernGames', 'arene', catalogue)!;
 const dominos = entreeDe('tavernGames', 'dominos', catalogue)!;
 
 function heros(tireur: boolean) {
-  return combattantDeTest({ talents: tireur ? [{ talentId: 'tireur-d-elite', times: 1 }] : [] });
+  return combattantDeTest({ talents: tireur ? [{ id: 'tireur-d-elite', times: 1 }] : [] });
 }
 
 describe('difficulteDuJoueur — NADJ 60 l.19', () => {

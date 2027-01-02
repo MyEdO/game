@@ -7,6 +7,8 @@ import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { poserLInventaire } from '../../engine/items/pose';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
  * ASPERSION (MDG 82 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
@@ -25,16 +27,16 @@ import { poserLInventaire } from '../../engine/items/pose';
  * la recette) : `lancerLeCombat` place le héros SOLO à `(heroStart.x − 1, heroStart.y)`
  * (`formationDeCombat`, `noyau/monde/combatGeometry.ts`) — l'anguille est posée exactement à `heroStart`, donc à distance 1.
  */
-function porteurDOutre(idNeuf: FabriqueDId) {
-  const h = herosDeScenario(idNeuf, 'soldat');
-  const outre = itemFromTrappingById('outre-a-eau', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
+function porteurDOutre(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()) {
+  const h = herosDeScenario(idNeuf, 'soldat', cat);
+  const outre = itemFromTrappingById('outre-a-eau', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
   poserLInventaire(h, [...(h.items ?? []), outre]);
   return h;
 }
 
 const HERO_START = { x: 2, y: 4 };
-function construireScene(): Scene {
-  let scene = arena({ id: 'test-aspersion', label: 'Aspersion — créature marine hors de l’eau', heroStart: HERO_START });
+function construireScene(cat: Catalogue = catalogueDuProcessus()): Scene {
+  let scene = arena({ id: 'test-aspersion', label: 'Aspersion — créature marine hors de l’eau', heroStart: HERO_START }, cat);
   scene.startMessage =
     { texte: "Une anguille mâcheprise s'est échouée sur la berge, loin de l'eau, ALLIÉE égarée du groupe : hors " +
     // MDG 82 l.19
@@ -65,6 +67,6 @@ export const scenario: TestScenario = {
     "poche (`hasWaterContainer`), l'asperge (`aspergerDEau` pose `wateredThisRound`, aucun jet, consomme " +
     "l'Action) ; `waterSprayCandidates` filtre STRICTEMENT par `camp` identique à l'aspergeur.",
   partyNote: 'Soldat solo, outre à eau en poche.',
-  construire: (idNeuf) => ({ party: [porteurDOutre(idNeuf)], scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: [porteurDOutre(idNeuf, cat)], scene: construireScene(cat) }),
   autoCombat: 'enc-aspersion',
 };

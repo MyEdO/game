@@ -158,7 +158,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
   it.each([['sigmar', true], ['shallya', false]] as const)('bénit de %s, hors contact : prend sa fronde, %s (LDB 40 l.25-31)', (spec, prise) => {
     const id = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
-    ael.talents = [...ael.talents, { talentId: 'beni', spec, times: 1 }];
+    ael.talents = [...ael.talents, { id: 'beni', spec, times: 1 }];
     runEnemyAI(banc.getState, banc.setState, id);
     expect([weaponsOf(id).includes('distance'), banc.getState().battle!.combatants.find((c) => c.id === id)!.sinPoints ?? 0]).toEqual([prise, 0]);
   });

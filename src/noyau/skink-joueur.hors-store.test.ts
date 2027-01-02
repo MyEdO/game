@@ -72,7 +72,7 @@ describe('ce que donne la marque d’un Ancien', () => {
     const { psychType, psychCible } = entreeDe('traits', id, cat)?.capabilities ?? {};
     return psychType ? [{ id: psychType, arg: psychCible, value: undefined }] : [];
   })].map((t) => [t.id, t.arg ?? t.value ?? null].join(' ').trim());
-  const talents = (h: Combatant) => effectiveTalents(h, cat).map((t) => [t.talentId, t.spec ?? ''].join(' ').trim());
+  const talents = (h: Combatant) => effectiveTalents(h, cat).map((t) => [t.id, t.spec ?? ''].join(' ').trim());
 
   // Lustria 62 l.17-33
   it.each([

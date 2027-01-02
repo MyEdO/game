@@ -706,12 +706,10 @@ export const DIAGNOSTIC_RECONSTRUCTION = '--diagnostic-reconstruction'
  */
 export async function sousGestesLourds({ cwd, argv, geste, attente, env = process.env }) {
   const verrou = verrouGestesLourds(cwd)
-  const delai = attente ?? verrou.attente
-  const annoncer = (tenant) => console.error(`docs:build — en attente : ${verrou.libelle} : ${tenantEnUneLigne(tenant)} (échéance ${delai.echeanceMs / 60_000} min depuis l’arrivée)`)
   const prise = prendreVerrou({
     chemin: verrou.chemin, libelle: verrou.libelle, identite: verrou.identite, cwd, env,
     commande: ['node', 'scripts/docs/build-all.mjs', ...argv].join(' '),
-    attente: { ...delai, annoncer },
+    attente: { ...verrou.attente, ...attente },
   })
   if (prise.etat !== 'pris') {
     console.error(`docs:build — DIFFÉRÉ à l'échéance : ${verrou.libelle} : ${tenantEnUneLigne(prise.tenant)}`)

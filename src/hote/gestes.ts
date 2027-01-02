@@ -192,7 +192,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   // retenue parmi celles du Test (LDB 12 l.195).
   { lire: fenetreDesParticipants, regle: duFlux('cascade', ['participants', 'voie']) },
   { lire: fenetreDesRangees, regle: duFlux('cascadeEnBande', ['voie', 'arme']) },
-  { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
+  { lire: (s: Jeu & { readonly catalogue?: Catalogue }) => fenetreDuButin(s, catalogueDu(s)), regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DE_LA_DETERMINATION) },
   { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
@@ -337,7 +337,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const fermeture = fermetures.get(cle) ?? null;
       const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
       const ouvert = (!regle(g) || duVerbe.length > 0) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-      return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? (g.flux === 'cascade' && g.reglage === 'abandon' ? sequenceAbandonOf(() => etat)?.label : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
+      return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? (g.flux === 'cascade' && g.reglage === 'abandon' ? sequenceAbandonOf(() => etat)?.label : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture, catalogueDu(etat)), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
     });
   };
   const influences = fenetre.gestes.filter(influenceUneRangee);
@@ -357,5 +357,5 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   const deDuNe = fenetre.etape?.meta?.deDeNaissance;
   const naissance = fenetre.etape?.meta?.naissance ?? (deDuNe && 'naissance' in deDuNe ? deDuNe.naissance : undefined);
   const ne = naissance && porteurParId(etat, naissance.bete);
-  return { disposition, titre: offre ?? (ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre')), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
+  return { disposition, titre: offre ?? (ne ? t('step.naissanceDuFamilier', { animal: dataLabel(ne.label) }) : pc?.title ?? (doc && redigerLeDocument(doc, catalogueDu(etat)).titre) ?? lieuEnVue(etat)?.nom ?? garanti(libelleDeLaFenetre(fenetre.cle), fenetre.cle, 'titre de la fenêtre')), etape, proprietaire: proprietaireDeLaFenetre(etat, fenetre.proprietaire), gestes };
 }

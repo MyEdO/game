@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -59,7 +59,7 @@ export function recruterUnPretire(page: HTMLElement): void {
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
-export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, stockage = stockageEnMemoire()) {
+export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, stockage = stockageEnMemoire(), vie = vieDeLEssai()) {
   retenirLesDeparts(partie);
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
@@ -70,7 +70,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
     $(sel)!.click();
     expect($('.joueur-de-campagne :is(.refus, .gs-refus)')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage, () => 1, undefined, vieDeLEssai());
+  demarrer(page, stockage, () => 1, undefined, vie);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
@@ -92,12 +92,21 @@ const quitterParLeMenu = (clic: (sel: string) => void): void => {
 export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) {
   describe('Le voyage à la partie joueur', () => {
     poserLEcranDeJsdom();
+    const vie = new AbortController();
+    afterAll(() => vie.abort());
+    let enRoute: ReturnType<typeof partieJoueurA>;
+    beforeAll(() => {
+      enRoute = partieJoueurA(jeu, lieu, undefined, vie.signal);
+      recruterUnPretire(enRoute.page);
+      enRoute.clic('[data-geste=commencer]');
+      enRoute.clic(`${EN_SCENE} [data-ouvrir="carte"]`);
+      const offert = Array.from(enRoute.page.querySelectorAll<HTMLElement>('.gs-quartier.offert')).find((e) => e.textContent!.includes(voisin));
+      expect(offert, 'le lieu voisin').toBeTruthy();
+      offert!.click();
+    });
+
     it('« Partir » montre la carte et la journée qui passe avant de calculer, aucun geste ne part avant l’image, puis le tour se joue une fois jusqu’au lieu voisin (MyEdO/game#7392)', async () => {
-      const { page, $, clic } = partieJoueurA(jeu, lieu);
-      recruterUnPretire(page);
-      clic('[data-geste=commencer]');
-      clic(`${EN_SCENE} [data-ouvrir="carte"]`);
-      Array.from(page.querySelectorAll<HTMLElement>('.gs-quartier.offert')).find((e) => e.textContent!.includes(voisin))!.click();
+      const { page, $, clic } = enRoute;
       const images: FrameRequestCallback[] = [];
       vi.stubGlobal('Worker', class {});
       vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
@@ -130,7 +139,7 @@ export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) 
       expect(calculs, 'témoin : le tour, puis une rencontre aux dés du monde').toBeGreaterThan(1);
       expect(aCoups, 'la page reprend la main pendant la rencontre de l’IA (#7689)').toBeGreaterThan(0);
       page.remove();
-    }, 120000);
+    });
   });
 }
 
@@ -160,7 +169,7 @@ export function verifierLEcranTitre(jeu: PageDUnJeu, depart: string) {
       clic('[data-remplacer]');
       expect([$('.gs-fondation .gs-devise')?.textContent, $('.gs-fondation [data-id=commencer]')], 'un groupe neuf à composer').toEqual([expect.stringMatching(/ 0 sur /), null]);
       page.remove();
-    }, 120000);
+    });
   });
 }
 
@@ -204,7 +213,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       clic(`${EN_SCENE} [data-interlude]`);
       expect(fonder(), 'sa semaine relue de la sauvegarde').toBeTruthy();
       page.remove();
-    }, 120000);
+    });
 
     it('au groupe à composer, le choix des règles : l’autre cœur rouvre la partie joueur sous lui, ses pré-tirés de la 4e fermés, la raison dite ; un membre recruté, il ne se choisit plus (#7000)', () => {
       const { page, $, clic } = partieJoueurA(jeu, lieu);
@@ -226,7 +235,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       recruterUnPretire(page);
       expect(regles(), 'un membre recruté, les règles sont prises').toEqual([]);
       page.remove();
-    }, 120000);
+    });
   });
 }
 

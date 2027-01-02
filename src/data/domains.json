@@ -2220,7 +2220,7 @@
     "foundry": "witchcraft",
     "couleur": "#7a3fbf",
     "rendu": {
-      "id": "sort-de-dhar"
+      "id": "sort-arcane"
     },
     "arcane": {
       "id": "poison"
@@ -2626,7 +2626,7 @@
     ],
     "couleur": "#6fae6f",
     "rendu": {
-      "id": "sort-de-mort"
+      "id": "sort-de-necromancie"
     },
     "arcane": {
       "id": "poison"
@@ -2754,7 +2754,7 @@
     "foundry": "hedgecraft",
     "couleur": "#7fb35a",
     "rendu": {
-      "id": "sort-de-vie"
+      "id": "sort-de-magie-naturelle"
     },
     "arcane": {
       "id": "poison"
@@ -2800,7 +2800,7 @@
     },
     "couleur": "#3fa0bf",
     "rendu": {
-      "id": "sort-de-vie"
+      "id": "sort-des-mers-de-triton"
     },
     "source": {
       "book": "mer-des-griffes",
@@ -2822,7 +2822,7 @@
     },
     "couleur": "#6b8e23",
     "rendu": {
-      "id": "sort-de-dhar"
+      "id": "sort-du-marais-de-mona"
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -2848,7 +2848,7 @@
     },
     "couleur": "#6ee03a",
     "rendu": {
-      "id": "sort-de-feu"
+      "id": "sort-de-ruine"
     },
     "arcane": {
       "id": "feu"
@@ -2940,7 +2940,7 @@
     },
     "couleur": "#9a9a3a",
     "rendu": {
-      "id": "sort-de-dhar"
+      "id": "sort-de-peste"
     },
     "arcane": {
       "id": "poison"
@@ -3022,7 +3022,7 @@
     },
     "couleur": "#4a4658",
     "rendu": {
-      "id": "sort-des-ombres"
+      "id": "sort-de-ruse"
     },
     "arcane": {
       "id": "fumee"
@@ -3104,7 +3104,7 @@
     },
     "couleur": "#5aa02c",
     "rendu": {
-      "id": "sort-de-la-waaagh"
+      "id": "sort-de-la-petite-waaagh"
     },
     "arcane": {
       "id": "froid"
@@ -3637,6 +3637,10 @@
         "quote": "You cast High Magic spells with the usual verbal requirement, however, material ingredients provide no safety benefits for High Magic spells."
       }
     ],
-    "maison": "Vents affaiblis : −1 DR dès 2 des 8 Vents en malus, −2 DR dès 5, bonus en miroir, là où HEPG 38 l.7 laisse la valeur au MJ. Le dé de surmenage se jette après la résolution du Sort (HEPG 39 l.15), réactions comprises. Le lanceur choisit de le racheter au moment où il tombe."
+    "maison": "Vents affaiblis : −1 DR dès 2 des 8 Vents en malus, −2 DR dès 5, bonus en miroir, là où HEPG 38 l.7 laisse la valeur au MJ. Le dé de surmenage se jette après la résolution du Sort (HEPG 39 l.15), réactions comprises. Le lanceur choisit de le racheter au moment où il tombe.",
+    "couleur": "#b8f5eb",
+    "rendu": {
+      "id": "sort-de-haute-magie"
+    }
   }
 ]

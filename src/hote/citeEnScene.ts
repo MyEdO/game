@@ -44,6 +44,7 @@ import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elemen
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { Pastille } from './pastille';
 import { quandDuMonde } from './formesDeLaProjection';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
@@ -172,8 +173,8 @@ export function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCa
 }
 
 /** Ce que l'on voit de la bande `c` : combien, quand, et de qui. */
-const vueDeLaBande = (c: CompagnieDuPlan): string => [
-  c.vueLe === undefined ? t('ecran.cite.enVue', { n: c.effectif }) : t('ecran.cite.vus', { n: c.effectif, quand: quandDuMonde(c.vueLe) }),
+const vueDeLaBande = (c: CompagnieDuPlan, cat: Catalogue = catalogueDuProcessus()): string => [
+  c.vueLe === undefined ? t('ecran.cite.enVue', { n: c.effectif }) : t('ecran.cite.vus', { n: c.effectif, quand: quandDuMonde(c.vueLe, cat) }),
   ...(c.composition?.length ? [listeEt([...new Set(c.composition)].map((nom) => nomEtNombre({ nom, nombre: c.composition!.filter((x) => x === nom).length })))] : []),
 ].join(', ');
 
@@ -182,15 +183,15 @@ const tresorsDuLieu = (bandes: readonly CompagnieDuPlan[], cat: Catalogue): Past
 
 /** Les menaces parmi `bandes`. */
 const menacesDuLieu = (bandes: readonly CompagnieDuPlan[], cat: Catalogue): MenaceDuLieu[] => bandes.flatMap((c) => (c.menace
-  ? [{ icone: MENACES[c.menace.taille].icone, taille: c.menace.taille, nom: c.nom, ...(c.menace.chef !== undefined && { visage: c.menace.chef }), dit: `${t(MENACES[c.menace.taille].dit)} : ${vueDeLaBande(c)}`, tresors: tresorsDuLieu([c], cat), pale: c.vueLe !== undefined }] : []));
+  ? [{ icone: MENACES[c.menace.taille].icone, taille: c.menace.taille, nom: c.nom, ...(c.menace.chef !== undefined && { visage: c.menace.chef }), dit: `${t(MENACES[c.menace.taille].dit)} : ${vueDeLaBande(c, cat)}`, tresors: tresorsDuLieu([c], cat), pale: c.vueLe !== undefined }] : []));
 
 /** Qui tient le lieu `l`, la bande comprise, une menace exceptée, puis qui d'autre s'y est vu, chacun à son écu (`ecu`) ; l'éclaireur qui y est. */
 export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp, 'sien' | 'treve' | 'eclaireur'> & { id: string }, cat: Catalogue, ecu: typeof ecuDe = ecuDe): Pastille[] {
   const { ici, vues } = bandesAuLieu(s, monde, l.id), toutes = [...ici, ...vues], la = toutes.filter((c) => !c.menace), contre = tenantDuLieu(s, monde, l, cat, ecu), tient = contre && toutes.some((c) => c.menace && contre.est(c)) ? null : contre, siens = tient ? la.filter(tient.est) : [];
   return [
     ...(l.sien ? [{ icone: ecu(compagnieParId(s, s.compagnieDuGroupe)?.faction, cat), nom: t('ecran.cite.aVous') }] : []),
-    ...(tient ? [{ icone: tient.icone, nom: t('ecran.cite.tenu', { faction: enPhrase(tient.nom) }), dit: siens.length ? t('ecran.cite.gens.tient', { vus: siens.map(vueDeLaBande).join(', ') }) : t('ecran.cite.gens.absent') }] : []),
-    ...la.filter((c) => !siens.includes(c)).map((c): Pastille => ({ icone: signeDeLaBande(c, cat, ecu), nom: t('ecran.cite.passage', { bande: enPhrase(c.nom) }), dit: t('ecran.cite.gens.vus', { vus: vueDeLaBande(c) }), ...(c.vueLe === undefined ? {} : { pale: true }) })),
+    ...(tient ? [{ icone: tient.icone, nom: t('ecran.cite.tenu', { faction: enPhrase(tient.nom) }), dit: siens.length ? t('ecran.cite.gens.tient', { vus: siens.map((c) => vueDeLaBande(c, cat)).join(', ') }) : t('ecran.cite.gens.absent') }] : []),
+    ...la.filter((c) => !siens.includes(c)).map((c): Pastille => ({ icone: signeDeLaBande(c, cat, ecu), nom: t('ecran.cite.passage', { bande: enPhrase(c.nom) }), dit: t('ecran.cite.gens.vus', { vus: vueDeLaBande(c, cat) }), ...(c.vueLe === undefined ? {} : { pale: true }) })),
     ...(l.eclaireur ? [{ icone: 'interface/oeil', nom: t('ecran.cite.eclaireur', { nom: l.eclaireur }), dit: t('ecran.cite.eclaireur.effet') }] : []),
   ];
 }

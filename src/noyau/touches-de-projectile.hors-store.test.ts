@@ -306,7 +306,7 @@ describe('`cibleObjet` : LDB 48 l.421 ; CRB 071 l.444', () => {
 
 describe('`gainFocus` et maximum de Blessures : CRB 071 l.87', () => {
   it('1 DR à la réserve et 1 Blessure de moins au maximum par tranche de 2 infligées, gardés à la sauvegarde', () => {
-    const mage = pion('mage', 'groupe', 4, { talents: [{ talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }], skills: [{ id: 'focalisation', spec: 'mort', characteristic: 'force-mentale', advances: 10 }] as never });
+    const mage = pion('mage', 'groupe', 4, { talents: [{ id: 'magie-des-arcanes', spec: 'mort', times: 1 }], skills: [{ id: 'focalisation', spec: 'mort', characteristic: 'force-mentale', advances: 10 }] as never });
     const banc = combat('5e', [mage, pion('a', 'ennemis', 5)]);
     const max = relu(banc, 'a').wounds.max;
     valider(banc, 'a', CARESSE, {}, (e) => (e.kind === 'contactDuSort' ? 1 : null));

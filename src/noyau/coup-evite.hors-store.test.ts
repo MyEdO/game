@@ -61,12 +61,12 @@ function trancher(banc: Banc, H: Combatant, issue: Issue): void {
 /** Les effets d'un coup sur les autres : ce que le montage pose, ce qu'un coup qui porte laisse, ce que laisse un coup évité. */
 const EFFETS: Record<string, { regles?: Parameters<typeof catalogueDuBanc>[0]; poser?: (d: ReturnType<typeof duel>) => void; arme?: Weapon; lire: (d: ReturnType<typeof duel>) => unknown; porte: unknown; evite: unknown }> = {
   'l’Avantage de la touche, le Renversement connu mais non armé (LDB 14 l.217 ; LDB 10 l.1008)': {
-    poser: ({ H, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; poserLElan(H, 3); },
+    poser: ({ H, E }) => { E.talents = [...E.talents, { id: 'renversement', times: 1 }]; poserLElan(H, 3); },
     lire: ({ banc, E }) => elanDe(vivant(banc, E.id)), porte: 1, evite: 0,
   },
   'l’Avantage de groupe de la touche, le Renversement connu mais non armé (AA 86 l.87-93)': {
     regles: { 'combat-aa-avantage-groupe': true },
-    poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { groupe: 3, ennemis: 1 }; },
+    poser: ({ banc, E }) => { E.talents = [...E.talents, { id: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { groupe: 3, ennemis: 1 }; },
     lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { groupe: 3, ennemis: 2 }, evite: { groupe: 3, ennemis: 1 },
   },
   'le Critique non létal qui précède le Critique létal (`onCrit`)': {
@@ -219,7 +219,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       const { banc, H, E } = corrosif(duel({ 'combat-deviation-critique': true }));
       poserLesBlessures(H, { ...H.wounds, current: 12 });
       H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 };
-      E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
+      E.talents = [...E.talents, { id: 'diction-instinctive', times: 1 }];
       imposerLesD100(1, 100);
       applyCast(banc.getState, banc.setState, PASSE, E, [H], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
       expect([vivant(banc, H.id).wounds.current, vivant(banc, E.id).wounds.current], 'chemin : le Sort a blessé H, son Sang attend').toEqual([9, 40]);
@@ -236,7 +236,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     const { banc, H, E } = corrosif(duel({ 'combat-deviation-critique': true }));
     poserLesBlessures(H, { ...H.wounds, current: 12 });
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 };
-    E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
+    E.talents = [...E.talents, { id: 'diction-instinctive', times: 1 }];
     imposerLesD100(1, 100);
     applyCast(banc.getState, banc.setState, PASSE, E, [H], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
     expect(vivant(banc, E.id).wounds.current).toBe(40);

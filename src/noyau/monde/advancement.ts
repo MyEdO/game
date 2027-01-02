@@ -322,7 +322,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       if (ref) {
         // Match de l'entité possédée par id+spec — le libellé (`refLabel`) reste l'AFFICHAGE seul.
         const label = refLabel('talents', ref, undefined, cat);
-        const times = hero.talents.find((t) => t.talentId === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
+        const times = hero.talents.find((t) => t.id === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
         const nextCost = coutDuTalent(hero, ref.id, ref.spec, cat);
         return [{ slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec, cat), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) }];
       }
@@ -333,7 +333,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       const options = permis.filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
         const { id, spec } = parseRefKey(rk);
         const nextCost = coutDuTalent(hero, id, spec, cat);
-        const times = hero.talents.find((t) => t.talentId === id && memeSpecialisation(t.spec, spec))?.times ?? 0;
+        const times = hero.talents.find((t) => t.id === id && memeSpecialisation(t.spec, spec))?.times ?? 0;
         return {
           refKey: rk,
           display: refLabel('talents', { id, spec }, undefined, cat),
@@ -360,7 +360,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       const rk = refKey(add.id, add.spec);
       if (interditALEspece(hero, 'talent', add, cat) || horsDuCulte(hero, add, cat) || talents.some((r) => (r.talentId === add.id && memeSpecialisation(r.spec, add.spec)) || r.options?.some((o) => o.refKey === rk))) continue;
       const label = refLabel('talents', add, undefined, cat);
-      const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
+      const times = hero.talents.find((t) => t.id === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
       talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, ...(i < ajoutes.length ? {} : { horsCarriere: true as const }), talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
     }

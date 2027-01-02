@@ -27,6 +27,8 @@ import { marquesDuMonde } from './monde/usable';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { etatInitialDuJeu } from './etatInitial';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La part d'une clé : `monde`, elle va chez le joueur et ne revient pas ; `bande`, ses entrées à la bande y vont et en
  *  reviennent ; `partie`, elle y repart de l'état initial (`etatInitialDuJeu`) et ne revient pas. */
@@ -146,8 +148,8 @@ export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal
   ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges });
 
 /** La mémoire de la compagnie `id` de `s` (`Compagnie.memoire`), vide sans elle. PUR. */
-export const memoireDeLaCompagnie = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie): MemoireDeCompagnie =>
-  compagnieParId(s, id)?.memoire ?? memoireDuGroupe(etatInitialDuJeu(s.gameTime));
+export const memoireDeLaCompagnie = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): MemoireDeCompagnie =>
+  compagnieParId(s, id)?.memoire ?? memoireDuGroupe(etatInitialDuJeu(s.gameTime, cat));
 
 /** La mémoire `memoire`, ce que `vue` a exploré et les personnes qu'elle a vues joints aux siens. PUR. MyEdO/game#6358 */
 export function memoireAvec(memoire: MemoireDeCompagnie, vue: Pick<MemoireDeCompagnie, 'explored' | 'personnesVues'> | undefined): MemoireDeCompagnie {

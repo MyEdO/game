@@ -100,7 +100,7 @@ describe('la bête acquise', () => {
   const enGraine = (p: Bete) => ficheDeLaBete(p, undefined, sourceDeLaGraine, catalogueDuProcessus()).skills;
   const partie = () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     return banc;
   };
   const PORTES: Record<string, (banc: Banc) => string> = {

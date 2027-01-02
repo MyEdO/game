@@ -1,5 +1,5 @@
 /**
- * LA JUSTICE (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : la gravité d'un délit et la
+ * LA JUSTICE (MyEdO/game#7420) : la gravité d'un délit et la
  * geôle d'un établissement, que composent les ops de la justice, la Condition `casier`, les sortes d'établissement et la
  * save. DSLF 085, 090, 095, 096
  */

@@ -30,6 +30,8 @@ import { ouvrirMarchandage, refusSansNegociateur } from './inspectionDeLEtal';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { GestesDe } from './classesDesActions';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le billet payé qu'une compagnie tient en main : ses routes restantes, dans l'ordre du trajet. */
 export interface BilletEnMain {
@@ -113,11 +115,11 @@ export function offreDePassage(
   route: MapRoute,
   mode: TravelMode,
   departId: IdDeLieu,
-  { billet, marchandagesDeBillet: marchandages = {} }: Pick<Compagnie, 'billet' | 'marchandagesDeBillet'> = {},
+  { billet, marchandagesDeBillet: marchandages = {} }: Pick<Compagnie, 'billet' | 'marchandagesDeBillet'> = {}, cat: Catalogue = catalogueDuProcessus()
 ): OffreDePassage | null {
   if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet.routesRestantes).arriveeId, classeId: billet.classeId };
   const auteur = billetDAuteur(route, mode, departId);
-  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(kmDeLaRoute(map, route), mode);
+  const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(kmDeLaRoute(map, route), mode, cat);
   if (!tarif) return null;
   const suite = [...(auteur?.suite ?? [])]; // copie : le billet en main ne partage rien avec la carte (#2097)
   const cle = cleDeBillet(route.id, mode, departId);
@@ -134,11 +136,11 @@ export function offreDePassage(
 }
 
 /** L'offre de passage de la compagnie `id` au lieu où elle se tient, sur `routeId` en `vehicule`, lue dans l'état. */
-function offreDe(s: Jeu, id: IdDeCompagnie, routeId: string, vehicule: string): OffreDePassage | null {
+function offreDe(s: Jeu, id: IdDeCompagnie, routeId: string, vehicule: string, cat: Catalogue = catalogueDuProcessus()): OffreDePassage | null {
   const { worldMap } = s;
   const ici = lieuDuGroupe(s, id);
   const route = worldMap?.routes.find((r) => r.id === routeId);
-  return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, compagnieParId(s, id)) : null;
+  return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, compagnieParId(s, id), cat) : null;
 }
 
 /** Les `voyageurs` partent au passage `passage` de leur devis (`devisDeTrajet`) : leur billet présenté s'il couvre la route ; sinon
@@ -159,7 +161,7 @@ export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTraje
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
   if (get().battle || get().pendingCascade) return;
   const s = get();
-  const offre = offreDe(s, compagnie, routeId, vehicule);
+  const offre = offreDe(s, compagnie, routeId, vehicule, s.catalogue);
   if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
   const vendeur = vendeurAuPreset(s, offre.vendeurPresetId);
   if (!vendeur) return;
@@ -168,7 +170,7 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
   ouvrirMarchandage(
     get, set, { kind: 'billet', compagnie, routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
-    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, MARCHANDAGE) }, negociateurs,
+    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, MARCHANDAGE, s.catalogue) }, negociateurs,
   );
 }
 

@@ -122,7 +122,7 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
     const recus: EntreeDuJournal[] = [];
     recevoirLesObjets(suivant, [structuredClone(objet)], recus, source, cat);
     prendreLUsageDeSeance(suivant, de);
-    const depense = chance ? varierLaReserve(suivant, 'fortune', -chance) : null;
+    const depense = chance ? varierLaReserve(suivant, 'fortune', -chance, cat) : null;
     dits = [...(depense ? [entreeDeFait(suivant, depense)] : []), ...paye, ...recus];
     return suivant;
   }));

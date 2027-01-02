@@ -123,7 +123,7 @@ describe('le coup de grâce', () => {
   });
 
   it('le prêtre que son dieu avertit y renonce, ou persiste et le paie', () => {
-    const pretre = { talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] } as Partial<Combatant>;
+    const pretre = { talents: [{ id: 'beni', spec: 'shallya', times: 1 }] } as Partial<Combatant>;
     face(3, pretre);
     g().achever('v');
     expect([g().pendingCascade?.participants.map((e) => e.kind), vif('v').dead ?? false]).toEqual([['infraction'], false]);

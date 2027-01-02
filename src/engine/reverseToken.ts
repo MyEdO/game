@@ -78,8 +78,8 @@ const TEST_NATUREL: EvaluationDeRangee = (tr) => tr;
 /** L'issue d'une rangée réduite à son dé, son DR et son verdict. */
 const issueDuDe = (r: IssueDuDe | null): IssueDuDe | null => (r ? { roll: r.roll, sl: r.sl, success: r.success } : null);
 
-function naturel(roll: number, cible: Cible, policy: TestPolicy): TestResult {
-  return evaluateTest(roll, cible, undefined, policy);
+function naturel(roll: number, cible: Cible, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return evaluateTest(roll, cible, undefined, policy, cat);
 }
 
 /** Caractéristique du Test `q` pour `c` : celle de sa Compétence, sinon la Caractéristique testée. */
@@ -178,10 +178,10 @@ function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { ca
 function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy, cat: Catalogue): TestResult | null {
   const rf = capacitePermanente(c, q, cat);
   if (!rf) return null;
-  const actuel = evaluer(naturel(roll, cible, policy));
+  const actuel = evaluer(naturel(roll, cible, policy, cat));
   if (!actuel || actuel.success) return null;
-  const nat = naturel(reverseRoll(roll), cible, policy);
-  const tr = rf.capDR != null && nat.sl > rf.capDR ? bumpSL(nat, rf.capDR - nat.sl, policy) : nat;
+  const nat = naturel(reverseRoll(roll), cible, policy, cat);
+  const tr = rf.capDR != null && nat.sl > rf.capDR ? bumpSL(nat, rf.capDR - nat.sl, policy, cat) : nat;
   return evaluer(tr)?.success ? tr : null;
 }
 
@@ -198,9 +198,9 @@ export function deCompte(c: Combatant, q: ReverseQuery, cat: Catalogue): number 
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; jeton?: JetonPorte } | null {
   const pol = policy ?? getTestPolicy(cat);
   const de = deCompte(c, q, cat);
-  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol) };
-  const rate = evaluer(naturel(roll, cible, pol))?.success === false;
-  const inverse = naturel(reverseRoll(roll), cible, pol);
+  if (de !== undefined) return de === roll ? null : { tr: naturel(de, cible, pol, cat) };
+  const rate = evaluer(naturel(roll, cible, pol, cat))?.success === false;
+  const inverse = naturel(reverseRoll(roll), cible, pol, cat);
   if (pol.inversion === 'avantage') {
     const payant = jetonApplicable(c, q, cat, { rate });
     return payant?.effet.reverseToken!.coutEnChance === undefined ? null : { tr: inverse, jeton: payant };
@@ -217,7 +217,7 @@ function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, ev
  *  DPG 34 l.447). */
 export function inversionDOffice(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee = TEST_NATUREL, cat: Catalogue = catalogueDuProcessus()): IssueDuDe | null {
   const de = deCompte(c, q, cat);
-  const tr = de !== undefined ? naturel(de, cible, getTestPolicy(cat)) : voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
+  const tr = de !== undefined ? naturel(de, cible, getTestPolicy(cat), cat) : voieTalent(c, q, roll, cible, evaluer, getTestPolicy(cat), cat);
   return tr ? issueDuDe(evaluer(tr)) : null;
 }
 
@@ -279,11 +279,11 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
 export function avantageDuTest(c: Combatant | null, q: ReverseQuery, roll: number, cible: Cible, cat: Catalogue = catalogueDuProcessus(), drPropre = 0): { roll: number; dr: number; solde: number; consommes: JetonPorte[] } | null {
   const { net, pour, contre } = soldeDuTest(c, q, cible, cat);
   const policy = getTestPolicy(cat);
-  const reussit = (solde: number) => issueSousLeSolde(roll, avecDR(cible, drPropre), solde, policy).success;
+  const reussit = (solde: number) => issueSousLeSolde(roll, avecDR(cible, drPropre), solde, policy, cat).success;
   const jeton = c && !estDistrait(c) && policy.inversion === 'avantage' && !reussit(net) && reussit(net + 1) ? jetonApplicable(c, q, cat, { unique: true }) : undefined;
   const solde = jeton ? net + 1 : net;
   if (!solde && !jeton) return null;
-  const m = moduleParLeSolde(roll, cible, solde, policy);
+  const m = moduleParLeSolde(roll, cible, solde, policy, cat);
   const change = m.roll !== roll || m.dr !== 0;
   const siens = c && change ? (solde > 0 ? pour : contre).filter((e) => !e.reverseToken!.illimite).map((effet) => ({ porteur: c, effet })) : [];
   return { ...m, solde, consommes: jeton ? [...siens, jeton] : siens };

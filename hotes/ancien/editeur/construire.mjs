@@ -7,5 +7,5 @@ import { construireUnePage } from '../../../scripts/web/construire-une-page.mjs'
 const ici = dirname(fileURLToPath(import.meta.url));
 
 if (import.meta.main) {
-  await construireUnePage({ racine: ici, sortie: join(ici, '../../../dist/editeur'), entree: 'page.ts', titre: 'L’éditeur de campagne', theme: 'edition' });
+  await construireUnePage({ racine: ici, sortie: join(ici, '../../../dist/editeur'), facade: '../../../scripts/web/jeuxDesProjets.ts', entree: '../../../scripts/web/editeur.ts', titre: 'L’éditeur de campagne', theme: 'edition' });
 }

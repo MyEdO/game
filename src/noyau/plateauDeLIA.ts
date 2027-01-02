@@ -62,6 +62,6 @@ export function plateauDe(moment: MomentDeLIA): Plateau {
   return {
     ...moment, s, battle, cat: s.catalogue, foe: adverse,
     coup: (c, sur) => coups(c).get(sur) ?? garanti(coups(c).set(sur, bestAttackEV(c, sur, s.catalogue)).get(sur), c.id, 'coup mesuré'),
-    ops: { elan: spendableAdvantage(battle, moi), refEnemy: adverse, horizon: HORIZON_DE_BENEFICE, catalogue: s.catalogue, combatants: battle.combatants, scene: s.scene, lieu: input.lieu },
+    ops: { elan: spendableAdvantage(battle, moi, s.catalogue), refEnemy: adverse, horizon: HORIZON_DE_BENEFICE, catalogue: s.catalogue, combatants: battle.combatants, scene: s.scene, lieu: input.lieu },
   };
 }

@@ -177,7 +177,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
         { id: 'musicien', spec: 'tambour', characteristic: 'dexterite', advances: 5 },
         { id: 'musicien', spec: 'fifre', characteristic: 'dexterite', advances: 5 },
       ],
-      talents: [{ talentId: 'infatigable', times: 1 }],
+      talents: [{ id: 'infatigable', times: 1 }],
     });
     const avant = buildAdvancementView(etat, soldat);
     const musique = avant.skillSlotsOpen.find((r) => r.options.some((o) => o.skill.id === 'musicien'))!;
@@ -216,7 +216,7 @@ describe('autresCarrieres — le changement de carrière offre les carrières du
 describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.546 ; LDB 07 l.105)', () => {
   // Patrouilleur routier Niveau 3 : « Haine (Au choix) » ; FM 30 → Maxi 3.
   const haineAuChoix = (times: number) =>
-    buildAdvancementView(ETAT, hero({ career: 'patrouilleur-routier', careerLevel: 3, talents: [{ talentId: 'haine', spec: 'peau-verte', times }] }))
+    buildAdvancementView(ETAT, hero({ career: 'patrouilleur-routier', careerLevel: 3, talents: [{ id: 'haine', spec: 'peau-verte', times }] }))
       .talents.find((r) => r.options?.some((o) => specialiseDe(o.refKey, 'haine')))!;
   it('Peaux-vertes au Maxi : la ligne et chaque groupe neuf sont au Maxi', () => {
     const row = haineAuChoix(3);
@@ -234,14 +234,14 @@ describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix)
 
 describe('buildAdvancementView — match d\'entité possédée par id+spec (Issue #10)', () => {
   it('Talent EXPLICITE possédé : times lu par id (Artisan N3 → Bricoleur)', () => {
-    const v = buildAdvancementView(ETAT, hero({ career: 'artisan', careerLevel: 3, talents: [{ talentId: 'bricoleur', times: 1 }] }));
+    const v = buildAdvancementView(ETAT, hero({ career: 'artisan', careerLevel: 3, talents: [{ id: 'bricoleur', times: 1 }] }));
     const bricoleur = v.talents.find((t) => t.talentId === 'bricoleur');
     expect(bricoleur).toBeTruthy();
     expect(bricoleur!.times).toBe(1);
   });
 
   it('Talent à spec wildcard possédé : owned lu par id+spec (Sens aiguisé (Goût) ≠ (Toucher))', () => {
-    const v = buildAdvancementView(ETAT, hero({ career: 'artisan', careerLevel: 3, talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }] }));
+    const v = buildAdvancementView(ETAT, hero({ career: 'artisan', careerLevel: 3, talents: [{ id: 'sens-aiguise', spec: 'gout', times: 1 }] }));
     const slot = v.talents.find((t) => t.options?.some((o) => specialiseDe(o.refKey, 'sens-aiguise')));
     expect(slot).toBeTruthy();
     const gout = slot!.options!.find((o) => o.refKey === refKey('sens-aiguise', 'gout'))!;
@@ -264,7 +264,7 @@ describe('remise « 5 PX de moins par Augmentation » sur une Compétence ajout�
   it('Maître artisan (joker `choix`) : Métier (Imprimerie), de carrière → 10 − 5 = 5 PX', () => {
     const v = buildAdvancementView(ETAT, hero({
       skills: [{ id: 'metier', spec: 'imprimerie', characteristic: 'dexterite', advances: 0 }],
-      talents: [{ talentId: 'maitre-artisan', times: 1 }],
+      talents: [{ id: 'maitre-artisan', times: 1 }],
     }));
     const metier = v.skills.find((s) => s.skill.id === 'metier' && s.skill.spec === 'imprimerie')!;
     expect(metier.inCareer).toBe(true);
@@ -274,7 +274,7 @@ describe('remise « 5 PX de moins par Augmentation » sur une Compétence ajout�
   it('Voyageur aguerri (une région) : aucune remise sur Savoir (Politique)', () => {
     const v = buildAdvancementView(ETAT, hero({
       skills: [{ id: 'savoir', spec: 'politique', characteristic: 'intelligence', advances: 0 }],
-      talents: [{ talentId: 'voyageur-aguerri', times: 1 }],
+      talents: [{ id: 'voyageur-aguerri', times: 1 }],
     }));
     const savoir = v.skills.find((s) => s.skill.id === 'savoir' && s.skill.spec === 'politique')!;
     expect(savoir.inCareer).toBe(true);

@@ -133,7 +133,7 @@ const sortDe = (id: string): SpellData => entreeDe('spells', id, CAT)!;
 
 /** Un combattant de test en (`x`, 1), 30 Blessures, `talents` par id. */
 const pion = (id: string, camp: Combatant['camp'], x: number, talents: string[] = [], over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, camp, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(30), talents: talents.map((talentId) => ({ talentId, times: 1 })), ...over });
+  combattantDeTest({ id, camp, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(30), talents: talents.map((talentId) => ({ id: talentId, times: 1 })), ...over });
 const porteurDeRM = (id: string, x: number): Combatant => pion(id, 'ennemis', x, [], { traits: [{ id: RM }] });
 
 /** Le combat de `tous`, au Round 1. */

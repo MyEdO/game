@@ -35,7 +35,7 @@ export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
 export function changerLesZones(get: Get, set: SetFn, zones: BattleZone[]): EntreeDuJournal[] {
   const { battle, catalogue: cat, forgerUnId: idNeuf } = get();
   const demeurent = new Set(zones.map(etiquetteDeLaZone));
-  const finies = new Set(zonesEnJeu(get()).flatMap((z) => { const id = etiquetteDeLaZone(z); return id === undefined || demeurent.has(id) ? [] : [id]; }));
+  const finies = new Set(zonesEnJeu(get(), cat).flatMap((z) => { const id = etiquetteDeLaZone(z); return id === undefined || demeurent.has(id) ? [] : [id]; }));
   ecrireLesZones(get, set, zones);
   if (!battle) return [];
   const lignes: Applique = [];

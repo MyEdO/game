@@ -38,7 +38,7 @@ describe('le sol d’un combat en ville', () => {
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, partie: { ...ouverte, lignes: 0, jour: null }, recus: [ouverte.lancement], dessins: DESSINS, stockage: null, fin: () => {} });
     await vi.waitFor(() => expect(montees).toHaveLength(1), { timeout: 60_000, interval: 5 });
     await auTour();
-  }, 120_000);
+  });
   afterEach(() => {
     fermerLeCombat();
     fermerLeCombat();
@@ -97,7 +97,7 @@ describe('le sol d’un combat en ville', () => {
     cliquer(ecran.querySelector('.main [data-id="autres-gestes"]')!);
     cliquer([...ecran.querySelectorAll('.main button')].find((b) => b.textContent!.includes('Course'))!);
     await vi.waitFor(() => expect([...ecran.querySelectorAll('.portees .aires path')].map((d) => d.classList.item(0))).toEqual(['zone-course', 'zone-marche']), { timeout: 60_000, interval: 20 });
-  }, 90_000);
+  });
 
   it('le voile couvre ce que le groupe ne voit pas, et l’adversaire caché n’a pas de pion', () => {
     expect(un('.sol-libre .voile')!.getAttribute('fill-opacity')).toBe('0.18');

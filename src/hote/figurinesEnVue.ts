@@ -162,53 +162,53 @@ export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Comb
   }
   const brouillon = id === ID_D_APERCU ? enCreation : undefined;
   const interlocuteur = ficheDeLInterlocuteur(etat);
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon, catalogueDu(etat)) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
-export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined): string | undefined =>
-  portee?.embleme && dessinDeLEmbleme(portee.embleme);
+export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
+  portee?.embleme && dessinDeLEmbleme(portee.embleme, cat);
 
 /** Le dessin du corps de la forme `forme` (`dessinDuCorps`), à peindre par l'hôte. MyEdO/game#6433 */
-export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined): DessinDuCorps | undefined =>
-  forme?.corps && dessinDuCorps(forme.corps);
+export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined, cat: Catalogue = catalogueDuProcessus()): DessinDuCorps | undefined =>
+  forme?.corps && dessinDuCorps(forme.corps, cat);
 
 /** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure et le corps dessiné de sa race, et le dessin
  *  de chaque coiffure portée. */
 export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[]; humeur?: Humeur };
 
 /** Les coiffures que porte la portée `portee`, dessinées, hors celle que sa race porte en commun. */
-export const coiffuresDessineesPortees = (portee: PorteeDeComposition | null | undefined): DessinDeLaCoiffure[] =>
-  (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === 'coiffure' ? [dessinDeLaCoiffure(cle)] : []));
+export const coiffuresDessineesPortees = (portee: PorteeDeComposition | null | undefined, cat: Catalogue = catalogueDuProcessus()): DessinDeLaCoiffure[] =>
+  (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === 'coiffure' ? [dessinDeLaCoiffure(cle, cat)] : []));
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
  *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
  *  chacune une fois (`dessinDeLaCoiffure`), à l'humeur de sa tenue ; aucune sans tête. MyEdO/game#6432 #6464 */
-export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
+export function teteDessineePortee(portee: PorteeDeComposition | null | undefined, cat: Catalogue = catalogueDuProcessus()): TeteDessinee | undefined {
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   if (!portee || !tete) return undefined;
-  const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
+  const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle, cat);
   const deLaRace = coiffures[portee.sex]?.id;
-  const portees = coiffuresDessineesPortees(portee);
-  const commune = deLaRace && dessinDeLaCoiffure({ id: deLaRace });
-  const tenue = portee.portees.find(({ par }) => par?.type === 'tenue')?.par?.id, humeur = tenue === undefined ? undefined : humeurDeLaTenue(tenue);
+  const portees = coiffuresDessineesPortees(portee, cat);
+  const commune = deLaRace && dessinDeLaCoiffure({ id: deLaRace }, cat);
+  const tenue = portee.portees.find(({ par }) => par?.type === 'tenue')?.par?.id, humeur = tenue === undefined ? undefined : humeurDeLaTenue(tenue, cat);
   const remplacee = !commune || portees.some(({ auVisage }) => auVisage === commune.auVisage);
-  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
+  return { ...dessinDeLaTete(tete.cle, cat, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
  *  portée ; sans pièce de tenue, celles que porte la race de sa tête sans tenue de carrière (`porteesDeLaTenueDeRace`) en
  *  plus, chacune hors des pièces déjà portées. MyEdO/game#6455 #6464 */
-export function piecesDessineesPortees(portee: PorteeDeComposition | null | undefined): DessinDeLaPiece[] {
+export function piecesDessineesPortees(portee: PorteeDeComposition | null | undefined, cat: Catalogue = catalogueDuProcessus()): DessinDeLaPiece[] {
   const pieces = (portee?.portees ?? []).filter(({ cle }) => cle.champ === 'piece');
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   const vetue = !tete || portee!.portees.some(({ par }) => par?.type === 'tenue');
   const racine = ({ cle }: (typeof pieces)[number]) => ('racine' in cle ? cle.racine : undefined) ?? cle.id;
   const portees = new Set(pieces.map(racine));
-  const deRace = vetue ? [] : porteesDeLaTenueDeRace(tete.cle.id).filter((p) => !portees.has(racine(p)));
-  return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
+  const deRace = vetue ? [] : porteesDeLaTenueDeRace(tete.cle.id, cat).filter((p) => !portees.has(racine(p)));
+  return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle, cat));
 }
 
 /** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) et le corps qu'il montre (`corpsMontre`), sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
@@ -218,9 +218,9 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** `c`, les armes de son jeu `jeu` en main ; tel quel sans lui. */
-export function auJeuDArmes(c: Combatant, jeu: string | undefined): Combatant {
+export function auJeuDArmes(c: Combatant, jeu: string | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const set = c.loadouts?.find((l) => l.id === jeu);
-  return set ? { ...c, weapons: armesDuSet(c, set) } : c;
+  return set ? { ...c, weapons: armesDuSet(c, set, cat) } : c;
 }
 
 /** Les armes sont au poing dans l'état `etat` : en combat, et partout hors d'une scène qui se parcourt en paix. */
@@ -264,7 +264,7 @@ export function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Comb
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
     avance: avanceDuTrait(etat, c),
     distance: Number.isFinite(d) ? d : null,
-    engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
+    engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c, cat),
     etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     altitude: corps.altitude ?? 0,
     critiques: isVehicle(corps) ? critiquesEnVigueur(corps.critEntriesSuffered) : [],
@@ -278,8 +278,9 @@ export function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Comb
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
+    ...(c.summon && etat.battle?.combatants.some((a) => a.id === c.summon!.byId && combattantEnVue(etat, a)) && { invoquePar: c.summon.byId }),
     cavalier: c.riderId ?? null,
-    lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
+    lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id, cat)) ?? null,
     insigne: etat.battle ? insigneDuScenario(etat, etat.battle, c, cat) : null,
   };
 }
@@ -306,7 +307,7 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
  *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
-  const meneur = etat.scene && meneurDuMonde(etat);
+  const meneur = etat.scene && meneurDuMonde(etat, catalogueDu(etat));
   const gens = entitesConnues(etat).flatMap(({ genre, id, pos }): CombattantProjete[] => {
     const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
     return c ? [{ ...combattant(etat, c, undefined), camp: campDuPersonnage(etat, c, id), pos }] : [];

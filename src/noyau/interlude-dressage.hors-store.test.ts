@@ -103,7 +103,7 @@ type Bete = Extract<Possession, { nature: 'bete' }>;
 type Coeur = '4e' | '5e';
 const EMPRISE = { skill: { id: 'emprise-sur-les-animaux' } };
 const OFFICE = 'affinite-avec-les-animaux';
-const SORCIER = { talentId: 'magie-mineure', times: 1 };
+const SORCIER = { id: 'magie-mineure', times: 1 };
 const dressage = (spec: string) => ({ skill: { id: 'dressage', spec } });
 const dresseurDe = (...specs: string[]): Combatant['skills'] => specs.map((spec) => ({ id: 'dressage', spec, characteristic: 'intelligence', advances: 1 }));
 
@@ -112,7 +112,7 @@ function unMaitreEtSaBete({ talents = [], competences = [], jeune, ref = { id: F
   talents?: string[]; competences?: Combatant['skills']; jeune?: true; ref?: Bete['ref']; appris?: string[]; semaines?: number; coeur?: Coeur; regles?: LivreDeTest['regles'];
 }) {
   const heros = [1, 2].map((n) => combattantDeTest({
-    id: `maitre-${n}`, label: `Maître ${n}`, camp: 'groupe', talents: talents.map((talentId) => ({ talentId, times: 1 })), skills: competences,
+    id: `maitre-${n}`, label: `Maître ${n}`, camp: 'groupe', talents: talents.map((talentId) => ({ id: talentId, times: 1 })), skills: competences,
   }));
   const catalogue = catalogueDeTest({ ...livreDesBetes(), regles, coeur });
   const banc = ouvrirLeBanc({ catalogue, graine: 7, desFixes: true, etat: { party: heros, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
@@ -432,7 +432,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
 
 describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   const SEMAINE = joursParSemaine();
-  const DOMPTE = { talents: [SORCIER.talentId], appris: [APPRIVOISE] };
+  const DOMPTE = { talents: [SORCIER.id], appris: [APPRIVOISE] };
 
   it('une semaine auprès de son propriétaire lanceur de Sorts lui apprend Dressé (Magie)', () => {
     const { banc, h, bete, passer } = unMaitreEtSaBete(DOMPTE);
@@ -475,7 +475,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   it.each([
     ['un propriétaire sans Talent de lanceur', { appris: [APPRIVOISE] }],
     ['un propriétaire qui ne lance que des Prières', { talents: ['beni'], appris: [APPRIVOISE] }],
-    ['une bête non domptée', { talents: [SORCIER.talentId] }],
+    ['une bête non domptée', { talents: [SORCIER.id] }],
   ])('%s ne crée aucune harmonie', (_cas, options) => {
     const { bete, passer } = unMaitreEtSaBete(options);
     passer(SEMAINE + 1);
@@ -490,9 +490,9 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it.each([
-    { voie: 'Test', talents: [SORCIER.talentId], semaines: 1, jours: 0, appris: [APPRIVOISE] },
-    { voie: 'Test', talents: [SORCIER.talentId], semaines: 2, jours: SEMAINE, appris: [APPRIVOISE, HARMONIE] },
-    { voie: 'Affinité', talents: [SORCIER.talentId, OFFICE], semaines: 1, jours: 0, appris: [APPRIVOISE] },
+    { voie: 'Test', talents: [SORCIER.id], semaines: 1, jours: 0, appris: [APPRIVOISE] },
+    { voie: 'Test', talents: [SORCIER.id], semaines: 2, jours: SEMAINE, appris: [APPRIVOISE, HARMONIE] },
+    { voie: 'Affinité', talents: [SORCIER.id, OFFICE], semaines: 1, jours: 0, appris: [APPRIVOISE] },
   ])('domptée par $voie dans un interlude de $semaines semaine(s) : la semaine du dressage ne compte pas, $jours jour(s)', ({ talents, semaines, jours, appris }) => {
     const { banc, h, bete } = unMaitreEtSaBete({ talents, semaines });
     // Sans vivres, le groupe survit à la Faim des deux semaines. LDB 18 l.15
@@ -505,7 +505,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it('la semaine du dressage passe aussi bête séparée, puis la séparation remet le compte à zéro', () => {
-    const { banc, h, bete, passer } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
+    const { banc, h, bete, passer } = unMaitreEtSaBete({ talents: [SORCIER.id], semaines: 1 });
     pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     reussir(banc);
     banc.setState({ interlude: null });
@@ -518,7 +518,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
-    const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
+    const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.id], semaines: 1 });
     banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: expertDeTest() }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
     banc.actions.commanderLObjet(h.id, FELIN);
     clore(banc);

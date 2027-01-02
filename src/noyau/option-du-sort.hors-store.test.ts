@@ -69,7 +69,7 @@ function ouvrirLeCombat(genreDeLaCible: 'groupe' | 'ennemis' = 'ennemis', regles
     id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 },
     characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
-    talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }], spells: SORTS.map((s) => s.id),
+    talents: [{ id: 'invocation', spec: 'sigmar', times: 1 }], spells: SORTS.map((s) => s.id),
   });
   const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: genreDeLaCible, pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60) });
   const order = [lanceur.id, cible.id];

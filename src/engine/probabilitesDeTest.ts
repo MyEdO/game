@@ -30,7 +30,7 @@ export function issueModulee(
 ): TestResult {
   const { dr, reussite = 0, office, auDe } = modulation;
   if (office !== undefined) return reussiteForcee({ porteur: null, teste: { puissance: true } }, 1, fabriquerCible({ ...cible, reussite: cible.reussite + dr + reussite }), { impose: office }, base, policy, cat);
-  const m = moduleParLeSolde(roll, cible, modulation.solde, policy);
+  const m = moduleParLeSolde(roll, cible, modulation.solde, policy, cat);
   return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr + (auDe?.(m.roll) ?? 0), reussite: cible.reussite + reussite }), base, policy, cat);
 }
 
@@ -125,6 +125,6 @@ export function seuilDeReussite(m: { target: number; drComptes?: number }, polic
 export function seuilModule(cible: Cible, modulation: ModulationDuJet, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (modulation.office !== undefined) return 100;
   const p = policy ?? getTestPolicy(cat);
-  const { dr } = moduleParLeSolde(100, cible, modulation.solde, p);
+  const { dr } = moduleParLeSolde(100, cible, modulation.solde, p, cat);
   return seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
 }

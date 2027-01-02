@@ -309,7 +309,7 @@ Périmètres : vf:BNO/Zoo ≈ 14 · systeme:#5358 ≈ 45 · systeme:#5480 ≈ 20
 
 Source : `Source/Archives of the Empire - Volume III/` (98 fichiers). Catalogue : `books.json#archives-de-l-empire-3` (language VO, abbr ADE3).
 Colonne périmètre : `vf:` / `systeme:#` / `donnee-vo`.
-Sondes générales : index TSV (label normalisé) + `git grep -n -i "<radical>" -- src/data projets` ; docs existants : `docs/raw/4e/entreprises.md`, `docs/raw/4e/crime-organise.md`, `docs/plans/2026-12-01-lieu-unique.md` (L6 Entreprise, #5064) citent déjà ADE3 05-20.
+Sondes générales : index TSV (label normalisé) + `git grep -n -i "<radical>" -- src/data projets` ; docs existants : `docs/raw/4e/entreprises.md`, `docs/raw/4e/crime-organise.md` citent déjà ADE3 05-20.
 Consulté avant toute conclusion d'absence moteur : `docs/vocabulaire-mecanique.md` / `docs/index-moteur.md` — NON lus (voir « non couvert ») ; les « absent » ci-dessous sont des absences de DONNÉE catalogue, pas d'absence de vocabulaire moteur.
 
 ### Réconciliation de l'entrée `creatures.json#blaireau`

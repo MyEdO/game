@@ -96,7 +96,7 @@ import { hasTraitKey } from '../../engine/traits/dispatch';
 
 /** Hors d'action, `c` vit-il encore ses États : Inconscient, en vie, dans la rencontre, sa mort non suspendue. */
 const vitSesEtats = (get: Get, c: Combatant): boolean =>
-  !c.dead && !c.outOfRencontre && !attendSonDestin(get(), c) && hasCondition(c, COND.inconscient);
+  !c.dead && !c.outOfRencontre && !attendSonDestin(get(), c) && hasCondition(c, COND.inconscient, get().catalogue);
 
 /** Le Test de récupération d'un porteur piloté est collecté par `collectHeroRoundEndUpkeep`.
  *  L'Inconscient en vie ne joue que ses États (`vitSesEtats`). LDB 16 l.70-84, l.105 ; CRB 042 l.41-55, l.101-103 */
@@ -509,7 +509,7 @@ export const TABLES = {
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
         const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
         const suffocations = suffoquerDesLaPose(battle.combatants, catalogue, () => {
-          for (const enJeu of zonesEnJeu({ battle, scene })) {
+          for (const enJeu of zonesEnJeu({ battle, scene }, catalogue)) {
             const zone = enJeu.parRoundDes !== undefined && battle.round < enJeu.parRoundDes ? { ...enJeu, perRound: undefined } : enJeu;
             const auteur = inBattleId(battle, zone.casterId);
             const aDecouvert = battle.combatants.filter((c) => !bordQuiSepare(battle.combatants, auteur, c, get().catalogue)); // EW 19 l.11-15

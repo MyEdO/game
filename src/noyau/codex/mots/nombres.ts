@@ -151,7 +151,7 @@ export function humanizePerSL(p: Omit<PerSL, 'amount'> & { amount: Formula }, ca
 
 /** Le compte que remet l'op `o`, vide d'un objet seul, et son échelle entre parenthèses : par DR (`parDR`), par tranche (`parTranche`). */
 export function quantiteRemise(o: Extract<GameOp, { op: 'giveTrapping' }>, cat: Catalogue): { compte: string; echelle: string } {
-  const echelle = [o.parDR && humanizePerSL(o.parDR), o.parTranche && t('codex.op.remiseDObjet.lot', { n: o.parTranche })].filter(Boolean).join(', ');
+  const echelle = [o.parDR && humanizePerSL(o.parDR, cat), o.parTranche && t('codex.op.remiseDObjet.lot', { n: o.parTranche })].filter(Boolean).join(', ');
   return { compte: o.count === undefined || o.count === 1 ? '' : humanizeFormula(o.count, cat), echelle: echelle && ` (${echelle})` };
 }
 

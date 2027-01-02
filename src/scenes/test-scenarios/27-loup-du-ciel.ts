@@ -13,7 +13,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 
 /** Deux pilotes qui se relaient jour et nuit, un guetteur et un homme d'équipage. */
 function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [nain, second, guetteur, soldat] = groupeDeScenario(idNeuf, 'tueur', 'apothicaire', 'chasseur', 'soldat');
+  const [nain, second, guetteur, soldat] = groupeDeScenario(idNeuf, ['tueur', 'apothicaire', 'chasseur', 'soldat'], cat);
   nain.label = 'Nabbi';
   for (const pilote of [nain, second]) {
     renforcerCompetence(pilote, 'voile', 40, 'aeronef', cat);

@@ -88,7 +88,7 @@ function refusDuTestDeSaut(battle: BattleState, c: Combatant, cat: Catalogue): R
 /** Verdict du saut, lu par le gate `saut-possible` et `sautsOuverts` : ce qui retient le corps sur sa case, puis le refus
  *  du plus court de ses sauts quand tous sont refusés. LDB 15 l.45, l.76 ; LDB 16 l.35 ; LDB 85 l.435 */
 export function refusDeSaut(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  const retenu = refusEnVol(battle, c) ?? refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeMarcher(scene, battle, c, cat);
+  const retenu = refusEnVol(battle, c) ?? refusCoque(c) ?? refusEngage(battle.combatants, c, cat) ?? refusRampe(c, cat) ?? refusDeMarcher(scene, battle, c, cat);
   if (retenu) return retenu;
   const sauts = sautsDuTour(scene, battle, c, cat);
   if (!sauts.length) return { motif: 'aucunGouffre' };

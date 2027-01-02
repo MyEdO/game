@@ -301,8 +301,8 @@ export const offreDeManoeuvre = (c: Combatant, def: Pick<ManeuverDef, 'id'>): Ac
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
  *  `null` sous son prix (`coutEnAvantage`, le minimum du mode `tout`). Lecteur UNIQUE du débit d'une manœuvre sans
  *  Test d'attaquant. AA 84 l.29-37 ; LDB 85 l.170, l.282 */
-export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverDef): number | null {
-  const dispo = spendableAdvantage(battle, c);
+export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const dispo = spendableAdvantage(battle, c, cat);
   return dispo < def.coutEnAvantage ? null : prixSurLElan(def, dispo);
 }
 
@@ -433,7 +433,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
  *  avec objet, ou l'une vise des adversaires (`pourChaque`) : aucune sans objet pour qui la reçoit, lui ou son véhicule (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
  *  (`attelageComplet`) y changeant quelque chose, ou menant un engin que meut sa réserve (`enginMene`), ou qu'il ne se conduit plus, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (avantageDebite(battle, c, def) == null) return false;
+  if (avantageDebite(battle, c, def, cat) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }, cat) === 0) return false; // LDB 85 l.237
   const coque = vehiculeDeBord(battle.combatants, c, cat);
   const effets = maneuverEffects(def);
@@ -587,7 +587,7 @@ export function frappeDArmeJouable(battle: BattleState, c: Combatant, cat: Catal
 export function refusAuContact(mover: Combatant, foe: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!regleActive('combat-longueur-arme', cat)) return { motif: 'regleEteinte', regle: { id: 'combat-longueur-arme' } };
   const longer = (c: Combatant) => longerThanShort(c.weapons.find((x) => x.type === 'melee'));
-  const eligible = campOf(foe) !== campOf(mover) && isEngagedWith(mover, foe) && (longer(mover) || longer(foe));
+  const eligible = campOf(foe) !== campOf(mover) && isEngagedWith(mover, foe, cat) && (longer(mover) || longer(foe));
   return eligible ? null : { motif: 'sansCandidatDuContexte' };
 }
 
@@ -624,7 +624,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;
     const minAdv = a.modeDAvantage === 'variable' ? 1 : prix;
-    if (a.trigger === 'free' ? !attaquePayable(battle, active, minAdv, cat) : spendableAdvantage(battle, active) < minAdv) continue; // CRB 037 l.21
+    if (a.trigger === 'free' ? !attaquePayable(battle, active, minAdv, cat) : spendableAdvantage(battle, active, cat) < minAdv) continue; // CRB 037 l.21
     if (a.trigger === 'action' && !actionDispo) continue;
     if (a.trigger !== 'action' && gratuitesRestantes(active, a, cat) === 0) continue; // LDB 85 l.237 ; LDB 85 l.405 ; LDB 85 l.83
     const melee = MELEE_MANEUVER_KINDS.includes(a.kind);
@@ -651,7 +651,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   //     place, comme l'option 'arme'). KIND-AGNOSTIQUE côté donnée (l'IA ennemie a son propre chemin). RÉSERVÉ
   //     au CHEF (`crewIds[0]`) : les membres SUPPORT (Arme d'équipe) occupent la pièce mais ne tirent pas.
   //     Premier servant de plusieurs pièces : une option par pièce, la tenue sous l'id `poste`. DPG 29 l.40
-  const pieces = actionDispo ? piecesDuChef(scene, active, battle.combatants) : [];
+  const pieces = actionDispo ? piecesDuChef(scene, active, battle.combatants, cat) : [];
   for (const [i, { poste }] of pieces.entries()) {
     const tenue = poste.item.uid === active.mannedPoste?.item.uid;
     const w = tenue ? active.weapons.find((x) => x.uid === poste.item.uid) : mannedPosteWeapon(active, poste, cat);

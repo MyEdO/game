@@ -154,7 +154,7 @@ export function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, ta
   if (!arme) return false;
   const faits = faitsDeLaSaisie(attacker, target, arme, cat);
   const humain = tenuParUnHumain(get(), attacker.id);
-  if (spendableAdvantage(get().battle, attacker) > 0 && (humain || !enfreint(attacker, faits, get().gameTime, cat))) {
+  if (spendableAdvantage(get().battle, attacker, cat) > 0 && (humain || !enfreint(attacker, faits, get().gameTime, cat))) {
     if (!humain) {
       const avant = comptePorteursDeSuite(get());
       journaliser(get, set, saisirEnLAir(get, set, attacker, target, arme), 'etat', { actorId: attacker.id });

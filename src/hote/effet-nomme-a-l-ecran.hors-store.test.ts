@@ -57,7 +57,7 @@ describe('l’op posée se rédige par le Codex', () => {
     ['deityBan', "Aldric ne peut plus être l'objet des Bénédictions ni des Miracles de la divinité du lanceur pendant 2 jours (Sort de test)."],
   ] as const)('%s : sa phrase dit la pose, sa durée et ce qu’elle vise', (nom, phrase) => {
     const cas = MATRICE_DES_OPS_POSEES.find((c) => c.nom === nom)!;
-    expect(effetsDu(cas).map(redigerLEntree)).toEqual([phrase]);
+    expect(effetsDu(cas).map((e) => redigerLEntree(e))).toEqual([phrase]);
   });
 
   it('une couleur prise se garde à l’apparence, sans toucher les autres, et se dit au journal (#687, EDO 21 l.28)', () => {
@@ -65,12 +65,12 @@ describe('l’op posée se rédige par le Codex', () => {
     porteur.appearanceOverride = { couleurs: { yeux: { id: 'yeux-or' } } };
     const sortie = applyOps(porteur, [{ op: 'teinter', slot: 'cheveux', couleur: { id: 'cheveux-roux' } }], { auteurId: null, idNeuf: idsDeTest });
     expect(porteur.appearanceOverride.couleurs).toEqual({ yeux: { id: 'yeux-or' }, cheveux: { id: 'cheveux-roux' } });
-    expect(sortie.map(redigerLEntree)).toEqual([`Aldric change de couleur : ${refLabel('materials', { id: 'cheveux-roux' })}.`]);
+    expect(sortie.map((e) => redigerLEntree(e))).toEqual([`Aldric change de couleur : ${refLabel('materials', { id: 'cheveux-roux' })}.`]);
   });
 
   it('le retrait d’un Trait accordé lève l’octroi : le journal et la puce disent l’Indice levé, pas le Trait natif qui reste', () => {
     const { porteur, sortie } = jouerLeCas(MATRICE_DES_OPS_POSEES.find((c) => c.nom === 'removeTrait sous un Trait natif')!);
-    expect(sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet').map(redigerLEntree)).toEqual([
+    expect(sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet').map((e) => redigerLEntree(e))).toEqual([
       'Aldric gagne le Trait Peur 1 (Sort de test).', 'Aldric perd le Trait Peur 1 (Sort de test).',
     ]);
     expect(porteur.traits).toEqual([{ id: 'peur', value: 2 }]);

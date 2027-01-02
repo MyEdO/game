@@ -21,8 +21,8 @@ const get = () => banc.getState();
 /** Un pré-tiré, avec ou sans Tireur d'élite. */
 function heros(rang: number, tireur: boolean): Combatant {
   const h = tousLesHerosDeScenario(idsDeTest)[rang] as Combatant;
-  const autres = (h.talents ?? []).filter((t) => t.talentId !== 'tireur-d-elite');
-  return { ...h, talents: tireur ? [...autres, { talentId: 'tireur-d-elite', times: 1 }] : autres };
+  const autres = (h.talents ?? []).filter((t) => t.id !== 'tireur-d-elite');
+  return { ...h, talents: tireur ? [...autres, { id: 'tireur-d-elite', times: 1 }] : autres };
 }
 
 const courant = (): CascadeStep | undefined => {

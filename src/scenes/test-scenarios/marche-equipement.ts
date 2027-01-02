@@ -20,6 +20,7 @@ import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { poserLInventaire } from '../../engine/items/pose';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const FICHES = {
   negociant: {
@@ -54,28 +55,28 @@ const FICHES = {
 
 /** Négociant : épée magique non identifiée (qualité d'ADE II + teinte), maille endommagée, dague à vendre,
  *  selle et harnais (charger une monture/déplacer vers la mule, DoD Possessions testable). */
-function negociant(idNeuf: FabriqueDId): Combatant {
-  const h = heroDeFiche(FICHES.negociant, idNeuf);
+function negociant(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const h = heroDeFiche(FICHES.negociant, idNeuf, cat);
   // Épée bâtarde à qualité magique (« De plaies atroces », ADE II) et teinte bleutée, non identifiée.
-  const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'], identified: false }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h));
-  const maille = itemFromTrappingById('chemise-de-mailles', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
+  const epee = itemFromGive({ trappingId: 'epee-batarde', teinte: { id: 'aethyrique' }, qualities: ['de-plaies-atroces'], identified: false }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+  const maille = itemFromTrappingById('chemise-de-mailles', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
   maille.usure = { corps: 2 }; // LDB 63 l.62
   maille.equipped = true;
-  const dague = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // un objet à vendre
-  const selle = itemFromTrappingById('selle-et-harnais', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
+  const dague = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!; // un objet à vendre
+  const selle = itemFromTrappingById('selle-et-harnais', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
   poserLInventaire(h, [epee, maille, dague, selle]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
-  recomputeLoadout(h);
+  recomputeLoadout(h, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
 
 /** Maître d'armes : sac garni pour l'écran d'EMPLACEMENTS (couches d'armure LDB 63 + 2 sets d'armes + cape). */
-function maitreArmes(idNeuf: FabriqueDId): Combatant {
-  const h = heroDeFiche(FICHES.maitreArmes, idNeuf);
+function maitreArmes(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const h = heroDeFiche(FICHES.maitreArmes, idNeuf, cat);
   const take = (id: string, equipped = false) => {
-    const it = itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
+    const it = itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
     it.equipped = equipped;
     return it;
   };
@@ -95,7 +96,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
   ]);
   h.loadouts = undefined; // inventaire de carrière REMPLACÉ → régénérer les sets par défaut
   h.activeLoadoutId = undefined;
-  recomputeLoadout(h);
+  recomputeLoadout(h, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
@@ -178,5 +179,5 @@ export const scenario: TestScenario = {
   partyNote: 'Négociant (épée non identifiée + maille endommagée + dague) + Maître d’armes (sac garni)',
   // Jeux de taverne pré-activés (NADJ 54) — modifiable au panneau Règles maison, comme le Voyage par Étapes.
   rules: { 'jeux-de-taverne': true },
-  construire: (idNeuf, cat) => ({ party: [negociant(idNeuf), maitreArmes(idNeuf)], scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: [negociant(idNeuf, cat), maitreArmes(idNeuf, cat)], scene: construireScene(cat) }),
 };

@@ -23,6 +23,7 @@ import { journaliser } from './combatLog';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { apportsDuPorteur, type PartieLue } from './soldeDuJet';
 import { tenuParUnHumain } from './sieges';
+import { getTestPolicy } from '../engine/testPolicy';
 
 /** Le Talent par lequel `c` joue un Test sans modificateur négatif, `pris` quand son usage de la séance l'est ; `null` sans
  *  lui. CRB 021 l.652 */
@@ -56,7 +57,7 @@ export function subitUnMalus(s: PartieLue, c: Combatant, jet: JetDeTest, cible: 
   const { teste } = jet;
   if ('puissance' in teste) return false;
   const cat = catalogueDu(s);
-  const contre = cible ?? cibleDuTest(0);
+  const contre = cible ?? cibleDuTest(0, undefined, 0, getTestPolicy(cat));
   const m = malusDe(c, { ...jet, teste }, contre, cat);
   if (m.valeur < 0 || m.dr < 0 || m.apresLeDe < 0) return true;
   const a = apportsDuPorteur(s, { ...jet, teste }, c, contre);

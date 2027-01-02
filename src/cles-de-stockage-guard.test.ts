@@ -20,7 +20,7 @@ function clesEnDouble(dirs: string[]): Record<string, string[]> {
 }
 
 describe('garde — une clé de stockage n’est écrite qu’une fois', () => {
-  it('aucune clé `wfrp4.…` écrite en littéral dans deux sites : son propriétaire l’exporte', { timeout: 120_000 }, () => {
+  it('aucune clé `wfrp4.…` écrite en littéral dans deux sites : son propriétaire l’exporte', () => {
     expect(clesEnDouble(SCAN_DIRS), 'clé de stockage recopiée : l’exporter depuis son propriétaire et l’importer').toEqual({});
   });
 

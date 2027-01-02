@@ -2,6 +2,7 @@
 // réservant le suivant quand un de ses workers se libère ; une machine lente en joue moins. Une réservation est une entrée du
 // cache d'Actions, jamais remplie : GitHub n'en crée qu'une par clé et refuse les suivantes (409 `already_exists`). Sonde du
 // 2026-12-31, trois jobs, 60 clés : 60 réservées, aucune deux fois.
+import { createHash } from 'node:crypto'
 import { relative, sep } from 'node:path'
 import { forksRenouveles } from './ouvriers.mjs'
 import { TAS_DE_RENOUVELLEMENT_MO, TETE_DE_LA_SUITE, empreinteDe } from './partition.mjs'
@@ -31,20 +32,27 @@ export function paquetsDe(ordre, tete = TETE_DE_LA_SUITE) {
   return paquets
 }
 
-/** Réserve `cle` au service : `refusee` si une autre partie la tient, `prise`, ou `inconnue` quand le service n'a pas répondu. */
+function sansReponse(motif) {
+  process.stdout.write(`::warning title=File commune::réservation sans réponse : ${motif}\n`)
+  return 'inconnue'
+}
+
+/** Réserve `cle` au service : `refusee` si une autre partie la tient, `prise`, ou `inconnue`, motif dit en avertissement de la
+ *  course, quand le service a répondu autre chose. Il n'admet qu'une `version` de 64 caractères : sonde du 2027-01-02, 400 à 12. */
 async function reserver({ service, jeton }, cle) {
   try {
     const reponse = await fetch(new URL('twirp/github.actions.results.api.v1.CacheService/CreateCacheEntry', service), {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${jeton}` },
-      body: JSON.stringify({ key: cle, version: empreinteDe([cle]) }),
+      body: JSON.stringify({ key: cle, version: createHash('sha256').update(cle).digest('hex') }),
       signal: AbortSignal.timeout(20_000),
     })
     const corps = await reponse.json()
     if (reponse.status === 409 && corps.code === 'already_exists') return 'refusee'
-    return reponse.ok && corps.ok === true ? 'prise' : 'inconnue'
-  } catch {
-    return 'inconnue'
+    if (reponse.ok && corps.ok === true) return 'prise'
+    return sansReponse(`${reponse.status} ${corps.msg ?? ''}`)
+  } catch (e) {
+    return sansReponse(e.message)
   }
 }
 

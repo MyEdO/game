@@ -47,13 +47,13 @@ function refuseALaFrontiere(geste: GesteDeLAgent, message: RegExp): void {
 }
 
 describe('un brouillon malformé se refuse à la frontière, au chemin de son champ', () => {
-  it('brouillon vide : le champ requis qui manque', { timeout: 120_000 }, () => {
+  it('brouillon vide : le champ requis qui manque', () => {
     refuseALaFrontiere(verbe('recruterLeHeros', { brouillon: {} }), /recruterLeHeros : heros\.brouillon\.procedure manque/);
   });
-  it('le membre de l’union que la valeur vise rend son écart : `brouillon` qui n’est pas un objet', { timeout: 120_000 }, () => {
+  it('le membre de l’union que la valeur vise rend son écart : `brouillon` qui n’est pas un objet', () => {
     refuseALaFrontiere(verbe('recruterLeHeros', { brouillon: 3 }), /recruterLeHeros : heros\.brouillon : un objet JSON /);
   });
-  it('un id en nombre sous le brouillon : `careerRolls[0].id`', { timeout: 120_000 }, () => {
+  it('un id en nombre sous le brouillon : `careerRolls[0].id`', () => {
     const brouillon = { ...complet(), careerRolls: [{ roll: 3, id: 1 }] };
     refuseALaFrontiere(verbe('recruterLeHeros', { brouillon }), /heros\.brouillon\.careerRolls\[0\]\.id : une chaîne attendue/);
   });

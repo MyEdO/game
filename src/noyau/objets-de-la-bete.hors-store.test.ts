@@ -296,7 +296,7 @@ describe('l’ouverture de l’interlude rend leurs usages par aventure aux obje
 
 describe('les mutations et la Corruption d’une bête possédée (#6268)', () => {
   const mutations = (c: Combatant) => (c.mutations ?? []).map((m) => m.id);
-  const talents = (c: Combatant) => c.talents.filter((x) => x.talentId === TALENT).map((x) => x.times);
+  const talents = (c: Combatant) => c.talents.filter((x) => x.id === TALENT).map((x) => x.times);
   const MUTER = { op: 'rollMutation', table: { id: 'table-de-la-fixture' } } as unknown as GameOp;
 
   it('la mutation permanente gagnée en rencontre, son Talent et sa Corruption lui restent', () => {

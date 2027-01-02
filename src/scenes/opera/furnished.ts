@@ -13,6 +13,8 @@
  */
 import { parterreSeatCells, puitsRim } from './floorplan';
 import type { SceneEntity } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Rangée de sièges 1×1 sur l'axe x de [x0..x1] à la rangée y, regardant `dir` (défaut Nord = scène). */
 const seatRow = (id: string, y: number, x0: number, x1: number, dir: SceneEntity['facing'] = 'N', z = 0): SceneEntity[] => {
@@ -29,7 +31,7 @@ const seatCol = (id: string, x: number, y0: number, y1: number, dir: SceneEntity
 
 /** Mobilier complet du Théâtre Staatsoper, posé pièce par pièce d'après le plan officiel (donnée de QC).
  *  Construit à l'appel : `puitsRim` lit `terrains` (#1692). */
-export function scenarioEntities(): SceneEntity[] {
+export function scenarioEntities(cat: Catalogue = catalogueDuProcessus()): SceneEntity[] {
   return [
     { id: 'start', kind: 'heroStart', pos: { x: 21, y: 54 } }, // entrée par le foyer (marbre, bas)
 
@@ -209,7 +211,7 @@ export function scenarioEntities(): SceneEntity[] {
     // GARDE-CORPS du puits (NADJ 29 folio 39 : le bord de balcon court tout autour de l'ovale) : une
     // travée de `balustrade-loge` par case de RIVE, cap sur le puits — la liste vient de `puitsRim`, seule
     // lecture de l'ovale, et l'id de chaque travée est celui de sa case.
-    ...puitsRim().map(({ x, y, facing }): SceneEntity => ({ id: `bal-${x}-${y}`, kind: 'prop', decor: { id: 'balustrade-loge' }, pos: { x, y }, facing, z: 1 })),
+    ...puitsRim(cat).map(({ x, y, facing }): SceneEntity => ({ id: `bal-${x}-${y}`, kind: 'prop', decor: { id: 'balustrade-loge' }, pos: { x, y }, facing, z: 1 })),
     { id: 'et-app-Lg1', kind: 'prop', decor: { id: 'applique-murale' }, pos: { x: 2, y: 20 }, calage: { x: 0, y: -1 }, z: 1 },
     { id: 'et-app-Lg2', kind: 'prop', decor: { id: 'applique-murale' }, pos: { x: 2, y: 28 }, calage: { x: 0, y: -1 }, z: 1 },
     { id: 'et-app-Rg1', kind: 'prop', decor: { id: 'applique-murale' }, pos: { x: 41, y: 20 }, calage: { x: 0, y: -1 }, z: 1 },

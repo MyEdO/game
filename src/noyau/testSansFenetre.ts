@@ -63,14 +63,14 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill }, cat) + apports.value;
   const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
-  const res = jetAuxDesDeSesLignes(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), apports.surLeDR);
+  const res = jetAuxDesDeSesLignes(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), apports.surLeDR, cat);
   // LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;
-  const suites = set && brancheDuWalkerDeCombat(branch)
+  const suites = set && brancheDuWalkerDeCombat(branch, cat)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get));
-  return lignesDUnDeTire(get(), [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
+  return lignesDUnDeTire(get(), [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source, cat), ...suites,
     ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })]);
 }
 

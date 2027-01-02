@@ -81,7 +81,7 @@ export const scenario: TestScenario = {
     'avancer le temps et progresser le compte à rebours jusqu’au tir.',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'tueur', 'sorcier', 'chasseur'], cat),
     scene: construireAuberge(cat),
   }),
   money: { gold: 2, silver: 0, brass: 0 }, // #668 : de quoi payer une nuit d'auberge à 4 (2 chambres privées + 4 repas ≈ 24s, LDB 66 l.13/16/28) du premier clic

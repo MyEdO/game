@@ -46,7 +46,7 @@ describe.each(['4e', '5e'] as const)('un profil republié par le cœur 5e, joué
   const joue = (c: Combatant) => ({
     cc: effectiveChar(c, 'capacite-de-combat', cat), m: c.movement, b: c.wounds.max,
     attaque: combatBaseValue(c, 'melee', c.weapons[0], { cat }), degats: damageScore(c.weapons[0].damage),
-    traits: c.traits?.map((t) => t.id), talents: c.talents.map((t) => t.talentId),
+    traits: c.traits?.map((t) => t.id), talents: c.talents.map((t) => t.id),
   });
   const { page, facultatifs, sorts, ...profil } = attendu;
 

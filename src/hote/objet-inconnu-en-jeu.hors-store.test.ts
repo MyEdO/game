@@ -152,8 +152,9 @@ describe('le catalogue entier des artefacts, tous inconnus dans le sac', () => {
   }));
   /** Anna, le premier artefact en main, les autres au sac. */
   const porteuse = (items: ItemInstance[]) => anna(items, { pos: { x: 1, y: 1 } });
+  /** Ceux que disent les `vues`, hors l'id des icônes, que nul écran n'écrit. */
   const nommes = (vues: unknown): string[] => {
-    const dit = JSON.stringify(vues, (_cle, v) => (v instanceof Map || v instanceof Set ? [...v] : v)).toLocaleLowerCase('fr');
+    const dit = JSON.stringify(vues, (cle, v) => (cle === 'icone' ? undefined : v instanceof Map || v instanceof Set ? [...v] : v)).toLocaleLowerCase('fr');
     return NOMS.filter((n) => dit.includes(n.toLocaleLowerCase('fr')));
   };
   /** Les zones de l'écran et ce que la barre de `h` montre et propose. */

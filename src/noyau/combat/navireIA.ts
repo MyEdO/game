@@ -95,7 +95,7 @@ function partDeLaBordee(get: Get, ship: Combatant, cible: Combatant): number {
   const dist = distanceDeCombat(scene, ship, cible, cat, voileDuLieu(get(), ship));
   const blessures = bord.postes.reduce((somme, poste) => {
     const tireur = equipage.find((c) => poste.crewIds?.includes(c.id)) ?? equipage[0], piece = mannedPosteWeapon(ship, poste, cat);
-    return somme + (tireur && piece ? degatsDeLaFrappe(ctx, tireur, cible, piece, { dist }) : 0);
+    return somme + (tireur && piece ? degatsDeLaFrappe(ctx, tireur, cible, piece, { dist }, cat) : 0);
   }, 0);
   return blessures / Math.max(1, cible.wounds.current);
 }
@@ -106,7 +106,7 @@ const pieceInterdite = (get: Get, c: Combatant, poste: ShipPoste): boolean =>
 /** Les pièces que `c`, leur premier servant, peut larguer d'où il est. DPG 27 l.109-115 */
 export function bombesALarguer(get: Get, c: Combatant): Weapon[] {
   const { scene, battle, catalogue: cat } = get();
-  return piecesDuChef(scene, c, battle?.combatants ?? []).flatMap(({ poste }) => {
+  return piecesDuChef(scene, c, battle?.combatants ?? [], cat).flatMap(({ poste }) => {
     const w = mannedPosteWeapon(c, poste, cat);
     return w && seLargue(w, cat) && !refusDuLargage(get(), c, w) && !pieceInterdite(get, c, poste) ? [w] : [];
   });
@@ -115,7 +115,7 @@ export function bombesALarguer(get: Get, c: Combatant): Weapon[] {
 /** Les combattants que prend le souffle de la pièce `w` de `tireur` sur la case `pt`. LDB 62 l.252 */
 function prisSousLaBombe(get: Get, tireur: Combatant, w: Weapon, pt: Pt): Combatant[] {
   const { scene, battle, catalogue: cat, campaignNarratif } = get();
-  return combatantsWithinRadius(scene, pt, 0, siegeBlastRadiusTiles(objetDuNarratif(campaignNarratif, cat), tireur, w, scene, cat), battle?.combatants ?? [], (c) => !isOutOfAction(c, cat));
+  return combatantsWithinRadius(scene, pt, 0, siegeBlastRadiusTiles(objetDuNarratif(campaignNarratif, cat), tireur, w, scene, cat), battle?.combatants ?? [], (c) => !isOutOfAction(c, cat), undefined, cat);
 }
 
 /** La case de `cases` où la bombe de `tireur` prend le plus d'adversaires et personne d'autre, aucun que son dieu lui interdise
@@ -218,7 +218,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const surTerre = appareil && !isMerScene(scene);
   const adverses = battle.combatants.filter((c) => seCombattent(campOf(ship), campOf(c)) && !isOutOfAction(c, cat) && c.pos);
   const coques = adverses.filter((c) => isVehicle(c)), betes = adverses.filter((c) => tireLaCoque(c, cat) && estNavire(shipOfCrew(battle.combatants, c.id) ?? c, cat));
-  const pieces = piecesQuiTirent(get, ship).filter((p) => !surTerre || isPosteManned(p, battle.combatants));
+  const pieces = piecesQuiTirent(get, ship).filter((p) => !surTerre || isPosteManned(p, battle.combatants, cat));
   // DPG 30 l.107, l.115
   const targets = (surTerre ? adverses : coques.length ? coques : betes)
     .filter((c) => [undefined, ...pieces.map((p) => p.item.uid), ...piecesSousLEau(ship, cat).map((p) => p.item.uid)].some((arme) => !['enPlongee', 'cibleHorsDeLEau'].includes(motifDeSeparation(battle.combatants, ship, c, cat, arme) ?? '')));
@@ -264,7 +264,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const bord = [target, ...betes.filter((c) => c !== target && target.crewIds?.includes(c.id))];
   const visee = bord.length > 1 ? maxBy(bord, (c) => partDeLaBordee(get, ship, c))!.item : target;
   if (!largueur && pieces.length && tirerLaBordeeDeLIA(get, set, ship, meneur, visee.id)) return 'bordee';
-  if (estAmarree(battle, ship.id)) return null; // MSRC 43 l.70
+  if (estAmarree(battle, ship.id, cat)) return null; // MSRC 43 l.70
   const porteeDeLEquipage = Math.max(equipage.length ? mpt : 0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(pieces);
@@ -333,7 +333,7 @@ export function tenirUnePiecePrete(get: Get, set: SetFn, c: Combatant, cibles: r
   const interdites = ciblesInterdites(get, c);
   const prete = ({ hull, poste }: ReturnType<typeof piecesDuChef>[number]): boolean => poste.loaded !== false && !seLargue(poste.item, cat) && !pieceInterdite(get, c, poste)
     && cibles.some((f) => f.pos && !interdites.has(f.id) && mountedWeaponBears({ mountSide: poste.side }, capEnCombat(get(), hull.id), directionDesCorps(scene, corpsDe(hull)!, corpsDe(f)!, cat)));
-  const pieces = piecesDuChef(scene, c, battle.combatants);
+  const pieces = piecesDuChef(scene, c, battle.combatants, cat);
   const pretes = pieces.length > 1 ? pieces.filter(prete) : [];
   if (!pretes.length || pretes.some(({ poste }) => poste === c.mannedPoste)) return;
   const [{ poste }] = pretes;

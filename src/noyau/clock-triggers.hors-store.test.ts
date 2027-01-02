@@ -10,7 +10,7 @@ import { attacherLaMutation } from '../engine/items/usure';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { findTraitById, findSpellById } from '../data';
+import { findSpellById } from '../data';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
@@ -270,7 +270,7 @@ describe('le Test d’un effet du réveil s’ouvre à la porte (TOS 28 l.125)',
 describe('Grammaire — les deux sites de l’énumération acceptent les déclencheurs d’horloge', () => {
   it('le schéma de donnée valide les `effects` RÉELS de Haine sporadique et de Désespoir', () => {
     expect(parserSousCatalogue(triggeredEffectSchema, entreeDe('mutations', HAINE_SPORADIQUE, catalogueDuProcessus())!.effects![0], catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(triggeredEffectSchema, findTraitById('desespoir')!.effects![0], catalogueDuProcessus()).success).toBe(true);
-    expect(findTraitById('desespoir')!.effects![0].trigger).toBe('onWake');
+    expect(parserSousCatalogue(triggeredEffectSchema, entreeDe('traits', 'desespoir', catalogueDuProcessus())!.effects![0], catalogueDuProcessus()).success).toBe(true);
+    expect(entreeDe('traits', 'desespoir', catalogueDuProcessus())!.effects![0].trigger).toBe('onWake');
   });
 });

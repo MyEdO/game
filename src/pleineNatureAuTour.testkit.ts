@@ -41,7 +41,7 @@ export function enMarche([ga, gb]: readonly [Poste?, Poste?], { horsPiste = true
   } as never as WorldMap;
   const o = lancerSur(carte, JEU_D_UN_JOUR, { 'voyage-en-pleine-nature': actif, 'voyage-etapes': true });
   const id = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, undefined);
-  const appris = (h: Combatant): Combatant => ({ ...h, skills: [...h.skills, ...avancees], talents: [...h.talents, ...talents.map((talentId) => ({ talentId, times: 1 }))] });
+  const appris = (h: Combatant): Combatant => ({ ...h, skills: [...h.skills, ...avancees], talents: [...h.talents, ...talents.map((talentId) => ({ id: talentId, times: 1 }))] });
   const equiper = (h: Combatant): Combatant => ({ ...appris(savoir ? sachant('savoir', savoir, 1)(h) : h), items: [...(h.items ?? []).filter((i) => vivres || i.trappingId !== 'ration'), ...objets.map((objet, i) => ({ ...itemFromTrappingById(objet.trappingId, idsDeTest)!, ...objet, uid: `objet-${h.id}-${i}` }))] });
   const lancee = rouvertAvec(avecLesMouvements(o, { ga: 4, gb: 4 }, {}, ['ga', 'gb'], JEU_D_UN_JOUR), equiper, JEU_D_UN_JOUR);
   const s = lancee.partie.etat();

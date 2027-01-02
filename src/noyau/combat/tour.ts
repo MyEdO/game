@@ -148,7 +148,7 @@ export function retarderLaMort(battle: BattleState | null, c: Combatant, cat: Ca
     battle.actionsImmediates = { ...battle.actionsImmediates, file: [...attente, { id: c.id, mort: { cause: garanti(c.deces, c.id, 'cause du décès'), auteur: c.misHorsDeCombatPar ?? null } }] };
   }
   defaireLeDeces(c);
-  retirerLEtat(c, COND.inconscient, stacks(c, COND.inconscient), cat);
+  retirerLEtat(c, COND.inconscient, stacks(c, COND.inconscient, cat), cat);
   return true;
 }
 

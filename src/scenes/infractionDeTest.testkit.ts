@@ -35,7 +35,7 @@ export function mettreUneZoneEnPose(banc: Banc): void {
   aLaMainDuPretre(banc);
   const battle = jeu().battle!;
   banc.setState({ battle: { ...battle, combatants: battle.combatants.map((c) => (c.id === HEROS.sigmar
-    ? { ...c, spells: [COMETE], talents: [...c.talents, { talentId: 'invocation', spec: 'sigmar', times: 1 }] } : c)) } });
+    ? { ...c, spells: [COMETE], talents: [...c.talents, { id: 'invocation', spec: 'sigmar', times: 1 }] } : c)) } });
   jeu().incanterLeSort(HEROS.sigmar, COMETE);
   jeterLIncantation(jeu());
   jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));

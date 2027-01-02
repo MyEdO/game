@@ -302,7 +302,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(lieutenants ?? [], 'chaque recrue qui peut commander, lieutenant tant qu’il reste une place').toEqual(nommables.slice(0, regle.max).map((h) => h.id));
     for (const h of membres.slice(1)) expect(h.patron, `${h.label}, lié au chef s’il n’est pas lieutenant`).toBe(lieutenants?.includes(h.id) ? undefined : membres[0]!.id);
     expect(membres.map((h) => [h.fate ?? 0, h.fortune ?? 0]), 'le Destin au chef seul, la Chance à lui, à ses lieutenants et aux chanceux')
-      .toEqual(membres.map((h, i) => (i === 0 ? [1, fortuneMax(h, cat)] : [0, (lieutenants?.includes(h.id) ? regle.chance ?? 0 : 0) + (h.talents?.some((x) => x.talentId === 'chanceux') ? 1 : 0)])));
+      .toEqual(membres.map((h, i) => (i === 0 ? [1, fortuneMax(h, cat)] : [0, (lieutenants?.includes(h.id) ? regle.chance ?? 0 : 0) + (h.talents?.some((x) => x.id === 'chanceux') ? 1 : 0)])));
     const [titre] = zonesDeLaPartie(etat(), null, [])['groupe.titre'];
     expect(titre!.elements.find((e) => e.id === 'places')).toMatchObject({ courant: membres.length, max });
     expect(joueur.refusDuDepart()).toBeNull();

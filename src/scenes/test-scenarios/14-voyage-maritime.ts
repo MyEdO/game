@@ -82,21 +82,21 @@ const FICHES = {
  *  (Progression), Timonier/Mousse (Manœuvre/Affaler/Entretien), Navigateur (Orientation), Vigie
  *  (Perception au phare). `shipRole` ÉPINGLE le rôle de chacun pour un défaut d'équipage lisible. */
 function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const cap = heroDeFiche(FICHES.capitaine, idNeuf);
+  const cap = heroDeFiche(FICHES.capitaine, idNeuf, cat);
   cap.shipRole = 'capitaine';
   renforcerCompetence(cap, 'commandement', 50, undefined, cat);
   renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
-  poserLInventaire(cap, [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!]);
+  poserLInventaire(cap, [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap, cat), cat)!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap, cat), cat)!]);
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const timo = heroDeFiche(FICHES.timoniere, idNeuf);
+  const timo = heroDeFiche(FICHES.timoniere, idNeuf, cat);
   timo.shipRole = 'timonier';
   renforcerCompetence(timo, 'voile', 55, 'cogue', cat);
   renforcerCompetence(timo, 'ramer', 45, undefined, cat);
   renforcerCompetence(timo, 'metier', 40, 'charpentier', cat); // entretien de la coque au soir
   timo.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
-  const navi = heroDeFiche(FICHES.navigateur, idNeuf);
+  const navi = heroDeFiche(FICHES.navigateur, idNeuf, cat);
   navi.shipRole = 'navigateur';
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
   renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 64 l.31)
@@ -107,7 +107,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   navi.spells = ['bienfait-de-bel-shanaar'];
   navi.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const vigie = heroDeFiche(FICHES.vigie, idNeuf);
+  const vigie = heroDeFiche(FICHES.vigie, idNeuf, cat);
   vigie.shipRole = 'vigie';
   renforcerCompetence(vigie, 'perception', 55, undefined, cat);
   renforcerCompetence(vigie, 'voile', 35, 'cogue', cat);

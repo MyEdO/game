@@ -73,7 +73,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', post
       ...competents.map((sait) => corps([{ id: 'voile', spec: 'aeronef', value: 60 }, { id: 'savoir', spec: 'ingenierie', value: 40 }, ...(sait ? TIREUR : [])], X, camp, { station: { id: 'pont' } }, arme)),
     ] as never,
   }]);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   recomputeLoadout(g().party[0]);
   g().lancerLaScene(scene);
   if (vessel) banc.setState({ vessel: { uid: 'navire-1', vehicleId: vehicule, jauges: {}, ...vessel } as never });

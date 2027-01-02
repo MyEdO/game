@@ -128,7 +128,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
     banc.setState({ mode: 'exploration', battle: null, party: [p] });
     return refusDuLancer(banc.getState(), p, p, entreeDe('spells', MIRACLE, cat)!);
   };
-  const pretre = (p: Partial<Combatant> = {}) => cb({ id: 'pretre', talents: [{ talentId: 'invocation', spec: CULTE, times: 1 }], ...p });
+  const pretre = (p: Partial<Combatant> = {}) => cb({ id: 'pretre', talents: [{ id: 'invocation', spec: CULTE, times: 1 }], ...p });
 
   it('un contrecoup bloquant de Langue (Magick) : `incantationBloquee`, nommée par le libellé du contrecoup', () => {
     poser('hote');

@@ -58,7 +58,7 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
     expect(liste(), 'la liste de gauche : les lieux du plan de la ville (#7320)').toEqual(['lieu-b', 'lieu-c']);
     sortie()!.click();
     expect([lieux().includes('haute-ville'), sortie()], 'de retour sur la carte du monde').toEqual([true, null]);
-  }, 60_000);
+  });
 });
 
 describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
@@ -98,7 +98,7 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     neuve.clic('[data-observation="nouvelle"]');
     expect(neuve.tour()).toBe('Tour 1');
     expect(ouvertes, 'une graine par monde neuf, aucune à la reprise').toEqual([1, 2]);
-  }, 60_000);
+  });
 });
 
 describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
@@ -127,7 +127,7 @@ describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
     } finally {
       history.replaceState(null, '', location.pathname);
     }
-  }, 60_000);
+  });
   it('l’Échap qui referme la fenêtre ouverte devant elle ne la quitte pas ; le suivant la quitte', () => {
     const page = document.createElement('main'), retour = vi.fn(), vie = new AbortController();
     document.body.replaceChildren(page);

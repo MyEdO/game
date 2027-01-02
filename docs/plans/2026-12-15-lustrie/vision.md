@@ -517,8 +517,7 @@ commerce ou un contrat. C'est une construction, pas une traduction.
 
 ## M4. Les contrats
 
-**Existe** : l'offre commune d'un lieu, avec son prix et son accès (`src/data/schemas/grammaire/offre.ts` ;
-`docs/plans/2026-12-01-lieu-unique.md`, #5064 ouvert), à laquelle il manque un preneur ; les objectifs du noyau, soldés par des drapeaux de fait
+**Existe** : l'offre commune d'un lieu, avec son prix et son accès (`src/data/schemas/grammaire/offre.ts`, #5064 ouvert), à laquelle il manque un preneur ; les objectifs du noyau, soldés par des drapeaux de fait
 (`setObjective`, #5213), dont le roguelite tire déjà ses quêtes.
 
 **La vision** :

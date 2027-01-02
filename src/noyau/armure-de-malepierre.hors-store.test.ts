@@ -19,7 +19,7 @@ const ID_DU_PORTEUR = 'enemy-enc-armure-0';
 
 function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, adversairePnj?: string) {
   const banc = ouvrirLeBanc({ desFixes: true });
-  const party = groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'chasseur', 'pretre');
+  const party = groupeDeScenario(idsDeTest, ['soldat', 'tueur', 'chasseur', 'pretre']);
   const decor = testScene();
   const enemies: AuthoredEnemy[] = [{
     creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, camp: adversairePnj ? 'groupe' : 'ennemis',

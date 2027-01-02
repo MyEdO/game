@@ -69,7 +69,7 @@ function vueDe(c: Combatant, cat: Catalogue): ActorView {
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[tailleCourante(c)],
     cranDeTaille: cranDeTaille(tailleCourante(c), cat),
     advantage: elanDe(c), camp: campOf(c),
-    groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c, cat),
+    groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.id, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c, cat),
     armes: c.weapons.map(weaponIdentity),
     ...(c.items ? { objets: c.items } : {}),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),

@@ -2,7 +2,7 @@
  * L'ÉCRASEMENT d'un aéronef, en bataille comme en voyage : la coque perdue, qui elle couvre, et chacun de ses passagers, qui
  * saute, tombe, ou finit dans les branches au prix d'un Point de Destin. EER 014 l.109-111
  */
-import { combatStakeRef } from '../data';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { navigationAerienne } from '../engine/airNavigation';
 import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
@@ -45,7 +45,7 @@ export function ecraser(get: Get, set: Set, coque: Combatant): Applique {
   const { difficulty, chute, sousLEpave } = regleDe(get);
   const aBord = presents(get()).filter((c) => !battle || coque.crewIds?.includes(c.id));
   const dessous = battle ? presents(get()).filter((c) =>
-    c !== coque && !aBord.includes(c) && !c.altitude && c.pos && coque.pos && footprintsOverlap(c.pos, footprintN(c), coque.pos, footprintN(coque))) : [];
+    c !== coque && !aBord.includes(c) && !c.altitude && c.pos && coque.pos && footprintsOverlap(c.pos, footprintN(c, catalogue), coque.pos, footprintN(coque, catalogue))) : [];
   const source = { entite: ECRASE, libelle: refLabel('etats', ECRASE, undefined, catalogue) };
   const applique = poserLEtat(coque, ECRASE.id, 1, catalogue, { auteur: null, source });
   const duTrajet = coqueDuNavireDeCampagne(travelPlan, vessel);
@@ -61,7 +61,7 @@ export function ecraser(get: Get, set: Set, coque: Combatant): Applique {
   const inertes = aBord.filter((c) => !porteurs.some((p) => p.actor === c)).map((c) => c.id);
   if (porteurs.length) pushStep(set, (index) => buildBand(get, {
     id: `${SAUT}-${index}`, kind: SAUT, icon: 'journal/chute', label: t('ecrasement.sauter'), difficulty, porteurs,
-    stake: combatStakeRef('combat-ecrasement', { values: { chute } }), meta: { restants: inertes },
+    stake: combatStakeRef('combat-ecrasement', { values: { chute } }, catalogue), meta: { restants: inertes },
   }), ancreDuDeclencheur);
   else tomber(get, set, inertes);
   return applique;

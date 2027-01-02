@@ -105,12 +105,25 @@ const OPS_REPRISES: Readonly<Record<string, ((o: ObjetLu) => ObjetLu) | undefine
 const valeurReprise = (_cle: string, v: unknown): unknown =>
   (estObjet(v) && typeof v.op === 'string' ? OPS_REPRISES[v.op]?.(v) ?? v : v);
 
+/** Un Talent possédé (`TalentInstance`) ou accordé par un effet (`grantedTalent`) porte `id` là où il portait `talentId`, partout
+ *  sous `v`, mutée. Le `talentId` d'un geste désigne un Talent et garde son nom. MyEdO/game#1610 */
+function nommerLesTalentsParId(v: unknown): void {
+  if (typeof v !== 'object' || v === null) return;
+  for (const [cle, x] of Object.entries(v)) {
+    nommerLesTalentsParId(x);
+    if (!estObjet(x) || typeof x.talentId !== 'string' || (cle !== 'grantedTalent' && typeof x.times !== 'number')) continue;
+    x.id = x.talentId;
+    delete x.talentId;
+  }
+}
+
 /** La save `texte` d'un autre format, au format courant et à celui `formatDuContenu` du contenu de projet du jeu qui la lit ;
  *  `null` quand sa valeur ne va pas avec eux, ou que son texte n'en est pas une. */
 export async function sauvegardeAuFormatCourant(texte: string, formatDuContenu: string | null): Promise<string | null> {
   const formes = await formesPersistees();
   let save: unknown;
   try { save = JSON.parse(texte, valeurReprise); } catch { return null; }
+  nommerLesTalentsParId(save);
   if (!lecteurDeLaForme(formes, 'FORMAT_SAVE')(save)) return null;
   const { data } = save as { data: { contenuDuProjet: { donnees: unknown } | null } };
   const { contenuDuProjet: contenu } = data;

@@ -165,6 +165,6 @@ export function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: Play
 
 /** Les travaux d'une durée liée passent, au moins un jour. MDG 79 l.173 ; MDG 56 l.37, l.97 */
 export function cloreLesTravaux(get: Get, _set: Set, { duree }: Extract<Cloture, { verbe: 'passerLesTravaux' }>): void {
-  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDeScene(get()), 'groupe', 'référent des travaux du chantier'))));
+  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDeScene(get()), 'groupe', 'référent des travaux du chantier'), get().catalogue)));
   get().ecrireAuJournal(passerLesTravaux(get, jours * MINUTES_PER_DAY));
 }

@@ -492,7 +492,7 @@ export {
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';
-export { effetsDeLAppel, nappesEnVue, type Effet } from './effetsDeLAppel';
+export { effetsDeLAppel, nappesEnVue, toucheDeLArme, type Effet } from './effetsDeLAppel';
 export {
   combattantEnVue,
   formeInapercue,
@@ -804,7 +804,7 @@ export {
   type CreatorDraft,
 } from './creation/tiragesDuBrouillon';
 export { ilManqueUnDe, tiragesDeTalentAFaire } from './creation/brouillon';
-export { apercuDeLEngagement, auxDesDuPlan, type InitialisationDuRecrute } from './creation/engagement';
+export { apercuDeLEngagement, auxDesDuPlan, type ChoixDeLaRecrue, type InitialisationDuRecrute } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export {
   acquisDuBrouillon,

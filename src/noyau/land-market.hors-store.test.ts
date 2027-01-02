@@ -184,7 +184,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
 
   it('l’achat de cargaison : Marchandage gagné de 6 DR ou plus par un Négociateur → remise de 30 % (LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547)', () => {
     const meneur = get().party[0];
-    meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
+    meneur.talents = [...meneur.talents, { id: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
     banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [{ id: 'metal', cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
     seedBattleRng(3);
@@ -197,7 +197,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
 
   it('la vente de cargaison : un Négociateur qui gagne de moins de 6 DR monte la mise à prix de 20 % (LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547)', () => {
     const meneur = get().party[0];
-    meneur.talents = [...meneur.talents, { talentId: 'negociateur', times: 1 }];
+    meneur.talents = [...meneur.talents, { id: 'negociateur', times: 1 }];
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
     banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     setCarrierCargo([{ uid: 'lot-2', cargoId: 'vivres', enc: 20, basePriceGold: 2 }]);
@@ -328,7 +328,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
       [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Bon' }],
       [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Médiocre' }],
     ]);
-    expect([...bon, ...mediocre].map(redigerLEntree)).toEqual([
+    expect([...bon, ...mediocre].map((e) => redigerLEntree(e))).toEqual([
       'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Bon ».',
       'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Médiocre ».',
     ]);

@@ -44,7 +44,7 @@ export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
     table: tableDAccueil(lieu),
     visiteurs: s.party.filter((h) => !h.dead && !(habitue && evalCondition(habitue, ccDuTesteur(cc, h, cat), cat))).map((heros) => ({
       heros,
-      sansEtiquette: savoirVivre !== undefined && !effectiveTalents(heros, cat).some((x) => x.talentId === TALENT_D_ETIQUETTE && x.spec === savoirVivre),
+      sansEtiquette: savoirVivre !== undefined && !effectiveTalents(heros, cat).some((x) => x.id === TALENT_D_ETIQUETTE && x.spec === savoirVivre),
       emprunts: identitesDEmprunt(heros, ici, cat),
     })),
   };

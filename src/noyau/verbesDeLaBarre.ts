@@ -70,13 +70,13 @@ function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
   const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && sautEnMarche('allure-differente', cat) : versLaMonture ? sautEnMarche(versLaMonture, cat) : place && 'saut' in place && place.saut;
   if (!saut) return acte;
   const { test, chute } = saut;
-  const dit = { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty) };
+  const dit = { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty, undefined, cat) };
   if (!chute) return t('offre.grimper', dit);
   const ensuite = monture && (monture.riderId ? 'monture-montee' : isSkittishMount(monture, cat) ? 'monture-nerveuse' : undefined);
   const suite = ensuite && testDeRegle('sauter-en-marche', ensuite, cat);
   return t(!suite ? 'offre.saut' : ensuite === 'monture-montee' ? 'offre.saut.contreLeCavalier' : 'offre.saut.nerveuse', {
     ...dit, distance: t('distance.metres', { m: chute }),
-    ...(suite ? { suite: garanti(testSkillLabel(suite, cat), def.id, 'Compétence de la selle'), difficulteDeLaSuite: difficultyText(suite.difficulty) } : {}),
+    ...(suite ? { suite: garanti(testSkillLabel(suite, cat), def.id, 'Compétence de la selle'), difficulteDeLaSuite: difficultyText(suite.difficulty, undefined, cat) } : {}),
   });
 }
 
@@ -167,7 +167,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   tenterUnCoup: { args: [{ entree: (def) => def.id }, { cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }, { cle: 'trace', omissible: true }], requis: ['maneuverId'] },
-  monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
+  monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active, catalogueDu(state))[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
   decoller: {},
   sePoser: {},
@@ -310,7 +310,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
    *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */
   resterSurPlace: ({ etat }) => {
-    const depart = teleporteDe(etat)?.pos;
+    const depart = teleporteDe(etat, catalogueDu(etat))?.pos;
     return depart ? geste('cliquerLaCase', { ...depart }) : null;
   },
 };

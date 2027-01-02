@@ -27,7 +27,7 @@ const soinsDe = memoParIdentite((cat: Catalogue): Soin[] => collectionDuCatalogu
 
 /** Le soin que le camp de la compagnie `id` donne à son membre `h`, `undefined` : il n'a rien à y guérir. PUR. */
 export const soinAuCamp = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, h: Combatant): Soin | undefined =>
-  (h.traumas?.length ? soinsDe(catalogueDu(s)).find((a) => !fermeALaFaction(a, conditionCtxDe(s, id)) && refusDeReussiteSansObjet(h, a, {}) === null) : undefined);
+  (h.traumas?.length ? soinsDe(catalogueDu(s)).find((a) => !fermeALaFaction(a, conditionCtxDe(s, id), catalogueDu(s)) && refusDeReussiteSansObjet(h, a, {}) === null) : undefined);
 
 /** Assez d'hommes de la compagnie `id` ont-ils à faire au camp pour qu'elle y reste. PUR. */
 export function aFaireAuCamp(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): boolean {

@@ -837,9 +837,9 @@ export interface HerosResolu {
 /** La Taille d'un héros de l'espèce `espece`, aux Talents `talents` et à la variante d'espèce `variante` : celle du premier Talent qui
  *  en porte une (`sizeFromTalents`), le Talent de la variante compris (`talentDeLaTaille`), sinon celle du Trait de l'espèce, sinon Moyenne. SEULE lecture, pour la
  *  dotation de la création comme pour l'assemblage. LDB 85 l.344-354 ; Lustria 67 l.45 ; #572 ; #6003 */
-export function tailleDuHeros(espece: Pick<EspeceDuModele, 'traits'>, talents: readonly { talentId: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
+export function tailleDuHeros(espece: Pick<EspeceDuModele, 'traits'>, talents: readonly { id: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
   const deLaVariante = variante && talentDeLaTaille(variante, cat);
-  return sizeFromTalents([...talents.map((t) => t.talentId), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? sizeFromTraits(espece.traits) ?? 'moyenne';
+  return sizeFromTalents([...talents.map((t) => t.id), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? sizeFromTraits(espece.traits) ?? 'moyenne';
 }
 
 /** Le héros des valeurs résolues `r`, sans aucun tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des
@@ -851,12 +851,12 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const refusDuDe = (): never => { throw new Error(`Héros « ${r.id} » : une fourchette ou une Cible de mutation resterait à tirer.`); };
-  const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits, refusDuDe);
+  const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits, refusDuDe, undefined, cat);
 
   // La variante d'espèce : une Taille devient son Talent, tout autre Facultatif un Trait porté en direct, comme les
   // ajoutés du spawn (`liveTraits`). #6003
   const taille = r.variante && talentDeLaTaille(r.variante, cat);
-  const variante = r.variante && !taille ? traitsDuPorteur([r.variante], porteurDeTraits, refusDuDe, speciesTraits) : [];
+  const variante = r.variante && !taille ? traitsDuPorteur([r.variante], porteurDeTraits, refusDuDe, speciesTraits, cat) : [];
   const acquis: PorteurDeTalents = { characteristics: r.characteristics, species: sp.id, talents: r.talents };
   if (taille && !acquerirTalent(acquis, { id: taille }, cat)) throw new Error(`Variante « ${taille} » : Talent au-delà de son Maxi (LDB 10 l.18).`);
   const talents = acquis.talents ?? [];

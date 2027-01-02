@@ -376,7 +376,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   const swarms = battle.combatants.filter((s) => s.swarm && !isOutOfAction(s, catalogue));
   if (swarms.length)
     for (const c of battle.combatants) {
-      if (c.swarm || isOutOfAction(c, catalogue) || !swarms.some((s) => isEngagedWith(c, s))) continue;
+      if (c.swarm || isOutOfAction(c, catalogue) || !swarms.some((s) => isEngagedWith(c, s, catalogue))) continue;
       const consequences: Applique = [];
       crochetsDeBlessure(get, set).onPerteHorsCoup(c, { blessures: 1, lieu: 'corps', auteur: null, mitigation: 'sans' }, consequences);
       for (const e of consequences) {
@@ -389,7 +389,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
   // Zones persistantes (L11) : leur durée ; les zones épuisées se dissipent (fumée, Mur de feu…).
   if (battle.zones?.length) {
-    const d = decayZones(zonesEnJeu({ battle }), get().gameTime, catalogue);
+    const d = decayZones(zonesEnJeu({ battle }, catalogue), get().gameTime, catalogue);
     const finies = changerLesZones(get, set, d.zones);
     accorderLesSols(get, set, d.finies, d.sols);
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [...d.journal, ...finies].map((e) => ev('information', e)));

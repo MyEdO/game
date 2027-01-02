@@ -102,7 +102,7 @@ describe('Remaniement du contremaître — la mission (AA 85 l.54-58)', () => {
     expect(faitsDe(entrees).filter((f) => f.genre === 'possession').map((f) => [f.cible, f.valeur])).toEqual([[id, 1]]);
     expect(heros.criticalWounds).toBe(1);
     expect(etapes.filter((e) => e.table)).toEqual([{ table: 'localisation-humanoide', mod: undefined }, { table: 'criticals-bras', mod: severite }]);
-    expect(entrees.map(redigerLEntree).filter((l) => l?.endsWith('..')), 'une phrase ne finit qu’une fois').toEqual([]);
+    expect(entrees.map((e) => redigerLEntree(e)).filter((l) => l?.endsWith('..')), 'une phrase ne finit qu’une fois').toEqual([]);
   });
 
   it('un Atout pris deux fois se paie deux fois et se reçoit deux fois (LDB 60 l.11, l.30-32)', () => {

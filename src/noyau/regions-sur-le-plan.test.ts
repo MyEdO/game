@@ -1,6 +1,5 @@
 /**
- * Les zones des régions sur le plan de la carte (`decorDuPlan`, MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md`
- * § 3.8) : chaque région dessinée par son contour, sinon par l'enveloppe des lieux qu'elle contient avec ses sous-régions,
+ * Les zones des régions sur le plan de la carte (`decorDuPlan`, MyEdO/game#5490) : chaque région dessinée par son contour, sinon par l'enveloppe des lieux qu'elle contient avec ses sous-régions,
  * aux couleurs de la faction qui la tient, entre les aplats et les tracés du décor, chaque parente avant ses sous-régions.
  */
 import { describe, expect, it } from 'vitest';

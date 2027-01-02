@@ -42,10 +42,12 @@ const RAM_CREW = [...emplacementsDuGroupe(1), ...personnagesDeScene(...[2, 3, 4,
 const RAM_POS = { x: 4, y: 8 };
 const RAM_HEADING = 'N' as const;
 const HERO_COLUMN_X = 3; // heroStart=[4,8] → colonne du groupe (partyPos.x−1)
-const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING })
+/** Les cases des servants autour de l'engin. */
+const placesDesServants = (cat: Catalogue) => crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING }, cat)
   .filter((p) => p.x !== HERO_COLUMN_X); // écarte tout le flanc gauche (colonne des héros, dont le Soldat)
 
 function construireScene(cat: Catalogue): Scene {
+  const servants = placesDesServants(cat);
   return buildScene({
     id: 'belier-porte',
     label: 'Bélier — porte',
@@ -78,11 +80,11 @@ function construireScene(cat: Catalogue): Scene {
           // index 2-6 : les 5 servants PNJ (IA, agissent seuls) qui complètent l'Équipe (le 6e membre = le
           // Soldat, servants[0] ci-dessus) — en FORMATION autour de l'affût (`crewFormationSlots`, jamais
           // éparpillés), aucun sur la colonne des 3 autres héros ni sur l'affût.
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
         ],
       },
     ],
@@ -105,7 +107,7 @@ export const scenario: TestScenario = {
     "sur sa Force, jamais sa CC ; seule la porte encaisse des Dégâts (Atout Bélier).",
   partyNote: 'Le Soldat sert le bélier (chef de pièce) ; 5 servants PNJ complètent l’Équipe requise.',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'chasseur', 'sorcier', 'tueur'], cat),
     scene: construireScene(cat),
   }),
   autoCombat: 'siege-belier',

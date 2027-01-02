@@ -35,6 +35,7 @@ import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlac
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 export type Carrier = { nature: 'heros'; hero: Combatant } | { nature: 'possession'; possession: Possession };
 
@@ -85,10 +86,10 @@ export function ecrireLExemplaire(s: Pick<Jeu, 'party' | 'battle' | 'compagnies'
 
 /** L'id de qui se sert de l'objet `uid` : son porteur (`porteurDeLObjet`), ou le combattant du Tour en cours quand il en sert la
  *  pièce (`crewPosteOf`). DPG 34 l.431 */
-export function utilisateurDeLObjet(s: EtatDesPorteurs, uid: string): string | undefined {
+export function utilisateurDeLObjet(s: EtatDesPorteurs, uid: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const actif = s.battle?.order[s.battle.turn];
   return porteurDeLObjet(s, uid)
-    ?? (actif !== undefined && crewPosteOf(actif, s.battle!.combatants)?.poste.item.uid === uid ? actif : undefined);
+    ?? (actif !== undefined && crewPosteOf(actif, s.battle!.combatants, cat)?.poste.item.uid === uid ? actif : undefined);
 }
 
 type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>;
@@ -323,24 +324,24 @@ export function patchDesGriefs(
  *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.53 ;
  *  #4208 */
 export function patchDeLEquipement(
-  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,
+  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>, cat: Catalogue = catalogueDuProcessus()
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>> | undefined {
-  const ids = [...herosPlaces(s), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
-  const acteurs = ids.length ? ecrireActeur(s, ids, porteurALEquipementEffectif) : undefined;
+  const ids = [...herosPlaces(s), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c, cat) !== c).map((c) => c.id);
+  const acteurs = ids.length ? ecrireActeur(s, ids, (c) => porteurALEquipementEffectif(c, cat)) : undefined;
   const possessions = s.possessions.map((p) => {
-    const items = armuresSousLesRegles(p.items);
+    const items = armuresSousLesRegles(p.items, cat);
     return items === p.items ? p : { ...p, items };
   });
   const fiches = fichesDeLaCourse(s);
-  const reprojetees = fiches.map((f) => porteurALEquipementEffectif(f));
+  const reprojetees = fiches.map((f) => porteurALEquipementEffectif(f, cat));
   const sansCourse = possessions.some((p, i) => p !== s.possessions[i]) ? { ...acteurs, possessions } : acteurs;
   const sansSerie = reprojetees.some((f, i) => f !== fiches[i]) && s.sequence
     ? { ...sansCourse, sequence: { ...s.sequence, chargeUtile: { ...s.sequence.chargeUtile, fiches: reprojetees } } as Jeu['sequence'] } : sansCourse;
   const serie = s.serieSubie;
   if (!serie) return sansSerie;
-  const assaillant = porteurALEquipementEffectif(serie.assaillant);
+  const assaillant = porteurALEquipementEffectif(serie.assaillant, cat);
   const cibleAvant = serie.membre ? serie.membre.combattant : serie.avant;
-  const cible = porteurALEquipementEffectif(cibleAvant);
+  const cible = porteurALEquipementEffectif(cibleAvant, cat);
   if (assaillant === serie.assaillant && cible === cibleAvant) return sansSerie;
   return {
     ...sansSerie,

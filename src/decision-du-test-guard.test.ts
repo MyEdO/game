@@ -77,12 +77,12 @@ describe('decision-du-test-guard', () => {
     const { fautes, orphelins } = juger(lectures(), TEXTES, RESOLUTION);
     expect(fautes).toEqual([]);
     expect(orphelins, 'marqueur qui ne couvre aucune lecture').toEqual([]);
-  }, 150_000);
+  });
 
   it('contrat positif : la résolution lit la Difficulté et chaque champ de décision', () => {
     const lus = new Set(lectures().filter((h) => h.file === RESOLUTION).map((h) => h.field));
     expect([...lus].sort()).toEqual([...CHAMPS].sort());
-  }, 150_000);
+  });
 
   /** Contre-épreuve sur fixture : la garde MORD une lecture à cru, celle d'un porteur qui tient sa décision du
    *  déclarant (Test étendu), laisse passer un porteur sans décision, honore un marqueur et refuse un marqueur

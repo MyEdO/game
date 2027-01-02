@@ -87,6 +87,7 @@ import { infirmerie } from './infirmerie';
 import { avisDuCombat } from './finDuCombat';
 import { zonesDuCarnet } from './carnet';
 import { proseDeLaRangee } from './etape';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
  *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses retenus (`retenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
@@ -124,8 +125,8 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
  *  panneau que l'hôte tient ouvert `panneau` : la fiche, la création (`zonesDeLaCreation`) ou le Compendium, du roster `roster` que
  *  l'hôte montre au groupe à composer (`null` : le jeu n'en a pas) et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
  *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
-export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
-  return refaireLesZones(zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes), (x) => auSiege(etat, x));
+export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes'], cat: Catalogue = catalogueDuProcessus()): ZonesDeLEcran {
+  return refaireLesZones(zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes), (x) => auSiege(etat, x, cat));
 }
 
 /** Chaque élément des zones `zones` refait par `f`, à toute profondeur (`refaire`). */
@@ -257,7 +258,7 @@ function zonesDuDialogue(p: Projection, fenetreOuverte: boolean, cat: Catalogue)
     'dialogue.orateur': v?.orateur ? [ligne('orateur', v.orateur.nom)] : [],
     'dialogue.replique': dite ? [ligne('replique', dite)] : [],
     'dialogue.reponses': (v?.reponses ?? []).map((r): Bouton => ({
-      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), avecLeMontant(r.label, r.prix)].filter(Boolean).join(' '),
+      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test, cat), avecLeMontant(r.label, r.prix)].filter(Boolean).join(' '),
       jeu: { type: r.geste.verbe, args: r.geste.args }, presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(r.refus ?? null, cat),
     })),
   };
@@ -315,20 +316,20 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
   let jour = veille;
   const lignes = journal.reduce<Ligne[]>((lignes, l, i) => {
     const entree = l.de === 'journal' ? l.entree : l.evenement.entree;
-    const texte = texteAuJournal(entree, etat);
+    const texte = texteAuJournal(entree, etat, catalogueDu(etat));
     if (!texte || deQuiNeSeLitPas(etat, l)) return lignes;
     const precedente = lignes[lignes.length - 1] as Ligne | undefined;
     if (l.de === 'combat' && l.evenement.kind === 'detail' && precedente) {
-      const sous = redigerSansRattache(entree);
+      const sous = redigerSansRattache(entree, catalogueDu(etat));
       return [...lignes.slice(0, -1), { ...precedente, detail: precedente.detail === null ? sous : `${precedente.detail}\n${sous}` }];
     }
     const ce = dayIndex(l.heure);
-    const date = ce === jour ? [] : [{ ...ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte'), ...sensDeLaDate(toDate(l.heure), catalogueDu(etat), { semaine: true }) }];
+    const date = ce === jour ? [] : [{ ...ligne(`journal/jour/${ce}`, formatJourImperial(l.heure, catalogueDu(etat)), 'alerte'), ...sensDeLaDate(toDate(l.heure, catalogueDu(etat)), catalogueDu(etat), { semaine: true }) }];
     jour = ce;
-    const bref = deEnBref(entree);
+    const bref = deEnBref(entree, catalogueDu(etat));
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
-      ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
+      ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree, catalogueDu(etat)) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
       ...(estUneProse(entree) ? { markdown: true as const } : {}),
     }];

@@ -1,9 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCascadeImmediate } from './piloteDeCascade';
 import { createHero } from '../engine/character';
-import { flowStakeRef } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { jetSeul, jeterAuRound, jouerLeRound, poserAuRound, poserLeDR, testEtendu } from './testEtendu.testkit';
 
@@ -84,7 +85,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
 
   it('l’enjeu que l’appelant donne est celui de l’étape, que la fenêtre lit (#1117)', () => {
     const h = hero();
-    const stake = flowStakeRef('test-etendu');
+    const stake = stakeRef('flux', 'test-etendu', undefined, catalogueDuProcessus());
     banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 50), label: 'Forcer', drCible: 5, stake });
     expect(testEtendu(banc.getState())!.etape.stake).toEqual(stake);
   });

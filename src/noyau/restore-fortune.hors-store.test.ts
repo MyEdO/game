@@ -70,7 +70,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
   // présent égal à votre nombre actuel de Points de Destin, plus le nombre de fois que vous avez pris
   // Chanceux. » (LDB 10 l.158). La restauration de séance vise donc `fortuneMax`, jamais `fate`.
   it('restaure au plafond RÉEL : Destin 2 + Chanceux ×2 → 4 (fortuneMax), et Destin nu → fate', () => {
-    const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ talentId: talent, times: 2 }] });
+    const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ id: talent, times: 2 }] });
     const nu = hero({ id: 'n', fate: 2, fortune: 0 });
     expect(fortuneMax(chanceux, cat)).toBe(4); // le plafond mesuré, pas une valeur forcée
     expect(restoreFortune(chanceux, cat).heros.fortune).toBe(4);
@@ -78,7 +78,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
   });
 
   it('la voie « Longues Séances de Jeu » (store.restaurerLaFortune, LDB 17 l.47) tient le MÊME plafond', () => {
-    const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ talentId: talent, times: 2 }] });
+    const chanceux = hero({ id: 'c', fate: 2, fortune: 0, talents: [{ id: talent, times: 2 }] });
     banc.setState({ party: [chanceux], battle: null, mode: 'exploration' });
     banc.getState().restaurerLaFortune();
     expect(banc.getState().party[0].fortune).toBe(4);

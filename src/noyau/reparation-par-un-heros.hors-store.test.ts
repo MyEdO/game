@@ -339,7 +339,7 @@ describe('le Talent qui répare tout (CRB 021 l.688)', () => {
     passive: [{ op: 'competenceDeBase', skill: { id: 'metier' }, contexte: 'reparation' }],
   };
   poserLeDataset('talents', (livre) => [...livre, REPARE_TOUT as unknown as (typeof livre)[number]]);
-  const doue = (h: Combatant): Combatant => ({ ...h, talents: [{ talentId: REPARE_TOUT.id, times: 1 }] });
+  const doue = (h: Combatant): Combatant => ({ ...h, talents: [{ id: REPARE_TOUT.id, times: 1 }] });
   const abime = () => [objet('veste-de-cuir', { usure: { corps: 1, brasG: 1 } }), objet('outils-professionnels')];
   const skill = { id: 'metier', spec: 'tailleur' } as const;
 

@@ -28,7 +28,7 @@ const lu = (id: string) => porteurParId(g(), id)!;
 const mage = (label: string, seed: number): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' } }, g().catalogue);
   return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [SORT],
-    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
 };
 const bete = (uid: string, ownerId: string, id: string): Possession => ({ uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } } as Possession);
 const poser = (enCombat: boolean) => {

@@ -45,7 +45,7 @@ const CAT = catalogueAvec({
 /** Un héros `species` aux Caractéristiques et Compétences à `augmentations`, qui tient chaque Talent. */
 const heros = (species: string, career: string, careerLevel: number, augmentations: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
   id: 'h', label: 'Recrue', camp: 'groupe', species, career, careerLevel, xp: 5000, charAdvances: tableTotale(CHAR_KEYS, () => augmentations),
-  skills: COMPETENCES.map(({ id }) => ({ id, characteristic: 'intelligence' as const, advances: augmentations })), talents: niveaux.map((n) => ({ talentId: talentDe(n.id), times: 1 })), ...over,
+  skills: COMPETENCES.map(({ id }) => ({ id, characteristic: 'intelligence' as const, advances: augmentations })), talents: niveaux.map((n) => ({ id: talentDe(n.id), times: 1 })), ...over,
 });
 const NAIN = 'nains';
 const HUMAIN = 'humains-reiklander';

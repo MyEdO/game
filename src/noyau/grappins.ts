@@ -32,32 +32,32 @@ const FICHE = 'lignes-de-grappin';
 export const roundsDuRapprochement = (cat: Catalogue): number => garanti(entreeDe('regles', FICHE, cat)?.roundsDuRapprochement, FICHE, 'Rounds du rapprochement');
 
 /** La corde `id` est-elle en bataille et entière ? */
-const tient = (battle: Pick<BattleState, 'combatants'>, id: string): boolean => {
+const tient = (battle: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue = catalogueDuProcessus()): boolean => {
   const corde = inBattleId(battle, id);
-  return !!corde && !isOutOfAction(corde);
+  return !!corde && !isOutOfAction(corde, cat);
 };
 
 /** L'amarrage tient-il ses coques : réunies, ou une corde entière. */
-const tientSesCoques = (battle: Pick<BattleState, 'combatants'>, a: Amarrage): boolean =>
-  a.reunies || a.cordes.some((c) => tient(battle, c.corde));
+const tientSesCoques = (battle: Pick<BattleState, 'combatants'>, a: Amarrage, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  a.reunies || a.cordes.some((c) => tient(battle, c.corde, cat));
 
 /** La coque `coque` est-elle amarrée : liée par un amarrage dont une corde tient ou dont les coques sont réunies ?
  *  MSRC 43 l.70 */
-export function estAmarree(battle: Pick<BattleState, 'combatants' | 'amarrages'>, coque: string): boolean {
-  return (battle.amarrages ?? []).some((a) => (a.coque === coque || a.cible === coque) && tientSesCoques(battle, a));
+export function estAmarree(battle: Pick<BattleState, 'combatants' | 'amarrages'>, coque: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (battle.amarrages ?? []).some((a) => (a.coque === coque || a.cible === coque) && tientSesCoques(battle, a, cat));
 }
 
 /** Les lignes que tiennent leurs lanceurs : chaque corde entière, les coques séparées. MSRC 43 l.68 */
-const lignesTenues = (battle: Pick<BattleState, 'combatants' | 'amarrages'>): Amarrage['cordes'] =>
-  (battle.amarrages ?? []).flatMap((a) => (a.reunies ? [] : a.cordes.filter((c) => tient(battle, c.corde))));
+const lignesTenues = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, cat: Catalogue = catalogueDuProcessus()): Amarrage['cordes'] =>
+  (battle.amarrages ?? []).flatMap((a) => (a.reunies ? [] : a.cordes.filter((c) => tient(battle, c.corde, cat))));
 
 /** Le lanceur `id` tient-il sa ligne (`lignesTenues`) ? MSRC 43 l.68 */
-export const tientSaLigne = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, id: string): boolean =>
-  lignesTenues(battle).some((c) => c.lanceur === id);
+export const tientSaLigne = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  lignesTenues(battle, cat).some((c) => c.lanceur === id);
 
 /** Le lanceur qui tient la ligne de la corde `corde` (`lignesTenues`), aucun sans elle. MSRC 43 l.68 */
-export const lanceurDeLaCorde = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, corde: string): string | undefined =>
-  lignesTenues(battle).find((c) => c.corde === corde)?.lanceur;
+export const lanceurDeLaCorde = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, corde: string, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
+  lignesTenues(battle, cat).find((c) => c.corde === corde)?.lanceur;
 
 /** Les cases `x,y,z` d'une flottaison ou d'un pont de `navire`, lues dans une table de `provenanceDesNavires`. */
 const casesDe = (table: ReadonlyMap<string, string>, navire: string): Required<Pt>[] =>
@@ -83,7 +83,7 @@ export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scen
       const z = lanceur.pos!.z ?? 0;
       const pont = casesDe(cases, g.target.id).filter((p) => p.z === z)
         .sort((a, b) => distance(a) - distance(b) || a.y - b.y || a.x - b.x);
-      const tenues = casesTenues([...combatants, ...cordes], lanceur.altitude, () => true);
+      const tenues = casesTenues([...combatants, ...cordes], lanceur.altitude, () => true, cat);
       const debout = pont.length ? tientDebout(scene, pont[0], tenues, cat) : () => false;
       const atteinte = (p: Required<Pt>) => plafondDe(scene, p, cat) === Infinity && !lineOfSightCover(scene, lanceur.pos!, p, [], undefined, cat).blocked;
       const ou = pont.find((p) => !tenues.has(tileKey(p.x, p.y, z)) && debout(p.x, p.y) && atteinte(p));
@@ -121,7 +121,7 @@ function ecartDesCoques(scene: Scene, coque: string, cible: string, cat: Catalog
  *  sont réunies. MSRC 43 l.70 */
 function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: EntreeDuJournal) => void): void {
   for (const a of battle.amarrages ?? []) {
-    if (a.reunies || !tientSesCoques(battle, a)) continue;
+    if (a.reunies || !tientSesCoques(battle, a, get().catalogue)) continue;
     const { scene, catalogue: cat } = get();
     const coque = inBattleId(battle, a.coque);
     const ent = scene?.entities.find((e) => e.id === a.coque);
@@ -141,20 +141,20 @@ function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: Entre
 
 /** Retire de la bataille chaque corde rompue, et dit si un amarrage a perdu toutes ses cordes avant le contact : la
  *  rencontre se termine sur l'échappée. Balayage de `checkBattleOver`. MSRC 43 l.70 ; EDO 80 l.17 */
-export function balayerLesGrappins(battle: BattleState): { journal: EntreeDuJournal[]; echappee: boolean } {
+export function balayerLesGrappins(battle: BattleState, cat: Catalogue = catalogueDuProcessus()): { journal: EntreeDuJournal[]; echappee: boolean } {
   const journal: EntreeDuJournal[] = [];
   const rompues = new Set<string>();
   for (const a of battle.amarrages ?? []) {
     for (const { corde } of a.cordes) {
       const c = inBattleId(battle, corde);
-      if (c && isOutOfAction(c)) {
+      if (c && isOutOfAction(c, cat)) {
         rompues.add(corde);
         journal.push({ sorte: 'grappin', fait: { genre: 'rompue', nom: nomDe(c) } });
       }
     }
   }
   if (rompues.size) battle.combatants = battle.combatants.filter((c) => !rompues.has(c.id));
-  const echappee = (battle.amarrages ?? []).some((a) => !a.reunies && a.cordes.length > 0 && !tientSesCoques(battle, a));
+  const echappee = (battle.amarrages ?? []).some((a) => !a.reunies && a.cordes.length > 0 && !tientSesCoques(battle, a, cat));
   if (echappee) journal.push({ sorte: 'grappin', fait: { genre: 'echappee' } });
   return { journal, echappee };
 }

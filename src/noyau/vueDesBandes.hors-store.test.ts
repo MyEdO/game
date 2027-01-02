@@ -104,14 +104,14 @@ describe('la carte d’une bande (MyEdO/game#7875)', () => {
     tour({ [g]: TENIR });
     expect([lieu(x), etat().gameTime > vue.minute], 'prémisse').toEqual([D, true]);
     expect(auPlan(x)).toMatchObject({ effectif: 2, membres: [], vueLe: vue.minute, ou: { lieu: B } });
-  }, 60_000);
+  });
 
   it('une bande qui arrive note qui elle y voit', () => {
     const g = groupeEn(A);
     const x = poserSous(ouverte!, 'Guetteuse', ['c1'], C, GUILDE, 'teneurs');
     tour({ [g]: marcher(0, B) });
     expect([lieu(g), compagnieParId(etat(), g)!.aVu?.[x], compagnieParId(etat(), x)!.aVu?.[g]]).toMatchObject([B, { lieu: C, effectif: 1 }, { lieu: B, effectif: 1 }]);
-  }, 60_000);
+  });
 });
 
 describe('l’IA sous le même regard (MyEdO/game#7875)', () => {
@@ -146,7 +146,7 @@ describe('l’IA sous le même regard (MyEdO/game#7875)', () => {
     expect(vise(chasseur)).toMatchObject({ but: 'chasser', cible: { lieu: souvenir!.lieu } });
     deplacer(chasseur, C);
     expect(vise(chasseur)).toBeUndefined();
-  }, 60_000);
+  });
 });
 
 describe('la partie qu’un joueur reçoit (MyEdO/game#7875)', () => {

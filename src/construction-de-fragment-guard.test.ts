@@ -52,7 +52,7 @@ const vu = (text: string, rel = 'src/noyau/fixture.tsx') =>
 const VUE = [NOM];
 
 describe('construction d’un fragment d’adresse (#1887)', () => {
-  it('aucune construction de fragment hors du foyer dans le code de production', { timeout: 60_000 }, () => {
+  it('aucune construction de fragment hors du foyer dans le code de production', () => {
     expect(constructionsReserveesDuCorpus(corpusDesGardes(), FRAGMENT)).toEqual([]);
   });
 

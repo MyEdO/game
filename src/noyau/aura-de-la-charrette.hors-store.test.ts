@@ -36,7 +36,7 @@ const auCombat = (combattants: Combatant[]) => {
 };
 const necromant = (x: number): Combatant => porteur('n', x, {
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] as never,
-  talents: [{ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 }] as never,
+  talents: [{ id: 'magie-des-arcanes', spec: 'necromancie', times: 1 }] as never,
 });
 
 describe('Vigor Mortis (TNP 23 l.25)', () => {

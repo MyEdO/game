@@ -3,13 +3,17 @@
 // Lancé par `npm run test:ops`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
+import { prefixesSignales } from '../gates/workflowsDuDepot.mjs'
 import { readFileSync } from 'node:fs'
 import {
   comparerFermetures, rapportMarkdown, reculeDe, MARGE_CITATION_JOURS, CHEMIN_BASELINE,
-  FERMEUR_CANARI, TITRE_CANARI, cheminFermees, fermeesDeLaFenetre, fermetureDeLIssue, fermeesDepuis,
+  FERMEUR_DES_SIGNALEMENTS, cheminFermees, fermeesDeLaFenetre, fermetureDeLIssue, fermeesDepuis,
   ticketsDuLot,
 } from './fermetures-non-citees.mjs'
+
+const RACINE = fileURLToPath(new URL('../..', import.meta.url))
 
 /** Plafond de la baseline : il vit ICI, jamais dans le JSON — sans lui, le chemin le plus court pour
  *  « solder » une fermeture hors commit resterait d'ajouter une ligne à la baseline, canari vert. */
@@ -64,30 +68,28 @@ test('label `duplicate` et `state_reason: duplicate` N’EXEMPTENT PAS : un doub
   assert.match(r.rapport[0], /\[NEUVE\]/)
 })
 
-// L'issue du canari se reconnaît à son TITRE, jamais à son label : les deux issues canari ouvertes
-// (#1493, #1614) ont `labels: []`, donc une exemption par label serait INERTE à la première course verte.
-const CANARI = { titre: `${TITRE_CANARI} — environnement ou suite cassés`, closedBy: FERMEUR_CANARI }
+// Une issue signalée se reconnaît à son TITRE, lu aux workflows : elle peut n'avoir aucun label.
+const PREFIXES = prefixesSignales({ cwd: RACINE })
+const signalee = (prefixe) => ({ titre: `${prefixe} — environnement ou suite cassés`, closedBy: FERMEUR_DES_SIGNALEMENTS })
 
-test('issue « Canari rouge » fermée par le CANARI (course verte) : exemptée — le rapport est dans son fil', () => {
-  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, CANARI)], [], [])
-  assert.deepEqual(r.rouges, [])
-  assert.match(r.rapport[0], /\[canari \(exempté\)\]/)
+test('issue d’un workflow qui se signale, fermée par lui (course verte) : exemptée, chaque workflow compris', () => {
+  for (const connu of ['Canari rouge', 'Pages de main rouges', 'Fermetures rouges', 'Facteur rouge']) assert.ok(PREFIXES.includes(connu), connu)
+  for (const prefixe of PREFIXES) {
+    const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, signalee(prefixe))], [], [])
+    assert.deepEqual(r.rouges, [], prefixe)
+    assert.match(r.rapport[0], /\[signalement \(exempté\)\]/)
+  }
 })
 
-test('issue « Canari rouge » SANS label est exemptée aussi : le label est une décoration', () => {
-  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, { ...CANARI, labels: [] })], [], [])
-  assert.deepEqual(r.rouges, [], '#1493 et #1614 n’ont AUCUN label : l’exemption doit tenir sans lui')
-})
-
-test('issue « Canari rouge » fermée par un HUMAIN : ROUGE — les deux conditions comptent', () => {
-  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, { titre: CANARI.titre })], [], [])
+test('issue signalée fermée par un HUMAIN : ROUGE — les deux conditions comptent', () => {
+  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, { titre: signalee('Canari rouge').titre })], [], [])
   assert.equal(r.rouges.length, 1)
   assert.match(r.rouges[0], /FERMETURE NEUVE hors baseline/)
   assert.match(r.rouges[0], /par cgauche/)
 })
 
 test('autre issue fermée par le bot : ROUGE — le bot ne blanchit pas ce qu’il ferme par ailleurs', () => {
-  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, { closedBy: FERMEUR_CANARI })], [], [])
+  const r = comparerFermetures(BASE_FIXTURE, [fermee(1700, { closedBy: FERMEUR_DES_SIGNALEMENTS })], [], [])
   assert.equal(r.rouges.length, 1)
 })
 

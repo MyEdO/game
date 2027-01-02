@@ -63,7 +63,7 @@ function depotDuHook(stages) {
     const blob = lancerGit(['hash-object', '-w', '--stdin'], { cwd: racine, env, input: texte, net: true })
     lancerGit(['update-index', '--add', '--cacheinfo', `100644,${blob},${nom}`], { cwd: racine, env })
   }
-  const jouer = (envDuHook = env) => spawnSync(process.execPath, [HOOK], { cwd: racine, env: envDuHook, encoding: 'utf8', timeout: 120_000 })
+  const jouer = (envDuHook = env) => spawnSync(process.execPath, [HOOK], { cwd: racine, env: envDuHook, encoding: 'utf8', timeout: 60_000 })
   return { racine, env, jouer }
 }
 
@@ -257,7 +257,7 @@ test('#2328 A7 — sous une fusion en cours, le hook ne juge que l’APPORT : le
     git('merge', '--no-commit', '--no-ff', 'amont')
     assert.ok(existsSync(join(racine, '.git', 'MERGE_HEAD')), 'témoin : fusion en cours')
     writeFileSync(join(racine, 'scripts', 'resolu.mjs'), poison('resolu')); git('add', '-A')
-    const r = spawnSync(process.execPath, [HOOK], { cwd: racine, env, encoding: 'utf8', timeout: 120_000 })
+    const r = spawnSync(process.execPath, [HOOK], { cwd: racine, env, encoding: 'utf8', timeout: 60_000 })
     assert.equal(r.status, 0, r.stderr)
     assert.ok(lignes(r).some((l) => l.startsWith('scripts/resolu.mjs:1 ')), r.stderr)
     assert.ok(!r.stderr.includes('scripts/main.mjs'), r.stderr)

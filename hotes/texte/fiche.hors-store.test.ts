@@ -13,7 +13,7 @@ const cat = catalogueAvec({ 'talents.json': [talent('vif-de-test', [{ op: 'charM
 
 it('compte les Talents du porteur au profil et au Mouvement', () => {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  banc.setState({ battle: null, party: [combattantDeTest({ id: 'h1', camp: 'groupe', movement: 4, characteristics: { initiative: 25 }, talents: ['vif-de-test', 'pied-de-test'].map((talentId) => ({ talentId, times: 1 })) })] });
+  banc.setState({ battle: null, party: [combattantDeTest({ id: 'h1', camp: 'groupe', movement: 4, characteristics: { initiative: 25 }, talents: ['vif-de-test', 'pied-de-test'].map((talentId) => ({ id: talentId, times: 1 })) })] });
   const fiche = rendreLaFiche(banc.getState(), 'h1')!.join(' ');
   expect(fiche).toContain('initiative 30');
   expect(fiche).toContain('Mvt 5');

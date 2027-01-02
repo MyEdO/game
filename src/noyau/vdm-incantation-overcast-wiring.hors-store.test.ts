@@ -27,7 +27,7 @@ const critRes: CastResult = { cast: true, roll: 44, target: 90, sl: drFixe(8), i
 
 function openCast() {
   const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
-  W.talents = [...(W.talents ?? []), { talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+  W.talents = [...(W.talents ?? []), { id: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
   W.spells = ['allure-demoniaque'];
   W.characteristics.sociabilite = 40;
   banc.setState({ party: [W] });

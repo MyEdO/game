@@ -403,7 +403,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       const cas = `${cadence}, ${presage}, ${issue}`;
       monterLeJour(1, cadence, { forcedEventId: presage }, 99);
       const [h, ...reste] = get().party;
-      set({ party: [{ ...h, skills: [...(h.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 20 }], talents: [...h.talents, { talentId: 'beni', spec: 'manann', times: 1 }] }, ...reste] } as never);
+      set({ party: [{ ...h, skills: [...(h.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 20 }], talents: [...h.talents, { id: 'beni', spec: 'manann', times: 1 }] }, ...reste] } as never);
       runSeaDay(get, set);
       expect(prierManann(get().pendingCascade!.participants[get().pendingCascade!.cursor]!), `le Test de Prière tient le slot (${cas})`).toBe(true);
       expect(pile(), `le jour attend sous le Test (${cas})`).toEqual(['travelDay']);
@@ -470,7 +470,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       gameTime: debut,
       vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [maladie] } },
       party: [
-        { ...pretre, skills: [...(pretre.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 20 }], talents: [...pretre.talents, { talentId: 'beni', spec: 'manann', times: 1 }] },
+        { ...pretre, skills: [...(pretre.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 20 }], talents: [...pretre.talents, { id: 'beni', spec: 'manann', times: 1 }] },
         ...compagnons,
       ],
     });

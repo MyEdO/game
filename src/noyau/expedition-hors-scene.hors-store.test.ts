@@ -86,7 +86,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('posée sur son site au but `explorer`, elle part et le visite au tour de son ordre `tenir`, sans repartir ni revisiter, puis rentre à son comptoir (MyEdO/game#7126)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition());
@@ -110,7 +110,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('sur son site, son expédition déjà en cours et non visitée : elle tient sans repartir ni visiter (MyEdO/game#7126)', () => {
     let o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition());
@@ -130,7 +130,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('un site de rangée inconnue : la compagnie la tire au dé de la table, le groupe trouve ensuite la même', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition());
@@ -145,7 +145,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('deux compagnies au même site inconnu à la même minute : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition(), {}, { graine: 7 });
@@ -165,7 +165,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('deux compagnies de l’IA posées sur le même site inconnu au but `explorer`, au même tour, le dé de la table à 10 : une seule rangée tirée d’office, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition());
@@ -194,7 +194,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('trois compagnies de l’IA posées sur deux sites inconnus, au même tour, le dé de la table à 10 : une rangée tirée d’office par site, la seconde visite d’un site sur la rangée de la première, le butin jamais en double (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const base = carteAuSite({});
@@ -226,7 +226,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('les Étapes de la route se comptent au devis commun : sous `voyage-etapes-duree`, chacune dure ses semaines de marche ; la règle éteinte, la route dure sa distance', () => {
     const marche = (regles: Record<string, unknown>) => {
@@ -252,7 +252,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     expect(allumee.duree).toBe((2 * allumee.jours - 1) * MINUTES_PER_DAY + H * 60);
     const longue = marche({ 'voyage-etapes-duree': true, 'voyage-etapes-duree-semaines': 2 });
     expect(longue.trajet!.heures, 'la durée lue de la règle').toBe(4 * longue.jours * H);
-  }, 60_000);
+  });
 
   it('la save en expédition se rouvre à l’identique ; une expédition au site inconnu ou au fait absent de l’archive est refusée', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }, 1), jeuDeLExpedition(), { 'voyage-etapes': true, 'voyage-etapes-duree': true });
@@ -278,7 +278,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('son motif quitte le site avant la visite : l’expédition est retirée, sans fait de rentrée ni de perte', () => {
     const GUE = lieuDeTest('expedition-gue');
@@ -303,7 +303,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('à quai au but `explorer`, elle offre ses places au héros de la réserve du groupe ; détaché chez elle par la voie de l’intention, il part avec elle (MyEdO/game#7018)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne());
@@ -322,7 +322,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('morte au site dans une rencontre résumée : `mort`, `dissolution`, puis `expedition-perdue` qui remonte à la partie', () => {
     let o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition({ ...REGLAGE, rencontres: 'resumees' }));
@@ -342,7 +342,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 });
 
 /** La partie `o` rouverte, les membres de la compagnie `c` sans Destin ni Résilience ; `o` fermée. */
@@ -438,7 +438,7 @@ describe('l’étape en cours d’une Ambition de groupe donne son but à la com
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('l’étape soldée dans le tour où la compagnie prend l’objet : l’ordre suivant lit l’étape suivante', () => {
     const conquerirLeSite = { id: 'prendre-le-site', desc: 'Prendre le site.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'conquerir', lieu: { id: RUINES } } } as const;
@@ -455,7 +455,7 @@ describe('l’étape en cours d’une Ambition de groupe donne son but à la com
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it('deux Ambitions en cours : leurs buts s’unissent, l’une par la compagnie de départ, l’autre par le Flow d’un membre', () => {
     const o = lancer(carteDesDefricheurs('conquerants', 'garde'), jeuDeLAmbition(), {}, {
@@ -474,5 +474,5 @@ describe('l’étape en cours d’une Ambition de groupe donne son but à la com
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 });

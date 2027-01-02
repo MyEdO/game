@@ -58,7 +58,7 @@ const combattant = (p: Partial<Combatant> & { id: string }): Combatant => blessu
   skills: [], talents: [], fortune: 0, resilience: 0, fate: 0, ...structuredClone(p),
 }) as Combatant;
 const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({
-  id: 'h', pos: { x: 20, y: 20 }, talents: ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'],
+  id: 'h', pos: { x: 20, y: 20 }, talents: ['beni', 'invocation'].map((talentId) => ({ id: talentId, spec: dieu, times: 1 })) as Combatant['talents'],
   skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 20 }] as Combatant['skills'], ...p,
 });
 function horsCombat(p: Combatant): void {
@@ -453,7 +453,7 @@ describe('121-125 : le Trait psychologique au choix (LDB 40 l.80)', () => {
 });
 
 describe('151+ : le jugement dernier (LDB 40 l.86)', () => {
-  const talents = () => effectiveTalents(vif(), CAT).map((t) => t.talentId);
+  const talents = () => effectiveTalents(vif(), CAT).map((t) => t.id);
   it('sans Point de Destin, il ne revient jamais', () => {
     horsCombat(pretre('sigmar'));
     subirSousPeche(155, 6);

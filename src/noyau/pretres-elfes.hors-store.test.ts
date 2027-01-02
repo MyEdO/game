@@ -243,7 +243,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   ] } } as never, { regles: {}, coeur: '4e' });
   const scene = (id: string, magie?: object) => ({ ...emptyScene(id, 20, 20), id, label: id, entities: [{ id: `depart-${id}`, kind: 'heroStart', pos: { x: 5, y: 5 } }], ...(magie ? { magie } : {}) });
   function entrer(champs: SurchargeDeCombattant = {}): Banc {
-    const banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogue(), etat: { party: [lanceur({ talents: [{ talentId: TALENT, times: 1 }], ...champs })] } });
+    const banc = ouvrirLeBanc({ desFixes: true, catalogue: catalogue(), etat: { party: [lanceur({ talents: [{ id: TALENT, times: 1 }], ...champs })] } });
     banc.getState().chargerLeProjet({ scenes: [scene('temple', { phenomena: [{ id: LIEU }] }), scene('dehors', { phenomena: [{ id: LIEU }] })], entryId: 'temple', projet: null } as never);
     return banc;
   }
@@ -264,7 +264,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   }
 
   it('les gestes d’exploration portent celles que son niveau lui ouvre', () => {
-    const vus = (times: number) => offresDesHeros(entrer({ talents: [{ talentId: TALENT, times }] }).getState()).map((o) => o.actionId);
+    const vus = (times: number) => offresDesHeros(entrer({ talents: [{ id: TALENT, times }] }).getState()).map((o) => o.actionId);
     const communes = [`talents:${TALENT}:mediter`, `talents:${TALENT}:sacrifier`];
     expect([vus(1), vus(2)]).toEqual([[...communes, `phenomena:${LIEU}:ouvrir`], [...communes, `talents:${TALENT}:rang-deux`, `phenomena:${LIEU}:ouvrir`]]);
     expect(gestesDExploration(entrer().getState()).flatMap((g) => g.gestes).filter((g) => g.verbe === 'jouerAction').map((g) => g.args)).toContainEqual(['lanceur', communes[0]]);
