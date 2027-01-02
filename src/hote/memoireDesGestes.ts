@@ -61,16 +61,19 @@ const poseParLeJeu = (campagne: BuiltinCampaign): Record<(typeof DU_PAQUET)[numb
 /** `poseParLeJeu`, une fois par campagne : à lire, jamais à emporter. */
 export const poseLue = memoParIdentite(poseParLeJeu);
 
-/** L'écart de chaque paquet de campagne à celui que le jeu pose : une partie garde le sien d'une sauvegarde à l'autre (`snapshotSave`). */
-const ecartDuPaquet = memoParIdentiteEtDeps<NonNullable<SaveGame['data']['campaignDoc']>, EcartDeJson | null>();
+const ecartsDesPaquets = memoParIdentiteEtDeps<NonNullable<SaveGame['data']['campaignDoc']>, EcartDeJson | null>();
+/** L'écart du paquet `campaignDoc` à celui que la campagne `campagne` pose : une partie garde le sien d'une sauvegarde à l'autre (`snapshotSave`). */
+export function ecartDuPaquet(campagne: BuiltinCampaign, campaignDoc: NonNullable<SaveGame['data']['campaignDoc']>): EcartDeJson | null {
+  const pose = poseLue(campagne).campaignDoc;
+  return ecartsDesPaquets(campaignDoc, [pose], () => ecartDeJson(pose, campaignDoc));
+}
 
 /** Le départ de la sauvegarde `save`, sous les campagnes `campagnes` du jeu. */
 function departDe(save: SaveGame, campagnes: readonly BuiltinCampaign[]): DepartRetenu {
   const { campaignDoc, worldMap, ...data } = save.data;
   const campagne = campagnes.find((c) => c.id === campaignDoc?.projet?.id);
   if (!campaignDoc || !campagne) return { save, campagne: null };
-  const pose = poseLue(campagne);
-  return { save: { ...save, data }, campagne: { id: campagne.id, ecarts: { campaignDoc: ecartDuPaquet(campaignDoc, [pose], () => ecartDeJson(pose.campaignDoc, campaignDoc)), worldMap: ecartDeJson(pose.worldMap, worldMap) } } };
+  return { save: { ...save, data }, campagne: { id: campagne.id, ecarts: { campaignDoc: ecartDuPaquet(campagne, campaignDoc), worldMap: ecartDeJson(poseLue(campagne).worldMap, worldMap) } } };
 }
 
 /** La sauvegarde du départ `depart`, entière, sous les campagnes `campagnes` du jeu qui l'a retenu. */

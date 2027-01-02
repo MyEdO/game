@@ -11,6 +11,7 @@ import { LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET } from '../../data
 import { OBJETS_DU_PROJET } from '../../data/schemas/grammaire/valeurs/objets';
 import { cheminLisible, validerFormeVivante, type ElementDeLieu, type Faute, type SegmentDeLieu } from '../../data/schemas/validate';
 import { versionDeLaBibliotheque } from '../../data/versionDataset';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import type { Scene } from '../monde/scene';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import type { WorldMap } from '../worldMap';
@@ -19,13 +20,20 @@ import type { ArchitectureWarningRef, ProjetValide, Warning } from './avis';
 /** Le projet autour d'un objet validé : son narratif et sa carte, dont la racine du projet ouvre les portées. */
 type ProjetAutour = { readonly narratif?: NarratifBlock; readonly worldMap?: WorldMap | null };
 
+/** La charpente d'ids de la carte `carte`, à toute profondeur : tout ce que les portées de la carte (`PORTEES_DE_LA_CARTE`) lisent d'elle
+ *  pour juger un autre objet. */
+const idsDeLaCarte = memoParIdentite(({ places, regions, routes }: WorldMap): string =>
+  JSON.stringify([places, regions, routes], (cle, v: unknown) => (cle === 'id' || typeof v === 'object' ? v : undefined)));
+
 /** Verdict d'un SCHÉMA par objet validé (une scène, la carte), par le mémo CANONIQUE (`memoByRefDeps`),
- *  daté par le catalogue `cat` et le projet autour : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
+ *  daté par le catalogue `cat`, le narratif et les ids de la carte autour (`idsDeLaCarte`) : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
  *  seul l'objet modifié se re-parse, et un catalogue neuf (Compendium) re-date tous les
  *  verdicts — les réfs se jugent sous `cat`. */
 const verdictsDeSchema = memoByRefDeps<object, readonly Faute[] | null>(versionDeLaBibliotheque);
-export const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, { narratif, worldMap }: ProjetAutour): readonly Faute[] | null =>
-  verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => {
+const depsDuVerdict = (schema: z.ZodType, cat: Catalogue, { narratif, worldMap }: ProjetAutour): readonly unknown[] => [schema, cat, narratif, worldMap ? idsDeLaCarte(worldMap) : null];
+export const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, autourDeLui: ProjetAutour): readonly Faute[] | null =>
+  verdictsDeSchema(objet, depsDuVerdict(schema, cat, autourDeLui), () => {
+    const { narratif, worldMap } = autourDeLui;
     const autour = { ...(narratif ? { narratif: { objets: narratif.objets } } : {}), ...(worldMap ? { worldMap: { places: worldMap.places, regions: worldMap.regions, routes: worldMap.routes } } : {}) };
     const fautes = (validerFormeVivante(sousLesPorteesDuProjet(schema, narratif !== undefined), { ...autour, valeur: objet }, cat)?.fautes ?? [])
       .filter((f) => f.chemin[0] === 'valeur')
@@ -123,21 +131,27 @@ function messageDeFaute(f: ReturnType<typeof fautifDe>, message: string): string
   return ou ? `${ou} : ${message}` : message;
 }
 
+/** Les fautes `f` situées dans le projet, sous la racine `racine` et le segment `segment` de leur lieu. */
+const sous = (racine: readonly (string | number)[], segment: SegmentDeLieu) => (f: Faute): Faute => ({ ...f, chemin: [...racine, ...f.chemin], lieu: [segment, ...f.lieu] });
+
+/** Les fautes de forme de la scène `scene`, de rang `rang` au projet, sous la carte et le narratif qui l'entourent. */
+export const fautesDeLaScene = (scene: Scene, cat: Catalogue, autour: ProjetAutour, rang = 0): Faute[] =>
+  (fautesDeSchema(sceneSchema, scene, cat, autour) ?? []).map(sous(['scenes', rang], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }));
+
 /** Les fautes de FORME d'un projet lancé (les schémas de sa carte, de son narratif et de chaque scène, sous la portée
  *  des objets du narratif), situées dans le projet : ce que la porte `parseProject` refuse d'un document. */
 export function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap?: WorldMap | null, narratif?: NarratifBlock): Faute[] {
-  const sous = (racine: readonly (string | number)[], segment: SegmentDeLieu) => (f: Faute): Faute => ({ ...f, chemin: [...racine, ...f.chemin], lieu: [segment, ...f.lieu] });
   return [
     ...(worldMap ? fautesDeSchema(worldMapSchema, worldMap, cat, { narratif, worldMap }) ?? [] : []).map(sous(['worldMap'], { genre: 'champ', cle: 'worldMap', nom: 'carte du monde' })),
     ...(narratif ? fautesDeSchema(narratifSchema, narratif, cat, { narratif, worldMap }) ?? [] : []).map(sous(['narratif'], { genre: 'champ', cle: 'narratif', nom: 'Bloc narratif' })),
-    ...project.flatMap((scene, i) => (fautesDeSchema(sceneSchema, scene, cat, { narratif, worldMap }) ?? []).map(sous(['scenes', i], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }))),
+    ...project.flatMap((scene, i) => fautesDeLaScene(scene, cat, { narratif, worldMap }, i)),
   ];
 }
 
 /** Retient, pour `fautesDeFormeDuProjet`, la preuve que `parseProject` vient de faire du document `doc` sous `cat` : son
  *  lancement ne le rejuge pas. MyEdO/game#5041 */
 export function retenirLaFormeProuvee({ scenes, worldMap, narratif }: ProjetAutour & { readonly scenes: readonly Scene[] }, cat: Catalogue): void {
-  const retenir = (schema: z.ZodType, objet: object) => verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => null);
+  const retenir = (schema: z.ZodType, objet: object) => verdictsDeSchema(objet, depsDuVerdict(schema, cat, { narratif, worldMap }), () => null);
   if (worldMap) retenir(worldMapSchema, worldMap);
   if (narratif) retenir(narratifSchema, narratif);
   for (const scene of scenes) retenir(sceneSchema, scene);

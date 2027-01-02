@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
-import { rapportDeFautes } from '../data/schemas/validate';
+import { rapportDeFautes, type Faute } from '../data/schemas/validate';
 import type { Scene } from './monde/scene';
 import { PLAN_DEFECT_FAMILIES, scenePlanDefects } from './planDefects';
 import { validerLArchitecture } from './validateScene/architecture';
@@ -13,7 +13,7 @@ import {
   avisDialogueJamaisOuvert, validerLaMusique, validerLesArbres, validerLesRencontres, validerLesReponses, vocabulaireDuTag,
 } from './validateScene/recit';
 import { sceneValidee, type SceneValidee } from './validateScene/scene';
-import { fautesDeFormeDuProjet, signalerLeSchema } from './validateScene/schema';
+import { fautesDeFormeDuProjet, fautesDeLaScene, signalerLeSchema } from './validateScene/schema';
 import { PROJET_AUTRE_FORMAT, ProjetRefuse } from './documentDeProjet';
 import { type WorldMap } from './worldMap';
 
@@ -25,7 +25,14 @@ export function architectureSelectionForWarning(warning: Warning): ArchitectureW
 /** Refuse le lancement d'un projet `project` (ses scènes, sa carte, son narratif) d'une forme que la porte du projet
  *  refuserait, en `ProjetRefuse` de cause `schema` : un projet bâti hors du parse n'atteint pas l'exécution. */
 export function exigerUnProjetJouable(project: Scene[], worldMap: WorldMap | null | undefined = undefined, narratif: NarratifBlock | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
-  const fautes = fautesDeFormeDuProjet(project, cat, worldMap, narratif);
+  refuserLesFautes(fautesDeFormeDuProjet(project, cat, worldMap, narratif));
+}
+
+/** Refuse, comme `exigerUnProjetJouable`, la scène `scene` qu'un hôte apporte à une partie en cours, sous la carte et le narratif que la partie porte déjà. */
+export const exigerUneSceneJouable = (scene: Scene, worldMap: WorldMap | null | undefined, narratif: NarratifBlock | undefined, cat: Catalogue): void =>
+  refuserLesFautes(fautesDeLaScene(scene, cat, { worldMap, narratif }));
+
+function refuserLesFautes(fautes: Faute[]): void {
   if (fautes.length) throw new ProjetRefuse('schema', fautes, rapportDeFautes(PROJET_AUTRE_FORMAT, fautes));
 }
 
