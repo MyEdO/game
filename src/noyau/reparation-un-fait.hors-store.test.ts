@@ -2,6 +2,7 @@
  * La réparation, un fait (#4574, #6952) : réparer un objet chez l'artisan dit la dépense par le fait `argent` du
  * porteur, puis l'objet remis en état par le fait `objet` `reparee`. LDB 62 l.133 ; LDB 63 l.62
  */
+import { APPARENCES_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -21,7 +22,7 @@ const catalogue = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   ...LIVRE_DU_PERSONNAGE,
   'reglesOptionnelles.json': [...LIVRE_DE_SCENE['reglesOptionnelles.json'],
-    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false }],
+    APPARENCES_DU_BANC],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: 'bourse', type: 'trappings', label: 'Bourse de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source,
   }, {

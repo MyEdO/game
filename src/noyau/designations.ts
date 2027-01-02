@@ -536,6 +536,7 @@ const porteursDAvancement = (s: JeuDesDesignations): Combatant[] => {
   const maitres = new Set(ids(membres));
   return [...membres, ...s.possessions.flatMap((p) => (p.nature === 'bete' && estNeeEnPersonnage(p) && !p.destroyed && maitres.has(p.ownerId) ? porteurParId(s, p.uid) ?? [] : []))];
 };
+const nomDObjet = (s: JeuDesDesignations): Nommer => { const cat = catalogueDu(s); return indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, cat)); };
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: JeuDesDesignations) => {
@@ -552,7 +553,7 @@ const lesRamassables = (s: JeuDesDesignations) => {
   const objetDe = objetDuNarratif(s.campaignNarratif, cat);
   return (s.scene?.entities ?? []).flatMap((e) => entityPickables(s.scene, e, s.flags, objetDe, s.objetsAuSol, cat));
 };
-const nomDArticle = (id: string, cat: Catalogue = catalogueDuProcessus()): string | null => catalogEntryOf(id, cat)?.label ?? null;
+const nommerLArticle = (s: JeuDesDesignations): Nommer => { const cat = catalogueDu(s); return (id) => catalogEntryOf(id, cat)?.label ?? null; };
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
 const lesClassesDePassage = (cat: Catalogue = catalogueDuProcessus()): string[] => sansDoublon(travelVehicles(cat).flatMap((v) => (vehicleTravel(v.id, cat)?.classes ?? []).map((c) => c.id)));
 const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flatMap((st) => st.options ?? []);
@@ -603,8 +604,8 @@ export const DESIGNATIONS = {
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
     nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
-  IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s))) },
-  IdDArme: { mot: 'id d’arme', lire: (s) => sansDoublon([...lesObjets(s).map((i) => i.uid), ...lesArmes(s).flatMap((w) => w.uid ?? [])]), nom: (s) => { const objet = indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s))), arme = new Map(lesArmes(s).map((w) => [w.uid, w.label])); return (id) => objet(id) ?? arme.get(id) ?? null; } },
+  IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: nomDObjet },
+  IdDArme: { mot: 'id d’arme', lire: (s) => sansDoublon([...lesObjets(s).map((i) => i.uid), ...lesArmes(s).flatMap((w) => w.uid ?? [])]), nom: (s) => { const objet = nomDObjet(s), arme = new Map(lesArmes(s).map((w) => [w.uid, w.label])); return (id) => objet(id) ?? arme.get(id) ?? null; } },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
     mot: 'id de combattant ou d’entité de scène',
@@ -675,11 +676,11 @@ export const DESIGNATIONS = {
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterUnCoup')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
-  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (s) => (id) => nomDArticle(id, catalogueDu(s)) },
+  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: nommerLArticle },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
     lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant, catalogueDu(s))) : [],
-    nom: (s) => (id) => nomDArticle(id, catalogueDu(s)),
+    nom: nommerLArticle,
   },
   IdDeLigneDeButin: { mot: 'id de ligne de butin', lire: (s) => lignesDuButin(s).map((g) => g.uid), nom: (s) => indexe(lignesDuButin(s), (g) => g.uid, (g) => g.label) },
   IdDeLigneDeRepartition: {
@@ -883,7 +884,7 @@ export const DESIGNATIONS = {
     mot: 'id de travail',
     lire: (s) => lesObjets(s).flatMap((i) => [cleDuTravail(i.uid, false), ...(i.kind === 'armor' ? [cleDuTravail(i.uid, true)] : [])]),
     nom: (s) => {
-      const objet = indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s)));
+      const objet = nomDObjet(s);
       return (cle) => {
         const { id, spec } = parseRefKey(cle);
         const nom = objet(id);

@@ -3,6 +3,7 @@
  * Test, par l'étape que la porte ouvre et le d100 posé par le geste « Dés fixés », chaque issue est EXACTEMENT le fait
  * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.170, l.194 ; EDOC 052 l.73
  */
+import { APPARENCES_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
@@ -63,10 +64,7 @@ const catalogue = catalogueDeTest({
   }, {
     type: 'reglesOptionnelles', id: 'mer-vivres-frais-peremption-jours', label: 'Péremption des vivres frais', citation: 'MDG 76 l.5', maison: 'Fixture.',
     group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30,
-  }, {
-    type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', maison: 'Fixture.',
-    group: 'Social', kind: 'flag', default: false,
-  }],
+  }, APPARENCES_DU_BANC],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
   'stakes.json': ['maladie-persistance', 'maladie-fin-de-duree', 'maladie-perte-localisee', 'localisation-de-maladie', 'recuperation', 'faim', 'soif'].map((id) => ({
     type: 'stakes', id, label: id, cascade: 'nuit', template: 'Enjeu de fixture.', form: 'descripteur', source,

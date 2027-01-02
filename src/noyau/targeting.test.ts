@@ -6,6 +6,7 @@ import { spellAffinity } from '../engine/polariteDesOps';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { hoverTargeting } from './targeting';
+import { PORTEE_CHARGE } from './localIntent';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
@@ -34,6 +35,7 @@ const SORTS: SortDeTest[] = [
 ];
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
+  'actions.json': [{ id: 'charge', type: 'actions', label: 'Charge du témoin', icon: 'journal/charge', surface: 'action', gate: [], run: 'armerLIntention', intent: PORTEE_CHARGE, coutAction: 'mouvement', source: SOURCE }],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'etats.json': ETATS_DU_COMBAT,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
