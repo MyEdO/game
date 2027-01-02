@@ -31,7 +31,7 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import { decidingSeat, seatSlotsRemaining, withActingSeat } from './netOwnership';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import { bandesDesJoueurs, rangDAjout, rangsDuGroupe, seatOwns } from './sieges';
+import { bandesDesJoueurs, rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
 import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
@@ -808,15 +808,20 @@ export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu
   };
 }
 
-/** Joue la compagnie `compagnie` : le groupe engagé passe à la réserve de la compagnie jouée jusque-là
+/** Joue la compagnie `compagnie` : le groupe engagé passe en tête de la réserve de la compagnie jouée jusque-là
  *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`), chacune
- *  à ses drapeaux (`drapeauxALaBascule`) et à ses jauges de campagne (`jaugesALaBascule`).
- *  MyEdO/game#5474 ; MyEdO/game#7122 */
+ *  à ses drapeaux (`drapeauxALaBascule`) et à ses jauges de campagne (`jaugesALaBascule`) ; ses réservistes sans logement
+ *  s'engagent, dans l'ordre de la réserve, chacun pour son siège, tant que `refusDEngager` les laisse entrer.
+ *  MyEdO/game#5474 ; MyEdO/game#7122 ; MyEdO/game#5558 */
 export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const s = get();
   const mise = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
+  mise.compagnies = avecLaReserve(mise.compagnies, s.compagnieDuGroupe, (r) => r.slice(-s.party.length).concat(r.slice(0, -s.party.length)));
   const drapeaux = drapeauxALaBascule({ ...s, ...mise }, compagnie);
   set({ ...mise, ...drapeaux, ...jaugesALaBascule({ ...s, ...drapeaux }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
+  for (const { heros, lieu } of garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie jouée').reserve) {
+    if (lieu === null) withActingSeat(siegeDuHeros(get().net, heros), () => { if (refusDEngager(get(), heros.id) === null) engagerLeHeros(get, set, heros.id); });
+  }
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,

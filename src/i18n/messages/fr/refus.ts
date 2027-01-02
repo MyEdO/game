@@ -44,6 +44,7 @@ export const refus = {
   'refus.sansNavire': 'Il vous faut un navire.',
   'refus.aucunPosteAArmer': 'Aucun navire du groupe n’a ici de poste à armer.',
   'refus.equipageABord': 'Il reste un équipage à bord : renvoyez-le d’abord.',
+  'refus.navireArme': 'Laissez d’abord votre navire à quai.',
   'refus.pasAQuai': 'Le navire n’est pas à quai ici.',
   'refus.gesteMaritimeIndisponible': 'Ce service est réservé au navire de mer.',
   'refus.sansConstructeur': 'Aucun constructeur de bateaux ne travaille ici.',

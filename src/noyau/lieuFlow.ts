@@ -291,8 +291,8 @@ export function entreesDuLieu(s: EtatDesServices & Pick<Jeu, 'scene'>): EntreeDu
 const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
 /** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre joueur (`seJoueAilleurs`,
- *  `siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
- *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
+ *  `siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), site que le groupe visite, navire qu'il mène, compagnie à
+ *  aucun lieu de la carte ; `null` si elle se joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 ; MyEdO/game#5558 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
@@ -301,6 +301,7 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): Raiso
     ?? (seJoueAilleurs(s, compagnie) ? { motif: 'compagnieDUnJoueur' } : null)
     ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
+    ?? (s.site ? { motif: 'siteDejaOuvert' } : s.vessel ? { motif: 'navireArme' } : null)
     ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
@@ -344,7 +345,7 @@ const lieuDeLaPrise = (s: EtatDesServices, compagnie: IdDeCompagnie | undefined)
 /** Le Flow `flow` de l'offre de l'établissement `etablissement` du lieu `lieu`, chaque effet `ouvrirLEtablissement`,
  *  `engagerAGages`, et `engendrer` à `relance` sans `lieu`, tourné vers lui, et les deux premiers vers la compagnie `compagnie`
  *  qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 ; MyEdO/game#7489 */
+ *  #5477 ; MyEdO/game#7489 */
 export function avecLEtablissement(flow: Flow, lieu: IdDeLieu, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
   const id = idDEtablissementSchema.parse(etablissement.id);
   const noeud = { lieu: { id: lieu }, etablissement: { id } };
