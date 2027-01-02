@@ -1,4 +1,5 @@
 /** Les mesures d'un pion posé au plateau, lues sur son élément. */
+import type { Fenetre } from './champDegage';
 import type { Coup, Pas } from '../../src/hote/combat';
 import { actionDeLEntite, libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree } from '../../src/hote/journal';
@@ -146,19 +147,36 @@ export function impactDe(e: Effet, figureDe: (id: string) => HTMLElement | null,
 /** Ce qu'occupe un mot au-dessus d'un pion ou sous son socle, aux unités de la figurine : sa demi-largeur, sa hauteur, celle où il se peint, et de combien il descend pour passer sous le socle. */
 const MOT = { demi: 28, haut: 18, au: 100, sousLeSocle: -138 } as const;
 /** De combien monte un mot sur le pion `el` (`auDessusDe`) : sous son socle quand il s'écrirait, au-dessus, sur l'un des `autres`, et que la place y est libre. */
-export function hautDuMot(el: HTMLElement, autres: Iterable<HTMLElement>): number {
+export function hautDuMot(el: HTMLElement, autres: Iterable<HTMLElement>, sort = false): number {
   const [x, pied] = piedDe(el), s = echelleDe(el), voisins = [...autres].filter((q) => q !== el), dessus = auDessusDe(el);
-  const couvre = (au: number) => voisins.some((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), y = pied - (MOT.au + au) * s; return Math.abs(X - x) < MOT.demi * s + 24 * k && y > Y - hautDe(q) * k && y - MOT.haut * s < Y + 12 * k; });
+  const couvre = (au: number) => voisins.some((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), y = pied - (MOT.au + au) * s; return Math.abs(X - x) < (sort ? 80 : MOT.demi) * s + 24 * k && y > Y - (hautDe(q) + (sort ? 32 : 0)) * k && y - MOT.haut * s < Y + 12 * k; });
+  if (sort) {
+    for (let h = dessus + 28; h <= dessus + 148; h += 20) if (!couvre(h)) return h;
+  }
   return couvre(dessus) && !couvre(MOT.sousLeSocle) ? MOT.sousLeSocle : dessus;
 }
 /** Ce qui sépare deux textes d'un même pion. */
 const UNE_LIGNE = 24;
+const MONTEE = 34, AU_DESSUS = 30;
+export const hauteurDuChiffre = (el: HTMLElement) => (hautDe(el) + AU_DESSUS + MONTEE) * echelleDe(el);
 /** Où naît le chiffre qui monte du pion `el`, ou le mot large de deux `demi`, de son pied, aux unités de la figurine : au-dessus de lui, sous lui quand il est couché, ou du premier côté où il ne s'écrit sur aucun des `autres`, ni sur les textes qui en partent déjà (`dits`). */
-export function placeDuChiffre(el: HTMLElement, autres: Iterable<HTMLElement>, dits: readonly Point[] = [], demi = 20): Point {
+export function placeDuChiffre(el: HTMLElement, autres: Iterable<HTMLElement>, dits: readonly Point[] = [], demi = 20, vue?: Fenetre, etat = false): Point {
   const [x, pied] = piedDe(el), s = echelleDe(el), couche = el.matches('.couche'), haut = hautDe(el), voisins = [...autres].filter((q) => q !== el);
-  const places: readonly Point[] = couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 44], [0, 66], [0, 78], [0, -30], [0, -50]] : [[0, -haut - 30], [44, -haut * 0.75], [-44, -haut * 0.75], [40, -haut * 0.3], [-40, -haut * 0.3], [0, 18]];
+  const libre = voisins.reduce((sens, q) => {
+    const [u, v] = piedDe(q);
+    return sens + (Math.abs(v - pied) < haut * s ? (u - x) / (1 + (u - x) ** 2 + (v - pied) ** 2) : 0);
+  }, 0) > 0 ? -1 : 1;
+  const ecart = Math.max(54, haut * 0.54) + demi;
+  const flancs: Point[] = [libre, -libre].flatMap((sens) => [-38, -66, -94].map((dy): Point => [sens * ecart, dy]));
+  const places: readonly Point[] = etat && (couche || haut > 140) ? [...flancs, [0, 20], [0, 48]] : couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 44], [0, 66], [0, 78], [0, -30], [0, -50]] : [[0, -haut - AU_DESSUS], [36 * libre, -haut * 0.82], [-36 * libre, -haut * 0.82], [36 * libre, -haut * 0.3], [-36 * libre, -haut * 0.3], [0, 18]];
   const ecrit = ([dx, dy]: Point) => voisins.filter((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), h = q.matches('.couche') ? 24 : hautDe(q); return Math.abs(X - x - dx * s) < demi * s + 20 * k && pied + (dy + 26) * s > Y - h * k && pied + (dy - 8) * s < Y + 6 * k; }).length + 9 * dits.filter(([X, Y]) => Math.abs(X - dx) < demi + 20 && Math.abs(Y - dy) < UNE_LIGNE).length;
-  return places.reduce((mieux, p) => (ecrit(p) < ecrit(mieux) ? p : mieux));
+  const lisibles = vue?.champ.clientWidth ? places.filter(([dx, dy]) => {
+    const { cadre, coin, k, champ, libre } = vue;
+    const px = cadre.offsetLeft + (x + dx * s - coin.x) * k - champ.scrollLeft;
+    const py = cadre.offsetTop + (pied + dy * s - coin.y) * k - champ.scrollTop;
+    return px - demi * s * k >= libre.gauche && px + demi * s * k <= libre.droite && py >= MONTEE * s * k && py + 30 * s * k <= libre.bas;
+  }) : [];
+  return (lisibles.length ? lisibles : places).reduce((mieux, p) => (ecrit(p) < ecrit(mieux) ? p : mieux));
 }
 /** Ce que la vue montre de `el` qui enrage, le pied en `pied` : lui, et de la place au-dessus de sa tête. */
 export const deSesPiedsASaRage = (el: HTMLElement, [x, y]: Point): Point[] => [[x, y], [x, Math.min(y, y + TETE / 2 - (hautDe(el) + 10) * echelleDe(el))]];

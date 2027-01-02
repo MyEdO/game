@@ -254,16 +254,54 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   return terrainRetenu(scene, [[...retirees].sort().join('|'), leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(marques), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, (x, y, z) => retirees.has(`${x},${y},${z}`), new Set(leves), depuisBase64(masque), connus, palier, marques, cat));
 }
 
+/** Le terrain entier, dégagé au-dessus des deux camps et le long de leurs déplacements, y compris les
+ *  planchers sans pièce ni corps de bâtiment. MyEdO/game#8159 */
+export function terrainDuSpectateur(etat: EtatPourLaProjection, chemin: readonly Pt[]): TerrainEnVue {
+  const scene = garanti(etat.scene, 'scene', 'scène du spectateur');
+  const cat = catalogueDu(etat);
+  const pions = (etat.battle?.combatants ?? []).flatMap((c) => c.pos && !isStructure(c) ? [c.pos] : []);
+  const parcours = [...pions, ...chemin];
+  const bas = Math.min(...scene.layers.map((l) => l.z));
+  if (parcours.length && parcours.every((p) => (p.z ?? 0) === bas)) {
+    return terrainRetenu(scene, ['spectateur', bas, cat, versionDeLaBibliotheque()], () => terrainDeLaScene(scene, cat, bas));
+  }
+  const retirees = new Set(couvercleDuGroupe(scene, parcours, cat));
+  const { hauteursParCouche } = formesDeLaScene(scene, cat);
+  const { w, h } = scene.dimensions;
+  const pixelsParMetre = HAUTEUR_D_ARETE / sceneMetresPerTile(scene);
+  for (const { x, y, z = 0 } of parcours) {
+    const pied = hauteursParCouche[z][y * w + x];
+    for (const couche of scene.layers) {
+      if (couche.z <= z) continue;
+      // La diagonale du pion à l’écran et les deux qui bordent son socle.
+      for (let dx = 0; x + dx < w && y + dx - 1 < h; dx++) {
+        for (let dy = Math.max(0, dx - 1); dy <= dx + 1 && y + dy < h; dy++) {
+          const haut = hauteursParCouche[couche.z][(y + dy) * w + x + dx];
+          if (haut <= pied || (dx + dy - 1) * (TH / 2) > (haut - pied) * pixelsParMetre) continue;
+          if (plancherPresent(scene, x + dx, y + dy, couche.z, cat)) retirees.add(`${x + dx},${y + dy},${couche.z}`);
+        }
+      }
+    }
+  }
+  for (const { x, y, z = 0 } of parcours) retirees.delete(`${x},${y},${z}`);
+  const leves = [...new Set([...buildRoofs(scene, { allies: parcours }, cat).flatMap((r) => (r.roofOccupied ? [r.key] : [])), ...toitsDevant(scene, parcours, cat)])].sort();
+  return terrainRetenu(scene, ['spectateur', [...retirees].sort().join('|'), leves.join('|'), cat, versionDeLaBibliotheque()], () => terrainEntier(scene, cat, undefined, retirees, new Set(leves)));
+}
+
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute, tous ses décors posés compris, sous son éclairage ambiant à l'heure où commence une partie
  *  (`campaignStart`), sous le catalogue `cat` : ce qu'un écran montre d'un lieu hors de la partie. La coupe de l’éditeur
  *  à la couche indiquée retire les autres étages et les toits. */
 export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus(), couche?: number): TerrainEnVue {
+  return terrainEntier(scene, cat, couche, new Set(), new Set());
+}
+
+function terrainEntier(scene: Scene, cat: Catalogue, couche: number | undefined, retirees: ReadonlySet<string>, leves: ReadonlySet<string>): TerrainEnVue {
   const { w, h } = scene.dimensions;
   const decors = scene.entities.filter((e) => e.kind === 'prop')
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
   const vue = new Uint8Array(2 * scene.layers.length * w * h).fill(255);
   if (couche !== undefined) vue.fill(0, scene.layers.length * w * h);
-  return terrainConnu(scene, (_x, _y, z) => couche !== undefined && z !== couche, new Set(), vue, decors, ambientScalar(scene, campaignStart(cat), null, cat), { buts: [], nappes: [] }, cat);
+  return terrainConnu(scene, (x, y, z) => couche !== undefined ? z !== couche : retirees.has(`${x},${y},${z}`), leves, vue, decors, ambientScalar(scene, campaignStart(cat), null, cat), { buts: [], nappes: [] }, cat);
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) hors des cases `retiree`,

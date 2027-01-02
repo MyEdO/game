@@ -6,10 +6,10 @@ import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { terrainEnVue } from '../../src/hote/projection';
 import { dansLeContour, espaceDeLaScene } from '../../src/noyau/index';
 import type { ImmersionMontee } from '../immersion/immersion';
-import { TRAINEES } from '../kit/effets';
+import { PROJECTILES, TRAINEES, VISUELS } from '../kit/effets';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { mettreALEchelle } from './cadreDuCombat';
-import { pionsDu } from './mesuresDesPions';
+import { coeurDe, echelleDe, piedDe, pionsDu } from './mesuresDesPions';
 import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { RUE_SERVIE, poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
@@ -131,6 +131,25 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
       expect(pleins.some((plein) => dansLeContour({ x: milieu.x + 0.01, y: milieu.y + 0.013 }, plein))).toBe(true);
     }
   });
+
+  it('le trait quitte la canalisation dans la rue et atteint la cible sur le plan de la ville', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const vol = vi.spyOn(PROJECTILES, 'trait-magique'), lueur = vi.spyOn(VISUELS, 'canalisation');
+    try {
+      await dresser([pasDe(dehors.id, { effets: [{
+        quoi: 'coup', de: dehors.id, vers: auRez.id, issue: 'touche', couleur: '#69a892', flottants: [],
+        depart: { visuel: 'canalisation', son: null }, trajet: { projectile: 'trait-magique', dureeS: 0.6, hauteurM: 0 },
+        arrivee: { visuel: 'mains-spectrales', son: null },
+      }] })]);
+      await vi.waitFor(() => expect(vol).toHaveBeenCalledTimes(1));
+      const [origine, arrivee] = vol.mock.calls[0], cible = pion(auRez.id), [x, y] = piedDe(cible);
+      expect(lueur.mock.calls[0][2].vers).toEqual(origine);
+      expect(arrivee).toEqual([x, y - coeurDe(cible) * echelleDe(cible)]);
+    } finally {
+      vol.mockRestore();
+      lueur.mockRestore();
+    }
+  }, 120_000);
 
   it('la traînée d’un déplacement passe par chaque point de son chemin, de la rue à l’étage', async () => {
     const trainee = vi.spyOn(TRAINEES, 'glissade');

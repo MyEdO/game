@@ -78,7 +78,7 @@ export function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<Casc
 
 /** LA CLÔTURE d'une touche de Projectile, seul émetteur de son `ANIM_ATTACK`. LDB 46 l.30 ; LDB 18 l.17. */
 export function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJournal[], resultat: CastResult & Partial<MissileResult>, critiques: number, blessures = 0, perdues = blessures): ToucheAppliquee {
-  const result = { ...resultat, critiques };
+  const result = touche.destin?.nie ? { ...resultat, hit: false, woundsLost: 0, defenderDefeated: false, critiques: 0 } : { ...resultat, critiques }; // CRB 025 l.25
   if (toucheDeLaReprise) toucheDeLaReprise = { blessuresRecues: blessures, woundsDealt: perdues };
   if (get().battle) bus.emit(EVT.ANIM_ATTACK, { from: touche.de, to: touche.targetId, result, kind: 'spell', projectile: true, spell: touche.spell.id, ...domaineDe(touche.spell), defense: 'aucune' });
   return { issue: 'appliquee', lignes, blessures, touche };

@@ -138,3 +138,12 @@ function armes(cat: Catalogue): SectionDeLaGalerie {
 
 /** Les sections de la galerie. */
 export const sectionsDeLaGalerie = (cat: Catalogue = catalogueDuProcessus()): SectionDeLaGalerie[] => [races(cat), carrieres(cat), especes(cat), armes(cat)];
+
+/** Chaque domaine sous sa couleur, avec les trois phases d'un trait du studio. MyEdO/game#8159 */
+export const domainesDeLaGalerie = (cat: Catalogue = catalogueDuProcessus()) => collectionDuCatalogue('domains', cat).map((d) => {
+  const rendu = entreeDe('rendus', d.rendu!.id, cat)!;
+  return {
+    id: d.id, libelle: libelleDe('domains', d.id, cat), couleur: d.couleur ?? rendu.couleur,
+    depart: rendu.departVisuel!, projectile: rendu.projectile!, cloche: rendu.cloche!, impact: rendu.impactVisuel!,
+  };
+});

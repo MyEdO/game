@@ -51,7 +51,7 @@ export interface Trace {
   tirets?: readonly number[];
 }
 /** Une pièce : les tracés qui se suivent sous un même nom, la pièce qui la porte et le point où elle tourne. */
-export interface Piece { nom: string; parent?: string; pivot: Point; traces: Trace[] }
+export interface Piece { nom: string; parent?: string; pivot: Point; range?: string; traces: Trace[] }
 
 type Attributs = Readonly<Record<string, string>>;
 const attributsDe = (balise: string): Attributs => Object.fromEntries([...balise.matchAll(/([\w:-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
@@ -73,7 +73,7 @@ function segmentsDeLaForme(nom: string, a: Attributs): Segment[] {
 }
 
 /** Ce qu'un élément hérite de ceux qui le contiennent. */
-interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; visage?: TraitDuVisage; arme?: Trace['arme']; pan?: boolean; raccord?: boolean; piece?: { nom: string; parent?: string; pivot: Point } }
+interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; visage?: TraitDuVisage; arme?: Trace['arme']; pan?: boolean; raccord?: boolean; piece?: Omit<Piece, 'traces'> }
 const HERITES = ['fill', 'stroke', 'stroke-width', 'fill-opacity', 'stroke-opacity', 'stroke-dasharray', 'fill-rule'];
 
 const enSix = (couleur: string): string => (/^#\w{3}$/.test(couleur) ? couleur.replace(/\w/g, '$&$&') : couleur.replace(/^(#\w{6})\w\w$/, '$1'));
@@ -114,7 +114,8 @@ export function piecesDuDessin(svg: string, degrades = ''): Piece[] {
       arme: (a['data-arme'] as Trace['arme']) ?? dessus.arme,
       raccord: !!dessus.raccord || a['data-emmanchure'] !== undefined,
       pan: !!dessus.pan || a['data-etoffe'] === 'pan',
-      piece: a['data-piece'] ? { nom: a['data-piece'], ...(a['data-parent'] ? { parent: a['data-parent'] } : {}), pivot: parLaMatrice(matrice, ...(a['data-pivot'].split(',').map(Number) as [number, number])) } : dessus.piece,
+      piece: a['data-piece'] ? { nom: a['data-piece'], ...(a['data-parent'] ? { parent: a['data-parent'] } : {}), pivot: parLaMatrice(matrice, ...(a['data-pivot'].split(',').map(Number) as [number, number])) }
+        : a['data-rangement'] && dessus.piece ? { ...dessus.piece, range: a['data-rangement'] } : dessus.piece,
     };
     if (!seul) pile.push(contexte);
     if (!['path', 'rect', 'circle', 'ellipse'].includes(nom)) continue;
@@ -125,7 +126,8 @@ export function piecesDuDessin(svg: string, degrades = ''): Piece[] {
     const segments = transformes(segmentsDeLaForme(nom, a), matrice);
     if (!segments.length) continue;
     const grandeur = Math.sqrt(Math.abs(matrice[0] * matrice[3] - matrice[1] * matrice[2])), tirets = trait ? (peinture['stroke-dasharray'] ?? '').split(/[ ,]+/).map(Number).filter((n) => n > 0) : [];
-    if (pieces[pieces.length - 1]?.nom !== piece.nom) pieces.push({ ...piece, traces: [] });
+    const precedente = pieces[pieces.length - 1];
+    if (precedente?.nom !== piece.nom || precedente.range !== contexte.piece?.range) pieces.push({ ...piece, traces: [] });
     /** Une plume de face se reconnaît à sa teinte ; ses nervures la suivent. */
     if (fond || piece.nom !== 'tete') enPlume = piece.nom === 'tete' && !!peinture.fill?.startsWith('var(--plume');
     pieces[pieces.length - 1].traces.push({

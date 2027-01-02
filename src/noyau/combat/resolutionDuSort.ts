@@ -194,6 +194,9 @@ export function applyCast(
   }
   if (missile) toucherAuProjectile(l);
   else toucherSansProjectile(l);
+  if (l.battle && !l.res.cast && !(missile ? l.frappees.length : l.ancre)) {
+    bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: l.ancre?.id ?? caster.id, result: l.res, kind: 'spell', projectile: missile, spell: l.spell.id, ...domaineDe(l.spell), defense: 'aucune' });
+  }
   subirLesContrecoups(l, test);
   jouerLEchec(l);
   if (!conclureLInscriptionLancee(l, test)) agirSurLeLanceur(l);

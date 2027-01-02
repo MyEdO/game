@@ -65,12 +65,19 @@ export function seVoit({ champ, cadre, k, coin, libre: { gauche: couverte, droit
   const gauche = cadre.offsetLeft + (px - coin.x) * k - left, haut = cadre.offsetTop + (py - TETE / 2 - coin.y) * k - top, [dx, dy] = [marge * (droite - couverte), marge * bas];
   return gauche >= couverte + dx && gauche <= droite - dx && haut >= dy && haut <= bas - dy;
 }
-/** De quoi tenir en vue qui court, quand la vue le devance : une place du champ, ramenée où sa figurine reste à `marge` de ses bords, ou à ce qu'il en a au départ. */
-export function tenirEnVue({ champ, cadre, k, coin, libre: { gauche: couverte, droite, bas } }: Fenetre, marge: number, depart: Point): (la: { left: number; top: number }, pied: Point) => { left: number; top: number } {
+/** De quoi tenir en vue qui court, quand la vue le devance : une place du champ, ramenée où sa figurine reste à `marge` de ses bords, en reprenant progressivement la marge qui manque au départ. */
+export function tenirEnVue({ champ, cadre, k, coin, libre: { gauche: couverte, droite, bas } }: Fenetre, marge: number, depart: Point): (la: { left: number; top: number }, pied: Point, reprise?: number) => { left: number; top: number } {
   const au = ([px, py]: Point): Point => [cadre.offsetLeft + (px - coin.x) * k, cadre.offsetTop + (py - TETE / 2 - coin.y) * k], [x0, y0] = au(depart);
-  const bords = (place: number, de: number, a: number): Point => { const m = marge * (a - de); return [Math.min(de + m, place), Math.max(a - m, place)]; };
-  const [g, d] = bords(x0 - champ.scrollLeft, couverte, droite), [h, b] = bords(y0 - champ.scrollTop, 0, bas);
-  return ({ left, top }, pied) => { const [x, y] = au(pied); return { left: Math.max(x - d, Math.min(x - g, left)), top: Math.max(y - b, Math.min(y - h, top)) }; };
+  const x = x0 - champ.scrollLeft, y = y0 - champ.scrollTop;
+  return ({ left, top }, pied, reprise = 0) => {
+    const borner = (vise: number, position: number, depart: number, de: number, a: number) => {
+      const m = marge * (a - de), manque = 1 - reprise;
+      const g = de + m - Math.max(0, de + m - depart) * manque, d = a - m + Math.max(0, depart - a + m) * manque;
+      return Math.max(position - d, Math.min(position - g, vise));
+    };
+    const [px, py] = au(pied);
+    return { left: borner(left, px, x, couverte, droite), top: borner(top, py, y, 0, bas) };
+  };
 }
 /** Où défile le champ pour montrer ensemble les pieds `garde` et `vers` s'ils y tiennent, à `serre` de ses bords ; sinon au plus près de `vers` sans que `garde` le quitte, à `marge` d'eux. */
 export function auBordDuChamp(f: Fenetre, garde: Point, vers: Point, marge: number, serre: number): { left: number; top: number } | null {
@@ -78,6 +85,20 @@ export function auBordDuChamp(f: Fenetre, garde: Point, vers: Point, marge: numb
   if (!eux || !de || !a || [garde, vers].every((p) => seVoit(f, p, serre, eux))) return eux;
   const aLaPart = (k: number) => ({ left: de.left + (a.left - de.left) * k, top: de.top + (a.top - de.top) * k });
   return aLaPart([1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1].find((k) => seVoit(f, garde, marge, aLaPart(k))) ?? 0);
+}
+
+/** Le pied qui centre les deux figurines et la montée du chiffre. Si le tir déborde, on garde
+ *  l’auteur à la visée et on rejoint la cible pendant le vol. */
+export function cadreDuTir(f: Fenetre, de: Point, vers: Point, hautDuChiffre: number, enVol: boolean, hauteurAuteur = TETE): { pieds: readonly Point[]; vise: boolean } | null {
+  const { k, libre: { gauche, droite, bas } } = f;
+  const haut = vers[1] - Math.max(TETE, hautDuChiffre), sommet = Math.min(de[1] - Math.max(TETE, hauteurAuteur), haut), pied = Math.max(de[1], vers[1]);
+  const tient = (Math.abs(vers[0] - de[0]) + TW) * k <= droite - gauche && (pied - sommet + TH) * k <= bas;
+  const aLAbri = ([x, y]: Point, h: number) => seVoit(f, [x, y - h + TETE / 2], 0.12) && seVoit(f, [x, y + TETE / 2], 0.18);
+  if (tient && (enVol || (aLAbri(de, Math.max(TETE, hauteurAuteur)) && aLAbri(vers, vers[1] - haut)))) return null;
+  if (!tient && !enVol) return { pieds: [de, vers], vise: true };
+  const x = tient ? (de[0] + vers[0]) / 2 : vers[0];
+  const y = tient ? sommet + pied : haut + vers[1];
+  return { pieds: [[x, (y + TETE) / 2]], vise: false };
 }
 
 /** Au-delà de tant de pixels, la vue part ailleurs. */
@@ -88,6 +109,7 @@ export function arreterLaVue(): void { enRoute = null; }
 export function glisserVers(champ: HTMLElement, la: { left: number; top: number }, ms: number, quitter: () => void): void {
   const debut = performance.now(), borne = (x: number, max: number) => Math.max(0, Math.min(max, x));
   const de = { left: champ.scrollLeft, top: champ.scrollTop }, a = { left: borne(la.left, champ.scrollWidth - champ.clientWidth), top: borne(la.top, champ.scrollHeight - champ.clientHeight) };
+  if (ms && enRoute && Math.hypot(a.left - enRoute.left, a.top - enRoute.top) < 2) return;
   enRoute = ms ? a : null;
   if (!ms) { champ.scrollTo({ ...la, behavior: 'instant' }); return; }
   if (Math.hypot(a.left - de.left, a.top - de.top) > AILLEURS_PX) quitter();

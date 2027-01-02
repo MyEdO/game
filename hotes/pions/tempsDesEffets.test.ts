@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { AVANT_LE_CHOC_MS, ELAN_DE_CHARGE_MS, TOUCHE_LE_SOL_MS } from './figurants';
 import {
   avantDeFrapper,
+  CRENEAU_MS,
+  ECART_DES_FLOTTANTS_MS,
   dUnEclatALAutre,
   dUnSeulJet,
   type DuDeplacement,
@@ -17,13 +19,14 @@ import {
   prisEnsemble,
   quandIlsCedent,
   reponseAuCri,
+  resultatDe,
   sansElan,
   viseDeLaMarche,
   zoneDuCoup,
 } from './tempsDesEffets';
 
 const LOIN: Record<string, number> = { b: 1.2, c: 0.8 }, loin: Joues['loin'] = (id) => LOIN[id] ?? 1;
-const jouesParLeStudio: Joues = { joue: () => true, rampe: () => false, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { joue: () => false, rampe: () => false, sElance: () => false, avantLeTir: () => 0, loin };
+const jouesParLeStudio: Joues = { empreinte: () => 1, joue: () => true, rampe: () => false, sElance: () => false, avantLeTir: () => 500, loin }, figes: Joues = { ...jouesParLeStudio, joue: () => false, avantLeTir: () => 0 };
 const cases = [0, 8].map((metres, x) => ({ x, y: 0, metres }));
 const marche = (allure: DuDeplacement['allure'], qui = 'a'): DuDeplacement => ({ quoi: 'deplacement', qui, cases, allure, trainee: null, emportePar: null });
 const geste = (de: string, kind = 'action') => ({ quoi: 'geste', de, entite: { kind, id: 'x' }, couleur: '#fff', rendu: null }) as unknown as Effet;
@@ -36,6 +39,38 @@ const action = (id: string, visuel: string | null = null, vers: string | null = 
 const CHARGE_MS = ELAN_DE_CHARGE_MS + dureeDeLaMarche(marche('charge'), jouesParLeStudio);
 
 describe('la file des effets d’un pas', () => {
+  it('une incantation fait réagir sa cible une fois à l’arrivée et échelonne ses résultats', () => {
+    const sort: Effet = { quoi: 'incantation', sort: 'comete-a-deux-queues', de: 'a', vers: 'b', reussie: true, couleur: '#fff', depart: null, arrivee: null, flottants: [] };
+    const son: Effet = { quoi: 'son', son: { id: 'sort', fichiers: [], volume: 1, canal: 'effets' }, fois: 1, ecartS: 0 };
+    const effets = [geste('a'), sort, son, suivi('b', 'blessures'), suivi('b', 'etat'), suivi('b', 'blessures'), suivi('c', 'blessures')];
+    const { debuts, duree, sortsQuiBlessent } = fileDesEffets(effets, false, jouesParLeStudio);
+    const arrivee = debuts[1] + jouesParLeStudio.avantLeTir('a') + CRENEAU_MS / 2;
+    expect(impactsDe(effets, false, jouesParLeStudio).get('b')).toBe(arrivee);
+    expect(debuts.slice(3, 6)).toEqual([arrivee, arrivee + ECART_DES_FLOTTANTS_MS, arrivee + 2 * ECART_DES_FLOTTANTS_MS]);
+    expect([...sortsQuiBlessent]).toEqual([1]);
+    expect(resultatDe(effets, 6)).toBeNull();
+    expect(duree).toBeGreaterThan(debuts[5] + ECART_DES_FLOTTANTS_MS);
+    for (const temoins of [[sort, suivi('b', 'soin'), suivi('b', 'etat'), suivi('c', 'blessures')], [{ ...sort, reussie: false }, suivi('b', 'blessures')], [sort, coup, suivi('b', 'blessures')], [suivi('b', 'blessures')]]) {
+      expect(fileDesEffets(temoins, false, jouesParLeStudio).sortsQuiBlessent.size).toBe(0);
+    }
+  });
+
+  it('la Comète à deux queues frappe avec sa nappe, sans second départ ni second son d’arrivée', () => {
+    const sort = 'comete-a-deux-queues', de = 'hero-36', vers = 'hero-1', couleur = '#ffe08a', centre = { x: 10, y: 4 };
+    const depart = { visuel: 'canalisation' as const, son: null }, nappe = { visuel: 'halo' as const, son: { id: 'sort', fichiers: [], volume: 0.8, canal: 'effets' as const } };
+    const trajet = { projectile: 'trait-magique' as const, dureeS: 0.08, hauteurM: 0.2 };
+    const zone: Effet = { quoi: 'zone', de, sort, couleur, centre, cases: [centre], depart, trajet, nappe };
+    const cible: Effet = { quoi: 'incantation', de, vers, sort, couleur, reussie: true, depart, arrivee: nappe, flottants: [] };
+    const effets = [zone, cible, suivi(vers, 'blessures'), suivi(vers, 'etat')], { debuts, sortsQuiBlessent } = fileDesEffets(effets, false, jouesParLeStudio);
+    const arrivee = jouesParLeStudio.avantLeTir(de) + dureeDuVol(trajet, nappe.visuel);
+    expect(dUnSeulJet(effets)[1]).toMatchObject({ rangZone: 0, depart: null, arrivee: { visuel: 'halo', son: null }, vers });
+    expect(debuts).toEqual([0, arrivee, arrivee, arrivee + ECART_DES_FLOTTANTS_MS]);
+    expect([...sortsQuiBlessent]).toEqual([1]);
+    expect(impactsDe(effets, false, jouesParLeStudio).get(vers)).toBe(arrivee);
+    const manoeuvre: Effet = { quoi: 'zone', de, couleur, centre, cases: [centre], depart, trajet, nappe };
+    for (const autre of [manoeuvre, { ...zone, de: 'hero-18' }, { ...zone, sort: 'autre' }]) expect(dUnSeulJet([autre, cible])[1]).toBe(cible);
+  });
+
   it('un sort de zone s’incante une fois, et prend les siens l’un après l’autre quand il arrive', () => {
     const trajet = { projectile: 'trait-magique', dureeS: 0.8, hauteurM: 1 }, zone = { quoi: 'zone', de: 'a', centre: cases[0], cases, couleur: '#fff', depart: null, trajet, nappe: null } as unknown as Effet;
     const sur = (vers: string) => ({ ...coup, vers, trajet }) as unknown as Effet, effets = [zone, sur('b'), sur('c')], { debuts } = fileDesEffets(effets, false, jouesParLeStudio), impacts = impactsDe(effets, false, jouesParLeStudio);
@@ -56,14 +91,14 @@ describe('la file des effets d’un pas', () => {
   });
 
   it('seul son premier coup porte l’élan de sa course : le suivant prend le temps de s’armer', () => {
-    const { debuts, duree } = fileDesEffets([coup, coup, coup], false, { ...jouesParLeStudio, sElance: () => true });
+    const { debuts, duree } = fileDesEffets([coup, coup, coup], false, { ...jouesParLeStudio, sElance: (de, vers) => de === 'a' && vers === 'b' });
     expect(duree - debuts[2]).toBe(debuts[2] - debuts[1]);
     expect(debuts[1]).toBeLessThan(debuts[2] - debuts[1]);
   });
 
   it('ne lance que le premier coup de qui finit sa course', () => {
     const lances = { ...jouesParLeStudio, sElance: () => true }, dUnAutre = { ...coup, de: 'c' } as Effet;
-    expect([0, 1, 2].map((i) => sansElan([coup, coup, dUnAutre], i, lances).sElance('a'))).toEqual([true, false, true]);
+    expect([0, 1, 2].map((i) => sansElan([coup, coup, dUnAutre], i, lances).sElance('a', 'b'))).toEqual([true, false, true]);
   });
 
   it('un geste que suit la marche de son auteur se dit en bref, celui d’un autre prend son temps', () => {
@@ -176,6 +211,15 @@ describe('la file des effets d’un pas', () => {
     expect(dureeDuVol(trait(0.05), 'poing-de-la-waaagh')).toBeGreaterThan(avantDeFrapper('poing-de-la-waaagh'));
     expect(dureeDuVol(trait(0.05))).toBe(50);
     expect(dureeDuVol(trait(2), 'poing-de-la-waaagh')).toBe(2000);
+  });
+
+  it('donne le même temps aux appuis du géant et au créneau de sa marche ou de sa charge', () => {
+    const geant = { ...jouesParLeStudio, empreinte: () => 2 };
+    for (const e of [marche(null), marche('course'), marche('charge')]) {
+      const ms = dureeDeLaMarche(e, jouesParLeStudio) * 1.6;
+      expect(dureeDeLaMarche(e, geant)).toBeCloseTo(ms);
+      expect(fileDesEffets([e], false, geant).duree).toBeCloseTo(ms + (e.allure === 'charge' ? ELAN_DE_CHARGE_MS : 0));
+    }
   });
 
   it('fait charger plus vite que courir', () => {

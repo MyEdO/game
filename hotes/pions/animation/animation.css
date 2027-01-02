@@ -1,5 +1,7 @@
-/* La page d'essai du studio d'animation (`../animation.ts`) : les essais au choix, collés en haut de la planche en scène. */
-#animation > .gs-planche > header { display: contents; }
-#animation [data-essais] { position: sticky; top: 0; z-index: 1; background: var(--gs-nuit); }
-#animation [data-essais] > .gs-onglets { flex-wrap: wrap; }
+/* Le sélecteur du studio et la réglette des domaines restent accessibles au défilement. */
+#animation [data-essais] { position: sticky; top: 0; z-index: 1; background: var(--gs-nuit); display: flex; align-items: center; gap: 12px; }
+#animation [data-essais] > .gs-onglets { flex-wrap: wrap; max-height: 28svh; overflow-y: auto; }
+#animation [data-temps] { flex: 1; max-width: 640px; }
+#animation [data-temps] .reglette { flex: 1; }
+#animation [data-temps] output { min-width: 8ch; }
 .acteur canvas { max-width: 100%; }

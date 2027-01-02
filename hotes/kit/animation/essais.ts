@@ -4,16 +4,19 @@
  */
 import { densiteDeLEcran, mouvementReduit } from '../effets';
 import { esc } from '../kit';
+import { suivreLaPrise } from '../marques';
 import { cloche } from '../peinture';
-import { ongletsDeScene } from '../piecesDeScene';
+import { curseurDeScene, ongletsDeScene, outilDeScene } from '../piecesDeScene';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, legendeDeLaPlanche, plancheDeScene, sectionDeLaPlanche } from '../plancheDeScene';
 import { peindreActeur } from './acteur';
-import { RAGE, RUGIT_MS } from './assauts';
+import { assaut, RAGE, RUGIT_MS } from './assauts';
+import { aUneGueule, allureDeLaBete } from './betes';
 import type { Corps } from './corps';
 import { enMarche, porter } from './gestes';
 import { lanterne, torche } from './objets';
 import type { Allure } from './pose';
 import { jouer, type Temps } from './postures';
+import { ARRIVEE_MS, CADRE_DU_SORT, essaiDuSort, type MagieDEssai } from './sorts';
 import { AVANT_LE_TIR_MS, enMainAuTir, tir, type NomDeTir } from './tirs';
 
 /** L'allure de `corps` à `ms` millisecondes de l'essai. */
@@ -25,8 +28,13 @@ const COURSE = 0.19;
 const auPas = (ms: number): Allure => ({ vue: 'profil', marche: { chemin: (PROMENADE * ms) / 1000, ampleur: 0.8 } });
 const souffle = (ms: number) => 0.5 + 0.5 * Math.sin(ms / 620);
 
-/** Un `jeu` de postures repris tous les `tour`, ou le repos d'un corps sans bras. */
-const enBoucle = (jeu: readonly Temps[], tour: number): Essai => (corps, ms) => (corps.bras ? jouer(corps, ms % tour, jeu, { echelle: 1, objet: 'arme' }).allure : { souffle: souffle(ms) });
+/** Un `jeu` de postures repris tous les `tour`, sur les appuis du corps qui le joue. */
+const enBoucle = (jeu: readonly Temps[], tour: number, morsure?: number): Essai => (corps, ms) => {
+  const t = ms % tour;
+  if (corps.bras) return jouer(corps, t, jeu, { echelle: 1, objet: 'arme' }).allure;
+  if (!aUneGueule(corps)) return { souffle: souffle(ms) };
+  return allureDeLaBete(corps, t, morsure === undefined ? jeu : assaut('gueule', 'porte', morsure, { x: 0, sens: 1, echelle: 1 }), morsure);
+};
 
 /** Le tir `nom` repris sans fin. */
 const auTir = (nom: NomDeTir): Essai => (corps, ms) => {
@@ -46,8 +54,8 @@ export const ESSAIS = {
   torche: { titre: 'Lève une torche', allure: (corps, ms) => { const a: Allure = { quart: 0.4, souffle: souffle(ms) }; return { ...a, mains: porter(corps, a, [null, ['torche', torche(ms)]]) }; } },
   garde: { titre: 'Avance, l’arme en garde', allure: (corps, ms) => { const a = auPas(ms); return { ...a, penche: 0.06, mains: porter(corps, a, [null, ['garde', 'arme']]) }; } },
   epaule: { titre: 'Marche, l’arme sur l’épaule', allure: (corps, ms) => { const a = auPas(ms); return { ...a, mains: porter(corps, a, [null, ['epaule', 'arme']]) }; } },
-  charge: { titre: 'Charge', allure: (corps, ms) => { const a = enMarche(corps, { chemin: COURSE * ms, ampleur: 1, vitesse: COURSE }, false); return { ...a, visage: { colere: 0.9, ouvre: 0.8 }, mains: porter(corps, a, [null, ['charge', 'arme']]) }; } },
-  frappe: { titre: 'Frappe', allure: enBoucle([[0, 0, 'garde'], [500, -4, 'elan'], [760, 10, 'fente', 'sec'], [900, 10, 'fente'], [1100, 12, 'suite', 'jete'], [1700, 0, 'garde'], [2200, 0, 'garde']], 2200) },
+  charge: { titre: 'Charge', allure: (corps, ms) => { const marche = { chemin: COURSE * ms, ampleur: 1, vitesse: COURSE }, a: Allure = corps.bras ? enMarche(corps, marche, false) : { vue: 'profil', marche }; return { ...a, visage: { colere: 0.9, ouvre: 0.8 }, mains: porter(corps, a, [null, ['charge', 'arme']]) }; } },
+  frappe: { titre: 'Frappe', allure: enBoucle([[0, 0, 'garde'], [500, -4, 'elan'], [760, 10, 'fente', 'sec'], [900, 10, 'fente'], [1100, 12, 'suite', 'jete'], [1700, 0, 'garde'], [2200, 0, 'garde']], 2200, 760) },
   arc: { titre: 'Tire à l’arc', allure: auTir('arc') },
   arbalete: { titre: 'Tire, bande et recharge', allure: auTir('arbalete') },
   fusil: { titre: 'Épaule et tire', allure: auTir('epaule') },
@@ -81,37 +89,103 @@ const ECHELLE = 1.6, MARGE = 16;
 
 const onglet = (choisi: NomDEssai) => ongletsDeScene(Object.entries(ESSAIS).map(([id, e]) => ({ nom: e.titre, attrs: `data-a="essai" data-k="${id}"`, tenue: id === choisi })));
 
-/** Monte la page dans `racine` : chaque toile à l'écran se repeint à chaque image, une seule fois sous mouvement réduit. */
-export function monterLesEssais(racine: HTMLElement, sections: readonly { titre: string; groupes: readonly GroupeDActeurs[] }[]): void {
-  let essai: NomDEssai = 'marche';
-  racine.innerHTML = plancheDeScene({
-    titre: 'Studio d’animation', outils: `<div data-essais>${onglet(essai)}</div>${chercherSurLaPlanche('Chercher une figurine', 'Aucune figurine ne porte ces mots.')}`,
-    corps: sections.map((s) => sectionDeLaPlanche({ titre: s.titre, groupes: s.groupes.map((g) => ({ titre: g.titre, cartes: g.acteurs.map(({ id, libelle }) => carteDeLaPlanche({
-      classe: 'acteur', cherche: `${libelle} ${id}`, legende: legendeDeLaPlanche(libelle, id), dessin: `<canvas data-acteur="${esc(id)}"></canvas>`,
-    })) })) })).join(''),
-  });
-  const acteurs = new Map(sections.flatMap((s) => s.groupes.flatMap((g) => g.acteurs)).map((a) => [a.id, a])), visibles = new Set<HTMLCanvasElement>(), densite = densiteDeLEcran(devicePixelRatio);
-  const peindre = (toile: HTMLCanvasElement, ms: number) => {
-    const ctx = toile.getContext('2d')!, k = ECHELLE * densite;
+const TOUR_MS = 3200;
+
+/** Les deux planches partagent le lecteur. À l'arrêt, une toile qui entre dans le cadre rejoint l'instant choisi. */
+export function monterLesEssais(racine: HTMLElement, sections: readonly { titre: string; groupes: readonly GroupeDActeurs[] }[], magie: MagieDEssai): void {
+  let essai: NomDEssai = 'marche', domaines = false, pause = mouvementReduit(), ms = 0, depuis = performance.now(), image = 0;
+  const acteurs = new Map(sections.flatMap((s) => s.groupes.flatMap((g) => g.acteurs)).map((a) => [a.id, a]));
+  const sorts = new Map(magie.domaines.map((d) => [d.id, essaiDuSort(d, acteurs.get(magie.lanceur)!.corps(), acteurs.get(magie.cible)!.corps())]));
+  const visibles = new Set<HTMLCanvasElement>(), densite = densiteDeLEcran(devicePixelRatio);
+  const peindre = (toile: HTMLCanvasElement) => {
+    const ctx = toile.getContext('2d')!, k = (toile.dataset.domaine ? 1 : ECHELLE) * densite;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
-    const corps = acteurs.get(toile.dataset.acteur!)!.corps();
-    peindreActeur(ctx, corps, { x: toile.width / 2, y: toile.height - MARGE * k, echelle: k }, ESSAIS[essai].allure(corps, ms));
+    if (toile.dataset.domaine) {
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      return sorts.get(toile.dataset.domaine)!(ctx, ms);
+    }
+    const a = acteurs.get(toile.dataset.acteur!)!, corps = a.corps();
+    const echelle = aUneGueule(corps) ? Math.min(k, toile.width / (a.largeur + a.hauteur)) : k;
+    peindreActeur(ctx, corps, { x: toile.width / 2, y: toile.height - MARGE * k, echelle }, ESSAIS[essai].allure(corps, ms));
   };
-  const image = (ms: number) => { for (const toile of visibles) peindre(toile, ms); if (!mouvementReduit()) requestAnimationFrame(image); };
-  const guet = new IntersectionObserver((vues) => { for (const { target, isIntersecting } of vues) visibles[isIntersecting ? 'add' : 'delete'](target as HTMLCanvasElement); if (mouvementReduit()) requestAnimationFrame(image); });
-  racine.querySelectorAll<HTMLCanvasElement>('[data-acteur]').forEach((toile) => {
-    const { largeur, hauteur } = acteurs.get(toile.dataset.acteur!)!, [l, h] = [largeur + 2 * MARGE, hauteur + 2 * MARGE];
-    [toile.width, toile.height] = [l * ECHELLE * densite, h * ECHELLE * densite];
-    toile.style.width = `${l * ECHELLE}px`;
-    guet.observe(toile);
+  const actualiser = () => {
+    for (const toile of visibles) peindre(toile);
+    if (!domaines) return;
+    const curseur = racine.querySelector<HTMLInputElement>('[data-temps] input')!;
+    curseur.value = String(Math.round(ms));
+    suivreLaPrise(curseur);
+    const texte = `${curseur.value} ms`;
+    curseur.setAttribute('aria-valuetext', texte);
+    racine.querySelector('output')!.textContent = texte;
+  };
+  const avancer = (t: number) => {
+    ms = Math.max(0, t - depuis);
+    if (domaines) ms %= TOUR_MS;
+    actualiser();
+    image = requestAnimationFrame(avancer);
+  };
+  const lecture = () => {
+    if (domaines) racine.querySelector('[data-a="lecture"]')!.textContent = pause ? 'Lecture' : 'Pause';
+    if (image) cancelAnimationFrame(image);
+    if (!pause) { depuis = performance.now() - ms; image = requestAnimationFrame(avancer); }
+    else actualiser();
+  };
+  const guet = new IntersectionObserver((vues) => {
+    for (const { target, isIntersecting } of vues) {
+      const toile = target as HTMLCanvasElement;
+      if (!racine.contains(toile)) continue;
+      if (isIntersecting) { visibles.add(toile); if (pause) peindre(toile); }
+      else visibles.delete(toile);
+    }
   });
+  const recherches = { gestes: '', domaines: '' };
+  const ouvrir = () => {
+    const page = domaines ? 'domaines' : 'gestes';
+    ms = pause ? (domaines ? ARRIVEE_MS + 200 : 760) : 0;
+    const choix = ongletsDeScene([{ nom: 'Figurines', tenue: !domaines, attrs: 'data-a="gestes"' }, { nom: 'Domaines de magie', tenue: domaines, attrs: 'data-a="domaines"' }]);
+    const recherche = domaines ? chercherSurLaPlanche('Chercher un domaine', 'Aucun domaine ne porte ces mots.') : chercherSurLaPlanche('Chercher une figurine', 'Aucune figurine ne porte ces mots.');
+    const cartes = domaines ? sectionDeLaPlanche({ titre: 'Domaines de magie', groupes: [{ cartes: magie.domaines.map(({ id, libelle, impact }) => carteDeLaPlanche({
+      classe: 'acteur', cherche: `${libelle} ${id} ${impact}`, legende: legendeDeLaPlanche(libelle, impact), dessin: `<canvas data-domaine="${esc(id)}"></canvas>`,
+    })) }] }) : sections.map((s) => sectionDeLaPlanche({ titre: s.titre, groupes: s.groupes.map((g) => ({ titre: g.titre, cartes: g.acteurs.map(({ id, libelle }) => carteDeLaPlanche({
+      classe: 'acteur', cherche: `${libelle} ${id}`, legende: legendeDeLaPlanche(libelle, id), dessin: `<canvas data-acteur="${esc(id)}"></canvas>`,
+    })) })) })).join('');
+    const lecteur = outilDeScene({ nom: 'Pause', attrs: 'data-a="lecture"' }) + curseurDeScene({ nom: 'Instant de l’essai', valeur: ms, min: 0, max: TOUR_MS, pas: 10, texte: `${ms} ms`, attrs: 'data-temps', ferme: false });
+    racine.innerHTML = plancheDeScene({
+      titre: 'Studio d’animation', outils: choix + recherche,
+      corps: `<div data-essais>${domaines ? lecteur : onglet(essai)}</div>${cartes}`,
+    });
+    racine.querySelectorAll<HTMLCanvasElement>('canvas').forEach((toile) => {
+      const a = acteurs.get(toile.dataset.acteur!);
+      const l = a ? (a.largeur + 2 * MARGE) * ECHELLE : CADRE_DU_SORT.largeur;
+      const h = a ? (a.hauteur + 2 * MARGE) * ECHELLE : CADRE_DU_SORT.hauteur;
+      [toile.width, toile.height] = [l * densite, h * densite];
+      toile.style.width = `${l}px`;
+      guet.observe(toile);
+    });
+    brancherLaRecherche(racine);
+    const champ = racine.querySelector<HTMLInputElement>('[data-recherche]')!;
+    champ.addEventListener('input', () => { recherches[page] = champ.value; });
+    if (recherches[page]) { champ.value = recherches[page]; champ.dispatchEvent(new Event('input')); }
+    if (domaines) racine.querySelector<HTMLInputElement>('[data-temps] input')!.addEventListener('input', (ev) => {
+      pause = true; ms = (ev.target as HTMLInputElement).valueAsNumber; lecture();
+    });
+    lecture();
+  };
   racine.addEventListener('click', (ev) => {
-    const id = (ev.target as Element).closest<HTMLElement>('[data-a="essai"]')?.dataset.k;
-    if (!id) return;
-    essai = id as NomDEssai;
-    racine.querySelector('[data-essais]')!.innerHTML = onglet(essai);
-    if (mouvementReduit()) requestAnimationFrame(image);
+    const bouton = (ev.target as Element).closest<HTMLElement>('[data-a]'), action = bouton?.dataset.a;
+    if (action === 'lecture') { pause = !pause; lecture(); }
+    else if (action === 'essai') {
+      essai = bouton!.dataset.k as NomDEssai;
+      for (const choix of racine.querySelectorAll('[data-a="essai"]')) {
+        choix.classList.toggle('tenu', choix === bouton);
+        choix.setAttribute('aria-pressed', String(choix === bouton));
+      }
+      if (pause) actualiser();
+    } else if ((action === 'domaines' || action === 'gestes') && domaines !== (action === 'domaines')) {
+      domaines = !domaines; pause = mouvementReduit();
+      guet.disconnect(); visibles.clear(); ouvrir();
+      racine.querySelector<HTMLElement>(`[data-a="${action}"]`)!.focus();
+    }
   });
-  brancherLaRecherche(racine);
-  requestAnimationFrame(image);
+  ouvrir();
 }

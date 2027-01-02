@@ -70,8 +70,8 @@ export interface Vivant extends SourceVivante {
   page: PageDeLaFiche;
 }
 
-/** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
-export interface Vus { pas: Pas | null; journal: number; coups: number; effets: number }
+/** Ce que l'écran de combat a posé du pas `pas` : son `dessin`, ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
+export interface Vus { pas: Pas | null; dessin: Pas | null; journal: number; coups: number; effets: number }
 
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
  *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause`, `null` sans elle), le minuteur du pas suivant, celui qui rend la vue tenue sur un impact (`tenirLaVue`, 0 sans), tous ses minuteurs en vol (`differer`), que
@@ -134,13 +134,17 @@ export const fenetreDuChamp = (champ = $('.champ-de-bataille')): Fenetre => ({ c
 export const defilementVers = (pieds: readonly Point[]) => defilementPour(fenetreDuChamp(), pieds);
 
 /** Amène les pieds `pieds` en vue (`defilementVers`) ; trop loin pour s'y voir tous deux, qui agit à son bord, sa cible du côté qui s'ouvre (`auBordDuChamp`). */
-export function amenerEnVue(pieds: readonly Point[], anime: boolean, vise = false) {
+export function amenerEnVue(pieds: readonly Point[], anime: boolean, vise = false, duree = LE_CHAMP_SE_POSE_MS) {
   const la = vise ? auBordDuChamp(fenetreDuChamp(), pieds[0], pieds[1], MARGE_D_UNE_ACTION, MARGE_D_UN_DUO) : defilementVers(pieds);
-  if (la) glisserVers($('.champ-de-bataille'), la, anime && !mouvementReduit() ? LE_CHAMP_SE_POSE_MS / vitesseDuCombat() : 0, quitterLaVue);
+  if (!la) return;
+  const champ = $('.champ-de-bataille');
+  const traversee = Math.hypot(la.left - champ.scrollLeft, la.top - champ.scrollTop) / Math.max(1, champ.clientWidth);
+  const trajet = duree === LE_CHAMP_SE_POSE_MS ? duree * (1 + Math.min(0.65, Math.max(0, traversee - 0.42))) : duree;
+  glisserVers(champ, la, anime && !mouvementReduit() ? trajet / vitesseDuCombat() : 0, quitterLaVue);
 }
 
 /** À quelle distance des bords du champ se joue une action, en part de lui, celle d'un groupe qu'un même mal prend, celle de deux qui vont s'affronter, et celle de qui prend son tour. */
-export const MARGE_D_UNE_ACTION = 0.22, MARGE_D_UN_GROUPE = 0.05, MARGE_D_UN_DUO = 0.16, MARGE_D_UN_TOUR = 0.2;
+export const MARGE_D_UNE_ACTION = 0.22, MARGE_D_UN_GROUPE = 0.14, MARGE_D_UN_DUO = 0.2, MARGE_D_UN_TOUR = 0.2;
 
 /** De combien une figure mord sur le chrome sans qu'on la perde. */
 export const AU_BORD = -0.04;
@@ -176,9 +180,9 @@ export function garderLActifEnVue(anime = false) {
   const actif = pionActif();
   if (!actif || !plateau) return;
   const eux = anime ? cadreDuTour() : [], duo = anime && !eux.length ? duDepart(actif) : null, cadre = duo ?? eux;
-  if (cadre.length > 1) return tousEnVue(cadre, MARGE_D_UN_GROUPE) ? undefined : amenerEnVue(cadre, anime, !!duo);
+  if (cadre.length > 1) return tousEnVue(cadre, duo ? MARGE_D_UN_DUO : MARGE_D_UN_GROUPE) ? undefined : amenerEnVue(cadre, anime, !!duo);
   const pieds = actifEtSonAdversaire(actif);
-  if (!(anime && enVue(pieds[0], MARGE_D_UN_TOUR) && tousEnVue(pieds))) amenerEnVue(pieds, anime);
+  if (!(anime && enVue(pieds[0], MARGE_D_UN_TOUR) && tousEnVue(pieds, MARGE_D_UN_GROUPE))) amenerEnVue(pieds, anime);
 }
 
 /** Le pied du pion `el` et celui de qui il va frapper au bout de sa marche, quand on le sait déjà : son départ se cadre vers lui, la vue ne revient pas sur ses pas. */

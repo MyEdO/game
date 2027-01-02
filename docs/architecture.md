@@ -803,7 +803,12 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `animation/` (#7981, le studio :
                             une figurine lue en pièces, ses postures, ses gestes, ses assauts et la `Scene` qui les joue ; skill `animer-une-scene`), que
-                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat à deux bras, tournés de trois quarts par `animation/tourner.ts` ; `sons.ts` (#5792, le
+                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat,
+                            humanoïdes tournés de trois quarts par `animation/tourner.ts` et bêtes articulées par
+                            les pivots de leur dessin. Sur le plateau à cases comme sur la ville en 3D, `animationDuCoup.ts`
+                            fait partir le trait magique de la main que le studio pose au lâcher. La page du studio
+                            compare aussi les domaines du catalogue (`domainesDeLaGalerie`) au même instant
+                            sur un couple de figurines, avec `animation/sorts.ts`. `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; `survols.ts`
                             (la bulle, l'aperçu et le glossaire au survol), `polices/` (les fichiers et leurs licences).
                             `planche.ts` compose chaque pièce à ses tailles et ses états, aux icônes que l'appelant lui

@@ -10,16 +10,17 @@ import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, pi
 import { t } from '../../src/i18n';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { AVANT_LE_CHOC_MS, avantLeTir, estJoue } from './figurants';
+import * as figurants from './figurants';
 import type { CombatDuProjet } from './figurinesDuCombat';
-import { pionsDu } from './mesuresDesPions';
-import { poserLePas, dureeDesEffets } from './animationDuCoup';
+import { aLaMesure, coeurDe, echelleDe, piedDe, pionsDu } from './mesuresDesPions';
+import { jouerLesEffets, poserLePas, dureeDesEffets } from './animationDuCoup';
 import { gisant } from './pionCouche';
 import { LE_CHAMP_SE_POSE_MS } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { ouvertureDuPlateau, PIED_DU_PION, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
-import { TRAINEES, VISUELS } from '../kit/effets';
+import { PROJECTILES, TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
@@ -242,6 +243,59 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
+  });
+
+  it.each([[null, true], [null, false], ['invisible', true]] as const)('le dernier coup ne garde que son auteur déjà visible (inaperçu : %s, fuite : %s)', (inapercu, fuite) => {
+    const auteur = { ...a, camp: 'ennemis' as const, inapercu }, cible = { ...b, camp: 'groupe' as const };
+    const avant = { ...pasAvec([]), actif: a.id, plateau: [auteur, cible] };
+    const sorti = { ...cible, sorti: fuite, horsCombat: true, horsDAction: true };
+    const fin = { ...pasAvec([]), actif: null, plateau: [sorti], marques: { [b.id]: base.marques[b.id] } };
+    const effet = coup({ de: null });
+    const frappe: Pas = { ...fin, effets: [effet], coups: [{ de: a.id, vers: b.id, allie: false, genre: 'melee', touche: true, blessures: 4 }] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avant, frappe, fin] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('cible'); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).classList.contains('cible')).toBe(true);
+    if (inapercu) expect(pion(a.id)).toBeNull();
+    else expect(pion(a.id).classList.contains('en-vedette')).toBe(true);
+    expect(frappe.plateau).toEqual([sorti]);
+    expect(effet.de).toBeNull();
+    expect(passer(ecran)).toBe(true);
+    expect(pion(a.id)).toBeNull();
+    expect(pion(b.id).classList.contains(fuite ? 'sorti' : 'gisant')).toBe(true);
+  });
+
+  it('le coup met sa cible au sol dès l’impact et les sorties suivantes la gardent couchée, sans coucher son voisin', () => {
+    const sortis = [a, b].map((c) => ({ ...c, sorti: true, horsDAction: true, horsCombat: true }));
+    const fin = { ...pasAvec([]), actif: null, plateau: sortis };
+    const frappe = { ...fin, effets: [coup({ de: null, flottants: [blessures, { ...blessures, genre: 'horsDeCombat' as const }] })] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), frappe, { ...fin }, fin] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('cible'); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).matches('.cible:not(.couche)')).toBe(true);
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('gisant'); i++) vi.advanceTimersByTime(16);
+    const poses = () => [pion(a.id).matches('.sorti:not(.couche)'), pion(b.id).matches('.gisant.couche:not(.sorti)')];
+    expect(poses()).toEqual([true, true]);
+    expect(passer(ecran)).toBe(true);
+    expect(poses()).toEqual([true, true]);
+    expect(sortis.every((c) => c.sorti)).toBe(true);
+  });
+
+  it.each([true, false])('une invocation entre au contact du sort, y compris si on passe (passer : %s)', (saut) => {
+    const avant = { ...pasAvec([]), plateau: [a] };
+    const appel = pasAvec([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: a.id, reussie: true, couleur: '#6fae6f', depart: null, arrivee: null, flottants: [] }]);
+    appel.plateau = [a, { ...b, invoquePar: a.id }];
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avant, appel, { ...appel, effets: [] }] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).hidden).toBe(true);
+    expect(pion(a.id).hidden).toBe(false);
+    if (saut) expect(passer(ecran)).toBe(true);
+    else for (let i = 0; i < 200 && pion(b.id).hidden; i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).hidden).toBe(false);
   });
 
   it('ce qu’un coup fait à sa cible se montre à son arrivée, et ses textes montent l’un sous l’autre', () => {
@@ -489,6 +543,58 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     fureur.mockRestore();
   });
 
+  it('un trait vertical quitte la main au sommet de la canalisation, quelle que soit la taille de sa cible', () => {
+    const canalise = vi.spyOn(VISUELS, 'canalisation'), vol = vi.spyOn(PROJECTILES, 'trait-magique');
+    const main = vi.spyOn(figurants, 'tirer').mockReturnValue([18, -67]);
+    const tir = coup({ depart: { visuel: 'canalisation', son: null }, trajet: { projectile: 'trait-magique', dureeS: 0.6, hauteurM: 0 } });
+    const pas: Pas = { ...pasAvec([tir]), plateau: base.plateau.map((c) => (c.id === a.id ? { ...c, pos: [2, 1, 0] } : c.id === b.id ? { ...c, pos: [3, 2, 0], empreinte: 2 } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pas, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
+    const de = pion(a.id), vers = pion(b.id), [x, y] = piedDe(de);
+    expect(piedDe(vers)[0]).toBe(x);
+    expect(echelleDe(de)).not.toBe(echelleDe(vers));
+    const origine = [x + 18 * echelleDe(de), y - 67 * echelleDe(de)];
+    expect(canalise.mock.calls[0][2]).toMatchObject({ echelle: aLaMesure(echelleDe(de)), vers: origine });
+    expect(vol.mock.calls[0][0]).toEqual(origine);
+    expect(vol.mock.calls[0][1]).toEqual([x, piedDe(vers)[1] - coeurDe(vers) * echelleDe(vers)]);
+    main.mockRestore(); vol.mockRestore(); canalise.mockRestore();
+  });
+
+  it('l’éclat lancé sur soi relie la main aux runes, celui sur une autre cible reste un impact', () => {
+    ouvrir([]);
+    const main = vi.spyOn(figurants, 'tirer').mockReturnValue([18, -67]), lumiere = vi.spyOn(VISUELS, 'eclat-magique');
+    const de = pion(a.id), [x, y] = piedDe(de);
+    for (const vers of [a.id, b.id]) jouerLesEffets([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers, reussie: true, couleur: '#a77bd6', depart: null, arrivee: { visuel: 'eclat-magique', son: null }, flottants: [] }]);
+    expect(lumiere.mock.calls.map(([, , options]) => options.vers)).toEqual([[x + 18 * echelleDe(de), y - 67 * echelleDe(de)], undefined]);
+    main.mockRestore(); lumiere.mockRestore();
+  });
+
+  it('une incantation ratée joue la dissipation à l’échelle de son auteur sans geste de projection', () => {
+    ouvrir([]);
+    const de = pion(a.id), rate = vi.spyOn(VISUELS, 'dissipation'), geste = vi.spyOn(figurants, 'tirer');
+    de.style.setProperty('--s', '1.3');
+    jouerLesEffets([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: a.id, reussie: false, couleur: '#a77bd6', depart: { visuel: 'dissipation', son: null }, arrivee: null, flottants: [] }]);
+    expect(rate.mock.calls[0][2].echelle).toBe(aLaMesure(echelleDe(de)));
+    expect(geste.mock.calls[0][5]).toBe(false);
+    geste.mockRestore(); rate.mockRestore();
+  });
+
+  it('une zone en chaîne reprend la main pour la cible lointaine puis rebondit du cœur de celle-ci', () => {
+    const vol = vi.spyOn(PROJECTILES, 'trait-magique'), geste = vi.spyOn(figurants, 'tirer').mockReturnValue([23, -61]);
+    const trajet = { projectile: 'trait-magique', dureeS: 0.2, hauteurM: 0 } as const, nappe = { visuel: 'poing-de-la-waaagh', son: null } as const;
+    const sur = (vers: string) => coup({ vers, trajet: { ...trajet, dureeS: 1 }, arrivee: nappe });
+    ouvrir([{ quoi: 'zone', de: a.id, centre: { x: 2, y: 1, z: 0 }, cases: [], couleur: '#a77bd6', trajet, depart: null, nappe }, sur(b.id), sur(pionsDu(base)[2].id)]);
+    const de = pion(a.id), premiere = pion(b.id), [x, y] = piedDe(de);
+    const origine = [x + 23 * echelleDe(de), y - 61 * echelleDe(de)], [px, py] = piedDe(premiere);
+    const coeur = [px, py - coeurDe(premiere) * echelleDe(premiere)];
+    vi.advanceTimersByTime(4500);
+    expect(vol.mock.calls).toHaveLength(3);
+    expect(vol.mock.calls.map(([de]) => de)).toEqual([origine, coeur, origine]);
+    expect(vol.mock.calls[2][1]).toEqual(coeur);
+    geste.mockRestore(); vol.mockRestore();
+  });
+
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
     const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
     ouvrir([tir]);
@@ -649,7 +755,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it.each<[string, () => Effet, string[]]>([
-    ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
+    ['une incantation', () => ({ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
     ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart'), cause: null, vers: null }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],

@@ -36,7 +36,7 @@ import { deploiementEnVue, solDuTourEnVue, type SolDuTourEnVue, type ViseeDuSol 
 import { esc, portrait} from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue, direLEcranPose } from '../kit/pose';
-import { type Boite } from '../kit/effets';
+import { mouvementReduit, type Boite } from '../kit/effets';
 import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/etats';
 import {
   bornesDuZoom,
@@ -114,7 +114,7 @@ import {
 import { appelDeScene, gesteDuBoutonDeScene, jaugeDeScene, outilDeScene } from '../kit/piecesDeScene';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/rondDuMenu';
 import { tenirLesEcheances } from './echeances';
-import { eprouver, emoiDe, immobiliser } from './figurants';
+import { eprouver, emoiDe, immobiliser, perdSonArme } from './figurants';
 import {
   grainePar,
   placesDe,
@@ -138,7 +138,7 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 };
 
 /** Rien n'est encore posé. */
-const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
+const RIEN_DE_VU: Vus = { pas: null, dessin: null, journal: 0, coups: 0, effets: 0 };
 
 /** Recadre le plateau dont la fenêtre était `avant`, sans bouger ce que le champ montre ; le calque des effets renaît à la
  *  fenêtre neuve. */
@@ -289,9 +289,10 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
       poserALEchelle(cadrePlateau, cadrePlateau.querySelector<HTMLElement>('.plateau')!, plateau!.cadrage, k);
       montrerLeChamp();
       const r = enCours;
-      if (r?.scene !== scene || !r.vus.pas) return;
+      if (r?.scene !== scene || !r.vus.dessin) return;
       r.calques.forEach((c) => { c.finesse = finesseDuCalque(); });
-      poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
+      const pions = pionsDuPlateau(r.vus.dessin);
+      poserLesMarquesDuPas(r.vus.dessin, pions, pions.filter((q) => !r.retenus.has(q.id)));
     },
   });
   poserLeZoom(leZoom);
@@ -672,12 +673,52 @@ function rattraper() {
   v.fin(v.releve.issue(v.close));
 }
 
+/** Le dernier coup garde à l’écran son auteur visible au pas précédent. */
+function avantLaSortie(p: Pas, avant: Pas | undefined): Pas {
+  if (!avant || !p.effets.some((e) => e.quoi === 'coup')) return p;
+  const enJeu = (c: Pas['plateau'][number]) => !c.sorti && !c.horsDAction;
+  if (p.plateau.some((c) => c.camp === 'groupe' && enJeu(c))) return p;
+  const sortants = new Set(p.plateau.filter((c) => c.camp === 'groupe' && !enJeu(c) && avant.plateau.some((q) => q.id === c.id && enJeu(q))).map((c) => c.id));
+  if (!p.effets.some((e) => e.quoi === 'coup' && sortants.has(e.vers))) return p;
+  const visibles = pionsDu(avant).filter((c) => !c.inapercu && !c.horsCombat && enJeu(c));
+  const plateau = [...p.plateau], marques = { ...p.marques };
+  const effets = p.effets.map((e) => {
+    if (e.quoi !== 'coup' || !sortants.has(e.vers)) return e;
+    const coups = p.coups.filter((c) => c.vers === e.vers);
+    if (e.de === null && coups.some((c) => c.genre === 'distance' || c.genre === 'spell')) return e;
+    const auteurs = new Set(coups.map((c) => c.de));
+    const auteur = visibles.find((q) => auteurs.has(q.id) && (e.de === null ? auteurs.size === 1 : e.de === q.id));
+    if (!auteur || p.plateau.some((q) => q.id === auteur.id)) return e;
+    if (!plateau.includes(auteur)) { plateau.push(auteur); marques[auteur.id] = avant.marques[auteur.id]; }
+    return { ...e, de: auteur.id };
+  });
+  return { ...p, terrain: avant.terrain, plateau, marques, effets };
+}
+
+/** Une sortie avec un coup qui met hors de combat se dessine au sol, jusqu’à ce que le pion quitte cette suite de sorties.
+ *  Seuls les pas sautés depuis le dernier dessin sont à relire. */
+function apresLaChute(p: Pas, file: readonly Pas[], rang: number, vus: Vus): Pas {
+  const tombe = (id: string) => {
+    for (let i = rang; i >= 0; i--) {
+      const pas = file[i];
+      if (!pas.plateau.some((c) => c.id === id && c.sorti && c.horsDAction)) return false;
+      if (pas.effets.some((e) => e.quoi === 'coup' && e.vers === id && e.flottants.some((f) => f.genre === 'horsDeCombat'))) return true;
+      if (pas === vus.pas) return vus.dessin!.plateau.some((c) => c.id === id && !c.sorti);
+    }
+    return false;
+  };
+  if (!p.plateau.some((c) => c.sorti && c.horsDAction)) return p;
+  return { ...p, plateau: p.plateau.map((c) => (c.sorti && c.horsDAction && tombe(c.id) ? { ...c, sorti: false } : c)) };
+}
+
 /** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de coups et d'effets que le relevé y a
  *  fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
 function poserDeLaFile(anime = true) {
   const r = enCours!, p = r.pas[r.i], v = r.vus;
-  poserLePasALEcran(v.pas === p ? { ...p, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
-  r.vus = { pas: p, journal: p['journal.lignes'].length, coups: p.coups.length, effets: p.effets.length };
+  const pas = v.pas === p ? { ...p, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p;
+  const dessin = apresLaChute(anime && !r.attente ? avantLaSortie(pas, r.pas[r.i - 1]) : pas, r.pas, r.i, v);
+  r.vus = { pas: p, dessin, journal: p['journal.lignes'].length, coups: p.coups.length, effets: p.effets.length };
+  poserLePasALEcran(dessin, anime, v.pas);
 }
 
 /** Joue en boucle le son de chaque marque des pions `pions` du pas `p` tant qu'elle dure : celui d'une marque neuve
@@ -713,12 +754,30 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[], poses = p
 
 /** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et
  *  le chrome du combat (`poserLeChrome`), l'actif amené en vue quand il change ou change de case, l'impact à sa place (`montrerLImpact`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
-function poserLePasALEcran(p: Pas, anime = true) {
+function poserLePasALEcran(p: Pas, anime: boolean, precedent: Pas | null) {
   const r = enCours!, pions = pionsDuPlateau(p);
-  const retenus = anime && !r.attente ? impactsDe(p.effets, !!p.terrain.libre, JOUES) : new Map<string, number>();
+  const retenus = anime && !r.attente ? impactsDe(p.effets, !!p.terrain.libre, JOUES, (id) => {
+    const c = p.plateau.find((q) => q.id === id);
+    return !!c && perdSonArme(figureDe(id), c);
+  }) : new Map<string, number>();
   r.retenus = retenus;
   const [avant, fenetre] = [plateau, plateau?.cadrage], places = placesDe(anime && plateau ? figuresDuCalque($('.pions')).values() : []);
   const pose = tenirLePlateau(poserLePas($('.plateau'), p, { enJeu: true, retenus }));
+  let rangDAppel = 0;
+  for (const c of p.plateau) {
+    if (!c.invoquePar) continue;
+    const el = figureDe(c.id);
+    if (!el) continue;
+    const appel = p.effets.find((e) => e.quoi === 'incantation' && e.reussie && e.de === c.invoquePar);
+    const arrivee = appel?.quoi === 'incantation' && !places.has(el) ? retenus.get(appel.vers) : undefined;
+    el.hidden = arrivee !== undefined;
+    if (arrivee === undefined) continue;
+    const delai = (rangDAppel++ * 83) % 310;
+    plusTard(arrivee, () => {
+      el.hidden = false;
+      if (!mouvementReduit()) el.animate([{ opacity: 0, translate: '0 22px', clipPath: 'inset(0 0 42% 0)' }, { opacity: 1, translate: '0 0', clipPath: 'inset(0 0 0 0)' }], { delay: delai / vitesseDuCombat(), fill: 'backwards', duration: 390 / vitesseDuCombat(), easing: 'ease-out' });
+    });
+  }
   if (pose !== avant) dresserLeSol(pose);
   else if (pose.cadrage !== fenetre) suivreLaFenetre(fenetre!);
   const joue = anime && !r.attente; if (joue && !pose.libre) laisserLaPlace(places, new Set(p.effets.flatMap((e) => (e.quoi === 'deplacement' ? [e.qui] : []))), viseDeLaMarche(r.pas, r.i, p.actif ?? '') === null ? null : p.actif, pose, p.terrain.metresParCase, vitesseDuCombat(), (bougent) => quandIlsCedent(p.effets, bougent, false, JOUES), plusTard);
@@ -726,7 +785,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   poserLesMarquesDuPas(p, pions, pions.filter((q) => !retenus.has(q.id)), joue);
   const actif = pions.find((q) => q.id === p.actif);
   lacherLaVue();
-  const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
+  const bouge = placeDeLActif(p) !== placeDeLActif(precedent);
   if (bouge) { const lui = pionActif(); r.regarde = false; if (anime && lui) decouvrir($('.pions'), lui, PREND_SON_TOUR_MS / vitesseDuCombat(), differer); }
   if (actif && bouge && !(joue && p.effets.some((e) => impactAuPlateau(e) || e.quoi === 'deplacement' && e.qui === p.actif && court(e, JOUES)))) garderLActifEnVue(anime);
   flecherLesReperes();
@@ -830,7 +889,7 @@ function arreterLesEffets() {
   relancer(r.figees);
   r.scene.querySelectorAll<HTMLElement>('.pion.en-jeu').forEach(immobiliser);
   r.scene.querySelectorAll('.flottant, .repere').forEach((el) => el.remove());
-  r.scene.querySelectorAll('.cible, .dit, .en-retrait, .en-vedette, .emu').forEach((el) => el.classList.remove('cible', 'dit', 'en-retrait', 'en-vedette', 'emu'));
+  r.scene.querySelectorAll('.cible, .dit, .en-retrait, .en-vedette, .emu, .en-marche').forEach((el) => el.classList.remove('cible', 'dit', 'en-retrait', 'en-vedette', 'emu', 'en-marche'));
   r.calques.forEach((c) => c.toile.remove());
   r.calques.clear();
 }

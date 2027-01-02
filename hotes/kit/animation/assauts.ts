@@ -21,8 +21,8 @@ const PIEDS_SERRES = { fond: [0.24], pres: [-0.26, 0, 8] } as const;
 const RECUEILLI = { fond: [0.34], pres: [-0.452], bassin: [-0.2, 0.16], penche: 2, hoche: 6, torse: -1.6, arme: [200, 0.76, 84], libre: [96, 0.8], quitte: 1, surLeFut: [26, 1] } as const;
 const A_LA_POINTE = { ...UN_PAS_EN_AVANT, pres: [-0.572, 0, 46], bassin: [0.36, 0.2], penche: 6, hoche: -4, torse: 2, arme: [90, 1.12, 66], quitte: 1, surLeFut: [-20, 1] } as const;
 interface Assaut { porte: readonly Pas[]; recoit: readonly Pas[] }
-/** Il mord : l'arme écartée derrière lui, bien planté. */
-const MORD = { fond: [0.62], pres: [-0.44, 0, 14], bassin: [0.3, 0.22], torse: 0.4, arme: [176, 0.74, 212], libre: [150, 0.8] } as const;
+/** Il frappe de la tête, l'arme retenue derrière lui. */
+const ARME_RETENUE = { fond: [0.62], pres: [-0.44, 0, 14], bassin: [0.3, 0.22], torse: 0.4, arme: [176, 0.74, 212], libre: [150, 0.8] } as const;
 /** Un coup de haut en bas à bien plus petit que soi : il s'incline à peine, sa cible reste en vue. */
 export const DE_HAUT = { fond: [0.62], pres: [-0.42, 0, 14], bassin: [0.2, 0.15], penche: 14, hoche: 14, arme: [122, 1, 98] } as const;
 /** Avant de l'abattre, il bande tout le corps en arrière, et son arme avec lui. */
@@ -72,9 +72,22 @@ export const ASSAUTS = {
     porte: [[-560, 0, 'garde'], [-210, -15, 'baisse', 'doux', { pres: [-0.54], fond: [0.3], bassin: [-0.28, 0.3], penche: 18, hoche: -4, torse: -1.4, arme: [206, 0.8, 232], libre: [120, 0.6] }], [-150, -15, 'baisse', 'doux', { pres: [-0.54, 0, 10], fond: [0.3], bassin: [-0.26, 0.34], penche: 24, hoche: -8, torse: -0.8, arme: [206, 0.8, 232], libre: [120, 0.6] }], [-70, -8, 'epaulee', 'vole', { fond: [0.44, 0.1, -10], pres: [-0.6, 0, 62], penche: 36, hoche: -30, torse: 1.5, bassin: [0.36, 0.24], arme: [184, 0.92, 224] }], [0, 18, 'epaulee', 'jete', { fond: [0.36], pres: [-0.86, 0, 60], penche: 45, hoche: -52, torse: 4.4, bassin: [0.86, 0.3], arme: [160, 0.96, 206] }], [55, 18.6, 'epaulee', 'jete', { fond: [0.345], pres: [-0.86, 0, 60], penche: 48, hoche: -56, torse: 4.6, bassin: [0.89, 0.37], arme: [160, 0.96, 206] }], [185, 17.2, 'epaulee', 'doux', { fond: [0.379], pres: [-0.83, 0, 58], penche: 30, hoche: -14, torse: 1.4, bassin: [0.62, 0.28], arme: [164, 0.9, 196] }], [400, 16, 'epaulee', 'sec', { fond: [0.408], pres: [-0.56, 0, 44], penche: 18, hoche: -8, torse: 1, bassin: [0.12, 0.1], arme: [146, 0.8, 138] }], [660, 6, 'garde', 'jete', { ...PIEDS_SERRES, bassin: [0, 0.1] }], [940, 0, 'garde']],
     recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [230, -18, 'projete', 'vole'], [430, -28, 'cede', 'vole'], [700, -28, 'genou'], [1240, 0, 'garde']],
   },
+  cornes: {
+    porte: [
+      [-560, 0, 'garde'],
+      [-340, -3, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [-0.22, 0.24], penche: 12, hoche: 28 }],
+      [-190, -3, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [-0.24, 0.34], penche: 28, hoche: 40 }],
+      [0, 5, 'fente', 'sec', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, penche: 49, hoche: 32 }],
+      [105, 5, 'fente', 'jete', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, penche: 46, hoche: 24 }],
+      [245, 5, 'fente', 'jete', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, bassin: [0.36, 0.18], penche: 27, hoche: -12 }],
+      [465, 2, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [0.08, 0.16], penche: 16, hoche: -4 }],
+      [780, 0, 'garde'],
+    ],
+    recoit: [[-160, 0, 'garde'], [35, 0, 'plie', 'jete'], [230, -8, 'recule', 'jete'], [780, 0, 'garde']],
+  },
   /** Une morsure : la tête se rejette en arrière, plonge gueule ouverte, et secoue ce qu'elle tient. */
   gueule: {
-    porte: [[-560, 0, 'garde'], [-330, -2, 'recule', 'doux', { ...MORD, bassin: [-0.26, 0.1], penche: -16, hoche: -22, pres: [-0.46] }], [-190, -2, 'recule', 'doux', { ...MORD, bassin: [-0.3, 0.12], penche: -20, hoche: -26, pres: [-0.46] }], [-80, 3, 'fente', 'doux', { ...MORD, penche: 16, hoche: -24 }], [0, 5, 'fente', 'sec', { ...MORD, penche: 40, hoche: 4 }], [90, 5, 'fente', 'jete', { ...MORD, penche: 44, hoche: 20 }], [190, 5, 'fente', 'doux', { ...MORD, penche: 38, hoche: -6 }], [290, 5, 'fente', 'doux', { ...MORD, penche: 42, hoche: 14 }], [760, 0, 'garde']],
+    porte: [[-560, 0, 'garde'], [-330, -2, 'recule', 'doux', { ...ARME_RETENUE, bassin: [-0.26, 0.1], penche: -16, hoche: -22, pres: [-0.46] }], [-190, -2, 'recule', 'doux', { ...ARME_RETENUE, bassin: [-0.3, 0.12], penche: -20, hoche: -26, pres: [-0.46] }], [-80, 3, 'fente', 'doux', { ...ARME_RETENUE, penche: 16, hoche: -24 }], [0, 5, 'fente', 'sec', { ...ARME_RETENUE, penche: 40, hoche: 4 }], [90, 5, 'fente', 'jete', { ...ARME_RETENUE, penche: 44, hoche: 20 }], [190, 5, 'fente', 'doux', { ...ARME_RETENUE, penche: 38, hoche: -6 }], [290, 5, 'fente', 'doux', { ...ARME_RETENUE, penche: 42, hoche: 14 }], [760, 0, 'garde']],
     recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [340, -4, 'plie'], [780, 0, 'garde']],
   },
 } as const satisfies Record<string, Assaut>;
@@ -115,13 +128,34 @@ const PLIE_SOUS_LE_COUP = { fond: [0.44], pres: [-0.5, 0, 4], bassin: [-0.19, -0
 /** Ce que joue qui reçoit un coup, selon ce qu'il en advient, quel que soit l'assaut. */
 export const RECEPTIONS = {
   /** Il plie dessous, recule courbé, son arme ramenée contre lui, et revient en garde. */
-  touche: [[-200, 0, 'garde'], [0, 0, 'garde'], [80, -5, 'plie', 'jete', { ...LE_SOUFFLE_COUPE, penche: 42 }], [330, -12, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, penche: 24, hoche: 12, pres: [-0.6, 0, 10] }], [560, -12, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, penche: 28, hoche: 16, pres: [-0.6, 0, 10] }], [980, 0, 'garde'], [1240, 0, 'garde']],
+  touche: [
+    [-200, 0, 'garde'], [0, 0, 'garde'],
+    [65, 0, 'plie', 'jete', { fond: [0.44], pres: [-0.5], bassin: [-0.22, 0.23], penche: 19, hoche: -12, gardeDuBras: 0.88, arme: [108, 0.9, 35], libre: [135, 0.7] }],
+    [145, 0, 'plie', 'vole', { fond: [0.44], pres: [-0.62, 0.11, 18], bassin: [-0.29, 0.32], penche: 36, hoche: 8, gardeDuBras: 0.62, arme: [124, 0.88, 72], libre: [148, 0.59] }],
+    [235, 0, 'plie', 'vole', { ...LE_SOUFFLE_COUPE, gardeDuBras: 0.34, fond: [0.44], pres: [-0.79], bassin: [-0.42, 0.36], penche: 43, hoche: 24 }],
+    [370, 0, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, fond: [0.44], pres: [-0.79], bassin: [-0.38, 0.26], penche: 29, hoche: 20 }],
+    [570, 0, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, fond: [0.44], pres: [-0.79, 0, 12], bassin: [-0.12, 0.24], penche: 23, hoche: 6, arme: [140, 0.76, 91] }],
+    [710, 0, 'garde', 'vole', { pres: [-0.63, 0.12, 19], bassin: [0.04, 0.17], penche: 19, hoche: -6, arme: [128, 0.75, 66] }],
+    [840, 0, 'garde', 'vole', { bassin: [0.03, 0.14], penche: 14, arme: [116, 0.81, 40] }],
+    [1040, 0, 'garde', 'doux', { bassin: [-0.02, 0.05], penche: 7 }], [1240, 0, 'garde'],
+  ],
   /** Il plie sous le coup, décolle, rebondit sur le dos, y glisse et se relève où il est. */
   critique: [[-160, 0, 'garde'], [0, 0, 'garde'], [55, -1, 'plie', 'jete', { ...PLIE_SOUS_LE_COUP, bassin: [-0.19, 0.18] }], [100, -4, 'plie', 'doux', { ...PLIE_SOUS_LE_COUP, fond: [0.4, 0.03, -10], pres: [-0.45, 0, 4], bassin: [-0.27, 0.24], penche: 22 }], [220, -24, 'projete', 'vole', { bassin: [-0.42, -0.04], penche: 8, hoche: 36, fond: [0.5, 0.42, -20], pres: [0.22, 0.44, -10], arme: [92, 1.12, 84], libre: [86, 1.12] }], [290, -34.7, 'projete', 'vole', { bassin: [-0.41, 0], penche: -17, hoche: 36, fond: [0.6, 0.46, -31], pres: [0.31, 0.47, -18], arme: [87, 1.12, 76], libre: [79, 1.12] }], [370, -46.6, 'projete', 'vole', { bassin: [-0.4, 0.17], penche: -40, hoche: 36, fond: [0.72, 0.5, -44], pres: [0.42, 0.5, -28], arme: [80, 1.12, 66], libre: [70, 1.12] }], [440, -60.4, 'projete', 'vole', { bassin: [-0.3, 0.46], penche: -56, hoche: 30, fond: [0.69, 0.55, -47], pres: [0.39, 0.5, -20], arme: [80, 1.1, 59], libre: [68, 1.1] }], [500, -73, 'surLeDos', 'vole', { bassin: [-0.2, 0.8], penche: -70, hoche: 24, fond: [0.66, 0.6, -50], pres: [0.36, 0.5], arme: [80, 1.06, 50], libre: [66, 1.06] }], [540, -83.5, 'surLeDos', 'vole', { bassin: [-0.03, 0.85], penche: -86, hoche: 6, fond: [0.78, 0.46, -50], pres: [0.46, 0.36], arme: [112, 1, 92], libre: [108, 1] }], [595, -90, 'surLeDos', 'vole', { bassin: [-0.03, 0.62], penche: -92, hoche: 20, fond: [0.76, 0.34, -44], pres: [0.44, 0.26], arme: [142, 1, 134], libre: [140, 1] }], [625, -94, 'surLeDos', 'vole', { bassin: [-0.03, 0.62], penche: -90, hoche: 8, fond: [0.77, 0.44, -46], pres: [0.44, 0.36], arme: [156, 1, 148], libre: [156, 0.98] }], [680, -100, 'surLeDos', 'vole', { bassin: [-0.03, 0.85], penche: -80, hoche: -14, fond: [0.77, 0.4, -46], pres: [0.44, 0.32] }], [740, -107.5, 'surLeDos', 'vole', { bassin: [-0.03, 0.83], hoche: 12, fond: [0.71, 0.2, -42], pres: [0.42, 0.12] }], [810, -115, 'surLeDos', 'vole', { bassin: [-0.03, 0.78], penche: -81, hoche: -2, fond: [0.71, 0.1, -42] }], [880, -121, 'surLeDos', 'vole', { bassin: [-0.03, 0.83] }], [1010, -129, 'surLeDos', 'vole'], [1140, -133, 'surLeDos', 'vole'], [1260, -134, 'surLeDos', 'jete'], [1480, -134, 'surLeDos'], [1680, -134, 'surLeDos', 'doux', { hoche: 36, penche: -80, libre: [214, 0.76] }], [1960, -126, 'assis', 'doux', SUR_UN_COUDE], [2260, -126, 'assis', 'doux', ADOSSE], [2360, -126, 'assis', 'doux', SE_POUSSE], [2480, -126, 'assis', 'doux', S_ELANCE], [2690, -126, 'assis', 'tombe', PENCHE], [2870, -126, 'assis', 'vole', BASCULE], [3040, -126, 'accroupi', 'vole', DECOLLE], [3220, -126, 'genou', 'jete', UN_GENOU], [3380, -126, 'genou', 'doux', { ...UN_GENOU, penche: 33, hoche: 24 }], [3640, -125, 'accroupi', 'tombe', SE_DRESSE]],
   pare: [[-420, 0, 'garde'], [-190, 0, 'garde', 'doux', { arme: [140, 0.62, 58], penche: 16, hoche: -10, bassin: [-0.06, 0.2], torse: -0.4 }], [-90, 0, 'garde', 'doux', { arme: [142, 0.6, 60], penche: 17, hoche: -11, bassin: [-0.06, 0.22], torse: -0.5 }], [0, 0, 'pare', 'jete', TIENT_BON], [130, 0, 'pare', 'jete', { arme: [88, 0.76, 2], penche: -20, bassin: [-0.3, 0.16], hoche: 18, fond: [0.44], pres: [-0.5] }], [240, -4, 'pare', 'doux', { arme: [88, 0.8, 10], penche: -14, bassin: [-0.2, 0.1], hoche: 12, fond: [0.536], pres: [-0.5] }], [430, -3, 'pare', 'jete', { arme: [70, 1, 34], penche: 8, bassin: [-0.02, 0.1], hoche: -4, fond: [0.512], pres: [-0.524, 0, 8] }], [580, -2, 'garde', 'doux', { arme: [82, 0.92, 34], penche: 8, fond: [0.488], pres: [-0.548, 0, 10] }], [920, 0, 'garde']],
   /** Il s'écarte du coup. */
-  manque: [[-440, 0, 'garde'], [-260, 0, 'garde', 'doux', AUX_AGUETS], [-130, 0, 'garde', 'doux', AUX_AGUETS], [-10, -20, 'recule', 'jete', { ...EN_RETRAIT, penche: -30 }], [170, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -24, hoche: 18 }], [300, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -12, hoche: 8 }], [480, -12, 'garde', 'doux', { fond: [0.43], pres: [-0.7, 0, 24], bassin: [0, 0.05] }], [650, -5, 'garde', 'doux', { fond: [0.263], pres: [-0.52, 0, 10], bassin: [0, 0.05] }], [860, 0, 'garde']],
+  manque: [[-440, 0, 'garde'], [-310, 0, 'garde', 'doux', AUX_AGUETS], [-210, 0, 'garde', 'doux', AUX_AGUETS], [-85, -22, 'recule', 'jete', { ...EN_RETRAIT, penche: -39 }], [170, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -24, hoche: 18 }], [300, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -12, hoche: 8 }], [480, -12, 'garde', 'doux', { fond: [0.43], pres: [-0.7, 0, 24], bassin: [0, 0.05] }], [650, -5, 'garde', 'doux', { fond: [0.263], pres: [-0.52, 0, 10], bassin: [0, 0.05] }], [860, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
+/** Le trait rejette sa tête, puis son épaule. Le fer retombe quand il se reprend sur la jambe arrière. */
+export const TOUCHE_A_DISTANCE = [
+  RECEPTIONS.touche[0], RECEPTIONS.touche[1],
+  [52, 0, 'garde', 'vole', { hoche: -26, penche: 3, gardeDuBras: 1 }],
+  [130, 0, 'garde', 'vole', { hoche: -12, penche: -21, torse: -0.85, bassin: [-0.11, 0.09], gardeDuBras: 0.82, arme: [96, 0.95, 48] }],
+  [235, 0, 'garde', 'jete', { hoche: 9, penche: -26, torse: -1.1, bassin: [-0.24, 0.15], fond: [0.44, 0, -14], gardeDuBras: 0.46, arme: [106, 0.94, 76] }],
+  [395, 0, 'garde', 'doux', { hoche: 19, penche: -9, torse: -0.62, bassin: [-0.18, 0.2], arme: [132, 0.91, 87] }],
+  [620, 0, 'garde', 'doux', { hoche: 11, penche: 14, torse: 0.12, bassin: [-0.05, 0.15], arme: [124, 0.81, 57] }],
+  [905, 0, 'garde', 'doux', { hoche: -6, penche: 6, bassin: [-0.03, 0.06] }],
+  RECEPTIONS.touche[RECEPTIONS.touche.length - 1],
+] as const satisfies readonly Pas[];
 /** Relevé, il revient d'où le coup l'a enlevé, d'un pas lourd qui traîne d'abord, le fer bas, un pied toujours au sol. */
 export const REVIENT = ([[240, -107, [-0.031], [-0.14, 0.05, 40], 0.08, 28], [510, -90, [-0.438, 0, 24], [0.335, 0, -6], 0.15, 27], [750, -70, [-0.05, 0.11, 30], [-0.144], 0.05, 20], [1000, -53, [0.407, 0, -5], [-0.551, 0, 32], 0.15, 23], [1230, -30, [-0.144], [-0.05, 0.11, 30], 0.05, 16], [1460, -14, [-0.527, 0, 26], [-0.165, 0, -4], 0.13, 18], [1660, -5, [0.06, 0.1, 14], [-0.381], 0.06, 12]] as const)
   .map(([t, x, fond, pres, bas, penche], i): Pas => [t, x, 'garde', 'vole', { fond, pres, bassin: [0.04, bas], penche, hoche: 12 - i, arme: [124 - 2 * i, 0.82, 66 - 3 * i], libre: [170 + (i % 2 ? 14 : -10), 0.84] }]).concat([[1890, 0, 'garde', 'jete']]);
@@ -143,6 +177,21 @@ const presse = ({ bassin: [bx, by], ...q }: typeof PANSE | typeof SE_PANSE): Tem
 export const SOIGNE = { autre: presse(PANSE), soi: presse(SE_PANSE) } as const;
 /** Il rompt : un pas en arrière, l'arme dressée entre lui et l'autre. */
 export const ROMPT = [[0, 0, 'garde'], [90, 1, 'garde', 'doux', { bassin: [0.04, 0.2], penche: 14, arme: [112, 0.8, 34] }], [230, -5, 'pare', 'jete', { fond: [0.34, 0.08, -8], pres: [-0.6, 0, 24], bassin: [-0.2, 0.1], penche: -10, hoche: 6, arme: [84, 1, 14] }], [300, -5, 'pare', 'doux', { fond: [0.4], pres: [-0.56, 0, 16], bassin: [-0.18, 0.16], penche: -6, hoche: 4, arme: [84, 1, 14] }]] as const satisfies readonly Temps[];
+/** Il plonge, roule sur lui-même et se relève en garde. */
+export const ROULADE: readonly Temps[] = [
+  [0, 0, 'garde'],
+  [310, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }],
+  [580, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 60, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [54, 0.78] }],
+  [650, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 114, bassin: [0.5, -0.1], arme: [112, 0.5, 134], libre: [26, 0.66] }],
+  [780, 52, 'boule', 'vole', { tour: 0.17, bassin: [-0.1, 0.28], arme: [104, 0.42, 172] }],
+  [845, 63, 'boule', 'vole', { tour: 0.32, arme: [104, 0.42, 172] }],
+  [910, 75, 'boule', 'vole', { tour: 0.48, arme: [104, 0.42, 172] }],
+  [990, 90, 'boule', 'vole', { tour: 0.68, hoche: 100, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }],
+  [1055, 99, 'baisse', 'vole', { tour: 0.85, fond: [0.24], pres: [0.04], penche: 78, hoche: 66, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }],
+  [1150, 107.8, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 16, bassin: [0, 0.38], arme: [150, 0.76, 40] }],
+  [1220, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }],
+  [1590, 130, 'garde', 'doux'],
+];
 /** Le buste rejeté par la peur, l'arme qui baisse. */
 const SURSAUT = { bassin: [-0.36, 0.08], hoche: 13, arme: [146, 0.8, 116] } as const;
 /** Un instant figé : il a sauté sur ses pointes, les épaules hautes. */
@@ -162,11 +211,25 @@ export const BRAVE = [[0, 0, 'garde'], [110, 0, 'garde', 'jete', FACE_AU_CRI], [
 export const SOUBRESAUT = [[0, 0, 'surLeDos'], [70, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.7], penche: -64, hoche: -16, fond: [0.74, 0.16, -44], pres: [0.42, 0.12], arme: [150, 1, 150], libre: [160, 0.96] }], [230, 0, 'surLeDos', 'tombe'], [310, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.79], penche: -80 }], [440, 0, 'surLeDos', 'tombe'], [900, 0, 'surLeDos']] as const satisfies readonly Pas[];
 /** Ce que devient sa garde tant que dure cet émoi : sa peur prise, il se bat ; brisé, il ne se relève pas. */
 export const GARDE_DE: Record<keyof typeof EMOIS, NomDePosture> = { effroi: 'garde', deroute: 'prostre' };
-/** Il range à sa ceinture l'arme qu'il tient, et en sort une autre : l'instant où l'une prend la place de l'autre. */
+/** L'instant où l'arme qu'il sort prend la place de celle qu'il range. */
 export const CHANGE_MS = 290;
 const A_LA_CEINTURE = { arme: [186, 0.6, 204], libre: [152, 0.56], hoche: 14, penche: 14, torse: -0.5 } as const;
-export const CHANGER = [[0, 0, 'garde'], [230, 0, 'garde', 'doux', A_LA_CEINTURE], [CHANGE_MS + 50, 0, 'garde', 'doux', A_LA_CEINTURE], [520, 0, 'garde', 'jete', { arme: [84, 0.98, 22], penche: 4 }], [760, 0, 'garde']] as const satisfies readonly Pas[];
-export const CHUTE = [[0, 0, 'garde'], [60, 0, 'garde', 'vole', { fond: [0.54, 0.002, -3], pres: [-0.5, 0, 14], bassin: [0.05, 0.17], penche: 7, hoche: 0 }], [130, 0, 'garde', 'vole', { fond: [0.66, 0.004, -8], pres: [-0.5, 0, 38], bassin: [-0.01, 0.23], penche: 0, hoche: 8, libre: [124, 0.8] }], [200, -2, 'recule', 'vole', { fond: [0.6, 0.24, -26], pres: [-0.452, 0, 36], bassin: [-0.13, 0.25], penche: -13, hoche: 5 }], [270, -4.5, 'recule', 'vole', { fond: [0.48, 0.42, -36], pres: [-0.392, 0, 24], bassin: [-0.27, 0.27], penche: -25, hoche: 5, libre: [80, 1] }], [340, -7, 'recule', 'vole', { fond: [0.44, 0.49, -42], pres: [-0.333, 0, -2], bassin: [-0.39, 0.3], penche: -34, libre: [66, 1.04] }], [405, -10.5, 'cede', 'vole', { fond: [0.45, 0.46, -42], pres: [-0.18, 0, -6], bassin: [-0.45, 0.48], penche: -40, hoche: 14, libre: [72, 1.04] }], [460, -15, 'cede', 'vole', { fond: [0.46, 0.4, -42], pres: [0, 0, -4], bassin: [-0.4, 0.77], penche: -46, hoche: 26, arme: [96, 1, 56], libre: [96, 1.02] }], [530, -26, 'surLeDos', 'vole', { bassin: [-0.2, 0.83], penche: -82, hoche: 26, fond: [0.72, 0.26, -46], pres: [0.24, 0.03], arme: [120, 1, 90], libre: [130, 1] }], [590, -26, 'surLeDos', 'vole', { hoche: 2, fond: [0.74, 0.28, -46], pres: [0.3, 0.05] }], [690, -26, 'surLeDos', 'jete', { bassin: [-0.2, 0.75], penche: -72, hoche: -18, fond: [0.76, 0.2, -46], pres: [0.4, 0.1], libre: [168, 0.98] }], [810, -26, 'surLeDos', 'tombe', { hoche: 12 }], [890, -26, 'surLeDos', 'jete', { hoche: 4, pres: [0.42, 0.03] }], [990, -26, 'surLeDos', 'tombe']] as const satisfies readonly Pas[];
+const CHANGER = [[0, 0, 'garde'], [230, 0, 'garde', 'doux', A_LA_CEINTURE], [CHANGE_MS + 50, 0, 'garde', 'doux', A_LA_CEINTURE], [520, 0, 'garde', 'jete', { arme: [84, 0.98, 22], penche: 4 }], [760, 0, 'garde']] as const satisfies readonly Pas[];
+const AU_DOS = { arme: [202, 0.18, -30], libre: [152, 0.56], quitte: 1, barre: 1, hoche: 10, penche: 7, torse: -0.5 } as const;
+const HAMPE_LEVEE = { ...AU_DOS, arme: [108, 0.32, -24], penche: 2, hoche: 4, torse: 0.4 } as const;
+const PRES_DE_LA_TAILLE = { ...A_LA_CEINTURE, arme: [186, 0.6, 48] } as const;
+/** La main retrouve le manche derrière l'épaule, l'autre le rejoint devant lui. */
+export function changerArme(rangeUneHampe: boolean, sortUneHampe: boolean): readonly Temps[] {
+  if (!rangeUneHampe && !sortUneHampe) return CHANGER;
+  return [
+    CHANGER[0],
+    [150, 0, 'garde', 'doux', rangeUneHampe ? HAMPE_LEVEE : PRES_DE_LA_TAILLE],
+    [CHANGE_MS, 0, 'garde', 'doux', AU_DOS],
+    [490, 0, 'garde', 'doux', sortUneHampe ? HAMPE_LEVEE : PRES_DE_LA_TAILLE],
+    CHANGER[4],
+  ];
+}
+export const CHUTE = [[0, 0, 'garde'], [60, 0, 'garde', 'vole', { fond: [0.54, 0.002, -3], pres: [-0.5, 0, 14], bassin: [0.05, 0.17], penche: 7, hoche: 0 }], [130, 0, 'garde', 'vole', { fond: [0.66, 0.004, -8], pres: [-0.5, 0, 38], bassin: [-0.01, 0.23], penche: 0, hoche: 8, libre: [124, 0.8] }], [200, -2, 'recule', 'vole', { fond: [0.6, 0.24, -26], pres: [-0.452, 0, 36], bassin: [-0.13, 0.25], penche: -13, hoche: 5 }], [270, -4.5, 'recule', 'vole', { fond: [0.48, 0.42, -36], pres: [-0.392, 0, 24], bassin: [-0.27, 0.27], penche: -25, hoche: 5, libre: [80, 1] }], [340, -7, 'recule', 'vole', { fond: [0.44, 0.49, -42], pres: [-0.333, 0, -2], bassin: [-0.39, 0.3], penche: -34, libre: [66, 1.04] }], [405, -10.5, 'cede', 'vole', { fond: [0.45, 0.46, -42], pres: [-0.18, 0, -6], bassin: [-0.45, 0.48], penche: -40, hoche: 14, libre: [72, 1.04] }], [460, -15, 'cede', 'vole', { fond: [0.46, 0.4, -42], pres: [0, 0, -4], bassin: [-0.4, 0.77], penche: -46, hoche: 26, arme: [96, 1, 56], libre: [96, 1.02] }], [530, -26, 'surLeDos', 'vole', { bassin: [-0.2, 0.83], penche: -82, hoche: 26, fond: [0.72, 0.26, -46], pres: [0.24, 0.03], arme: [120, 1, 110], libre: [130, 1] }], [590, -26, 'surLeDos', 'vole', { hoche: 2, fond: [0.74, 0.28, -46], pres: [0.3, 0.05], arme: [148, 1, 141] }], [690, -26, 'surLeDos', 'jete', { bassin: [-0.2, 0.75], penche: -72, hoche: -18, fond: [0.76, 0.2, -46], pres: [0.4, 0.1], libre: [168, 0.98] }], [810, -26, 'surLeDos', 'tombe', { hoche: 12 }], [890, -26, 'surLeDos', 'jete', { hoche: 4, pres: [0.42, 0.03] }], [990, -26, 'surLeDos', 'tombe']] as const satisfies readonly Pas[];
 export const RELEVE = [[0, -26, 'surLeDos'], [160, -26, 'surLeDos', 'doux', { hoche: 36, penche: -80, libre: [214, 0.76] }], [370, -12, 'assis', 'doux', SUR_UN_COUDE], [610, -12, 'assis', 'doux', ADOSSE], [830, -12, 'assis', 'doux', SE_POUSSE], [930, -12, 'assis', 'doux', S_ELANCE], [1120, -12, 'assis', 'tombe', PENCHE], [1290, -12, 'assis', 'vole', BASCULE], [1450, -12, 'accroupi', 'vole', DECOLLE], [1620, -12, 'genou', 'jete', UN_GENOU], [1720, -12, 'genou', 'doux', { ...UN_GENOU, penche: 33, hoche: 20 }], [1900, -11.5, 'accroupi', 'tombe', SE_DRESSE], [2140, -6, 'garde', 'jete', PIEDS_SERRES], [2250, -6, 'garde', 'doux', { ...PIEDS_SERRES, bassin: [-0.08, 0.13], penche: 10 }], [2420, -2, 'garde', 'tombe', { fond: [0.488], pres: [-0.339, 0, 14], bassin: [0.03, 0.11], penche: 12 }], [2560, 0, 'garde', 'vole', { pres: [-0.486, 0, 6], bassin: [0.02, 0.1] }], [2740, 0, 'garde', 'jete']] as const satisfies readonly Pas[];
 /** Assis à terre, il ramène ses talons, puis pousse dessus et glisse sur son séant, dos en avant, sa main libre plantée derrière lui. */
 const TALONS = { ...ADOSSE, penche: -24, hoche: 22, fond: [0.3, 0, 12], pres: [0.06, 0, 18], libre: [246, 1.06], arme: [100, 0.86, 84] } as const, POUSSE = { ...ADOSSE, bassin: [-0.26, 0.73], penche: -40, hoche: 34, fond: [0.72, 0, -24], pres: [0.56, 0, -16], libre: [222, 0.78], arme: [92, 0.9, 72] } as const;
