@@ -20,7 +20,7 @@ const ferme = (b: Element | HTMLElement | null) => (b as HTMLElement).getAttribu
 
 describe('l’écran titre', () => {
   const ZONES = {
-    'accueil.titre': [entite('titre', 'Malepierre', [ligne('sur', 'Warhammer Fantasy'), ligne('campagne', 'La campagne')])],
+    'accueil.titre': [entite('titre', 'Mordheim', [ligne('sur', 'Warhammer Fantasy'), ligne('campagne', 'La campagne')])],
     'accueil.reprise': [{ ...bouton('continuer', 'Continuer', { charger: 'auto' }), page: entite('reprise', 'Steinbruck', [ligne('date', '14 Pflugzeit 2512 CI'), ligne('heure', '18:20')]) }],
     'accueil.gestes': [bouton('jouer', 'Jouer', { accueil: 'jouer' }), bouton('salon', 'Jouer en ligne', { accueil: 'salon' }, 'Aucun réseau'),
       { ...bouton('reglages', 'Options', { reglages: true }), icone: 'interface/reglages', place: 'outils' as const }],
@@ -28,7 +28,7 @@ describe('l’écran titre', () => {
 
   it('« Continuer » au grand bouton, l’instant qu’il reprend dessous, puis les entrées, la refusée fermée de sa raison ; les outils à la barre', () => {
     const page = lire(accueilDeScene({ zones: ZONES, refus: null }, DESSINS));
-    expect(['small', 'h1', 'p'].map((s) => page.querySelector(`header ${s}`)!.lastChild!.textContent)).toEqual(['Warhammer Fantasy', 'Malepierre', 'La campagne']);
+    expect(['small', 'h1', 'p'].map((s) => page.querySelector(`header ${s}`)!.lastChild!.textContent)).toEqual(['Warhammer Fantasy', 'Mordheim', 'La campagne']);
     const entrees = [...page.querySelectorAll<HTMLElement>('.gs-au-menu > button')];
     expect(entrees.map((b) => [b.dataset.id, b.matches('.gs-appel'), ferme(b)])).toEqual([['continuer', true, false], ['jouer', false, false], ['salon', false, true]]);
     expect([entrees[0], entrees[2]].map((b) => b.querySelector('small')!.textContent)).toEqual(['Steinbruck · 14 Pflugzeit 2512 CI · 18:20', 'Aucun réseau']);

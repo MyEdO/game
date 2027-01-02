@@ -31,8 +31,7 @@ import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
-import { poseLue } from './memoireDesGestes';
-import { ecartDeJson } from '../lib/ecartDeJson';
+import { ecartDuPaquet, poseLue } from './memoireDesGestes';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { ligne, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
@@ -89,27 +88,28 @@ export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: 
   return prendreLeTemoin(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES) ?? [];
 }
 
-/** La campagne que le jeu `jeu` livre sous l'`id` de `campaignDoc`, telle qu'une partie neuve la porte ; `undefined` : aucune. */
-const campagneLivree = (jeu: JeuQuiSauvegarde, campaignDoc: { projet?: { id: string } | null } | null): unknown => {
-  const campagne = jeu.campagnes?.find((c) => c.id === campaignDoc?.projet?.id);
-  return campagne && poseLue(campagne).campaignDoc;
-};
+type PaquetDeSave = SaveGame['data']['campaignDoc'];
+/** La campagne que le jeu `jeu` livre sous l'`id` de `campaignDoc` ; `undefined` : aucune. */
+const campagneLivree = (jeu: JeuQuiSauvegarde, campaignDoc: { projet?: { id: string } | null } | null) =>
+  jeu.campagnes?.find((c) => c.id === campaignDoc?.projet?.id);
 
 /** Le texte de la save `save` au stockage du jeu `jeu` : de la campagne qu'il livre, l'`id` seul. */
 function texteDeLaSauvegarde(jeu: JeuQuiSauvegarde, save: SaveGame): string {
   const { campaignDoc } = save.data, livree = campagneLivree(jeu, campaignDoc);
-  return JSON.stringify(livree && !ecartDeJson(livree, campaignDoc) ? { ...save, data: { ...save.data, campaignDoc: { projet: campaignDoc?.projet } } } : save);
+  return JSON.stringify(livree && campaignDoc && !ecartDuPaquet(livree, campaignDoc) ? { ...save, data: { ...save.data, campaignDoc: { projet: campaignDoc.projet } } } : save);
 }
 
-/** Le texte `brut` d'un emplacement du jeu `jeu`, sa campagne reprise du jeu quand il n'en garde que l'`id` ; vide quand
- *  le jeu ne la livre plus. */
-function texteEntier(jeu: JeuQuiSauvegarde, brut: string): string {
+/** Le texte `brut` d'un emplacement du jeu `jeu`, sa campagne reprise du jeu quand il n'en garde que l'`id`, telle qu'une partie neuve la
+ *  porte (`livree`) ; vide quand le jeu ne la livre plus. */
+function texteEntier(jeu: JeuQuiSauvegarde, brut: string): { texte: string; livree?: PaquetDeSave } {
   let lu: { data?: { campaignDoc?: { projet?: { id: string } | null; scenes?: unknown } | null } } | null;
-  try { lu = JSON.parse(brut) as typeof lu; } catch { return brut; }
+  try { lu = JSON.parse(brut) as typeof lu; } catch { return { texte: brut }; }
   const campaignDoc = lu?.data?.campaignDoc;
-  if (!campaignDoc?.projet || campaignDoc.scenes) return brut;
-  const livree = campagneLivree(jeu, campaignDoc);
-  return livree ? JSON.stringify({ ...lu, data: { ...lu?.data, campaignDoc: livree } }) : '';
+  if (!campaignDoc?.projet || campaignDoc.scenes) return { texte: brut };
+  const campagne = campagneLivree(jeu, campaignDoc);
+  if (!campagne) return { texte: '' };
+  const livree = poseLue(campagne).campaignDoc as PaquetDeSave;
+  return { texte: JSON.stringify({ ...lu, data: { ...lu?.data, campaignDoc: livree } }), livree };
 }
 
 /** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
@@ -132,8 +132,9 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot));
   if (brut == null) return null;
   const catalogue = composerLeJeu(jeu.composition);
-  const lu = lireSave(texteEntier(jeu, brut), jeu.formatDuContenu, catalogue);
-  if (typeof lu !== 'string') return lu;
+  const { texte, livree } = texteEntier(jeu, brut);
+  const lu = lireSave(texte, jeu.formatDuContenu, catalogue);
+  if (typeof lu !== 'string') return livree ? { ...lu, data: { ...lu.data, campaignDoc: livree } } : lu;
   mettreACote(stockage, jeu, slot, brut, '', lu);
   return null;
 }
@@ -171,7 +172,7 @@ export function mettreAuFormatCourant(stockage: Stockage | null, jeu: JeuQuiSauv
   const libre = (slot: AnySlot) => lireLeTexte(stockage, cleDEmplacement(jeu, slot)) === null;
   return aRelire.reduce(async (avant, { slot, aCote, texte }) => {
     await avant;
-    const relue = await sauvegardeAuFormatCourant(texteEntier(jeu, texte), jeu.formatDuContenu);
+    const relue = await sauvegardeAuFormatCourant(texteEntier(jeu, texte).texte, jeu.formatDuContenu);
     if (relue === null) {
       if (aCote) ecrireLeTexte(stockage, cleACote(jeu, slot), `${formatDe(jeu)}\n${texte}`);
       else mettreACote(stockage, jeu, slot, texte, formatDe(jeu), 'autreFormat');

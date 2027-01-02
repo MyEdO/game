@@ -12,7 +12,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
 - `hotes/pions/acteurs.ts` (`acteurDe(apparence)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` et `hotes/pions/figurant.ts` (les mêmes mouvements dans le combat du jeu, pour les bipèdes articulés et les bêtes à mâchoire).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
-- **Un film hors du jeu** (les arrivées de Malepierre) se refait depuis le dépôt privé `MyEdO/ubersreik-prototype`, dossier `cinematiques/`, dont le `LISEZ-MOI.md` donne les commandes : il lit les figurines et le studio de ce dépôt.
+- **Un film hors du jeu** (les arrivées de Mordheim) se refait depuis le dépôt privé `MyEdO/ubersreik-prototype`, dossier `cinematiques/`, dont le `LISEZ-MOI.md` donne les commandes : il lit les figurines et le studio de ce dépôt.
 - **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, dont la face du jeu est tournée par le calcul (`figureTournee`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
 
 ## 2. L'histoire d'abord

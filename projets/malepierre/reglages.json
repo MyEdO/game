@@ -615,7 +615,7 @@
      "id": "eclair-de-malepierre",
      "poids": 2,
      "annonce": {
-      "label": "Éclair de malepierre",
+      "label": "Éclair vert",
       "icone": "meteo/pluie-diluvienne",
       "texte": "Un éclair vert tombe des nuées et frappe au hasard."
      },
@@ -2062,7 +2062,7 @@
     "id": "reserve",
     "quand": "ensuite",
     "cible": "[data-ouvrir=\"reserve\"]",
-    "texte": "Votre **Malepierre** dort ici. Gardez 75 éclats une semaine et la cité est à vous ; qui vous bat en emporte."
+    "texte": "Votre **pierre magique** dort ici. Gardez 75 éclats une semaine et la cité est à vous ; qui vous bat en emporte."
    },
    {
     "id": "prisonniers",

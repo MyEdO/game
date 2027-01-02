@@ -26,7 +26,7 @@ import {
   soloPayer,
 } from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
-import { exigerUnProjetJouable } from './validateScene';
+import { exigerUneSceneJouable, exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './effets/refus';
 import { humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
@@ -144,10 +144,10 @@ export interface EntreeEnScene {
 }
 
 /** ENTRÉE dans la scène construite de `e`, le monde gardé (`entrerDansLaScene`) : la porte de la scène jouée
- *  (`exigerUnProjetJouable`, sous la carte et la couche narrative de la partie) et celle de son combat direct
+ *  (`exigerUneSceneJouable`, sous la carte et la couche narrative de la partie) et celle de son combat direct
  *  (`exigerLeCombatDirect`) avant toute écriture. */
 export function entrerDansLaSceneConstruite(get: Get, set: Set, e: EntreeEnScene): void {
-  exigerUnProjetJouable([e.scene], get().worldMap, get().campaignNarratif ?? undefined, get().catalogue);
+  exigerUneSceneJouable(e.scene, get().worldMap, get().campaignNarratif ?? undefined, get().catalogue);
   exigerLeCombatDirect(get, e.scene, e.combat?.rencontre, e.combat?.camps);
   if (e.lieu !== undefined && lieuDuGroupe(get())?.id !== e.lieu) jouerLeDeplacement(get, set, { op: 'deplacerCompagnie', vers: { lieu: { id: e.lieu } } });
   get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory, e.combat.camps && { camps: e.combat.camps, scenario: e.combat.scenario }]);
