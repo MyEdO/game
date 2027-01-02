@@ -120,11 +120,11 @@ export const TABLE_DU_BANC = {
   volume: { capIdentite: 'S', primitives: [
     { kind: 'box', center: { xM: 0, yM: 0, hM: 0.4 }, size: { xM: 1.6, yM: 1.6, hM: 0.8 }, material: 'bois-chene' },
   ] },
-  seatSlots: [
-    { id: 'place-1', anchor: { xM: 0, yM: 0.96, hM: 0.46 }, facing: 'N', approach: { x: 0, y: 1 } },
-    { id: 'place-2', anchor: { xM: -0.96, yM: 0, hM: 0.46 }, facing: 'E', approach: { x: -1, y: 0 } },
-    { id: 'place-3', anchor: { xM: 0, yM: -0.96, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
-    { id: 'place-4', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
+  places: [
+    { id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0.96, hM: 0.46 }, facing: 'N', approach: { x: 0, y: 1 } },
+    { id: 'place-2', usage: 'asseoir', anchor: { xM: -0.96, yM: 0, hM: 0.46 }, facing: 'E', approach: { x: -1, y: 0 } },
+    { id: 'place-3', usage: 'asseoir', anchor: { xM: 0, yM: -0.96, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+    { id: 'place-4', usage: 'asseoir', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
   ],
 } satisfies PropData;
 

@@ -280,7 +280,7 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   etablissement: ref(idDEtablissementSchema).optional(),
   tavernGame: offreDeTaverneSchema.optional(),
   /** DÉCOR UTILISABLE — deux faits NOMMÉS que l'auteur pose sur CETTE instance : `assise` ouvre les
-   *  places que le TYPE porte (`seatSlots` → `placesJouables`, `noyau/monde/seating.ts` — la seule capacité
+   *  places assises que le TYPE porte (`places` → `placesJouables`, `noyau/monde/seating.ts` — la seule capacité
    *  qui vive sur le TYPE, donc la seule qu'un opt-in d'instance ait à ouvrir), `actions` porte les
    *  gestes AUTHORÉS. Les autres capacités (dialogue, marchand, jeu de taverne) vivent DÉJÀ sur
    *  l'instance et se dérivent sans lui (`actionsDe`, `noyau/monde/usable.ts`). */

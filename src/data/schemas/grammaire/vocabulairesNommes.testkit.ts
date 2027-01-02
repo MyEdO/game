@@ -135,6 +135,9 @@ export const NOMMES = [
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
   'election|nomination|fonction|rotation',
+  'enfant|jeune|ancien',
+  // `fin` de l'op `changerUnHabitant` (#8169) : ce qui ôte un habitant de sa ville.
+  'mort|depart',
   // `commandement` d'un plan de carrière : nommable lieutenant dès l'engagement, ou jamais. MyEdO/game#5215
   'engagement|jamais',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
@@ -158,6 +161,12 @@ export const NOMMES = [
   // `destineeDuTalentSchema.succession` : ce qu'une mort conforme laisse au prochain personnage.
   'destin|px',
   'dieu|benediction|miracle',
+  'dormir|asseoir|travailler',
+  // Peuplement d'une ville (MyEdO/game#8166) : la place au ménage, et où loge qui n'a pas de foyer.
+  'conjoint|enfant|ancien|apprenti',
+  'sur-place|dehors|auberge',
+  // `roleDeMomentSchema` (MyEdO/game#8168) : ce qu'un habitant fait d'un moment de sa journée.
+  'dormir|logis|emploi|repas|repasALEmploi|taverne|temple|marche|promenade|jeu',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
   Object.keys(LIBELLES_DES_ICONES).join('|'),
   // `idDeCoucheSchema` : les ids du registre des paysages, libellés par leur propre `label`.

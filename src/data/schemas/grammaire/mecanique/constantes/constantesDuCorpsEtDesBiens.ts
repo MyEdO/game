@@ -67,6 +67,7 @@ export const CONSTANTES_DU_CORPS_ET_DES_BIENS = {
   rangeeDeTable: { libelle: 'Rangée d’une table lue par une valeur', famille: 'heros' },
   payerEnObjets: { libelle: 'Payer en objets (groupe)', famille: 'groupe' },
   apporterDuFret: { libelle: 'Apporter du fret à un lieu', famille: 'groupe' },
+  changerUnHabitant: { libelle: 'Changer la vie d’un habitant d’une ville', famille: 'groupe' },
   echangerDuRavitaillement: { libelle: 'Importer ou vendre du ravitaillement au lieu du groupe', famille: 'groupe' },
   detruireDesStructures: { libelle: 'Détruire des structures au lieu du groupe', famille: 'lieux' },
   ravitaillementEnPlus: { libelle: 'Ravitaillement en plus d’une structure au lieu du groupe', famille: 'lieux' },

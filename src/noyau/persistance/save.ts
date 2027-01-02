@@ -61,6 +61,7 @@ import {
   recordDIds,
 } from '../../data/schemas/grammaire/ref';
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
+import { ecartDHabitantSchema } from '../../data/schemas/grammaire/mecanique/habitant';
 import { effectifDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { gabaritAppliqueSchema } from '../../data/schemas/grammaire/gabaritDeCreature';
@@ -334,7 +335,7 @@ const soldeSchema = z.strictObject({
   demie: z.literal(true).optional(), impayee: z.strictObject({ jours: z.int().positive(), tenueJusquA: z.int().nonnegative().optional() }).optional(),
 }).optional();
 
-/** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer, ses travaux de défense, ses jauges. MyEdO/game#7672 */
+/** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer, ses travaux de défense, ses jauges, ce qui a changé à ses habitants. MyEdO/game#7672 */
 const etatDesPostesSchema = z.strictObject({
   chefs: z.partialRecord(posteDuLieuSchema, ref('creature', {
     nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }),
@@ -350,6 +351,7 @@ const etatDesPostesSchema = z.strictObject({
   solde: soldeSchema, chantier: z.strictObject({ sorte: idDe('serviceDeLieu'), jours: z.int().positive() }).optional(),
   complices: z.array(z.string().min(1)).min(1).optional(),
   refugies: z.strictObject({ origines: z.partialRecord(idDeLieuSchema, effectifDuLieuSchema), renvoi: z.number().optional() }).optional(),
+  habitants: z.record(z.string().min(1), ecartDHabitantSchema).optional(),
   prisonniers: z.array(z.strictObject({
     id: z.string().min(1), faction: ref('faction'), depuis: z.number(), hommes: effectifDuLieuSchema,
     chef: z.strictObject({ lieu: idDeLieuSchema, poste: posteDuLieuSchema, nom: z.string().min(1), vie: vieDeChefSchema.optional() }).optional(),

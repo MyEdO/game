@@ -1,5 +1,5 @@
 /** La promenade du groupe dans la ville où il se tient : quand elle a la main, et ce qu'elle annonce. MyEdO/game#7142, MyEdO/game#7254 */
-import { presenceAuPoste } from '../../../src/hote/domaines';
+import { ruesDeLaPartie } from '../../../src/hote/domaines';
 import { enScene } from '../../../src/hote/enScene';
 import { fouilleEnScene } from '../../../src/hote/gainsEnScene';
 import { recitDeLaFenetre } from '../../../src/hote/recit';
@@ -39,7 +39,7 @@ export const tenirLaPromenade = (seance: Seance): boolean => {
   if (balade.controle) balade.controle.suspendre(false);
   else {
     const controle = balade.controle = seance.promenade!.ouvrir({
-      ...destination, climat: seance.joueur.climat, auPoste: presenceAuPoste(() => etat(seance)), groupe: balade.groupe,
+      ...destination, climat: seance.joueur.climat, ...ruesDeLaPartie(() => etat(seance)), groupe: balade.groupe,
     }, () => {
       if (seance.balade?.controle !== controle) return;
       seance.balade = undefined;

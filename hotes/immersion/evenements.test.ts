@@ -1,33 +1,31 @@
-/** Les événements d'une ville et la journée de qui y prend part. MyEdO/game#7266 */
+/** Les événements d'une ville, et qui y prend part. MyEdO/game#7266 */
 import { describe, expect, it } from 'vitest';
-import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille } from './evenements';
+import type { RefDeTenue } from '../../src/noyau/index';
+import { lireLesEvenements, seTient, type EvenementDeVille, type PartDEvenement } from './evenements';
 
-const lieu = (x: number) => ({ arrivee: { x, z: 0, lacet: 0, tangage: 0 } });
-const ADRESSES = new Map([['four', lieu(0)], ['halle', lieu(30)]]);
+const VILLE = new Set(['four', 'halle', 'estrade']), connu = (ref: RefDeTenue) => ('adresse' in ref ? VILLE.has(ref.adresse) : 'place' in ref && VILLE.has(ref.place));
 const BAL: EvenementDeVille = { id: 'bal', nom: 'Le bal', adresse: 'halle', debut: 1200, fin: 60 };
-const evenements = (e: Partial<EvenementDeVille> = {}) => lireLesEvenements([{ ...BAL, ...e }], ADRESSES);
-const journee = (horaires: unknown, e?: Partial<EvenementDeVille>) => journeeDe('ada', lireLesMoments('ada', horaires, ADRESSES, evenements(e))).map(({ debut, fin, evenement, repliques }) => [debut, fin, evenement, repliques?.[0]]);
-const AU_FOUR = { debut: 300, fin: 1320, tournee: ['four'] }, AU_BAL = { evenement: 'bal', tournee: ['halle'], repliques: ['« On danse ! »'] };
+const lire = (e: Partial<EvenementDeVille> = {}, evenements: PartDEvenement[] = []) => lireLesEvenements([{ ...BAL, ...e }], [{ id: 'ada', evenements }, { id: 'odo' }], connu);
 
 describe('Les événements d’une ville', () => {
   it('se tiennent de leur début à leur fin, par-dessus minuit', () => {
     expect([1199, 1200, 30, 60, 1440 + 1300].map((m) => seTient(BAL, m))).toEqual([false, true, true, false, true]);
   });
 
-  it('prennent la place des occupations ordinaires, qui reprennent autour ; déplacer l’événement déplace qui y va', () => {
-    expect(journee([AU_FOUR, AU_BAL])).toEqual([[300, 1200, undefined, undefined], [1200, 60, 'bal', '« On danse ! »']]);
-    expect(journee([AU_FOUR, AU_BAL], { debut: 600, fin: 720 })).toEqual([[300, 600, undefined, undefined], [600, 720, 'bal', '« On danse ! »'], [720, 1320, undefined, undefined]]);
-    expect(journee([{ debut: 0, fin: 1440, tournee: ['four'] }])).toEqual([[0, 1440, undefined, undefined]]);
-    expect(journee([{ debut: 1320, fin: 300, tournee: ['four'] }, { debut: 300, fin: 1320, tournee: ['halle'] }])).toEqual([[300, 1320, undefined, undefined], [1320, 300, undefined, undefined]]);
+  it('tiennent de chaque fiche la part qu’elle y prend : sa tournée à elle, ou celle de l’événement', () => {
+    const sienne = [{ place: 'estrade' }];
+    expect([...lire({}, [{ id: 'bal', tournee: sienne }])[0].gens]).toEqual([['ada', sienne]]);
+    expect([...lire({ tournee: [{ adresse: 'four' }] }, [{ id: 'bal' }])[0].gens]).toEqual([['ada', undefined]]);
+    expect(lire()[0].gens.size).toBe(0);
   });
 
-  it('refusent une heure disputée, un événement inconnu et une heure redite', () => {
-    expect(() => journee([AU_FOUR, { debut: 1300, fin: 1400, tournee: ['halle'] }])).toThrow('Créneaux superposés pour ada');
-    expect(() => journee([AU_BAL, AU_BAL])).toThrow('Créneaux superposés pour ada');
-    expect(() => journee([{ ...AU_BAL, evenement: 'noce' }])).toThrow('Événement invalide pour ada');
-    expect(() => journee([{ ...AU_BAL, debut: 1200 }])).toThrow('Événement invalide pour ada');
-    expect(() => journee([{ ...AU_BAL, repliques: [] }])).toThrow('Répliques invalides pour ada');
-    expect(() => evenements({ adresse: 'nulle-part' })).toThrow('Événement invalide');
-    expect(() => evenements({ fin: 1200 })).toThrow('Créneau invalide');
+  it('refusent une heure impossible, un lieu qui n’est pas de la ville, un événement inconnu et une part vide', () => {
+    expect(() => lire({ fin: 1200 })).toThrow('Événement invalide');
+    expect(() => lire({ debut: 1440 })).toThrow('Événement invalide');
+    expect(() => lire({ adresse: 'nulle-part' })).toThrow('Lieu inconnu pour bal');
+    expect(() => lire({}, [{ id: 'bal', tournee: [{ place: 'scene' }] }])).toThrow('Lieu inconnu pour ada');
+    expect(() => lire({}, [{ id: 'noce' }])).toThrow('Événement invalide pour ada');
+    expect(() => lire({}, [{ id: 'bal', tournee: [] }])).toThrow('Événement invalide pour ada');
+    expect(() => lire({}, [{ id: 'bal', repliques: [] }])).toThrow('Événement invalide pour ada');
   });
 });

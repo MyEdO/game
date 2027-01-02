@@ -13,10 +13,10 @@ import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import type {
   AdresseDeVille,
   COURBES,
-  Habitant,
   ImmersionMontee,
   ModeleServi,
   Panorama,
+  Population,
   PresenceAuPoste,
   Reglages,
   Servis,
@@ -105,6 +105,7 @@ export interface Visite {
   panorama?: string;
   climat?: ClimatDePartie;
   auPoste?: PresenceAuPoste;
+  ecarts?: Ville['ecarts'];
   groupe?: GroupeEnVisite;
   /** Les noms de la carte quand la page prépare elle-même la visite. */
   nomsLocaux?: () => ReadonlyMap<string, string>;
@@ -114,7 +115,7 @@ export interface Visite {
  *  l'emprise que vise l'œil. */
 export interface ApercuDuTrace {
   ville: ReturnType<typeof preparerVilleDuCommun>;
-  habitants?: Habitant[];
+  population?: Population;
   emprises: Emprise[];
   batiments: Batiment[];
   repere: RepereTrace;
@@ -162,7 +163,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const fin = new AbortController();
   const [cadrages, ressources, { monterLImmersion, respiration }, ville, preparation, scenarios, climat] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
-    visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
+    visite.ville && !autonome && (!apercu || trace.population !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? preparerLaVisite(visite.ville, visite, AbortSignal.any([signal, fin.signal]), avancer) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
     visite.ville && !autonome ? lireLeClimat(visite.ville, signal) : undefined,
@@ -226,15 +227,17 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       if (id !== undefined && connus && !connus.includes(id)) visite.groupe!.noter({ habitants: [...connus, id] });
       ecouter?.(habitant, adresse);
     };
+    /** Une ville sans projet a ses gens, sans adresse où les trouver. */
+    const habitee = ville ?? (autonome && !apercu ? { base: dossierDuReleve(visite.ville!), adresses: [] } : undefined);
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
+      habitee && { base: habitee.base, adresses: habitee.adresses, population: trace?.population, auPoste: visite.auPoste, ecarts: visite.ecarts, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
     await respirer();
     signal.throwIfAborted();
     if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');
     const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect, visite.comparer) : prises;
     montee.poser(vues[index]);
-    if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
+    if (habitee) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
     if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, nommer: noms && ((lieu) => noms.get(lieu)), ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };

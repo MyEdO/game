@@ -11,12 +11,15 @@ import { props } from './index';
 import {
   CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
+  encombrementDuProp,
   placesLocalesDuProp,
   polygonesDePrimitive,
   type PropData,
+  type PropPlace,
   type PropPrimitive,
   type PropVolumeRecipe,
 } from './schemas/props.types';
+import { DIR4_ORDER, DIR8_DELTA } from '../geometry/dir8';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -37,7 +40,7 @@ const RECETTE_2X1: PropVolumeRecipe = { capIdentite: 'S', primitives: [{ kind: '
 
 const propFixture = (patch: Partial<PropData>): PropData => ({ id: idDeFixture('prop', 'x'), type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE, ...patch });
 
-describe('props.json — formes strictes de la recette volumique et des places assises', () => {
+describe('props.json — formes strictes de la recette volumique et des places', () => {
   it('refuse une primitive inconnue, un matériau absent et un matériau d’un AUTRE domaine — au PARSE', () => {
     // Le `type` d'enveloppe est POSÉ sur chaque sonde négative : sans lui, elles sortiraient rouges
     // pour un `type` manquant et ne mordraient plus la forme qu'elles visent.
@@ -62,7 +65,18 @@ describe('props.json — formes strictes de la recette volumique et des places a
     expect(juge('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path id="tronc" d="M0,0L0,-80"/></svg>')).toThrow(/attribut id/);
   });
 
-  it('accepte une recette et des places assises bien formées', () => {
+  it('refuse une place sans usage, et un usage hors des trois', () => {
+    const place = (usage?: string) => [{
+      id: 'x', type: 'props', label: 'X d’épreuve', volume: RECETTE_MINIMALE,
+      places: [{ id: 'place-1', ...(usage ? { usage } : {}), anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 1 } }],
+    }];
+    for (const usage of ['dormir', 'asseoir', 'travailler'])
+      expect(parserSousCatalogue(propsSchema, place(usage), catalogueDuProcessus()).success, usage).toBe(true);
+    for (const usage of [undefined, 'manger'])
+      expect(parserSousCatalogue(propsSchema, place(usage), catalogueDuProcessus()).success, String(usage)).toBe(false);
+  });
+
+  it('accepte une recette et des places bien formées', () => {
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{
       id: 'x',
       type: 'props',
@@ -76,7 +90,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
           { kind: 'prism', center: { xM: 0, yM: 0, hM: 0.9 }, size: { xM: 1, yM: 0.6, hM: 0.3 }, slope: 'y+', material: 'pierre-atre' },
         ],
       },
-      seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
     }]))).not.toThrow();
   });
 
@@ -106,7 +120,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
   it('refuse un id de place qui porte un CÔTÉ', () => {
     const place = (id: string) => [{
       id: 'x', type: 'props', label: 'X d’épreuve', volume: RECETTE_MINIMALE,
-      seatSlots: [{ id, anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
+      places: [{ id, usage: 'asseoir', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
     }];
     for (const cote of ['place-nord', 'place-sud', 'place-est', 'place-ouest', 'place-gauche', 'place-droite'])
       expect(parserSousCatalogue(propsSchema, place(cote), catalogueDuProcessus()).success, cote).toBe(false);
@@ -135,7 +149,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
     // L'ANCRE d'une place suit la même règle ; son APPROCHE, elle, reste un offset de CASE.
     const place = (anchor: unknown) => [{
       id: 'x', type: 'props', label: 'X d’épreuve', volume: RECETTE_MINIMALE,
-      seatSlots: [{ id: 'place-1', anchor, facing: 'S', approach: { x: 0, y: -1 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor, facing: 'S', approach: { x: 0, y: -1 } }],
     }];
     expect(parserSousCatalogue(propsSchema, place({ xM: 0, yM: -0.7, hM: 0.48 }), catalogueDuProcessus()).success, 'ancre métrique').toBe(true);
     expect(parserSousCatalogue(propsSchema, place({ x: 0, y: -0.35, h: 0.48 }), catalogueDuProcessus()).success, 'ancre en cases').toBe(false);
@@ -176,9 +190,9 @@ describe('validatePropCatalog — invariants de données du décor', () => {
   it('refuse dimensions non positives, nombres non finis et slots ambigus', () => {
     const bad = propFixture({
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0 }, size: { xM: 0, yM: 1, hM: 1 }, material: 'bois-chene' }] },
-      seatSlots: [
-        { id: 'place-1', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 1 } },
-        { id: 'place-1', anchor: { xM: 0.3, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: 0, y: 1 } },
+      places: [
+        { id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 1 } },
+        { id: 'place-1', usage: 'asseoir', anchor: { xM: 0.3, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: 0, y: 1 } },
       ],
     });
     expect(validatePropCatalog([bad], MPT)).toEqual(expect.arrayContaining([
@@ -203,9 +217,9 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // résolu (1,-1) — le pas qui mène là ne dit plus sur laquelle des deux on s'assoit.
     const ambigu = propFixture({
       volume: RECETTE_2X1,
-      seatSlots: [
-        { id: 'gauche', anchor: { xM: -1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 1, y: -1 } },
-        { id: 'droite', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
+      places: [
+        { id: 'gauche', usage: 'asseoir', anchor: { xM: -1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 1, y: -1 } },
+        { id: 'droite', usage: 'asseoir', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
       ],
     });
     expect(validatePropCatalog([ambigu], MPT))
@@ -214,9 +228,9 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // TÉMOIN : les MÊMES deux places, une case chacune, chacune SON abord — rien à signaler.
     const distinctes = propFixture({
       volume: RECETTE_2X1,
-      seatSlots: [
-        { id: 'gauche', anchor: { xM: -1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
-        { id: 'droite', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
+      places: [
+        { id: 'gauche', usage: 'asseoir', anchor: { xM: -1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
+        { id: 'droite', usage: 'asseoir', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } },
       ],
     });
     expect(validatePropCatalog([distinctes], MPT)).toEqual([]);
@@ -231,7 +245,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
   });
 
   it('distingue un slot SANS id d’un slot DUPLIQUÉ (deux causes, deux messages)', () => {
-    const sansId = propFixture({ seatSlots: [{ id: '  ', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }] });
+    const sansId = propFixture({ places: [{ id: '  ', usage: 'asseoir', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }] });
     expect(validatePropCatalog([sansId], MPT)).toEqual(['x: slot sans id']);
   });
 
@@ -250,7 +264,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
    * `(1,0)`, qui en sort.
    */
   it('refuse une approche qui tombe DANS l’empreinte d’un décor solide — empreinte 2×1 comprise', () => {
-    const unSurUn = propFixture({ seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }] });
+    const unSurUn = propFixture({ places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }] });
     expect(validatePropCatalog([unSurUn], MPT))
       .toContain('x: approche « place-1 » (0,0) tombe sur la case (0,0) de l’empreinte 1×1 à 2 m/case');
 
@@ -258,7 +272,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // sur la première, donc sur le meuble.
     const versLeMeuble = propFixture({
       volume: RECETTE_2X1,
-      seatSlots: [{ id: 'place-1', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: -1, y: 0 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: -1, y: 0 } }],
     });
     expect(validatePropCatalog([versLeMeuble], MPT))
       .toContain('x: approche « place-1 » (-1,0) tombe sur la case (0,0) de l’empreinte 2×1 à 2 m/case');
@@ -267,7 +281,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // même en valeur absolue.
     const degage = propFixture({
       volume: RECETTE_2X1,
-      seatSlots: [{ id: 'place-1', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: 1, y: 0 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 1, yM: 0, hM: 0.48 }, facing: 'O', approach: { x: 1, y: 0 } }],
     });
     expect(validatePropCatalog([degage], MPT)).toEqual([]);
   });
@@ -280,7 +294,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
   });
 
   it('un décor NON solide se laisse aborder sur sa propre case', () => {
-    const traversable = propFixture({ solid: false, seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }] });
+    const traversable = propFixture({ solid: false, places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }] });
     expect(validatePropCatalog([traversable], MPT)).toEqual([]);
   });
 
@@ -383,13 +397,13 @@ describe('empreinte dérivée — la RECETTE et les PLACES la décident toutes l
     // Deux paires, chacune sur une COPIE de la recette : la seconde part d'un cache froid, ce qui
     // mesure l'ordre INVERSE (sans elle, un cache fautif ne serait vu que dans un sens).
     const avecPlaces = { ...ronde, volume: { ...ronde.volume! } };
-    const sansPlaces = { ...avecPlaces, seatSlots: [] };
+    const sansPlaces = { ...avecPlaces, places: [] };
     expect(sansPlaces.volume, 'la recette doit être PARTAGÉE : sinon ce contrat ne mesure aucun cache').toBe(avecPlaces.volume);
     expect(empreinteDeriveeDuProp(avecPlaces, { facing: 'S' }, 1), 'places d’abord : les tabourets sont exclus du corps').toEqual({ w: 2, h: 2 });
     expect(empreinteDeriveeDuProp(sansPlaces, { facing: 'S' }, 1), 'même recette, SANS place : les tabourets redeviennent du corps').toEqual({ w: 3, h: 3 });
 
-    const froidSansPlaces = { ...ronde, volume: { ...ronde.volume! }, seatSlots: [] };
-    const froidAvecPlaces = { ...froidSansPlaces, seatSlots: ronde.seatSlots };
+    const froidSansPlaces = { ...ronde, volume: { ...ronde.volume! }, places: [] };
+    const froidAvecPlaces = { ...froidSansPlaces, places: ronde.places };
     expect(empreinteDeriveeDuProp(froidSansPlaces, { facing: 'S' }, 1)).toEqual({ w: 3, h: 3 });
     expect(empreinteDeriveeDuProp(froidAvecPlaces, { facing: 'S' }, 1)).toEqual({ w: 2, h: 2 });
   });
@@ -397,9 +411,68 @@ describe('empreinte dérivée — la RECETTE et les PLACES la décident toutes l
   it('deux décors SANS place partagent bien leur entrée de cache (l’absence de place est UNE clé, pas N)', () => {
     // Sans jeu de places CANONIQUE, `?? []` fabriquerait une clé neuve par appel et le cache serait
     // mort pour tout le catalogue sans siège. Mesuré par l'IDENTITÉ du résultat, que seul un cache rend.
-    const a = { ...ronde, volume: { ...ronde.volume! }, seatSlots: undefined };
+    const a = { ...ronde, volume: { ...ronde.volume! }, places: undefined };
     const b = { ...a };
     expect(empreinteDeriveeDuProp(b, { facing: 'S' }, 1)).toBe(empreinteDeriveeDuProp(a, { facing: 'S' }, 1));
+  });
+});
+
+/**
+ * LES PLACES D'UN MEUBLE — où l'on dort, s'assoit ou travaille, sur le catalogue livré : une place se tient sur le
+ * corps du meuble ou devant lui, et elle n'en change pas les cases.
+ */
+describe('places — chaque meuble dit où l’on dort, s’assoit ou travaille', () => {
+  const placesDe = (usage: PropPlace['usage']) => props.flatMap((prop) => (prop.places ?? []).filter((p) => p.usage === usage).map((place) => ({ prop, place, nom: `${prop.id}/${place.id}` })));
+  /** Un lit d'enfant ne porte pas un corps d'adulte. */
+  const longueurDuCorpsM = (id: string) => (id === 'lits-d-enfants' ? 1.4 : 1.7);
+
+  it('une place COUCHÉE porte un corps entier, de la tête aux pieds, sur son meuble', () => {
+    const couchees = placesDe('dormir');
+    expect(couchees.length).toBeGreaterThan(0);
+    const debordent = couchees.filter(({ prop, place: { anchor, facing } }) => {
+      const e = encombrementDuProp(prop), demi = longueurDuCorpsM(prop.id) / 2, { gx, gy } = DIR8_DELTA[facing];
+      return [-1, 1].some((s) => {
+        const x = anchor.xM + s * gx * demi, y = anchor.yM + s * gy * demi;
+        return x < e.x0 || x > e.x1 || y < e.y0 || y > e.y1;
+      }) || anchor.hM <= e.bas || anchor.hM > e.haut;
+    });
+    expect(debordent.map(({ nom }) => nom)).toEqual([]);
+  });
+
+  it('une place ASSISE est sur son meuble', () => {
+    const assises = placesDe('asseoir');
+    expect(assises.length).toBeGreaterThan(0);
+    const dehors = assises.filter(({ prop, place: { anchor } }) => {
+      const e = encombrementDuProp(prop);
+      return anchor.xM < e.x0 || anchor.xM > e.x1 || anchor.yM < e.y0 || anchor.yM > e.y1 || anchor.hM <= e.bas || anchor.hM > e.haut + 1e-9;
+    });
+    expect(dehors.map(({ nom }) => nom)).toEqual([]);
+  });
+
+  it('une place DEBOUT est au sol, à 0,35 m devant son meuble, ou derrière ce qui vend, tournée vers lui', () => {
+    const debout = placesDe('travailler');
+    expect(debout.length).toBeGreaterThan(0);
+    const fautives = debout.filter(({ prop, place: { anchor, facing } }) => {
+      const e = encombrementDuProp(prop);
+      const vend = /^(comptoir|etal|echoppe|eventaire|guichet)-/.test(prop.id), y = vend ? e.y0 - 0.35 : e.y1 + 0.35;
+      return anchor.hM !== 0 || facing !== (vend ? 'S' : 'N') || anchor.xM < e.x0 || anchor.xM > e.x1 || Math.abs(anchor.yM - y) > 0.011;
+    });
+    expect(fautives.map(({ nom }) => nom)).toEqual([]);
+  });
+
+  it('deux places d’un meuble sont à 0,5 m au moins l’une de l’autre, en plan ou l’une au-dessus de l’autre', () => {
+    const serrees = props.flatMap(({ id, places = [] }) => places.flatMap((a, i) => places.slice(i + 1)
+      .filter((b) => Math.hypot(a.anchor.xM - b.anchor.xM, a.anchor.yM - b.anchor.yM) < 0.5 && Math.abs(a.anchor.hM - b.anchor.hM) < 0.5)
+      .map((b) => `${id} : ${a.id}, ${b.id}`)));
+    expect(serrees).toEqual([]);
+  });
+
+  it('les places ne changent les cases d’aucun meuble, tabourets rangés autour d’une table exceptés', () => {
+    const change = props.filter((prop) => prop.places && [1, 2, 10].some((mpt) => DIR4_ORDER.some((facing) => {
+      const avec = empreinteDeriveeDuProp(prop, { facing }, mpt), sans = empreinteDeriveeDuProp({ ...prop, places: undefined }, { facing }, mpt);
+      return avec.w !== sans.w || avec.h !== sans.h;
+    })));
+    expect(change.map(({ id }) => id).sort()).toEqual(['table-murale-2-tabourets', 'table-ronde-4-tabourets']);
   });
 });
 
@@ -489,7 +562,7 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
   it('une primitive SOUS LE SOL garde une géométrie : l’empreinte et l’abord restent contrôlés', () => {
     const enfouie = propFixture({
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
-      seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0, hM: 0.48 }, facing: 'S', approach: { x: 0, y: 0 } }],
     });
     expect(validatePropCatalog([enfouie], MPT)).toEqual([
       expect.stringMatching(/^x: primitive box « bois-chene » — descend à -0\.3\d* m, sous le sol de sa case$/),

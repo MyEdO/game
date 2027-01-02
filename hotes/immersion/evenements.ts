@@ -1,70 +1,42 @@
-/** LES ÉVÉNEMENTS D'UNE VILLE (MyEdO/game#7266) : ce qui s'y joue chaque jour à son heure, et les heures de qui y prend part. Un habitant
- *  y tient par `{ evenement, tournee }`, sans redire l'heure, ou par `{ evenement }` seul pour en suivre la tournée avec les autres, en file. PUR. */
-import { horaireDeVilleActif, lireLesHorairesDeVille, MINUTES_PER_DAY, type HoraireDeVille } from '../../src/noyau/index';
-import type { AdresseDeVille } from './adresses';
+/** LES ÉVÉNEMENTS D'UNE VILLE (MyEdO/game#7266) : ce qui s'y joue chaque jour à son heure, et qui y prend part. La fiche d'un habitant y tient par `{ id, tournee }`, la sienne, ou par `{ id }` seul pour en suivre la tournée
+ *  avec les autres, en file. PUR. */
+import { dayIndex, MINUTES_PER_DAY, type EvenementTenu, type RefDeTenue } from '../../src/noyau/index';
 
 /** Un événement de tous les jours : son nom, l'adresse où il se tient, ses minutes du jour, de `debut` à `fin` exclue, et la `tournee` d'une ronde, d'un cortège ou d'un jeu. */
-export interface EvenementDeVille { id: string; nom: string; adresse: string; debut: number; fin: number; tournee?: unknown[] }
-
+export interface EvenementDeVille { id: string; nom: string; adresse: string; debut: number; fin: number; tournee?: RefDeTenue[] }
+/** La part qu'un habitant prend à l'événement `id`, et ce qu'il y dit, si ce n'est pas ce qu'il dit d'ordinaire. */
+export interface PartDEvenement { id: string; tournee?: RefDeTenue[]; repliques?: string[] }
 /** Un événement de la ville, tenu en ce moment ou non. */
 export type EvenementEnVue = EvenementDeVille & { enCours: boolean };
 
-/** Ce qu'un habitant fait d'un moment de sa journée : ce qu'il y dit, si ce n'est pas ce qu'il dit d'ordinaire ; `enFile`, il va la tournée de
- *  l'événement dans les pas de ceux qui la vont avant lui. */
-export type Moment = HoraireDeVille & { evenement?: string; repliques?: string[]; enFile?: true };
+/** Lève si l'un des lieux où se tient `id` n'est pas de la ville. */
+export function verifierLesLieux(id: string, refs: readonly RefDeTenue[], connu: (ref: RefDeTenue) => boolean) {
+  const inconnu = refs.find((ref) => !connu(ref));
+  if (inconnu) throw new Error(`Lieu inconnu pour ${id} : ${JSON.stringify(inconnu)}`);
+}
 
-type Adresses = ReadonlyMap<string, Pick<AdresseDeVille, 'arrivee'>>;
-type Evenements = ReadonlyMap<string, EvenementDeVille>;
-
-/** Les événements que sert la ville, par leur id ; lève ce qu'ils ont d'invalide. */
-export function lireLesEvenements(bruts: readonly EvenementDeVille[], adresses: Adresses): Evenements {
-  const lus = new Map<string, EvenementDeVille>();
+/** Les événements que sert la ville, et ceux de ses `fiches` qui y prennent part ; lève ce qu'ils ont d'invalide. */
+export function lireLesEvenements(bruts: readonly EvenementDeVille[], fiches: readonly { id: string; evenements?: PartDEvenement[] }[], connu: (ref: RefDeTenue) => boolean): (EvenementDeVille & EvenementTenu)[] {
+  const parts = new Map(bruts.map(({ id }) => [id, new Map<string, readonly RefDeTenue[] | undefined>()]));
+  const estUneMinute = (m: number, max: number) => Number.isInteger(m) && m >= 0 && m <= max;
+  if (parts.size !== bruts.length) throw new Error('Événement servi deux fois.');
   for (const e of bruts) {
-    if (!e.id || !e.nom || lus.has(e.id) || !adresses.has(e.adresse)) throw new Error('Événement invalide : ' + JSON.stringify(e));
-    lireLesHorairesDeVille(e.id, [{ debut: e.debut, fin: e.fin, tournee: e.tournee ?? [e.adresse] }], adresses);
-    lus.set(e.id, e);
+    if (!e.id || !e.nom || !estUneMinute(e.debut, MINUTES_PER_DAY - 1) || !estUneMinute(e.fin, MINUTES_PER_DAY) || e.debut === e.fin) throw new Error('Événement invalide : ' + JSON.stringify(e));
+    verifierLesLieux(e.id, [{ adresse: e.adresse }, ...e.tournee ?? []], connu);
   }
-  return lus;
-}
-
-export const seTient = ({ debut, fin }: EvenementDeVille, minute: number): boolean => horaireDeVilleActif([{ debut, fin, tournee: [] }], minute) !== undefined;
-
-/** L'horaire `brut` de `id`, aux heures de l'événement qu'il nomme. */
-export function auxHeuresDe(id: string, brut: unknown, evenements: Evenements): unknown {
-  const { evenement, ...reste } = (brut ?? {}) as { evenement?: string };
-  if (evenement === undefined) return brut;
-  const nomme = evenements.get(evenement);
-  if (!nomme || 'debut' in reste || 'fin' in reste) throw new Error(`Événement invalide pour ${id} : ${evenement}`);
-  return { ...('tournee' in reste ? {} : { tournee: nomme.tournee }), ...reste, debut: nomme.debut, fin: nomme.fin };
-}
-
-/** Les moments de l'habitant `id`, chacun à son rang de `horaires`. */
-export function lireLesMoments(id: string, horaires: unknown, adresses: Adresses, evenements: Evenements): Moment[] {
-  if (!Array.isArray(horaires) || !horaires.length) throw new Error('Horaires absents pour ' + id);
-  return horaires.map((brut: Pick<Moment, 'evenement'> & { repliques?: unknown } | null): Moment => {
-    const [horaire] = lireLesHorairesDeVille(id, [auxHeuresDe(id, brut, evenements)], adresses), { evenement, repliques } = brut!, enFile = !('tournee' in brut!);
-    if (repliques !== undefined && (!Array.isArray(repliques) || !repliques.length || repliques.some((r) => typeof r !== 'string' || !r))) throw new Error('Répliques invalides pour ' + id);
-    return { ...horaire, ...(evenement !== undefined && { evenement }), ...(enFile && { enFile }), ...(repliques !== undefined && { repliques: repliques as string[] }) };
-  });
-}
-
-/** La journée de `id`, ses `moments` dans l'ordre du jour : un événement y prend la place de ses occupations ordinaires. Lève ceux qui se disputent une même heure. */
-export function journeeDe(id: string, moments: readonly Moment[]): Moment[] {
-  const minutes = Array.from<Moment | undefined>({ length: MINUTES_PER_DAY });
-  for (const e of [false, true]) for (const moment of moments) {
-    if ((moment.evenement !== undefined) !== e) continue;
-    const duree = (moment.fin - moment.debut + MINUTES_PER_DAY) % MINUTES_PER_DAY || MINUTES_PER_DAY;
-    for (let i = 0; i < duree; i++) {
-      const m = (moment.debut + i) % MINUTES_PER_DAY, pris = minutes[m];
-      if (pris && (pris.evenement !== undefined) === e) throw new Error('Créneaux superposés pour ' + id);
-      minutes[m] = moment;
+  for (const { id, evenements = [] } of fiches) {
+    for (const { id: evenement, tournee, repliques } of evenements) {
+      const gens = parts.get(evenement);
+      if (!gens || tournee?.length === 0 || repliques?.length === 0) throw new Error(`Événement invalide pour ${id} : ${evenement}`);
+      verifierLesLieux(id, tournee ?? [], connu);
+      gens.set(id, tournee);
     }
   }
-  const journee: Moment[] = [];
-  minutes.forEach((moment, m) => {
-    if (moment && moment === minutes[m - 1]) journee[journee.length - 1].fin = m + 1;
-    else if (moment) journee.push({ ...moment, debut: m, fin: m + 1 });
-  });
-  if (journee.length > 1 && minutes[0] && minutes[0] === minutes[MINUTES_PER_DAY - 1]) journee[journee.length - 1].fin = journee.shift()!.fin;
-  return journee;
+  return bruts.map((e) => ({ ...e, gens: parts.get(e.id)! }));
+}
+
+/** `evenement` se tient-il à la `minute`, comptée depuis l'époque ou du jour ? */
+export function seTient({ debut, fin }: Pick<EvenementDeVille, 'debut' | 'fin'>, minute: number): boolean {
+  const m = minute - dayIndex(minute) * MINUTES_PER_DAY;
+  return debut < fin ? m >= debut && m < fin : m >= debut || m < fin;
 }

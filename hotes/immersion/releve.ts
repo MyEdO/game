@@ -14,6 +14,12 @@ export async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Pr
   return (await demanderAuReleve(adresse, signal))?.json();
 }
 
+/** Le fichier compressé `adresse` du relevé, `undefined` quand la ville n'en sert pas. */
+export async function lireAuRelevePlie<T>(adresse: string, signal?: AbortSignal): Promise<T | undefined> {
+  const reponse = await demanderAuReleve(adresse, signal);
+  return reponse && deplier(reponse).json();
+}
+
 /** Le bâti servi par `scripts/web/releves-du-bati.mjs`, un morceau par ligne. */
 export async function lireLeBatiServi(adresse: string, signal: AbortSignal, respirer: () => Promise<void>): Promise<ReleveServi | undefined> {
   const reponse = await demanderAuReleve(adresse, signal);

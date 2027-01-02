@@ -89,7 +89,7 @@ export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[],
 }
 
 /** Apporte `enc` points d'Encombrement de la marchandise `cargo` au fret du lieu `lieu`, en un lot neuf ; refusée
- *  (`refusDuFretApporte`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
+ *  (`refusAuLieu`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
 export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number, lieu: IdDeLieu | undefined): EntreeDuJournal[] {
   if (lieu === undefined || enc < 1) return [];
   const lot: CargoLot = { uid: get().forgerUnId('it'), cargoId: cargo, enc, basePriceGold: 0 };
@@ -106,8 +106,8 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number, compagni
   return [{ sorte: 'ravitaillementEchange', lieu: nomDuLieu(get().worldMap, lieu), n }];
 }
 
-/** Le refus d'une op qui apporte du fret au lieu `lieu`, absent de la carte, ou à aucun. */
-export const refusDuFretApporte = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu | undefined): RaisonDuRefus | null =>
+/** Le refus d'une op jouée au lieu `lieu` (un apport de fret, le changement d'un habitant), absent de la carte, ou à aucun. */
+export const refusAuLieu = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu | undefined): RaisonDuRefus | null =>
   (lieu === undefined ? { motif: 'horsDesLieux' } : refusDuNoeud(s, { lieu }));
 
 /** Le refus d'une op au lieu de `compagnie`, qui y échange du ravitaillement (`echangerDuRavitaillement`) ou y pose un état (`peserSurLeLieu`, `jungleQuiAvance`,

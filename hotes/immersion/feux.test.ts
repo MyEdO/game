@@ -22,6 +22,11 @@ describe('les feux autour de l’œil', () => {
     expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.part)).toEqual([1, 0.4]);
   });
 
+  it('une lanterne que nul n’allume laisse la rue à la suivante', () => {
+    const feux = [{ ...feu(2, false), brule: () => false }, { ...feu(5, false), brule: () => true }];
+    expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.feu.place.x)).toEqual([5]);
+  });
+
   it('dehors, passent les fenêtres à tout étage, après la lanterne qui pend plus loin dans la rue', () => {
     const feux = [feu(3, true, 5, 3.5), feu(5, false)];
     expect(feuxUtiles(feux, oeil, 0, false, 1).map((f) => f.feu.place.x)).toEqual([5, 3]);

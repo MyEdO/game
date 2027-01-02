@@ -11,7 +11,7 @@ import { t } from '../i18n';
 /** La banque de noms d'usage de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
  *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 06 l.305-363 ;
  *  NADJ 51 l.55-72 ; ADE II 08 l.224-281 ; TOS 41 l.9-28 */
-function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
+export function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
   reservoirs: readonly (readonly string[])[];
   nomAuxRangs: (rangs: readonly number[]) => string;
 } | null {

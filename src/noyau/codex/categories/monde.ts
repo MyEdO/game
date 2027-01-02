@@ -84,7 +84,6 @@ import { libelleDuChamp } from '../editFields';
 import { file as fichierTerrains } from '../../../data/schemas/defs/scene/terrains';
 import { terrainStopsOrdonnes } from '../../monde/terrain';
 import { buildingAnchorSchema, file as fichierBatiments } from '../../../data/schemas/defs/lieux/buildings';
-import { file as fichierGroupesDePlace } from '../../../data/schemas/defs/scene/groupes-de-place';
 import { genreDeMaisonSchema } from '../../../data/schemas/grammaire/bati';
 import { architectureSchema, file as fichierModelesDeBatiment, palierSchema } from '../../../data/schemas/defs/scene/modeles-de-batiment';
 import { file as fichierMetiersDeMaison } from '../../../data/schemas/defs/scene/metiers-de-maison';
@@ -516,17 +515,6 @@ export const CATEGORIES_MONDE = {
               : null,
           ),
         ),
-      }, cat));
-    },
-  },
-  groupesDePlace: {
-    label: 'codex.fiche.groupesDePlace', genre: 'codex.genre.groupesDePlace', group: 'monde',
-    // Les maisons devant lesquelles il se tient, et ses décors. MyEdO/game#7949
-    build: (_bibliotheque, cat) => {
-      const nom = (cle: string) => libelleDuChamp(cle, { meta: metaPourFichier(fichierGroupesDePlace) }, cat);
-      return collectionDuCatalogue('groupesDePlace', cat).map((g) => depuisEnveloppe(g, {
-        meta: facts(factNomme(nom('genres'), g.genres?.map((genre) => libelleDeValeur(genreDeMaisonSchema, genre)).join(', '))),
-        sections: () => sections({ title: nom('pieces'), rows: [{ t: 'kv', k: '', v: g.pieces.map((p) => propLabel(p.decor.id, cat)).join(', ') }] }),
       }, cat));
     },
   },

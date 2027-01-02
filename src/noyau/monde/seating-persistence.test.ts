@@ -83,7 +83,7 @@ describe('applyMutation — élagage de l’assise quand le groupe est fourni', 
     const authored = sceneWithAssignments(AUTHORED_NPC_SEAT);
     authored.entities = authored.entities.map((e) => e.id === PROP ? { ...e, decor: { id: table.id } } : e);
     const avecPlace = catalogueDeTest({ ...LIVRE_DES_ASSISES, 'props.json': [table] });
-    const sansPlace = catalogueDeTest({ ...LIVRE_DES_ASSISES, 'props.json': [{ ...table, seatSlots: [] }] });
+    const sansPlace = catalogueDeTest({ ...LIVRE_DES_ASSISES, 'props.json': [{ ...table, places: [] }] });
     expect(applyMutation(authored, undefined, 0, avecPlace).seatAssignments).toEqual(AUTHORED_NPC_SEAT);
     expect(applyMutation(authored, undefined, 0, sansPlace).seatAssignments).toEqual({});
   });

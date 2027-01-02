@@ -118,7 +118,7 @@ export function validatePropCatalog(entries: readonly PropData[], mpt: number): 
       errors.push(`${prop.id}: primitive « emet » sans \`light\` — un foyer sans source n’éclaire rien`);
     if (prop.light && !emettrices.length)
       errors.push(`${prop.id}: \`light\` sur une recette volumique sans primitive « emet » — le foyer d’un volume se DÉCLARE, il ne se devine pas`);
-    for (const slot of prop.seatSlots ?? []) {
+    for (const slot of prop.places ?? []) {
       if (!slot.id.trim()) errors.push(`${prop.id}: slot sans id`);
       else if (slots.has(slot.id)) errors.push(`${prop.id}: slot dupliqué « ${slot.id} »`);
       slots.add(slot.id);

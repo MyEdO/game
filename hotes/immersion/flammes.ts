@@ -22,6 +22,8 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
+import type { Atmosphere } from './atmosphere';
+import { LANTERNES, toutesAllumees } from './lanternes';
 import { ALLUMAGE, enVerre } from './verreDeLanterne';
 
 /** Un foyer où brûle quelque chose : sa place (m), sa largeur, la hauteur `cireM` de la chandelle à poser sous lui, et `feu` (bûches, braises), `flammeche` (mèche), `lampe` (vitres) ou `vapeur` (un brassin chaud). */
@@ -164,15 +166,16 @@ function pointsDesFoyers(foyers: readonly FoyerPose[]) {
   return geometrie;
 }
 
-/** Dessine dans `scene` les flammes des `foyers`. */
-export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
-  const uniforms = { t: { value: 0 }, night: { value: 0 }, hauteur: { value: 1 }, couvre: { value: COUVRE } };
+/** Dessine dans `scene` les flammes des `foyers` ; celles des lanternes du dehors, où `lanternes` les dit allumées. */
+export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[], lanternes: Atmosphere['lanternes'] = { value: toutesAllumees() }) {
+  const uniforms = { t: { value: 0 }, night: { value: 0 }, hauteur: { value: 1 }, couvre: { value: COUVRE }, lanternes };
   const matiere = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms,
     vertexShader: `
       uniform float t,night,hauteur;attribute vec4 forme,teinte;
       varying vec3 flamme;varying float langue,naissance;
       ${ALLUMAGE}
+      ${LANTERNES}
       void main(){
         vec3 p=position;
         float id=forme.x,r=forme.y,k=forme.z;
@@ -201,7 +204,7 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
           langue=3.;naissance=graine+t*.05;flamme=teinte.rgb*.34*smoothstep(0.,.18,vie)*pow(1.-vie,1.5);
         }else if(id<0.){langue=1.;flamme=vec3(1.,.96+.04*sin(graine),.9)*pouls;}
         else flamme=teinte.rgb*(.14+.55*max(night,forme.w))*pouls;
-        float brule=forme.w<0.?allumage(night):1.;
+        float brule=forme.w<0.?allumage(night)*lanterneAllumee(position.xz):1.;
         flamme*=brule;langue*=brule;
         vec4 v=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*(v+vec4(0.,0.,.03,0.));

@@ -81,14 +81,15 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
 import {
   apporterDuFret,
+  refusAuLieu,
   defricher,
   echangerDuRavitaillement,
   jungleQuiAvance,
   poserAuLieu,
   refusDeLEtatDuLieu,
-  refusDuFretApporte,
   lieuDuFret,
 } from './etatsDesLieux';
+import { jouerLOpDHabitant } from './habitantsDeVille';
 import { choixDesDestructions, dechoir, detruireDesStructures, detruireLesEtablissements, ravitaillementEnPlus } from './developpement';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
@@ -142,7 +143,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
   (estOpDeFamille(o, 'tenue') ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
-        : o.op === 'apporterDuFret' ? refusDuFretApporte(s, o.lieu?.id ?? lieuDuFret(s, porteurDuFlow(s, porteurId)?.compagnie))
+        : o.op === 'apporterDuFret' || o.op === 'changerUnHabitant' ? refusAuLieu(s, o.lieu?.id ?? lieuDuFret(s, porteurDuFlow(s, porteurId)?.compagnie))
           : o.op === 'echangerDuRavitaillement' || estOpDeFamille(o, 'lieux') ? refusDeLEtatDuLieu(s, porteurDuFlow(s, porteurId)?.compagnie)
           : estOpDeFamille(o, 'ambitions') ? refusDeLOpDesAmbitions(o, s, porteurId)
             : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
@@ -212,6 +213,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   }
   if (o.op === 'payerEnObjets') return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot(ctx), ctx.cotisation ?? o.portee);
   if (o.op === 'apporterDuFret') return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))), o.lieu?.id ?? lieuDuFret(get(), compagnieDuPorteur(get, ctx)));
+  if (o.op === 'changerUnHabitant') return jouerLOpDHabitant(get, set, o, o.lieu?.id ?? lieuDuFret(get(), compagnieDuPorteur(get, ctx)));
   if (o.op === 'echangerDuRavitaillement') return echangerDuRavitaillement(get, set, o.n, compagnieDuPorteur(get, ctx));
   if (o.op === 'lotsIllicites') return statuerSurLesLotsIllicites(get, set, o, sourceDuLot(ctx));
   if (estOpDeFamille(o, 'lieux')) return jouerLOpDesLieux(get, set, o, ctx);

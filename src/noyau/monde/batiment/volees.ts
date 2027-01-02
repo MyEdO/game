@@ -51,10 +51,14 @@ export interface MaisonADesservir {
   /** Les maisons voisines dont un mur avance dans celle-ci. */
   voisines?: readonly Plein[];
   tournante: boolean;
+  /** Ses volées se serrent près de la porte et l'une contre l'autre : la cage d'une maison que plusieurs foyers se partagent. */
+  serree: boolean;
   /** Les tourelles à gravir depuis le comble, et combien le sont d'une arrivée donnée. */
   tourelles?: { attendues: number; servies: (arrivee: Point, tremies: readonly Point[][]) => number };
 }
 
+/** Ce que coûte un mètre entre le pied d'une volée et celui de la volée du dessous, entre leurs têtes, et, d'une cage serrée, entre la porte et le premier pied. */
+const LOIN_DU_DESSOUS = { pied: 0.35, tete: 0.15 }, LOIN_SERREE = 1.5;
 const LARGEUR_M = 0.85, LARGEUR_D_ECHELLE_M = 0.75;
 /** Les girons (m) essayés dans l'ordre : l'aisé, puis le raide des petites maisons. */
 const GIRONS_M = [0.22, 0.17] as const, GIRONS_D_ECHELLE_M = [0.143, 0.11, 0.06] as const;
@@ -252,7 +256,9 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
       }
       for (const s of souches) cout += genePourLaSouche(s, t.a, t.b);
     }
-    if (precedente) cout += 0.35 * distance(trajet[0], precedente[0]) + 0.15 * distance(trajet[trajet.length - 1], precedente[precedente.length - 1]);
+    const pied = trajet[0], tete = trajet[trajet.length - 1];
+    if (maison.serree) cout += LOIN_SERREE * (precedente ? Math.max(...[pied, tete].map((p) => Math.sqrt(Math.min(...segments(precedente).map(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b)))))) : Math.min(...seuils.map((s) => distance(pied, s.b))));
+    else if (precedente) cout += LOIN_DU_DESSOUS.pied * distance(pied, precedente[0]) + LOIN_DU_DESSOUS.tete * distance(tete, precedente[precedente.length - 1]);
     return -cout;
   }
 

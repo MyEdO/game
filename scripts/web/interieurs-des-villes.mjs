@@ -18,6 +18,8 @@ const FIL = new URL('./fil-des-interieurs.mjs', import.meta.url), FILS = filsDeL
 /** Les données du catalogue que lit le jugement ; le fil refuse qu'il en lise une autre. */
 const DONNEES = ['materials.json', 'props.json', 'semences-de-scene.json', 'trains-de-vie.json', 'metiers-de-maison.json']
 
+const rouge = (nom, dits) => `${nom} :\n${dits.map((dit) => `  - ${dit}`).join('\n')}`
+
 /** Chaque secteur de chaque ville : sa scène, ce qui la borde, et s'il est le plus grand de sa ville. */
 async function secteursAJuger() {
   const { autourDuSecteur, catalogueDuProcessus, lireVille, scenarioDeVille } = await chargerAssets([
@@ -28,8 +30,9 @@ async function secteursAJuger() {
   const secteurs = readdirSync(VILLES).filter((f) => f.endsWith('.json')).sort().flatMap((fichier) => {
     const ville = lireVille(JSON.parse(readFileSync(join(VILLES, fichier), 'utf8')), cat)
     const plusGrand = ville.secteurs.reduce((a, b) => (taille(b) > taille(a) ? b : a))
+    let n = 0
     return ville.secteurs.map((secteur) => {
-      let n = 0
+      n = 0
       const { scene } = scenarioDeVille(ville, secteur.id).construire(() => `e${n++}`, cat)
       return { nom: `${fichier}, ${secteur.id}`, taille: taille(secteur), grand: secteur === plusGrand, interieurs: { scene, autour: autourDuSecteur(ville, secteur.id, cat) } }
     })
@@ -37,8 +40,7 @@ async function secteursAJuger() {
   return { secteurs, donnees: tableTotale(DONNEES, (f) => cat[f]) }
 }
 
-const { secteurs, donnees } = await secteursAJuger()
-const rouges = []
+const { secteurs, donnees } = await secteursAJuger(), rouges = []
 const refaits = await avecLePaquet('src/scenes/villes/interieurs.ts', CACHE, async (paquet, empreinte) => {
   oublierLesAnciens(CACHE, empreinte)
   const commun = JSON.stringify(donnees) + readFileSync(FIL, 'utf8')
@@ -47,7 +49,7 @@ const refaits = await avecLePaquet('src/scenes/villes/interieurs.ts', CACHE, asy
   await repartir({
     module: FIL, nombre: FILS.nombre, options: { workerData: { paquet: pathToFileURL(paquet).href, donnees }, resourceLimits: FILS.resourceLimits }, taches,
     recevoir: ({ nom, garde }, dits) => {
-      if (dits.length) rouges.push(`${nom} :\n${dits.map((dit) => `  - ${dit}`).join('\n')}`)
+      if (dits.length) rouges.push(rouge(nom, dits))
       else writeFileSync(garde, '')
     },
   })

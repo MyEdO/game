@@ -1,7 +1,7 @@
 // Une page de visite 3D construite, rangée en quelques dizaines de sacs qu'un Artifact accepte : au plus `SAC_MO` par sac, nommé de
 // son contenu, pour qu'une mise à jour n'envoie que les sacs changés. `sac.js`, lu avant la page, rend chaque
 // fichier depuis son sac, lu par blocs quand le serveur le permet. MyEdO/game#7949
-// Tout s'y comprime en LZMA (`xz` requis), que `lzma.js` déplie, sauf le bâti de l'ouverture, qui garde la compression que le navigateur
+// Tout s'y comprime en LZMA (`xz` requis), que `lzma.js` déplie, sauf le bâti de l'ouverture et les gens, qui gardent la compression que le navigateur
 // déplie seul ; les modèles y perdent les décimales que l'œil ne voit pas.
 // Une image déposée en pièce de l'Artifact (`upload_asset`) ne pèse plus dans sa version : `<images>`, un JSON de leur adresse par empreinte
 // sha256 (ce que rend `list_assets`), dit celles qui le sont ; les autres vont aux sacs.
@@ -82,7 +82,7 @@ async function comprimer(page, chemins, telsQuels) {
 const fichiersDe = (dossier) => readdirSync(dossier, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile()).map((f) => relative(dossier, join(f.parentPath, f.name)).split(sep).join('/')).sort()
 
-/** Les fichiers à ensacher, ceux qui se lisent ensemble côte à côte, et ceux du bâti que l'ouverture lit : l'ouverture d'un téléphone,
+/** Les fichiers à ensacher, ceux qui se lisent ensemble côte à côte, et ceux du bâti et des gens que l'ouverture lit : l'ouverture d'un téléphone,
  *  dessins de loin compris, ce que la page lit au besoin, les décors que la ville ne pose pas, puis ceux de près, des plus proches du départ aux plus lointains. */
 function rangerLesFichiers(page, chemins, scenario) {
   const reste = new Set(chemins), suite = [[], [], [], []]
@@ -112,7 +112,7 @@ function rangerLesFichiers(page, chemins, scenario) {
     reste.delete(chemin)
     suite[3].push(chemin)
   }
-  return { groupes: [[...reste, ...suite[0]], suite[3], suite[2], suite[1]], ouverture: new Set([...suite[0], ...chemins.filter((c) => c.endsWith('releve/bati.bin'))]) }
+  return { groupes: [[...reste, ...suite[0]], suite[3], suite[2], suite[1]], ouverture: new Set([...suite[0], ...chemins.filter((c) => /releve\/(?:bati|gens)\.bin$/.test(c))]) }
 }
 
 /** Dépose sous `sortie` la page `page`, ses données en sacs, ses images à leurs adresses `deposees`. Rend le nombre de sacs, le poids de tout, en octets, le nombre de fichiers laissés dehors, et la place qui reste. */

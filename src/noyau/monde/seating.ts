@@ -2,7 +2,7 @@
  * ASSISE — source UNIQUE de la résolution et de la mutation des places assises d'une Scène.
  *
  * Le catalogue de décor (`props.json`) déclare les places d'un TYPE de meuble dans son repère local
- * (`PropSeatSlot`) ; une Scène déclare QUI les occupe (`Scene.seatAssignments`). Ce module fait le
+ * (`PropPlace`), dont ce module ne lit que celles où l'on s'assoit (usage `asseoir`) ; une Scène déclare QUI les occupe (`Scene.seatAssignments`). Ce module fait le
  * pont, et lui seul : la persistance, l'interaction, l'éditeur et `MapSpec` le CONSOMMENT.
  * PUR — aucune écriture de store, aucun rendu, aucune caméra.
  *
@@ -131,6 +131,7 @@ function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
     // celle de la géométrie et du foyer d'une lampe, jamais du coin NO : au-delà d'un meuble 1×1, une
     // place ancrée sur le coin se décale d'une demi-case par axe étendu et le corps assis quitte sa chaise dessinée.
     for (const place of placesLocalesDuProp(prop, ent, mpt, ent.calage)) {
+      if (place.slot.usage !== 'asseoir') continue;
       const siege = scene.deplacement === 'libre' ? place.ancre : place.siege;
       out.push({
         propId: ent.id,
@@ -250,7 +251,7 @@ export function seatSlotsOf(scene: Scene, propId: string, cat: Catalogue = catal
  * placement d'un PNJ authoré assis, et la validation de document — un tabouret non activé
  * porte toujours ses places, et un PNJ authoré peut y être assis.
  *
- * L'assise est la SEULE capacité qui vive sur le TYPE (`PropData.seatSlots`), donc la seule qu'un
+ * L'assise est la SEULE capacité qui vive sur le TYPE (`PropData.places`, usage `asseoir`), donc la seule qu'un
  * opt-in d'instance ait à ouvrir (verbatim utilisateur 2026-09-09 : « on doit pouvoir s'assoire sur
  * une chaise si dans l'éditeur on l'active »).
  */

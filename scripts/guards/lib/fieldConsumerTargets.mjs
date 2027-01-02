@@ -17,7 +17,7 @@ import { shipCrewHitSchema, shipCritEntrySchema } from '../../../src/data/schema
 import { sequelleDeMonteSchema } from '../../../src/data/schemas/grammaire/tablesDeVoyage'
 import { critEscalationSchema } from '../../../src/data/schemas/defs/combat/criticals'
 import {
-  propVolumeRecipeSchema, propPrimitiveSchema, propSeatSlotSchema, propPoint3Schema, propSize3Schema,
+  propVolumeRecipeSchema, propPrimitiveSchema, propPlaceSchema, propPoint3Schema, propSize3Schema,
 } from '../../../src/data/schemas/defs/scene/props'
 
 const FOYER_DES_CONDITIONS = 'src/data/schemas/grammaire/mecanique/conditions.ts'
@@ -52,7 +52,7 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: shipCritEntrySchema, type: 'ShipCritEntry', home: 'src/data/schemas/catalogue/shipCriticals.ts' },
   { schema: propVolumeRecipeSchema, type: 'PropVolumeRecipe', home: 'src/data/schemas/props.types.ts' },
   { schema: propPrimitiveSchema, type: 'PropPrimitive', home: 'src/data/schemas/props.types.ts' },
-  { schema: propSeatSlotSchema, type: 'PropSeatSlot', home: 'src/data/schemas/props.types.ts' },
+  { schema: propPlaceSchema, type: 'PropPlace', home: 'src/data/schemas/props.types.ts' },
   { schema: propPoint3Schema, type: 'PropPoint3', home: 'src/data/schemas/props.types.ts' },
   { schema: propSize3Schema, type: 'PropSize3', home: 'src/data/schemas/props.types.ts' },
   { schema: critEscalationSchema, type: 'CritEscalation', home: 'src/data/schemas/catalogue/criticals.ts' },

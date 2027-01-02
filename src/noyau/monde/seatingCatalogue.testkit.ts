@@ -15,9 +15,9 @@ const tableRonde: PropData = {
 const tableMurale = {
   ...decorBoiteDeTest('table-murale-2-tabourets', 3, 1),
   solid: true,
-  seatSlots: [
-    { id: 'place-1', anchor: { xM: 1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
-    { id: 'place-2', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+  places: [
+    { id: 'place-1', usage: 'asseoir', anchor: { xM: 1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+    { id: 'place-2', usage: 'asseoir', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
   ],
 } satisfies PropData;
 

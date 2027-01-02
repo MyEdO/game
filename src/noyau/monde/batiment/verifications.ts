@@ -113,6 +113,22 @@ export function seParcourtSansGene(plan: PlanDuBatiment, pleins: Pleins): boolea
   return !atteindre(plan).passages.some(({ foules }, i) => foules.some((foule, n) => foule && !degages[i].foules[n]));
 }
 
+/** Dit si des `neufs`, ajoutés aux `pleins`, laissent atteindre à grands pas toute pièce et tout passage de `plan` qu'on atteint sans eux, sans en réduire un à un recoin. */
+export function parcoursGarde(plan: PlanDuBatiment, pleins: NonNullable<Pleins>): (neufs: NonNullable<Pleins>) => boolean {
+  const toutes = plan.planchers.flatMap((c) => c.pieces.map((p) => p.id));
+  const parcourir = (tous: NonNullable<Pleins>) => { const parcours = parcoursDe(plan, tous), { pieces, passages } = fouler(parcours, () => false, toutes, true).foulees(); return { parcours, pieces, passages }; };
+  let sans: ReturnType<typeof parcourir> | undefined, coins: ReturnType<typeof recoins> | undefined;
+  return (neufs) => {
+    sans ??= parcourir(pleins);
+    const avec = parcourir([...pleins, ...neufs]);
+    if ([...sans.pieces].some((id) => !avec.pieces.has(id)) || sans.passages.some(({ foules }, i) => foules.some((foule, n) => foule && !avec.passages[i].foules[n]))) return false;
+    const neuves = recoins(plan, avec.parcours);
+    if (!neuves.length) return true;
+    const avant = coins ??= recoins(plan, sans.parcours);
+    return neuves.every((r) => avant.some((o) => o.piece === r.piece && o.passage === r.passage));
+  };
+}
+
 /** Le parcours depuis ses départs : `foulees`, ce qu'il a foulé ; `serrer`, sa suite, de nouveaux nœuds cherchés de près. */
 function fouler({ libre, passages, etroits: serres, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean, but: readonly string[], noeuds: boolean) {
   const unNoeud = indexDeBoites(passages.flatMap(({ chaine }) => chaine.map((p, j) => [boiteDe([p], PORTEE_D_UN_NOEUD_M), { chaine, j }] as const)), 1);

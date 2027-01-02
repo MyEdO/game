@@ -29,6 +29,7 @@ import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { hauteurDeChuteSchema } from '../hauteurDeChute';
 import { issueDeDefautSchema } from '../fabrication';
+import { champsDuChangement, META_DU_CHANGEMENT } from './habitant';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { idDeRegionSchema, refDeLieuSchema } from '../lieu';
@@ -579,6 +580,13 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu `lieu` ; absent, celui où se tient la compagnie du porteur
    *  (`EtatDeJeu.fretDesLieux`, `noyau/etatsDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
   apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema, lieu: ref(LIEUX_DU_PROJET).optional() }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, lieu: { label: "lieu", texte: { regime: "technique" } } }),
+  /** `changerUnHabitant` — ce que la partie change, à sa minute, à l'habitant `habitant` d'une ville, par son id, au lieu `lieu` ; absent, celui où se tient la compagnie
+   *  du porteur (`EtatDesPostes.habitants`, `noyau/habitantsDeVille.ts`) ; refusée sans position ; sans effet sur un mort. `poste` : le poste en armes du lieu dont il était ; l'effectif y perd un homme, mort, à remplacer. MyEdO/game#8169 */
+  changerUnHabitant: nommerChamps(z.strictObject({ op: z.literal('changerUnHabitant'), lieu: ref(LIEUX_DU_PROJET).optional(), habitant: z.string().min(1), poste: posteDuLieuSchema.optional(), ...champsDuChangement })
+    .refine((o) => o.fin !== undefined || o.ouvrage !== undefined || o.logis !== undefined, { message: 'changerUnHabitant : nommez ce qui change.' })
+    .refine((o) => o.poste === undefined || o.fin !== undefined, { path: ['poste'], message: 'changerUnHabitant : un poste ne perd que celui qui n’est plus de la ville.' }), {
+    op: { label: "opération" }, lieu: { label: "lieu", texte: { regime: "technique" } }, habitant: { label: "habitant", texte: { regime: "technique" } }, poste: { label: "poste en armes qu’il quitte", hint: "Son effectif y perd un homme" }, ...META_DU_CHANGEMENT,
+  }),
   /** `echangerDuRavitaillement` — `n` (signé, non nul : un import, une vente) ajouté à l'échange de ravitaillement du lieu
    *  où se tient la compagnie du porteur (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */

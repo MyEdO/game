@@ -38,5 +38,7 @@ Tu exécutes une spec précise fournie par l'orchestrateur — tu n'inventes ni 
 - **Tout test NEUF se livre avec sa preuve par MUTATION** : dans ton rendu, le test ROUGE câblage
   débranché (édition temporaire, remise à l'identique À LA MAIN) puis VERT rebranché, avec
   l'empreinte `git hash-object` du fichier muté avant et après.
+  Une mutation par test neuf, sur le plus petit cas qui le fait rougir : jamais une ville, un corpus ni une page
+  construite rejoués pour elle.
 - Ton rendu final = données brutes : fichiers touchés, diff résumé, écarts rencontrés,
   `fichier:ligne` — pas de message poli."""

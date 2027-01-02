@@ -21,9 +21,8 @@
 //   desencombrer                                       les ajouts logés chez un voisin, retirés de toute la ville ;
 //   habiller <secteur> …                               les maisons ordinaires de chaque secteur, habillées selon leur métier ;
 //   niveler <secteur> …                                les toits de biais de chaque secteur, remis de niveau ;
-//   degager <secteur> …                                les décors de chaque secteur pris dans un mur, écartés ;
+//   degager <secteur> …                                les décors de chaque secteur pris dans un mur, écartés, et ceux du pied d'une maison que rien n'y justifie, retirés ;
 //   maconner <secteur> …                               les maisons de pierre de chaque secteur, renforcées ;
-//   garnir <secteur> …                                 les places vides de chaque secteur, garnies ;
 //   devant <maison> …                                  le devant de chaque maison, refait selon son métier ;
 //   planter <sol> <décor> <dehors|dedans|rangs> <pas> <écart>
 //                                                      le décor répété au bord du sol tracé `sol`, ou en rangs dessus, en mètres ;
@@ -106,8 +105,8 @@ function lireLeLot(texte) {
       return { sorte: 'tirer', cle, de: /^#\d+$/.test(de) ? Number(de.slice(1)) : points(de)[0], references, vers };
     }
     if (l === 'desencombrer') return { sorte: 'desencombrer' };
-    const parSecteur = l.match(/^(habiller|maconner|niveler|degager|garnir) +(.+)$/);
-    if (parSecteur) return { sorte: 'garnirLesSecteurs', bouton: parSecteur[1], secteurs: parSecteur[2].split(/ +/) };
+    const parSecteur = l.match(/^(habiller|maconner|niveler|degager) +(.+)$/);
+    if (parSecteur) return { sorte: 'traiterLesSecteurs', bouton: parSecteur[1], secteurs: parSecteur[2].split(/ +/) };
     if (l.startsWith('devant ')) return { sorte: 'refaireLesDevants', maisons: l.split(/ +/).slice(1) };
     if (l.startsWith('planter ')) {
       const [, sol, decor, disposition, pas, ecart] = l.split(/ +/);
@@ -477,7 +476,7 @@ async function principal() {
         }
         continue;
       }
-      if (g.sorte === 'garnirLesSecteurs') {
+      if (g.sorte === 'traiterLesSecteurs') {
         const ouvrir = async (secteur) => {
           await p.locator('[data-secteur-ouvert]').fill(secteur);
           await p.locator('[data-secteur-ouvert]').dispatchEvent('change');

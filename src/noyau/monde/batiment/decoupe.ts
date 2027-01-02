@@ -11,6 +11,7 @@ import type { DecoupeDOffice, TrainDeVie } from './trainsDeVie';
 export type Piece = NonNullable<Batiment['pieces']>[number];
 type Passage = NonNullable<Batiment['passages']>[number];
 type Limite = NonNullable<Batiment['limites']>[number];
+type Local = NonNullable<Batiment['locaux']>[number];
 
 /** La plus petite pièce (m²), et son plus petit côté (m). */
 const AIRE_MINIMALE_M2 = 4.5, COTE_MINIMAL_M = 1.7;
@@ -31,16 +32,18 @@ export const long = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const etendueSelon = (contour: readonly Point[], u: Point) => { const v = contour.map((p) => p.x * u.x + p.y * u.y); return Math.max(...v) - Math.min(...v); };
 const largeurDe = (contour: readonly Point[]) => Math.min(...cotesDe(contour).filter(({ a, b }) => long(a, b) > 0.05).map(({ a, b }) => etendueSelon(contour, { x: (a.y - b.y) / long(a, b), y: (b.x - a.x) / long(a, b) })));
 
-/** Un morceau d'un niveau, et ce qu'il porte de fixe : le bout d'une volée, une porte du dehors. */
-export interface Morceau { contour: Point[]; fixe: boolean; releveM: number; voisins: { vers: Morceau; porte?: Point; marches?: Marches }[] }
+/** Un morceau d'un niveau, et ce qu'il porte de fixe : le bout d'une volée, une porte du dehors ; `commune`, la cage d'une maison partagée, et `local`, le logement où il est. */
+export interface Morceau { contour: Point[]; fixe: boolean; releveM: number; commune?: true; local?: Local; voisins: { vers: Morceau; porte?: Point; marches?: Marches }[] }
 export interface Gene { volees: Point[][]; seuils: Point[]; /** Les portes du dehors plus hautes que l'étage, et de combien. */ hautes: { p: Point; h: number }[]; /** Les autres portes du dehors et bouts de volée. */ basses: { p: Point; h: 0 }[]; /** Où l'on se tient devant elles. */ abords: Point[]; vitres: { a: Point; b: Point }[]; pleins: Point[][] }
 
+/** Sous cet écart (m), deux sommets d'une pièce sont le même coin. */
+const MEME_COIN_M = 0.02;
 /** La coupe de `contour` par la droite qui passe en `p` le long de `v` : ses deux parts, la première à gauche, et la corde qui les sépare. */
 export function couper(contour: readonly Point[], p: Point, v: Point) {
   const loin = 200, [corde, autre] = cordesDuContour(contour, { x: p.x - v.x * loin, y: p.y - v.y * loin }, { x: p.x + v.x * loin, y: p.y + v.y * loin });
   if (!corde || autre) return;
   const au = (t: number): Point => ({ x: p.x + v.x * loin * (2 * t - 1), y: p.y + v.y * loin * (2 * t - 1) });
-  const parts = coupeSelonLEcart(contour, contour.map((q) => (q.y - p.y) * v.x - (q.x - p.x) * v.y));
+  const parts = coupeSelonLEcart(contour, contour.map((q) => (q.y - p.y) * v.x - (q.x - p.x) * v.y)).map((part) => part.filter((q, i) => long(q, part[(i + 1) % part.length]) > MEME_COIN_M));
   return parts.every((q) => q.length >= 3) ? { parts: parts as [Point[], Point[]], a: au(corde[0]), b: au(corde[1]) } : undefined;
 }
 
@@ -90,53 +93,110 @@ function seTraverse(contour: readonly Point[], pleins: readonly (readonly Point[
   return false;
 }
 
-/** Le niveau `c` coupé en morceaux d'environ `visee` m², une porte à chaque coupe. */
-export function decouper(c: PlancherDuPlan, { volees, seuils, abords, hautes, basses, vitres, pleins }: Gene, visee: number, de: () => number): Morceau[] {
-  const morceaux: Morceau[] = [{ contour: c.contour.map((p) => ({ ...p })), fixe: false, releveM: 0, voisins: [] }];
+/** Juge les coupes d'un niveau selon ce que ses cloisons évitent : de la coupe `essai` par une droite le long de `v`, ses parts et sa porte, tirée par `de`, si chaque part, entre ses `portes` déjà percées, reste une pièce où l'on passe. */
+function jugeDesCoupes({ volees, seuils, abords, vitres, pleins }: Gene, de: () => number) {
   const cloisonDegagee = (p: Point, q: Point, portes: readonly Point[]) => {
     const longe = (contour: readonly Point[], m: number) => cotesDe(contour).some((s) => carreDeLEcart(s, { a: p, b: q }) < m ** 2) || dansLeContour(entre(p, q, 0.5), contour);
     return !volees.some((v) => longe(v, JEUX_M.volee)) && !pleins.some((v) => longe(v, 0.05)) && !seuils.some((s) => carreDeLaDistanceAuSegment(s, p, q) < JEUX_M.seuil ** 2) && !portes.some((s) => carreDeLaDistanceAuSegment(s, p, q) < JEUX_M.porte ** 2)
       && !vitres.some((v) => [p, q].some((s) => carreDeLaDistanceAuSegment(s, v.a, v.b) < JEUX_M.vitre ** 2));
   };
+  return ({ parts, a: p, b: q }: NonNullable<ReturnType<typeof couper>>, v: Point, portes: readonly Point[]) => {
+    const l = long(p, q);
+    if (l < PORTE.largeurM + 0.42 || parts.some((r) => aire(r) < AIRE_MINIMALE_M2 || largeurDe(r) < COTE_MINIMAL_M) || !cloisonDegagee(p, q, portes)) return;
+    const marge = PORTE.largeurM / 2 + 0.2, porte = entre(p, q, (marge + (l - 2 * marge) * de()) / l);
+    const large = PORTE.largeurM / 2 / l, bouts = [-large, large].map((t) => ({ x: porte.x + t * (q.x - p.x), y: porte.y + t * (q.y - p.y) }));
+    if (parts.some((r) => ![1, -1].some((s) => bouts.every((o) => dansLeContour({ x: o.x - s * JEUX_M.porte * v.y, y: o.y + s * JEUX_M.porte * v.x }, r))))) return;
+    if ([...volees, ...pleins].some((r) => cotesDe(r).some((s) => carreDeLaDistanceAuSegment(porte, s.a, s.b) < 0.9 ** 2))) return;
+    // Chaque part se traverse d'un seuil à l'autre, la porte neuve comprise.
+    if (parts.some((r) => !seTraverse(r, [...volees, ...pleins], [...abords.filter((s) => dansLeContour(s, r)), ...[...portes.filter((s) => toucheLe(s, r)), porte].map((s) => devantLaPorte(s, r))]))) return;
+    return { parts, porte };
+  };
+}
+/** Ôte du morceau `m`, réduit à `garde`, sa part `otee`, que `porte` joint à lui : un morceau neuf, avec les voisins qui la touchaient. */
+function separer(m: Morceau, garde: Point[], otee: Point[], porte: Point): Morceau {
+  const autre: Morceau = { contour: otee, fixe: false, releveM: 0, voisins: [] };
+  m.contour = garde;
+  const [restent, partent] = [m.voisins.filter((v) => v.porte && toucheLe(v.porte, garde)), m.voisins.filter((v) => !(v.porte && toucheLe(v.porte, garde)))];
+  m.voisins = [...restent, { vers: autre, porte }];
+  autre.voisins = [...partent, { vers: m, porte }];
+  for (const { vers } of partent) for (const v of vers.voisins) if (v.vers === m) v.vers = autre;
+  return autre;
+}
+const niveauEntier = (c: PlancherDuPlan): Morceau => ({ contour: c.contour.map((p) => ({ ...p })), fixe: false, releveM: 0, voisins: [] });
+const portesDe = (m: Morceau) => m.voisins.flatMap((v) => v.porte ?? []);
+
+/** Le niveau `c`, ou ses `morceaux` hors de sa cage, coupés en morceaux d'environ `visee` m², une porte à chaque coupe. */
+export function decouper(c: PlancherDuPlan, gene: Gene, visee: number, de: () => number, morceaux: Morceau[] = [niveauEntier(c)]): Morceau[] {
+  const { volees, seuils, hautes, basses } = gene, juger = jugeDesCoupes(gene, de);
   /** Les portes du dehors et bouts de volée de `contour` qui n'imposent pas la hauteur de sa porte la plus haute. */
   const discordes = (contour: readonly Point[]) => {
     const ici = [...hautes, ...basses].filter(({ p }) => pres(p, contour)), haute = Math.max(...ici.map(({ h }) => h));
     return ici.filter(({ h }) => h < haute).length;
   };
   for (let i = 0; i < morceaux.length;) {
-    const m = morceaux[i], portes = m.voisins.flatMap((v) => v.porte ?? []), discorde = discordes(m.contour);
-    const coupe = !discorde && aire(m.contour) < Math.max(visee * (1.2 + 0.5 * de()), 2 * AIRE_MINIMALE_M2) ? undefined : essayer();
+    const m = morceaux[i], portes = portesDe(m), discorde = discordes(m.contour);
+    const coupe = m.commune || (!discorde && aire(m.contour) < Math.max(visee * (1.2 + 0.5 * de()), 2 * AIRE_MINIMALE_M2)) ? undefined : essayer();
     if (!coupe) { i++; continue; }
-    const { parts: [gauche, droite], porte } = coupe, autre: Morceau = { contour: droite, fixe: false, releveM: 0, voisins: [] };
-    m.contour = gauche;
-    const [restent, partent] = [m.voisins.filter((v) => v.porte && toucheLe(v.porte, gauche)), m.voisins.filter((v) => !(v.porte && toucheLe(v.porte, gauche)))];
-    m.voisins = [...restent, { vers: autre, porte }];
-    autre.voisins = [...partent, { vers: m, porte }];
-    for (const { vers } of partent) for (const v of vers.voisins) if (v.vers === m) v.vers = autre;
-    morceaux.push(autre);
+    morceaux.push(separer(m, ...coupe.parts, coupe.porte));
 
     function essayer() {
       for (let k = 0; k < COUPES_ESSAYEES * (discorde || aire(m.contour) > 2 * visee ? 8 : 1); k++) {
         // Une cloison part d'équerre d'un mur ou le longe, le plus souvent en travers de la pièce.
         const murs = cotesDe(m.contour).filter((s) => long(s.a, s.b) > 1), { a, b } = murs[Math.floor(de() * murs.length)], u = { x: (b.x - a.x) / long(a, b), y: (b.y - a.y) / long(a, b) }, n = { x: -u.y, y: u.x };
         const v = (etendueSelon(m.contour, u) > etendueSelon(m.contour, n)) === de() < 0.85 ? n : u, [g, h] = [m.contour[Math.floor(de() * m.contour.length)], m.contour[Math.floor(de() * m.contour.length)]], essai = couper(m.contour, entre(g, h, 0.25 + 0.5 * de()), v);
-        if (!essai) continue;
-        const { parts, a: p, b: q } = essai, l = long(p, q);
-        if (discorde && parts.some((r) => discordes(r) >= discorde)) continue;
-        if (l < PORTE.largeurM + 0.42 || parts.some((r) => aire(r) < AIRE_MINIMALE_M2 || largeurDe(r) < COTE_MINIMAL_M) || !cloisonDegagee(p, q, portes)) continue;
-        const marge = PORTE.largeurM / 2 + 0.2, porte = entre(p, q, (marge + (l - 2 * marge) * de()) / l);
-        const large = PORTE.largeurM / 2 / l, bouts = [-large, large].map((t) => ({ x: porte.x + t * (q.x - p.x), y: porte.y + t * (q.y - p.y) }));
-        if (parts.some((r) => ![1, -1].some((s) => bouts.every((o) => dansLeContour({ x: o.x - s * JEUX_M.porte * v.y, y: o.y + s * JEUX_M.porte * v.x }, r))))) continue;
-        if ([...volees, ...pleins].some((r) => cotesDe(r).some((s) => carreDeLaDistanceAuSegment(porte, s.a, s.b) < 0.9 ** 2))) continue;
-        // Chaque part se traverse d'un seuil à l'autre, la porte neuve comprise.
-        if (parts.some((r) => !seTraverse(r, [...volees, ...pleins], [...abords.filter((s) => dansLeContour(s, r)), ...[...portes.filter((s) => toucheLe(s, r)), porte].map((s) => devantLaPorte(s, r))]))) continue;
-        return { parts, porte };
+        if (!essai || (discorde && essai.parts.some((r) => discordes(r) >= discorde))) continue;
+        const coupe = juger(essai, v, portes);
+        if (coupe) return coupe;
       }
     }
   }
   for (const m of morceaux) m.fixe = seuils.some((p) => dansLeContour(p, m.contour)) || volees.some((v) => v.some((p) => dansLeContour(p, m.contour)));
   for (const { p, h } of hautes) for (const m of morceaux) if (pres(p, m.contour)) Object.assign(m, { fixe: true, releveM: h });
   return morceaux;
+}
+
+/** Les reculs (m) d'une cloison de cage essayés au-delà de ce qu'elle longe, et les portes essayées dans chacune. */
+const RECULS_DE_CAGE_M = Array.from({ length: 13 }, (_, i) => i * 0.15), PAR_RANG_M = 0.2, PORTES_DE_CAGE = 4;
+/** La cage du niveau `c` et ce qu'elle dessert : la plus petite part d'une coupe qui tient ses volées, ses trémies, ses portes du dehors et leurs abords,
+ *  recoupée tant qu'elle laisse une pièce à un logement qu'elle dessert, ou de quoi en faire un autre, de la moitié de `foyerM2` au moins ; au tirage `rang`, plus large d'autant ; rien si le niveau n'y suffit pas. */
+function encager(c: PlancherDuPlan, gene: Gene, foyerM2: number, rang: number, de: () => number): Morceau[] | undefined {
+  const cage: Morceau = { ...niveauEntier(c), commune: true }, morceaux = [cage], juger = jugeDesCoupes(gene, de);
+  const tenus = [...gene.volees.flat().map((p) => ({ p, m: JEUX_M.volee })), ...gene.seuils.map((p) => ({ p, m: JEUX_M.seuil })), ...gene.abords.map((p) => ({ p, m: RAYON_DE_L_OEIL_M }))];
+  if (gene.hautes.length || !tenus.length) return;
+  for (;;) {
+    const portes = portesDe(cage), coupe = plusPetiteCage(portes);
+    if (!coupe) return portes.length ? morceaux : undefined;
+    morceaux.push(separer(cage, coupe.garde, coupe.otee, coupe.porte));
+  }
+
+  function plusPetiteCage(portes: readonly Point[]) {
+    const centre = cage.contour[0], sens = cotesDe(cage.contour).filter(({ a, b }) => long(a, b) > 1).flatMap(({ a, b }) => { const u = { x: (b.x - a.x) / long(a, b), y: (b.y - a.y) / long(a, b) }; return [u, { x: -u.y, y: u.x }, { x: -u.x, y: -u.y }, { x: u.y, y: -u.x }]; });
+    const essais = sens.filter((n, i) => sens.findIndex((o) => Math.hypot(o.x - n.x, o.y - n.y) < 0.02) === i).flatMap((n) => {
+      const selon = (p: Point) => (p.x - centre.x) * n.x + (p.y - centre.y) * n.y, bord = Math.max(...tenus.map(({ p, m }) => selon(p) + m)) + 0.01, v = { x: -n.y, y: n.x };
+      return RECULS_DE_CAGE_M.flatMap((recul) => {
+        const d = bord + recul + rang * PAR_RANG_M, essai = couper(cage.contour, { x: centre.x + d * n.x, y: centre.y + d * n.y }, v), garde = essai?.parts.find((r) => r.every((p) => selon(p) < d + 0.001)), otee = essai?.parts.find((r) => r !== garde);
+        return essai && garde && otee && aire(otee) >= (portes.some((p) => toucheLe(p, otee)) ? AIRE_MINIMALE_M2 : foyerM2 / 2) ? [{ essai, v, garde, otee }] : [];
+      });
+    }).sort((s, t) => aire(s.garde) - aire(t.garde));
+    for (const { essai, v, garde, otee } of essais) for (let k = 0; k < PORTES_DE_CAGE; k++) {
+      const coupe = juger(essai, v, portes);
+      if (coupe) return { garde, otee, porte: coupe.porte };
+    }
+  }
+}
+
+/** L'étage d'un logement, dit après « Logement ». */
+const ETAGES = ['du rez-de-chaussée', 'du premier', 'du deuxième', 'du troisième', 'du quatrième', 'du cinquième', 'du sixième'];
+/** Donne à chaque suite de `morceaux` jointe par ses portes hors de la cage le logement qu'elle est ; les logements du niveau. */
+function loger(morceaux: readonly Morceau[], niveau: number, libre: (prefixe: string) => string): Local[] {
+  const locaux: Local[] = [];
+  for (const m of morceaux) {
+    if (m.commune || m.local) continue;
+    const local = { id: libre('logement'), label: `Logement ${ETAGES[niveau] ?? `de l’étage ${niveau}`}${locaux.length ? `, ${locaux.length + 1}` : ''}` }, file = [m];
+    locaux.push(local);
+    for (const n of file) if (!n.commune && !n.local) { n.local = local; file.push(...n.voisins.map(({ vers }) => vers)); }
+  }
+  return locaux;
 }
 /** `p` est-il dans `contour`, ou dans le mur qui le borde ? */
 const pres = (p: Point, contour: readonly Point[]) => dansLeContour(p, contour) || cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) < 0.35 ** 2);
@@ -151,8 +211,8 @@ export const toucheLe = (p: Point, contour: readonly Point[]) => cotesDe(contour
 /** Les morceaux d'un niveau dits au bâtiment : une pièce chacun, une porte par cloison, des marches où la pièce en prend. */
 export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planches, sansPorte }: TrainDeVie['decoupe'], libre: (prefixe: string) => string) {
   const de = seedStream(hash32('portes', c.emprise!, c.niveau)), pieces = new Map(morceaux.map((m): [Morceau, Piece] => {
-    const label = m.fixe ? (c.niveau ? 'Palier' : 'Entrée') : aire(m.contour) < 7 ? 'Réduit' : 'Chambre';
-    return [m, { id: libre('piece'), label, niveau: c.niveau, contour: auReleve(m.contour), ...(m.releveM && { releveM: m.releveM }) }];
+    const label = m.commune && c.niveau ? 'Escalier' : m.fixe ? (c.niveau ? 'Palier' : 'Entrée') : aire(m.contour) < 7 ? 'Réduit' : 'Chambre';
+    return [m, { id: libre('piece'), label, niveau: c.niveau, contour: auReleve(m.contour), ...(m.local && { local: { id: m.local.id } }), ...(m.commune && { commune: m.commune }), ...(m.releveM && { releveM: m.releveM }) }];
   }));
   const passages: Passage[] = [], limites: Limite[] = [], vus = new Set<Morceau>();
   for (const m of morceaux) {
@@ -161,8 +221,8 @@ export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planc
       if (vus.has(vers)) continue;
       const ids = [pieces.get(m)!.id, pieces.get(vers)!.id];
       if (porte) {
-        const marches = marchesDeLaPorte(m, vers, porte);
-        passages.push({ type: 'baie', id: libre('baie'), niveau: c.niveau, x: auMillieme(porte.x), z: auMillieme(porte.y), ...PORTE, ...(!marches && de() >= sansPorte && { battant: de() < 0.35 ? 'ouvert' as const : 'ferme' as const }) });
+        const marches = marchesDeLaPorte(m, vers, porte), palier = m.commune || vers.commune;
+        passages.push({ type: 'baie', id: libre('baie'), niveau: c.niveau, x: auMillieme(porte.x), z: auMillieme(porte.y), ...PORTE, ...(!marches && (palier || de() >= sansPorte) && { battant: !palier && de() < 0.35 ? 'ouvert' as const : 'ferme' as const }) });
         if (marches) passages.push({ type: 'volee', id: libre('marches'), niveau: c.niveau, ...auReleveDesMarches(marches) });
         if (de() < planches) limites.push({ forme: 'cloison', entre: ids, matiere: 'worn', epaisseurM: PLANCHES_M });
       } else {
@@ -199,20 +259,34 @@ export function marchesEntre(m: Morceau, n: Morceau, de: () => number): Marches 
 const PIECE_D_OFFICE = 1.5;
 /** Le vide (m) laissé à l'aplomb d'une souche pour l'âtre et sa gaine. */
 const AUTOUR_D_UNE_SOUCHE_M = 0.8;
-/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, à sa découpe et au tirage `essai`, et le sol de son métier. */
-export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, { dallage, ...decoupe }: DecoupeDOffice, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, essai?: number): Batiment {
+/** Les niveaux du `plan` où l'on vit, du rez-de-chaussée au dernier étage plein. */
+export const niveauxHabitables = (plan: PlanDuBatiment) => plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel);
+/** Le sol (m²) d'un foyer dans une maison de ces `niveaux` habitables, si plusieurs s'y partagent ses étages. */
+export const foyerPartage = (niveaux: readonly { contour: readonly Point[] }[], { foyerM2 }: DecoupeDOffice): number | undefined =>
+  (foyerM2 && niveaux.length > 1 && niveaux.reduce((s, c) => s + aire(c.contour), 0) >= 2 * foyerM2 ? foyerM2 : undefined);
+/** Un tirage d'une découpe d'office, `partagee` entre plusieurs foyers ou d'un seul. */
+interface Tirage { rang: number; partagee: boolean }
+/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, à sa `decoupe` et au tirage `tirage`, et le sol de son métier ;
+ *  rien si elle ne se partage pas comme il le demande. */
+export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, decoupe: DecoupeDOffice, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, tirage?: Tirage): Batiment | undefined {
+  const { dallage } = decoupe, foyerM2 = tirage?.partagee ? foyerPartage(niveauxHabitables(plan), decoupe) : undefined;
+  if (tirage?.partagee && !foyerM2) return;
   const conduits = souches.map(({ x, y }) => ({ contour: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => ({ x: x + u * AUTOUR_D_UNE_SOUCHE_M, y: y + v * AUTOUR_D_UNE_SOUCHE_M })), bas: -Infinity, haut: Infinity }));
   const rangs = new Map<string, number>(), libre = (prefixe: string) => { const n = (rangs.get(prefixe) ?? 0) + 1; rangs.set(prefixe, n); return `${prefixe}-${n}`; };
-  if (essai === undefined) return dallage ? { ...b, dallage } : b;
-  const niveaux = plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel).map((c) => {
-    const gene = geneDe(c, plan, { conduits, vitres });
-    return { c, morceaux: gene.hautes.length ? [] : decouper(c, gene, decoupe.aire * PIECE_D_OFFICE, seedStream(hash32('office', c.emprise!, c.niveau, essai))) };
-  });
+  if (!tirage) return dallage ? { ...b, dallage } : b;
+  const niveaux: { c: PlancherDuPlan; morceaux: Morceau[] }[] = [], locaux: Local[] = [];
+  for (const c of niveauxHabitables(plan)) {
+    const gene = geneDe(c, plan, { conduits, vitres }), de = seedStream(hash32('office', c.emprise!, c.niveau, tirage.rang)), cage = foyerM2 && encager(c, gene, foyerM2, tirage.rang, de);
+    if (foyerM2 && !cage) return;
+    const morceaux = gene.hautes.length ? [] : decouper(c, gene, decoupe.aire * PIECE_D_OFFICE, de, cage || undefined);
+    if (cage) locaux.push(...loger(morceaux, c.niveau, libre));
+    niveaux.push({ c, morceaux });
+  }
   // Un niveau d'un seul tenant est une pièce dès qu'un autre se coupe.
   if (niveaux.every(({ morceaux }) => morceaux.length < 2)) return dallage ? { ...b, dallage } : b;
   const dits = niveaux.map(({ c, morceaux }) => decrire(morceaux.length ? morceaux : [{ contour: c.contour, fixe: true, releveM: 0, voisins: [] }], c, decoupe, libre));
   return {
-    ...b, ...(dallage && { dallage }), pieces: [...b.pieces ?? [], ...dits.flatMap((d) => d.pieces)],
+    ...b, ...(dallage && { dallage }), ...(locaux.length && { locaux }), pieces: [...b.pieces ?? [], ...dits.flatMap((d) => d.pieces)],
     passages: [...b.passages ?? [], ...dits.flatMap((d) => d.passages)], limites: [...b.limites ?? [], ...dits.flatMap((d) => d.limites)],
   };
 }

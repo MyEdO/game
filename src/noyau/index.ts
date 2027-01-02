@@ -194,7 +194,18 @@ export {
   preparerLeSocle,
 } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
-export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
+export { lireLesPlacesDeVille, type Assise, type PlaceDeVille } from './monde/ville/placesDeVille';
+export type { HabitantDeVille, MomentTenu, Ou, PointDeVille, RefDeTenue } from './monde/ville/gens';
+export { figurantDe, metierDit } from './monde/ville/figurants';
+export type { LiensDeFiche } from './monde/ville/peupler';
+export type { GensServis } from './monde/ville/publication';
+export { MINUTE_DE_BASCULE } from '../data/schemas/grammaire/journee-type';
+export { ouvrirLaVille, type PlaceTenue, type VilleOuverte } from './monde/ville/villeServie';
+export { aLaPart, type PointDuChemin } from './monde/ville/rues';
+export { tenuA, type EvenementTenu } from './monde/ville/presences';
+export { type LanterneDeVille, lanternesTenues } from './monde/ville/lanternes';
+export { deroulerLaJourneeChangee, type EcartsDHabitants, type JourneeChangee } from './monde/ville/changements';
+export { ecartsDesHabitants } from './habitantsDeVille';
 export {
   capDuGroupe,
   casesDuGroupe,
@@ -387,7 +398,7 @@ export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export { decoupeDOffice } from './monde/batiment/trainsDeVie';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
-export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
 export { rangerLesMeubles } from './edition/rangementDuTrace';
@@ -962,7 +973,6 @@ export { auCoffre } from './coffre';
 export { prixDesExemplaires } from './coursDesBiens';
 export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
-export { garnirLesPlaces } from './edition/placesDuTrace';
 export { mettreLesToitsDeNiveau } from './edition/toitsDeNiveau';
 
 export { expeditionAFinancer } from './expeditionFinancee';

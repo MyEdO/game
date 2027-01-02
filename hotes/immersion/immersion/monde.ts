@@ -3,6 +3,7 @@ import type { Apports, Lieu } from './lieu';
 import { AlwaysDepth, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { CHAMP_DE_L_OEIL, type Respirer, type Servis, type Ville } from './contrat';
 import {
+  type LanterneDeVille,
   type LotDeBati,
   type SourceDeLumiere,
   couronnesDuMonde,
@@ -69,6 +70,9 @@ async function dessinerLesLots({ bassins, porteesM, portees, respirer }: Chantie
   };
 }
 
+/** Le foyer d'un feu du bâti, selon son ton. */
+const FOYER_DU_TON: Readonly<Record<Apports['feux'][number]['ton'], Pick<FoyerPose, 'genre' | 'largeurM'>>> = { flamme: { genre: 'feu', largeurM: 0.5 }, chandelle: { genre: 'flammeche', largeurM: 0.04 }, lanterne: { genre: 'lampe', largeurM: 0.3 } };
+
 /** Monte la scène three du `lieu` : son sol, son volume, ses décors, son bâti, ses barques et ses foyers. */
 export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer, avancer: (part: number) => void, signal: AbortSignal) {
   const {
@@ -127,16 +131,26 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   });
   ensemble.add(ascenseurs.equipages);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
+  const maisonDe = new Map((scene3d.batiments ?? []).flatMap(({ emprises }) => emprises.map((e) => [e, emprises[0]])));
   const feuxDesRues = feuxDuBati.map(({ foyer: [x, y, z], ton }) => sourceDuBati({ ton, foyer: [x - origine.x, y, z - origine.z] }, mpc, cat));
   const placeDuFeu = ({ x, y, hM }: SourceDeLumiere) => new Vector3(x * mpc, hM + altitudeA(x * mpc, y * mpc, hM), y * mpc);
-  const foyers: FoyerPose[] = [
-    ...decors.flatMap((g) => (g.couleurDuFeu ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true, g.couleurDuFeu) : [])),
-    ...decors.flatMap((g) => vapeursPosees(g.racine, g.poses, g.abrite === true)),
-    ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
+  const foyersDesDecors = decors.map((g) => {
+    const poses = g.couleurDuFeu ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true, g.couleurDuFeu) : [];
+    return { poses, lanternes: !g.abrite && poses.some(({ genre }) => genre === 'lampe') ? [...poses.map(({ place }) => place), ...g.poses.map((m) => new Vector3().setFromMatrixPosition(m))] : [] };
+  });
+  /** Les lanternes du dehors : celles des façades, chacune à sa maison, et celles des lampadaires, à la ville. */
+  const lanternes: LanterneDeVille[] = [
+    ...feuxDuBati.flatMap(({ emprise, foyer: [x, , z], ton }) => (ton === 'lanterne' ? [{ x, z, maison: maisonDe.get(emprise) ?? emprise }] : [])),
+    ...foyersDesDecors.flatMap((d) => d.lanternes).map(({ x, z }) => ({ x: x + origine.x, z: z + origine.z })),
   ];
-  const flammes = foyers.length ? [brulerLesFoyers(scene, foyers)] : [];
+  const foyers: FoyerPose[] = [
+    ...foyersDesDecors.flatMap(({ poses: posees }) => posees),
+    ...decors.flatMap((g) => vapeursPosees(g.racine, g.poses, g.abrite === true)),
+    ...feuxDesRues.map((s, i): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...FOYER_DU_TON[feuxDuBati[i].ton] })),
+  ];
+  const flammes = foyers.length ? [brulerLesFoyers(scene, foyers, milieu.atmosphere.lanternes)] : [];
   signal.throwIfAborted();
   avancer(1);
-  return { scene, camera, cellules, mobiles, porteur, ensemble, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, placeDuFeu, foyers, flammes };
+  return { scene, camera, cellules, mobiles, porteur, ensemble, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, lanternes, placeDuFeu, foyers, flammes };
 }
 export type MondeMonte = Awaited<ReturnType<typeof monterLeMonde>>;

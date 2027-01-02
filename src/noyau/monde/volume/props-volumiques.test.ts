@@ -100,21 +100,18 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   });
 
   /**
-   * QUESTION OUVERTE, volontairement NON verrouillée ici : l'assise des sièges AUTONOMES (chaise,
-   * banc, tabouret — #1644) attend son design. Le patron canonique ci-dessous est celui des meubles
-   * ENSEMBLES, qui portent l'assise ET le plan de travail dont les contrats géométriques mesurent
-   * l'écart ; un siège seul n'a rien au-dessus de son assise. Ce contrat dit donc ce que les
-   * ensembles DÉCLARENT, jamais que les autres n'ont pas le droit d'en déclarer — toute recette qui
-   * pose des `seatSlots` tombe d'office sous les contrats géométriques `propsAvecPlaces` plus bas.
+   * Ce contrat dit ce que les meubles ENSEMBLES déclarent : ils portent l'assise ET le plan de travail. Ils tombent
+   * d'office sous le contrat géométrique `propsAvecPlaces` plus bas ; les places de tout meuble, siège seul ou lit
+   * compris, se tiennent par `data/props-integrity.test.ts`.
    */
   it('la table ronde offre quatre places, la table murale deux', () => {
-    expect(entreeDe('props', 'table-ronde-4-tabourets', CAT)!.seatSlots).toEqual([
-      { id: 'place-1', anchor: { xM: 0, yM: 0.96, hM: 0.46 }, facing: 'N', approach: { x: 0, y: 1 } },
-      { id: 'place-2', anchor: { xM: -0.96, yM: 0, hM: 0.46 }, facing: 'E', approach: { x: -1, y: 0 } },
-      { id: 'place-3', anchor: { xM: 0, yM: -0.96, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
-      { id: 'place-4', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
+    expect(entreeDe('props', 'table-ronde-4-tabourets', CAT)!.places).toEqual([
+      { id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0.96, hM: 0.46 }, facing: 'N', approach: { x: 0, y: 1 } },
+      { id: 'place-2', usage: 'asseoir', anchor: { xM: -0.96, yM: 0, hM: 0.46 }, facing: 'E', approach: { x: -1, y: 0 } },
+      { id: 'place-3', usage: 'asseoir', anchor: { xM: 0, yM: -0.96, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+      { id: 'place-4', usage: 'asseoir', anchor: { xM: 0.96, yM: 0, hM: 0.46 }, facing: 'O', approach: { x: 1, y: 0 } },
     ]);
-    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.seatSlots?.map((s) => s.id)).toEqual(['place-1', 'place-2']);
+    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.places?.map((s) => s.id)).toEqual(['place-1', 'place-2']);
   });
 
   /** Ancres FIGÉES de la table murale : la sonde d'implantation de la salle les attend au millimètre.
@@ -123,9 +120,9 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
    *  siège. La diagonale d'avant tenait à l'empreinte 1×1, où les deux sièges tombaient dans la MÊME
    *  case et où deux abords droits n'en auraient fait qu'un. */
   it('la table murale porte ses deux ancres canoniques, caps S et abords droits, une place par case', () => {
-    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.seatSlots).toEqual([
-      { id: 'place-1', anchor: { xM: 1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
-      { id: 'place-2', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+    expect(entreeDe('props', 'table-murale-2-tabourets', CAT)!.places).toEqual([
+      { id: 'place-1', usage: 'asseoir', anchor: { xM: 1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
+      { id: 'place-2', usage: 'asseoir', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
     ]);
     // Une place PAR CASE : deux sièges distincts, donc deux abords distincts, hors de l'empreinte 2×1.
     expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), { facing: CAP_IDENTITE_PROP }, METRES_PAR_CASE)
@@ -134,7 +131,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   });
 
   /**
-   * ASSISE SERVIE PAR SON MEUBLE — pour TOUT décor du catalogue qui offre une place, le corps porte au SOL (aucun
+   * ASSISE SERVIE PAR SON MEUBLE — pour TOUT décor du catalogue à sièges rangés autour d'un corps, le corps porte au SOL (aucun
    * meuble suspendu à un mur qui n'est pas dans sa case) ; la portée du plan de travail se mesure sur les faces
    * cuites, chez l'hôte web. Sans elles, une recette peut déclarer des places qu'aucun corps assis n'atteint.
    */
@@ -158,7 +155,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   // L'exclusion des sièges EST le prédicat : un tabouret n'est pas un obstacle, c'est par lui qu'on
   // s'assoit — sans elle, la table ronde passerait de 1×1 à 2×2 solide et ses quatre abords
   // sauteraient. Le discriminant est STRUCTUREL, jamais un nom de ref (`placeAssiseDe`,
-  // `data/schemas/props.types.ts`) : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui
+  // `data/schemas/props.types.ts`) : la primitive CENTRÉE sur l'ancre d'une seule place ET qui
   // ne monte pas plus haut que cette assise ; un plateau qui survole l'ancre reste du corps.
   /** Demi-empreinte DÉRIVÉE du type à ce cap, en cases — la borne du repère local (1×1 ⇒ 0,5 × 0,5). */
   const demiAuCap = (id: string, facing: Dir4) => {

@@ -46,6 +46,7 @@ import { sujetDeContraction } from '../../engine/disease';
 import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { perdreUnHabitant } from '../habitantsDeVille';
 import { perdreUnHomme } from '../marques';
 import type { VictoryCondition } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -128,7 +129,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
  *  combattant revient en action. Émet aussi `onDeath` UNE fois au passage à la mort (garde `mortNotifiee`), et `onKill`
  *  sur celui qui tue (`deces`) quand ce n'est pas l'auteur de la mise hors de combat : l'achèvement d'un Inconscient
- *  (LDB 85 l.17) ; la mort constatée prend l'heure ; un homme venu d'un poste le quitte (`perdreUnHomme`) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
+ *  (LDB 85 l.17) ; la mort constatée prend l'heure ; un homme venu d'un poste le quitte (`perdreUnHomme`), un personnage de la scène n'est plus de sa ville (`perdreUnHabitant`) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
  *  d'`onKill` sous l'auteur, celles du lien sous l'éprouvé, les autres sous `c`. #5347 */
 function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const lines: EntreeDuJournal[] = [];
@@ -166,6 +167,8 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { ...auteurEnVictime(get, tueur), cause: sortDeLaCause(c.deces) } });
     parActeur.push(...rendreAuxAuteurs(get, set, c));
     if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
+    const { scene } = get();
+    if (scene && !c.summon && scene.entities.some((e) => e.kind === 'personnage' && e.id === c.id)) perdreUnHabitant(get, set, c.id, scene.id);
     parActeur.push(...eprouverLeLien(get, set, c));
   }
   return parActeur;

@@ -9,6 +9,7 @@ import { doublonDeVille, messageDuDoublon } from '../../lib/doublonsDeVille';
 import { nextEntityId } from '../../lib/entityId';
 import { tableTotale } from '../../lib/tableTotale';
 import { buildScene } from '../../noyau/mapSpec';
+import { refusDesCourtines } from '../../noyau/monde/bati/ronde';
 import { lireEmprises } from '../../noyau/monde/bati/tracerEmprise';
 import type { Scene } from '../../noyau/monde/scene';
 import { contourAuNiveau } from '../../noyau/monde/volume/partsDesCases';
@@ -18,7 +19,7 @@ import type { TestScenario } from '../test-scenarios/_shared';
 /** `v` est le rang d'une case parmi `n`. */
 const estUnRang = (v: number, n: number) => Number.isInteger(v) && v >= 0 && v < n;
 
-/** La ville `brut` lue sous le catalogue `cat`, ses ids uniques entre secteurs et son départ dans son plan, ou l'erreur qui
+/** La ville `brut` lue sous le catalogue `cat`, ses ids uniques entre secteurs, son départ dans son plan et chaque courtine tracée, ou l'erreur qui
  *  la refuse. */
 export function lireVille(brut: unknown, cat: Catalogue) {
   const lue = parserSousCatalogue(villeSchema, brut, cat);
@@ -30,6 +31,8 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   if (doublon) throw new Error(messageDuDoublon(doublon));
   const refus = refusDesCourbes(ville.secteurs.flatMap((s) => s.courbesDeNiveau ?? []));
   if (refus) throw new Error(refus);
+  const courtines = refusDesCourtines({ emprises: ville.secteurs.flatMap((s) => s.emprises), origineDuReleve: ville.scene.origineDuReleve, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) });
+  if (courtines.length) throw new Error(courtines.join('\n'));
   return ville;
 }
 

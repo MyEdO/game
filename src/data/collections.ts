@@ -64,6 +64,7 @@ import type * as generateursDef from './schemas/defs/regles/generateurs';
 import type * as methodesDIntrigueDef from './schemas/defs/regles/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/lieux/croissances';
 import type * as affairesDeVilleDef from './schemas/defs/lieux/affaires-de-ville';
+import type * as journeesTypesDef from './schemas/defs/lieux/journees-types';
 import type * as accordsDef from './schemas/defs/lieux/accords';
 import type * as artefactsDef from './schemas/defs/magie/artefacts';
 import type * as astresDef from './schemas/defs/magie/astres';
@@ -128,8 +129,6 @@ import type { MaterialDomain, MatiereDe, RoofMaterialDef, TeinteDObjet } from '.
 import type * as materialsDef from './schemas/defs/scene/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/scene/terrains';
-import groupesDePlaceJson from './groupes-de-place.json';
-import type * as groupesDePlaceDef from './schemas/defs/scene/groupes-de-place';
 import buildingsJson from './buildings.json';
 import modelesDeBatimentJson from './modeles-de-batiment.json';
 import metiersDeMaisonJson from './metiers-de-maison.json';
@@ -180,6 +179,7 @@ import generateursJson from './generateurs.json';
 import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
 import affairesDeVilleJson from './affaires-de-ville.json';
+import journeesTypesJson from './journees-types.json';
 import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
@@ -368,8 +368,6 @@ export const terrains = datasetDe<typeof terrainsDef>(terrainsJson);
 /** Les familles de kit 3D de toit, une par modèle `toit--<famille>` (`kitDeToitSchema`, `kit` d'une couverture). */
 export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
-/** Les décors qui garnissent les places d'une ville (`groupes-de-place.json`, MyEdO/game#7949). */
-export const groupesDePlace = datasetDe<typeof groupesDePlaceDef>(groupesDePlaceJson);
 /** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
 /** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
@@ -561,6 +559,8 @@ export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodes
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
 export const affairesDeVille = datasetDe<typeof affairesDeVilleDef>(affairesDeVilleJson);
+/** Les journées types des habitants d'une ville (`journees-types.json`, MyEdO/game#8168). */
+export const journeesTypes = datasetDe<typeof journeesTypesDef>(journeesTypesJson);
 /** Les accords entre factions (`accords.json`, MyEdO/game#7712). */
 export const accords = datasetDe<typeof accordsDef>(accordsJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */

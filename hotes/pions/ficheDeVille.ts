@@ -9,7 +9,9 @@ type Point = { x: number; z: number };
 /** Une ville et son visiteur : son `carnet` s'il en tient un, sinon tout lui est connu ; `nommer`, le quartier d'un lieu de la carte ; `ici`, sa place. */
 export interface VilleDuGuide {
   adresses: readonly AdresseDeVille[];
+  /** Ceux qui ont une fiche, et les autres gens que le visiteur a rencontrés. */
   habitants: readonly Presence[];
+  inconnus: readonly Presence[];
   evenements: readonly EvenementEnVue[];
   panoramas: readonly Panorama[];
   carnet: CarnetDeVisite | null;
@@ -22,7 +24,8 @@ export const CLES = { adresse: (id: string) => `adresse/${id}`, habitant: (id: s
 
 const ecart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const vue = ({ carnet }: VilleDuGuide, { id }: AdresseDeVille) => !carnet || carnet.adresses.includes(id);
-const rencontres = ({ habitants, carnet }: VilleDuGuide) => habitants.filter(({ fiche }) => !carnet || carnet.habitants.includes(fiche.id));
+const nommes = ({ habitants, carnet }: VilleDuGuide) => habitants.filter(({ fiche }) => !carnet || carnet.habitants.includes(fiche.id));
+const rencontres = (v: VilleDuGuide) => [...nommes(v), ...v.inconnus];
 const aDistance = ({ ici }: VilleDuGuide, p: Point) => (ici ? `à ${Math.round(ecart(ici, p))} m` : null);
 const heure = (minute: number) => `${Math.floor(minute / 60) % 24} h${minute % 60 ? ` ${String(minute % 60).padStart(2, '0')}` : ''}`;
 const proche = ({ adresses }: VilleDuGuide, p: Point) => adresses.reduce<AdresseDeVille | undefined>((a, b) => (!a || ecart(b.arrivee, p) < ecart(a.arrivee, p) ? b : a), undefined);
@@ -36,7 +39,7 @@ export function bilanDuCarnet(v: VilleDuGuide): string {
   if (!v.carnet) return '';
   const compte = (parmi: readonly AdresseDeVille[]) => `${parmi.filter((a) => vue(v, a)).length} sur ${parmi.length}`;
   const lieux = v.adresses.filter((a) => a.numero !== undefined), reperes = v.adresses.filter((a) => a.numero === undefined);
-  return [lieux.length && `Lieux du guide : ${compte(lieux)}`, reperes.length && `Repères : ${compte(reperes)}`, v.habitants.length && `Habitants rencontrés : ${rencontres(v).length} sur ${v.habitants.length}`,
+  return [lieux.length && `Lieux du guide : ${compte(lieux)}`, reperes.length && `Repères : ${compte(reperes)}`, v.habitants.length && `Habitants rencontrés : ${nommes(v).length} sur ${v.habitants.length}${v.inconnus.length ? `, et ${v.inconnus.length} ${v.inconnus.length > 1 ? 'autres' : 'autre'}` : ''}`,
     v.evenements.length && `Événements vus : ${v.evenements.filter((e) => v.carnet!.evenements.includes(e.id)).length} sur ${v.evenements.length}`].filter(Boolean).join(' · ');
 }
 
@@ -60,9 +63,17 @@ export function rubriquesDuGuide(v: VilleDuGuide, onglet: OngletDuGuide, cherche
   return parQuartier.sort((a, b) => aPart(a) - aPart(b));
 }
 
+/** Ce qu'un habitant fait d'une adresse : au titre de sa fiche, et à la ligne de l'adresse. */
+const TITRES: Record<Presence['habitudes'][number]['quoi'], string> = { emploi: 'Ouvrage', taverne: 'Tavernes', temple: 'Temples', marche: 'Marchés', promenade: 'Promenades', jeu: 'Jeux', aumone: 'Aumône' };
+const Y_VIENT: typeof TITRES = { emploi: 'y travaille', taverne: 'y boit et y mange', temple: 'y prie', marche: 'y fait son marché', promenade: 's’y promène', jeu: 'y joue', aumone: 'y mange par charité' };
+
 type Fiche = Omit<FicheDuGuide, 'cle' | 'aller' | 'gestes'>;
 function ficheDAdresse(v: VilleDuGuide, a: AdresseDeVille): Fiche {
-  const passants = rencontres(v).flatMap((h) => h.horaires.filter(({ tournee }) => tournee.some((e) => e.adresse === a.id)).map(({ debut, fin }) => ligneDHabitant(h, `${h.fiche.metier}, de ${heure(debut)} à ${heure(fin)}`)));
+  const siens = new Set(v.evenements.filter((e) => e.adresse === a.id).map(({ id }) => id));
+  const passants = rencontres(v).flatMap((h) => {
+    const quoi = h.habitudes.filter(({ adresses }) => adresses.includes(a.id)).map((habitude) => Y_VIENT[habitude.quoi]), joue = h.fiche.evenements?.some(({ id }) => siens.has(id)) ? ['y prend part à l’événement'] : [];
+    return quoi.length || joue.length ? [ligneDHabitant(h, [h.fiche.metier, ...quoi, ...joue].join(', '))] : [];
+  });
   return {
     titre: a.nom, sousTitre: joindre(a.numero ? `nᵒ ${a.numero}` : null, a.lieu !== undefined && v.nommer(a.lieu) || null, aDistance(v, a.arrivee)),
     dits: [...(v.carnet && !vue(v, a) ? ['Vous n’y êtes pas encore passé.'] : []),
@@ -70,16 +81,14 @@ function ficheDAdresse(v: VilleDuGuide, a: AdresseDeVille): Fiche {
     rubriques: passants.length ? [{ titre: 'On y croise', lignes: passants }] : [],
   };
 }
-function ficheDHabitant(v: VilleDuGuide, { fiche, horaires, ici }: Presence): Fiche {
-  const noms = new Map(v.adresses.map((a) => [a.id, a]));
-  const heures = horaires.map(({ debut, fin, tournee }) => ({
-    titre: `De ${heure(debut)} à ${heure(fin)}`,
-    lignes: [...new Set(tournee.flatMap(({ adresse }) => adresse ?? []))].map((id) => ligneDAdresse(v)(noms.get(id)!)),
-  })).filter(({ lignes }) => lignes.length);
+function ficheDHabitant(v: VilleDuGuide, { fiche, liens, journee, habitudes, ici }: Presence): Fiche {
+  const noms = new Map(v.adresses.map((a) => [a.id, a])), tenus = v.evenements.filter((e) => fiche.evenements?.some(({ id }) => id === e.id));
+  const loge = v.nommer(liens.quartier);
   return {
     titre: fiche.nom, sousTitre: fiche.metier,
-    dits: [ici ? `En ce moment près de : ${nomDeLEndroit(v, ici)}${v.ici ? `, ${aDistance(v, ici)}` : ''}.` : 'N’est pas dans la rue à cette heure.'],
-    rubriques: heures,
+    dits: [`${journee}.`, ...(loge ? [`Loge au quartier : ${loge}.`] : []), ici ? `En ce moment près de : ${nomDeLEndroit(v, ici)}${v.ici ? `, ${aDistance(v, ici)}` : ''}.` : 'N’est pas en ville à cette heure.'],
+    rubriques: [...habitudes.map(({ quoi, adresses }) => ({ titre: TITRES[quoi], lignes: adresses.map((id) => ligneDAdresse(v)(noms.get(id)!)) })),
+      ...(tenus.length ? [{ titre: 'Événements', lignes: tenus.map((e) => ({ ...ligneDAdresse(v)(noms.get(e.adresse)!), precision: `${e.nom}, de ${heure(e.debut)} à ${heure(e.fin)}` })) }] : [])],
   };
 }
 

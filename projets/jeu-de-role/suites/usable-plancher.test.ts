@@ -20,6 +20,9 @@ function scene(entities: SceneEntity[]): Scene {
   return s;
 }
 
+/** Les deux types de meuble dont les places s'offraient avant que l'instance les ouvre. */
+const MEUBLES_A_TABOURETS: ReadonlySet<string> = new Set(['table-ronde-4-tabourets', 'table-murale-2-tabourets']);
+
 describe('PLANCHER — les entités des paquets livrés gardent leur offre', () => {
   const PROJETS = cheminsDesProjetsLivres().filter((rel) => rel.startsWith('projets/jeu-de-role/'));
 
@@ -35,11 +38,11 @@ describe('PLANCHER — les entités des paquets livrés gardent leur offre', () 
       const s = scene((sc.entities ?? []) as SceneEntity[]);
       for (const e of s.entities) {
         // L'offre d'AVANT le lot, telle que la sonde du juge la mesurait : les capacités d'instance,
-        // les gestes authorés, plus les places que le TYPE porte (l'assise était alors une propriété
+        // les gestes authorés, plus les places que le TYPE portait (`MEUBLES_A_TABOURETS` ; l'assise était alors une propriété
         // du TYPE seul). Le rôle `tavernGame` n'en est pas : sa table n'a jamais eu d'exécuteur hors
         // du nœud de dialogue qui la sert (`openTavernGames`, mesuré).
         const avant = !!e.dialogueId || !!e.merchant || !!e.usable?.actions?.length
-          || (e.kind === 'prop' && seatSlotsOf(s, e.id).length > 0);
+          || (!!e.decor && MEUBLES_A_TABOURETS.has(e.decor.id) && seatSlotsOf(s, e.id).length > 0);
         if (!avant) continue;
         offrantes++;
         if (!estUtilisable(s, e)) muettes.push(`${sc.id} › ${e.id}`);

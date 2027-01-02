@@ -36,7 +36,7 @@ import type { Emprise, Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { battantsOuverts } from '../bati/charniere';
 import { pendreLesPortesDuRez, portesDuDedans } from './batir';
-import { dedansDOffice } from './decoupe';
+import { dedansDOffice, foyerPartage } from './decoupe';
 import {
   type BalconDuCorps,
   boutsDeVolee,
@@ -162,8 +162,8 @@ const estDecrit = (b: Batiment) => !!(b.pieces?.length || b.passages?.length);
 
 /** Un passage à moins d'autant (m) d'une emprise ouvre dans son mur. */
 const AU_MUR_M = 0.4;
-/** Les découpes d'office essayées avant de laisser une maison d'un seul tenant. */
-const DECOUPES_D_OFFICE = 9;
+/** Les découpes d'office essayées, d'abord entre plusieurs foyers, puis pour un seul, avant de laisser une maison d'un seul tenant. */
+const DECOUPES_D_OFFICE = [...Array.from({ length: 4 }, (_, rang) => ({ rang, partagee: true })), ...Array.from({ length: 9 }, (_, rang) => ({ rang, partagee: false }))];
 /** Les maisons de `b` dont son plan dit l'escalier : une volée part de leur rez-de-chaussée, ou une baie d'étage les joint à une maison desservie. */
 function desserviesParLePlan({ passages = [] }: Batiment, maisons: readonly Maison[]): ReadonlySet<Maison> {
   const au = ({ x, z: y }: { x: number; z: number }, niveau: number, ecartM: number) => maisons.filter(({ corps }) => corps[niveau] && !corps[niveau].comble
@@ -221,6 +221,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
         } }),
         voisines: avanceesDans(plansDuBati, b.emprises, e.id),
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
+        serree: !nommees.has(e.id) && !!decoupes[e.id] && foyerPartage(niveaux.filter((c) => !c.comble && !c.aCiel), decoupes[e.id]) !== undefined,
       });
       complet = { ...complet, passages: [...complet.passages ?? [], ...passages] };
       if (gondOppose?.gondADroite) delete gondOppose.gondADroite;
@@ -233,8 +234,10 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     const decoupe = nommees.has(b.emprises[0]) ? undefined : decoupes[b.emprises[0]], siennesDuRez = seuils.filter((p) => b.emprises.includes(p.emprise));
     if (decoupe) {
       const genes = { vitres: vitres.get(b.emprises[0]) ?? [], souches: [...souchesDe(b.emprises[0]), ...poses.filter((f) => dansUn(f, corps.map((c) => c.contour)))] }, dUnTenant = { complet, plan };
-      for (let essai = 0; essai <= DECOUPES_D_OFFICE; essai++) {
-        complet = dedansDOffice(dUnTenant.complet, dUnTenant.plan, decoupe, genes, essai < DECOUPES_D_OFFICE ? essai : undefined);
+      for (const tirage of [...DECOUPES_D_OFFICE, undefined]) {
+        const dit = dedansDOffice(dUnTenant.complet, dUnTenant.plan, decoupe, genes, tirage);
+        if (!dit) continue;
+        complet = dit;
         const coupe = planOuRien(() => planDuBatiment(complet, corps, seuils, balcons));
         if (!coupe) continue;
         const pendues = siennesDuRez.map((p) => ({ ...p }));

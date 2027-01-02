@@ -251,7 +251,14 @@ export function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Sce
   return tracees;
 }
 
-/** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
+/** La porte d'office qu'une maison garde de ses `portes` : sur la rue plutôt que sur la cour, puis du mur le plus long, puis du premier. */
+function porteDOfficeGardee<P extends { p: Omit<PorteDuBati, 'id'>; pan: Pan; surLaRue: boolean }>(portes: readonly P[]): P | undefined {
+  return [...portes].sort((a, b) => Number(b.surLaRue) - Number(a.surLaRue)
+    || Math.round(b.pan.longueur * 10) - Math.round(a.pan.longueur * 10) || a.p.cote - b.p.cote)[0];
+}
+
+/** Les portes des maisons : celles qu'on y a tracées, et une seule d'office sur la rue à la maison qui n'en a aucune qui y donne ;
+ *  une maison enclavée s'ouvre chez sa voisine. Les emprises d'un bâtiment sont une seule maison. */
 export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
@@ -299,25 +306,33 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
     if (chevauche < 0) portes.push(p);
     else if (p.seuil && !portes[chevauche].seuil) portes[chevauche] = p;
   }
+  const enBatiment = new Map((scene.batiments ?? []).flatMap((b) => b.emprises.map((id) => [id, b.emprises] as const)));
+  const maisons = new Map(scene.emprises!.filter((e) => pans.has(e.id)).map((e) => {
+    const ids = (enBatiment.get(e.id) ?? [e.id]).filter((id) => pans.has(id));
+    return [ids[0], ids] as const;
+  }));
+  const aveugles = new Map(scene.emprises!.map((e) => [e.id, e.cotesAveugles]));
   const accessibles = new Set<string>();
-  for (const e of scene.emprises!) {
-    const cotes = pans.get(e.id);
-    if (!cotes) continue;
-    if (!entreesTracees.has(e.id) && !cotes.some(({ portes }) => portes.some((p) => surRue(p) && degage(cotes, p)))) {
-      const ajout = cotes.filter((pan) => pan.longueur >= 1.5 && !e.cotesAveugles?.includes(pan.milieu.cote)
-        && !voisins(pan).length && surRue(pan.milieu) && degage(cotes, pan.milieu)
+  for (const ids of maisons.values()) {
+    const cotes = ids.flatMap((id) => pans.get(id)!), libre = (p: Omit<PorteDuBati, 'id'>) => degage(pans.get(p.emprise)!, p);
+    const entrees = cotes.flatMap((pan) => pan.portes.map((p) => ({ p, pan, surLaRue: surRue(p) && libre(p) })));
+    const office = entrees.some(({ p }) => p.seuil?.tracee && surRue(p)) ? undefined : porteDOfficeGardee(entrees.filter(({ p }) => !p.seuil?.tracee));
+    const desservie = ids.some((id) => entreesTracees.has(id)) || entrees.some(({ surLaRue }) => surLaRue);
+    const acces = desservie ? undefined
+      : cotes.filter((pan) => pan.longueur >= 1.5 && !aveugles.get(pan.milieu.emprise)?.includes(pan.milieu.cote)
+        && !voisins(pan).length && surRue(pan.milieu) && libre(pan.milieu)
         && pan.portes.every((p) => Math.hypot(p.x - pan.milieu.x, p.z - pan.milieu.z) > (p.largeur + pan.milieu.largeur) / 2 + 0.2))
         .sort((a, b) => a.portes.length - b.portes.length || b.longueur - a.longueur)[0];
-      if (!ajout) continue;
-      ajout.portes.push(ajout.milieu);
-    }
-    accessibles.add(e.id);
+    for (const pan of cotes) pan.portes = pan.portes.filter((p) => p.seuil?.tracee);
+    if (acces) acces.portes.push(acces.milieu);
+    else if (office) office.pan.portes.push(office.p);
+    if (desservie || acces) for (const id of ids) accessibles.add(id);
   }
   for (;;) {
     const ajoutes: string[] = [];
-    for (const [id, cotes] of pans) {
-      if (accessibles.has(id)) continue;
-      const passages = cotes.filter((pan) => pan.longueur >= 1.5 && degage(cotes, pan.milieu))
+    for (const ids of maisons.values()) {
+      if (accessibles.has(ids[0])) continue;
+      const passages = ids.flatMap((id) => pans.get(id)!).filter((pan) => pan.longueur >= 1.5 && degage(pans.get(pan.milieu.emprise)!, pan.milieu))
         .sort((a, b) => Math.round(b.longueur * 10) - Math.round(a.longueur * 10));
       for (const pan of passages) {
         const autre = murs.find((q) => adosse(pan, q) && accessibles.has(q.milieu.emprise)
@@ -325,7 +340,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
         if (!autre) continue;
         const { emprise, cote } = autre.milieu;
         pan.portes.push({ ...pan.milieu, voisine: { emprise, cote } });
-        ajoutes.push(id);
+        ajoutes.push(...ids);
         break;
       }
     }

@@ -18,7 +18,7 @@
     "id": "tribunal",
     "type": "metiers-de-maison",
     "label": "Tribunal",
-    "dits": "^(tribunal|prétoire|cour de justice)(?!\\p{L})",
+    "dits": "^(tribunal|prétoire|cour de justice)(?!\\p{L})|hôtel de ville",
     "devant": [
       "banc-de-pierre",
       "barre-aux-menottes"
@@ -31,7 +31,8 @@
       "etendard",
       "banc-a-dossier"
     ],
-    "dallage": true
+    "dallage": true,
+    "auLogis": true
   },
   {
     "id": "bains",
@@ -96,6 +97,53 @@
     "train": {
       "id": "grenier"
     }
+  },
+  {
+    "id": "ecurie",
+    "type": "metiers-de-maison",
+    "label": "Écurie",
+    "dits": "écurie|calèche|voitures|montures|charrette|charretier|roulage|atelier du palefrenier",
+    "devant": [
+      "tas-foin",
+      "abreuvoir",
+      "brouette-a-fumier"
+    ],
+    "train": {
+      "id": "ecurie"
+    },
+    "dallage": true
+  },
+  {
+    "id": "remise",
+    "type": "metiers-de-maison",
+    "label": "Remise",
+    "dits": "^(remise|réserve|resserre|appentis|bûcher|abri|hangar|séchoir|cellier|chai|grange|galerie|passage|porche|annexe|dépendance|porte)(?!\\p{L})|^(magasin|dépôt) (du|de la|de l’)(?!\\p{L})",
+    "devant": [
+      "caisse",
+      "tonneau",
+      "tas-de-bois"
+    ],
+    "train": {
+      "id": "remise"
+    }
+  },
+  {
+    "id": "logeur",
+    "type": "metiers-de-maison",
+    "label": "Logeur",
+    "dits": "^pension(?!\\p{L})|(?<!\\p{L})logeu|auberg|(hôte|hoste)llerie",
+    "enseigne": "metier-lit.svg",
+    "devant": [
+      "banc-a-dossier",
+      "tonneau",
+      "jardiniere-de-simples"
+    ],
+    "dedans": [
+      "comptoir-droit",
+      "table-ronde-4-tabourets",
+      "lits-superposes",
+      "tableau-de-cles"
+    ]
   },
   {
     "id": "boutonnier",
@@ -827,24 +875,6 @@
     ]
   },
   {
-    "id": "logeur",
-    "type": "metiers-de-maison",
-    "label": "Logeur",
-    "dits": "loge(u|r)|auberg|hôtel",
-    "enseigne": "metier-lit.svg",
-    "devant": [
-      "banc-a-dossier",
-      "tonneau",
-      "jardiniere-de-simples"
-    ],
-    "dedans": [
-      "comptoir-droit",
-      "table-ronde-4-tabourets",
-      "lits-superposes",
-      "tableau-de-cles"
-    ]
-  },
-  {
     "id": "traiteur",
     "type": "metiers-de-maison",
     "label": "Traiteur",
@@ -866,7 +896,7 @@
     "id": "charcutier",
     "type": "metiers-de-maison",
     "label": "Charcutier",
-    "dits": "bouch|charcut",
+    "dits": "(?<!dé)bouch|charcut",
     "enseigne": "metier-saucisse.svg",
     "devant": [
       "etal-de-charcutier",
@@ -920,7 +950,7 @@
     "id": "epicier",
     "type": "metiers-de-maison",
     "label": "Épicier",
-    "dits": "épic|vinaigr|graineti|huile|poivre|du sel$",
+    "dits": "épic|fruit(ier|erie)|vinaigr|graineti|huile|poivre|du sel$",
     "enseigne": "metier-mortier.svg",
     "devant": [
       "etal-de-primeurs",
@@ -1017,7 +1047,7 @@
     "id": "garde",
     "type": "metiers-de-maison",
     "label": "Corps de garde",
-    "dits": "corps de garde|^(tour|tourelle|quartier|baraquement|guérite|chambrée|courtine)(?!\\p{L})|tour du front|gardes(?!\\p{L})|hallebardiers|arsenal|officiers|arbalétriers|armurerie|poudrière|poste de garde|treuils",
+    "dits": "corps de garde|^(tour|tourelle|quartier|baraquement|guérite|chambrée|courtine)(?!\\p{L})|tour du front|gardes(?!\\p{L})|caserne|régiment|hallebardiers|arsenal|officiers|arbalétriers|armurerie|poudrière|poste de garde|treuils",
     "devant": [
       "banc",
       "tonneau",
@@ -1026,7 +1056,8 @@
     "train": {
       "id": "garde"
     },
-    "dallage": true
+    "dallage": true,
+    "auLogis": true
   },
   {
     "id": "bureau",
@@ -1040,21 +1071,6 @@
     "train": {
       "id": "bureau"
     }
-  },
-  {
-    "id": "ecurie",
-    "type": "metiers-de-maison",
-    "label": "Écurie",
-    "dits": "écurie|calèche|voitures|montures|charrette|charretier|roulage|atelier du palefrenier",
-    "devant": [
-      "tas-foin",
-      "abreuvoir",
-      "brouette-a-fumier"
-    ],
-    "train": {
-      "id": "ecurie"
-    },
-    "dallage": true
   },
   {
     "id": "negociant",
@@ -1076,22 +1092,9 @@
     ]
   },
   {
-    "id": "remise",
-    "type": "metiers-de-maison",
-    "label": "Remise",
-    "dits": "^(remise|réserve|resserre|appentis|bûcher|abri|hangar|séchoir|cellier|chai|grange|galerie|passage|porche|annexe|dépendance|porte)(?!\\p{L})",
-    "devant": [
-      "caisse",
-      "tonneau",
-      "tas-de-bois"
-    ],
-    "train": {
-      "id": "remise"
-    }
-  },
-  {
     "id": "logis",
     "type": "metiers-de-maison",
-    "label": "Logis"
+    "label": "Logis",
+    "domicile": "^(logis|logements?|masure|meublé|taudis|bicoque|étage|demeure|résidence|hôtel|communs|chambres?)(?!\\p{L})|^(maison|pavillon|pignon|aile) (du|de la|de l’|d’une?)(?!\\p{L})"
   }
 ]

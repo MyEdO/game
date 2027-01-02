@@ -5,13 +5,14 @@ import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalo
 import { empriseSchema } from '../../../data/schemas/grammaire/bati';
 import type { Id } from '../../../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { habillerLesMaisons, metierDuNom } from '../../edition/habillageDesMaisons';
+import { habillerLesMaisons } from '../../edition/habillageDesMaisons';
 import { releverLeBati } from '../bati/atelierDuMonde';
 import type { Emprise } from '../scene';
 import { decorsDuBati } from '../volume/passagesDuCorps';
 import { mobilierDOffice } from './mobilierDOffice';
+import { metierDuNom } from './trainsDeVie';
 
-const LIVRES = { choix: ['caisse-de-livres' as const] }, NOM = 'Maison de l’astrologue';
+const LIVRES = { choix: ['caisse-de-livres' as const] }, NOM = 'Astrologue Ottokar';
 const livre = livreDe(cat);
 const augmente = catalogueDeTest({
   ...livre,
@@ -32,7 +33,7 @@ describe('un métier et un train de vie ajoutés au catalogue', () => {
   });
   it('meublent, coupent et dallent la maison', () => {
     const nu = sceneDe(40, [nue()]), scene = { ...nu, emprises: nu.emprises!.map((e) => ({ ...e, batisseur: habillee.batisseur })) }, bati = releverLeBati(scene, decorsDuBati(scene, augmente)), [meublee] = mobilierDOffice(scene, bati, augmente);
-    expect(new Set(meublee.meubles().map((m) => m.prop))).toEqual(new Set(['caisse-de-livres']));
+    expect(new Set(meublee.meubles().map((m) => m.prop))).toEqual(new Set(['caisse-de-livres', 'outils-muraux']));
     expect(bati.batiments[0].dallage).toBe(true);
     expect(bati.batiments[0].pieces!.length).toBeGreaterThan(2);
   });

@@ -744,13 +744,11 @@
      "locaux": [
       {
        "id": "fromagerie",
-       "label": "Fromagerie d’Harzert",
-       "occupant": "Harzert"
+       "label": "Fromagerie d’Harzert"
       },
       {
        "id": "logis-d-harzert",
-       "label": "Logis d’Harzert",
-       "occupant": "Harzert"
+       "label": "Logis d’Harzert"
       },
       {
        "id": "logis-du-deuxieme",

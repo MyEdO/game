@@ -20,7 +20,7 @@ const FICHIERS = {
     { id: 'pont', nom: 'Pont', lieu: 'haut', arrivee: { ...PLACE, z: 190 } },
   ]),
   'ville/panoramas.json': '[{"id":"haut","nom":"Haut"}]',
-  'ville/releve/climat.json': '{"minute":720,"cycleSecondes":360,"temps":"sec"}',
+  'ville/releve/climat.json': '{"jour":68,"minute":720,"cycleSecondes":360,"temps":"sec"}',
   'ville/releve/vehicules.json': '[]',
   'ville/releve/habitants.json': '[]',
   'vues/val-des-aulnes.json': JSON.stringify([{ nom: 'place', regard: 'immersion', case: { x: 14, y: 17 }, lacet: 0, tangage: 0 }]),
@@ -134,18 +134,19 @@ describe('Le groupe dans une ville à pied', () => {
     expect(passages).toEqual(['haut']);
   });
 
-  it.each([[600, 720], [900, 960]])('à la foire de %i à %i, qui y va quitte son travail et le reprend, et le groupe n’y assiste qu’une fois', async (debut, fin) => {
+  it.each([[600, 660], [900, 960]])('à la foire de %i à %i, qui y va quitte son travail et le reprend, et le groupe n’y assiste qu’une fois', async (debut, fin) => {
     const foire = {
       'ville/releve/evenements.json': JSON.stringify([{ id: 'foire', nom: 'La foire', adresse: 'place', debut, fin }]),
+      'ville/releve/places.json': JSON.stringify([{ id: 'atelier', x: PLACE.x, z: 170, lacet: 0 }, { id: 'baraque', x: PLACE.x, z: 160, lacet: 0 }]),
       'ville/releve/habitants.json': JSON.stringify([{
-        id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['Au travail.'],
-        horaires: [{ debut: 360, fin: 1080, tournee: [{ ...PLACE, z: 170 }] }, { evenement: 'foire', tournee: [{ ...PLACE, z: 160 }], repliques: ['À la foire !'] }],
+        id: 'odo', nom: 'Odo', metier: 'Charron', vie: 'charron', quartier: 'val', modele: 'homme', repliques: ['Au travail.'],
+        emploi: { ou: [{ place: 'atelier' }] }, evenements: [{ id: 'foire', tournee: [{ place: 'baraque' }], repliques: ['À la foire !'] }],
       }]),
       'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
       'ville/releve/habitants/homme.glb': habitantArticule(),
     };
-    let minute = debut - 10;
-    const { groupe: g, carnet } = groupe(), climat = () => ({ minute, fx: fxDuLieu({}) });
+    let minute = debut - 2;
+    const { groupe: g, carnet } = groupe(), climat = () => ({ jour: 68, minute, fx: fxDuLieu({}) });
     const v = await visiter(g, foire, climat), odo = () => v.immersion.habitants()[0]?.ici?.z ?? 0;
     await vi.waitFor(() => { v.passer(1); expect(odo()).toBeGreaterThan(166); });
     await vi.waitFor(() => expect(v.dits).toEqual(['Lieu découvert : Place']));
@@ -160,30 +161,36 @@ describe('Le groupe dans une ville à pied', () => {
     await new Promise((r) => setTimeout(r, 900));
     expect([w.dits, carnet().evenements], 'reprise au milieu de la foire').toEqual([[], ['foire']]);
     minute = fin;
-    w.passer(150);
-    expect(w.immersion.habitants()[0].ici!.z, 'de retour au travail').toBeGreaterThan(166);
+    w.passer(3);
+    expect(w.immersion.habitants()[0].ici!.z, 'il s’en va à pied').toBeLessThan(165);
+    minute = fin + 2;
+    w.immersion.reprendre({ x: -5, z: 133, lacet: 0, tangage: 0, hautM: 0 });
+    w.passer(1);
+    expect(w.immersion.habitants()[0].ici!.z, 'de retour au travail dès que le visiteur paraît ailleurs').toBeGreaterThan(169);
     expect(w.immersion.evenements()).toMatchObject([{ enCours: false }]);
   });
 
   it('une ronde va sa tournée en file dans les pas de qui la mène, et se passe de qui n’est plus à son poste', async () => {
     const ronde = {
       'ville/releve/evenements.json': JSON.stringify([{
-        id: 'ronde', nom: 'La ronde', adresse: 'place', debut: 600, fin: 720, tournee: [{ ...PLACE, z: 160 }, { x: -24, z: 156 }, { x: -20, z: 172 }],
+        id: 'ronde', nom: 'La ronde', adresse: 'place', debut: 600, fin: 660, tournee: [{ place: 'nord' }, { place: 'ouest' }, { place: 'sud' }],
       }]),
+      'ville/releve/places.json': JSON.stringify([{ id: 'nord', x: PLACE.x, z: 160, lacet: 0 }, { id: 'ouest', x: -24, z: 156, lacet: 0 }, { id: 'sud', x: -20, z: 172, lacet: 0 }]),
       'ville/releve/habitants.json': JSON.stringify(['ada', 'bo', 'cy', 'dan'].map((id) => ({
-        id, nom: id, metier: 'Garde', modele: 'homme', repliques: ['…'], emploi: { lieu: 'bas', poste: 'guet' }, horaires: [{ evenement: 'ronde' }, { debut: 720, fin: 800, tournee: [{ x: -30, z: 160 }] }],
+        id, nom: id, metier: 'Garde', vie: 'garde', quartier: 'val', modele: 'homme', repliques: ['…'], emploi: { ou: [{ adresse: 'place' }], armes: { lieu: 'bas', poste: 'guet' } }, evenements: [{ id: 'ronde' }],
       }))),
       'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
       'ville/releve/habitants/homme.glb': habitantArticule(),
     };
     let minute = 610, hommes = 4;
-    const v = await visiter(groupe().groupe, ronde, () => ({ minute, fx: fxDuLieu({}) }), (_, rang) => rang < hommes);
+    const v = await visiter(groupe().groupe, ronde, () => ({ jour: 68, minute, fx: fxDuLieu({}) }), (_, rang) => rang < hommes);
     const ou = () => v.immersion.habitants().map((h) => h.ici);
-    await vi.waitFor(() => { v.passer(1); expect(ou().map(Boolean)).toEqual([true, true, true, true]); });
+    await vi.waitFor(() => { v.passer(1); expect(v.immersion.scene.getObjectsByProperty('name', 'habitant')).toHaveLength(4); });
     const file = () => ou().filter((p) => p !== null), ecarts = () => file().slice(1).map((p, i) => Math.hypot(p.x - file()[i].x, p.z - file()[i].z));
     const pas = file().map(() => 0);
     for (let k = 0; k < 400; k++) {
       const avant = file();
+      minute += 0.05;
       v.passer(1);
       file().forEach((p, i) => {
         const d = Math.hypot(p.x - avant[i].x, p.z - avant[i].z);
@@ -194,10 +201,10 @@ describe('Le groupe dans une ville à pied', () => {
     }
     expect(Math.min(...pas), 'tous ont fait leur tournée').toBeGreaterThan(20);
     hommes = 3;
-    v.passer(2);
+    v.passer(4);
     expect(ou().map(Boolean)).toEqual([true, true, true, false]);
-    minute = 720;
+    minute = 670;
     v.passer(400);
-    expect(file().every((p) => Math.hypot(p.x + 30, p.z - 160) < 6), 'la ronde finie, chacun à la suite de sa journée').toBe(true);
+    expect(file().every((p) => Math.hypot(p.x - PLACE.x, p.z - PLACE.z) < 6), 'la ronde finie, chacun à la suite de sa journée').toBe(true);
   });
 });

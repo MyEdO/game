@@ -18,12 +18,12 @@ export interface OptionsAtelier {
   modeleInitial: ModeleDeTrace;
   dossierEnseignes?: string;
   repere: RepereTrace;
-  /** Le fleuve de la ville, que rien ne garnit. */
-  fleuve?: Parameters<OperationsDuTrace['garnirLesPlaces']>[1]['fleuve'];
   fond: ReturnType<typeof fondDuPlan>;
   selection?: string;
   /** La file d'écriture de la ville au dépôt servi ; absente, rien ne s'enregistre. */
   ecriture?: EcritureDeLaVille;
+  /** Un geste fait passer la ville des emprises `avant` à `apres` ; `dire` l'écrit au bandeau. */
+  emprisesChangees?(avant: readonly Emprise[], apres: readonly Emprise[], dire: (texte: string, erreur?: boolean) => void): void;
   voir3d(etat: Etat): void;
   /** Le fichier de la ville telle que l'Atelier la tient. */
   ouvrage(etat: Etat): OuvrageTenu;

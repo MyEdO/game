@@ -67,7 +67,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect((data.scene as { type?: string }).type, 'la scène persistée doit porter son `type`').toBe('scene');
   });
   it('les ids de PLACE sont des rangs (#1680) : un autre vocabulaire est élagué en silence', () => {
-    const places = entreeDe('props', 'table-ronde-4-tabourets', catalogueDuProcessus())!.seatSlots!.map((s) => s.id);
+    const places = entreeDe('props', 'table-ronde-4-tabourets', catalogueDuProcessus())!.places!.map((s) => s.id);
     expect(places).toEqual(['place-1', 'place-2', 'place-3', 'place-4']);
 
     // LE DÉFAUT, mesuré sur le chemin réel : ce que ferait le chargement si la version laissait passer.

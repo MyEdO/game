@@ -17,6 +17,7 @@ import {
   ficheDuPorteur,
   EMPTY_FLOW,
   flowFromEffects,
+  dayIndex,
   fxDuLieu,
   hashSeed,
   intentionDAffectationAuPatron,
@@ -286,7 +287,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     return campagne.prets.filter((p) => !morts.has(p.id));
   };
   let prets: ChefPret[] | undefined;
-  let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
+  let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { jour: number; minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
     jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
   /** La rencontre en attente, aux dés du monde, que personne ne voit : jouée dans un fil de fond de `fond`, avec celles qui la suivent, elle
@@ -334,12 +335,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     lieu: () => lieuDuGroupe(etat())?.id,
     climat() {
       const jeu = etat(), meteo = meteoDuLieu(jeu);
-      const minute = jeu.gameTime % MINUTES_PER_DAY;
+      const jour = dayIndex(jeu.gameTime), minute = jeu.gameTime - jour * MINUTES_PER_DAY;
       if (!ciel || ciel.catalogue !== jeu.catalogue || AXES_DU_CIEL.some((axe) => ciel!.meteo[axe] !== meteo[axe])) {
         const fx = fxDuLieu(meteo, jeu.catalogue);
         const libelle = libelleDuCiel(meteo, jeu.catalogue) || undefined;
-        ciel = { catalogue: jeu.catalogue, meteo, instant: { minute, fx, libelle } };
-      } else if (ciel.instant.minute !== minute) ciel.instant = { ...ciel.instant, minute };
+        ciel = { catalogue: jeu.catalogue, meteo, instant: { jour, minute, fx, libelle } };
+      } else if (ciel.instant.minute !== minute || ciel.instant.jour !== jour) ciel.instant = { ...ciel.instant, jour, minute };
       return ciel.instant;
     },
     /** Pourquoi la partie ne commence pas : le groupe ne se lance pas (`refusDeLancer`), ou une fin perdue de la campagne

@@ -202,6 +202,8 @@ export interface EtatDesPostes {
   readonly complices?: readonly IdDeCompagnie[];
   /** Les réfugiés que sa milice compte, par lieu d'origine, et la minute où il a renvoyé les derniers (`noyau/refugies.ts`). MyEdO/game#7713 */
   readonly refugies?: { readonly origines: Readonly<Partial<Record<IdDeLieu, EffectifDuLieu>>>; readonly renvoi?: number };
+  /** Ce que la partie a changé à ses habitants, par id (`noyau/habitantsDeVille.ts`) ; absent : rien. MyEdO/game#8169 */
+  readonly habitants?: import('./monde/ville/changements').EcartsDHabitants;
 }
 
 /** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient

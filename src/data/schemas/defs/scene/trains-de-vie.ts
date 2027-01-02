@@ -35,6 +35,8 @@ const doc = document(
   famille,
   {
     part: z.number().positive().max(1),
+    parTeteM2: z.number().positive().optional(),
+    foyerM2: z.number().positive().optional(),
     genres: listeCle(nommerChamps(z.strictObject({ genre: genreDeMaisonSchema, devant: refs('prop', { min: 1 }).optional(), paire: ref('prop').optional() })
       .refine((g) => g.devant || !g.paire, { path: ['paire'], error: 'Un logis qui ne tient rien devant sa porte ne l’encadre pas.' }), {
       genre: { label: 'Genre de maison' },
@@ -56,6 +58,8 @@ const doc = document(
   },
   {
     part: { label: 'Part meublée', hint: 'La part du sol d’une pièce que ses meubles couvrent au plus, de 0 à 1' },
+    parTeteM2: { label: 'Sol d’une personne (m²)', hint: 'Combien y vivent s’en déduit ; vide, nul n’y habite' },
+    foyerM2: { label: 'Sol d’un foyer (m²)', hint: 'Une maison à étages qui en tient deux se partage ; vide, elle est à un seul' },
     genres: { label: 'Genres de maison', hint: 'Les maisons qui le suivent, sauf métier contraire' },
     decoupe: { label: 'Découpe en pièces' },
     besoins: { label: 'Meubles', hint: 'Dans l’ordre où ils se posent' },

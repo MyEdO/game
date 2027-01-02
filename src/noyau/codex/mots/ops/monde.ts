@@ -15,6 +15,12 @@ export const MOTS_DU_MONDE = {
     const lot = { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) };
     return o.lieu ? t('codex.op.cargaisonAuLieu.nomme', { ...lot, lieu: lieuEcrit({ lieu: o.lieu }) }) : t('codex.op.cargaisonAuLieu', lot);
   },
+  changerUnHabitant: (o) => t(o.lieu ? 'codex.op.changerUnHabitant.nomme' : 'codex.op.changerUnHabitant', { habitant: o.habitant, lieu: o.lieu ? lieuEcrit({ lieu: o.lieu }) : '', lus: [
+    ...(o.fin ? [t(`codex.op.changerUnHabitant.${o.fin}`)] : []),
+    ...(o.poste ? [t(`codex.op.changerUnHabitant.poste.${o.poste}`)] : []),
+    ...(o.ouvrage ? [t('codex.op.changerUnHabitant.ouvrage', { vie: o.ouvrage.vie })] : []),
+    ...(o.logis ? [t('codex.op.changerUnHabitant.logis')] : []),
+  ].join(', ') }),
   echangerDuRavitaillement: (o) => t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n) }),
   detruireDesStructures: (o, cat) => t(o.substitution === 'unique' ? 'codex.op.destructions.unique' : o.substitution === 'aucune' ? 'codex.op.destructions.aucune' : 'codex.op.destructions', {
     n: o.n, sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),

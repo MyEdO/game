@@ -162,7 +162,8 @@
          ]
         }
        ]
-      }
+      },
+      "metier": "logeur"
      },
      "ajouts": [
       {
@@ -335,7 +336,8 @@
          ]
         }
        ]
-      }
+      },
+      "metier": "charron"
      },
      "ajouts": [
       {
@@ -503,7 +505,8 @@
          ]
         }
        ]
-      }
+      },
+      "metier": "remise"
      },
      "ajouts": [
       {

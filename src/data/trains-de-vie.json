@@ -4,6 +4,8 @@
     "type": "trains-de-vie",
     "label": "Misère",
     "part": 0.34,
+    "parTeteM2": 4.5,
+    "foyerM2": 16,
     "genres": [
       {
         "genre": "taudis"
@@ -152,41 +154,32 @@
     "type": "trains-de-vie",
     "label": "Modeste",
     "part": 0.32,
+    "parTeteM2": 8,
+    "foyerM2": 32,
     "genres": [
       {
         "genre": "quais",
         "devant": [
-          "banc-de-rondin",
-          "tonneau",
-          "tas-de-bois",
-          "rouleau-de-cordage",
-          "seaux-et-balai"
+          "banc-de-rondin"
         ]
       },
       {
         "genre": "artisan",
         "devant": [
           "banc",
-          "tas-de-bois",
-          "tonneau",
-          "seaux-et-balai",
           "jardiniere-de-simples"
         ]
       },
       {
         "genre": "bastion",
         "devant": [
-          "banc",
-          "tonneau",
-          "tas-de-bois",
-          "seaux-et-balai"
+          "banc"
         ]
       },
       {
         "genre": "roc",
         "devant": [
           "banc-de-pierre",
-          "tonneau",
           "jardiniere-de-simples"
         ]
       }
@@ -344,14 +337,15 @@
     "type": "trains-de-vie",
     "label": "Aisance",
     "part": 0.28,
+    "parTeteM2": 14,
+    "foyerM2": 56,
     "genres": [
       {
         "genre": "place",
         "devant": [
           "banc-a-dossier",
           "jardiniere-de-simples",
-          "plante-pot",
-          "tonneau"
+          "plante-pot"
         ]
       },
       {
@@ -359,7 +353,6 @@
         "devant": [
           "banc-a-dossier",
           "jardiniere-de-simples",
-          "caisse",
           "plante-pot"
         ]
       },
@@ -513,6 +506,8 @@
     "type": "trains-de-vie",
     "label": "Logis nain",
     "part": 0.36,
+    "parTeteM2": 8,
+    "foyerM2": 40,
     "genres": [
       {
         "genre": "dawi"
@@ -673,6 +668,7 @@
     "type": "trains-de-vie",
     "label": "Atelier nain",
     "part": 0.34,
+    "parTeteM2": 10,
     "decoupe": {
       "aire": 34,
       "relevees": 0,
@@ -830,6 +826,7 @@
     "type": "trains-de-vie",
     "label": "Corps de garde",
     "part": 0.32,
+    "parTeteM2": 5,
     "decoupe": {
       "aire": 26,
       "relevees": 0,
@@ -1022,6 +1019,7 @@
     "type": "trains-de-vie",
     "label": "Bureau",
     "part": 0.3,
+    "parTeteM2": 25,
     "decoupe": {
       "aire": 22,
       "relevees": 0,
@@ -1167,6 +1165,7 @@
     "type": "trains-de-vie",
     "label": "Dispensaire",
     "part": 0.32,
+    "parTeteM2": 6,
     "decoupe": {
       "aire": 30,
       "relevees": 0,
@@ -1692,6 +1691,7 @@
     "type": "trains-de-vie",
     "label": "Écurie",
     "part": 0.42,
+    "parTeteM2": 30,
     "decoupe": {
       "aire": 60,
       "relevees": 0,

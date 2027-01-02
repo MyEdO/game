@@ -1,8 +1,10 @@
-import { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type InstantDuCiel, type MeteoDuLieu } from '../immersion/immersion';
+import { dayIndex, fxDuLieu, MINUTES_PER_DAY, type Catalogue, type InstantDuCiel, type MeteoDuLieu } from '../immersion/immersion';
 import { esc } from '../kit/kit';
 import { outilDeScene } from '../kit/piecesDeScene';
 
 export interface ClimatInitial {
+  /** Le rang, depuis l'époque, du jour où commence la visite. */
+  jour: number;
   minute: number;
   cycleSecondes: number;
   temps: string;
@@ -16,20 +18,21 @@ const heure = (minute: number) => [Math.floor(minute / 60), Math.floor(minute % 
 export function climatDeVisite(initial: ClimatInitial, catalogue: Catalogue, partie?: ClimatDePartie) {
   const conditions = catalogue['weather.json']?.conditions ?? [];
   const temps = conditions.find((c) => c.id === initial.temps);
-  if (!partie && (!temps || !Number.isInteger(initial.minute) || initial.minute < 0 || initial.minute >= MINUTES_PER_DAY
+  if (!partie && (!temps || !Number.isInteger(initial.jour) || !Number.isInteger(initial.minute) || initial.minute < 0 || initial.minute >= MINUTES_PER_DAY
     || !Number.isFinite(initial.cycleSecondes) || initial.cycleSecondes <= 0)) throw new Error('Climat initial de la visite incorrect.');
   const effets = (condition: typeof temps) => fxDuLieu({ temps: condition?.id as MeteoDuLieu['temps'] }, catalogue);
   const maintenant = () => Number(document.timeline.currentTime ?? performance.now());
-  let instant: ReturnType<ClimatDePartie> = partie?.() ?? { minute: initial.minute, fx: effets(temps) };
-  let debut: number | undefined, origine = instant.minute;
+  let instant: ReturnType<ClimatDePartie> = partie?.() ?? { jour: initial.jour, minute: initial.minute, fx: effets(temps) };
+  /** La minute, depuis l'époque, d'où l'heure est partie à `debut`. */
+  let debut: number | undefined, origine = instant.jour * MINUTES_PER_DAY + instant.minute;
   let afficher: (() => void) | undefined;
 
   function climat(): InstantDuCiel {
     const avant = instant;
     if (partie) instant = partie();
     else if (debut !== undefined) {
-      const minute = (origine + (maintenant() - debut) * MINUTES_PER_DAY / (1000 * initial.cycleSecondes)) % MINUTES_PER_DAY;
-      if (instant.minute !== minute) instant = { ...instant, minute };
+      const absolue = origine + (maintenant() - debut) * MINUTES_PER_DAY / (1000 * initial.cycleSecondes), jour = dayIndex(absolue), minute = absolue - jour * MINUTES_PER_DAY;
+      if (instant.minute !== minute) instant = { ...instant, jour, minute };
     }
     if (Math.floor(avant.minute) !== Math.floor(instant.minute) || avant.libelle !== instant.libelle) afficher?.();
     return instant;
@@ -83,7 +86,7 @@ export function climatDeVisite(initial: ClimatInitial, catalogue: Catalogue, par
     if (partie || !saisie || !curseur || !cycle || !choix) return;
     function fixer(minute: number) {
       if (!Number.isFinite(minute) || minute < 0 || minute >= MINUTES_PER_DAY) return;
-      origine = minute;
+      origine = instant.jour * MINUTES_PER_DAY + minute;
       debut = cycle?.checked ? maintenant() : undefined;
       instant = { ...instant, minute };
       afficher?.();

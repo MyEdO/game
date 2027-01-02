@@ -5,7 +5,7 @@
  * de la scène se dessinent par lots de bâti et instances de modèles. La marche et le survol partagent la caméra,
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
-import { type Jeu, type JeuDuNoyau, MINUTES_PER_DAY, espaceDeLaScene, fxDuLieu, meteoDuLieu } from '../../src/noyau/index';
+import { type Jeu, type JeuDuNoyau, dayIndex, MINUTES_PER_DAY, espaceDeLaScene, fxDuLieu, meteoDuLieu } from '../../src/noyau/index';
 import type { ImmersionMontee, Reglages, Servis, Ville } from './immersion/contrat';
 import { respiration } from './respiration';
 import { lireLeLieu } from './immersion/lieu';
@@ -50,12 +50,12 @@ export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
-export type { Habitant, Modele, Presence, PresenceAuPoste } from './habitants';
-export { gardeRobeDuModele, modelesDesHabitants, verifierHabitant } from './habitants';
-export { auxHeuresDe, lireLesEvenements, type EvenementDeVille, type EvenementEnVue } from './evenements';
+export type { Habitant, Population, Presence, PresenceAuPoste } from './habitants';
+export { gardeRobeDuModele, type Modele, modelesDesHabitants, verifierHabitant } from './habitants/corps';
+export { lireLesEvenements, type EvenementDeVille, type EvenementEnVue } from './evenements';
 export { lireAuReleve } from './releve';
 export type { InstantDuCiel } from './atmosphere';
-export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
+export { dayIndex, fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
 
 type EtatVu = Jeu & Pick<JeuDuNoyau, 'catalogue'>;
 /** Monte une fois l'immersion, une fois tout chargé et l'ombre calculée sur le monde entier. `couper` : l'appareil a repris sa carte graphique. */
@@ -91,7 +91,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
   const im: Immersion = {
     ...lieu, ...monde, racine, reglages, ville, toile, rendu, rendre, respirer, vie, indications: document.createElement('div'),
     taille: new ResizeObserver(() => ajuster(im)), tampon: new Vector2(), jouee: scene3d, espace: espaceDeLaScene(scene3d, cat),
-    instantFixe: { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
+    instantFixe: { jour: dayIndex(etat.gameTime), minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
     demonte: false, discussions: 0, enParole: false, aDessiner: true, temps: 0, cadence: suivreLaCadence(), regardVu: new Matrix4(), oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
@@ -117,7 +117,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     im.ciel?.actualiser(camera, instantDuCiel(im));
     const compiler = (arret: AbortSignal, progression: (part: number) => void) => prechauffer(rendu, scene, ensemble, respirer, progression, arret, optique);
     const progres = (part: number) => avancer(0.7 + 0.3 * part);
-    if (ville && ville.habitants?.length !== 0) {
+    if (ville && ville.population?.habitants.length !== 0) {
       const echec = new AbortController(), arret = AbortSignal.any([signal, echec.signal]);
       const programmes = compiler(arret, (part) => { if (part < 1) progres(part); });
       const regard = (async () => {
@@ -211,7 +211,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
     poserAdresse: (arrivee, emprise, vue) => mener((im) => poserAdresse(im, arrivee, emprise, vue)), survoler: (vue) => mener((im) => survoler(im, vue)),
     plonger: (centre, hauteurM, coupe) => mener((im) => plonger(im, centre, hauteurM, coupe)),
     place: () => place(im), reprendre: (ici) => mener((im) => reprendre(im, ici)),
-    habitants: () => im.habitants?.presences() ?? [], evenements: () => im.habitants?.evenements() ?? [],
+    habitants: () => im.habitants?.presences() ?? [], habitant: (id) => im.habitants?.presence(id), evenements: () => im.habitants?.evenements() ?? [],
     attendre: (pause) => { attentes = Math.max(0, attentes + (pause ? 1 : -1)); attendre(im, pause); },
     converser: (suivante) => { parole = suivante; converser(im, suivante); },
     pousser: (droite, avant) => im.oeil?.pousser(droite, avant),

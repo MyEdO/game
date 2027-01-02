@@ -38,12 +38,12 @@ beforeEach(() => { vie = new AbortController(); });
 afterEach(() => vie.abort());
 
 /** Ouvre la visite de la ville dont `fichiers` sont servis, tout autre fichier absent. */
-async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: string, vue: string, adresse?: string, auPoste?: Visite['auPoste']) {
+async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: string, vue: string, adresse?: string, partie: Pick<Visite, 'auPoste' | 'ecarts'> = {}) {
   page.servir(fichiers);
   const racine = document.createElement('main');
   document.body.append(racine);
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
-  const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, auPoste }, 'aucune', false, vie.signal, false);
+  const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, ...partie }, 'aucune', false, vie.signal, false);
   // L'horloge n'avance que d'une image à l'autre : ce qu'une image fait ne dépend pas de la machine.
   vi.spyOn(performance, 'now').mockImplementation(() => instant);
   const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
@@ -52,6 +52,12 @@ async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: st
     immersion, position, passer,
     /** Une image à l'instant courant : ce qui se charge se pose sans que l'horloge de la ville avance. */
     attendre: () => page.image(instant),
+    /** Met l'horloge de la ville à cette minute du jour. */
+    aLaMinute(minute: number) {
+      const curseur = racine.querySelector<HTMLInputElement>('[aria-label="Minute du jour"]')!;
+      curseur.value = String(minute);
+      curseur.dispatchEvent(new Event('input'));
+    },
     /** S'y rend par le guide. */
     rejoindre(id: string) {
       for (const geste of ['[data-guide]', `[data-choisir="adresse/${id}"]`, '[data-aller]']) racine.querySelector<HTMLElement>(geste)!.click();
@@ -80,7 +86,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     'ville/ville.json': lire('src/scenes/villes/val-des-aulnes.json'),
     'ville/adresses.json': JSON.stringify(lieux),
     'ville/panoramas.json': '[{"id":"haut","nom":"Haut"}]',
-    'ville/releve/climat.json': '{"minute":720,"cycleSecondes":360,"temps":"sec"}',
+    'ville/releve/climat.json': '{"jour":68,"minute":600,"cycleSecondes":360,"temps":"sec"}',
     'ville/releve/vehicules.json': '[]',
     'ville/releve/habitants.json': '[]',
     'vues/val-des-aulnes.json': JSON.stringify([
@@ -88,9 +94,11 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
       { nom: 'salle', regard: 'immersion', case: { x: 14, y: 8 }, lacet: 0, tangage: 0, champDeg: 50 },
     ]),
   };
-  const val = (autres: Parameters<typeof page.servir>[0] = {}, adresse?: string, auPoste?: Visite['auPoste']) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse, auPoste);
-  const habitant = (etape: unknown, emploi?: EmploiEnArmes) => ({
-    'ville/releve/habitants.json': JSON.stringify([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], emploi, horaires: [{ debut: 0, fin: 1440, tournee: [etape] }] }]),
+  const val = (autres: Parameters<typeof page.servir>[0] = {}, adresse?: string, partie?: Pick<Visite, 'auPoste' | 'ecarts'>) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse, partie);
+  /** L'habitant qui se tient à cette place, d'un bout à l'autre de la matinée. */
+  const aSaPlace = (place: object, armes?: EmploiEnArmes) => ({
+    'ville/releve/places.json': JSON.stringify([{ id: 'sienne', ...place }]),
+    'ville/releve/habitants.json': JSON.stringify([{ id: 'odo', nom: 'Odo', metier: 'Charron', vie: 'charron', quartier: 'val', modele: 'homme', repliques: ['…'], emploi: { ou: [{ place: 'sienne' }], armes } }]),
     'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
     'ville/releve/habitants/homme.glb': HABITANT,
   });
@@ -142,25 +150,26 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   };
 
   it('signale une posture étrangère au catalogue à la lecture du relevé', async () => {
-    const donnees = habitant(PLACE);
+    const donnees = aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 });
     const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']);
     await val({ ...donnees, 'ville/releve/habitants.json': JSON.stringify([{ ...fiche, posture: 'inconnue' }]) });
     await vi.waitFor(() => expect(console.warn).toHaveBeenCalledWith('Habitants indisponibles.', new Error('Posture invalide pour odo')));
   });
 
+  /** Frida et Odo à leur étal ; entre eux un garde, qu'un tour mène de son guet à la porte à 610, trois mètres plus loin, et qui en revient à 613. */
   async function tourDuGarde(assis: boolean) {
-    const poste = { x: PLACE.x, z: PLACE.z, lacet: -90, poste: true };
-    const donnees = habitant({ ...poste, x: poste.x + 2 });
-    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']);
-    const siege = { ...poste, solM: 4.4, assise: { sur: 'siege', hautM: 0.55 } };
-    const tournee = [{ ...poste, x: poste.x - 3 }, assis ? siege : poste];
-    const garde = { ...fiche, id: 'garde', posture: 'attentive', horaires: [{ debut: 0, fin: 1440, tournee }] };
-    const voisine = { ...fiche, id: 'frida', horaires: [{ debut: 0, fin: 1440, tournee: [{ ...poste, x: poste.x + 3.5 }] }] };
+    const poste = { x: PLACE.x, z: PLACE.z, lacet: -90 }, donnees = aSaPlace({ ...poste, x: poste.x + 2 });
+    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']), places = [
+      ...JSON.parse(donnees['ville/releve/places.json']), { id: 'porte', ...poste, x: poste.x - 3 }, { id: 'guet', ...poste, ...(assis && { solM: 4.4, assise: { sur: 'siege', hautM: 0.55 } }) }, { id: 'etal', ...poste, x: poste.x + 3.5 },
+    ];
+    const ailleurs = (id: string, place: string) => ({ ...fiche, id, emploi: { ou: [{ place }] } });
     const v = await val({
-      ...donnees,
-      'ville/releve/habitants.json': JSON.stringify([fiche, garde, voisine]),
+      ...donnees, 'ville/releve/places.json': JSON.stringify(places),
+      'ville/releve/habitants.json': JSON.stringify([fiche, { ...ailleurs('garde', 'guet'), posture: 'attentive', evenements: [{ id: 'tour', tournee: [{ place: 'porte' }] }] }, ailleurs('frida', 'etal')]),
+      'ville/releve/evenements.json': JSON.stringify([{ id: 'tour', nom: 'Le tour', adresse: 'place', debut: 610, fin: 613 }]),
     }, 'auberge');
     const corps = () => v.immersion.scene.getObjectsByProperty('name', 'habitant');
+    v.aLaMinute(609);
     await vi.waitFor(() => { v.attendre(); expect(corps()).toHaveLength(3); });
     v.passer(4);
     const [attentif, detendu, detendue] = corps().sort((a, b) => a.position.x - b.position.x);
@@ -178,6 +187,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     const flexion = bras.rotation.x, autreFlexion = autreBras.rotation.x;
     const depart = attentif.position.x, initiale = coude.quaternion.clone(), appui = pied.quaternion.toArray();
     expect(bras.rotation.x).toBeLessThan(coude.rotation.x - 0.5);
+    v.aLaMinute(610);
     v.passer(18);
     expect(attentif.position.x).toBeLessThan(depart - 0.3);
     expect(bras.rotation.x).toBeGreaterThan(0.7);
@@ -198,6 +208,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     const depart = attentif.position.clone();
     expect(hanche.rotation.x).toBeLessThan(-1);
     expect(depart.y).toBeGreaterThan(4);
+    v.aLaMinute(610);
     v.passer(16);
     expect(attentif.position.x).toBeLessThan(depart.x - 0.3);
     expect(attentif.position.y).toBeLessThan(1);
@@ -207,13 +218,16 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(attentif.position.x).toBeCloseTo(depart.x - 3);
     expect(attentif.position.y).toBeLessThan(1);
     expect(coude.rotation.x).toBeLessThan(-0.5);
-    v.passer(110);
+    v.aLaMinute(613);
+    v.passer(30);
+    v.aLaMinute(614);
+    v.passer(30);
     expect(attentif.position.distanceTo(depart)).toBeLessThan(0.001);
     expect(hanche.rotation.x).toBeLessThan(-1);
   });
 
   it('l’arrivée s’écarte de l’habitant déjà en place', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), 'auberge');
     await installer(v);
     v.rejoindre('place');
     expect(ecart(v)).toBeGreaterThan(1.4);
@@ -221,19 +235,19 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   it('l’habitant posté à l’étage se tient sur son plancher, au-dessus de la rue', async () => {
-    const v = await val(habitant({ x: -16, z: 137.5, lacet: 0, poste: true, solM: 3.4 }), 'place');
+    const v = await val(aSaPlace({ x: -16, z: 137.5, lacet: 0, solM: 3.4 }), 'place');
     await installer(v);
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
   });
 
   it('l’ouvrier posté sur un échafaudage se tient à la cote de ses planches', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, solM: 4.4 }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0, solM: 4.4 }), 'auberge');
     await installer(v);
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(4.4, 1);
   });
 
   it('l’habitant en selle porte ses hanches au-dessus de sa monture, qui occupe déjà la place', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
     await installer(v);
     const corps = v.immersion.scene.getObjectByName('habitant')!, hanche = corps.getObjectByName('thigh_L')!;
     hanche.updateWorldMatrix(true, false);
@@ -241,8 +255,8 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   it('l’enfant a la tête plus grosse et garde sa hauteur', async () => {
-    const [enfant] = JSON.parse(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true })['ville/releve/habitants.json']);
-    const v = await val({ ...habitant({}), 'ville/releve/habitants.json': JSON.stringify([{ ...enfant, hauteur: 1.2, teteRelative: 1.3 }]) }, 'auberge');
+    const donnees = aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), [enfant] = JSON.parse(donnees['ville/releve/habitants.json']);
+    const v = await val({ ...donnees, 'ville/releve/habitants.json': JSON.stringify([{ ...enfant, hauteur: 1.2, teteRelative: 1.3 }]) }, 'auberge');
     await installer(v);
     const tete = v.immersion.scene.getObjectByName('habitant')!.getObjectByName('head')!;
     tete.updateWorldMatrix(true, false);
@@ -251,27 +265,47 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(1.5 * grossie / 1.3 + 0.3 * grossie).toBeCloseTo(1.2, 5);
   });
 
-  it('l’habitant qui s’installe après l’arrivée laisse sa place au visiteur', async () => {
-    // Sans visiteur, le premier arrêt libre autour de cette étape est à 1,9 m, au cap 0,43 rad.
-    const etape = { x: PLACE.x - 1.9 * Math.sin(0.43), z: PLACE.z + 1.9 * Math.cos(0.43) };
-    const v = await val(habitant(etape), 'place');
+  it('l’habitant laisse sa place au visiteur qui s’y tient, et la reprend quand il s’en va', async () => {
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), 'place');
     expect([v.position.x - 40, v.position.z + 120]).toEqual([PLACE.x, PLACE.z]);
+    await new Promise((r) => setTimeout(r, 200));
+    v.passer(10);
+    expect(v.immersion.scene.getObjectByName('habitant')).toBeUndefined();
+    v.rejoindre('auberge');
     await installer(v);
-    expect(ecart(v)).toBeGreaterThanOrEqual(0.72);
+    expect(ecart(v)).toBeGreaterThan(1.4);
   });
 
   it('l’homme en armes quitte la rue avec son poste, et y revient avec lui (MyEdO/game#7672)', async () => {
     const emploi: EmploiEnArmes = { lieu: 'val', poste: 'guet' }, demandes: unknown[] = [];
     let tenu = true;
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }, emploi), 'auberge', (e, rang) => { demandes.push([e, rang]); return tenu; });
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }, emploi), 'auberge', { auPoste: (e, rang) => { demandes.push([e, rang]); return tenu; } });
     await installer(v);
-    const present = () => { v.passer(2); return v.immersion.scene.getObjectByName('habitant')!.visible; };
+    const present = () => { v.passer(4); return !!v.immersion.scene.getObjectByName('habitant'); };
     expect(present()).toBe(true);
     expect(demandes[0]).toEqual([emploi, 0]);
     tenu = false;
     expect(present()).toBe(false);
     tenu = true;
+    await installer(v);
     expect(present()).toBe(true);
+  });
+
+  it('l’habitant que la partie fait mourir quitte la rue, et lui seul (MyEdO/game#8169)', async () => {
+    const donnees = aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), [odo] = JSON.parse(donnees['ville/releve/habitants.json']);
+    let ecarts: ReturnType<NonNullable<Visite['ecarts']>> = {};
+    const voisine = { ...odo, id: 'ada', nom: 'Ada', emploi: { ou: [{ place: 'voisine' }] } };
+    const v = await val({
+      ...donnees, 'ville/releve/habitants.json': JSON.stringify([odo, voisine]),
+      'ville/releve/places.json': JSON.stringify([{ id: 'sienne', x: PLACE.x, z: PLACE.z, lacet: 0 }, { id: 'voisine', x: PLACE.x + 3, z: PLACE.z, lacet: 0 }]),
+    }, 'auberge', { ecarts: () => ecarts });
+    await installer(v);
+    const corps = () => { v.passer(4); const la: unknown[] = []; v.immersion.scene.traverse((o) => { if (o.name === 'habitant') la.push(o); }); return la.length; };
+    await vi.waitFor(() => expect(corps()).toBe(2));
+    ecarts = { odo: { fin: { depuis: 0, mort: true } } };
+    expect(corps()).toBe(1);
+    expect(v.immersion.habitant('odo')).toBeUndefined();
+    expect(v.immersion.habitant('ada')).toBeDefined();
   });
 });
 

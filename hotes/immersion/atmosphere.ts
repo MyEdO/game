@@ -7,11 +7,14 @@
 import { Matrix4, type DataTexture, type DepthTexture, Vector3, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
 import { PORTEE_M, USURE } from './champDuSol';
+import { toutesAllumees } from './lanternes';
 
 /** Le facteur qui porte une énergie du noyau à une intensité three. */
 export const ENERGIE_EN_THREE = Math.PI;
 
 export interface InstantDuCiel {
+  /** Le rang du jour depuis l'époque (`dayIndex`), et sa minute. */
+  jour: number;
   minute: number;
   fx: FxDuLieu;
 }
@@ -19,6 +22,8 @@ export interface InstantDuCiel {
 /** Les uniformes d'atmosphère, chacun un `{ value }` de three. */
 export interface Atmosphere {
   night: { value: number };
+  /** Où une lanterne du dehors ne brûle pas (`carteDesLanternes`). */
+  lanternes: { value: DataTexture };
   wet: { value: number };
   clock: { value: number };
   rain: { value: number };
@@ -40,7 +45,7 @@ export interface Atmosphere {
 /** Une atmosphère neuve, ses uniformes aux valeurs initiales de l'`atmosphere` de `weather()`. */
 export function atmosphere(): Atmosphere {
   return {
-    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, venelle: { value: 0 }, auDedans: { value: 1 },
+    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, lanternes: { value: toutesAllumees() }, venelle: { value: 0 }, auDedans: { value: 1 },
     versAbri: { value: new Matrix4() }, toit: { value: null }, profondeurAbri: { value: 0 },
     carteDuSol: { value: null }, cadreDuSol: { value: new Vector4() },
     champDuSol: { value: null }, cadreDuChamp: { value: new Vector3() },

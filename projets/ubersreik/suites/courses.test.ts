@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { adresse, promenerLeGroupe } from '../../../hotes/pions/promenade.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { toBrass } from '../../../src/noyau';
+import { toBrass, type LiensDeFiche, type RefDeTenue } from '../../../src/noyau';
 import adresses from '../adresses.json';
 import { contenu } from '../contenu';
 import { partie } from '../partie';
 import habitants from '../releve/habitants.json';
+import places from '../releve/places.json';
 import projet from '../ubersreik-projet.json';
 import { visites } from '../visites';
 import { partieRefaite } from './promenade.testkit';
@@ -135,15 +136,20 @@ describe('Les courses d’Ubersreik', () => {
     expect(porterLePain(ville, 'artisans', 'teubrucke')).toBe(24);
   }, 90_000);
 
-  it('qui donne une course dans la rue se tient toute la journée au quartier où le groupe le trouve', () => {
-    const parAdresse = new Map(adresses.map((a) => [a.id, a]));
-    const quartier = (etape: string | { x: number; z: number }) => (typeof etape === 'string' ? parAdresse.get(etape)! : adresses.filter((a) => a.lieu)
-      .reduce((p, a) => (Math.hypot(a.arrivee.x - etape.x, a.arrivee.z - etape.z) < Math.hypot(p.arrivee.x - etape.x, p.arrivee.z - etape.z) ? a : p))).lieu;
+  it('qui donne une course dans la rue passe ses journées au quartier où le groupe le trouve', () => {
+    const parAdresse = new Map(adresses.map((a) => [a.id, a])), parPlace = new Map(places.map((p) => [p.id, p]));
+    const quartier = (ref: RefDeTenue) => {
+      if ('adresse' in ref) return parAdresse.get(ref.adresse)!.lieu;
+      const { x, z } = parPlace.get((ref as { place: string }).place)!;
+      return adresses.filter((a) => a.lieu).reduce((p, a) => (Math.hypot(a.arrivee.x - x, a.arrivee.z - z) < Math.hypot(p.arrivee.x - x, p.arrivee.z - z) ? a : p)).lieu;
+    };
+    /** Où va l'habitant : à son ouvrage, et là où sa fiche le fait sortir. */
+    const lieux = ({ emploi, habitudes = {} }: LiensDeFiche) => [...(emploi && 'ou' in emploi ? emploi.ou : emploi && 'tournee' in emploi ? emploi.tournee : []), ...Object.values(habitudes).flat()];
     const scenesDuLieu = (p: { services?: object[] }) => [p, ...(p.services ?? [])].map((q) => (q as { scene?: { id?: string } }).scene);
     const lieuDeLaScene = new Map(projet.worldMap.places.flatMap((p) => scenesDuLieu(p).map((q) => [q?.id, p.id] as const)));
     const enRue = projet.scenes.flatMap((s) => (s.entities as { id: string; kind: string }[]).filter((e) => e.kind === 'personnage' && habitants.some((h) => h.id === e.id)).map((e) => [e.id, lieuDeLaScene.get(s.id)] as const));
     expect(enRue.length).toBeGreaterThan(0);
-    expect(enRue.map(([id]) => [id, [...new Set(habitants.find((h) => h.id === id)!.horaires.flatMap((h) => ((h as { tournee?: Parameters<typeof quartier>[0][] }).tournee ?? []).map(quartier)))]]))
+    expect(enRue.map(([id]) => [id, [...new Set(lieux(habitants.find((h) => h.id === id) as unknown as LiensDeFiche).map(quartier))]]))
       .toEqual(enRue.map(([id, lieu]) => [id, [lieu]]));
   });
 });

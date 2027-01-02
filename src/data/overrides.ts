@@ -132,6 +132,7 @@ import {
   lieuxServices,
   croissances,
   affairesDeVille,
+  journeesTypes,
   accords,
   etatsDObjet,
   artefacts,
@@ -146,7 +147,7 @@ import {
   tablesDeCoque,
   critiquesDeCoque,
 } from './index';
-import { trainsDeVie, metiersDeMaison, groupesDePlace } from './collections';
+import { trainsDeVie, metiersDeMaison } from './collections';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
 // vient déjà d'`engine/massBattle.ts`). Le module JSON est un singleton ESM : cette référence EST la
@@ -232,7 +233,7 @@ const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
+  qualities, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, journeesTypes, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -241,7 +242,6 @@ const ARRAYS = {
   materials,
   // Terrains du monde (#1690).
   terrains,
-  groupesDePlace,
   // Types de bâtiment (#1715) : UN document, l'empreinte et la couverture offertes à la pose plus les
   // ornements d'identité. Ce binding EST le seam de mutation en place ; la façade
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien

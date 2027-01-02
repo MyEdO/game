@@ -267,6 +267,12 @@ describe('les morceaux du bâti', () => {
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
   });
 
+  it.each(['bastion', 'dawi'] as const)('%s : ne peignent de loin que la porte qui s’ouvre', (genre) => {
+    const e = maison('logis', rectangle(10, 10, 20, 18), []), scene = sceneDe(40, [{ ...e, batisseur: { ...e.batisseur as Maison, genre }, devantsLibres: { baie: [0, 1, 2, 3], etroite: [] } }]), decors = decorsDuBati(scene, cat), { portes } = atelierDuMorceau([scene, decors]);
+    const peintes = (celles: typeof portes) => ebaucheDuMorceau([scene, decors], celles).ebauche.filter((l) => l.mat === 'door').reduce((n, l) => n + l.indices.length / 6, 0);
+    expect([peintes(portes), peintes([])]).toEqual([1, 0]);
+  });
+
   it('ne montrent de loin que la face du dehors d’un bois plaqué au mur, et toutes celles d’une saillie', () => {
     const [e] = emprisesDuBati(sceneDe(40, [maison('logis', rectangle(10, 10, 20, 18))])).values();
     const pave = (x0: number, x1: number, z0: number, z1: number) => {
@@ -408,6 +414,14 @@ describe('le bâti sur la pente', () => {
     expect(niveau).toBeGreaterThan(1);
     expect(haut).toBeCloseTo(plat[1] + niveau, 4);
     expect(bas, 'le soubassement passe sous la rue').toBeLessThan(altitude.rue(20, 40));
+  });
+
+  it('descend jusqu’à la rue le talus d’une tour que la pente déchausse', () => {
+    const m = maison('m', rectangle(20, 36, 32, 44)), b = m.batisseur as Maison;
+    const { sommets, altitude } = etage([{ ...m, batisseur: { ...b, genre: 'bastion', floors: 3, story: 3, h: 9.3, rise: 0, couronne: 'parapet', talus: { saillieM: 3, hauteurM: 6, cotes: [0, 1, 2, 3] } } }]);
+    const coin = sommets.filter(([x, , z]) => x < 17.5 && z < 33.5);
+    expect(coin.length).toBeGreaterThan(0);
+    for (const [x, y, z] of coin) expect(y).toBeLessThan(altitude.rue(x, z));
   });
 
   it('fait suivre la pente à une clôture, de la même hauteur partout', () => {

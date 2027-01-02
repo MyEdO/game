@@ -1,6 +1,6 @@
 /**
  * Contrats NEUTRES du décor : type de prop app-owned (`props.json`), recette VOLUMIQUE locale, matériaux
- * et places assises. Vivent hors de `src/data/index.ts` pour rester importables sans traverser le
+ * et places. Vivent hors de `src/data/index.ts` pour rester importables sans traverser le
  * chargeur app-owned. PUR — aucune donnée, aucune caméra, aucun rendu.
  *
  * RÈGLE D'UNITÉ (#1507) : une recette est en MÈTRES dans son repère local ; le monde est en CASES ; la
@@ -22,7 +22,7 @@
  * feature de façade, le milieu de l'empreinte pour un ornement de faîte. L'orientation vient du cap
  * déclaré (`SceneEntity.facing` pour un décor posé).
  *
- * PLACES ASSISES : `noyau/monde/seating.ts` ancre les `seatSlots` d'un meuble sur `ancreDuDecor`
+ * PLACES ASSISES : `noyau/monde/seating.ts` ancre les `places` d'un meuble sur `ancreDuDecor`
  * (`noyau/monde/footprint.ts`), le CENTRE de son empreinte effective — la même ancre que celle sur
  * laquelle le builder pose sa recette, et que le foyer de la lampe qu'il porte. Un meuble à places
  * couvre donc autant de cases que son corps : la chaise DESSINÉE et la place où le corps s'assoit
@@ -34,7 +34,7 @@
  * Chaque type de décor porte sa recette (`PropData.volume`, requise, #3198) : aucun ne déclare de cases.
  *
  * CAP D'IDENTITÉ = `S` (`CAP_IDENTITE_PROP`) — contrat de DONNÉE, à connaître pour authorer : une
- * recette (et les `seatSlots` qui l'accompagnent) s'écrit telle qu'elle se voit à l'instance SANS
+ * recette (et les `places` qui l'accompagnent) s'écrit telle qu'elle se voit à l'instance SANS
  * cap, front vers `y` positif, et c'est à ce cap seul qu'elle sort telle qu'authorée. Les sept autres
  * caps la tournent de 45° par cran, en sens horaire (l'ordre de `DIR8_ORDER`). Le repère d'auteur est
  * le DÉFAUT DU MONDE (`capVolumique`) : ce que l'auteur écrit est ce que la scène montre.
@@ -279,8 +279,8 @@ export function polygonesDePrimitive(p: PropPrimitive): PropPoint3[][] {
   return brutes.map((poly) => versLeDehors(poly, dedans));
 }
 
-/** Place assise offerte par un prop : ancre du corps, cap du corps assis, et case d'ABORD (relative à
- *  l'ancre de l'empreinte) depuis laquelle on rejoint la place.
+/** Place offerte par un prop : son USAGE (`dormir` couché, `asseoir` assis, `travailler` debout), l'ancre et le cap
+ *  du corps, et la case d'ABORD (relative à la case de l'ancre) depuis laquelle on la rejoint.
  *  `id` : `place-<rang>`, SANS CÔTÉ (#1680 ligne 16). Le préfixe le tient hors des homonymes de
  *  l'index global des ids, où un mot commun résoudrait depuis un autre dataset ; le RANG, lui, est tout ce qu'une clé d'identité a le droit de porter — le
  *  côté vit dans `anchor`/`facing`/`approach`, qui TOURNENT avec le cap de l'instance quand l'id, lui,
@@ -290,11 +290,11 @@ export function polygonesDePrimitive(p: PropPrimitive): PropPoint3[][] {
  *  géométrie de la recette et subit la MÊME transformation qu'elle (`noyau/monde/seating.ts` la tourne au cap
  *  puis la divise par le `metresPerTile` de la scène). `approach`, lui, est un offset de CASE voisine —
  *  un pas de grille, pas une longueur : il ne se divise par rien. */
-export type PropSeatSlot = NonNullable<PropData['seatSlots']>[number];
+export type PropPlace = NonNullable<PropData['places']>[number];
 
 /**
  * Type de PROP/décor app-owned : couche SÉMANTIQUE (physique `solid`, opacité `opaque`, classe de
- * `cover`, émission de lumière `light`) ET géométrie locale (`volume`, `seatSlots`) —
+ * `cover`, émission de lumière `light`) ET géométrie locale (`volume`, `places`) —
  * le rendu SVG de vignette reste au catalogue gameIso. Vérité UNIQUE des dimensions d'un
  * décor : une instance de scène ne redéclare aucune empreinte. Lu par la walkability (`sceneRules`), la
  * Ligne de Vue/couvert (`lineOfSight`), la lumière (`vision`) et le monde volumique. Édité au Codex.
@@ -334,27 +334,30 @@ export function encombrementDuProp({ volume }: PropData, sousM = Infinity): { x0
 
 /**
  * LA PLACE dont cette primitive est le SIÈGE, s'il y en a une — discriminant STRUCTUREL du tabouret,
- * jamais un nom de ref : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui ne
- * monte pas plus haut que cette assise (l'assise et son fût). Un plateau qui SURVOLE l'ancre reste du
- * corps. Mesuré en MÈTRES de bout en bout (ancre et géométrie sont dans le même repère) : aucune
+ * jamais un nom de ref : la primitive CENTRÉE sur l'ancre d'une seule place ET qui ne
+ * monte pas plus haut que cette assise (l'assise et son fût). Restent du corps le plateau qui SURVOLE l'ancre, le banc
+ * que se partagent PLUSIEURS places et l'estrade qui porte un trône. Seules les
+ * places `asseoir` ont un siège : un lit est un corps, et l'on travaille debout hors du meuble. Mesuré en MÈTRES de bout en bout (ancre et géométrie sont dans le même repère) : aucune
  * échelle n'entre ici.
  *
  * UNE définition, deux lecteurs : l'empreinte dérivée ci-dessous, qui exclut les sièges du corps qui
  * décide des cases (un tabouret n'est pas un obstacle : c'est par lui qu'on s'assoit), et le contrat
  * de catalogue `noyau/monde/volume/props-volumiques.test.ts`. PURE.
  */
-export function placeAssiseDe(prop: PropData, primitive: PropPrimitive): PropSeatSlot | undefined {
+export function placeAssiseDe(prop: PropData, primitive: PropPrimitive): PropPlace | undefined {
   const e = empriseLocaleM(primitive);
-  return (prop.seatSlots ?? []).find((s) =>
-    s.anchor.xM >= e.x0 - 1e-9 && s.anchor.xM <= e.x1 + 1e-9
+  const portees = (prop.places ?? []).filter((s) => s.usage === 'asseoir'
+    && s.anchor.xM >= e.x0 - 1e-9 && s.anchor.xM <= e.x1 + 1e-9
     && s.anchor.yM >= e.y0 - 1e-9 && s.anchor.yM <= e.y1 + 1e-9
     && e.haut <= s.anchor.hM + 1e-9);
+  const centree = (s: PropPlace) => Math.abs(primitive.center.xM - s.anchor.xM) < 1e-9 && Math.abs(primitive.center.yM - s.anchor.yM) < 1e-9;
+  return portees.length === 1 && centree(portees[0]) ? portees[0] : undefined;
 }
 
-/** Le jeu de places VIDE, en un SEUL objet : sans lui, `prop.seatSlots ?? []` fabriquerait une clé
+/** Le jeu de places VIDE, en un SEUL objet : sans lui, `prop.places ?? []` fabriquerait une clé
  *  neuve à chaque appel et le cache ne servirait jamais les décors sans place — la moitié du
  *  catalogue. */
-const SANS_PLACES: readonly PropSeatSlot[] = [];
+const SANS_PLACES: readonly PropPlace[] = [];
 
 /** La hauteur (m) à partir de laquelle une pièce n'occupe plus la case qu'elle surplombe. */
 export const AU_DESSUS_DES_TETES_M = 2;
@@ -375,14 +378,15 @@ export const estAccroche = (prop: PropData | undefined): boolean =>
  *  1×1 avec ses quatre places, 2×2 sans elles). Un cache par id du prop serait pire encore : il
  *  survivrait à la surcharge d'un dataset (`data/overrides.ts`) et rendrait l'empreinte d'un corps
  *  qui n'existe plus. Rien à invalider à la main : une donnée ré-authored est un NOUVEL objet. */
-const empreintesDerivees = new WeakMap<PropVolumeRecipe, WeakMap<readonly PropSeatSlot[], Map<string, { w: number; h: number }>>>();
+const empreintesDerivees = new WeakMap<PropVolumeRecipe, WeakMap<readonly PropPlace[], Map<string, { w: number; h: number }>>>();
 
 /**
  * EMPREINTE DÉRIVÉE d'un décor à recette : les cases que son CORPS occupe une fois TOURNÉ au cap de
  * l'instance — `w` = étendue en x arrondie au supérieur (plancher 1), `h` idem en y. Les SIÈGES sont
  * exclus du corps (`placeAssiseDe`), comme ce qui passe tout entier au-dessus des têtes (un houppier) :
  * la case qu'un tabouret effleure reste traversable, sinon les
- * abords d'une table ronde seraient murés par ses propres tabourets.
+ * abords d'une table ronde seraient murés par ses propres tabourets. Un décor qui n'est QUE siège (un tabouret) est
+ * son propre corps : une place dont le retrait viderait l'empreinte ne la retire pas.
  *
  * C'est l'empreinte qui TOURNE : une table 2×1 au cap E occupe 1×2. La dérivation dépend de l'ÉCHELLE
  * de la scène (`metresPerTile`) — le même corps de 1,8 m tient sur une case à 2 m/case et sur deux à
@@ -397,13 +401,15 @@ const empreintesDerivees = new WeakMap<PropVolumeRecipe, WeakMap<readonly PropSe
 export function empreinteDeriveeDuProp(prop: PropData, orientation: OrientationDeDecor, mpt: number): { w: number; h: number } {
   let parPlaces = empreintesDerivees.get(prop.volume);
   if (!parPlaces) { parPlaces = new WeakMap(); empreintesDerivees.set(prop.volume, parPlaces); }
-  const places = prop.seatSlots ?? SANS_PLACES;
+  const places = prop.places ?? SANS_PLACES;
   let parCap = parPlaces.get(places);
   if (!parCap) { parCap = new Map(); parPlaces.set(places, parCap); }
   const cle = `${angleDuDecor(orientation)}|${mpt}`;
   const connue = parCap.get(cle);
   if (connue) return connue;
-  const corps = emprisePlanTournee(prop, orientation, (primitive) => !placeAssiseDe(prop, primitive) && empriseLocaleM(primitive).bas < AU_DESSUS_DES_TETES_M);
+  const sousLesTetes = (primitive: PropPrimitive) => empriseLocaleM(primitive).bas < AU_DESSUS_DES_TETES_M;
+  const corps = emprisePlanTournee(prop, orientation, (primitive) => !placeAssiseDe(prop, primitive) && sousLesTetes(primitive))
+    ?? emprisePlanTournee(prop, orientation, sousLesTetes);
   // LE site de conversion mètres → cases de ce module (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
   const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));
   const val = corps ? { w: enCases(corps.x1 - corps.x0), h: enCases(corps.y1 - corps.y0) } : UNE_CASE;
@@ -505,7 +511,7 @@ export function dessusSous(prop: PropData | undefined, orientation: OrientationD
  *  (le coin NO), à ajouter tels quels. `ancre` est FRACTIONNAIRE (le point où le corps s'assoit) ;
  *  `siege` et `abord` sont des CASES ENTIÈRES. */
 export interface PlaceLocale {
-  slot: PropSeatSlot;
+  slot: PropPlace;
   ancre: { x: number; y: number };
   siege: { x: number; y: number };
   abord: { x: number; y: number };
@@ -536,7 +542,7 @@ export const caseDe = (x: number, y: number): { x: number; y: number } => ({ x: 
  * PURE.
  */
 export function placesLocalesDuProp(prop: PropData | undefined, orientation: OrientationDeDecor, mpt: number, calage?: Calage): PlaceLocale[] {
-  const slots = prop?.seatSlots ?? [];
+  const slots = prop?.places ?? [];
   if (!slots.length) return [];
   const milieu = offsetAncre(empreinteDuProp(prop, orientation, mpt));
   const decalage = decalageDuCalage(prop, orientation, mpt, calage);

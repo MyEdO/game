@@ -41,7 +41,7 @@ export function partiesDuChantier(poste: PosteDesDevantures, parties: PartiesDuC
   };
   const acces = (sens: number) => {
     boards(sens * 2.825, 1.625, 5.003, 3.436, 3.217, 15, 0x885738);
-    menuiserie.porteDeFacade('coupee', { x: X(sens * 2.729), z: Z(5.076), largeur: 1.136, hauteur: 2.1, pierre: 0xcbbc9e, bois: sens < 0 ? 0x604231 : 0x42554b });
+    menuiserie.porteDeFacade('coupee', { x: X(sens * 2.729), z: Z(5.076), largeur: 1.136, hauteur: 2.1, tracee: true, pierre: 0xcbbc9e, bois: sens < 0 ? 0x604231 : 0x42554b });
     poteau(sens * 4.381);
   };
   for (const partie of parties) {

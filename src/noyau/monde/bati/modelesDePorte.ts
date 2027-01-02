@@ -9,11 +9,11 @@ import { couleur } from './lot';
 import type { Emprise, Verrou } from '../scene';
 
 /** Une porte à poser : son seuil en (`x`, `z`), son passage en mètres, les couleurs de sa pierre et de son bois. */
-export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; embleme?: string; verrous?: readonly Verrou[]; ouverteAuDepart?: boolean }
+export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; embleme?: string; verrous?: readonly Verrou[]; ouverteAuDepart?: boolean; tracee?: true }
 
 /** L'ajout `porte` d'une emprise, prêt à poser. */
 export const porteAPoser = ({ x, z, largeurM: largeur, hauteurM: hauteur, couleur: pierre, teinte, embleme, verrous, ouverteAuDepart }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
-  ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(embleme && { embleme: embleme.id }), ...(verrous && { verrous }), ...(ouverteAuDepart && { ouverteAuDepart }) });
+  ({ x, z, largeur, hauteur, tracee: true, pierre: couleur(pierre), bois: couleur(teinte), ...(embleme && { embleme: embleme.id }), ...(verrous && { verrous }), ...(ouverteAuDepart && { ouverteAuDepart }) });
 
 const FER = 0x55493e, ANNEAU = 0x6e5a45, OR = 0x8f6b3c, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
 /** Le plan (m) du parement des planches devant le point de pose, et celui de leur âme. */
@@ -367,7 +367,7 @@ export function poseDesPortes(atelier: AtelierDeBati) {
       const r = 0.27 * largeur, y = 0.56 * hauteur, au = (u: number, v: number): PointDeBati => [x + u * r, y + v * r, z + PLANCHES_M + 0.006];
       face(`embleme:${porte.embleme}`, 0xffffff, [au(-1, -1), au(1, -1), au(1, 1), au(-1, 1)], 1, 1, 0, 0, [[0, 0], [1, 0], [1, 1], [0, 1]], 'exacts');
     }
-    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur, ...(porte.verrous && { verrous: porte.verrous }), ...(porte.ouverteAuDepart && { ouverteAuDepart: true }) });
+    atelier.marquerSeuil(x, z, largeur, hauteur, debut, { naissance: modele === 'cintree' ? hauteur - largeur / 2 : hauteur, ...(porte.tracee && { tracee: true }), ...(porte.verrous && { verrous: porte.verrous }), ...(porte.ouverteAuDepart && { ouverteAuDepart: true }) });
     for (let i = battant; i < pieces.length; i++) pieces[i].vantail = true;
   };
 }

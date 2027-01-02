@@ -84,6 +84,7 @@ export {
   type GroupeDArme,
   groups,
   jauges,
+  journeesTypes,
   type KitDeToit,
   landCargo,
   lieuxServices,

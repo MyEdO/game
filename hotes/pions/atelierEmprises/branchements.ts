@@ -14,7 +14,6 @@ import {
   jouerLeFormulaire,
   planterLeSolChoisi,
   montrerLeCatalogue,
-  garnirLeSecteur,
   maconnerLeSecteur,
   mettreLeSecteurDeNiveau,
   refaireLeDevant,
@@ -226,7 +225,6 @@ export function brancherLeTerrain(atelier: Atelier) {
   clic(atelier, 'maconner', () => maconnerLeSecteur(atelier));
   clic(atelier, 'degager', () => degagerLeSecteur(atelier));
   clic(atelier, 'niveler', () => mettreLeSecteurDeNiveau(atelier));
-  clic(atelier, 'garnir', () => garnirLeSecteur(atelier));
   clic(atelier, 'devant', () => refaireLeDevant(atelier));
   atelier.secteurOuvert.onchange = () => {
     atelier.etat = { ...atelier.etat, secteurOuvert: atelier.secteurOuvert.value.trim() || undefined };
