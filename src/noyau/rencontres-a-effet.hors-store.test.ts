@@ -169,5 +169,5 @@ describe('chaque rangée de rencontre livrée se joue jusqu’à l’arrivée (M
       try { voyager({ catalogue, puis: calme, option, de }); return []; } catch (e) { return [`${table} ${value} : ${String(e).slice(0, 300)}`]; }
     });
     expect(enPanne).toEqual([]);
-  }, 120_000);
+  });
 });

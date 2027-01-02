@@ -80,7 +80,7 @@ export function verifierLIntrigueDuPaquet(x: IntrigueDePaquet): void {
     jouerLaSuite(banc);
     expect([banc.getState().objectifsSoldes.map((o) => o.id), bourse(banc, HEROS) - avant]).toEqual([[x.objectif], x.paye]);
     expect(refus(banc, x.service, x.amorce)).toMatchObject(fermee);
-  }, 60_000);
+  });
 
   it('démasqué en observant, l’intrigant voit l’affaire échouer et se fermer, sa réputation entachée', () => {
     const banc = ouvrirAuLieu(x);
@@ -90,5 +90,5 @@ export function verifierLIntrigueDuPaquet(x: IntrigueDePaquet): void {
     expect(banc.getState().objectives.filter((o) => o.id === x.objectif)).toEqual([]);
     expect(refus(banc, x.service, x.amorce)).toMatchObject(fermee);
     expect(banc.getState().party[0].activeEffects?.map((e) => e.effectId)).toEqual(['reputation-entachee']);
-  }, 60_000);
+  });
 }

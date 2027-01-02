@@ -73,7 +73,7 @@ describe('la question de ce qui corrompt', () => {
     } finally {
       relue.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('envoyer un autre nomme chacun, et celui qu’on désigne ramasse', () => {
     const { o, g } = victorieux();
@@ -85,7 +85,7 @@ describe('la question de ce qui corrompt', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('laissé là, rien n’est pris ni risqué, et le tour se clôt', () => {
     const { o, g, numero } = victorieux();
@@ -96,7 +96,7 @@ describe('la question de ce qui corrompt', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('se montre au décor du lieu où elle se pose, quand la scène jouée en est une autre', () => {
     const { o } = victorieux();
@@ -108,7 +108,7 @@ describe('la question de ce qui corrompt', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('l’IA envoie le plus résistant des siens', () => {
     const { o, l } = victorieux();
@@ -120,5 +120,5 @@ describe('la question de ce qui corrompt', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 });

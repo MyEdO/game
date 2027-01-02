@@ -100,7 +100,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     const autre = candidats.find((id) => id !== retenu)!;
     retenirLesParticipants(etat, [autre]);
     expect(jeteursAuChoix(etat).retenu).toBe(autre);
-  }, 60_000);
+  });
 
   it('réussi : elle suit la proie jusqu’où son ordre la mène, et y arrive après elle', () => {
     const g = groupe();
@@ -109,7 +109,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     expect([issues(), lieuDe(x), lieuDe(g)]).toEqual([['suivie'], C, C]);
     expect(arrivees(), 'elle traverse le lieu d’où la proie part').toEqual([g, x, g]);
     expect(etat().faitsDuTour.some(({ fait }) => fait.genre === 'ordre' && fait.compagnie.id === g), 'sa piste dit son tour, pas « tient sa position »').toBe(false);
-  }, 60_000);
+  });
 
   it('une route après l’autre : chacune s’écrit et se paie à son départ, et une save prise en chemin se relit', () => {
     const monde = carte();
@@ -132,7 +132,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     expect(vus[1].trajet.depart).toBe(vus[0].trajet.arrivee);
     expect(vus[1].bourse, 'le passage de la seconde route').toBeLessThan(vus[0].bourse);
     expect(vus.map((v) => v.relue)).toEqual([true, true]);
-  }, 60_000);
+  });
 
   it('la proie qui quitte la partie emporte l’ordre de la pister ; la save écrite alors se relit', () => {
     const g = groupe();
@@ -144,7 +144,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     quitterLaPartie(get, set, { participant: 1, siege: 1, compagnie: x });
     expect([compagnieParId(etat(), x), etat().tourDeCampagne!.ordres[g]]).toEqual([undefined, undefined]);
     expect(lireSave(JSON.stringify(snapshotSave(etat(), '2026-12-26T00:00:00Z')), null)).toBeTypeOf('object');
-  }, 60_000);
+  });
 
   it('raté : elle reste où elle est ; la proie, elle, est partie', () => {
     const g = groupe();
@@ -152,7 +152,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     jeuBranche()!.set((s) => ecrireActeur(s, ['p1', 'p2'], (h) => ({ ...h, skills: [{ id: 'discretion', spec: 'urbaine', characteristic: 'agilite', advances: 60 }] })));
     tour({ verbe: 'pister', proie: x }, 95);
     expect([issues(), lieuDe(x), lieuDe(g)]).toEqual([['perdue'], C, A]);
-  }, 60_000);
+  });
 
   it('une proie avertie oppose sa Discrétion ; celle qui n’a pas vu la bande, non', () => {
     const g = groupe();
@@ -193,5 +193,5 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     const deLaPiste = lignes.filter((f) => JSON.stringify(f).includes(x));
     expect(deLaPiste.map((f) => [f.genre, horsDeSaVue(etat(), x, f)])).toEqual([['piste', true]]);
     expect(lignes.map((f) => f.genre)).not.toContain('ordre');
-  }, 60_000);
+  });
 });

@@ -135,7 +135,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('en session, la visite que le héros de l’hôte accompagne se fouille en son nom et lui revient, la bande du siège 1 à côté (MyEdO/game#5325)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -167,7 +167,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la visite rendue sans quitter le site : le site tel qu’il est laissé au monde, et ce que porte la compagnie en visite chez elle, rien au groupe (MyEdO/game#5325)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -193,7 +193,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la bande du siège 1 fouille chez elle le site de son lieu : refusée au retour tant qu’elle y est, elle rend le site fouillé et son butin (MyEdO/game#5325)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.piste, surPiste: true }), JEU);
@@ -222,7 +222,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       chez?.partie.fermer();
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   /** MUTATIONS : les drapeaux du groupe laissés à la compagnie en visite par `drapeauxALaBascule` (`noyau/compagnies.ts`) ;
    *  ceux de la partie non rendus par `avecLaBande` (`noyau/partDesCles.ts`) — rouges. */
@@ -249,7 +249,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('r1 mort en scène : sa mort au journal, puis l’affaire suivante des Défricheurs se tire aux dés du monde', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
@@ -272,7 +272,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('r1, engagé à gages, parti pendant la visite, impayé : le rapport se rend sans lui, il quitte sa compagnie au monde ; un inconnu, un membre en double ou un absent sans gages se refuse (LDB 75 l.5)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -295,7 +295,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('sans détaché, l’expédition se tire aux dés du monde comme aujourd’hui : la visite à l’arrivée, la rencontre résumée (témoin S2)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
@@ -311,7 +311,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('au monde, r1 détaché est tenu par son siège : ses jets surfacent, son siège est le sien ; d1 reste silencieux, au siège du monde ; en scène de même', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -332,7 +332,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le détaché ne quitte son employeur que vers son origine : une compagnie tierce au même lieu est refusée par la tenue de l’employeur', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -347,7 +347,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('une visite et un croisement en chemin au même pas : la visite attend à la minute de l’arrivée, puis le croisement se révèle ; les deux se jouent', () => {
     const [P1, P2] = ['p1', 'p2'].map((id) => lieuDeTest(`expedition-${id}`));
@@ -376,7 +376,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('une visite et une rencontre de lieu au même site, au même tour, tirent des dés distincts', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
@@ -394,7 +394,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('une visite aux dés du monde et la visite tenue par le siège au même site inconnu : la première se joue d’office et tire la rangée, le pas s’arrête sur celle du siège ; rendue, une seule table tirée, la rangée inchangée (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const o = lancer(carteAuSite({}), JEU);
@@ -416,7 +416,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le combat du maître d’un site gardé se lance dans la partie dérivée ; sa victoire jouée lève la défense devant r1', () => {
     const sceneDesRuines = buildScene({
@@ -444,7 +444,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   /** La scène des ruines, où un adversaire tient sa place, et la rencontre d'une compagnie. */
   const ruinesATenir = () => buildScene({
@@ -491,7 +491,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('sous la fouille d’après bataille, la visite que le siège tient se joue d’office : une seule issue, une visite par camp, le tour repris (MyEdO/game#5274 ; MyEdO/game#7875)', () => {
     const jeu = jeuAccompagne({ ...REGLAGE, fouille: { vainqueur: 10 } });
@@ -510,7 +510,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la garde se combat sur la scène du lieu, même quand le groupe n’y est pas entré (MyEdO/game#7442)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
@@ -530,7 +530,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('battu par la garde, le groupe revient à la scène du lieu, la garde toujours devant lui (MyEdO/game#7442)', () => {
     betes = 30;
@@ -551,7 +551,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       betes = 2;
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('les poursuivants vaincus au combat ne poursuivent plus : le groupe peut quitter le site (MyEdO/game#7442)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
@@ -571,7 +571,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it.each([['fuite', []], ['defaite', [FOUILLES.poursuite]]] as const)('%s au combat des poursuivants : ce qui poursuit encore le groupe (MyEdO/game#7976)', (over, restent) => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
@@ -593,7 +593,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('des morts ne sont plus poursuivis : le site se quitte (MyEdO/game#7442)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
@@ -614,7 +614,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 });
 
 describe('le prédicat de l’affaire (MyEdO/game#7015)', () => {
@@ -665,7 +665,7 @@ describe('le prédicat de l’affaire (MyEdO/game#7015)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 60_000);
+  });
 
   it.each((['solo', 'present', 'absent', 'distant'] as const).flatMap((table) => (['avec', 'sans'] as const).map((d) => [table, d] as const)))(
     'table %s, %s détaché : [rencontre, visite]',

@@ -584,12 +584,12 @@ describe('un PNJ, qui ne gagne jamais de PX (#7426 ; CRB 025 l.19)', () => {
 
   it.each((['4e', '5e'] as const).flatMap((e) => [[e, 'sans importance', {}], [e, 'important', { important: true }]] as const))('%s, %s : aucun texte de l’écran ne dit « PX », à aucune page atteignable d’aucune étape', (edition, _, pnj) => {
     expect(quiDisentPx({ ...newDraft(7, EDITIONS[edition]), pnj }, EDITIONS[edition])).toEqual([]);
-  }, 60_000);
+  });
 
   it('4e, le Personnage Joueur témoin en lit à la relance, au signe tiré et à la présentation', () => {
     const lus = quiDisentPx(newDraft(7, EDITIONS['4e']), EDITIONS['4e']);
     for (const texte of [`unJet career "Deux jets de plus (+${XP_CAREER_TOP3} PX)"`, 'chars chars "Relancer les dix 2d10 (sans PX)"', `presente star "${t('crea.vue.signeGardeTelQueTire')}"`, 'presente presentation "PX de création"']) expect(lus).toContain(texte);
-  }, 60_000);
+  });
 
   it('4e : après son premier jet, « Deux jets de plus » sans parenthèse ; après trois, « Relancer »', () => {
     const cat = EDITIONS['4e'];

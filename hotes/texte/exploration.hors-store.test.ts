@@ -58,7 +58,7 @@ const PARTIES = [
 ].map(([id, texte]) => [id, apresLEntreeEnScene(texte)] as const);
 
 describe('chaque geste d’exploration que la vue donne se joue tel qu’écrit', () => {
-  it.each(PARTIES)('%s', { timeout: 120_000 }, (_, texte) => {
+  it.each(PARTIES)('%s', (_, texte) => {
     for (const g of gestesDuTexte(texte)) {
       const t = table(texte);
       const r = t.jouer(...g.gestes.map((x) => verbe(x.verbe, ...x.args)));

@@ -243,7 +243,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
       expect(apres, `dé ${i + 1}`).toEqual([...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
-  }, 60_000);
+  });
 
   it('une Prière au Château ne montre pas le lieu (LDB 40 l.13)', () => {
     entrer(CHATEAU, mage('m'));

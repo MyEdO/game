@@ -191,7 +191,7 @@ describe('l’engagement d’un franc-tireur', () => {
     retablir();
     jouerLeTourDeCampagne(o, lancement);
     expect([placeDuHeros(s(), id), caisse()]).toEqual([undefined, reste]);
-  }, 60_000);
+  });
 
   it('le renvoyer ne rend rien : ni la prime, ni sa bourse, ni ses biens', () => {
     const { o, s } = partieA(10_000);

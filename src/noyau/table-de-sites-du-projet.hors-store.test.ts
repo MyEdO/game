@@ -135,7 +135,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
     } finally {
       base.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le jet d’une poursuite du livre se nomme et se mesure par la compétence du livre', () => {
     const o = auxRuines(jeuDuProjet(livreDePoursuite(false)), TABLE_DU_PROJET);
@@ -151,7 +151,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('les poursuivants d’une poursuite du livre se franchissent (MyEdO/game#7442)', () => {
     const o = auxRuines(jeuDuProjet(livreDePoursuite(false)), TABLE_DU_PROJET);
@@ -167,14 +167,14 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('le grief d’une poursuite du livre, bornée au territoire, dort hors de la région du site', () => {
     apresLePillage(true, (o, c) => {
       const s = o.partie.etat();
       expect(sousLaBase(() => dansSaPortee(s, griefsDuMonde(s)[0].grief, c))).toBe(false);
     });
-  }, 120_000);
+  });
 
   it('la réponse à une poursuite du livre se lève à la puissance lésée, et la nomme', () => {
     apresLePillage(false, (o) => {
@@ -182,7 +182,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
       sousLaBase(() => resoudreLeTour(o));
       expect(leFait(o, 'levee').map(({ fait }) => fait)).toEqual([expect.objectContaining({ grief: expect.objectContaining({ poursuite: { id: POURSUITE_DU_PROJET, nom: 'Semer les pillés' } }) })]);
     });
-  }, 120_000);
+  });
 
   it('la partie de base ne la voit pas : l’entrée par sa table ou sa rangée est refusée, son site refusé sur la carte', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition());
@@ -200,7 +200,7 @@ describe('la table de sites du livre d’un jeu (MyEdO/game#5274)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la composition refuse une rangée reprise d’une autre table, une prose recopiée d’un livre extrait, une plage qui ne couvre pas le dé', () => {
     expect(refusDe(livre()), 'témoin').toEqual([]);

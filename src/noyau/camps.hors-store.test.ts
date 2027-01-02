@@ -109,7 +109,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     tour({ verbe: 'sortir', lieu: B });
     expect([arrivees(g), lieuDe(g), bande(g).camp, tenant(B)]).toEqual([[B], A, A, LIGUE]);
     expect([etat().tourDeCampagne!.numero, etat().tourDeCampagne!.trajets, etat().lieuOuvert]).toEqual([2, {}, true]);
-  }, 60_000);
+  });
 
   it('à portée : les voisins de son camp, les lieux qu’elle tient et leurs voisins ; ni route à prendre, ni route à guetter', () => {
     groupe();
@@ -136,7 +136,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect([arrivees(g), lieuDe(g), tenant(D), tenant(B)], 'elle prend où elle sort, pas où elle passe').toEqual([[B, C, D], A, LIGUE, null]);
     expect(relues.length).toBeGreaterThan(0);
     expect(relues.every(Boolean)).toBe(true);
-  }, 60_000);
+  });
 
   it('elle porte son camp où on l’accueille, à portée, et y vit ensuite', () => {
     const g = groupe(chaine({}, { [B]: [LIGUE] }));
@@ -144,7 +144,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     tour({ verbe: 'camper', lieu: B });
     expect([bande(g).camp, lieuDe(g), tenant(B)]).toEqual([B, B, null]);
     expect([vers('sortir'), vers('camper')]).toEqual([[C], [A]]);
-  }, 60_000);
+  });
 
   it('nul camp ne l’accueille s’il ne nomme pas sa faction', () => {
     groupe(chaine({}, { [B]: [GUILDE] }));
@@ -165,7 +165,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     const vue = campEnVue({ ...etat(), catalogue: catalogueDu(etat()) })!;
     expect(vue.lieux.map((l) => [l.id, l.perdu, l.ferme])).toEqual([[A, true, false], [B, false, false], [D, false, true], [E, false, false]]);
     expect(typeof lireSave(JSON.stringify(snapshotSave(etat(), '2026-12-26T00:00:00Z')), null), 'la save se relit').toBe('object');
-  }, 60_000);
+  });
 
   it('deux bandes ennemies vivent au même camp sans se battre, et se battent dans la cité', () => {
     const g = groupe();
@@ -211,7 +211,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     const seule = groupe();
     tour({ verbe: 'embusquer', lieu: B });
     expect([lieuDe(seule), etat().faitsDuTour.some(({ fait }) => fait.genre === 'embuscade'), etat().tourDeCampagne!.numero]).toEqual([A, false, 2]);
-  }, 60_000);
+  });
 
   it('elle suit une bande où elle sort, même hors de sa portée, et rentre', () => {
     const g = groupe();
@@ -227,7 +227,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect([rencontres(), lieuDe(g), bande(g).camp], 'la rencontre attend son joueur, sur place').toEqual([[[g, x]], C, A]);
     jouerLeTourDeCampagne(ouverte as never, contenu(DU_CAMP) as never, { choisir: (f, vue) => (f.cle === 'destin' ? { type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as never : choisirSansJoueur(f, vue)) });
     expect([etat().tourDeCampagne!.numero, lieuDe(g), lieuDe(x)]).toEqual([2, A, B]);
-  }, 60_000);
+  });
 
   it('une bande de l’IA sort et rentre chaque semaine, et tient ce qu’elle a pris', () => {
     groupe(chaine({}, { [E]: [GUILDE] }));
@@ -236,7 +236,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect([arrivees(x), lieuDe(x), tenant(D)]).toEqual([[D], E, GUILDE]);
     tour({ verbe: 'tenir' });
     expect([arrivees(x), lieuDe(x), tenant(C)]).toEqual([[D, D, C], E, GUILDE]);
-  }, 60_000);
+  });
 
   it('sortie où nul ne se bat, elle fouille les lieux, si le jeu les ouvre à la bataille', () => {
     groupe(chaine({}, { [E]: [GUILDE] }), { ...DU_CAMP, fouille: { vainqueur: 10 } });
@@ -245,7 +245,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     const seule = etat().journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'croisement')!;
     expect(seule).toMatchObject({ fait: { lieu: { id: D }, compagnies: [{ id: x }], fouilles: [{ id: x }] } });
     expect(redigerLEntree(seule)).toBe('Fouilleurs ne trouve personne à Lieu 3.');
-  }, 60_000);
+  });
 
   it.each<[string, readonly string[], string]>([
     ['nul hostile en vue', [], 'explorer'],
@@ -271,7 +271,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     resoudreAuSiege(ouverte);
     draineLeTour(ouverte);
     expect([bande(g).camp, lieuDe(g), tenant(C)]).toEqual([B, B, LIGUE]);
-  }, 60_000);
+  });
 
   it('elle passe chez elle sans y perdre la semaine : à un lieu qu’elle tient, puis à son camp ; ni ailleurs, ni une fois le lieu perdu ; le tour la ramène', () => {
     const g = groupe(chaine({ [C]: LIGUE }));
@@ -285,7 +285,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect([etat().tourDeCampagne!.numero, lieuDe(g), bande(g).camp]).toEqual([2, A, A]);
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [C]: { faction: { id: GUILDE } } } }));
     expect(passer(C), 'perdu').toEqual([A, 'ordreNonOffert']);
-  }, 60_000);
+  });
 
   it('la carte vue du camp dit ce qu’un lieu rapporte à qui le tient, ce qu’il lui ouvre et ce qui s’y ordonne', () => {
     const rapporte = flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 480 } }, { op: 'giveTrapping', objet: { id: 'malepierre-brute' }, count: 2 }, { op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] }] as never);
@@ -321,12 +321,12 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     ]);
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [D]: { faction: { id: LIGUE } } } }));
     expect(bilan()).toHaveLength(1);
-  }, 60_000);
+  });
 
   it('sans le réglage, une bande reste où elle marche et ne reçoit aucun ordre de camp', () => {
     const g = groupe(chaine(), { ...DU_CAMP, depuisLeCamp: undefined });
     expect(new Set(offre().map((o) => o.verbe))).toEqual(new Set(['tenir', 'embusquer', 'deplacer']));
     tour({ verbe: 'deplacer', route: 'route-0', vers: { lieu: B }, mode: 'pied' as never });
     expect([lieuDe(g), bande(g).camp]).toEqual([B, undefined]);
-  }, 60_000);
+  });
 });

@@ -215,7 +215,7 @@ test('supervision : le parent réel du hook tué en vol interrompt en EPARENT', 
 // La mesure Windows lit `SystemRoot` à chaque appel (processusWorktrees.mjs, mesurerProcessusWorktrees) ; la mesure Linux lit /proc, qu'aucun processus non privilégié ne retire.
 const MESURE_RETIRABLE = { skip: process.platform !== 'win32' && 'mesure /proc non retirable hors privilège' }
 
-test('supervision : une mesure perdue en vol, après une panne isolée rattrapée, interrompt en EMESURE au seuil de pannes CONSÉCUTIVES, sa cause nommée, la cible arrêtée', { ...MESURE_RETIRABLE, timeout: 90000 }, async (t) => {
+test('supervision : une mesure perdue en vol, après une panne isolée rattrapée, interrompt en EMESURE au seuil de pannes CONSÉCUTIVES, sa cause nommée, la cible arrêtée', { ...MESURE_RETIRABLE, timeout: 60000 }, async (t) => {
   const { vu, temoins } = await jouerHook(t, 'git-mesure-coupee')
   assert.equal(vu.error?.code, 'EMESURE', JSON.stringify(vu))
   const [, pannes] = /^(\d+) mesures consécutives indéterminées : .*SystemRoot absent/.exec(vu.error.message) ?? []
@@ -255,7 +255,7 @@ test('#2795 mesure initiale impossible : EMESURE conserve le code, la catégorie
 // La mesure Windows est un `powershell.exe` enfant du superviseur, borné par `DELAI_MESURE_PROCESSUS_MS` (processusWorktrees.mjs, mesurerProcessusWorktrees) ; la mesure Linux lit /proc dans le processus superviseur lui-même.
 const MESUREUR_SUSPENDU = { skip: process.platform !== 'win32' && 'mesure Linux sans processus mesureur distinct à suspendre' }
 
-test('#2795 mesure initiale expirée deux fois : EMESURE porte le code et la catégorie transitoire de sa cause, avant tout hôte', { ...MESUREUR_SUSPENDU, timeout: 90000 }, async (t) => {
+test('#2795 mesure initiale expirée deux fois : EMESURE porte le code et la catégorie transitoire de sa cause, avant tout hôte', { ...MESUREUR_SUSPENDU, timeout: 60000 }, async (t) => {
   const vu = await jouerSousSuspendeur(t, `
 import assert from 'node:assert/strict'
 const { lancerProcessusSupervise, superviserProcessus } = await import(${JSON.stringify(new URL('./superviserProcessus.mjs', import.meta.url).href)})

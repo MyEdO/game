@@ -13,5 +13,5 @@ describe('l’essai d’une scène éditée (MyEdO/game#5004)', () => {
     if (!essai.ok) throw new Error(essai.refus);
     const o = essai.campagne.recharger(essai.reprise);
     expect([essai.reprise.sceneLabel, o.partie.etat().scene?.label, o.partie.etat().party.length]).toEqual(['La cour', 'La cour', 4]);
-  }, 60_000);
+  });
 });

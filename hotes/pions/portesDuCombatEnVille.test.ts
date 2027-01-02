@@ -102,7 +102,7 @@ describe('les portes d’un combat en ville', () => {
     expect([ouverteAuNoyau(), porteOfferte()?.title]).toEqual([false, 'Porte fermée']);
     expect(battants()).toEqual(close);
     expect(montees).toHaveLength(1);
-  }, 120_000);
+  });
 
   it('un corps sur la course du battant la refuse, et l’écran le dit', async () => {
     const { ouverteAuNoyau } = await ouvrir(AU_SEUIL, DANS_LA_COURSE);
@@ -110,12 +110,12 @@ describe('les portes d’un combat en ville', () => {
     await auTour();
     expect(ouverteAuNoyau()).toBe(false);
     expect(main().textContent).toContain('quelqu’un se tient sur la course du battant');
-  }, 120_000);
+  });
 
   it('hors du contact, aucune ne s’offre', async () => {
     await ouvrir(AU_LARGE);
     expect(porteOfferte()).toBeNull();
-  }, 120_000);
+  });
 
   it('le Mouvement se lit en mètres, et le socle d’un ogre a le rayon de son corps', async () => {
     await ouvrir(AU_LARGE);
@@ -123,5 +123,5 @@ describe('les portes d’un combat en ville', () => {
     expect(ecran.textContent).not.toMatch(/\bcases?\b/);
     const echelle = (camp: string) => Number(ecran.querySelector<HTMLElement>(`.pion${camp}`)!.style.getPropertyValue('--s'));
     expect(echelle(':not(.camp-groupe)') / echelle('.camp-groupe')).toBeCloseTo(0.8 / 0.36, 6);
-  }, 120_000);
+  });
 });

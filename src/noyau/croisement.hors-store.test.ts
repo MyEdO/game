@@ -114,7 +114,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     expect([leFait(o, 'rencontre').length, tenant(o), ids.map((id) => or(o, id)), etat(o).sitesVisites, etat(o).tourDeCampagne!.numero]).toEqual([0, BELLIGERANTE, [1, 1], {}, numero + 1]);
     const [croise] = etat(o).journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'croisement');
     expect(redigerLEntree(croise)).toContain('À Ruines, Guilde et Ligue se croisent sans se battre, et chacune fouille de son côté.');
-  }, 60_000);
+  });
 
   it('au siège, chaque bande choisit entre attaquer et laisser passer ; aucune n’attaque, chacune a sa fouille', () => {
     const o = lancee(AU_CHOIX, BELLIGERANTE);
@@ -125,7 +125,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const [{ fait }] = leFait(o, 'croisement');
     expect([batailles(o), tenant(o), or(o, g), or(o, l)], 'chacune a fouillé d’office').toEqual([[], BELLIGERANTE, 1, 1]);
     expect(fait).toMatchObject({ fouilles: [{ id: g }, { id: l }] });
-  }, 60_000);
+  });
 
   it.each<[string, string | undefined, string]>([
     ['venue fouiller comme lui', undefined, 'Vient fouiller'],
@@ -144,7 +144,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     });
     const [etape] = etat(o).pendingCascade!.participants;
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
-  }, 60_000);
+  });
 
   it.each<[number, number, string]>([
     [2, 1, 'Puissance de bataille : 50 pour vous, 10 pour eux. Vous avez largement le dessus.'],
@@ -159,7 +159,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
       const [etape] = etat(o).pendingCascade!.participants;
       expect(etape.options!.map(({ key, detail }) => [key, detail!.includes('Puissance')])).toEqual([['attaquer', true], ['laisserPasser', false]]);
       expect(etape.options![0].detail).toBe(`${t('opt.croisement.attaquer.detail')} ${prevision}`);
-    }, 60_000);
+    });
 
   it('l’écran du groupe distingue la bande qui garde les lieux, celle qui y fouille, et celle qui n’en a pas après lui', () => {
     const o = lancee();
@@ -168,7 +168,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const amie = auxRuines(o, GUILDE, 'Amie');
     jusquAuxChoix(o);
     expect(Object.fromEntries(rencontreEnScene(etat(o))!.bandes.map((b) => [b.id, b.signes[1].nom]))).toEqual({ [l]: 'Vient fouiller', [x]: 'Garde les lieux', [amie]: 'Ne vous attaque pas' });
-  }, 60_000);
+  });
 
   it('une seule qui attaque suffit à la bataille', () => {
     const o = lancee();
@@ -176,7 +176,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     jusquAuxChoix(o);
     choisir(o, { [g]: 'laisserPasser', [l]: 'attaquer' });
     expect([batailles(o).map((c) => c.sort()), leFait(o, 'croisement')]).toEqual([[[[g], [l]].sort()], []]);
-  }, 60_000);
+  });
 
   it('celle qui garde son lieu ne choisit pas, et l’autre s’y bat', () => {
     const o = lancee();
@@ -184,7 +184,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     auxRuines(o, LIGUE, 'Ligue', 1, 'gardiens');
     jusquAuxChoix(o);
     expect([offres(o), batailles(o).length]).toEqual([[], 1]);
-  }, 60_000);
+  });
 
   it('sans le réglage, la rencontre se pose d’office, et rien du croisement ni de la vue n’entre au monde', () => {
     const o = lancee(APRES_BATAILLE);
@@ -192,7 +192,7 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     for (const id of ids) deCaractere(id, 'devoir');
     resoudreLeTour(o);
     expect([batailles(o).length, leFait(o, 'croisement'), etat(o).compagnies.filter((c) => 'aVu' in c)]).toEqual([1, [], []]);
-  }, 60_000);
+  });
 });
 
 describe('l’agonie des vaincus (MyEdO/game#7875)', () => {
@@ -216,11 +216,11 @@ describe('l’agonie des vaincus (MyEdO/game#7875)', () => {
 
   it('sans personne debout pour les panser, elle se joue avant la clôture du tour, et ses morts s’y disent', () => {
     expect(vaincue(2)).toBe(2);
-  }, 60_000);
+  });
 
   it('un des leurs debout, elle attend : la bande rentrée peut encore le soigner', () => {
     expect(vaincue(1)).toBe(0);
-  }, 60_000);
+  });
 });
 
 describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
@@ -247,7 +247,7 @@ describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
     expect(offres(o), 'l’alliance rompue').toEqual([[g, ['attaquer', 'laisserPasser']], [l, ['attaquer', 'laisserPasser']]]);
     choisir(o, { [g]: 'laisserPasser', [l]: 'laisserPasser' });
     expect([batailles(o), leFait(o, 'croisement')]).toEqual([[], []]);
-  }, 60_000);
+  });
 
   it('rompue, l’une attaque l’autre : une seconde bataille, entre elles deux', () => {
     const { o, g, l } = aTrois();
@@ -255,13 +255,13 @@ describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
     gagner(o, g);
     choisir(o, { [g]: 'attaquer', [l]: 'laisserPasser' });
     expect(batailles(o).map((c) => c.sort())).toEqual([[[g], [l]].sort()]);
-  }, 60_000);
+  });
 
   it('proposée sans retour, elle ne lie personne', () => {
     const { o, g, l } = aTrois();
     choisir(o, { [g]: `alliance:${l}`, [l]: 'laisserPasser' });
     expect([batailles(o), leFait(o, 'croisement').length]).toEqual([[], 1]);
-  }, 60_000);
+  });
 
   it('qui la propose lit ce que l’autre répond, et n’y choisit plus rien', () => {
     const { o, g, l } = aTrois();
@@ -273,7 +273,7 @@ describe('l’alliance le temps d’une bataille (MyEdO/game#7875)', () => {
       return etape.options!.length === 1 ? undefined : ({ [g]: `alliance:${l}`, [l]: 'attaquer' } as Record<string, string>)[qui];
     });
     expect(lues).toEqual([[g, t('step.croisement.reponse.attaque', { bande: 'Ligue' })]]);
-  }, 60_000);
+  });
 });
 
 describe('la bande rentrée d’une bataille (MyEdO/game#7875)', () => {
@@ -288,7 +288,7 @@ describe('la bande rentrée d’une bataille (MyEdO/game#7875)', () => {
     expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], party })).issue).toBe('appliquee');
     const siens = effectifDeLaCompagnie(etat(o), g).map((h) => (h.conditions ?? []).map((c) => c.id));
     expect([siens.length, siens.flat().includes('brise' as never), siens.every((c) => c.includes('extenue' as never))]).toEqual([2, false, true]);
-  }, 60_000);
+  });
 });
 
 describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
@@ -315,7 +315,7 @@ describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
     ['le devoir attaque l’ennemie en guerre', 'devoir', 1, 3, { faction: BELLIGERANTE }, true],
   ] as const)('%s', (_cas, caractere, hommes, enFace, ou, attendu) => {
     expect(attaque(caractere, hommes, enFace, ou)).toBe(attendu);
-  }, 60_000);
+  });
 
   it('l’intérêt propose l’alliance contre la plus forte des trois', () => {
     const o = lancee();
@@ -325,7 +325,7 @@ describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
     jusquAuxChoix(o);
     choisir(o, { [l]: `alliance:${g}` });
     expect(batailles(o)[0]).toEqual(expect.arrayContaining([[g, l].sort(), [x]]));
-  }, 60_000);
+  });
 
   it.each<[CaractereDeChef, number, 'alliance' | 'attaquer' | 'laisserPasser']>([['devoir', 3, 'alliance'], ['ambition', 3, 'alliance'], ['orgueil', 3, 'laisserPasser'], ['devoir', 1, 'attaquer']])(
     'le chef de caractère %s, contre %i gardiens du lieu : %s', (caractere, gardiens, attendu) => {
@@ -336,5 +336,5 @@ describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
       const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
       const x = garanti(croisementAuLieu(etat(o), RUINES), RUINES, 'croisement');
       expect(choixSansSiege(get, set, x, x.bandes.find((c) => c.id === g)!, false)).toEqual(attendu === 'alliance' ? { allie: l } : attendu);
-    }, 60_000);
+    });
 });

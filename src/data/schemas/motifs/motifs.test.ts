@@ -49,5 +49,5 @@ describe('le registre des motifs de carte', () => {
     const r = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     expect(r.status, r.stderr).toBe(0);
     expect(JSON.parse(r.stdout)).toEqual(DESSINS_DES_MOTIFS);
-  }, 60_000);
+  });
 });

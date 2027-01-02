@@ -349,7 +349,7 @@ describe('au tour de campagne', () => {
       } finally {
         r.partie.fermer();
       }
-    }, 120_000);
+    });
   });
 });
 

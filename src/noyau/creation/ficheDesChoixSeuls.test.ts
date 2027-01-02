@@ -204,5 +204,5 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
     }
     expect(refuses, `${paires} paires levées`).toEqual([]);
     expect(ecarts, `${paires} brouillons complets ; jokers à 0 non désignés (${jokersNonDesignes.length}) : ${jokersNonDesignes.join(' ; ')}`).toEqual([]);
-  }, 120_000);
+  });
 });

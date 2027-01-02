@@ -57,7 +57,7 @@ const garde = detenteur(() => scanLabelLogicCorpus(corpusDeLaGarde()));
 const cleDe = (s: { rel: string; declaration: string; rule: string }): string => ratchetShortKey(s);
 
 describe('garde « logique par libellé » : un corpus, une composition, deux statuts de site', () => {
-  it('INVENTAIRE : chaque site du corpus est une couture légitime, aucun n’est nu', { timeout: 240_000 }, () => {
+  it('INVENTAIRE : chaque site du corpus est une couture légitime, aucun n’est nu', () => {
     const { fichiers, sites } = garde();
     const couverture = couvertureDuBalayage({ nom: 'garde libellé', stock: [], balayes: fichiers, gisements: [CORPUS_RACINE] });
     expect(couverture.gisementsMuets, couverture.gisementsMuets.join('\n')).toEqual([]);
@@ -80,7 +80,7 @@ describe('garde « logique par libellé » : un corpus, une composition, deux st
     expect(ambigues, 'Couture(s) AMBIGUË(S) (clé portée par plusieurs sites, aucun n’est couture) — distinguer les sites :\n' + ambigues.join('\n')).toEqual([]);
   });
 
-  it('CORPUS unique : tous les dialectes de script de `src/`, instruments Vitest exclus', { timeout: 60_000 }, () => {
+  it('CORPUS unique : tous les dialectes de script de `src/`, instruments Vitest exclus', () => {
     expect(estDansLeCorpus('src/scenes/test-scenarios/marche-equipement.ts')).toBe(true);
     expect(estDansLeCorpus('src/i18n/index.ts')).toBe(true);
     expect(estDansLeCorpus('src/ui/App.tsx')).toBe(true);

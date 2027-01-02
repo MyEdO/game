@@ -145,7 +145,7 @@ export const COUCHES = Object.freeze({
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
     outillage: {
-      'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
+      'hotes/godot/asset/charger.mjs': ['scripts/charger-l-hote.mjs', 'scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],
       'hotes/godot/asset/importer.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],
       'hotes/godot/asset/release.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],

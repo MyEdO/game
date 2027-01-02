@@ -312,7 +312,7 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
     }
   });
 
-  it('aucun site dans le corpus', { timeout: 60_000 }, () => {
+  it('aucun site dans le corpus', () => {
     expect(
       findingsIn(SCAN_DIRS).map((f) => `${f.rel}:${f.line} [${f.rule}] ${f.detail}`),
       "Branchement par IDENTITÉ dans du code générique — le comportement particulier se déclare en CHAMP sur l'entrée du registre (lu comme `regle.kind`), jamais en test d'id",

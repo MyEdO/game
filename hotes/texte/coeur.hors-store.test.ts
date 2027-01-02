@@ -134,7 +134,7 @@ describe('la partie et son fichier', () => {
 });
 
 describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
-  it('un effet écrit EN PLACE (un combattant muté, sans nouvel objet d’état) compte : l’empreinte se prend avant l’appel', { timeout: 120_000 }, () => {
+  it('un effet écrit EN PLACE (un combattant muté, sans nouvel objet d’état) compte : l’empreinte se prend avant l’appel', () => {
     const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
     const vraie = r.partie;
     try {
@@ -145,19 +145,19 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
       vraie.fermer();
     }
   });
-  it('valider une étape sans cascade ouverte', { timeout: 120_000 }, () => {
+  it('valider une étape sans cascade ouverte', () => {
     refuse(partie('dome', verbe('fenetreValider', 'debutDuRound')), verbe('jetValider', 'cascade'), 'regle', /jetValider sans effet/);
   });
-  it('une Dissipation sans Langue (Magick) ne dit sa raison qu’au journal : sans effet, la ligne du journal est la raison', { timeout: 120_000 }, () => {
+  it('une Dissipation sans Langue (Magick) ne dit sa raison qu’au journal : sans effet, la ligne du journal est la raison', () => {
     refuse(partie('revisit'), verbe('dissiperLeSort', 'soldat-de-test', 'arme-aethyrique', 'soldat-de-test'), 'regle', /dissiperLeSort sans effet : Il faut la compétence Langue \(Magick\)/);
   });
-  it('un clic du champ sous un coup ouvert (son jet en attente) : le noyau le refuse, sans aperçu posé', { timeout: 120_000 }, () => {
+  it('un clic du champ sous un coup ouvert (son jet en attente) : le noyau le refuse, sans aperçu posé', () => {
     const t = table(fixture('attaque-ouverte-dome.jsonl'));
     refuse(t, verbe('cliquerLaCase', { x: 7, y: 5 }, 'enemy-enc-dome-1'), 'regle', /cliquerLaCase sans effet/);
     refuse(t, verbe('cliquerLaCase', { x: 3, y: 6 }), 'regle', /cliquerLaCase sans effet/);
     expect(t.lire('vue').texte).not.toMatch(/aperçu/);
   });
-  it('la cascade de `c3`, nettoyée de ses gestes morts, se rejoue sans un seul geste sans effet', { timeout: 240_000 }, () => {
+  it('la cascade de `c3`, nettoyée de ses gestes morts, se rejoue sans un seul geste sans effet', () => {
     const r = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, fixture('defaite-dome.jsonl'));
     const rejouee = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, r.entete, r.gestes);
     try {
@@ -169,13 +169,13 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
 });
 
 describe('`cliquerLaCase` mène le groupe jusqu’à la case, en une passe (`marcherLeChemin`)', () => {
-  it('une case au-delà du gouffre : le groupe saute (`sauter`) et atterrit sur la case cliquée', { timeout: 120_000 }, () => {
+  it('une case au-delà du gouffre : le groupe saute (`sauter`) et atterrit sur la case cliquée', () => {
     const t = partie('pont-vitrine', ENTRER);
     const r = t.jouer(verbe('cliquerLaCase', { x: 7, y: 5 }));
     expect(r.erreur, r.texte).toBeNull();
     expect(t.lire('vue').texte).toMatch(/groupe \(7,5\) étage 0/);
   });
-  it('une porte fermée arrête la marche ; ouverte par son id, le clic la franchit (« La porte close »)', { timeout: 120_000 }, () => {
+  it('une porte fermée arrête la marche ; ouverte par son id, le clic la franchit (« La porte close »)', () => {
     const t = partie('porte-close', ENTRER, verbe('cliquerLaCase', { x: 2, y: 1 }));
     expect(t.lire('vue').texte).toContain('Porte extérieure fermée : `jouer {"gestes":[{"verbe":"actionnerLaPorte","args":["0:2,1:E:exterior:reduit"]}]}`');
     refuse(t, verbe('cliquerLaCase', { x: 3, y: 1 }), 'regle', /cliquerLaCase sans effet/);
@@ -196,15 +196,15 @@ describe('les arguments de `jouer` se contrôlent contre le type du verbe', () =
     ['un Indice de placement à 11', verbe('deposerALaBanque', 'sorciere', 'investir', 120, 11), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],
     ['un Indice de placement non entier', verbe('deposerALaBanque', 'sorciere', 'investir', 120, 3.5), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],
     ['un Indice de placement écrit en texte', verbe('deposerALaBanque', 'sorciere', 'investir', 120, '3'), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],
-  ] as const)('%s lève `validation`', { timeout: 120_000 }, (_cas, geste, message) => {
+  ] as const)('%s lève `validation`', (_cas, geste, message) => {
     refuse(partie('dome', verbe('fenetreValider', 'debutDuRound')), geste, 'validation', message);
   });
-  it('une porte se désigne par son id, que le noyau résout parmi les accès du groupe ; un id inconnu lève `validation`', { timeout: 120_000 }, () => {
+  it('une porte se désigne par son id, que le noyau résout parmi les accès du groupe ; un id inconnu lève `validation`', () => {
     const t = partie('fenetre-ecuries', ENTRER);
     refuse(t, verbe('actionnerLaPorte', '1:2,4:N:couloir:bureau'), 'regle', /actionnerLaPorte sans effet/);
     refuse(t, verbe('actionnerLaPorte', 'door-open(2,3)'), 'validation', /porte : "door-open\(2,3\)" n’est pas un id de porte \(valides : 1:2,4:N:couloir:bureau\)/);
   });
-  it('`null` omet un argument optionnel pour poser le suivant', { timeout: 120_000 }, () => {
+  it('`null` omet un argument optionnel pour poser le suivant', () => {
     const t = partie('revisit', ENTRER, verbe('cliquerLaCase', { x: 1, y: 0 }, null, { confirm: true }));
     expect(t.lire('vue').texte).toMatch(/^scène test-revisit-reserve [^]*\ngroupe \(1,0\)/);
   });
@@ -219,7 +219,7 @@ describe('les verbes et les scènes', () => {
     expect(tous.erreur).toBeNull();
     expect(tous.texte).toMatch(/\+\d+ : `lire \{"quoi":"verbes","depuis":80\}`/);
   });
-  it('toutes les scènes du scénario sont chargées : la sortie de la Réserve mène à la scène sœur', { timeout: 120_000 }, () => {
+  it('toutes les scènes du scénario sont chargées : la sortie de la Réserve mène à la scène sœur', () => {
     const t = partie('revisit', ENTRER, verbe('cliquerLaCase', { x: 5, y: 1 }));
     expect(t.lire('vue').texte).toMatch(/^scène test-revisit-couloir « Le Couloir »/);
   });

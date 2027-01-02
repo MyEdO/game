@@ -125,7 +125,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         expect([affaires(o), etat(o).tourDeCampagne!.numero, etat(o).site], 'clos, le site du groupe fermé').toEqual([[], numero + 1, null]);
       });
     }
-  }, 120_000);
+  });
 
   it('sans le réglage, une victoire n’ouvre aucune fouille ; sous lui, une impasse en ouvre une à chaque camp', () => {
     const sans = face(REGLAGE);
@@ -138,7 +138,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       rendreLIssue(o, 'impasse');
       expect([or(o, impasse.g), or(o, impasse.l), etat(o).sitesVisites, affaires(o)]).toEqual([1, 1, {}, []]);
     });
-  }, 120_000);
+  });
 
   it('une fouille à trouvaille vaut ses PX à la bande qui la fait (MyEdO/game#5215)', () => {
     for (const [trouvaille, attendu] of [[undefined, 0], [{ bareme: 'seance/bonne' }, 100]] as const) {
@@ -150,7 +150,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         expect(px().map((x, i) => x - avant[i])).toEqual([attendu, attendu]);
       });
     }
-  }, 120_000);
+  });
 
   /** Les rangées de site dites au journal de la partie `o`, dans leur ordre. */
   const tirees = (o: PartieAuGroupe) => etat(o).journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
@@ -161,7 +161,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       gagner(relue, g);
       expect([tirees(relue).length, etat(relue).sitesVisites]).toEqual([2, {}]);
     });
-  }, 120_000);
+  });
 
   it('le dé de la table reçoit le modificateur du réglage à la fouille du vainqueur seul ; à l’impasse, personne ne le reçoit', () => {
     const rangees = (issue: 'g' | 'l' | 'impasse', vainqueur: number, graine: number) => {
@@ -178,7 +178,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
     expect(rangees('g', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('l', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('impasse', 100, graine)).toEqual(rangees('impasse', 0, graine));
-  }, 120_000);
+  });
 
   it('au lieu sans site, rien ne s’ouvre', () => {
     const o = lancer(carteAuSite(PROFANEE), garnison());
@@ -189,7 +189,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       gagner(o, g);
       expect([etat(o).sitesVisites, or(o, g), affaires(o)]).toEqual([{}, 0, []]);
     });
-  }, 120_000);
+  });
 
   it('à plusieurs vainqueurs, la première compagnie à membre debout fouille ; un camp sans membre debout ne fouille pas', () => {
     const o = lancer(carteAuSite(PROFANEE), garnison());
@@ -205,7 +205,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       rendreLIssue(o, camp === 0 ? 'victoire' : 'defaite', (c) => (c.id === g1 || c.id === l ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, dead: true } })) } : c));
       expect([or(o, g1), or(o, g2), or(o, l)]).toEqual([0, 1, 0]);
     });
-  }, 120_000);
+  });
 
   it('une impasse à un autre lieu n’est révélée qu’une fois, la fouille jouée après elle', () => {
     const o = lancer(carteAuSite(PROFANEE), garnison());
@@ -224,7 +224,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       }
       expect([affaires(o), etat(o).tourDeCampagne!.numero, leFait(o, 'rencontre').length, or(o, g)]).toEqual([[], numero + 1, 2, 1]);
     });
-  }, 120_000);
+  });
 
   it('à trois camps, la bataille ouvre une fouille à chacun, une seule, quel que soit le vainqueur', () => {
     for (const rang of [1, 2]) {
@@ -239,7 +239,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         expect([affaires(o), ...[g, l, x].map((id) => or(o, id))]).toEqual([[], 1, 1, 1]);
       });
     }
-  }, 120_000);
+  });
 
   it('la compagnie où sert un détaché du siège, victorieuse ou vaincue, fouille d’office elle aussi, puis le tour se clôt sans révéler de nouveau l’impasse du comptoir', () => {
     for (const vainqueur of ['c', 'ligue'] as const) {
@@ -260,7 +260,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         expect([affaires(o), etat(o).tourDeCampagne!.numero, leFait(o, 'rencontre').length, etat(o).sitesVisites, or(o, c), or(o, ligue)]).toEqual([[], numero + 1, 2, {}, 1, 1]);
       });
     }
-  }, 120_000);
+  });
 
   it('la compagnie du groupe que l’IA mène fouille comme une autre', () => {
     const o = lancer(carteAuSite(PROFANEE), garnison());
@@ -272,7 +272,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       gagner(relue, g);
       expect([or(relue, g), etat(relue).sitesVisites, affaires(relue), etat(relue).site]).toEqual([1, {}, [], null]);
     });
-  }, 120_000);
+  });
 
   it('une rencontre résumée au Test de Puissance : ses deux camps fouillent une fois sa séquence jouée, et le tour se clôt une fois', () => {
     const o = lancer(carteAuSite(PROFANEE), jeuDeLExpedition({ ...APRES_BATAILLE, rencontres: 'resumees' }));
@@ -288,7 +288,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       expect([ids.map((id) => or(o, id)), affaires(o), etat(o).tourDeCampagne!.numero, leFait(o, 'cloture').length])
         .toEqual([ids.map(() => 1), [], tours + 1, tours]);
     });
-  }, 120_000);
+  });
 
   it('l’expédition en cours vers un autre site ne se dit pas visitée par la fouille du lieu gagné', () => {
     const { o, g } = face();
@@ -297,7 +297,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       gagner(relue, g);
       expect([or(relue, g), expedition(relue)?.visitee]).toEqual([1, undefined]);
     });
-  }, 120_000);
+  });
 
   it('les explorateurs n’ont aucun site pour but sous le réglage ; sans lui, ils partent en expédition', () => {
     const parties = [APRES_BATAILLE, REGLAGE].map((reglage) => {
@@ -311,7 +311,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       return departs;
     });
     expect(parties).toEqual([0, 1]);
-  }, 120_000);
+  });
 });
 
 describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', () => {
@@ -341,7 +341,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       etat(libre.o).entrerAuSite();
       expect(etat(libre.o).site?.lieu).toBe(RUINES);
     });
-  }, 120_000);
+  });
 
   it('victorieuse, elle fouille d’office au modificateur du réglage, la première, et le tour se clôt ; vaincue ou à l’impasse, elle fouille aussi ; une seconde bataille rouvre le site', () => {
     const fouillees = (o: PartieAuGroupe) => leFait(o, 'fouille').flatMap(({ fait }) => (fait.genre === 'fouille' ? [[fait.compagnie.id, fait.rangee.id]] : []));
@@ -369,7 +369,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       gagner(inconnu, groupe);
       expect([fouillees(inconnu)[0], etat(inconnu).pendingCascade], 'son Test tombe sans fenêtre').toEqual([[groupe, RANGEES.vivante], null]);
     });
-  }, 120_000);
+  });
 
   it('sans membre debout à l’issue, elle ne fouille pas, ni l’IA', () => {
     for (const qui of ['groupe', 'ia'] as const) {
@@ -386,7 +386,7 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
         expect([or(o, perdant), or(o, qui === 'groupe' ? l : g)], qui).toEqual([0, 1]);
       });
     }
-  }, 120_000);
+  });
 
   it('elle ne fouille ni après la bataille d’une autre, ni derrière une alliée de son camp qui fouille, et fouille au lieu qu’elle gagne en marchant', () => {
     const autre = lancer(carteAuSite(PROFANEE), jeuDeLExpedition(APRES_BATAILLE));
@@ -420,5 +420,5 @@ describe('la compagnie du groupe fouille après sa bataille (MyEdO/game#5274)', 
       gagner(o, g);
       expect(or(o, g)).toBe(1);
     });
-  }, 120_000);
+  });
 });

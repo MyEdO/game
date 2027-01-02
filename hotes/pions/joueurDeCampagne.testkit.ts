@@ -130,7 +130,7 @@ export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) 
       expect(calculs, 'témoin : le tour, puis une rencontre aux dés du monde').toBeGreaterThan(1);
       expect(aCoups, 'la page reprend la main pendant la rencontre de l’IA (#7689)').toBeGreaterThan(0);
       page.remove();
-    }, 120000);
+    });
   });
 }
 
@@ -160,7 +160,7 @@ export function verifierLEcranTitre(jeu: PageDUnJeu, depart: string) {
       clic('[data-remplacer]');
       expect([$('.gs-fondation .gs-devise')?.textContent, $('.gs-fondation [data-id=commencer]')], 'un groupe neuf à composer').toEqual([expect.stringMatching(/ 0 sur /), null]);
       page.remove();
-    }, 120000);
+    });
   });
 }
 
@@ -204,7 +204,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       clic(`${EN_SCENE} [data-interlude]`);
       expect(fonder(), 'sa semaine relue de la sauvegarde').toBeTruthy();
       page.remove();
-    }, 120000);
+    });
 
     it('au groupe à composer, le choix des règles : l’autre cœur rouvre la partie joueur sous lui, ses pré-tirés de la 4e fermés, la raison dite ; un membre recruté, il ne se choisit plus (#7000)', () => {
       const { page, $, clic } = partieJoueurA(jeu, lieu);
@@ -226,7 +226,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       recruterUnPretire(page);
       expect(regles(), 'un membre recruté, les règles sont prises').toEqual([]);
       page.remove();
-    }, 120000);
+    });
   });
 }
 

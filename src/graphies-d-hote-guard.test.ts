@@ -218,7 +218,7 @@ describe('garde de classe — aucune lecture d’hôte que le rendu sous win32 n
     expect(lecturesDHote(readFileSync(join(RACINE, rel), 'utf8'), rel)).toEqual([]);
   });
 
-  it('aucune source suivie hors instruments ne porte une lecture d’hôte (tolérance ZÉRO)', { timeout: 60_000 }, () => {
+  it('aucune source suivie hors instruments ne porte une lecture d’hôte (tolérance ZÉRO)', () => {
     const suivies: string[] = sourcesSuivies().filter((rel: string) => !estFichierVitest(rel) && !estKitDeTest(rel));
     expect(suivies.length, 'le listage des sources suivies est vide').toBeGreaterThan(1000);
     const offenders: string[] = [];
