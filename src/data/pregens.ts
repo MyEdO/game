@@ -41,10 +41,3 @@ export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalo
   if (!d) throw new Error(`Prétiré « ${id} » introuvable (pregens.json).`);
   return heroDuPretire(d, idNeuf, cat);
 }
-
-export const GROUPE_VITRINE = ['wanda-weltschmertz', 'harbull-piedvelu', 'malmir-giluviel', 'werner-murrmann'] as const;
-
-/** Les héros de `GROUPE_VITRINE`, dans son ordre. */
-export function groupeVitrine(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return GROUPE_VITRINE.map((id) => pretire(idNeuf, id, cat));
-}
