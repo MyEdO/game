@@ -113,7 +113,7 @@ const cat = catalogueDeTest({
 });
 
 it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
-  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, enc: 35, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
   const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
   expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });

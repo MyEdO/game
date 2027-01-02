@@ -223,7 +223,7 @@ describe('les effets du livre', () => {
     jouerLeJour('rencontres-en-marais', 8);
     const faits = get().journal.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));
     for (const h of get().party) {
-      const siens = faits.flatMap((f) => ('cible' in f && f.cible === h.id ? [f.genre === 'ivresse' ? ['bu', f.total] : [f.genre, 'valeur' in f ? f.valeur : undefined]] : []));
+      const siens = faits.flatMap((f) => ('cible' in f && f.cible === h.id ? [f.genre === 'ivresse' ? ['bu', 'total' in f ? f.total : undefined] : [f.genre, 'valeur' in f ? f.valeur : undefined]] : []));
       expect(siens, h.id).toEqual([['bu', 1], ['bu', 2], ['effet', -1]]); // dissipée avant le soir
       expect(h.activeEffects?.filter((e) => e.duration?.scale === 'clock') ?? [], h.id).toEqual([]);
     }

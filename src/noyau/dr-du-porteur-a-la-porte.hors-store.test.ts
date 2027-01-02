@@ -203,7 +203,7 @@ it.each([23, 78])('le Tonifiant de lucidité, une heure bu (VDM 75 l.505), compt
     draineCascade(g);
     g().avancerLeTemps(60);
     draineCascade(g);
-    return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, d100(deFixe(de)), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
+    return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, d100(deFixe(de)), 'intermediaire', 0, {}, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);
 });

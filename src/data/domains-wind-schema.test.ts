@@ -50,10 +50,11 @@ const GHUR_MIDDENHEIM =
   "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR. Pour plus d'informations, consultez **Middenheim - La Cité du Loup Blanc**.";
 
 const foc = ['focalisation'] as const;
-const mod = (dr: number, when: string[], page: number, desc: string) => ({
+const mod = (dr: number, when: string[], page: number, desc: string, unless?: string[]) => ({
   tests: [...foc],
   dr,
   when,
+  ...(unless ? { unless } : {}),
   source: { book: BOOK, page },
   desc,
 });
@@ -92,7 +93,7 @@ const SEPT_VENTS = [
     source: sourceReelle('cieux'),
     label: 'Cieux',
     windModifiers: [
-      mod(1, ['tour', 'colline-elevee'], 91, AZYR_HAUTEUR),
+      mod(1, ['tour', 'colline-elevee'], 91, AZYR_HAUTEUR, ['sommet-de-montagne', 'en-vol']),
       mod(2, ['sommet-de-montagne', 'en-vol'], 91, AZYR_HAUTEUR),
     ],
   },
@@ -122,7 +123,7 @@ const SEPT_VENTS = [
     source: sourceReelle('feu'),
     label: 'Feu',
     windModifiers: [
-      mod(1, ['feu-proche'], 127, AQSHY_FEU),
+      mod(1, ['feu-proche'], 127, AQSHY_FEU, ['volcan-actif', 'ville-en-flammes']),
       mod(2, ['volcan-actif', 'ville-en-flammes'], 127, AQSHY_FEU),
     ],
   },
@@ -132,10 +133,10 @@ const SEPT_VENTS = [
     source: sourceReelle('bete'),
     label: 'Bête',
     windModifiers: [
-      mod(-1, ['ville'], 139, GHUR_SAUVAGE),
-      mod(-2, ['cite'], 139, GHUR_SAUVAGE),
-      mod(1, ['pleine-nature'], 139, GHUR_SAUVAGE),
-      mod(2, ['region-reculee'], 139, GHUR_SAUVAGE),
+      mod(-1, ['ville'], 139, GHUR_SAUVAGE, ['cite', 'middenheim']),
+      mod(-2, ['cite'], 139, GHUR_SAUVAGE, ['middenheim']),
+      mod(1, ['pleine-nature'], 139, GHUR_SAUVAGE, ['region-reculee', 'middenheim']),
+      mod(2, ['region-reculee'], 139, GHUR_SAUVAGE, ['middenheim']),
       mod(2, ['middenheim'], 139, GHUR_MIDDENHEIM),
     ],
   },

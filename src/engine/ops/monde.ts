@@ -60,7 +60,7 @@ export const OPS_DE_LA_SCENE = {
     appliquer(o, duree);
   },
   phenomene: (o, { target, ctx, sujets, sortie, appliquer }) => {
-    const { op, durationRounds: _duree, pose: brute, aDemeure, remove, dansJours, voisin, ...portee } = o;
+    const { op, durationRounds: _rounds, durationHours: _heures, pose: brute, aDemeure, remove, dansJours, voisin, ...portee } = o;
     const pose = brute && { ...brute, dr: brute.dr === undefined ? undefined : formuleDuCtx(brute.dr, sujets, ctx) };
     if (aDemeure) {
       if (!ctx.onPhenomeneADemeure) return;
@@ -73,7 +73,7 @@ export const OPS_DE_LA_SCENE = {
     }
     const duree = durationFromOp(o, ctx, sujets);
     const phenomene = pose ? { ...portee, pose } : portee;
-    target.activeEffects = (target.activeEffects ?? []).filter((e) => !(pose && e.phenomene?.pose?.id === pose.id && e.phenomene.auLieu === o.auLieu));
+    target.activeEffects = (target.activeEffects ?? []).filter((e) => !(e.phenomene && e.phenomene.auLieu === o.auLieu && ((pose && e.phenomene.pose?.id === pose.id) || (o.circonstance && e.phenomene.circonstance === o.circonstance))));
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, phenomene });
     appliquer({ op, ...phenomene }, duree);
   },

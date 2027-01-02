@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from './passageDuTour';
 import { startCascade } from '../cascade';
+import { LIVRE_DU_CALENDRIER } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { BattleState } from '../etat';
@@ -35,6 +36,7 @@ const recuperation = (id: string, skill: 'calme' | 'resistance', label: string):
   },
 });
 const catalogue = catalogueDeTest({
+  ...LIVRE_DU_CALENDRIER,
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', citation: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,

@@ -8,6 +8,7 @@ import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
 import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
+import { LIVRE_DU_CALENDRIER } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,6 +28,7 @@ const empetre = { ...etat, id: 'empetre', label: 'Empêtré', gating: { movement
 // LDB 16 l.11, l.90
 const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 'testMod', amount: -10 }], perStack: true } satisfies NonNullable<LivreDeTest['etats.json']>[number];
 const catalogue = catalogueDeTest({
+  ...LIVRE_DU_CALENDRIER,
   'doctrines.json': doctrines,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', citation: 'LDB 85 l.17',

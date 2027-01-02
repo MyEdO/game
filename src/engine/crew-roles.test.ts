@@ -55,11 +55,11 @@ describe('Barème d’embauche (MDG 77 l.11-20) — porté par le profil du best
       daily: { gold: daily[0], silver: daily[1], brass: 0 }, weekly: { gold: weekly[0], silver: weekly[1], brass: 0 },
       source: { book: 'mer-des-griffes', page: 126, note },
     });
-    expect(bareme('mousse')).toEqual(ligne('MDG 77 l.15', [0, 3], [1, 4]));
-    expect(bareme('marin')).toEqual(ligne('MDG 77 l.16', [0, 9], [3, 12]));
+    expect(bareme('mousse')).toEqual({ ...ligne('MDG 77 l.15', [0, 3], [1, 4]), partDePrise: true });
+    expect(bareme('marin')).toEqual({ ...ligne('MDG 77 l.16', [0, 9], [3, 12]), partDePrise: true });
     expect(bareme('nautonier-mer-des-griffes')).toEqual(ligne('MDG 77 l.17', [0, 3], [1, 4]));
     expect(bareme('officier-mer-des-griffes')).toEqual(ligne('MDG 77 l.18', [0, 15], [5, 0]));
-    expect(bareme('mercenaire-experimente')).toEqual(ligne('MDG 77 l.19', [0, 9], [3, 12]));
+    expect(bareme('mercenaire-experimente')).toEqual({ ...ligne('MDG 77 l.19', [0, 9], [3, 12]), partDePrise: true });
     expect(bareme('medecin-de-bord')).toEqual(ligne('MDG 77 l.20', [0, 15], [5, 0]));
     // Le Mousse porte le nom de son profil ; les autres rôles portent leur correspondance au champ `maison`.
     for (const r of crewRoles) expect(!!r.maison, r.id).toBe(r.id !== 'mousse');

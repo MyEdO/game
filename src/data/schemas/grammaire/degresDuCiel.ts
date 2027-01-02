@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { idPropre, ref, refOuSpec } from './ref';
+import { circonstanceDuVentSchema, META_DE_LA_CIRCONSTANCE } from './valeurs/circonstances';
 import { sourceRefSchema } from './valeurs/source';
 import { axeDuCielSchema, parSaison, windAspectSchema } from './valeurs/meteo';
 
@@ -57,12 +58,15 @@ export const visibiliteSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
   drPenalty: z.number().optional(),
   beyondM: z.number().optional(),
+  /** VDM 47 l.23 */
+  circonstance: circonstanceDuVentSchema,
   source: sourceRefSchema,
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   drPenalty: { label: 'Pénalité de DR' },
   beyondM: { label: 'Au-delà de la portée (m)' },
+  circonstance: META_DE_LA_CIRCONSTANCE,
   source: { label: 'Source' },
 });
 
@@ -72,6 +76,8 @@ export const forceDeVentSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
   /** HEPG 46 l.121 */
   tempete: z.literal(true).optional(),
+  /** VDM 47 l.23 */
+  circonstance: circonstanceDuVentSchema,
   attaque: ref('regle').optional(),
   effet: effetDuVent,
   effetClinfoc: effetDuVent,
@@ -80,6 +86,7 @@ export const forceDeVentSchema = nommerChamps(z.strictObject({
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   tempete: META_DE_LA_TEMPETE,
+  circonstance: META_DE_LA_CIRCONSTANCE,
   attaque: { label: 'Règle d’attaque' },
   effet: { label: 'Effet du vent' },
   effetClinfoc: { label: 'Effet du vent (clinfoc)' },

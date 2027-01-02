@@ -4,6 +4,7 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire
 import { z } from 'zod';
 import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
+import { domainCircumstanceSchema } from '../../grammaire/valeurs/circonstances';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
@@ -27,38 +28,6 @@ const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
 
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
-
-/** VDM 22-27 ; VDM 11. */
-export const domainCircumstanceSchema = enumNomme({
-  'feu-proche': 'Proche d’un feu',
-  'volcan-actif': 'Volcan actif',
-  'ville-en-flammes': 'Ville en flammes',
-  charnier: 'Charnier',
-  'lieu-de-massacre': 'Lieu de massacre',
-  'lieu-sans-mort': 'Lieu sans mort',
-  'eau-abondante': 'Eau abondante',
-  'milieu-sec': 'Milieu sec',
-  'mois-sommerzeit': 'Mois de Sommerzeit',
-  'mois-vorgeheim': 'Mois de Vorgeheim',
-  'mois-ulriczeit': 'Mois d’Ulriczeit',
-  'mois-vorhexen': 'Mois de Vorhexen',
-  tour: 'Au sommet d’une tour',
-  'colline-elevee': 'Colline élevée',
-  'sommet-de-montagne': 'Sommet de montagne',
-  'en-vol': 'En vol',
-  'voyage-vers-equateur': 'Voyage vers l’équateur',
-  'metaux-abondants': 'Métaux abondants',
-  'temps-orageux': 'Temps orageux',
-  'temps-brumeux': 'Temps brumeux',
-  'temps-ensoleille': 'Temps ensoleillé',
-  'brise-legere': 'Brise légère',
-  ville: 'Ville',
-  cite: 'Cité',
-  'pleine-nature': 'Pleine nature',
-  'region-reculee': 'Région reculée',
-  middenheim: 'Middenheim',
-  'assistance-chantee': 'Assistance chantée d’un tiers',
-});
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
@@ -171,6 +140,8 @@ const doc = document(
       /** Circonstances dont UNE suffit à déclencher le modificateur, signées par l'appelant.
        *  ABSENT = permanent. */
       when: z.array(domainCircumstanceSchema).min(1).optional(),
+      /** VDM 41 l.31 ; VDM 59 l.27 ; VDM 65 l.23-25 */
+      unless: z.array(domainCircumstanceSchema).min(1).optional(),
 
       cancelledBy: nommerChamps(proseAdressable(z.strictObject({
         circumstance: domainCircumstanceSchema,
@@ -191,6 +162,7 @@ const doc = document(
       tests: { label: 'Tests' },
       dr: { label: 'DR' },
       when: { label: 'condition' },
+      unless: { label: 'sauf', hint: 'Les circonstances qui écartent le modificateur' },
       cancelledBy: { label: 'annulation' },
       source: { label: 'source' },
       ...META_PROSE,

@@ -125,7 +125,6 @@ import {
   domainWindDR,
   avantageDuLieu,
 } from './domainAttributes';
-import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, favoriDuFlux, environmentWidensCrit, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
 import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, regimeDeLImparfaite, type ContrecoupEnJeu } from './contrecoup';
@@ -1357,8 +1356,6 @@ export interface CastTestModsContext {
   spell?: SpellLike | null;
   /** Magie des mers (MDG 11 l.7-15). */
   sea?: { atSea?: boolean; wind?: string | null };
-  /** Rubrique de VENT du Domaine (VDM 23 l.25-33 et ses 7 homologues). */
-  wind?: WindContext;
   /** État magique du LIEU, lu par `lignesDuLieu` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
    *  donnée désigne ; rien pour une Prière. Avec lui, la Résistance à la Magie de la cible désignée. VDM 85 l.16 ;
    *  EER 040 l.15 ; EER 084 l.7-423 ; CRB 115 l.174 */
@@ -1435,7 +1432,7 @@ function lignesDuVent(caster: Combatant, lance: SpellLike | null, kind: CastTest
   const mer = !sort ? 0 : kind === 'focalisation'
     ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
     : domainSeaIncantationDR(sort, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
-  const vent = lance && sort && kind !== 'dissipation' ? domainWindDR(lance, kind, ctx.wind ?? {}, cat, sort) : 0;
+  const vent = lance && sort && kind !== 'dissipation' ? domainWindDR(lance, kind, ctx.env.circonstances, cat, sort) : 0;
   const accessible = kind === 'incantation' && ventToujoursAccessible(caster, lance?.domain?.id, cat); // HEPG 38 l.21
   const domaine = sort?.domain && { category: 'domains', id: sort.domain.id };
   const nomDuVent = ventDuDomaine(sort?.domain?.id, cat) ?? '';
@@ -1551,9 +1548,6 @@ export function resolveCasting(
   extraMod = 0,
   /** Magie des mers (MDG 11 l.7-15) : contexte navigation + vent, fourni par l'appelant. */
   sea: { atSea?: boolean; wind?: string | null } = {},
-  /** Rubrique de VENT du Domaine (`VDM 23 l.25-33` et ses 7 homologues) : circonstances du monde
-   *  courant, fournies par l'appelant (état). */
-  wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 84-93` ; EER 040 l.15 ; EER 084 l.7-423) : état magique du LIEU
    *  (palier de Saturation + phénomènes arcaniques présents), fourni par l'appelant (état). */
   env: MagieDuTest,
@@ -1569,7 +1563,7 @@ export function resolveCasting(
   if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
-  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
+  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, env }, cat);
   // Malepierre (`LDB 46 l.176`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
@@ -1976,8 +1970,6 @@ export function resolveMagicMissile(
   /** Magie des mers (MDG 11 l.7-15) : le Projectile magique EST un Test d'Incantation
    *  (LDB 46 l.24 : « Pour lancer un Sort, effectuez un Test de Langue (Magick) ») — même contexte que `resolveCasting`. */
   sea: { atSea?: boolean; wind?: string | null } = {},
-  /** Rubrique de VENT du Domaine — même contexte que `resolveCasting`. */
-  wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 85`) — même contexte que `resolveCasting`. */
   env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
@@ -1985,7 +1977,7 @@ export function resolveMagicMissile(
   /** Même cible que `resolveCasting`. */
   cible: Cible | null | undefined = undefined,
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulty, extraMod, sea, wind, env, undefined, cat, sources, cible);
+  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulty, extraMod, sea, env, undefined, cat, sources, cible);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 
@@ -2216,8 +2208,8 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
  *  Test, et le DR qu'il ajoute (`drDuJetDeFocalisation`). Source de
  *  `roundsDeFocalisationAttendus` (`noyau/progresEtendu.ts`). LDB 46 l.133 ;
  *  CRB 024 l.43-46, l.63 */
-export function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
-  const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, wind: windCtx, env }, cat);
+export function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
+  const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, env }, cat);
   return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, env, cat) };
 }
 

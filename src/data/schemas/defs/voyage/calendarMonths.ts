@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { circonstanceDuVentSchema, META_DE_LA_CIRCONSTANCE } from '../../grammaire/valeurs/circonstances';
 
 export const file = 'calendarMonths.json';
 export const famille = 'entite';
@@ -16,9 +17,12 @@ const doc = document(
   {
     jours: z.number(),
     labelNain: z.string().min(1).optional(),
+    /** VDM 35 l.19-21 */
+    circonstance: circonstanceDuVentSchema,
   },
   {
     labelNain: { label: 'Nom nain', hint: 'Nom du calendrier nain', texte: { regime: 'designation' } },
+    circonstance: META_DE_LA_CIRCONSTANCE,
     jours: { label: 'Nombre de jours', hint: 'Nombre de jours du mois' },
   },
   {

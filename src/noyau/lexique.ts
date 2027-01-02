@@ -460,6 +460,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'cible'
   | 'cibles'
   | 'ciel'
+  | 'circonstance'
   | 'classe'
   | 'classes'
   | 'cle'

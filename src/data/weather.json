@@ -730,6 +730,7 @@
     {
       "id": "sec",
       "label": "Temps sec",
+      "circonstance": "temps-ensoleille",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -771,6 +772,7 @@
     {
       "id": "beau",
       "label": "Beau temps",
+      "circonstance": "temps-ensoleille",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -871,6 +873,7 @@
           "sense": "ouie"
         }
       ],
+      "circonstance": "temps-orageux",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
@@ -974,6 +977,7 @@
       "attaque": {
         "id": "climat-extreme"
       },
+      "circonstance": "temps-orageux",
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
@@ -1089,6 +1093,7 @@
     {
       "id": "vapeurs-persistantes",
       "label": "Vapeurs persistantes",
+      "circonstance": "temps-brumeux",
       "descRef": {
         "book": "lustria",
         "ch": "83",
@@ -1163,6 +1168,7 @@
     {
       "id": "pluie-torrentielle",
       "label": "Pluie torrentielle",
+      "circonstance": "temps-orageux",
       "descRef": {
         "book": "lustria",
         "ch": "83",
@@ -1306,6 +1312,7 @@
     {
       "id": "tempete-tropicale",
       "label": "Tempête tropicale",
+      "circonstance": "temps-orageux",
       "descRef": {
         "book": "lustria",
         "ch": "83",
@@ -2150,6 +2157,7 @@
       "label": "Brume",
       "drPenalty": -1,
       "beyondM": 20,
+      "circonstance": "temps-brumeux",
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
@@ -2161,6 +2169,7 @@
       "label": "Brouillard",
       "drPenalty": -2,
       "beyondM": 10,
+      "circonstance": "temps-brumeux",
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
@@ -2172,6 +2181,7 @@
       "label": "Purée de pois",
       "drPenalty": -3,
       "beyondM": 5,
+      "circonstance": "temps-brumeux",
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
@@ -2239,6 +2249,7 @@
           "pctSail": -10
         }
       },
+      "circonstance": "brise-legere",
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
@@ -2381,6 +2392,7 @@
       "attaque": {
         "id": "climat-extreme"
       },
+      "circonstance": "temps-orageux",
       "source": {
         "book": "mer-des-griffes",
         "page": 107,

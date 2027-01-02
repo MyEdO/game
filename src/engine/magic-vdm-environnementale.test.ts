@@ -404,15 +404,15 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };
 
   it('resolveCasting : +1 DR sur le MÊME jet dans une zone Élevée dominée par Aqshy', () => {
-    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, undefined, {}, undefined, ON);
-    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, {}, lieu, undefined, ON);
+    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, {}, undefined, ON);
+    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, lieu, undefined, ON);
     expect(avecLieu.roll).toBe(sansLieu.roll);
     expect(avecLieu.sl - sansLieu.sl).toBe(1);
   });
 
   it('resolveCasting : l’option DÉSACTIVÉE rend le contexte de lieu inopérant (non-régression)', () => {
-    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, undefined, {}, undefined, OFF);
-    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, {}, lieu, undefined, OFF);
+    const sansLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', undefined, undefined, {}, undefined, OFF);
+    const avecLieu = resolveCasting(mk(), feu, d100(makeRNG(7)), 'intermediaire', 0, {}, lieu, undefined, OFF);
     expect(avecLieu.sl).toBe(sansLieu.sl);
   });
 
@@ -427,8 +427,8 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   });
 
   it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
-    const sansLieu = resolveFocus(mk(), feu, makeRNG(7), undefined, undefined, undefined, undefined, {}, ON);
-    const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, {}, lieu, ON);
+    const sansLieu = resolveFocus(mk(), feu, makeRNG(7), undefined, undefined, undefined, {}, ON);
+    const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, lieu, ON);
     expect(avecLieu.roll).toBe(sansLieu.roll);
     expect(avecLieu.dr - sansLieu.dr).toBe(1);
   });
@@ -439,7 +439,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   const priere = { ...feu, id: 'priere-d-essai', domain: undefined, famille: 'beni' as const };
   const pretre = () => mk({ skills: [{ id: 'priere', advances: 5 }] as never });
   const lance = (s: Parameters<typeof resolveCasting>[1], r: number, env = {}, c = mk(), cat = OFF) =>
-    resolveCasting(c, s, d100(de(r)), 'intermediaire', 0, {}, {}, env, undefined, cat);
+    resolveCasting(c, s, d100(de(r)), 'intermediaire', 0, {}, env, undefined, cat);
 
   it('lieu « sur réussite » : +1 DR au Test réussi du Domaine visé, 0 au Test raté ; il fait partir un sort au NI manqué de 1 (EER 084 l.7)', () => {
     const ecart = (domaine: string, r: number) => lance(duDomaine(domaine), r, au('vent-empreint')).sl - lance(duDomaine(domaine), r).sl;
@@ -450,7 +450,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
 
   it('château : −3 et −6 DR en Incantation et en Focalisation, −3 en Dissipation (EER 040 l.15)', () => {
     const env = au('chateau');
-    const focalise = (s: typeof feu, e = {}) => resolveFocus(mk(), s, de(23), 'intermediaire', false, 0, {}, e, OFF).sl!;
+    const focalise = (s: typeof feu, e = {}) => resolveFocus(mk(), s, de(23), 'intermediaire', false, 0, e, OFF).sl!;
     for (const [domaine, attendu] of [['feu', -3], ['necromancie', -6]] as const) {
       const s = duDomaine(domaine);
       expect([lance(s, 23, env).sl - lance(s, 23).sl, focalise(s, env) - focalise(s)], domaine).toEqual([attendu, attendu]);

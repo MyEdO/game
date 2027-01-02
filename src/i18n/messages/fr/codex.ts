@@ -654,6 +654,7 @@ export const codex = {
   'codex.op.phenomene.vents': ' pour {vents}',
   'codex.op.phenomene.neutralise': 'neutralise le bonus d’Incantation et de Focalisation de : {phenomenes}',
   'codex.op.phenomene.fluxSansMaitre': 'nul ne choisit le Flux magique depuis un appui arcanique',
+  'codex.op.phenomene.circonstance': 'donne aux Vents de magie une circonstance : {circonstance}',
   'codex.op.phenomene.auLieu': ', pour tout le lieu',
   'codex.op.phenomene.retire': 'fait cesser : {phenomenes}',
   'codex.op.phenomene.aDemeure': ', pour de bon en ce lieu',
