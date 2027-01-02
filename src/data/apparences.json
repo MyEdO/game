@@ -145,6 +145,15 @@
     }
   },
   {
+    "id": "baguette",
+    "type": "apparences",
+    "label": "Baguette",
+    "dessin": {
+      "id": "arme-baguette",
+      "type": "arme"
+    }
+  },
+  {
     "id": "bec_de_corbin",
     "type": "apparences",
     "label": "Marteau à bec-de-corbin",
@@ -161,7 +170,11 @@
     "id": "bolas",
     "type": "apparences",
     "label": "Bolas",
-    "maniement": "jet"
+    "maniement": "jet",
+    "dessin": {
+      "id": "arme-bolas",
+      "type": "arme"
+    }
   },
   {
     "id": "bombe",
@@ -208,7 +221,11 @@
   {
     "id": "canne_pistolet",
     "type": "apparences",
-    "label": "Canne-pistolet"
+    "label": "Canne-pistolet",
+    "dessin": {
+      "id": "arme-canne-pistolet",
+      "type": "arme"
+    }
   },
   {
     "id": "canon_ratling",
@@ -222,7 +239,11 @@
   {
     "id": "cape",
     "type": "apparences",
-    "label": "Cape"
+    "label": "Cape",
+    "dessin": {
+      "id": "arme-cape",
+      "type": "arme"
+    }
   },
   {
     "id": "besace",
@@ -401,12 +422,20 @@
     "id": "fauchard",
     "type": "apparences",
     "label": "Fauchard",
-    "formeFixeeALaNaissance": true
+    "formeFixeeALaNaissance": true,
+    "dessin": {
+      "id": "arme-fauchard",
+      "type": "arme"
+    }
   },
   {
     "id": "filet_leste",
     "type": "apparences",
-    "label": "Filet lesté"
+    "label": "Filet lesté",
+    "dessin": {
+      "id": "arme-filet",
+      "type": "arme"
+    }
   },
   {
     "id": "fleau",
@@ -454,6 +483,15 @@
     "maniement": "jet",
     "dessin": {
       "id": "arme-dague",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "sarbacane",
+    "type": "apparences",
+    "label": "Sarbacane",
+    "dessin": {
+      "id": "arme-sarbacane",
       "type": "arme"
     }
   },
@@ -518,7 +556,11 @@
   {
     "id": "gantelet_verrouille",
     "type": "apparences",
-    "label": "Gantelet verrouillé"
+    "label": "Gantelet verrouillé",
+    "dessin": {
+      "id": "arme-gantelet-verrouille",
+      "type": "arme"
+    }
   },
   {
     "id": "grande_hache",
@@ -653,7 +695,11 @@
   {
     "id": "lacet_etrangleur",
     "type": "apparences",
-    "label": "Lacet étrangleur"
+    "label": "Lacet étrangleur",
+    "dessin": {
+      "id": "arme-lacet-etrangleur",
+      "type": "arme"
+    }
   },
   {
     "id": "lame_bois_cerf",
@@ -688,7 +734,11 @@
     "id": "lasso",
     "type": "apparences",
     "label": "Lasso",
-    "maniement": "entraves"
+    "maniement": "entraves",
+    "dessin": {
+      "id": "arme-lasso",
+      "type": "arme"
+    }
   },
   {
     "id": "main_gauche",
@@ -787,7 +837,11 @@
     "id": "pertuisane_lance",
     "type": "apparences",
     "label": "Pertuisane",
-    "formeFixeeALaNaissance": true
+    "formeFixeeALaNaissance": true,
+    "dessin": {
+      "id": "arme-pertuisane",
+      "type": "arme"
+    }
   },
   {
     "id": "pioche_2m",
@@ -860,7 +914,11 @@
     "id": "poing",
     "type": "apparences",
     "label": "Coup-de-poing",
-    "maniement": "poings"
+    "maniement": "poings",
+    "dessin": {
+      "id": "arme-coup-de-poing",
+      "type": "arme"
+    }
   },
   {
     "id": "poivriere",
@@ -885,7 +943,11 @@
     "id": "rocher",
     "type": "apparences",
     "label": "Rocher",
-    "maniement": "jet"
+    "maniement": "jet",
+    "dessin": {
+      "id": "arme-rocher",
+      "type": "arme"
+    }
   },
   {
     "id": "sabre",
@@ -908,7 +970,76 @@
   {
     "id": "silence",
     "type": "apparences",
-    "label": "Silence"
+    "label": "Silence",
+    "dessin": {
+      "id": "arme-silence",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "epieu",
+    "type": "apparences",
+    "label": "Épieu",
+    "dessin": {
+      "id": "arme-lance",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "lance_maleflamme",
+    "type": "apparences",
+    "label": "Lance-maleflamme",
+    "dessin": {
+      "id": "arme-lance-maleflamme",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "foreuse",
+    "type": "apparences",
+    "label": "Foreuse à malepierre",
+    "dessin": {
+      "id": "arme-foreuse-a-malepierre",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "fusee_funeste",
+    "type": "apparences",
+    "label": "Fusée-funeste",
+    "dessin": {
+      "id": "arme-fusee-funeste",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "pochette",
+    "type": "apparences",
+    "label": "Pochette",
+    "icon": "ressource/bourse",
+    "dessin": {
+      "id": "arme-pochette-de-sable",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "briquet",
+    "type": "apparences",
+    "label": "Briquet",
+    "dessin": {
+      "id": "arme-briquet",
+      "type": "arme"
+    }
+  },
+  {
+    "id": "bouton_brulant",
+    "type": "apparences",
+    "label": "Bouton brûlant",
+    "maniement": "poings",
+    "dessin": {
+      "id": "arme-bouton-brulant",
+      "type": "arme"
+    }
   },
   {
     "id": "surin_aigle",

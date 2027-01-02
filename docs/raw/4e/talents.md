@@ -1185,7 +1185,7 @@ Vous êtes une âme curieuse qui a voyagé partout, et appris toutes sortes d'in
 
 ### EDO Compagnon --- L'Ennemi dans l'Ombre Compagnon (EDOC)
 
-> Source : `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md`
+> Source : `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/091 - Rivaux.md`
 
 #### Bénédiction de Tzeentch
 **Source :** EDOC 091 l.15-19  
@@ -1318,17 +1318,17 @@ Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des
 
 ### ADE II --- Les Archives de l'Empire Vol.2
 
-> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 2/02 - Les ogres.md` l.226-233 (section Nouveaux Talents)
+> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 2/08 - Personnages ogres.md` l.150-168 (section Nouveaux Talents)
 
 #### Massif
-**Source :** ADE II ch. Les Ogres l.227-230  
+**Source :** ADE II 08 l.152-156  
 **id app :** `massif`  
 **Maxi :** 1  
 
 Vous êtes bien plus massif que la plupart des habitants du Vieux Monde. Les règles complètes à propos des différentes Tailles se trouvent à la page 342 de WFJDR.
 
 #### Vice (Cible)
-**Source :** ADE II ch. Les Ogres l.232-233  
+**Source :** ADE II 08 l.158-168  
 **id app :** `vice`  
 **Maxi :** Bonus de Force Mentale  
 **Tests :** Force Mentale (Résister à la cible)  
@@ -1341,10 +1341,10 @@ Trait Psychologique Vice associé : Vous éprouvez le besoin constant de vous ad
 
 ### ADE I --- Les Archives de l'Empire Vol.1
 
-> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 1/34 - Les Eonirs.md` l.41-46
+> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 1/34 - Les Eonirs.md` l.63-69
 
 #### Sang Neuf
-**Source :** ADE I 34 l.43-46  
+**Source :** ADE I 34 l.63-69  
 **id app :** `sang-neuf` (tagué `codexOnly` : l'espèce Éonir n'est pas jouable dans l'app, #326)  
 **Maxi :** 1  
 **Tests :** Tous les Tests de Sociabilité avec un autre Éonir  
