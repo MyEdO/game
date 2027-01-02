@@ -5,8 +5,8 @@ import { PointLight, Vector3, type Scene } from 'three';
 import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
 import { allumage } from './verreDeLanterne';
 
-/** `solM`, le sol (m) que le feu éclaire : le plus haut sous lui. */
-export interface Feu { place: Vector3; couleur: string; energie: number; porteeM: number; abrite: boolean; solM: () => number }
+/** `solM`, le sol (m) que le feu éclaire : le plus haut sous lui ; `brule`, ce que dit d'une lanterne qui l'allume. */
+export interface Feu { place: Vector3; couleur: string; energie: number; porteeM: number; abrite: boolean; solM: () => number; brule?: () => boolean }
 
 const LAMPES = 6;
 /** Le côté (px) d'une face de l'ombre du plus vif des feux tenus. */
@@ -51,7 +51,7 @@ export function selonLeursFlammes(flammes: readonly { place: Vector3 }[]) {
 export function feuxUtiles(feux: readonly Feu[], depuis: Vector3, solM: number, abrite: boolean, nuit: number, combien = LAMPES): { feu: Feu; part: number }[] {
   return feux.flatMap((feu) => {
     const part = feu.abrite && abrite ? 1 : allumage(nuit) * (feu.abrite ? PAR_LES_FENETRES : 1), ecart = feu.place.distanceTo(depuis) / feu.porteeM;
-    return part > 0.01 && ecart < 2 && (!feu.abrite || !abrite || Math.abs(feu.solM() - solM) < ETAGE_M) ? [{ feu, part, ecart: ecart / part }] : [];
+    return part > 0.01 && ecart < 2 && feu.brule?.() !== false && (!feu.abrite || !abrite || Math.abs(feu.solM() - solM) < ETAGE_M) ? [{ feu, part, ecart: ecart / part }] : [];
   }).sort((a, b) => a.ecart - b.ecart).slice(0, combien).map(({ feu, part }) => ({ feu, part }));
 }
 

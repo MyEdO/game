@@ -49,3 +49,17 @@ it('ne pose aucun cadre si un vantail échoue et rend chaque décor si sa pose �
   expect(oublier).toHaveBeenCalledTimes(2);
   portes!.demonter();
 });
+
+it('un habitant pousse la porte qu’il franchit et la laisse se refermer, pas celle qu’il longe', async () => {
+  const porte: PorteDuBati = { id: 'chambre', emprise: 'nord', cote: 0, x: 0, z: 0, nx: 0, nz: -1, largeur: 1, hauteur: 2, baseM: 3 };
+  const portes = (await poserLesPortes(document.createElement('div'), new PerspectiveCamera(), [porte], { decor: () => ({ placer: () => {}, oublier: () => {} }) },
+    { origine: { x: 0, z: 0 }, contours: [] }, async () => new MeshStandardMaterial(), { flags: {} }, { auContact: () => new Set(), passant: () => false }))!;
+  await portes.monter([porte]);
+  const bouge = (...pas: Parameters<typeof portes.laisserPasser>[0]) => { portes.laisserPasser(pas); const oui = portes.avancer(1); portes.avancer(1); return oui; };
+  expect(bouge({ de: { x: -1, z: 0.5 }, vers: { x: 1, z: 0.5 }, solM: 3 })).toBe(false);
+  expect(bouge({ de: { x: 0, z: 1 }, vers: { x: 0, z: -2 }, solM: 0 })).toBe(false);
+  expect(bouge({ de: { x: 0, z: 1 }, vers: { x: 0, z: -2 }, solM: 3 })).toBe(true);
+  expect(bouge({ de: { x: 0, z: -0.4 }, vers: { x: 0, z: -2 }, solM: 3 })).toBe(false);
+  expect(bouge()).toBe(true);
+  expect(bouge()).toBe(false);
+});

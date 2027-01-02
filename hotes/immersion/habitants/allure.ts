@@ -1,7 +1,7 @@
 /** L'ALLURE D'UN PASSANT : un corps va de la place qu'il quitte à celle que son heure lui donne, par les rues puis pas à pas, et s'écarte de qui lui barre le chemin. */
 import type { Assise, MomentTenu, PlaceTenue, PointDeVille as Point } from '../../../src/noyau/index';
 import { hash32 } from '../../../src/lib/hash';
-import type { Marche, suivreLaTrace } from './arrets';
+import type { suivreLaTrace } from './arrets';
 import { distance, type Passant } from './presence';
 
 /** L'écart (m) au-delà duquel la cote d'un plancher n'est pas celle du sol où l'on marche : un étage, les planches d'un échafaudage. */
@@ -21,8 +21,10 @@ const RACCOURCI = 4;
 /** À moins de tant de mètres, on n'a pas de rue à prendre. */
 const A_COTE_M = 20;
 
+/** Un point où passe un corps, à la cote de son plancher dans une maison ; sans elle, celui de la rue. */
+export type Pas = Point & { solM?: number };
 /** Où se tient un corps, et ce qui l'y porte : la cote de son plancher, son siège, son lit, la maison où il est. */
-export type Posture = Point & { cap: number; solM?: number; assise?: Assise; couche?: number; local?: string };
+export type Posture = Pas & { cap: number; assise?: Assise; couche?: number; local?: string };
 
 export interface Marcheur {
   passant: Passant;
@@ -33,20 +35,24 @@ export interface Marcheur {
   /** La place où il va se tenir ; absente quand il ne fait que passer. */
   but?: Posture;
   /** Les points par où il lui reste à aller, et celui qu'il vise. */
-  route: Point[];
-  vise?: Point;
-  recherche?: Generator<void, Point[]>;
+  route: Pas[];
+  vise?: Pas;
+  /** Le seuil par où il sort de la maison où il est. */
+  sortie?: Pas;
+  recherche?: Generator<void, Pas[]>;
   attente: number;
   bloque: number;
   trace: ReturnType<typeof suivreLaTrace>;
 }
 
-interface Rue extends Pick<Marche, 'passe'> {
+interface Rue {
+  /** Va-t-on droit de `de` à `vers`, d'un plancher à l'autre compris ? */
+  passe: (de: Pas, vers: Pas) => boolean;
   /** Les points du chemin de `de` à `vers`, `de` exclu, cherché par à-coups ; aucun s'il n'en est pas. */
-  chemin: (de: Point, vers: Point) => Generator<void, Point[]>;
+  chemin: (de: Pas, vers: Pas) => Generator<void, Pas[]>;
   sol: (x: number, z: number, depuis?: number) => number;
   /** L'œil voit-il qui se tient là ? */
-  vu: (p: Posture | Point) => boolean;
+  vu: (p: Pas & { local?: string }) => boolean;
   /** Le seuil d'une maison. */
   seuil: (local: string) => Point | undefined;
   parLesRues: (de: Point, vers: Point) => Point[];
@@ -62,14 +68,14 @@ const estAUnEtage = (rue: Pick<Rue, 'sol'>, { x, z, solM }: Posture) => solM !==
 export function allureDesPassants(rue: Rue) {
   const { passe, chemin, sol, vu, seuil, parLesRues, occupe } = rue;
 
-  const viser = (m: Marcheur, route: Point[]) => Object.assign(m, { route, vise: undefined, recherche: undefined, bloque: 0, attente: 0 });
+  const viser = (m: Marcheur, route: Pas[]) => Object.assign(m, { route, vise: undefined, recherche: undefined, bloque: 0, attente: 0 });
 
   /** Mène `m` où le veut le moment de son heure, à la place `but` s'il en tient une. */
   function partir(m: Marcheur, but: Posture | undefined) {
     const { position, passant: { moment, chemin: rues = [] } } = m;
     m.moment = moment!;
     m.but = but;
-    const sortie = position.local !== undefined && position.local !== but?.local ? seuil(position.local) : undefined, dehors = sortie ? [sortie] : [], depart = sortie ?? position;
+    const sortie = m.sortie = position.local !== undefined && position.local !== but?.local ? seuil(position.local) : undefined, dehors = sortie ? [sortie] : [], depart = sortie ?? position;
     if (estEnChemin(m.moment)) {
       const pres = rues.reduce((mieux, p, i) => (distance(p, depart) < distance(rues[mieux], depart) ? i : mieux), 0);
       return viser(m, [...dehors, ...rues.slice(Math.min(pres + 1, rues.length - 1))]);
@@ -87,11 +93,15 @@ export function allureDesPassants(rue: Rue) {
     viser(m, []);
   }
 
-  /** Le point que `m` vise, le plus loin que son chemin se laisse couper, à droite de la rue. */
-  function prochainPoint({ position, route, passant: { liens: { id } } }: Marcheur): Point | undefined {
+  const rangDeSortie = ({ sortie, route }: Marcheur) => (sortie ? route.indexOf(sortie) : -1);
+
+  /** Le point que `m` vise, le plus loin que son chemin se laisse couper, à droite de la rue ; un seuil ne se coupe pas. */
+  function prochainPoint(m: Marcheur): Pas | undefined {
+    const { position, route, but, passant: { liens: { id } } } = m, sortie = rangDeSortie(m);
+    const auPlus = sortie >= 0 ? sortie : but?.local !== undefined && position.local !== but.local ? Math.max(0, route.length - 2) : route.length - 1;
     const droite = A_DROITE_M + A_DROITE_EN_PLUS_M * hash32(id, 'droite') / 2 ** 32;
-    for (let k = Math.min(RACCOURCI, route.length - 1); k >= 0; k--) {
-      const p = route[k], l = distance(position, p) || 1, enRue = k < route.length - 2;
+    for (let k = Math.min(RACCOURCI, auPlus); k >= 0; k--) {
+      const p = route[k], l = distance(position, p) || 1, enRue = k < route.length - 2 && position.solM === undefined;
       const points = enRue ? [{ x: p.x - droite * (p.z - position.z) / l, z: p.z + droite * (p.x - position.x) / l }, p] : [p];
       const libre = points.find((a) => passe(position, a));
       if (libre) {
@@ -102,18 +112,29 @@ export function allureDesPassants(rue: Rue) {
     return undefined;
   }
 
-  /** Nul chemin à pied ne mène `m` au point suivant, d'une porte, d'un étage ou d'un mur à l'autre : il y passe si cela ne se voit pas, sinon il attend. */
-  function passerOutre(m: Marcheur) {
-    const { position, route, but } = m, [suivant] = route, dernier = route.length === 1 && !!but;
+  /** Le rang du point où passe d'un coup qui n'est pas vu : sa place dans la maison où il est, le seuil de celle qu'il quitte, sinon le point suivant. */
+  function rangDuSaut(m: Marcheur): number {
+    const { position, route, but } = m, sortie = rangDeSortie(m);
+    return sortie >= 0 ? sortie : but?.local !== undefined && position.local === but.local ? route.length - 1 : 0;
+  }
+  /** `m` y passerait-il sans qu'on le voie paraître ni disparaître ? */
+  function estDiscret(m: Marcheur): boolean {
+    const { position, route, but } = m, rang = rangDuSaut(m), cible = route[rang];
     const auSeuil = (local: string | undefined, p: Point) => local !== undefined && distance(seuil(local) ?? p, p) < 1;
-    const discret = dernier ? !vu(but) && (auSeuil(but.local, position) || !vu(position)) : !vu(position) && (auSeuil(position.local, suivant) || !vu(suivant));
-    if (!discret) {
+    return rang === route.length - 1 && but ? !vu(but) && (auSeuil(but.local, position) || !vu(position)) : !vu(position) && (auSeuil(position.local, cible) || !vu(cible));
+  }
+
+  /** Nul chemin à pied ne mène `m` au point suivant : il passe plus loin si cela ne se voit pas, sinon il attend. */
+  function passerOutre(m: Marcheur) {
+    const { position, route } = m;
+    if (!estDiscret(m)) {
       if (route.length === 1 || position.local !== undefined) m.attente = 2;
       else route.shift();
       return;
     }
-    Object.assign(position, dansLaRue, { x: suivant.x, z: suivant.z });
-    route.shift();
+    const rang = rangDuSaut(m), { x, z } = route[rang];
+    Object.assign(position, dansLaRue, { x, z });
+    route.splice(0, rang + 1);
     if (!route.length) arriver(m);
   }
 
@@ -129,10 +150,11 @@ export function allureDesPassants(rue: Rue) {
         return 0;
       }
       const entre = but?.local !== undefined && route.length === 1 && position.local !== but.local;
-      if (estAUnEtage(rue, position) || (route.length === 1 && but && (estAUnEtage(rue, but) || (entre && !vu(but))) && distance(position, but) > 0.01)) {
+      if ((estAUnEtage(rue, position) || (route.length === 1 && but && (estAUnEtage(rue, but) || entre) && distance(position, but) > 0.01)) && estDiscret(m)) {
         passerOutre(m);
         return 0;
       }
+      if (entre) Object.assign(position, { local: but.local, solM: sol(position.x, position.z) });
       m.vise = prochainPoint(m);
       if (!m.vise) {
         m.recherche = chemin(position, route[0]);
@@ -142,14 +164,15 @@ export function allureDesPassants(rue: Rue) {
     const { vise } = m, dx = vise.x - position.x, dz = vise.z - position.z, longueur = Math.hypot(dx, dz);
     if (longueur > 0.001) position.cap = Math.atan2(dx, dz);
     const montant = Math.min(longueur, dt * VITESSE_M_S * Math.max(0, Math.cos(position.cap - m.orientation)));
-    const suivant = { x: position.x + dx * montant / (longueur || 1), z: position.z + dz * montant / (longueur || 1) };
+    const pas = { x: position.x + dx * montant / (longueur || 1), z: position.z + dz * montant / (longueur || 1) };
+    const suivant = { ...pas, solM: position.solM === undefined ? undefined : sol(pas.x, pas.z, position.solM) };
     if (!passe(position, suivant) || occupe(m, suivant)) {
       m.bloque += dt;
       if (m.bloque > ABANDON_S) {
         if (route.length > 1) route.shift();
         viser(m, route);
       } else if (m.bloque > PATIENCE_S) {
-        const ecart = [1, -1].map((cote) => ({ x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote }))
+        const ecart = [1, -1].map((cote) => ({ x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote, solM: position.solM }))
           .find((p) => !occupe(m, p) && passe(position, p) && passe(p, vise));
         if (ecart) {
           route.unshift(ecart);
@@ -160,11 +183,11 @@ export function allureDesPassants(rue: Rue) {
       return 0;
     }
     m.bloque = 0;
-    if (montant > 0) Object.assign(position, suivant, { assise: undefined, couche: undefined, solM: position.solM && sol(suivant.x, suivant.z, position.solM) });
+    if (montant > 0) Object.assign(position, suivant, { assise: undefined, couche: undefined });
     if (longueur - montant < 0.001) {
       route.shift();
       m.vise = undefined;
-      if (position.local !== undefined && position.local !== but?.local) position.local = position.solM = undefined;
+      if (position.local !== undefined && position.local !== but?.local && rangDeSortie(m) < 0) position.local = position.solM = undefined;
       if (!route.length) arriver(m);
     }
     return montant;
@@ -197,7 +220,7 @@ export function allureDesPassants(rue: Rue) {
     if (!suite.done) return;
     curseur = marcheurs.indexOf(m) + 1;
     m.recherche = undefined;
-    if (suite.value.length) m.route.splice(0, 1, ...suite.value);
+    if (suite.value.length) m.route.unshift(...suite.value.slice(0, -1));
     else passerOutre(m);
   }
   return { partir, marcher, suivre, chercher };

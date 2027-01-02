@@ -3,7 +3,7 @@ import { type Frustum, Group, type PerspectiveCamera, Sphere, Vector3 } from 'th
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   carreDeLaDistanceAuSegment, figurantDe, libelleDe, lireLesPlacesDeVille, metierDit, ouvrirLaVille, RAYON_DE_L_OEIL_M, type Catalogue, type EcartsDHabitants, type EmploiEnArmes, type GensServis, type HabitantDeVille, type LiensDeFiche, type PlaceDeVille,
-  type Ou, type PlaceTenue, type PointDeVille as Point, type RefDeTenue,
+  type Ou, type PlaceTenue, type PointDeVille as Point, type RefDeTenue, type LanterneDeVille, lanternesTenues,
 } from '../../src/noyau/index';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { outilDeScene } from '../kit/piecesDeScene';
@@ -11,7 +11,7 @@ import type { AdresseDeVille } from './adresses';
 import { entendreLesAppels } from './appels';
 import { regardDe } from './cellules';
 import { lireLesEvenements, seTient, verifierLesLieux, type EvenementDeVille, type PartDEvenement } from './evenements';
-import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, type Marcheur, type Posture } from './habitants/allure';
+import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, type Marcheur, type Pas, type Posture } from './habitants/allure';
 import { devantLesLieux, type Marche, suivreLaTrace } from './habitants/arrets';
 import { cheminDuModele, incarner, liberer, modelesDesHabitants, verifierHabitant, type Cachent, type Figure, type Modele } from './habitants/corps';
 import { distance, PORTEE_DEDANS_M, suivreLesPresences, type Passant } from './habitants/presence';
@@ -50,13 +50,18 @@ interface Options extends Marche {
   /** La minute de la ville, comptée depuis l'époque. */
   minute: () => number;
   /** Les points du chemin de `de` à `vers`, `de` exclu, cherché par à-coups ; aucun s'il n'en est pas. */
-  chemin: (de: Point, vers: Point) => Generator<void, Point[]>;
+  chemin: (de: Pas, vers: Pas) => Generator<void, Pas[]>;
+  /** Ouvre devant eux les portes que franchissent ceux qui vont par une maison. */
+  laisserPasser: (pas: readonly { de: Point; vers: Point; solM: number }[]) => void;
   vueDegagee: (de: Point & { solM?: number }, vers: Point & { solM?: number }, hauteurM: number) => boolean;
   /** La cote du sol, ou du plancher qu'on foule depuis `depuis`. */
   sol: (x: number, z: number, depuis?: number) => number;
   /** L'altitude (m) où ce sol se dessine. */
   altitude: (x: number, z: number) => number;
   cachent: Cachent;
+  /** Les lanternes du dehors, et qui les éclaire : au rang de chacune, si elle brûle. */
+  lanternes: readonly LanterneDeVille[];
+  eclairer: (brulent: readonly boolean[]) => void;
   auPoste?: PresenceAuPoste;
   /** Ce que la partie a changé aux habitants : un autre objet dès que quelque chose y change. */
   ecarts?: () => EcartsDHabitants;
@@ -98,7 +103,7 @@ const liensDe = ({ id, quartier, vie, logis, emploi, journees, habitudes }: Lien
 
 async function lireLaVille(base: string, signal: AbortSignal, { population, empreinte, cat, adresses: toutes }: Options) {
   const { habitants: fiches, places: brutes } = population ?? {
-    habitants: await lireLeReleve<Habitant[]>(base + '/habitants.json', signal), places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
+    habitants: await lireAuReleve<Habitant[]>(base + '/habitants.json', signal) ?? [], places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
   };
   const servis = empreinte === undefined ? undefined : await lireAuRelevePlie<GensServis & { empreinte: number }>(base + '/gens.bin', signal), publies = servis?.empreinte === empreinte ? servis : undefined;
   const adresses = new Map(toutes.map((a) => [a.id, a])), places = lireLesPlacesDeVille(brutes, adresses), fichesParId = new Map(fiches.map((f) => [f.id, f])), siens = new Map(publies?.gens.map((h) => [h.id, h]));
@@ -166,11 +171,22 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   });
   const devant = devantLesLieux(options, (ref) => ('adresse' in ref ? adresses.get(ref.adresse)!.arrivee : 'place' in ref ? places.get(ref.place)! : locaux.get(ref.local)!.acces), options.seuils);
 
+  const allumage = memoParIdentite((journees: ReturnType<typeof suivi.journees>) => lanternesTenues(options.lanternes, { locaux, point, gens: suivi.gens(), journees }));
+  let brulaient = '';
+  /** Allume et éteint les lanternes qui changent à la `minute` ; une ville sans locaux publiés les garde toutes. */
+  function tenirLesLanternes(minute: number) {
+    if (!locaux.size) return;
+    const brulent = allumage(suivi.journees())(minute), cle = brulent.map(Number).join('');
+    if (cle === brulaient) return;
+    brulaient = cle;
+    options.eclairer(brulent);
+  }
+
   /** Les corps, par habitant ; le moment dont chacun de ceux qui ont rendu le leur n'a plus rien à montrer ; combien suivent qui mène une file. */
   const corps = new Map<string, Corps>(), partis = new Map<string, Passant['moment']>(), files = new Map<string, number>();
   const vie = new AbortController(), chargeur = new GLTFLoader(), scene = new Group();
   monde.add(scene);
-  let interactionsSuspendues = false, regard: Frustum = regardDe(camera), oeil: Point = { x: 0, z: 0 }, derniere: number | undefined, avantReleve = 0;
+  let interactionsSuspendues = false, regard: Frustum = regardDe(camera), oeil: Point = { x: 0, z: 0 }, derniere: number | undefined, eclairee: number | undefined, avantReleve = 0;
   const buste = new Vector3(), sphere = new Sphere(buste, 1);
 
   /** La cote du sol sous un habitant, ou celle de son poste quand elle s'en écarte. */
@@ -191,7 +207,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     && !(c && 'derriere' in c.moment.ou && (('derriere' in autre.moment.ou && autre.moment.ou.derriere === c.moment.ou.derriere) || c.moment.ou.derriere === autre.passant.liens.id)));
   const allure = allureDesPassants({
     passe, chemin: options.chemin, sol, vu, seuil: (local) => locaux.get(local)?.acces, parLesRues: (de, vers) => suivi.cheminDe(de, vers)!,
-    occupe: (c, p) => distance(oeil, p) < Math.min(distance(oeil, c.position), ECART_PIETONS_M) || occupeParUnAutre(c, p),
+    occupe: (c, p) => (distance(oeil, p) < Math.min(distance(oeil, c.position), ECART_PIETONS_M) && Math.abs(solSous(c.position) - solDeLOeil()) < 1.3) || occupeParUnAutre(c, p),
   });
   /** Où se tient qui a sa place, ou devant un lieu ; `undefined` : nulle part que l'on voie. */
   function tenir(place: PlaceTenue | undefined): Posture | undefined {
@@ -361,6 +377,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     if (saut || avantReleve <= 0) {
       relever(minute, Math.min(300, Math.max(75, 6 * camera.position.y)), saut);
       avantReleve = RELEVE_S;
+      if (Math.floor(minute) !== eclairee) tenirLesLanternes(eclairee = Math.floor(minute));
     }
     let candidat: Corps | undefined, rayon = 3.5, modifier = false;
     const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
@@ -392,6 +409,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       c.acteur.jouer(dt, pas, position.assise);
     }
     allure.chercher([...corps.values()]);
+    options.laisserPasser([...corps.values()].flatMap(({ position: { x, z, solM }, vise }) => (vise && solM !== undefined ? [{ de: { x, z }, vers: vise, solM }] : [])));
     incarnerLeSuivant();
     rue.avancer(dt, crieurs);
     if (!enParole) proposer(candidat, interactionsSuspendues || candidat ? undefined : adresseDevant());

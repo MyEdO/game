@@ -23,6 +23,8 @@ const PORTEE_M = 3.6;
 const DUREE_S = 0.6;
 /** Le côté (m) des cellules où se rangent les portes de la rue. */
 const CELLULE_M = 8;
+/** D'où un passant pousse la porte devant lui, et de combien il la laisse derrière lui avant qu'elle se referme (m). */
+const POUSSEE_M = 1.5, DERRIERE_M = 0.7;
 const dureeDe = (p: PorteDuBati) => (p.leveeM ? 2 : DUREE_S);
 
 /** La teinte dont la rouille couvre les ferrures d'une porte délabrée. */
@@ -123,6 +125,12 @@ export async function poserLesPortes(
   const yeux = () => ({ x: camera.position.x + origine.x, z: camera.position.z + origine.z });
   const animations = new Map<number, { ouvre: boolean; temps: number }>();
   const estOuverte = (p: PorteDuBati) => porteBatieOuverte(scene, p);
+  const mouvoir = (i: number, ouvre: boolean) => {
+    const joue = animations.get(i);
+    animations.set(i, { ouvre, temps: joue ? dureeDe(portes[i]) - joue.temps : 0 });
+  };
+  /** Les portes fermées dans la partie qu'un passant tient ouvertes. */
+  const poussees = new Set<number>();
   const matrice = new Matrix4();
   const pose = (p: PorteDuBati, fraction: number) => {
     const [a, b] = battantDePorte(p, fraction);
@@ -279,11 +287,24 @@ export async function poserLesPortes(
     accorder(suivante: EtatDesPortes) {
       portes.forEach((p, i) => {
         const ouvre = porteBatieOuverte(suivante, p);
-        if (ouvre === estOuverte(p)) return;
-        const joue = animations.get(i);
-        animations.set(i, { ouvre, temps: joue ? dureeDe(p) - joue.temps : 0 });
+        if (ouvre !== estOuverte(p) && !poussees.has(i)) mouvoir(i, ouvre);
       });
       scene = suivante;
+    },
+    /** Pousse les portes fermées que franchissent les `pas` des habitants, et les referme derrière eux. */
+    laisserPasser(pas: readonly { de: Point; vers: Point; solM: number }[]) {
+      const franchies = new Set<number>();
+      for (const { de, vers, solM } of pas) {
+        const l = Math.hypot(vers.x - de.x, vers.z - de.z) || 1, recul = { x: de.x - DERRIERE_M * (vers.x - de.x) / l, z: de.z - DERRIERE_M * (vers.z - de.z) / l };
+        for (const i of mobiles.keys()) {
+          const p = portes[i];
+          if (p.leveeM || Math.hypot(p.x - de.x, p.z - de.z) > POUSSEE_M || Math.abs((p.baseM ?? 0) - solM) > 1) continue;
+          const [a, b] = battantDePorte(p, 0);
+          if (seCoupent(plan(recul), plan(vers), plan(a), plan(b))) franchies.add(i);
+        }
+      }
+      for (const i of franchies) if (!poussees.has(i) && !estOuverte(portes[i])) { poussees.add(i); mouvoir(i, true); }
+      for (const i of poussees) if (!franchies.has(i)) { poussees.delete(i); if (!estOuverte(portes[i])) mouvoir(i, false); }
     },
     horsDebattement(x: number, z: number) {
       const point = { x, z };

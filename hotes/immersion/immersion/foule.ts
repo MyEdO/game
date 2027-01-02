@@ -2,10 +2,12 @@
 import { type Immersion, instantDuCiel } from './vivante';
 import type { Ville } from './contrat';
 import type { adressesDevantLesSeuils } from '../adresses';
-import { carreDeLaDistanceAuSegment, MINUTES_PER_DAY } from '../../../src/noyau/index';
+import { carreDeLaDistanceAuSegment, espaceDeLaScene, MINUTES_PER_DAY, RAYON_DE_L_OEIL_M } from '../../../src/noyau/index';
 import { arriveeLibre, auSol, battantsLibres, enCases, libreDansLaRue, libreEnMetres, marche } from './marche';
 import { Group } from 'three';
 import { installerLesHabitants, type Parole } from '../habitants';
+import { ECART_DU_PLANCHER_M, type Pas } from '../habitants/allure';
+import { carteDesLanternes } from '../lanternes';
 
 /** Le plus long chemin qu'un habitant prenne : `facteur` fois la ligne droite, et `jeuM` mètres. */
 export const DETOUR = { facteur: 2, jeuM: 40 };
@@ -41,7 +43,11 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
   }
   const foule = new Group();
   im.scene.add(foule);
-  const enVille = (p: { x: number; z: number }) => ({ ...enCases(im, p.x, p.z), z: 0 });
+  const enVille = ({ x, z, solM }: Pas) => (solM === undefined ? { ...enCases(im, x, z), z: 0 } : im.espace.pointA(enCases(im, x, z), solM));
+  const portesOuvertes = new Set(im.portes.map(({ id }) => id));
+  /** La marche de qui est chez lui : il ouvre les portes où il passe. */
+  const dedans = () => espaceDeLaScene(im.jouee, im.cat, { portesOuvertes }).pour(RAYON_DE_L_OEIL_M, im.plateau.oeilM);
+  const estDedans = (...pas: Pas[]) => pas.some(({ solM }) => solM !== undefined);
   /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
   function vueDegagee(de: { x: number; z: number; solM?: number }, vers: { x: number; z: number; solM?: number }, hauteurM: number) {
     const cote = (p: { x: number; z: number; solM?: number }) => (hauteur(p.x, p.z, p.solM) ?? 0) + hauteurM;
@@ -56,13 +62,24 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
         && libreDansLaRue(im, x, z) && (im.battants?.horsDebattement(x, z) ?? true);
     },
     sol: (x, z, depuis) => hauteur(x, z, depuis) ?? 0, altitude: (x, z) => im.altitude?.a(x, z) ?? 0,
-    passe: (de, vers) => marche(im).trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(im, enVille(vers)),
+    passe(de, vers) {
+      if (!estDedans(de, vers)) return marche(im).trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(im, enVille(vers));
+      const la = dedans().trajet(enVille(de), enVille(vers));
+      return !!la && Math.abs((im.espace.coteDe(la) ?? 0) - (vers.solM ?? hauteur(vers.x, vers.z) ?? 0)) < ECART_DU_PLANCHER_M;
+    },
     *chemin(de, vers) {
       const budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;
-      const trouve = yield* marche(im).cheminsDepuis(enVille(de), { budget }).chercher(enVille(vers));
-      return trouve?.points.slice(1).map((p) => { const { x, y } = im.enReleve(p); return { x, z: y }; }) ?? [];
+      const trouve = yield* (estDedans(de, vers) ? dedans() : marche(im)).cheminsDepuis(enVille(de), { budget }).chercher(enVille(vers));
+      return trouve?.points.slice(1).map((p) => { const { x, y } = im.enReleve(p); return { x, z: y, ...(estDedans(de, vers) && { solM: im.espace.coteDe(p) ?? 0 }) }; }) ?? [];
     },
-    vueDegagee, cachent: im.cellules.cachent,
+    laisserPasser: (pas) => im.battants?.laisserPasser(pas),
+    vueDegagee, cachent: im.cellules.cachent, lanternes: im.lanternes,
+    eclairer(brulent) {
+      const { lanternes } = im.milieu.atmosphere;
+      lanternes.value.dispose();
+      lanternes.value = carteDesLanternes(im.lanternes.flatMap(({ x, z }, i) => (brulent[i] ? [] : [{ x: x - im.origine.x, z: z - im.origine.z }])));
+      im.aDessiner = true;
+    },
   }).then((population) => {
     if (im.demonte) { population.demonter(); return; }
     im.habitants = population;

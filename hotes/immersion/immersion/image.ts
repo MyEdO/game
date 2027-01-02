@@ -10,6 +10,7 @@ import { suivreLesOccultations } from '../occultation';
 import { precipitations } from '../precipitations';
 import { paresseux } from '../../../src/lib/paresseux';
 import { allumerLesFeux, selonLeursFlammes } from '../feux';
+import { brule } from '../lanternes';
 
 /** Démonte l'immersion. */
 export const demonter = (im: Immersion) => {
@@ -88,8 +89,8 @@ export const reglerLImage = (im: Immersion) => {
     im.averses = precipitations(im.scene, im.rendu, im.ensemble, im.milieu.atmosphere);
     const vif = selonLeursFlammes(im.foyers.filter(({ genre }) => genre !== 'vapeur')), feuDe = (source: SourceDeLumiere) => {
       const { x, y, hM, couleur, energie, rayonCases } = source;
-      const sol = paresseux({ cote: () => im.espace.solSous({ x, y }, hM) ?? 0 });
-      return vif({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote });
+      const sol = paresseux({ cote: () => im.espace.solSous({ x, y }, hM) ?? 0 }), place = im.placeDuFeu(source), abrite = im.abriDe(source, hM) !== 'ciel';
+      return vif({ place, couleur, energie, porteeM: rayonCases * im.mpc, abrite, solM: () => sol.cote, ...(!abrite && { brule: () => brule(im.milieu.atmosphere.lanternes.value, place) }) });
     };
     im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe), im.mobilier?.feux);
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;

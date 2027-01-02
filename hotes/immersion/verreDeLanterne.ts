@@ -1,6 +1,7 @@
 /** Le verre d'une lanterne : on voit sa flamme au travers, et il rougeoie de ce qu'elle lui donne. MyEdO/game#7949 */
 import { type Color, DoubleSide, MathUtils, type MeshStandardMaterial } from 'three';
 import type { Atmosphere } from './atmosphere';
+import { LANTERNES } from './lanternes';
 
 /** Le verre soufflé, verdâtre, et ce qu'il cache vu de face. */
 const VERRE = 0x8f9a8c, OPACITE = 0.1;
@@ -17,14 +18,23 @@ export function enVerre(matiere: MeshStandardMaterial, teinte?: Color, energie =
   if (teinte) matiere.emissive.copy(teinte);
 }
 
-/** Règle le verre `matiere` d'une lanterne du dehors sur la nuit d'`atmosphere` ; `abritee`, elle brûle à toute heure. */
-export function suivreLaNuit(matiere: MeshStandardMaterial, { night }: Pick<Atmosphere, 'night'>, abritee: boolean): void {
+/** Règle le verre `matiere` d'une lanterne du dehors sur la nuit d'`atmosphere` et sur qui l'allume ; `abritee`, elle brûle à toute heure. */
+export function suivreLaNuit(matiere: MeshStandardMaterial, { night, lanternes }: Pick<Atmosphere, 'night' | 'lanternes'>, abritee: boolean): void {
   matiere.customProgramCacheKey = () => `verre-de-lanterne:${abritee}`;
   matiere.onBeforeCompile = (s) => {
-    s.uniforms.night = night;
-    s.fragmentShader = `uniform float night;\n${ALLUMAGE}\n${s.fragmentShader}`
+    Object.assign(s.uniforms, { night, lanternes });
+    s.vertexShader = `varying vec2 lieu;\n${s.vertexShader}`.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 ou=vec4(transformed,1.);
+        #ifdef USE_BATCHING
+          ou=batchingMatrix*ou;
+        #endif
+        #ifdef USE_INSTANCING
+          ou=instanceMatrix*ou;
+        #endif
+        lieu=(modelMatrix*ou).xz;`);
+    s.fragmentShader = `uniform float night;varying vec2 lieu;\n${ALLUMAGE}\n${LANTERNES}\n${s.fragmentShader}`
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float brule=${abritee ? '1.' : 'allumage(night)'},rasant=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),2.);
+        float brule=${abritee ? '1.' : 'allumage(night)*lanterneAllumee(lieu)'},rasant=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),2.);
         diffuseColor.a=min(.9,diffuseColor.a+.4*rasant+.05*brule);
         totalEmissiveRadiance*=brule*(.05+.16*rasant);`);
   };

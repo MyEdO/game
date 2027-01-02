@@ -203,6 +203,7 @@ export { MINUTE_DE_BASCULE } from '../data/schemas/grammaire/journee-type';
 export { ouvrirLaVille, type PlaceTenue, type VilleOuverte } from './monde/ville/villeServie';
 export { aLaPart } from './monde/ville/rues';
 export { journeeDeLaVille, tenuA, type EvenementTenu, type VilleHabitee } from './monde/ville/presences';
+export { type LanterneDeVille, lanternesTenues } from './monde/ville/lanternes';
 export { type EcartsDHabitants, journeeChangee, villeA, type VillePeuplee } from './monde/ville/changements';
 export { ecartsDesHabitants } from './habitantsDeVille';
 export {

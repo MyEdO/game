@@ -606,6 +606,11 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,
                               `assignSeat`/`releaseSeat` et l'élagage (`pruneSeatAssignments`,
                               `releaseUnavailableSeats`). PUR : aucun store, aucun rendu
+  monde/ville/                VILLE HABITÉE (#8162) : à la publication, les locaux de chaque maison (`locaux.ts`), qui vit
+                              où et tient quoi (`peupler.ts`, du peuplement de la ville), les rues (`rues.ts`),
+                              servis par `publication.ts` ; en jeu, `villeServie.ts` les ouvre, `presences.ts` dit où
+                              est chacun à une minute, `changements.ts` y porte ce que la partie a changé
+                              (`habitantsDeVille.ts`), `lanternes.ts` qui a allumé. PUR, aucune coordonnée en fiche
   monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
                               est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans

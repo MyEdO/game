@@ -7,7 +7,7 @@ export interface Marche {
   libre: (x: number, z: number) => boolean;
   /** Hors des portes : où l'on s'arrête devant un seuil. */
   stationnement: (x: number, z: number) => boolean;
-  passe: (de: Point, vers: Point) => boolean;
+  passe: (de: Point, vers: Point & { solM?: number }) => boolean;
   arriveeLibre: (x: number, z: number) => Point;
 }
 /** À quelles distances (m) d'un lieu on s'y tient, d'un étal on s'y sert, et l'écart de deux qui s'y tiennent. */

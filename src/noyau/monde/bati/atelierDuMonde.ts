@@ -258,7 +258,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   salir(pieces.slice(avantLesCheminees), scene);
   const silhouettes = silhouettesDe(scene, conduits), ruines = ruinesDe(scene);
   const cheminees = [...sorties.filter((c) => sienne(c.emprise) && !ruines.a(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
-  const feux = [...atelier.feux, ...dehors.feux, ...atres].filter((f) => sienne(f.emprise) && !ruines.a(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
+  const feux = [...atelier.feux, ...dehors.feux, ...atres].filter((f) => sienne(f.emprise) && !ruines.a(f.emprise)).map((f) => ({ ...f, foyer: silhouettes.point(f.emprise, f.foyer) }));
   const usureDansLaScene = (id: string) => { const e = scene.emprises?.find((x) => x.id === id); return e && usureDe(e); };
   portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0], usureDansLaScene(batiments[i].emprises[0]))));
   delabrerLesPortes(portes, scene);

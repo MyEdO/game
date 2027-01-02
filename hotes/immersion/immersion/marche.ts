@@ -11,8 +11,8 @@ export const marche = (im: Immersion, oeilM = im.plateau.oeilM) => im.espace.pou
 export const hauteurSous = (im: Immersion, oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
   const locale = hauteurDeLOeil(im.volume.hauteurs, { oeilM, oeilsSousPlafond: im.plateau.oeilsSousPlafond }, x, y, z);
   if (im.reglages.apercu && !z) return oeilM > im.plateau.oeilM ? oeilM : locale ?? oeilM;
-  if (!im.ville || z !== 0 || (locale !== null && !depuis)) return locale;
-  const pas = marche(im, oeilM), niveau = depuis ? pas.sol({ x, y }, depuis) : pas.auRez.sol({ x, y });
+  if (!im.ville || z !== 0 || (locale !== null && depuis === undefined)) return locale;
+  const pas = marche(im, oeilM), niveau = depuis !== undefined ? pas.sol({ x, y }, depuis) : pas.auRez.sol({ x, y });
   return niveau === null ? locale : niveau + oeilM;
 };
 /** Aucun battant en mouvement ne balaie-t-il ce point ? */

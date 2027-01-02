@@ -96,5 +96,5 @@ export function suivreLesPresences({ ville, rues, point, placeDe }: VilleOuverte
     }
     return proches;
   }
-  return { aLHeure, cheminDe, passants, gens: () => gens };
+  return { aLHeure, cheminDe, passants, gens: () => gens, journees: () => journees };
 }
