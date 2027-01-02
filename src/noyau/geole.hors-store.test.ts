@@ -224,14 +224,14 @@ describe('le Guet renforcé (`peserSurLeLieu`)', () => {
   it('ajoute un à sa présence là où le groupe se tient, jusqu’à l’ouverture de l’interlude suivant', () => {
     const vu = (renforce: boolean) => {
       const banc = monter({});
-      if (renforce) jouer(banc, 'g1', { op: 'peserSurLeLieu', etat: 'guetRenforce' });
+      if (renforce) jouer(banc, 'g1', { op: 'peserSurLeLieu', etatDuLieu: 'guetRenforce' });
       jouer(banc, 'g1', { op: 'tirageCommun', table: { id: PRESENCE }, target: 'heros' } as never);
       draineCascade(banc.getState, 50, poseSurDeNonTombe(1));
       return [toBrass(bourseOf(herosDe(banc, 'g1'))), Object.keys(banc.getState().guetRenforce)];
     };
     expect(vu(false)).toEqual([101, []]);
     expect(vu(true)).toEqual([110, [C]]);
-    const banc = monter({}, (b) => void jouer(b, 'g1', { op: 'peserSurLeLieu', etat: 'guetRenforce' }));
+    const banc = monter({}, (b) => void jouer(b, 'g1', { op: 'peserSurLeLieu', etatDuLieu: 'guetRenforce' }));
     expect(banc.getState().guetRenforce).toEqual({});
   });
 });

@@ -21,7 +21,7 @@ export const MOTS_DU_MONDE = {
     n: o.n, sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
   }),
   ravitaillementEnPlus: (o, cat) => t('codex.op.ravitaillementEnPlus', { sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')) }),
-  peserSurLeLieu: (o) => t(`codex.op.peserSurLeLieu.${o.etat}`),
+  peserSurLeLieu: (o) => t(`codex.op.peserSurLeLieu.${o.etatDuLieu}`),
   lotsIllicites: (o) => t(`codex.op.lotsIllicites.${o.devenir}`),
   tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? t('codex.op.tirageCommun.table', { table: refLabel('effectTables', o.table, undefined, cat) }) : t('codex.op.tirageCommun.evenements') })
     + (o.mod ? t('codex.op.tirageCommun.mod', { n: o.mod }) : '') + (o.drAjoute ? t('codex.op.tirageCommun.negatif') : ''),

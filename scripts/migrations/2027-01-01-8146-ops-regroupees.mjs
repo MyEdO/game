@@ -1,7 +1,7 @@
 /**
  * Migration #8146 — un état posé au lieu, et la fin d'une fuite, chacun une op.
  *
- * GESTE : `annoncerLaRuine`, `bloquerLePort` et `renforcerLeGuet` → `peserSurLeLieu { etat }` ; `montureRetrouvee` et
+ * GESTE : `annoncerLaRuine`, `bloquerLePort` et `renforcerLeGuet` → `peserSurLeLieu { etatDuLieu }` ; `montureRetrouvee` et
  * `monturePerdue` → `finDeLaFuite { issue }`. Lustria 87 l.15, l.75 ; DSLF 084 l.18 ; EDOC 054 l.54
  *
  * ENTRÉES : les documents de `lib/renommage.mjs`.
@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { jouerLeRenommage } from './lib/renommage.mjs';
 
 const APRES = {
-  annoncerLaRuine: { op: 'peserSurLeLieu', etat: 'ruinesAnnoncees' },
-  bloquerLePort: { op: 'peserSurLeLieu', etat: 'blocus' },
-  renforcerLeGuet: { op: 'peserSurLeLieu', etat: 'guetRenforce' },
+  annoncerLaRuine: { op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' },
+  bloquerLePort: { op: 'peserSurLeLieu', etatDuLieu: 'blocus' },
+  renforcerLeGuet: { op: 'peserSurLeLieu', etatDuLieu: 'guetRenforce' },
   montureRetrouvee: { op: 'finDeLaFuite', issue: 'retrouvee' },
   monturePerdue: { op: 'finDeLaFuite', issue: 'perdue' },
 };

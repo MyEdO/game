@@ -18,6 +18,8 @@ export const NOMMES = [
   'niveau|carriere',
   // `identifierLObjetSchema.apprend` : ce que l'étude révèle. ADE II 21 l.43-52
   'tout|visible|uneCachee|activation|evident',
+  'retrouvee|perdue',
+  'ruinesAnnoncees|blocus|guetRenforce',
   // `rencontreDefavorableSchema` : l'éclaireur prévenu l'évite ou non. DSLF 118 l.61
   'evitable|subie',
   // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97

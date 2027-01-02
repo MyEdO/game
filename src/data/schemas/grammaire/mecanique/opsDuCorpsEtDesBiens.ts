@@ -605,10 +605,10 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   /** `sinistreDesCoques` — chaque coque à quai au lieu de la compagnie du porteur (le navire de campagne en escale, les navires possédés au
    *  lieu) est détruite sur un d100 ≤ `chance`. Lustria 87 l.35 */
   sinistreDesCoques: nommerChamps(z.strictObject({ op: z.literal('sinistreDesCoques'), chance: z.number().int().min(1).max(100) }), { op: { label: "opération" }, chance: { label: "chance (%)", neuve: 50 } }),
-  /** `peserSurLeLieu` — l'état `etat` posé au lieu de la compagnie du porteur : la ruine, qui tombe à l'ouverture de la période suivante
+  /** `peserSurLeLieu` — l'état `etatDuLieu` posé au lieu de la compagnie du porteur : la ruine, qui tombe à l'ouverture de la période suivante
    *  (`EtatDeJeu.ruinesAnnoncees`), le blocus de son port (`EtatDeJeu.blocus`), son Guet renforcé (`EtatDeJeu.guetRenforce`).
    *  Lustria 87 l.15, l.75 ; DSLF 084 l.18 */
-  peserSurLeLieu: nommerChamps(z.strictObject({ op: z.literal('peserSurLeLieu'), etat: enumNomme({ ruinesAnnoncees: 'Ruine annoncée', blocus: 'Port bloqué', guetRenforce: 'Guet renforcé' }) }), { op: { label: "opération" }, etat: { label: "état" } }),
+  peserSurLeLieu: nommerChamps(z.strictObject({ op: z.literal('peserSurLeLieu'), etatDuLieu: enumNomme({ ruinesAnnoncees: 'Ruine annoncée', blocus: 'Port bloqué', guetRenforce: 'Guet renforcé' }) }), { op: { label: "opération" }, etatDuLieu: { label: "état" } }),
   /** `lotsIllicites` — op du MONDE : les lots illicites du groupe (`statuerSurLesLotsIllicites`, `noyau/carriers.ts`), saisis ou
    *  pourvus de papiers pour leur nature. Salzenmund 69 l.46 */
   lotsIllicites: nommerChamps(z.strictObject({ op: z.literal('lotsIllicites'), devenir: enumNomme({ saisis: 'Saisis', enRegle: 'Mis en règle' }) }), { op: { label: "opération" }, devenir: { label: "sort" } }),

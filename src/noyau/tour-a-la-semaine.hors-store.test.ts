@@ -268,7 +268,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     const vus = suivreLesGains(banc);
     unTour(banc, { [groupe]: TRAVAILLER, [ia]: TRAVAILLER });
     expect([travailDe(banc, ia)?.depuis, vus.get(PNJ)], 'témoin : au travail, une semaine payée').toEqual([{ [PNJ]: expect.any(Number) }, [expect.any(Number)]]);
-    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'peserSurLeLieu', etat: 'ruinesAnnoncees' }] as GameOp[] }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }] as GameOp[] }]);
     expect(banc.getState().ruinesAnnoncees, 'témoin : la ruine du poste annoncée').toEqual({ [POSTE]: true });
     tomberLesRuines(banc.getState, banc.setState);
     expect([bourse(banc, PNJ), travailDe(banc, ia), compagnieParId(banc.getState(), ia)?.position]).toEqual([500 + vus.get(PNJ)![0], undefined, null]);
