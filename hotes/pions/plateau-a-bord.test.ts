@@ -369,7 +369,7 @@ describe('l’ordre du plateau des pions au-dessus du sol (MyEdO/game#6461)', ()
 
   it('tient côte à côte deux pions que le relief met au même point de l’écran, et laisse les autres à leur case', () => {
     const plateau = plateauAuPont(), pion = (id: string, pos: [number, number, number]) => ({ id, pos, empreinte: 1, avance: null });
-    const pont = plateau.centre(1, 1, 1, 1), cache = { ...plateau, centre: (x: number, y: number, n?: number, z?: number) => (x === 0 && y === 0 ? pont : plateau.centre(x, y, n, z)) } as typeof plateau;
+    const pont = plateau.centre(1, 1, 1, 1), cache = { ...plateau, centre: (...c: Parameters<typeof plateau.centre>) => (c[0] === 0 && c[1] === 0 ? pont : plateau.centre(...c)) } as typeof plateau;
     const seuls = placesDesPions(plateau, [pion('pont', [1, 1, 1]), pion('loin', [2, 0, 0])]), ensemble = placesDesPions(cache, [pion('pont', [1, 1, 1]), pion('fond', [0, 0, 0])]);
     expect(seuls.get('pont')).toEqual(placeDuPion(plateau, 1, 1, 1, 1));
     const [fond, devant] = [ensemble.get('fond')!, ensemble.get('pont')!];
