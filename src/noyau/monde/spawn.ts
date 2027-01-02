@@ -32,6 +32,7 @@ import {
   objetsSurElle,
   possessionLabel,
   tientSonSac,
+  apparenceDuFamilier,
 } from '../../engine/possession';
 import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
@@ -830,6 +831,8 @@ export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number
   if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);
   const b: Combatant = { ...c, ...corps };
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
+  const forme = apparenceDuFamilier(p, cat);
+  if (forme) b.appearanceOverride = { ...b.appearanceOverride, ...forme.appearance };
   poserLeCorps(b, corps.mutations, estNeeEnPersonnage(p), cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) poserLesBlessures(b, { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) });

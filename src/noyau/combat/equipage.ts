@@ -3,6 +3,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { offresDeLActif } from '../verbesDeLaBarre';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { t as tr } from '../../i18n';
+import { navireDeLaCoque } from '../voyageEnMer/coque';
 import { mDeCroisiere } from '../voyageEnMer/croisiere';
 import { perdreLeTempsDuTrajet } from '../voyageEnMer/jour';
 import { maneuverEffects } from '../declenchement';
@@ -67,7 +68,7 @@ export function compterLArret(get: Get, set: SetFn, coque: Combatant, minutes: n
   const passager = (etat: ConditionInstance) => ralentit(etat.id, cat) && (presse(etat.id, cat) || resteDeLEtat(etat, gameTime) !== undefined);
   if (!plan || !coque.conditions.some(passager)) return;
   const vitesse = (conditions: Combatant['conditions']) =>
-    mDeCroisiere({ vehicleId: coque.creatureId, upgrades: coque.upgrades, criticals: coque.critEntriesSuffered, conditions }, plan.vehicle?.voie, cat);
+    mDeCroisiere(navireDeLaCoque({ ...coque, conditions }), plan.vehicle?.voie, cat);
   const pleine = vitesse(coque.conditions.filter((etat) => !passager(etat)));
   const derive = plan.river ? pleine * driftPctOfSpeed(cat) / 100 : 0;
   const part = pleine > 0 ? Math.max(0, 1 - Math.max(derive, vitesse(coque.conditions)) / pleine) : 0;

@@ -235,6 +235,8 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || o.localisation === undefined, { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }).refine((o) => !o.armure || !!o.surLArmure, { path: ['armure'], message: 'La matière est celle de l’armure portée.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, armure: { label: 'de cette matière', hint: 'Absente : toute armure portée' }, localisation: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, noDeviation: { label: "sans déviation" }, matiere: { label: 'contre une arme de cette matière' }, attackType: { label: "contre les attaques" }, nonCumules: { label: "non cumulés aux PA portés", hint: "Le plus haut des deux vaut à chaque Localisation" } }),
   /** CRB 071 l.408 */
   retirerLIvresse: nommerChamps(z.strictObject({ op: z.literal('retirerLIvresse') }), { op: { label: "opération" } }),
+  /** `oublierLesCauchemars` — le souvenir qui trouble les nuits de la cible (`Combatant.nightmares`) s'efface. PDT 73 l.27 ; LDB 21 l.95 */
+  oublierLesCauchemars: nommerChamps(z.strictObject({ op: z.literal('oublierLesCauchemars') }), { op: { label: "opération" } }),
   /** `penitenceAchevee` — une Pénitence que la cible achève (`acheverUnePenitence`). LDB 40 l.75-85, l.95 */
   penitenceAchevee: nommerChamps(z.strictObject({ op: z.literal('penitenceAchevee') }), { op: { label: "opération" } }),
   /** `augmentationsPerdues` — toutes les Augmentations de la cible en `skill`. LDB 40 l.85 */

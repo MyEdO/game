@@ -3,6 +3,7 @@ import { daterLesIngredients } from '../brassage';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ApplicationDOps, JoueursDOps, OpDe } from './application';
 import { objetTenu, weaponItem } from '../items/gabarit';
+import { planterLAbri } from '../abriPlante';
 import { bourseBrass, reunirLesBourses, setBourseBrass } from '../bourse';
 import { armeDeLaMain, estUneVraieArme, ganteletRetient, recomputeLoadout, uidDArme } from '../items/armesDuPorteur';
 import {
@@ -634,6 +635,10 @@ export const OPS_DES_OBJETS = {
     if (poste) retirerLePoste(target, poste, ctx.crew ?? [], cat);
     else recomputeLoadout(target, cat);
     emettre(target, faitDObjet(target, objetTenu(detruit), 'brisee'));
+  },
+  planterLeBouclier: (o, { target, ctx, cat }) => {
+    const objet = target.items?.find((i) => i.trappingId === ctx.source?.id && i.equipped);
+    if (objet && ctx.victime) planterLAbri(target, ctx.victime, objet, o, cat);
   },
   disarm: (o, { target, ctx, cat, resoudreTrapping, sortie, emettre, absorber, lecteurDe }, rang) => {
     // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention

@@ -2602,6 +2602,7 @@ export const ecran = {
   'ecran.comptoir.combienAuLot': '{n} {n:objet|objets} de trop, {prix}',
   'ecran.comptoir.rienDeTrop': 'Personne n’a rien de trop.',
   'ecran.comptoir.partDuNeuf': 'À {part} % du prix neuf.',
+  'ecran.comptoir.saCaisse': 'Sa caisse : {caisse}.',
   'ecran.comptoir.aurez': 'Vous aurez {bourse}.',
   'ecran.comptoir.vendreLeLot': 'Vendre le lot',
   'ecran.comptoir.vendre': 'Vendre',

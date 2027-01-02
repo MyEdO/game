@@ -107,7 +107,7 @@ import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
 import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
-import { buildRiverPlan } from './etatDeLaDescente';
+import { buildRiverPlan, propulsionsAuDepart } from './etatDeLaDescente';
 import { runRiverDays } from './riverVoyageFlow';
 import { buildAirPlan, volDeNuit } from './airVoyageFlow';
 import { runAirDays } from './altitudeDuVol';
@@ -179,6 +179,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
+  if (opts.propulsion !== undefined && !propulsionsAuDepart(s, route, mode, catalogueDu(s)).includes(opts.propulsion)) return { motif: 'modeNonDesservi' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
@@ -243,7 +244,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Route MARITIME (MDG 59-81) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `voyageEnMer/` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
-    const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
+    const seaOpts = { pace: opts.rythme, propulsion: opts.propulsion, cadence: opts.cadence };
 
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
     // rations et les altérations du marché de l'escale sont levés. MDG 79 l.171, l.173, l.174, l.180, l.181
@@ -272,7 +273,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
-    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme }),
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme, propulsion: opts.propulsion }),
       routeId, 'plan de descente ou de vol');
     const { vessel } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};

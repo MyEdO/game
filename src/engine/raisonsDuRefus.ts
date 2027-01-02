@@ -310,7 +310,7 @@ export type RaisonDuRefus =
   | { motif: 'commandeDejaPassee' | 'unAchatAuDessusDuStatut' | 'marchandageAuDessusDuStatut'; qui: NomDeDonnee }
   | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
-  | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
+  | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money } | { motif: 'marchandSansFonds'; caisse: Money; montant: Money }
   | { motif: 'creationInachevee'; reste: 'race' | 'variante' | 'mutation' | 'carriere' | 'caracteristiques' | 'talents' | 'talentDeCarriere'
       | 'bourse' | 'planDeCarriere' | 'nom' | 'age' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }

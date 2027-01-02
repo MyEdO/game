@@ -218,6 +218,7 @@ export const REGIMES_DES_EFFETS_DECLENCHES = { jeteurDuTest: 'admis', 'testMod.g
 /** Les régimes des effets d'une manœuvre : l'auteur peut y jeter le Test, y accorder des frappes (`FileDeFrappes`,
  *  `noyau/pendings/fuite.ts`), à chaque adversaire Engagé compris, s'y déplacer, et y poser une op de crochet ou un Critique de coque. EW 20 l.74-76 ; #7491 #7526 */
 export const REGIMES_DE_MANOEUVRE = {
+  repetitions: 'admis',
   critiquesDeCoque: 'admis',
   jeteurDuTest: 'admis',
   opsDuWalkerDeCombat: 'admis',

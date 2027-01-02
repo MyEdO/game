@@ -129,7 +129,7 @@ export function appliquerMortSubite(target: Combatant, auteur: string | null, lo
  *  suites de sortie. */
 export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, cat: Catalogue): Applique {
   const suites: Applique = [];
-  const faits = faitsDesPoses(c, (c.conditions ?? []).filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
+  const faits = faitsDesPoses(c, c.conditions.filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
   return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
 }
 
@@ -268,7 +268,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
   // réconciliation reste inerte sur lui, elle ne lève pas.
-  const portees = inscriptible(c).conditions ?? [];
+  const portees = inscriptible(c).conditions;
   const ids = new Set([...cible.keys(), ...portees.filter((x) => x.derivedFrom).map((x) => x.id)]);
   for (const id of ids) {
     const voulu = cible.get(id);

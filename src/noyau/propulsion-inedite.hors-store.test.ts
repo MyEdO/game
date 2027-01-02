@@ -24,7 +24,10 @@ import { voyageEnVue } from './voyageEnVue';
 import { seedBattleRng } from './battleRng';
 import type { MapRoute, WorldMap } from './worldMap';
 import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { buildRiverPlan } from './etatDeLaDescente';
+import { buildRiverPlan, coqueDeDescente } from './etatDeLaDescente';
+import { navireDeLaCoque } from './voyageEnMer/coque';
+import { trajetsDepuis } from './carteEnVue';
+import { nomDuMode } from '../hote/ecran/carte';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { emptyScene } from './monde/sceneNeuve';
@@ -114,6 +117,51 @@ describe('un véhicule à voie et propulsions inédites', () => {
     const plan = get().travelPlan!;
     banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'calme-plat' }, windFrom: 'est' } } });
     expect(propulsionEnJeu(get, get().travelPlan!.vehicle!).propulsion.id).toBe(PEDALES);
+  });
+
+  describe('le groupe choisit sa propulsion au départ (MDG 60 l.7-9)', () => {
+    const offerts = (routes = carte.routes) => trajetsDepuis({ ...get(), worldMap: { ...carte, routes } }, { ...carte, routes }, carte.places[0])[0].modes;
+    const enVigueur = (vent: string) => {
+      const plan = get().travelPlan!;
+      banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent }, windFrom: 'est' } } } as never);
+      return propulsionEnJeu(get, get().travelPlan!.vehicle!).propulsion.id;
+    };
+
+    it('chaque autre propulsion qui le meut est un départ à elle, et tient le trajet, hors du vent qui la porte', () => {
+      expect(offerts().map((m) => [m.id, nomDuMode(m), m.conduite])).toEqual([['mer', 'En mer', null], [`mer/${PEDALES}`, 'En mer, pédales', { propulsion: PEDALES }]]);
+      get().partirEnVoyage('r1', 'mer', { propulsion: PEDALES });
+      expect(enVigueur('legere-brise')).toBe(PEDALES);
+      expect(mDeCroisiere(navireDeLaCoque(get().travelPlan!.vehicle!), CANAL, CAT)).toBe(7);
+    });
+
+    it('la voile choisie, encalminée, laisse place à l’autre', () => {
+      get().partirEnVoyage('r1', 'mer');
+      banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, vehicle: { ...s.travelPlan!.vehicle!, propulsionVoulue: CERF_VOLANT } } }));
+      expect([enVigueur('legere-brise'), enVigueur('calme-plat')]).toEqual([CERF_VOLANT, PEDALES]);
+    });
+
+    it('celle que ses avaries bloquent ne se choisit pas', () => {
+      banc.setState({ vessel: { ...get().vessel!, criticals: [BANCS_FRACASSES] } });
+      expect(offerts().map((m) => m.id)).toEqual(['mer']);
+      expect(refusDeDepart(get(), 'r1', 'mer', { propulsion: PEDALES })).toEqual({ motif: 'modeNonDesservi' });
+    });
+
+    it('sur un fleuve, une propulsion se choisit si l’un des siens a sa Compétence', () => {
+      const riviere = [{ ...carte.routes[0], km: 40, modes: [PIROGUE], voie: { id: RIVIERE }, seaHeading: undefined }] as unknown as MapRoute[];
+      const sait = (...ids: string[]) => banc.setState((s) => ({ vessel: null, party: s.party.map((h) => ({ ...h, skills: ids.map((id) => ({ id, characteristic: 'agilite' as const, advances: 5 })) })) }) as never);
+      const rive = () => offerts(riviere).map((m) => m.id);
+      sait('escalade', 'athletisme');
+      expect(rive()).toEqual([PIROGUE, `${PIROGUE}/${PEDALES}`]);
+      sait('athletisme');
+      expect(rive()).toEqual([PIROGUE, `${PIROGUE}/${PEDALES}`]);
+      expect([undefined, PEDALES].map((voulue) => coqueDeDescente(get(), riviere[0], PIROGUE, CAT, voulue)?.propulsionVoulue)).toEqual([undefined, PEDALES]);
+      banc.setState({ worldMap: { ...carte, routes: riviere } });
+      get().partirEnVoyage('r1', PIROGUE, { propulsion: PEDALES });
+      expect(get().travelPlan?.vehicle?.propulsionVoulue).toBe(PEDALES);
+      banc.setState({ travelPlan: null });
+      sait('escalade');
+      expect(rive()).toEqual([PIROGUE]);
+    });
   });
 
   it('au combat, une zone qui calme le vent alentour encalmine la seule coque à sa portée (HEPG 46 l.135)', () => {

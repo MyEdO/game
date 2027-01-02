@@ -106,6 +106,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'suppressTalents à lever par Pénitence', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }] }, { penitences: 2 }) },
   { nom: 'suppressTalents sans échéance', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], sansEcheance: true }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }] }) },
   { nom: 'augmentationsPerdues', ops: [{ op: 'augmentationsPerdues', skill: { id: 'priere' } }], attendus: () => unique({ op: 'augmentationsPerdues', skill: { id: 'priere' } }) },
+  { nom: 'oublierLesCauchemars', porteur: { nightmares: true }, ops: [{ op: 'oublierLesCauchemars' }], attendus: () => unique({ op: 'oublierLesCauchemars' }) },
   {
     nom: 'penitenceAchevee', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }, { op: 'penitenceAchevee' }],
     attendus: () => [{ op: { op: 'suppressTalents', talents: [{ id: 'beni' }] }, duree: { penitences: 2 } }, { op: { op: 'penitenceAchevee' } }],

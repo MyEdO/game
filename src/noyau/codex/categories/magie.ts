@@ -49,7 +49,7 @@ import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, 
 import { avecSigne } from '../../../lib/avecSigne';
 import type { CastingNumberMod } from '../../../engine/castingNumber';
 import { libelleDesPAIgnores } from '../../../engine/armourBypass';
-import { degatsContreDits, effectsSection, spellFlowSection, surincantationSection } from '../describe';
+import { degatsContreDits, effectsSection, passiveSection, spellFlowSection, surincantationSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierDomaines } from '../../../data/schemas/defs/magie/domains';
 import { file as fichierSorts } from '../../../data/schemas/defs/magie/spells';
@@ -333,6 +333,8 @@ export const CATEGORIES_MAGIE = {
           sections: () => sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
             niModsSection(p.niMods, cat),
+            passiveSection(p.passive, undefined, cat),
+            effectsSection(p.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
             ...sectionsDesFlows(fichierPhenomenes, p, ['offres'], cat, ['phenomena']),
             p.tableId || p.fluxTableId
               ? {

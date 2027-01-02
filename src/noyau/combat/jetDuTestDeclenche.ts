@@ -220,7 +220,7 @@ function drDeLaConduite(ft: FlowTest, c: Combatant, battle: Pick<BattleState, 'c
 /** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
  *  groupes, Statut, monde), face à `adversaire`. LDB 12 l.137 */
 export const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, adversaire: Combatant | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
+  ...sujet, sense: test.sense, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
 });
 
 /** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`) et celui du lieu (`lieuDuJeteur`) ;

@@ -8,6 +8,7 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../../grammaire/sort';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
+import { passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { offresDuCatalogueSchema } from '../../grammaire/offre';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -283,6 +284,10 @@ const doc = document(
       acces: conditionSurLaVue('Accès au phénomène').optional(),
       /** HEPG 44 l.195 */
       offres: offresDuCatalogueSchema.optional(),
+      /** VDM 92 l.17 */
+      passive: passifsDe().optional(),
+      /** VDM 92 l.17 */
+      effects: z.array(triggeredEffectSchema).refine((l) => l.every((e) => e.trigger === 'onHorloge'), { message: 'Un phénomène n’agit qu’à l’horloge.' }).optional(),
 
       tableId: ref(TABLES).optional(),
       draws: z.number().optional(),
@@ -309,6 +314,8 @@ const doc = document(
       overcastPerSpell: { label: 'surincantation par sort' },
       acces: { label: 'accès', hint: 'Ses modificateurs de Test ne jouent que pour qui la remplit' },
       offres: { label: 'Offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
+      passive: { label: 'effets passifs', hint: 'Ce que subit chaque héros tant qu’il se tient au lieu' },
+      effects: { label: 'effets déclenchés', hint: 'Ce que l’horloge fait à chaque héros qui se tient au lieu' },
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },

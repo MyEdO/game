@@ -37,6 +37,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { type PrixAuCoffre } from './offreDuMarchand';
+import { fromBrass } from '../engine/money';
 
 /** Une bête à l'étal : son Mouvement, ses Blessures, et les Traits que l'acheteur lui voit, ceux de dressage quand l'échoppe les dit. */
 export interface BeteEnVue { mouvement: number | null; blessures: number | null; traits: Renvoyable[] }
@@ -62,13 +63,13 @@ export interface PossessionAVendre { uid: string; objet: string | null; nom: str
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
 
-/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente. */
+/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente, ce que tient sa caisse (`null` : sans limite). */
 export interface MarchandEnVue {
   marchand: string;
   bourse: Money;
   etal: FamilleEnVue[];
   panier: { lignes: LigneDuPanierEnVue[]; total: Money; coffre: PrixAuCoffre[]; payer: GesteFermable };
-  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; vendre: GesteFermable };
+  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; caisse: Money | null; vendre: GesteFermable };
 }
 
 /** Le choix `axe` de l'échoppe à la valeur `valeur`. */
@@ -199,6 +200,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       })),
       cours: coursDuProchain(s, m, resolveTrapping),
       total: vente.total,
+      caisse: m.caisse === undefined ? null : fromBrass(m.caisse),
       vendre: { geste: choix('vendre', true), refus: vente.refus },
     },
   };

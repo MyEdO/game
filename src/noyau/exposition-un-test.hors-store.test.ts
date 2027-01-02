@@ -133,7 +133,7 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
     expect(bande.meta?.kind).toBe('chaleur');
     expect(bande.participants!.map((r) => r.difficulty)).toEqual<Difficulty[]>(['complexe']);
     expect(effetsDe('a', 'chaleur')).toEqual(['force-mentale', 'intelligence']);
-    expect((get().party[0].conditions ?? []).some((c) => c.id === 'extenue')).toBe(true);
+    expect(get().party[0].conditions.some((c) => c.id === 'extenue')).toBe(true);
   });
 
   it('un héros sous protection magique de la météo n’a aucun Test, et le journal le dit', () => {

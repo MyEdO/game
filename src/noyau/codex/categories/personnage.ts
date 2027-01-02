@@ -370,7 +370,7 @@ export const CATEGORIES_PERSONNAGE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
       sub: join(CHAR_LABELS[s.characteristic], valeurFR(fichierCompetences, 'acces', s.acces)),
       meta: facts(fact('codex.fiche.caracteristique', CHAR_LABELS[s.characteristic]), fact('codex.fiche.acces', valeurFR(fichierCompetences, 'acces', s.acces)), fact('codex.fiche.specialisations', specsFact('skills', s, cat))),
-      sections: () => sections(...reverseSections('skills', s.id, bibliotheque, cat)),
+      sections: () => sections(passiveSection(s.passive, undefined, cat), ...reverseSections('skills', s.id, bibliotheque, cat)),
     }, cat)),
   },
   talents: {

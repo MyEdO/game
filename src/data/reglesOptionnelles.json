@@ -1504,6 +1504,20 @@
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
   },
   {
+    "id": "marche-fonds-part",
+    "type": "reglesOptionnelles",
+    "label": "Caisse des marchands (% du rayon)",
+    "citation": "LDB 59 l.54",
+    "maison": "LDB 59 l.54 demande de trouver un acheteur, sans dire de quoi il paie. À chaque réassort, sa caisse tient cette part de la valeur de ce qu’il a en rayon ; sa marge sur ce qu’on lui achète et le prix de ses réparations la remplissent, ce qu’on lui vend la vide. Une caisse trop courte ne rachète plus jusqu’au réassort suivant. Valeur maison révisable.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 500,
+    "step": 10,
+    "hint": "Ce qu’un marchand peut dépenser pour vous racheter vos objets, en part de la valeur de son rayon. Une échoppe de village est vite à sec, une grande boutique de cité presque jamais. À 0, sa caisse n’a pas de limite."
+  },
+  {
     "id": "marche-route-stock",
     "type": "reglesOptionnelles",
     "label": "Vivres et Bandages : quantité en stock",
@@ -1843,6 +1857,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Ajoute les jeux de taverne (Nuits agitées & dures journées, ch.16) : Al-zahr, bras de fer, fléchettes, dominos, boules, Middenball, Cerevis… chacun joué avec SES règles (manches, mises, passages de lancers, camps). Désactivé par défaut."
+  },
+  {
+    "id": "taverne-bourse-habitues",
+    "type": "reglesOptionnelles",
+    "label": "Jeux de taverne : argent de l’adversaire",
+    "citation": "EDO 79 l.36-40",
+    "maison": "Le livre dit ce qu’un PNJ a sur lui selon son Statut (EDO 79 l.36-40), jamais ce qu’un joueur de taverne peut perdre. L’adversaire joue l’argent de son Statut, autant de fois que le dit ce réglage, ou de quoi tenir vingt mises de la partie qu’il propose. Ce qu’il perd sort de sa bourse, ce qu’il gagne y entre ; à sec, il ne mise plus. Un habitué revient le lendemain avec une autre bourse. Valeur maison révisable.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Combien de fois l’argent de son Statut votre adversaire a sur lui. La mise ne dépasse jamais ce qu’il peut perdre. À 0, sa bourse n’a pas de limite."
   },
   {
     "id": "jeux-de-taverne-rapides",
@@ -4119,6 +4147,34 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
+  },
+  {
+    "id": "mercenaires-differents",
+    "type": "reglesOptionnelles",
+    "label": "Mercenaires différents",
+    "citation": "AA 74 l.95-234",
+    "source": {
+      "book": "aux-armes",
+      "page": 115
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, quiconque s’engage à gages tire une fois une variante de son profil, une particularité physique et un trait de personnalité. La fiche montre les deux derniers ; la variante reste secrète, et change ses Caractéristiques, ses Compétences, ses Talents et ses possessions. Une amputation, une mutation ou une Corruption mentale compte comme les autres. Désactivée, un engagé garde le profil de sa carrière ou de sa fiche."
+  },
+  {
+    "id": "hypnotisme",
+    "type": "reglesOptionnelles",
+    "label": "Hypnotisme",
+    "citation": "PDT 73 l.5-43",
+    "source": {
+      "book": "pouvoir-derriere-le-trone",
+      "page": 149
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, le Médecin, le Prêtre, l’Érudit, le Sorcier, l’Espion, le Sorcier de village, le Mystique, le Saltimbanque et le Charlatan apprennent l’Hypnotisme dès leur premier niveau. Hors d’un combat, l’hypnotiseur met en transe un personnage en vue, l’interroge ou lui suggère de l’oublier ; il peut aussi libérer un compagnon de ses cauchemars. Désactivée, aucune de ces Carrières ne l’enseigne."
   },
   {
     "id": "victoire-notable",

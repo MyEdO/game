@@ -590,12 +590,12 @@ function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   const tables = fenetreDuJeu(s)?.cle === 'jeuxDeTaverne' ? taverneEnVue(s, cat)?.tables ?? [] : [];
   const joueur = tables.length === 1 && (tables[0].joueurs.find((h) => h.id === meneurDuMonde(s)?.id) ?? tables[0].joueurs[0]);
   if (!joueur || joueur.options.length !== 1) return null;
-  const [table] = tables, [{ nom, valeur, refus }] = joueur.options, bilan = s.tavernGames?.result;
+  const [table] = tables, [{ nom, valeur, refus, plafond }] = joueur.options, bilan = s.tavernGames?.result;
   return {
     orateur: valeur.nature === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
     replique: bilan ? t(`ecran.enScene.jeu.${bilan.resultat.winner}`, { nom }) : t('ecran.enScene.jeu.regle', { jeu: table.nom, test: table.test }),
     reponses: [
-      ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= joueur.bourse).map((mise): ReponseEnScene => ({
+      ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= plafond).map((mise): ReponseEnScene => ({
         id: `mise/${mise}`, texte: t('ecran.enScene.jeu.miser', { mise: argentEnMots(fromBrass(mise)) }), marques: [{ genre: 'test', texte: `${table.test} ${joueur.score}` }], note: null,
         refus: humanizeRefus(refus, cat), jeu: { type: NOM_DE_VERBE.jouerALaTaverne, args: [joueur.id, { gameId: table.id, opponent: valeur, stakeBrass: mise }] },
       })),

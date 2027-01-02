@@ -680,7 +680,7 @@ export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDu
   const log: Applique = [];
   for (const t of carriers) {
     const g = t.onHealGrant!;
-    if (g.whenClear.some((name) => (c.conditions ?? []).some((x) => x.id === name))) continue; // LDB 18 l.302 : un État associé encore porté ⇒ Blessure critique non guérie
+    if (g.whenClear.some((name) => c.conditions.some((x) => x.id === name))) continue; // LDB 18 l.302 : un État associé encore porté ⇒ Blessure critique non guérie
     decompterUnCritiqueGueri(c); // la Blessure critique est guérie (l.302)
     log.push(...poserLesSequelles(c, [traumaById(g.scar, t.location, cat)], cat));
     c.traumas = c.traumas?.filter((x) => x !== t);

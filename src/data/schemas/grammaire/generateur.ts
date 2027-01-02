@@ -87,7 +87,7 @@ const apportAuGrimoireSchema = nommerChamps(z.strictObject({
 });
 
 /** Ce que rend un générateur : un PNJ de carrière (EDO 79 l.13-17), une affaire, ce qu'un héros garde sur sa fiche sous la
- *  règle optionnelle `rule`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
+ *  règle optionnelle `rule`, seul ou `avec` un compagnon, de tout héros ou du seul engagé à gages (`aGages`, AA 74 l.95-234), ou un établissement de la carte (`placeServiceSchema`) de la sorte
  *  `sorte`, composé dans l'ordre de ses `apports` ; ou le contenu d'un grimoire, lu à la naissance de l'objet (VDM 76 l.81-95). */
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   nommerChamps(z.strictObject({
@@ -109,10 +109,14 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   nommerChamps(z.strictObject({
     genre: z.literal('heros'),
     avec: z.literal(true).optional(),
+    aGages: z.literal(true).optional(),
+    vues: refs(ETAPES_DU_GENERATEUR).optional(),
     rule: ref('regleOptionnelle'),
   }), {
     genre: { label: 'Sorte' },
     avec: { label: 'Avec un compagnon', hint: 'Le tirage lie le héros à un autre membre du groupe' },
+    aGages: { label: 'D’un engagé', hint: 'Il se tire sur qui s’engage à gages, jamais depuis la fiche, et ce que ses rangées font se joue à l’engagement' },
+    vues: { label: 'Étapes vues', hint: 'Les seules étapes dont la fiche montre la rangée à tous ; absent, toutes', texte: { regime: 'technique' } },
     rule: { label: 'Règle optionnelle', hint: 'Celle qui offre ce tirage sur la fiche', texte: { regime: 'technique' } },
   }, { label: 'Héros' }),
   nommerChamps(z.strictObject({
@@ -152,8 +156,9 @@ const META_DU_TIRAGE = { generateur: { label: 'générateur', texte: { regime: '
 /** Le tirage durable d'un générateur : le dé NATUREL de chacune de ses étapes, dont ses rangées se relisent. */
 export const tirageDuGenerateurSchema = nommerChamps(z.strictObject(champsDuTirage), META_DU_TIRAGE);
 export type TirageDuGenerateur = z.output<typeof tirageDuGenerateurSchema>;
-/** Le tirage qu'un personnage garde sur sa fiche, et le compagnon `avec` qui le partage. GMB 36 l.154-156 */
-export type TirageDePersonnage = TirageDuGenerateur & { avec?: string };
+/** Le tirage qu'un personnage garde sur sa fiche, et le compagnon `avec` qui le partage ; `vecu` : ce que ses rangées font à
+ *  un engagé est joué. GMB 36 l.154-156 ; AA 74 l.95-234 */
+export type TirageDePersonnage = TirageDuGenerateur & { avec?: string; vecu?: true };
 
 /** Le tirage d'un établissement (`tirageDuGenerateurSchema`), et les étapes dont la personne tirée est partie, engagée
  *  (`avecLeDepart`). */

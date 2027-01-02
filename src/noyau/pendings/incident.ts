@@ -56,7 +56,6 @@ export interface PendingMiscastStep {
   epargneDeCorruption?: number;
   /** Ceux qui subissent le tirage, le même pour tous ; absent : le lanceur seul. EDOC 100 l.7 */
   sujets?: string[];
-  suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.56 */
   relancerDes?: number;
   /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC 022 l.48-60 */

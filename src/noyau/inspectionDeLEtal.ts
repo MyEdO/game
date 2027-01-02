@@ -157,6 +157,7 @@ import {
 import { demandeDuTroc, devisDeTroc, troquerLesObjets, unitesCedees } from './troc';
 import type { GestesDe } from './classesDesActions';
 import { seatOwns } from './sieges';
+import { mouvoirLaCaisse } from './caisseDuMarchand';
 
 /** L'inspection que le marchand de la visite fait d'un objet au prix feint (`prixFeint.reperage`) que le `geste` lui cède : la
  *  première, s'il a le Talent requis. ISS 13 l.39 */
@@ -218,6 +219,7 @@ function vendreLeLot(get: Get, set: Set): void {
   const ventes = ventesAvec(s, m.compagnie, new Set(vendues.map((l) => l.it.uid)), objetDuNarratif(s.campaignNarratif, cat));
   if (ventes) set((e) => ({ compagnies: avecLaCompagnie(e.compagnies, m.compagnie, (c) => ({ ...c, ventes })) }));
   if (!contrepartie) {
+    mouvoirLaCaisse(get, set, -toBrass(devis.total));
     const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }

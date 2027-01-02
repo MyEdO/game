@@ -710,7 +710,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   // 4b) Compétences de carrière : 40 Augmentations (`repartitionDeCarriere` par défaut), UNE part par
   // Compétence (LDB 06 l.219) ; un ajout de Talent est acquis sans Augmentation.
   const skills: SkillInstance[] = [];
-  const heroSoFar: Combatant = { characteristics: chars, charAdvances, species: sp.id, talents, skills, traits: traitsDesOptions(opts.options ?? []) } as Combatant;
+  const heroSoFar: Combatant = { characteristics: chars, charAdvances, species: sp.id, talents, skills, conditions: [], traits: traitsDesOptions(opts.options ?? []) } as unknown as Combatant;
   const addSkill = (ref: RefDesignee, adv: number) => augmenterLaCompetence(skills, ref, adv, cat, sp.id);
   const carriere = competencesDeCarriere(level, heroSoFar, specChoices, cat);
   const allouees: { adresse: AdresseDeCreation; designee: RefDesignee }[] = [];

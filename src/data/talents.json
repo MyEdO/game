@@ -14070,7 +14070,144 @@
         "seuil": 2
       }
     ],
-    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15)."
+    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15). Chercher les signes d’une corruption arcanique se tente une fois par jour (VDM 09 l.88) : réussi, le Test dit si la région est corrompue, ou si sa Saturation extrême menace de l’être.",
+    "offres": [
+      {
+        "id": "sonder-la-corruption",
+        "label": "Chercher les signes d’une corruption arcanique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "rule": {
+                "id": "magie-vdm-environnementale"
+              },
+              "value": true
+            },
+            {
+              "kind": "phenomene",
+              "saturation": [
+                "basse",
+                "normale",
+                "elevee",
+                "extreme",
+                "corrompue"
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "corruption-cherchee"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ces signes ne se cherchent qu’une fois par jour, là où la magie du lieu est connue.",
+          "adapteDe": {
+            "book": "vents-de-la-magie",
+            "page": 17,
+            "note": "VDM 09 l.88"
+          }
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "corruption-cherchee",
+                    "durationHours": 24
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "contexte": "secondeVue",
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "corrompue"
+                  ]
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "La magie de la région est corrompue : la Magie noire s’y mêle à chacun des Vents.",
+                    "adapteDe": {
+                      "book": "vents-de-la-magie",
+                      "page": 17,
+                      "note": "VDM 09 l.88"
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "phenomene",
+                    "saturation": [
+                      "extreme"
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Des signes infimes trahissent un excès de Magie noire : la corruption arcanique menace d’éclater ici.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 17,
+                        "note": "VDM 09 l.88"
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Aucun signe de corruption arcanique : les Vents de Magie soufflent ici sans excès de Magie noire.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 17,
+                        "note": "VDM 09 l.88"
+                      }
+                    }
+                  }
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "Les Vents de Magie ne laissent rien deviner.",
+                  "adapteDe": {
+                    "book": "vents-de-la-magie",
+                    "page": 17,
+                    "note": "VDM 09 l.88"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "seigneur-de-guerre",

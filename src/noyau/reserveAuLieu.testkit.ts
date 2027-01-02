@@ -235,6 +235,6 @@ export function partieAvecUnCandidat(reserve: Combatant[], candidat: Combatant) 
   return creerPartie(banc.getState(), { ...ENTREES, cadence: 'manuel' });
 }
 export const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
-export const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
+export const extenue = (h: Combatant) => h.conditions.find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
 export const dernier = (banc: Banc) => banc.getState().refus?.raison;

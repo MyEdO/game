@@ -153,4 +153,4 @@ export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | n
     : offert.effet.gesteOffert.viseUneFlamme ? flammesEnVue(battle, scene, voile, porteur, offert.effet.gesteOffert.viseUneFlamme, cat, groupe)
     : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
     : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat).filter(aPortee(scene, porteur, offert, cat)) : [])
-    .filter((c) => !c || !offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat));
+    .filter((c) => !c || !offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, roundDeCombat: !!battle, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat));

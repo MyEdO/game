@@ -103,6 +103,7 @@ export const op = {
   'op.sansMortARanimer': '{name} ne peut pas être ramené à la vie.',
   'op.sansCorpsAMuter': '{name} est un objet : aucune mutation ne le touche.',
   'op.sansPecheARetirer': '{name} n’a aucun Point de Péché à expier.',
+  'op.sansCauchemarAOublier': '{name} ne fait pas de cauchemars.',
   'op.sansPenitenceDue': '{name} ne doit aucune Pénitence.',
   'op.sansPionDEtatARetirer': '{name} n’a aucun pion {cond} qui puisse être retiré.',
   'op.sansIndiceAChanger': '{name} n’a pas d’Indice de {trait} à changer.',

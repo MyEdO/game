@@ -425,6 +425,8 @@ export type IdDeTraitPsyPorte = string;
 export type IdDeDisciplineDeDressage = string;
 /** Une classe de passage d'un véhicule à passage payant (`VehicleData.travel.classes`). */
 export type IdDeClasseDePassage = string;
+/** Une propulsion du catalogue, à la voile ou aux avirons d'un navire mixte (`ConduiteDuDepart.propulsion`). MDG 60 l.7-9 */
+export type IdDePropulsion = string;
 /** Une option d'une étape « choix » de la séquence ouverte, par sa clé (`CascadeStep.options`). */
 export type IdDOptionDEtape = string;
 
@@ -459,7 +461,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'petitsProdiges' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions' | 'propulsions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -988,6 +990,7 @@ export const DESIGNATIONS = {
       return indexe(lesTraitsPsyPortes(s), (x) => x.cle, (x) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat));
     },
   },
+  IdDePropulsion: { mot: 'id de propulsion', ...designationDeCollection('propulsions') },
   IdDeClasseDePassage: { mot: 'id de classe de passage', lire: lesClassesDePassage, nom: (_s) => sansNom },
   IdDOptionDEtape: {
     mot: 'id d’option d’étape',

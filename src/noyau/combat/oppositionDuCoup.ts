@@ -27,7 +27,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { DefenseDue, DefenseEnCours } from '../pendings/defense';
 import { provenanceDuCoup } from '../planDeNavire';
 import { rejeter } from '../rollSeam';
-import { bouclierDuBinomeEnJeu } from './surnombre';
+import { bouclierQuiCouvreEnJeu } from './surnombre';
 import { attaqueSansOpposition, rederivePassiveAttack, attaqueDuTest, type PorteeDuCoup } from '../../engine/attaqueSansOpposition';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -73,7 +73,7 @@ export function parryWeaponOf(defender: Combatant, p: Pick<DefenseDue, 'parryWea
 function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: DefenseEnCours, def: TestResult): AttackResult {
   const cat = catalogueDu(s);
   const defender = cibleDeLaDefense(s, p) ?? jeteur;
-  const binome = bouclierDuBinomeEnJeu(s, defender, cat);
+  const binome = bouclierQuiCouvreEnJeu(s, defender, attacker, p.weapon, cat);
   const sub = defenseSubOf(s, jeteur, p);
   const parry = parryWeaponOf(jeteur, p, cat);
   // LDB 18 l.53 ; AA 45 l.11 ; ADE3 27 l.15

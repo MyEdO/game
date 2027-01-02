@@ -295,6 +295,8 @@ export interface Combatant {
    *  d'équipage de VOYAGE (Progression, Orientation… `bandeDEquipage.rangeesDEquipage`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
+  /** La propulsion qu'a choisie le groupe pour le trajet de cette coque mixte (`propulsionAvarieeDuNavire`) ; absente : sa première. MDG 60 l.7-9 */
+  propulsionVoulue?: string;
   /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 54 l.69-76) — recopié de `CampaignVessel.cargo`
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
@@ -962,6 +964,8 @@ export interface Combatant {
   engagedWith?: string[];
   /** Ceux avec qui ce combattant était encore Engagé à la fin du Round passé (`decayEngagement`). AA 85 l.28 */
   engagesDuRoundPasse?: string[];
+  /** Le bouclier qu'il plante ou qu'il a planté en couvert (`engine/abriPlante.ts`). AA 52 l.13-15 */
+  abri?: import('./abriPlante').AbriPlante;
   /** IDs avec qui une attaque de mêlée a été échangée CE Round (upkeep de fin de Round,
    *  parallèle à gainedAdvThisRound) → sert à purger l'Engagement périmé (LDB 13 l.171). */
   meleeThisRound?: string[];

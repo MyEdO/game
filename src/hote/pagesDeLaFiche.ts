@@ -286,8 +286,8 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     }),
     desc: f.desc === null ? [] : [ligne('desc', f.desc)],
     caractere: [
-      ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
-        ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
+      ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee, texte }) =>
+        ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat, { texte }))),
       ...(f.caractere?.tirages ?? []).map(({ id, ...tirage }) => boutonDuNoyau(`caractere/tirer/${id}`, tirage, cat)),
     ],
     sorts: [

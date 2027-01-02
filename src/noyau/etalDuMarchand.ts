@@ -99,6 +99,7 @@ export interface MerchantState {
   selectionRabais?: { beneficiaireId: IdDeMembre; articleId?: IdDArticle };
   /** Stock & panier keyés par la clé d'article (`IdDArticle`) — le libellé est résolu à l'affichage. */
   stock: LigneDeStock[];
+  caisse?: number; // ce que l'étal tient pour payer ce qu'on lui vend, en sous de cuivre ; absent : sans limite (`caisseAuReassort`). LDB 59 l.54
   bargainBuy?: BargainOutcome | null;
   bargainSell?: BargainOutcome | null;
   /** Botch (« rater de beaucoup », LDB 59 l.43) : le marchand se méfie — plus de marchandage cette visite. */
@@ -148,8 +149,9 @@ export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHero
 export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : garanti(catalogEntryOf(cleDeLUnite(d.unit), cat), d.unit.id, 'unité répartie').label);
 
 /** Stock PERSISTANT par marchand (la déplétion survit aux visites ; réassort par l'horloge, #T3). */
-interface StockPersiste {
+export interface StockPersiste {
   stock: LigneDeStock[];
+  caisse?: MerchantState['caisse'];
   rolledAt: number;
   echecs?: EchecDeDisponibilite[];
   bargainLocked?: boolean;

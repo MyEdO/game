@@ -71,7 +71,7 @@ export function sortsActifs(combatants: readonly Combatant[], zones: readonly (T
   };
   for (const c of combatants) {
     for (const e of c.activeEffects ?? []) compter(lancerDe(e), e.spell?.label ?? e.label, c.id, e.spell?.ni);
-    for (const { id, pionsLies } of c.conditions ?? []) for (const p of pionsLies ?? []) {
+    for (const { id, pionsLies } of c.conditions) for (const p of pionsLies ?? []) {
       const lancer = lancerDe(p);
       if (lancer && pionTient(p, id, lancer.spellId, cat)) compter(lancer, refLabel('spells', { id: lancer.spellId }, undefined, cat), c.id);
     }

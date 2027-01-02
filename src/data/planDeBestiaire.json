@@ -4581,5 +4581,125 @@
       "page": 310,
       "note": "LDB 76 l.15-29"
     }
+  },
+  {
+    "id": "sphere-de-lumiere",
+    "type": "planDeBestiaire",
+    "label": "Sphère de lumière",
+    "corps": {
+      "id": "sphere-de-lumiere"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "lampe-vivante",
+    "type": "planDeBestiaire",
+    "label": "Lampe vivante",
+    "corps": {
+      "id": "lampe-vivante"
+    },
+    "echelle": 0.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "papillon-de-nuit",
+    "type": "planDeBestiaire",
+    "label": "Papillon de nuit",
+    "corps": {
+      "id": "papillon-de-nuit"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "boule-d-argent",
+    "type": "planDeBestiaire",
+    "label": "Boule d’argent",
+    "corps": {
+      "id": "boule-d-argent"
+    },
+    "echelle": 0.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "nuage-d-orage",
+    "type": "planDeBestiaire",
+    "label": "Nuage d’orage",
+    "corps": {
+      "id": "nuage-d-orage"
+    },
+    "echelle": 0.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "eclair-vivant",
+    "type": "planDeBestiaire",
+    "label": "Éclair vivant",
+    "corps": {
+      "id": "eclair-vivant"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "amethyste-ailee",
+    "type": "planDeBestiaire",
+    "label": "Améthyste ailée",
+    "corps": {
+      "id": "amethyste-ailee"
+    },
+    "echelle": 0.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "arbuste-vivant",
+    "type": "planDeBestiaire",
+    "label": "Arbuste vivant",
+    "corps": {
+      "id": "treekin"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   }
 ]

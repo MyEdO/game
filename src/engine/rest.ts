@@ -80,7 +80,7 @@ export function testDeRecuperation(c: Combatant, jour: number, nuit: Difficulty 
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant, cat: Catalogue): boolean {
-  return (c.conditions ?? []).some(({ id }) => !!entreeDe('etats', id, cat)?.aStabiliserAvantLeRepos && hasCondition(c, id, cat));
+  return c.conditions.some(({ id }) => !!entreeDe('etats', id, cat)?.aStabiliserAvantLeRepos && hasCondition(c, id, cat));
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
@@ -305,7 +305,7 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
 
 /** Les États qu'une nuit rendrait à `c` (`renduParLeRepos`) et leurs pions. LDB 18 l.336 ; LDB 20 l.139, l.182 */
 const fatigueADelasser = (c: Combatant, cat: Catalogue): { etat: string; pions: number }[] =>
-  isDeprived(c) ? [] : [...new Set((c.conditions ?? []).map(({ id }) => id))]
+  isDeprived(c) ? [] : [...new Set(c.conditions.map(({ id }) => id))]
     .filter((id) => entreeDe('etats', id, cat)?.renduParLeRepos)
     .map((etat) => ({ etat, pions: stacks(c, etat, cat) - derivedStacks(c, etat, cat) }))
     .filter(({ pions }) => pions > 0);

@@ -404,6 +404,7 @@ const MESURES_CALCULEES: { readonly [K in NomDOpAvec<{ readonly mesure: 'calcule
   // Le coup qu'il évite, et le sien sur un adversaire Surpris.
   inapercu: (_op, m) => PART_DUN_TOUR_DETOURNE * (m.rounds * m.coup(m.adverse, m.sujet) + m.coup(m.sujet, m.adverse)),
   // Une main sur deux, faute de bras nommé. AA 46 l.75
+  planterLeBouclier: (op, m) => (m.sujet.abri && !m.sujet.abri.reste ? 0 : PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet, 'distance') / op.actions),
   disarm: (op, m) => (op.localisation ? m.surLaFiche(op) : (m.surLaFiche({ ...op, localisation: 'brasD' }) + m.surLaFiche({ ...op, localisation: 'brasG' })) / 2),
   augmentWeapon: (op, m) => m.surLaFiche(op) + (op.severiteDesCritiques === undefined ? 0 : PART_DUNE_GARDE * POIDS_DUN_CRITIQUE),
   // Un seul Round : son tir la montre.

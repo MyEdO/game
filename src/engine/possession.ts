@@ -84,6 +84,7 @@ export type Possession = PossessionCommon &
         | {
             nature: 'bete';
             charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
+            creation?: { domaine: string; personnalite?: number }; // le Domaine qui l'a créée, et le dé de sa personnalité. VDM 82 l.47-63, l.112-179
             mountInjuries?: MountInjury[]; // chaque séquelle une fois, dans l'ordre où elle est venue. EDOC 043 l.22-39 ; MyEdO/game#7478
             forcage?: { ordre?: true; paye?: number }; // l'ordre de la forcer malgré ses séquelles, le jour du dernier prix payé. EDOC 043 l.24, l.32
             convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
@@ -211,6 +212,10 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
     ...(p.dompteurId ? { dompteurId: p.dompteurId } : {}),
   };
 }
+
+/** L'apparence que le Domaine de sa création donne au familier `p` ; aucune à toute autre bête. VDM 82 l.23-30, l.112-179 */
+export const apparenceDuFamilier = (p: PossessionVivante, cat: Catalogue) =>
+  (p.nature === 'bete' && 'id' in p.ref ? entreeDe('domains', p.creation?.domaine, cat)?.formesDeFamilier?.find((f) => f.creature.id === idDuCatalogue(p)) : undefined);
 
 /** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
  *  ADE3 70 l.45 */

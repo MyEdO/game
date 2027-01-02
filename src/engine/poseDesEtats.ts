@@ -336,7 +336,7 @@ export function releaseConditionLocks(
 /** Le porteur a-t-il un État dont le retrait est VERROUILLÉ par la Chirurgie (LDB 18 : Hémorragie interne) ?
  *  Rend la Chirurgie proposable/soignante à l'Infirmerie même sans Blessure Critique chirurgicale porteuse. */
 export function hasSurgeryLockedCondition(c: Combatant): boolean {
-  return (c.conditions ?? []).some((x) => x.unlockBy === 'surgery' || x.pionsLies?.some((p) => p.unlockBy === 'surgery'));
+  return c.conditions.some((x) => x.unlockBy === 'surgery' || x.pionsLies?.some((p) => p.unlockBy === 'surgery'));
 }
 
 /**
@@ -603,7 +603,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
 /** PURGE : retire de `c` toute instance d'État que `pred` désigne, verrou compris, par la même sortie que
  *  `retirerLEtat` ; une conséquence que `pred` désignerait n'est pas posée. */
 export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
-  const sortis = (c.conditions ?? []).filter(pred).map((x) => x.id);
+  const sortis = c.conditions.filter(pred).map((x) => x.id);
   if (!sortis.length) return;
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));

@@ -281,7 +281,7 @@ export interface FicheDuPorteur {
   tire?: string;
   /** Ce que ses tirages de personnage montrent de lui (`rangeesDeCaractere`), et ceux qu'il peut tirer. GMB 36 l.154-209 ;
    *  GMI 01 l.38-64 */
-  caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable }[]; tirages: ReturnType<typeof gestesDesTirages> };
+  caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable; texte?: string }[]; tirages: ReturnType<typeof gestesDesTirages> };
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
@@ -451,8 +451,8 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const conscience = conscienceDuPorteur(s, c);
   const tire = navireTire(s, c);
   const enfants = enfantsEnVue(s, c);
-  const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
-    id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
+  const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec, texte }, i) => ({
+    id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: cible ? renvoyable(cible.category, cible.id, libelle, cat) : { libelle, renvoi: null }, ...(texte ? { texte } : {}),
   }));
   const tirages = gestesDesTirages(s, id);
   return {

@@ -55034,6 +55034,1369 @@
     ]
   },
   {
+    "id": "mercenaire-variante",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Variantes de mercenaires",
+    "source": {
+      "book": "aux-armes",
+      "page": 115,
+      "note": "AA 74 l.97-159"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "mercenaire-sans-surprise",
+        "min": 1,
+        "max": 25,
+        "label": "Sans surprise",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "01-25",
+              "col": "Variante",
+              "sum": "52b1f3064f7f3269"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-veteran-des-aventures",
+        "min": 26,
+        "max": 40,
+        "label": "Vétéran des aventures",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "26-40",
+              "col": "Variante",
+              "sum": "b24b6c2f85a84bb6"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "capacite-de-combat": 5,
+            "force": 5,
+            "endurance": 5,
+            "initiative": 10
+          },
+          "skills": [
+            {
+              "plus": 10,
+              "refs": [
+                {
+                  "id": "calme"
+                },
+                {
+                  "id": "corps-a-corps",
+                  "choix": [
+                    "base",
+                    "armes-d-hast"
+                  ]
+                },
+                {
+                  "id": "esquive"
+                }
+              ]
+            }
+          ],
+          "talents": [
+            {
+              "id": "combat-instinctif"
+            }
+          ],
+          "trappings": [
+            "arme-simple",
+            "veste-de-cuir",
+            "bouclier"
+          ]
+        },
+        "maison": "« arme simple ou lance » (AA 74 l.118) : l’arme simple. « armure de cuir » : la veste de cuir."
+      },
+      {
+        "id": "mercenaire-infirme",
+        "min": 41,
+        "max": 55,
+        "label": "Infirme",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "41-55",
+              "col": "Variante",
+              "sum": "289a1a59ac663272"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "capacite-de-combat": -10,
+            "capacite-de-tir": -10,
+            "force": -5,
+            "endurance": -5,
+            "initiative": -10,
+            "agilite": -10,
+            "dexterite": -10
+          },
+          "movement": -1,
+          "toutesCompetences": -10
+        }
+      },
+      {
+        "id": "mercenaire-esprit-ingenieux",
+        "min": 56,
+        "max": 69,
+        "label": "Esprit ingénieux",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "56-69",
+              "col": "Variante",
+              "sum": "800327d094d9df9d"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "initiative": 10,
+            "intelligence": 10,
+            "force-mentale": 5,
+            "sociabilite": 5
+          },
+          "skills": [
+            {
+              "plus": 10,
+              "refs": [
+                {
+                  "id": "intuition"
+                },
+                {
+                  "id": "perception"
+                },
+                {
+                  "id": "savoir",
+                  "spec": "region"
+                }
+              ]
+            }
+          ],
+          "trappings": [
+            "arme-simple",
+            "chemise-de-mailles"
+          ]
+        },
+        "maison": "« armure de mailles » (AA 74 l.152) : la chemise de mailles."
+      },
+      {
+        "id": "mercenaire-voyou-repenti",
+        "min": 70,
+        "max": 85,
+        "label": "Voyou repenti",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "70-85",
+              "col": "Variante",
+              "sum": "767836ba2341feef"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "capacite-de-combat": 5,
+            "agilite": 10,
+            "dexterite": 10,
+            "sociabilite": 5
+          },
+          "skills": [
+            {
+              "plus": 10,
+              "refs": [
+                {
+                  "id": "discretion",
+                  "spec": "urbaine"
+                },
+                {
+                  "id": "escamotage"
+                },
+                {
+                  "id": "perception"
+                }
+              ]
+            }
+          ],
+          "talents": [
+            {
+              "id": "criminel"
+            },
+            {
+              "id": "savoir-vivre",
+              "spec": "criminels"
+            }
+          ],
+          "trappings": [
+            "corde",
+            "outils-de-crochetage",
+            "masque"
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-vieux-loup-de-mer",
+        "min": 86,
+        "max": 95,
+        "label": "Vieux loup de mer",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "86-95",
+              "col": "Variante",
+              "sum": "f8c1605ed6769c81"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "force": 10,
+            "endurance": 10,
+            "agilite": 10
+          },
+          "skills": [
+            {
+              "plus": 10,
+              "refs": [
+                {
+                  "id": "natation"
+                },
+                {
+                  "id": "ramer"
+                },
+                {
+                  "id": "resistance-a-l-alcool"
+                },
+                {
+                  "id": "voile",
+                  "choix": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-diamant-brut",
+        "min": 96,
+        "max": 100,
+        "label": "Diamant brut",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "differents-mercenaires",
+              "secOcc": 1,
+              "row": "96-00",
+              "col": "Variante",
+              "sum": "3451f83cc9eb7451"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "characteristics": {
+            "capacite-de-combat": 5,
+            "capacite-de-tir": 5,
+            "force": 5,
+            "initiative": 5,
+            "agilite": 5,
+            "dexterite": 5,
+            "force-mentale": 5,
+            "sociabilite": 5
+          },
+          "talentsAleatoires": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "mercenaire-particularite",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Particularités physiques",
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 74 l.161-188"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "mercenaire-allure-tout-a-fait-ordinaire",
+        "min": 1,
+        "max": 6,
+        "label": "Allure tout à fait ordinaire",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "01-06",
+              "col": "Particularité",
+              "sum": "531dfff7fa341cec"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-une-main-en-moins",
+        "min": 7,
+        "max": 8,
+        "label": "Une main en moins",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "07-08",
+              "col": "Particularité",
+              "sum": "ec03d9f77c4186bc"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "trappings": [
+            "crochet"
+          ],
+          "ops": [
+            {
+              "op": "amputer",
+              "partieDuBras": "main",
+              "sequels": [
+                "main-bras-ampute"
+              ],
+              "cicatrisee": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-une-jambe-en-moins",
+        "min": 9,
+        "max": 10,
+        "label": "Une jambe en moins",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "09-10",
+              "col": "Particularité",
+              "sum": "3201b3e7a74047b6"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "trappings": [
+            "fausse-jambe"
+          ],
+          "ops": [
+            {
+              "op": "amputer",
+              "partieDeJambe": "pied",
+              "sequels": [
+                "membre-inferieur-ampute"
+              ],
+              "cicatrisee": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-un-oeil-en-moins",
+        "min": 11,
+        "max": 12,
+        "label": "Un œil en moins",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "11-12",
+              "col": "Particularité",
+              "sum": "2e60e32ab16b48d3"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "ops": [
+            {
+              "op": "amputer",
+              "sequels": [
+                "oeil-perdu"
+              ],
+              "cicatrisee": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-une-mutation-qui-se-prepare",
+        "min": 13,
+        "max": 13,
+        "label": "Une mutation qui se prépare",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "13",
+              "col": "Particularité",
+              "sum": "b9b834a648bf9d43"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "« dans 1d10 mois » (AA 74 l.171) : des mois de 33 jours, à la mutation physique que tire son Tableau.",
+        "variante": {
+          "ops": [
+            {
+              "op": "delayed",
+              "afterDays": {
+                "times": {
+                  "of": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "facteur": 33
+                }
+              },
+              "ops": [
+                {
+                  "op": "rollMutation",
+                  "table": {
+                    "id": "physique"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-petit-trapu-et-poilu",
+        "min": 14,
+        "max": 19,
+        "label": "Petit, trapu et poilu",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "14-19",
+              "col": "Particularité",
+              "sum": "84ecc1cc0db670e7"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-grand-et-elance",
+        "min": 20,
+        "max": 25,
+        "label": "Grand et élancé",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "20-25",
+              "col": "Particularité",
+              "sum": "6a12b7d408604a37"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-bave-et-postillonne",
+        "min": 26,
+        "max": 29,
+        "label": "Bave et postillonne",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "26-29",
+              "col": "Particularité",
+              "sum": "dc052c7bd84a7f86"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-voix-aigue-et-agacante",
+        "min": 30,
+        "max": 32,
+        "label": "Voix aiguë et agaçante",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "30-32",
+              "col": "Particularité",
+              "sum": "f1699f607d743979"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-tres-beau",
+        "min": 33,
+        "max": 38,
+        "label": "Très beau",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "33-38",
+              "col": "Particularité",
+              "sum": "b9157d72e57f2aab"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-ricane-sans-cesse",
+        "min": 39,
+        "max": 44,
+        "label": "Ricane sans cesse",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "39-44",
+              "col": "Particularité",
+              "sum": "7715982c696e8b6f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-marque-par-la-verole",
+        "min": 45,
+        "max": 55,
+        "label": "Marqué par la vérole",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "45-55",
+              "col": "Particularité",
+              "sum": "5ee8fc2a05737107"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-puanteur-terrible",
+        "min": 56,
+        "max": 60,
+        "label": "Puanteur terrible",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "56-60",
+              "col": "Particularité",
+              "sum": "727a56ea7b7e5903"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-grand-et-imposant",
+        "min": 61,
+        "max": 65,
+        "label": "Grand et imposant",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "61-65",
+              "col": "Particularité",
+              "sum": "cdd6ffe9ef1969f2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-dents-gatees",
+        "min": 66,
+        "max": 70,
+        "label": "Dents gâtées",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "66-70",
+              "col": "Particularité",
+              "sum": "1e745a7b3598966c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-air-toujours-furieux",
+        "min": 71,
+        "max": 75,
+        "label": "Air toujours furieux",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "71-75",
+              "col": "Particularité",
+              "sum": "45bc5eab05ed45a2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-ne-fait-pas-son-age",
+        "min": 76,
+        "max": 79,
+        "label": "Ne fait pas son âge",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "76-79",
+              "col": "Particularité",
+              "sum": "26bab9d257822959"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-sceau-magique-tatoue",
+        "min": 80,
+        "max": 83,
+        "label": "Sceau magique tatoué",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "80-83",
+              "col": "Particularité",
+              "sum": "94e163f5cc6c6380"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-pilosite-magnifique",
+        "min": 84,
+        "max": 89,
+        "label": "Pilosité magnifique",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "84-89",
+              "col": "Particularité",
+              "sum": "aaf78d60b4d4729b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-bijoux-en-toc",
+        "min": 90,
+        "max": 94,
+        "label": "Bijoux en toc",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "90-94",
+              "col": "Particularité",
+              "sum": "07028d8334bda458"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-excroissance-au-visage",
+        "min": 95,
+        "max": 99,
+        "label": "Excroissance au visage",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "95-99",
+              "col": "Particularité",
+              "sum": "dbfe38ea9c891b91"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-le-portrait-d-une-connaissance",
+        "min": 100,
+        "max": 100,
+        "label": "Le portrait d’une connaissance",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "particularites-physiques",
+              "secOcc": 1,
+              "row": "00",
+              "col": "Particularité",
+              "sum": "a486d414afdb4aa9"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "mercenaire-personnalite",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Traits de personnalité",
+    "source": {
+      "book": "aux-armes",
+      "page": 117,
+      "note": "AA 74 l.208-234"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "mercenaire-personnalite-equilibree",
+        "min": 1,
+        "max": 5,
+        "label": "Personnalité équilibrée",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "01-05",
+              "col": "Particularité",
+              "sum": "f644b6621ef88833"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-s-attribue-tous-les-merites",
+        "min": 6,
+        "max": 10,
+        "label": "S’attribue tous les mérites",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "06-10",
+              "col": "Particularité",
+              "sum": "d030565004b47897"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-enjoue-puis-morose",
+        "min": 11,
+        "max": 14,
+        "label": "Enjoué, puis morose",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "11-14",
+              "col": "Particularité",
+              "sum": "1b108e2c2639a9ff"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-petits-vols-compulsifs",
+        "min": 15,
+        "max": 19,
+        "label": "Petits vols compulsifs",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "15-19",
+              "col": "Particularité",
+              "sum": "9cf716c300ca4e7e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-piete-moralisatrice",
+        "min": 20,
+        "max": 24,
+        "label": "Piété moralisatrice",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "20-24",
+              "col": "Particularité",
+              "sum": "5ed91378c583f47f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-se-tient-trop-pres",
+        "min": 25,
+        "max": 28,
+        "label": "Se tient trop près",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "25-28",
+              "col": "Particularité",
+              "sum": "e049c4466c6a74f5"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-ne-parle-que-de-middenball",
+        "min": 29,
+        "max": 32,
+        "label": "Ne parle que de middenball",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "29-32",
+              "col": "Particularité",
+              "sum": "d8e6014a33df4b37"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-obsede-par-l-histoire-de-la-guerre",
+        "min": 33,
+        "max": 36,
+        "label": "Obsédé par l’histoire de la guerre",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "33-36",
+              "col": "Particularité",
+              "sum": "ba25c237918fdf4c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-sa-famille-lui-manque",
+        "min": 37,
+        "max": 40,
+        "label": "Sa famille lui manque",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "37-40",
+              "col": "Particularité",
+              "sum": "bf16aac1334b66c0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-corruption-mentale",
+        "min": 41,
+        "max": 45,
+        "label": "Corruption mentale",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "41-45",
+              "col": "Particularité",
+              "sum": "1d09450a99c54465"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "ops": [
+            {
+              "op": "rollMutation",
+              "table": {
+                "id": "mentale"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-pingre",
+        "min": 46,
+        "max": 50,
+        "label": "Pingre",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "46-50",
+              "col": "Particularité",
+              "sum": "6fdfa746a0d46c7d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-fiable-sauf-traumatisme",
+        "min": 51,
+        "max": 55,
+        "label": "Fiable, sauf traumatisme",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "51-55",
+              "col": "Particularité",
+              "sum": "8eba22acea19b4d3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-pretention-intellectuelle",
+        "min": 56,
+        "max": 60,
+        "label": "Prétention intellectuelle",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "56-60",
+              "col": "Particularité",
+              "sum": "e7d5302482439169"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-opinions-bruyantes",
+        "min": 61,
+        "max": 65,
+        "label": "Opinions bruyantes",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "61-65",
+              "col": "Particularité",
+              "sum": "be12b4d1ebed7d84"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-luth-desaccorde",
+        "min": 66,
+        "max": 71,
+        "label": "Luth désaccordé",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "66-71",
+              "col": "Particularité",
+              "sum": "fad79df537a71216"
+            }
+          ]
+        },
+        "ops": [],
+        "variante": {
+          "trappings": [
+            "instrument"
+          ]
+        }
+      },
+      {
+        "id": "mercenaire-mythomane",
+        "min": 72,
+        "max": 75,
+        "label": "Mythomane",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "72-75",
+              "col": "Particularité",
+              "sum": "92469b48fd57ef41"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-conseils-inutiles",
+        "min": 76,
+        "max": 79,
+        "label": "Conseils inutiles",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "76-79",
+              "col": "Particularité",
+              "sum": "eeefb783670d17c0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-plein-d-idees",
+        "min": 80,
+        "max": 86,
+        "label": "Plein d’idées",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "80-86",
+              "col": "Particularité",
+              "sum": "634b0ef4fa2eafaf"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-mecreant-et-fier-de-l-etre",
+        "min": 87,
+        "max": 92,
+        "label": "Mécréant et fier de l’être",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "87-92",
+              "col": "Particularité",
+              "sum": "22ad1ce9b841ba1c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-insolent-et-susceptible",
+        "min": 93,
+        "max": 96,
+        "label": "Insolent et susceptible",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "93-96",
+              "col": "Particularité",
+              "sum": "b679ef44c74daca3"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaire-imperturbable",
+        "min": 97,
+        "max": 100,
+        "label": "Imperturbable",
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "74",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "traits-de-personnalite",
+              "secOcc": 1,
+              "row": "97-00",
+              "col": "Particularité",
+              "sum": "3ee2b2bb61b2f020"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "particularites-et-maledictions",
     "type": "tables",
     "kind": "tiree",
@@ -98042,6 +99405,750 @@
         "min": 96,
         "max": 100,
         "label": "Relancez deux fois",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-hysh",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Hysh)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Hysh"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-hysh-hautain",
+        "min": 1,
+        "max": 1,
+        "label": "Hautain",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-prevenant",
+        "min": 2,
+        "max": 2,
+        "label": "Prévenant",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-suffisant",
+        "min": 3,
+        "max": 3,
+        "label": "Suffisant",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-pieux",
+        "min": 4,
+        "max": 4,
+        "label": "Pieux",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-pompeux",
+        "min": 5,
+        "max": 5,
+        "label": "Pompeux",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-coince",
+        "min": 6,
+        "max": 6,
+        "label": "Coincé",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-studieux",
+        "min": 7,
+        "max": 7,
+        "label": "Studieux",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-megalomane",
+        "min": 8,
+        "max": 8,
+        "label": "Mégalomane",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-traditionaliste",
+        "min": 9,
+        "max": 9,
+        "label": "Traditionaliste",
+        "ops": []
+      },
+      {
+        "id": "familier-hysh-spirituel",
+        "min": 10,
+        "max": 10,
+        "label": "Spirituel",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-chamon",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Chamon)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Chamon"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-chamon-ambitieux",
+        "min": 1,
+        "max": 1,
+        "label": "Ambitieux",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-avare",
+        "min": 2,
+        "max": 2,
+        "label": "Avare",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-epicurien",
+        "min": 3,
+        "max": 3,
+        "label": "Épicurien",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-lunatique",
+        "min": 4,
+        "max": 4,
+        "label": "Lunatique",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-mesquin",
+        "min": 5,
+        "max": 5,
+        "label": "Mesquin",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-protocolaire",
+        "min": 6,
+        "max": 6,
+        "label": "Protocolaire",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-assure",
+        "min": 7,
+        "max": 7,
+        "label": "Assuré",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-amusant",
+        "min": 8,
+        "max": 8,
+        "label": "Amusant",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-genereux",
+        "min": 9,
+        "max": 9,
+        "label": "Généreux",
+        "ops": []
+      },
+      {
+        "id": "familier-chamon-babillard",
+        "min": 10,
+        "max": 10,
+        "label": "Babillard",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-ghyran",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Ghyran)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Ghyran"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-ghyran-rustre",
+        "min": 1,
+        "max": 1,
+        "label": "Rustre",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-agreste",
+        "min": 2,
+        "max": 2,
+        "label": "Agreste",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-attentionne",
+        "min": 3,
+        "max": 3,
+        "label": "Attentionné",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-doux",
+        "min": 4,
+        "max": 4,
+        "label": "Doux",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-applique",
+        "min": 5,
+        "max": 5,
+        "label": "Appliqué",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-amical",
+        "min": 6,
+        "max": 6,
+        "label": "Amical",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-bucolique",
+        "min": 7,
+        "max": 7,
+        "label": "Bucolique",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-fiable",
+        "min": 8,
+        "max": 8,
+        "label": "Fiable",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-loquace",
+        "min": 9,
+        "max": 9,
+        "label": "Loquace",
+        "ops": []
+      },
+      {
+        "id": "familier-ghyran-vulgaire",
+        "min": 10,
+        "max": 10,
+        "label": "Vulgaire",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-azyr",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Azyr)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Azyr"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-azyr-arrogant",
+        "min": 1,
+        "max": 1,
+        "label": "Arrogant",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-reveur",
+        "min": 2,
+        "max": 2,
+        "label": "Rêveur",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-idealiste",
+        "min": 3,
+        "max": 3,
+        "label": "Idéaliste",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-selenophile",
+        "min": 4,
+        "max": 4,
+        "label": "Sélénophile",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-sagace",
+        "min": 5,
+        "max": 5,
+        "label": "Sagace",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-snob",
+        "min": 6,
+        "max": 6,
+        "label": "Snob",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-fier",
+        "min": 7,
+        "max": 7,
+        "label": "Fier",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-inspire",
+        "min": 8,
+        "max": 8,
+        "label": "Inspiré",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-pretentieux",
+        "min": 9,
+        "max": 9,
+        "label": "Prétentieux",
+        "ops": []
+      },
+      {
+        "id": "familier-azyr-gracieux",
+        "min": 10,
+        "max": 10,
+        "label": "Gracieux",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-ulgu",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Ulgu)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Ulgu"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-ulgu-mysterieux",
+        "min": 1,
+        "max": 1,
+        "label": "Mystérieux",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-reserve",
+        "min": 2,
+        "max": 2,
+        "label": "Réservé",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-circonspect",
+        "min": 3,
+        "max": 3,
+        "label": "Circonspect",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-timide",
+        "min": 4,
+        "max": 4,
+        "label": "Timide",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-cynique",
+        "min": 5,
+        "max": 5,
+        "label": "Cynique",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-sournois",
+        "min": 6,
+        "max": 6,
+        "label": "Sournois",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-perfide",
+        "min": 7,
+        "max": 7,
+        "label": "Perfide",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-malin",
+        "min": 8,
+        "max": 8,
+        "label": "Malin",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-sarcastique",
+        "min": 9,
+        "max": 9,
+        "label": "Sarcastique",
+        "ops": []
+      },
+      {
+        "id": "familier-ulgu-distant",
+        "min": 10,
+        "max": 10,
+        "label": "Distant",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-shyish",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Shyish)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Shyish"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-shyish-morbide",
+        "min": 1,
+        "max": 1,
+        "label": "Morbide",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-morose",
+        "min": 2,
+        "max": 2,
+        "label": "Morose",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-sardonique",
+        "min": 3,
+        "max": 3,
+        "label": "Sardonique",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-sinistre",
+        "min": 4,
+        "max": 4,
+        "label": "Sinistre",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-sombre",
+        "min": 5,
+        "max": 5,
+        "label": "Sombre",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-distant",
+        "min": 6,
+        "max": 6,
+        "label": "Distant",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-paresseux",
+        "min": 7,
+        "max": 7,
+        "label": "Paresseux",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-stoique",
+        "min": 8,
+        "max": 8,
+        "label": "Stoïque",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-fataliste",
+        "min": 9,
+        "max": 9,
+        "label": "Fataliste",
+        "ops": []
+      },
+      {
+        "id": "familier-shyish-resigne",
+        "min": 10,
+        "max": 10,
+        "label": "Résigné",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-aqshy",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Aqshy)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Aqshy"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-aqshy-dynamique",
+        "min": 1,
+        "max": 1,
+        "label": "Dynamique",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-narquois",
+        "min": 2,
+        "max": 2,
+        "label": "Narquois",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-rancunier",
+        "min": 3,
+        "max": 3,
+        "label": "Rancunier",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-irritable",
+        "min": 4,
+        "max": 4,
+        "label": "Irritable",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-agite",
+        "min": 5,
+        "max": 5,
+        "label": "Agité",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-surexcite",
+        "min": 6,
+        "max": 6,
+        "label": "Surexcité",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-courrouce",
+        "min": 7,
+        "max": 7,
+        "label": "Courroucé",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-furieux",
+        "min": 8,
+        "max": 8,
+        "label": "Furieux",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-fanfaron",
+        "min": 9,
+        "max": 9,
+        "label": "Fanfaron",
+        "ops": []
+      },
+      {
+        "id": "familier-aqshy-menacant",
+        "min": 10,
+        "max": 10,
+        "label": "Menaçant",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "personnalite-du-familier-ghur",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Personnalité du familier (Ghur)",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 181,
+      "note": "VDM 82 l.51-63, colonne Ghur"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "familier-ghur-farouche",
+        "min": 1,
+        "max": 1,
+        "label": "Farouche",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-timide",
+        "min": 2,
+        "max": 2,
+        "label": "Timide",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-predateur",
+        "min": 3,
+        "max": 3,
+        "label": "Prédateur",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-distant",
+        "min": 4,
+        "max": 4,
+        "label": "Distant",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-anxieux",
+        "min": 5,
+        "max": 5,
+        "label": "Anxieux",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-cruel",
+        "min": 6,
+        "max": 6,
+        "label": "Cruel",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-craintif",
+        "min": 7,
+        "max": 7,
+        "label": "Craintif",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-tactile",
+        "min": 8,
+        "max": 8,
+        "label": "Tactile",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-vif",
+        "min": 9,
+        "max": 9,
+        "label": "Vif",
+        "ops": []
+      },
+      {
+        "id": "familier-ghur-feroce",
+        "min": 10,
+        "max": 10,
+        "label": "Féroce",
         "ops": []
       }
     ]

@@ -5,6 +5,7 @@
  * - `PNJ`, à sortie « PNJ » : l'espèce, sa carrière, son Niveau, son sexe ;
  * - `PNJ_A_CARACTERE`, le même et deux étapes que son profil ne lit pas : le témoin, vu, et l'endroit, tu ;
  * - `CARACTERE` et `LIEN`, à sortie « héros » sous la règle `tables-de-personnage` : un témoin ; un lieu partagé avec un compagnon ;
+ * - `PASSE`, à sortie « héros » des seuls engagés sous la même règle : une marque, vue, et une variante, tue ;
  * - deux espèces, chacune à sa colonne : la première tire une carrière du cœur 4e à jumelle 5e, la seconde une carrière
  *   du cœur 4e sans jumelle ; une troisième, `SANS_PROFIL`, sans profil standard ;
  * - `TAVERNE`, à sortie « établissement » d'hébergement : une situation, le rang qu'elle décide, un nom, une cuisine, un
@@ -79,6 +80,8 @@ export const LIVRE_DU_GENERATEUR: Omit<LivreDeTest, 'regles'> = {
     table('enseigne', ['cygne', 'cerf']), table('cuisine', ['complet', 'reduit']),
     table('plat-bronze', ['ragout', 'ragout-et-second']), table('plat-argent', ['roti', 'roti-et-second']), table('second', ['tourte', 'encore-ragout']),
     table('lit-bronze', ['aucun', 'commune']), table('lit-argent', ['commune', 'chambre']), table('etal', ['corde', 'lanterne']),
+    { ...table('marque-de-fixture', ['borgne']), entries: [{ id: 'borgne', label: 'Borgne', min: 1, max: 2, ops: [], variante: { ops: [{ op: 'amputer', sequels: ['oeil-perdu'], cicatrisee: true }] } }] },
+    { ...table('variante-de-fixture', ['infirme']), entries: [{ id: 'infirme', label: 'Infirme', min: 1, max: 2, ops: [], variante: { characteristics: { 'capacite-de-combat': -10 }, movement: -1, trappings: ['masque'] } }] },
     { ...table('sans-libelle', ['un', 'deux']), entries: [{ id: 'un', min: 1, max: 4, ops: [] }] },
   ],
   'lieux-services.json': [
@@ -139,6 +142,12 @@ export const CARACTERE = {
 export const LIEN = {
   ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'lien-de-fixture', undefined, VIDE), label: 'Lien de fixture',
   etapes: [lieu], sortie: { ...SOUS_REGLE, avec: true as const },
+} satisfies Generateur;
+
+export const PASSE = {
+  ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'passe-de-fixture', undefined, VIDE), label: 'Passé de fixture',
+  etapes: [{ id: 'marque', label: 'Marque', tirage: surLaTable('marque-de-fixture') }, { id: 'variante', label: 'Variante', tirage: surLaTable('variante-de-fixture') }],
+  sortie: { ...SOUS_REGLE, aGages: true as const, vues: ['marque'] },
 } satisfies Generateur;
 
 const selon = (etape: string, tables: Readonly<Record<string, string>>) =>

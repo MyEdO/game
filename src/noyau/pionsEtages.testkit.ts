@@ -7,6 +7,6 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 export const mk = (id: string, x: number, y: number, z?: number, extra?: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id, label: id, pos: z ? { x, y, z } : { x, y }, wounds: blessuresDeBase(10), conditions: [], ...extra });
+  combattantDeTest({ id, label: id, pos: z ? { x, y, z } : { x, y }, wounds: blessuresDeBase(10), skills: [], conditions: [], ...extra });
 
 export const battle = (cs: Combatant[], zones: BattleState['zones'] = []): BattleState => ({ combatants: cs, order: [], zones, turn: 0 }) as unknown as BattleState;

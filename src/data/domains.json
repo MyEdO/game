@@ -20,7 +20,8 @@
       "id": "feu"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-feu"
+      "arcaneMark": "vdm-marques-arcaniques-feu",
+      "personnaliteDuFamilier": "personnalite-du-familier-aqshy"
     },
     "ventDeMagie": "Aqshy",
     "descRef": {
@@ -37,10 +38,89 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Lézard rougeoyant",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-aqshy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8d3761b741847742"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "geckomandre",
+          "couleurs": {
+            "corps": {
+              "id": "tissu-rouille"
+            },
+            "accent": {
+              "id": "tissu-orange"
+            }
+          }
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Boule de feu animée",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-aqshy",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "65f93cb16d230cc6"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "elementaire-de-l-atre"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Salamandre écarlate",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-aqshy",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8025846b79ba5802"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "salamandre",
+          "couleurs": {
+            "corps": {
+              "id": "tissu-ecarlate"
+            }
+          }
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-d-aqshy"
@@ -219,7 +299,8 @@
       "id": "electrique"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-lumiere"
+      "arcaneMark": "vdm-marques-arcaniques-lumiere",
+      "personnaliteDuFamilier": "personnalite-du-familier-hysh"
     },
     "ventDeMagie": "Hysh",
     "descRef": {
@@ -236,10 +317,76 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Sphère hérissée de pointes",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-hysh",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d33d2fbc3bf5196"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "sphere-de-lumiere"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Lampe qui s’allume toute seule",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-hysh",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "300ac15f033aa270"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "lampe-vivante"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Papillon de nuit lumineux",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-hysh",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "acae5cdbe66950aa"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "papillon-de-nuit"
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-de-hysh"
@@ -523,7 +670,8 @@
       "id": "froid"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-mort"
+      "arcaneMark": "vdm-marques-arcaniques-mort",
+      "personnaliteDuFamilier": "personnalite-du-familier-shyish"
     },
     "ventDeMagie": "Shyish",
     "descRef": {
@@ -540,10 +688,86 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Corbeau aux yeux améthyste",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-shyish",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "efe45cf030251513"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "corbeau",
+          "couleurs": {
+            "yeux": {
+              "id": "yeux-violets"
+            }
+          }
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Améthyste brute aux ailes violettes",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-shyish",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "3c0f47050367fdee"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "amethyste-ailee"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Squelette d’améthyste",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-shyish",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "91d3b5217ae1f166"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "squelette",
+          "couleurs": {
+            "peau": {
+              "id": "yeux-violets"
+            }
+          }
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-de-shyish"
@@ -836,7 +1060,8 @@
       "id": "poison"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-vie"
+      "arcaneMark": "vdm-marques-arcaniques-vie",
+      "personnaliteDuFamilier": "personnalite-du-familier-ghyran"
     },
     "ventDeMagie": "Ghyran",
     "descRef": {
@@ -853,10 +1078,76 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Animal sauvage agressif",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghyran",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0c432b4aa5d7033d"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "chat-sauvage"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Arbuste mobile",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghyran",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "619aeea32c58fccc"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "arbuste-vivant"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Hibou aux grandes aigrettes",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghyran",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8920c466acd6c637"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "heomreth-hibou-geant"
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-de-ghyran"
@@ -1290,7 +1581,8 @@
       "id": "electrique"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-cieux"
+      "arcaneMark": "vdm-marques-arcaniques-cieux",
+      "personnaliteDuFamilier": "personnalite-du-familier-azyr"
     },
     "ventDeMagie": "Azyr",
     "descRef": {
@@ -1396,10 +1688,93 @@
         }
       }
     ],
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Minuscule nuage d’orage",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-azyr",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3ce09214f3068b41"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "nuage-d-orage"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Éclair en zigzag",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-azyr",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "62017a79b1a37c72"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "eclair-vivant"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Animal de girouette",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-azyr",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "9a4a7d79c2a09210"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "poulet",
+          "couleurs": {
+            "plume": {
+              "id": "acier"
+            },
+            "fourrure": {
+              "id": "fer-sombre"
+            },
+            "corne": {
+              "id": "laiton"
+            },
+            "accent": {
+              "id": "bronze-terni"
+            },
+            "yeux": {
+              "id": "cheveux-blond-pale"
+            }
+          }
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-d-azyr"
@@ -1536,7 +1911,8 @@
       "id": "corrosif"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-metal"
+      "arcaneMark": "vdm-marques-arcaniques-metal",
+      "personnaliteDuFamilier": "personnalite-du-familier-chamon"
     },
     "ventDeMagie": "Chamon",
     "descRef": {
@@ -1553,10 +1929,79 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Homoncule en armure de plates",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-chamon",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9ac4a10a3cd031a7"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "familier-de-combat"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Boule de métal argenté",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-chamon",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "141782a6593eb91f"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "boule-d-argent"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Homoncule forgeron",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-chamon",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "d636dc81ca24dde8"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "nain",
+          "habit": {
+            "id": "habit-d-artisan"
+          }
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-de-chamon"
@@ -1678,7 +2123,8 @@
       "id": "fumee"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-ombres"
+      "arcaneMark": "vdm-marques-arcaniques-ombres",
+      "personnaliteDuFamilier": "personnalite-du-familier-ulgu"
     },
     "ventDeMagie": "Ulgu",
     "descRef": {
@@ -1695,10 +2141,101 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Chat d’ombre",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-ulgu",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d4b3ab2972468a94"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "chat-sauvage",
+          "couleurs": {
+            "fourrure": {
+              "id": "tissu-noir"
+            },
+            "corps": {
+              "id": "fer-sombre"
+            },
+            "corne": {
+              "id": "yeux-gris"
+            },
+            "yeux": {
+              "id": "yeux-gris-pale"
+            }
+          }
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Serpent de brouillard",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-ulgu",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "d4846c8bdd327774"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "serpent",
+          "couleurs": {
+            "corps": {
+              "id": "yeux-gris"
+            },
+            "corne": {
+              "id": "yeux-gris-pale"
+            },
+            "yeux": {
+              "id": "cheveux-blancs"
+            }
+          }
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Ombre humanoïde",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-d-ulgu",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "dd8e755549a7cc36"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "ombre-errante"
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-d-ulgu"
@@ -1909,7 +2446,8 @@
       "id": "froid"
     },
     "tables": {
-      "arcaneMark": "vdm-marques-arcaniques-bete"
+      "arcaneMark": "vdm-marques-arcaniques-bete",
+      "personnaliteDuFamilier": "personnalite-du-familier-ghur"
     },
     "ventDeMagie": "Ghur",
     "descRef": {
@@ -1926,10 +2464,76 @@
         }
       ]
     },
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Loup miniature",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghur",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "de0a659902d74696"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "loup"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Escargot à la coquille moussue",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghur",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "9696fb6149daaa34"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "escargot-geant"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Corneille bruyante",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "familiers-de-ghur",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "c71c3b7d8563810c"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "corbeau"
+        }
+      }
     ],
     "empreinte": {
       "id": "empreint-de-ghur"
@@ -2223,8 +2827,30 @@
     "arcane": {
       "id": "poison"
     },
-    "familiers": [
-      "familier-de-pouvoir"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Animal de compagnie",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Sorcellerie",
+              "col": "Apparence habituelle du familier",
+              "sum": "cc08f040e17202c1"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "chat-sauvage"
+        }
+      }
     ],
     "source": {
       "book": "livre-de-base",
@@ -2630,9 +3256,53 @@
       "id": "poison"
     },
     "dark": true,
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Petit fabriqué mort-vivant",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Nécromancie",
+              "col": "Apparence habituelle du familier",
+              "sum": "06441124cf150003"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "squelette"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Petit fabriqué mort-vivant",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Nécromancie",
+              "col": "Apparence habituelle du familier",
+              "sum": "06441124cf150003"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "crane-volant"
+        }
+      }
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -2695,10 +3365,76 @@
     "grantGroups": [
       "demonologue"
     ],
-    "familiers": [
-      "familier-de-combat",
-      "familier-de-pouvoir",
-      "familier-de-sorts"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-combat"
+        },
+        "label": "Entité démoniaque toute petite",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Démonologie ou du Chaos",
+              "col": "Apparence habituelle du familier",
+              "sum": "9d59579172143c9a"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "furie-du-chaos"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Entité démoniaque toute petite",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Démonologie ou du Chaos",
+              "col": "Apparence habituelle du familier",
+              "sum": "9d59579172143c9a"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "horreur-bleue"
+        }
+      },
+      {
+        "creature": {
+          "id": "familier-de-sorts"
+        },
+        "label": "Entité démoniaque toute petite",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Démonologie ou du Chaos",
+              "col": "Apparence habituelle du familier",
+              "sum": "9d59579172143c9a"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "horreur-rose"
+        }
+      }
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -2757,8 +3493,30 @@
     "arcane": {
       "id": "poison"
     },
-    "familiers": [
-      "familier-de-pouvoir"
+    "formesDeFamilier": [
+      {
+        "creature": {
+          "id": "familier-de-pouvoir"
+        },
+        "label": "Animal de compagnie",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "82",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "quelle-taille-ont-ils",
+              "secOcc": 1,
+              "row": "Domaine de la Sorcellerie",
+              "col": "Apparence habituelle du familier",
+              "sum": "cc08f040e17202c1"
+            }
+          ]
+        },
+        "appearance": {
+          "species": "crapaud-tache"
+        }
+      }
     ],
     "descRef": {
       "book": "livre-de-base",

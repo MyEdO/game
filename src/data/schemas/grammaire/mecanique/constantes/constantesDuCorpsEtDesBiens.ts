@@ -28,6 +28,7 @@ export const CONSTANTES_DU_CORPS_ET_DES_BIENS = {
   retirerLIvresse: { libelle: 'Retirer l’ivresse', polarite: 'benefique', mesure: 'horsCombat' },
   sinMod: { libelle: 'Points de Péché (±)', polarite: 'neutre', mesure: 'calculee' },
   teinter: { libelle: 'Changer une couleur de l’apparence', polarite: 'neutre', mesure: 'horsCombat' },
+  oublierLesCauchemars: { libelle: 'Cauchemars oubliés', polarite: 'benefique', mesure: 'horsCombat' },
   penitenceAchevee: { libelle: 'Pénitence achevée', polarite: 'benefique', mesure: 'horsCombat' },
   augmentationsPerdues: { libelle: 'Augmentations d’une Compétence perdues', polarite: 'hostile', mesure: 'calculee' },
   difficulteEnversLesFideles: { libelle: 'Difficulté envers les fidèles de son dieu', famille: 'lue', polarite: 'hostile', mesure: 'horsCombat' },

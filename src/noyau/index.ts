@@ -653,6 +653,7 @@ export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
 export { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
 export { destinatairesDesAchats, prixDAchat } from './etalDuMarchand';
+export { refusDeLaCaisse } from './caisseDuMarchand';
 export { refusDeLaBoutique } from './merchantFlow';
 export { estUneRarete } from './raretesDeLEtal';
 export { fouilleAuJournal } from './fouilleAuJournal';

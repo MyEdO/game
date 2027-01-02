@@ -124,7 +124,7 @@ describe('Effet exposureNight (LDB 18 l.324-332) — BANDE influençable par VAG
     const row = band.participants![0];
     commitRows([{ roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) }]);
     const h = banc.getState().party[0];
-    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true);
+    expect(h.conditions.some((c) => c.id === 'extenue')).toBe(true);
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 });
@@ -141,7 +141,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const row = band.participants![0];
     commitRows([{ roll: 99, target: row.target, sl: drFixe(-5), success: verdictFixe(false) }]);
     const h = banc.getState().party[0];
-    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // choix non encore rendu, rien n'a été tranché
+    expect(h.conditions.some((c) => c.id === 'extenue')).toBe(false); // choix non encore rendu, rien n'a été tranché
     expect(h.items).toHaveLength(1); // objet toujours en inventaire, rien n'a été jeté
     expect(banc.getState().journal).toEqual([]);
     const choix = current();
@@ -159,7 +159,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
-    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
+    expect(h.conditions.some((c) => c.id === 'extenue')).toBe(false); // Test ANNULÉ, pas subi
     expect(faitsDe((out && out.applique) ?? []), 'l’objet jeté se dit par EXACTEMENT un fait de possession négatif')
       .toEqual([expect.objectContaining({ genre: 'possession', cible: h.id, valeur: -1 })]);
   });
@@ -172,7 +172,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
-    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.328)
+    expect(h.conditions.some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.328)
     expect(faitsDe((out && out.applique) ?? []).filter((f) => f.genre === 'privation')).toEqual([{ genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 

@@ -506,6 +506,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],
   ecartDeTailleImpayable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
   ecartDeTailleIrremboursable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
+  marchandSansFonds: [{ caisse: { gold: 0, silver: 4, brass: 0 }, montant: { gold: 1, silver: 2, brass: 3 } }],
   contrepartieInsolvable: [{ compagnie: MULE, montant: { gold: 1, silver: 2, brass: 3 } }],
   competencePrise: [{ competence: { id: 'savoir' }, raison: { motif: 'takenByOther' } }],
   utilisationDuTalent: [{ talent: { id: 'lire-ecrire' } }],

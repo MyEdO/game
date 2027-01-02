@@ -65,7 +65,7 @@ it('une Incantation réussie dont les unités font 0 est Critique à qui en a le
 it('une Imparfaite Majeure ne lui vaut qu’une Mineure', () => {
   const table = () => {
     banc.setState({ pendingCascade: null });
-    applyMiscast(banc.getState, banc.setState, S, 'majeure', { suppressReveal: true });
+    applyMiscast(banc.getState, banc.setState, S, 'majeure');
     return banc.getState().pendingCascade!.participants.find((e) => e.table)!.table!.tableId;
   };
   expect(table()).toBe('miscast-majeure');

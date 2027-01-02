@@ -431,7 +431,7 @@ describe('Ce que la cible subit ou charge', () => {
 });
 
 describe('Les clauses sous un choix', () => {
-  const etats = (c: Combatant) => (c.conditions ?? []).map((e) => e.id);
+  const etats = (c: Combatant) => c.conditions.map((e) => e.id);
 
   it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 51 l.48)', () => {
     const combat = lancer(auCombat({ id: 'c', x: 3, camp: 'groupe' }), 'charme-changeant', 'c', 'mort');

@@ -938,7 +938,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
   const out: TriggerSource[] = [];
   if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
   const sansEffet = hasActiveFlag(actor, 'sansEffetDEtat');
-  for (const cond of actor.conditions ?? []) {
+  for (const cond of actor.conditions) {
     const d = entreeDe('etats', cond.id, cat);
     if (!d?.effects?.length) continue;
     const blessent = pionsQuiBlessent(actor, cond.id, cat);

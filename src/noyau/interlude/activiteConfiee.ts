@@ -165,7 +165,7 @@ export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activit
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
   if (!decision.joue) return;
   const ligne = {
-    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, surLeDR: [...(surLeDRDuJeteur(test, sien, cat).surLeDR ?? []), ...lieuDuJeteur(test, actor, sien, cat)],
+    test: { ...decision.sujet, sense: test.sense, monde: cc.monde }, surLeDR: [...(surLeDRDuJeteur(test, sien, cat).surLeDR ?? []), ...lieuDuJeteur(test, actor, sien, cat)],
     ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet' as const, ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}),
   };
   if (test.secret) {

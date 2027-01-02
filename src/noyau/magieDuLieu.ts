@@ -15,6 +15,7 @@ import {
   lieuChange,
   palierDuLieu,
   phenomeneEnCours,
+  phenomenesOuverts,
   type ChangementDuLieu,
 } from '../engine/magicEnvironment';
 import { entreeDeRefus } from '../engine/journal';
@@ -23,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { effetsAgissants } from '../engine/suspension';
 import { opsDuPorteur } from '../engine/trauma';
-import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
+import { findArcanePhenomenonById, type ArcanePhenomenon } from '../data/schemas/catalogue/arcanePhenomena';
 import { catalogueDu } from '../engine/catalogueDu';
 import { valeurSansTirage } from '../engine/formule';
 import { porteeEnCases } from '../engine/grid';
@@ -211,12 +212,21 @@ export function magieDuLieu(etat: EtatDeLaRegion & EtatDesCirconstances & Pick<J
   };
 }
 
-/** Les Traits que les phénomènes du lieu annulent chez les combattants et les héros du groupe hors du combat (op `traitSuspendu`), par id. VDM 87 l.75 */
+/** Les phénomènes ouverts du lieu de `c` qui agissent sur lui par `champ`, chacun une fois, quand la scène du groupe en déclare un. VDM 92 l.17 */
+export function phenomenesAgissants(s: Parameters<typeof magieDuLieu>[0], c: Combatant, champ: 'passive' | 'effects'): ArcanePhenomenon[] {
+  const cat = catalogueDu(s), scene = sceneDuLieu(s);
+  if (!scene || !phenomenesDeLaScene(s, scene.id).some(({ id }) => findArcanePhenomenonById(id, cat)?.[champ])) return [];
+  return [...new Set(phenomenesOuverts(magieDuLieu(s, c), cat).flatMap(({ phenomene }) => (phenomene[champ] ? [phenomene] : [])))];
+}
+
+/** Ce que les phénomènes du lieu font aux combattants et aux héros du groupe hors du combat, par id : les Traits qu'ils annulent (op `traitSuspendu`),
+ *  et leurs passifs. VDM 87 l.75 ; VDM 92 l.17 */
 export function passifsDesPhenomenes(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const cat = catalogueDu(s);
   const annulables = new Set<string>(cat['arcane-phenomena.json']?.phenomena.flatMap((p) => p.cancelsTraitId?.id ?? []));
-  return new Map([...s.party, ...(s.battle?.combatants ?? [])].filter((c) => c.traits?.some((x) => annulables.has(x.id))).map((c) => [
-    c.id,
-    traitsAnnulesParLeLieu(magieDuLieu(s, c), cat).map(({ phenomene, trait }): PassiveMod => ({ op: { op: 'traitSuspendu', trait: { ...trait } }, kind: 'magique', src: { category: 'arcanePhenomena', id: phenomene.id } })),
-  ]));
+  return new Map([...s.party, ...(s.battle?.combatants ?? [])].map((c) => [c.id, [
+    ...(c.traits?.some((x) => annulables.has(x.id)) ? traitsAnnulesParLeLieu(magieDuLieu(s, c), cat) : []).map(({ phenomene, trait }): PassiveMod =>
+      ({ op: { op: 'traitSuspendu', trait: { ...trait } }, kind: 'magique', src: { category: 'arcanePhenomena', id: phenomene.id } })),
+    ...phenomenesAgissants(s, c, 'passive').flatMap((phenomene) => phenomene.passive!.map((op): PassiveMod => ({ op, kind: 'magique', src: { category: 'arcanePhenomena', id: phenomene.id } }))),
+  ]]));
 }

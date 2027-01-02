@@ -99,9 +99,9 @@ function potDecl(game: TavernGame): CascadeTableDecl {
 }
 
 /** Ce qui RESTE à un joueur : sa bourse, corrigée des mouvements déjà engagés dans la partie (les
- *  bourses ne bougent qu'au dénouement). Un habitué joue la sienne, hors partie. */
+ *  bourses ne bougent qu'au dénouement). Un figurant joue la sienne, hors partie. */
 function potSolvable(get: Get, net: Record<string, number>, seat: TavernSeat, montant: number): boolean {
-  if (!seat.hero) return true;
+  if (!seat.hero) return seat.bourse === undefined || seat.bourse + (net[seat.id] ?? 0) >= montant;
   const hero = actorIn(get(), seat.id);
   return !!hero && toBrass(bourseOf(hero)) + (net[seat.id] ?? 0) >= montant;
 }
@@ -608,7 +608,7 @@ export function potSettle(
   finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: p.gains?.[p.challengerId] ?? 0, adversaire: 0 }, rounds: manches },
     {
       partie: { forme: 'pot', mise: p.stakeBrass, soldes: (p.seats ?? []).map((s) => ({ joueur: { id: s.id, nom: s.label }, montant: rendu[s.id] ?? 0 })) },
-      abandon, verse: Object.fromEntries((p.seats ?? []).flatMap((s) => (s.hero && rendu[s.id] ? [[s.id, rendu[s.id]]] : []))),
+      abandon, verse: Object.fromEntries((p.seats ?? []).flatMap((s) => ((s.hero || s.bourse !== undefined) && rendu[s.id] ? [[s.id, rendu[s.id]]] : []))),
     });
 }
 

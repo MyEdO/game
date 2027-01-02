@@ -10,7 +10,7 @@
 import type { TavernPayload } from './taverne/partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
 import { verserEnBourse } from './bourse.testkit';
@@ -32,7 +32,7 @@ import { texteOuNomDe } from '../engine/journal.testkit';
 import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'taverne-bourse-habitues': 0 }) }); });
 
 const get = () => banc.getState();
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));

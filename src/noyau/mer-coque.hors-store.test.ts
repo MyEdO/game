@@ -129,7 +129,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   });
 
   it('aucun PJ apte : le Test du navire a lieu quand même, et la semaine est notée', () => {
-    set({ party: get().party.map((h) => (blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [...(h.conditions ?? []), { id: 'inconscient', value: 1 }] }))) } as never);
+    set({ party: get().party.map((h) => (blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] }))) } as never);
     expect(get().party.every((h) => isOutOfAction(h)), 'précondition : tout le groupe est hors de combat').toBe(true);
     jourDeMer();
     const st = jusquAuxSalissures(96);

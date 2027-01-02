@@ -80,6 +80,8 @@ export const OPS_DU_COUP = {
     magique: z.literal(true).optional(),
   }), { op: { label: "opération" }, vise: { label: "objet détruit" }, magique: { label: "seulement s’il est magique" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
+  /** Une Action mise à planter le bouclier qui offre le geste, face à l'adversaire visé : `actions` en tout, puis les Qualités qu'il y prend. AA 52 l.13-15 */
+  planterLeBouclier: nommerChamps(z.strictObject({ op: z.literal('planterLeBouclier'), actions: z.number().int().positive(), qualities: listeSansCle(z.array(qualityRefSchema).min(1)) }), { op: { label: "opération" }, actions: { label: "Actions", neuve: 1 }, qualities: { label: "Qualités une fois planté", neuve: [{ id: '' }] } }),
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional(), localisation: hitLocationSchema.optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" }, localisation: { label: 'membre visé', hint: 'Absent : celui du coup' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), tantQue: ref('etat'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, tantQue: { label: "tant que porte", hint: "L’État dont le retrait lève le Test" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity'), psychTypes: refs('psychology', { min: 1 }).optional() }), { op: { label: "opération" }, psychTypes: { label: 'psychologies ignorées', hint: 'Absent : Animosité et Préjugé', texte: { regime: "technique" } } }),

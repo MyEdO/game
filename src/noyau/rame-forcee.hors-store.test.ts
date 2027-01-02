@@ -90,7 +90,9 @@ describe('la rame forcée au départ (CRB 032 l.69)', () => {
     const forcee = rythmes('5e', 'barque-fluviale');
     expect(forcee.map(([rythme]) => rythme)).toEqual([null, 2]);
     expect(JSON.stringify(forcee[1][1])).toContain('"rythme":2');
-    expect(rythmes('5e', 'barge-fluviale').map(([rythme]) => rythme)).toEqual([null]);
+    const barge = rythmes('5e', 'barge-fluviale');
+    expect(barge.map(([rythme]) => rythme)).toEqual([null, null, 2]);
+    expect(barge.map(([, conduite]) => JSON.stringify(conduite).includes('"propulsion":"avirons"'))).toEqual([false, true, true]);
     expect(rythmes('4e', 'barque-fluviale').map(([rythme]) => rythme)).toEqual([null]);
   });
   it('les km gagnés entrent dans ceux du jour, pas dans ceux d’une dérive', () => {

@@ -942,6 +942,7 @@ export const refus = {
   'refus.stockEpuise': 'Plus de {objet} en stock.',
   'refus.sansPrix': '{objet} n’a pas de prix chiffré.',
   'refus.bourseDuPayeurInsuffisante': 'La bourse de {qui} ne couvre pas le panier ({cout}).',
+  'refus.marchandSansFonds': 'Il n’a que {caisse} en caisse : pas de quoi payer {montant}.',
   'refus.contrepartieInsolvable': '{compagnie} {compagnie:ne peut pas|ne peuvent pas} conclure ce marché de {montant}.',
   'refus.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
   'refus.repartitionSansMembre': 'Aucun membre de la compagnie ne peut recevoir vos achats.',
