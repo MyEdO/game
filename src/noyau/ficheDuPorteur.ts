@@ -36,7 +36,9 @@ import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { humanizeSommeil } from './codex/mots/noms';
+import { garanti } from '../lib/garanti';
 import { gardeDite } from './codex/mots/flux';
+import { effetDuProdige } from './codex/effetEnClair';
 import {
   entiteConnue,
   nomEnVue,
@@ -677,7 +679,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     sorts: entreesDeSorts(c, false, cat),
     prieres: entreesDeSorts(c, true, cat),
-    prodiges: (c.prodiges ?? []).map((id) => ({ ...renvoyable('petitsProdiges', id, refLabel('petitsProdiges', { id }, undefined, cat), cat), desc: entreeDe('petitsProdiges', id, cat)?.desc ?? null })),
+    prodiges: (c.prodiges ?? []).map((id) => ({ ...renvoyable('petitsProdiges', id, refLabel('petitsProdiges', { id }, undefined, cat), cat), desc: effetDuProdige(garanti(entreeDe('petitsProdiges', id, cat), id, 'petit prodige'), cat) })),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),

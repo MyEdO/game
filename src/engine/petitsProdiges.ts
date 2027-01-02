@@ -11,6 +11,7 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import type { Combatant } from './types';
 import type { RaisonDuRefus } from './raisonsDuRefus';
 
+/** Un petit prodige du catalogue. ADE3 79 */
 export type PetitProdige = EntreeDuDataset<'petitsProdiges'>;
 
 /** La clé d'imputation (`freeAttacksThisRound`) du petit prodige du Round. ADE3 79 l.9 */

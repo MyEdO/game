@@ -21,6 +21,7 @@ import { draineEtapes } from './cascade.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
+import { tableTotale } from '../lib/tableTotale';
 
 const A = 'A';
 const RETOUCHER = 'retoucher-de-fixture';
@@ -28,16 +29,19 @@ const [BOTTE, GANT, RELIQUE] = ['botte-de-fixture', 'gant-de-fixture', 'relique-
 const [SOLIDE, FINE, GAUCHE] = ['solide-de-fixture', 'fine-de-fixture', 'gauche-de-fixture'];
 /** De la plus commune à la plus rare Disponibilité. */
 const DIFFICULTES = ['accessible', 'intermediaire', 'complexe', 'tresDifficile'];
+/** Le Groupe d'objets que fait un artisan. */
+const ATELIER = 'atelier-de-fixture';
 const source = sourceDuCoeur('4e');
-const possession = (id: string, champs: object = {}) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, availability: 'commune', source, ...champs });
+const possession = (id: string, champs: object = {}) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: { id: ATELIER }, qualities: [], price: { gold: 0, silver: 1, brass: 0 }, availability: 'commune', source, ...champs });
 const qualite = (id: string, polarite: 'atout' | 'defaut') => ({ id, type: 'qualities', label: id, desc: id, polarite, subType: 'objet', source });
 const DE_LA_SUITE = catalogueAvec({
+  'weaponGroups.json': [{ id: ATELIER, type: 'weaponGroups', label: 'Objets d’atelier', icon: 'objet/divers', kind: 'inventory', faconne: true, source }],
   'trappings.json': [possession(BOTTE), possession(GANT, { availability: 'rare' }), possession(RELIQUE, { price: 'ND', availability: null })],
   'qualities.json': [qualite(SOLIDE, 'atout'), qualite(FINE, 'atout'), qualite(GAUCHE, 'defaut')],
   'activities.json': [{
     id: RETOUCHER, type: 'activities', label: 'Retoucher', icon: 'objet/divers', contexts: ['interlude'], source, desc: 'Activité de fixture.',
-    test: { skill: { id: 'metier' }, difficulty: 'intermediaire' },
-    ouvrage: { cote: 'retouche', dr: 5, difficulties: Object.fromEntries(AVAILABILITIES.map((a, i) => [a, DIFFICULTES[i]])) },
+    resolution: { kind: 'test', test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+    ouvrage: { cote: 'retouche', dr: 5, difficulties: tableTotale(AVAILABILITIES, (_, i) => DIFFICULTES[i]) },
   }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 /** Le catalogue de la suite : ses seules Qualités, son Activité avant celles de la base. */

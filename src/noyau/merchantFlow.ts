@@ -188,7 +188,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
       return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
-        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES, faconne: estFaconne(t) };
+        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES, faconne: estFaconne(t, cat) };
       });
     });
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une

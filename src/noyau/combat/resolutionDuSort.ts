@@ -235,7 +235,7 @@ function ouvrirLeLancement(
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.114-116
   const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', cat); // avant que la réserve ne se vide
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.135 ; VDM 10 l.133 ; CRB 070 l.59
-  if (!offert && (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat))) caster.focus = undefined;
+  if (!offert && ((rituel && !spell.lecture) || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat))) caster.focus = undefined;
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
@@ -350,7 +350,7 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
  *  ceux qu'a payés un Rituel. EDOC 084 l.36 ; LDB 46 l.114, l.116, l.176 ; ADE II 21 l.416-422, l.463 ; VDM 10 l.163-165, VDM 12 l.27 ; VDM 74 l.9-17, VDM 77 l.26 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, reglages, lignes }: Lancement): boolean {
   if (reglages.garanti) return false;
-  const composant = reglages.rituel ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
+  const composant = reglages.rituel && !spell.lecture ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);

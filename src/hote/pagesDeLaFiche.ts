@@ -37,6 +37,7 @@ import {
   iconeDeLObjet,
   renvoyableDeLObjet,
   possessionsEnVue,
+  dessinDuProdige,
   dessinDuSort,
   porteurParId,
   presenteeDeLaRef,
@@ -122,7 +123,7 @@ import {
   profilDeLaFiche,
   voletDuTerme,
 } from './enTeteDeLaFiche';
-import { achatPresente, enRang, presentationDuSort } from './presentation';
+import { achatPresente, enRang, presentationDuProdige, presentationDuSort } from './presentation';
 
 /** Les sections du statbloc, dans l'ordre où il les montre (l'Atelier des PNJ, #3678), et la clé du catalogue de
  *  leur bandeau. */
@@ -300,10 +301,13 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
           ...(o && prix ? { page: entite(id, x.libelle, [{ ...boutonDeGeste('acheter', t('ecran.progression.composant'), o.geste, humanizeRefus(o.refus, cat)), detail: prix }]) } : {}),
         };
       }),
-      ...(f.prodiges.length ? [ligne('groupe/prodiges', t('codex.fiche.petitsProdiges')), ...entrees('prodige', f.prodiges, ICONE_DE_SORT)] : []),
+      ...(f.prodiges.length ? [ligne('groupe/prodiges', t('codex.fiche.petitsProdiges')), ...f.prodiges.map((x, i) => {
+        const id = `prodige/${i}`, p = entreeDe('petitsProdiges', x.renvoi?.id, cat);
+        return { ...ouvrir(terme(puce(id, x.libelle, null), x, cat), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { texte: x.desc ?? undefined })), ...(p ? { dessin: dessinDuProdige(p, cat) } : {}) };
+      })] : []),
       ...(achats?.prodiges ?? []).flatMap(({ domaine, places, offres }) => [
         ligne(`groupe/prodiges/${domaine}`, t('ecran.progression.prodiges', { domaine: refLabel('domains', { id: domaine }, undefined, cat), n: places })),
-        ...offres.map((o) => offerte(`prodige/offert/${o.id}`, 'petitsProdiges', o.id, o, ICONE_DE_SORT)),
+        ...offres.map((o) => offerte(`prodige/offert/${o.id}`, 'petitsProdiges', o.id, o, ICONE_DE_SORT, { ...achatSurLaLigne(libelleDApprendre(o), o, cat), presentation: presentationDuProdige(entreeDe('petitsProdiges', o.id, cat)!, cat) })),
       ]),
       ...sortsAApprendre(false),
     ],

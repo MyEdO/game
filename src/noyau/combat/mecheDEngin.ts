@@ -51,7 +51,7 @@ export function choisirLaMeche(set: SetFn, porteur: Combatant, arme: Weapon): vo
 /** `porteur` perd la bombe amorcée de `arme`, qui se recharge ; rend la bombe et l'arme fusionnée à elle. AA 64 l.15 */
 export function perdreLaBombe(get: Get, porteur: Combatant, arme: Weapon, lignes: EntreeDuJournal[]): { bombe: ItemInstance; amorcee: Weapon } {
   const { campaignNarratif, catalogue: cat } = get();
-  const pile = garanti(loadedAmmo(objetDuNarratif(campaignNarratif, cat), porteur, arme, cat), arme.label, 'bombe amorcée');
+  const pile = garanti(loadedAmmo(objetDuNarratif(campaignNarratif, cat), porteur, arme, cat), arme.uid, 'bombe amorcée');
   const bombe = structuredClone(pile); // #2097
   consumeAmmo(porteur, pile, lignes, { libelle: dataLabel(arme.label) }, cat);
   unloadWeapon(porteur, arme);
@@ -66,7 +66,7 @@ export function jeterLesBombes(get: Get, combattants: readonly Combatant[], lign
 /** Le souffle `s` attend à la case `centre` que sa mèche brûle. AA 64 l.15 ; LRCC 21 l.121 */
 export function poserLEngin(get: Get, set: SetFn, s: SouffleAuPoint, centre: Pt): EntreeDuJournal[] {
   const { battle, scene, catalogue: cat } = get();
-  const combat = garanti(battle, s.arme.label, 'combat de l’engin posé'), { meche, ...engin } = s, rounds = garanti(meche, s.arme.label, 'mèche de l’engin');
+  const combat = garanti(battle, s.arme.uid, 'combat de l’engin posé'), { meche, ...engin } = s, rounds = garanti(meche, s.arme.uid, 'mèche de l’engin');
   const rayon = Math.max(0, ...resolveQualities(s.arme, cat).filter((r) => r.caps?.explosion).map((r) => blastRadiusTiles(r, echelleDe(scene))));
   const nom = s.arme.munition ? refLabel('trappings', { id: s.arme.munition }, undefined, cat) : s.arme.label;
   const zone: BattleZone = {

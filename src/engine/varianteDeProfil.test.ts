@@ -1,7 +1,7 @@
 /** La variante qui change le profil d'un engagé. AA 74 l.97-159 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveMaxWounds } from './characteristics';
 import type { FluxDeDes } from './dice';
@@ -11,7 +11,7 @@ import { prendreLaVariante } from './varianteDeProfil';
 const CAT = catalogueDuProcessus();
 /** Des dés aux faces de `faces`, la dernière ensuite. */
 const aux = (...faces: number[]): FluxDeDes => ((): number => (faces.length > 1 ? faces.shift()! : faces[0])) as unknown as FluxDeDes;
-const change = (c: Combatant, v: Parameters<typeof prendreLaVariante>[1], de = aux(1)) => prendreLaVariante(c, v, de, dataLabel('dé'), CAT);
+const change = (c: Combatant, v: Parameters<typeof prendreLaVariante>[1], de = aux(1)) => prendreLaVariante(c, v, de, t('ref.talentAleatoire'), CAT);
 const augmentations = (c: Combatant, id: string, spec?: string) => c.skills?.find((s) => s.id === id && s.spec === spec)?.advances;
 
 const homme = () => combattantDeTest({

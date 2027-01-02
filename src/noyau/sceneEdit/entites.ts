@@ -122,22 +122,22 @@ export function normaliseAssises(scene: Scene, partySize: number, cat: Catalogue
  *  `normaliseAssises`, après les deux élagages : toute place encore là est occupable, donc l'abord
  *  posé est praticable. Scène INCHANGÉE (même référence) si personne n'a bougé. */
 function rebaseSeatedBodies(scene: Scene, cat: Catalogue): Scene {
-  const cibles = new Map<string, Pt>();
+  const cibles = new Map<string, ReturnType<typeof seatSlotsOf>[number]['approach']>();
   for (const [propId, parMeuble] of Object.entries(scene.seatAssignments ?? {})) {
     const places = seatSlotsOf(scene, propId, cat);
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       if (occupant.kind !== 'entite') continue;
       const place = places.find((candidate) => candidate.slotId === slotId);
-      if (place) cibles.set(occupant.entityId.id, { x: place.approach.x, y: place.approach.y });
+      if (place) cibles.set(occupant.entityId.id, place.approach);
     }
   }
   if (!cibles.size) return scene;
   let touche = false;
   const entities = scene.entities.map((e) => {
     const cible = cibles.get(e.id);
-    if (!cible || (e.pos.x === cible.x && e.pos.y === cible.y)) return e;
+    if (!cible || (e.pos.x === cible.x && e.pos.y === cible.y && (e.z ?? 0) === (cible.z ?? 0))) return e;
     touche = true;
-    return { ...e, pos: { ...e.pos, x: cible.x, y: cible.y } };
+    return champ({ ...e, pos: { ...e.pos, x: cible.x, y: cible.y } }, 'z', coucheEcrite(cible.z ?? 0));
   });
   return touche ? { ...scene, entities } : scene;
 }

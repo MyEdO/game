@@ -6,8 +6,7 @@ import { openRoundStartPsych } from './combat/psychologie';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/scene.testkit';
-import type { Combatant } from '../engine/types';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
@@ -23,10 +22,10 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
   });
 
   it('fearSourceFor : Énorme AGRESSIVE vs Moyenne → Terreur 2 ; statbloc Peur 4 ; rien si pas de source', () => {
-    const big = { id: 'b', camp: 'ennemis', size: 'enorme' } as Combatant; // adversaire → agressive (LDB 85 l.381-383)
-    const med = { id: 'm', camp: 'groupe', size: 'moyenne' } as Combatant;
+    const big = combattantDeTest({ id: 'b', camp: 'ennemis', size: 'enorme' }); // adversaire → agressive (LDB 85 l.381-383)
+    const med = combattantDeTest({ id: 'm', camp: 'groupe', size: 'moyenne' });
     expect(fearSourceFor(med, sourceCombattant(big))).toEqual({ kind: 'terreur', indice: 2 });
-    expect(fearSourceFor(med, sourceCombattant({ id: 'p', camp: 'ennemis', size: 'moyenne', causesPeur: 4 } as Combatant))).toEqual({ kind: 'peur', indice: 4 });
+    expect(fearSourceFor(med, sourceCombattant(combattantDeTest({ id: 'p', camp: 'ennemis', size: 'moyenne', causesPeur: 4 })))).toEqual({ kind: 'peur', indice: 4 });
     expect(fearSourceFor(med, sourceCombattant(med))).toBeNull();
   });
 

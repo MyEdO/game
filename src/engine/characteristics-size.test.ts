@@ -51,7 +51,7 @@ describe('maxWounds — `bonusWoundsBFM` ajoute le BFM aux Tailles dont les Bles
 /** Profil à 30 partout (Moyenne : 3 + 2×3 + 3 = 12), sans Blessures : un porteur NÉ s'y pose. */
 const profil = (over: Partial<Combatant> = {}): Omit<Combatant, 'wounds'> =>
   ({
-    skills: [], characteristics: { force: 30, endurance: 30, 'force-mentale': 30 } as Characteristics,
+    skills: [], conditions: [], characteristics: { force: 30, endurance: 30, 'force-mentale': 30 } as Characteristics,
     size: 'moyenne',
     activeEffects: [],
     ...over,

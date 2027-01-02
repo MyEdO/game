@@ -2,7 +2,7 @@
  * LE DESSIN D'UN SORT (MyEdO/game#7801) : ce qu'il fait, lu à ses opérations, à la couleur de sa magie, en un id que l'hôte peint
  * (`DessinsDeLHote.objet`).
  */
-import { spellEffectOps } from '../engine/flowCore';
+import { spellEffectOps, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { domaineDuLancement } from '../engine/grimoire';
 import { diviniteDeLaPriere } from '../engine/canauxDeMagie';
@@ -59,9 +59,15 @@ function caracteristiqueHaussee(ops: readonly GameOp[]): string | null {
 export const dessinDuSort = (s: SpellData, lanceur: Combatant, cat: Catalogue): string => dessinDuSortALaCouleur(s, origineDuSort(s, lanceur, cat)?.couleur);
 
 /** Le dessin du sort `s` à la couleur `couleur` de sa magie. */
-export function dessinDuSortALaCouleur(s: SpellData, couleur = COULEUR_DE_LA_FAMILLE[s.famille]): string {
-  const ops = spellEffectOps(s.effects);
-  const motif = s.missile ? 'projectile' : MOTIFS.find(([, repond]) => ops.some(repond))?.[0] ?? 'charme';
+export const dessinDuSortALaCouleur = (s: SpellData, couleur = COULEUR_DE_LA_FAMILLE[s.famille]): string => dessinDesOps(spellEffectOps(s.effects), couleur, s.missile ? 'projectile' : undefined);
+
+/** Le dessin du petit prodige `p`, à la couleur de son Domaine ; celui qui répond à une Blessure critique protège. ADE3 79 l.7-15 */
+export const dessinDuProdige = (p: EntreeDuDataset<'petitsProdiges'>, cat: Catalogue): string =>
+  dessinDesOps([p.geste?.flow, ...(p.effects ?? []).map((e) => e.flow)].flatMap((f) => spellEffectOps<EffectOp>(f)), entreeDe('domains', p.domain.id, cat)?.couleur ?? COULEUR_DE_LA_FAMILLE.arcane, p.reponse ? 'egide' : undefined);
+
+/** Le dessin de ce que font les opérations `ops`, à la couleur `couleur`, sous le motif `impose` quand une autre chose qu'elles le dit. */
+function dessinDesOps(ops: readonly GameOp[], couleur: string, impose?: string): string {
+  const motif = impose ?? MOTIFS.find(([, repond]) => ops.some(repond))?.[0] ?? 'charme';
   const haussee = motif === 'renfort' && caracteristiqueHaussee(ops);
   return `sort/${motif}${haussee ? `-${haussee}` : ''}/${couleur}`;
 }

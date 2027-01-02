@@ -241,7 +241,7 @@ describe('dotations du niveau 2 rendues (CRB 013 l.11-15)', () => {
 
 /** Ce que la création produit. */
 function empreinte(h: Combatant) {
-  return blessuresSurLeProfil({
+  return {
     species: h.species,
     career: h.career,
     progression: h.progression,
@@ -250,7 +250,7 @@ function empreinte(h: Combatant) {
     talents: h.talents,
     skills: h.skills,
     items: (h.items ?? []).map((i) => i.trappingId ?? i.label),
-    wounds: h.wounds,
+    wounds: blessuresSurLeProfil(h).wounds,
     fate: h.fate,
     fortuneDeBase: h.fortuneDeBase,
     fortune: h.fortune,
@@ -258,7 +258,7 @@ function empreinte(h: Combatant) {
     size: h.size,
     groups: groupesDe(h, cat),
     casesDeCarriere: h.casesDeCarriere,
-  });
+  };
 }
 
 /** Témoins de la procédure 5e : tous les premiers tirages gardés et deux dotations du niveau 2 ; un Halfling tiré aux

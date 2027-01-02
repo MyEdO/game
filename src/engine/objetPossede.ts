@@ -6,6 +6,7 @@ import type { ConsumableDuration } from './consumables';
 import type { ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items/arme';
 import type { RangeeDe } from './ruleRefs';
 import type { ArmourBypass } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import type { EffetDurableId } from '../data/schemas/grammaire/valeurs/enums';
@@ -43,6 +44,19 @@ export type AmmoRangeMod = { facteur: number } | { add: number };
  *  loin ; plafonds et modificateurs vivent dans sa fiche (`engine/reglesChiffrees.ts`). Réutilisé par
  *  `Weapon.minRangeBand` (PORTÉE MINIMALE d'une machine de guerre, ADE II 29 l.142/144). */
 export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
+
+type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
+
+/** Ce que les choix d'un Rituel fixent de ses effets, que retient l'écrit où il s'inscrit : sa sorte, le Domaine et les Traits de ce qu'il crée, la
+ *  créature qu'il nomme (`creatures.json`) et son NI, la fiche de son familier. VDM 12 l.86-133, l.147-173, l.207, l.260 ; VDM 74 l.52-56 */
+export interface RituelEcrit {
+  sorte?: string;
+  domaine?: CreationDuRituel['domain']['id'];
+  traits?: CreationDuRituel['traits'];
+  creature?: string;
+  cn?: number;
+  familier?: { creature?: CreationDuRituel['creature']['id'] };
+}
 
 /** L'issue d'un défaut de rune. DPG 33 l.57-60 */
 export type IssueDeDefaut = import('zod').z.output<typeof import('../data/schemas/grammaire/fabrication').issueDeDefautSchema>;
@@ -346,6 +360,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   langue?: string;
   /** Écrit dont le Sort (`spec`) reste à lancer pour s’y inscrire : il ne se lit pas encore. VDM 74 l.27 */
   ebauche?: true;
+  /** Ce que l'écriture du Rituel qu'il porte (`spec`) a fixé. VDM 74 l.52-56 */
+  rituel?: RituelEcrit;
   label: string;
   kind: ItemKind;
   damage?: WeaponDamageSpec; // armes

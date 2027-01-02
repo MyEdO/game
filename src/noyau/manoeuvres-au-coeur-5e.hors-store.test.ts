@@ -45,9 +45,9 @@ const TALENT_DISTRAIRE = {
     effects: [{ trigger: 'onRuse', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', jusquALaFinDuProchainTour: true }, { op: 'spendAdvantage' }] } } }],
   }],
 };
-/** Le catalogue du jeu des tests sous `composition`, le Talent de Distraire de la fixture et les Talents `ajouts` posés. */
-const catalogueDuDistraire = (composition: Catalogue['composition'] = { regles: {} }, ...ajouts: object[]): Catalogue =>
-  catalogueDuDuel(composition, { talents: [TALENT_DISTRAIRE, ...ajouts] });
+/** Le catalogue du jeu des tests sous `composition`, le Talent de Distraire de la fixture posé. */
+const catalogueDuDistraire = (composition: Catalogue['composition'] = { regles: {} }): Catalogue =>
+  catalogueDuDuel(composition, { talents: [TALENT_DISTRAIRE] });
 const DISTRAIRE_5E = catalogueDuDistraire(JEU_DE_TEST_5E.composition);
 const DISTRAIRE_4E = catalogueDuDistraire();
 
@@ -173,13 +173,11 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: DISTRAIRE }, 0]);
     });
 
-    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 84 l.24, l.29)', () => {
-      const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1,
-        effects: [{ trigger: 'onRuse', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
-      const cat = catalogueDuDistraire({ regles: { 'combat-aa-avantage-groupe': true } }, depense);
-      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, cat);
+    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` du Talent qui distrait vide la réserve du camp de la cible (AA 84 l.24, l.29)', () => {
+      const { variants: _, ...base } = TALENT_DISTRAIRE;
+      const depense = { ...base, effects: [...base.effects, { trigger: 'onRuse', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, catalogueDuDuel({ regles: { 'combat-aa-avantage-groupe': true } }, { talents: [depense] }));
       apprendre(vif(H), DISTRAIRE);
-      apprendre(vif(H), depense.id);
       banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { groupe: 1, ennemis: 2 } } });
       distraire(E, true);
       expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { groupe: 2, ennemis: 0 }]);

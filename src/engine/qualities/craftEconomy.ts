@@ -73,12 +73,9 @@ export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Cat
   });
 }
 
-/** Les familles d'objets qui sortent d'un atelier, hors des armes et des armures. */
-const FAMILLES_FACONNEES: ReadonlySet<string> = new Set(['outils-et-necessaires', 'outils-professionnels-et-ateliers', 'sacs-et-contenants', 'vetements-et-accessoires']);
-
-/** L'objet `t` sort-il d'un atelier, où il a pu naître défectueux : une arme, une armure, un outil, un sac ou un vêtement. LDB 60 l.3, l.42 */
-export const estFaconne = (t: Pick<TrappingData, 'categorie' | 'subType' | 'service'>): boolean =>
-  !t.service && (t.categorie === 'melee' || t.categorie === 'distance' || t.categorie === 'armor' || (t.subType != null && FAMILLES_FACONNEES.has(t.subType.id)));
+/** L'objet `t` sort-il d'un atelier, où il a pu naître défectueux : une arme, une armure, ou un objet d'un Groupe `faconne`. LDB 60 l.3, l.42 */
+export const estFaconne = (t: Pick<TrappingData, 'categorie' | 'subType' | 'service'>, cat: Catalogue): boolean =>
+  !t.service && (t.categorie === 'melee' || t.categorie === 'distance' || t.categorie === 'armor' || entreeDe('weaponGroups', t.subType?.id, cat)?.faconne === true);
 
 /** LDB 60 l.11, l.36-38, l.42-44 */
 export function shiftAvailability(

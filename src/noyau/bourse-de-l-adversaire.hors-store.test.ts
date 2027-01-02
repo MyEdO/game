@@ -16,6 +16,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
 import { type SceneEntity } from './monde/scene';
 import { emptyScene } from './monde/sceneNeuve';
+import { lireSave, snapshotSave } from './persistance/save';
 import { activeSequence } from './sequenceCore';
 import { taverneEnVue, type ReglageDePartie } from './tavernFlow';
 import { HABITUE, type TavernPayload } from './taverne/partie';
@@ -104,6 +105,13 @@ describe('l’issue passe d’une bourse à l’autre', () => {
     expect(Object.values(get().boursesDesHabitues)).toEqual([expect.objectContaining({ sous: 0 })]);
     expect(miseOuverte(HUMAIN, 1)).toBeUndefined();
     expect(miseOuverte(HUMAIN, 0)).toBe(0);
+  });
+
+  it('la partie sauvegardée après elle se relit', () => {
+    miseOuverte(HUMAIN);
+    jouer(1);
+    const lue = lireSave(JSON.stringify(snapshotSave({ ...get(), tavernGames: null }, '2027-01-02T00:00:00.000Z')), null, get().catalogue);
+    expect(typeof lue === 'string' ? lue : Object.values(lue.data.boursesDesHabitues ?? {})).toEqual([expect.objectContaining({ sous: 0 })]);
   });
 
   it('l’habitué vainqueur empoche la mise, et peut miser plus', () => {

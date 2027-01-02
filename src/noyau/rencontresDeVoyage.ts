@@ -20,7 +20,7 @@ import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, ty
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import { memoParIdentite, parId } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { TableStepDef } from './tableDEtape';
 import { entreesDeLEmission } from './effets/journal';
@@ -305,7 +305,7 @@ export function chanceDeRencontre(s: Partie, voyageurs: VoyageursDuTrajet, route
   const tableId = parEtape ? tableDuDeDeLEtape(profil.id) : premiere?.kind === DU_JOUR ? premiere.table?.tableId : undefined;
   if (tableId === undefined) return { chances: 1, faces: 1, par };
   const { die, rows } = garanti(tablesDuDeDuJour(cat).get(tableId) ?? tablesDesCadences(cat).get(tableId), tableId, 'table du dé de rencontre');
-  const { min, max } = garanti(rows.find((r) => r.id === SURVENUE), tableId, 'rangée où la rencontre survient');
+  const { min, max } = garanti(parId(rows, SURVENUE), tableId, 'rangée où la rencontre survient');
   return { chances: max - min + 1, faces: facesDuDe(die), par };
 }
 

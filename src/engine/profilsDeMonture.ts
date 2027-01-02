@@ -11,6 +11,7 @@ const montureParCreature = memoParIdentite((cat: Catalogue) =>
   new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
+/** Le profil de monture de la créature `creatureId` ; `undefined` : elle ne se monte pas. */
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);
 }

@@ -3,7 +3,7 @@
  * ce qu'elle dit d'elle, ce qu'elle donne et ce qu'elle demande, et qui s'y tient. L'hôte la montre sur un écran à elle.
  */
 import {
-  collectionDuCatalogue, dessinDuSortALaCouleur, entreeDe, formatMoney, formuleDeRevenus, fromBrass, presentationDeLEntree, presenteeDeLaRef, renvoyable, revenusDeLEntreprise,
+  collectionDuCatalogue, dessinDuProdige, dessinDuSortALaCouleur, effetDuProdige, entreeDe, GRAVURE_DE_L_ETUDE, formatMoney, formuleDeRevenus, fromBrass, presentationDeLEntree, presenteeDeLaRef, renvoyable, revenusDeLEntreprise,
   type Catalogue, type EntreePresentee, type EntreeDuDataset, type SortPresente, type Status,
 } from '../noyau/index';
 import type { SpellData } from '../data';
@@ -13,7 +13,7 @@ import type { IdDeCouche } from '../data/schemas/paysages';
 import { t, type MsgKey } from '../i18n';
 import { blasonDeLaFaction, entite, ligne, portraitDe, puce, type Bouton, type Element, type Entite, type Ligne, type Puce } from './elements';
 import { fait, faitDit } from './faits';
-import { apercuDuRenvoyable, faitsDuSort } from './ficheDePnj';
+import { apercuDuRenvoyable, faitsDuSort, faitsPortes } from './ficheDePnj';
 import { idDansLaCarriere, idDeCreatureMontree, idNeDeLEspece } from './figurinesEnVue';
 
 /** Une description en lignes, un paragraphe chacune (`texte/<k>`). */
@@ -109,6 +109,14 @@ export function presentationDuSort({ id, dessin, gravure, priere }: SortPresente
     ...faitsDuSort(r.renvoi, cat).map((f, i) => fait(`fait/${i}`, f)), ...paragraphes(apercu?.texte),
   ]);
 }
+
+/** L'écran du petit prodige `p` à apprendre : son dessin devant la gravure de son Domaine, son prix, et ce qu'il fait. ADE3 79 l.13 */
+export const presentationDuProdige = (p: EntreeDuDataset<'petitsProdiges'>, cat: Catalogue): Entite =>
+  entite('presentation/prodiges', p.label, [
+    { type: 'paysage', id: 'gravure', paysage: [entreeDe('domains', p.domain.id, cat)?.presentation?.gravure ?? GRAVURE_DE_L_ETUDE] }, { type: 'icone', id: 'dessin', icone: dessinDuProdige(p, cat) },
+    ligne('question', t('crea.choix.prodiges.question')), ligne('engager', t('crea.choix.prodiges.engager')),
+    ...faitsPortes(renvoyable('petitsProdiges', p.id, p.label, cat).renvoi, [], cat), ...paragraphes(effetDuProdige(p, cat)),
+  ]);
 
 /** L'écran de l'entrée `{ collection, id }` : rien quand sa donnée ne la présente pas. */
 export function presentationDuChoix({ collection, id }: EntreePresentee, cat: Catalogue): Entite | undefined {

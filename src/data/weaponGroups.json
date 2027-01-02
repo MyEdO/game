@@ -1518,7 +1518,8 @@
       "book": "livre-de-base",
       "page": 301,
       "note": "Chapitre dédié « Sacs et Contenants » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 64 l.3"
-    }
+    },
+    "faconne": true
   },
   {
     "id": "vetements-et-accessoires",
@@ -1545,7 +1546,8 @@
       "colifichets",
       "graveur",
       "sculpteur-sur-bois"
-    ]
+    ],
+    "faconne": true
   },
   {
     "id": "nourriture-boisson-et-hebergement",
@@ -1571,7 +1573,8 @@
       "book": "livre-de-base",
       "page": 303,
       "note": "Chapitre dédié « Outils et nécessaires » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 67 l.3"
-    }
+    },
+    "faconne": true
   },
   {
     "id": "livres-et-documents",
@@ -1606,7 +1609,8 @@
       "book": "livre-de-base",
       "page": 305,
       "note": "Chapitre dédié « Outils professionnels et ateliers » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 69 l.3"
-    }
+    },
+    "faconne": true
   },
   {
     "id": "animaux-et-vehicules",
@@ -1631,7 +1635,8 @@
       "book": "livre-de-base",
       "page": 306,
       "note": "Chapitre dédié « Drogues et poisons » (LDB 64-74, un chapitre par catégorie d'inventaire) ; LDB 71 l.3"
-    }
+    },
+    "doseSelonLaTaille": true
   },
   {
     "id": "herbes-et-potions",

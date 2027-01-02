@@ -92,13 +92,25 @@ export function giveTrappingLabel(
   return give.qty !== undefined && give.qty > 1 ? t('eff.lotDonne', { objet: nom, unites: give.qty }) : nom;
 }
 
+/** Ce que l'écrit `it` fixe de son Rituel, en mots. VDM 74 l.52-56 */
+function choixDuRituelEcrit({ spec, rituel }: Pick<ItemInstance, 'spec' | 'rituel'>, cat: Catalogue): string[] {
+  if (!rituel) return [];
+  const { sorte, domaine, traits = [], creature = rituel.familier?.creature, cn } = rituel;
+  return [
+    ...(entreeDe('spells', spec, cat)?.ritual?.sortes ?? []).flatMap((x) => (x.id === sorte ? [x.label] : [])),
+    ...(creature ? [refLabel('creatures', { id: creature }, undefined, cat)] : cn === undefined ? [] : [t('objet.rituel.ni', { ni: cn })]),
+    ...(domaine ? [refLabel('domains', { id: domaine }, undefined, cat)] : []),
+    ...traits.map((x) => refLabel('traits', { id: x.id, spec: x.arg === undefined ? undefined : String(x.arg) }, undefined, cat)),
+  ];
+}
+
 /** Libellé D'AFFICHAGE d'une instance d'objet, DÉRIVÉ de son id STABLE (`trappingId` → libellé FR du
  *  catalogue via `refLabel`) — id = logique, label = affichage. Le repli est le libellé de l’instance
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état, une préparation le DR du
  *  Test qui l'a faite. */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises' | 'preparee' | 'nomTu'>, cat: Catalogue = catalogueDuProcessus()): string {
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises' | 'preparee' | 'nomTu' | 'rituel'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId || it.nomTu !== undefined) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
   const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
@@ -106,7 +118,9 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   const doses = it.dosesPrises && entreeDe('trappings', it.trappingId, cat)?.doses;
   if (doses) return t('objet.entame', { objet: nom, reste: doses - (it.dosesPrises ?? 0), doses });
   if (it.preparee?.issue) return t('objet.prepare', { objet: nom, dr: enDR(it.preparee.issue.sl, it.preparee.issue.reussi) });
-  return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
+  const fixe = choixDuRituelEcrit(it, cat);
+  const ecrit = fixe.length ? t('objet.rituel', { objet: nom, choix: fixe.join(', ') }) : nom;
+  return it.ebauche ? t('objet.ebauche', { objet: ecrit }) : ecrit;
 }
 
 /** L'exemplaire de `c` où poser l'effet durable `effet` de l'objet `id` : le premier porté, sinon le premier rangé, qui ne l'a

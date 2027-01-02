@@ -20,7 +20,8 @@ import { armerLaSuite, runEnemyAI } from '../combat/tourDeLIA';
 import { checkBattleOver } from '../combat/finDeCombat';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
-import { poseDuCritiqueDeNavire } from '../critiqueDeNavire.testkit';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { emplacementDuJet } from '../../engine/shipBuild';
 import { deDeLaLocalisation } from '../../engine/critical.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -223,20 +224,21 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     cogue.pos = { x: 8, y: 3 };
     const marin = 'soldat-de-test';
     grimm.crewIds = [marin, ...grimm.crewIds!.filter((id) => id !== marin)];
+    // Un double ne se lit à l'Équipage que sur une coque de rivière. MDG 68 l.7-18 ; MSRC 29 l.7-17
+    const cat = banc.getState().catalogue;
+    grimm.creatureId = collectionDuCatalogue('vehicles', cat).find((v) => entreeDe('localisationsDeCoque', emplacementDuJet({ ...grimm, creatureId: v.id }, DOUBLE, undefined, cat), cat)?.frappeEquipage)!.id;
     sansExplosion(cogue);
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, ...laCogueFermeLeRound(b) } });
-    const tirs = () => banc.getState().battle!.log.filter((l) => texteRedige(l.entree).includes(`touche ${grimm.label}`)).length;
+    const tirs = () => banc.getState().battle!.log.filter((l) => /Tir de batterie \(Canon .* : dé \d/.test(texteRedige(l.entree))).length;
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
     const enAttente = () => banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId]) ?? [];
     expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-gun']);
     avanceEtapeCascade(banc.getState, () => DOUBLE);
-    expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
-    avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));
-    expect(enAttente(), 'le dé désigne le marin parmi les exposés').toContainEqual(['deDuCritiqueDeNavire', 'grimm-duel']);
+    expect(enAttente(), 'le dé désigne le marin parmi les exposés').toContainEqual(['victimeDuTir', undefined]);
     avanceEtapeCascade(banc.getState, () => 1);
     expect(enAttente(), 'la Localisation du Critique attend le marin').toContainEqual(['localisationDuCoup', marin]);
     expect(tirs(), 'le tir 2 attend la Localisation du Critique du tir 1').toBe(1);
@@ -244,7 +246,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const pos = { ...ship('cogue-duel').pos! };
     banc.avancer(5000);
 
-    const devies = draineCascade(banc.getState, 200, (e) => ({ localisationDuCoup: deDeLaLocalisation('corps'), deDePiece: DOUBLE })[String(e.kind)], () => 'devier').filter((k) => k === 'deviation').length;
+    const devies = draineCascade(banc.getState, 200, (e) => ({ localisationDuCoup: deDeLaLocalisation('corps'), deDePiece: 99 })[String(e.kind)], () => 'devier').filter((k) => k === 'deviation').length;
     banc.avancer(20000);
     expect(devies).toBeGreaterThan(0);
     expect(ship(marin).armour.corps, 'PA −1 par Déviation').toBe(paAvant - devies);

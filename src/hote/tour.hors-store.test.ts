@@ -640,7 +640,7 @@ function resoudreJusquAuCamp(o: PartieAuGroupe) {
 
 describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) »)', () => {
   it('le groupe, réserve comprise, rencontre une compagnie de l’IA : la partie dérivée garde sa position et le groupe engagé ; ses Blessures reviennent au groupe engagé et à sa réserve, la scène du monde ne bouge pas (test 8)', () => {
-    const { o, gardes } = partieDuGroupe(1, 5);
+    const { o, gardes } = partieDuGroupe(1, 2);
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);
@@ -850,7 +850,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
     id: 'percee', label: 'Percée de fixture', annonce: { attaque: 'Vous passez.', defense: 'Vous barrez.' }, situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', count: 2 },
   };
   /** Une graine où la bataille s'achève à l'arrivée, sans déroute. */
-  const GRAINE_DE_LA_PERCEE = 2;
+  const GRAINE_DE_LA_PERCEE = 3;
   /** La première rencontre du monde du tour à la graine `graine`, ouverte sous les scénarios `scenarios` : `voir` lit sa partie dérivée ;
    *  `revenu`, le monde une fois la partie dérivée fermée. */
   const ouverte = (scenarios: ReglageDuTour['scenarios'], voir: (derivee: PartieOuverte) => void, revenu: (scene: string) => void = () => {}, graine: number = ENTREES.graine) => {

@@ -552,7 +552,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
     });
 
     describe('l’incantation en Action gratuite passe la même porte', () => {
-      const LIBRE = { id: 'libre-de-test', type: 'talents', label: 'Libre', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { incantationLibre: { niMax: 5 } } };
+      const LIBRE = { id: 'libre-de-test', type: 'talents', label: 'Libre', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { incantationLibre: { niMax: 5, momentum: 1 } } };
       const etatDuGeste = () => [kinds()[0] ?? null, !!incantationEnCours(g()), vif().sinPoints ?? 0, elanDe(vif())];
       function ouvrir(tenu: Tenu, de: number) {
         const cat = catalogueFacile5e();

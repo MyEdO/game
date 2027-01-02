@@ -35415,7 +35415,25 @@
         "difficulty": "intermediaire"
       },
       "drCible": 20,
-      "minutesParTest": 1
+      "minutesParTest": 1,
+      "rituel": {
+        "test": {
+          "skill": {
+            "id": "art",
+            "spec": "ecriture"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drCible": 40,
+        "ni": {
+          "multiply": 2,
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 154,
+            "note": "VDM 74 l.56"
+          }
+        }
+      }
     }
   },
   {
@@ -38065,6 +38083,126 @@
                             "op": "cureDisease",
                             "disease": {
                               "id": "verole-des-goules"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "convulsions-du-ver-aveugle"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Convulsions du ver aveugle"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "convulsions-du-ver-aveugle"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "pourriture-cerebrale"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Pourriture cérébrale"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "pourriture-cerebrale"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "emprise-fongique"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Emprise fongique"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "emprise-fongique"
                             }
                           }
                         ]

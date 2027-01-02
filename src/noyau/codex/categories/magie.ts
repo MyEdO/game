@@ -408,7 +408,7 @@ export const CATEGORIES_MAGIE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('petitsProdiges', cat).map((p) => depuisEnveloppe(p, {
       group: refLabelAuCatalogue('domains', p.domain, undefined, cat),
       meta: facts(
-        fact('codex.fiche.prixEnDr', p.geste ? String(p.geste.dr) : tr('codex.fiche.prixEnDr.auChoix')),
+        fact('codex.fiche.prixEnDr', p.geste || p.reponse ? String(p.geste?.dr ?? p.reponse) : tr('codex.fiche.prixEnDr.auChoix')),
         fact('codex.fiche.coutDuGeste', p.geste ? tr(`codex.op.gesteOffert.${p.geste.cout ?? 'action'}`) : null),
       ),
       sections: () => sections(

@@ -14,7 +14,16 @@ import { parcheminsSus } from '../engine/lecture';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant } from '../engine/types';
-import type { DispositionConsole, EntreeBarre, RangRapide } from '../engine/barreDeCombat';
+import {
+  CLE_DE_SORT,
+  CLE_D_OBJET,
+  CLE_DE_PARCHEMIN,
+  CLE_DE_DEFENSE,
+  CLE_DE_GESTE,
+  type DispositionConsole,
+  type EntreeBarre,
+  type RangRapide,
+} from '../engine/barreDeCombat';
 import { garanti } from '../lib/garanti';
 import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
 import { saitLeGeste } from './gestesDeTalent';
@@ -44,17 +53,6 @@ export function poserDansBarre(c: Combatant, rang: RangRapide, entree: EntreeBar
     },
   };
 }
-
-/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une Compétence de défense, d'une attaque de
- *  trait, d'une manœuvre sur soi et d'un geste offert (`EntreeBarre.cle`). */
-export const CLE_DE_SORT = 'sort-';
-export const CLE_D_OBJET = 'q-objet-';
-export const CLE_DE_PARCHEMIN = 'q-parchemin-';
-export const CLE_DE_COMPETENCE = 'avantage-';
-export const CLE_DE_DEFENSE = 'defense-';
-export const CLE_D_ATTAQUE = 'attaque-';
-export const CLE_DE_MANOEUVRE = 'soi-';
-export const CLE_DE_GESTE = 'geste-';
 
 /** Le modèle d'un parchemin : son objet du catalogue et le Sort qu'il porte, en une clé (`modeleDeParchemin`) et de la
  *  clé (`parcheminDuModele`). */

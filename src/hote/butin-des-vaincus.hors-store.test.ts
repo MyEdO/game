@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { jouerLaRencontre } from './rencontre';
-import { heros } from '../noyau/herosDeRencontre.testkit';
+import { heros, herosMefiant } from '../noyau/herosDeRencontre.testkit';
 import { buildScene } from '../noyau/mapSpec';
 import type { Combatant, FlowDeScene, ItemInstance, Jeu, Scene } from '../noyau/index';
 import type { BattleState } from '../noyau/etatDeBataille';
@@ -46,7 +46,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { lesDesA } from '../noyau/battleRng.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 
-const ENTREES = { graine: 5, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 7, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 4;
 const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 const GROUPE = ['b1', 'b2', 'b3', 'b4'];
@@ -71,7 +71,7 @@ function lisiere(): Scene {
 /** La partie lancée : quatre héros d'épée au groupe, `b1` à bourse garnie, et trois recrues dans la compagnie adverse. */
 function composee(): PartieOuverte & { candidats: string } {
   const depart = buildScene({ id: 'depart', label: 'Départ', size: [8, 8], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour' });
-  const groupe = GROUPE.map((id) => heros(id, 70, id === 'b1' ? ['epee-batarde', BOURSE_TRAPPING_ID] : ['epee-batarde']));
+  const groupe = GROUPE.map((id) => herosMefiant(id, 70, id === 'b1' ? ['epee-batarde', BOURSE_TRAPPING_ID] : ['epee-batarde']));
   poserLInventaire(groupe[0], groupe[0].items!.map((i) => (i.trappingId === BOURSE_TRAPPING_ID ? { ...i, money: fromBrass(LAITON_DE_B1) } : i)));
   const o = ouvrirLeLancement(ENTREES, JEU, () => ({ party: groupe, scene: depart, projet: null }), () => {});
   const { candidats } = deuxCompagnies(o.partie.etat);

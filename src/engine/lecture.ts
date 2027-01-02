@@ -33,7 +33,16 @@ import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
-import { canCastFromGrimoire, casterTalents, grimoiresPortes, livreSousSerrure, sortsLisibles, sortDeLEdition, ventQuiManqueAuLivre } from './grimoire';
+import {
+  canCastFromGrimoire,
+  casterTalents,
+  grimoiresPortes,
+  livreSousSerrure,
+  sortsLisibles,
+  sortDeLEdition,
+  ventQuiManqueAuLivre,
+  rituelJouable,
+} from './grimoire';
 import type { MagicEnvironment } from './magicEnvironment';
 import { copieDeSort } from './politiqueDIncantation';
 import { itemCapability } from './capabilities';
@@ -166,9 +175,19 @@ export function sortsLiables(c: Combatant, cat: Catalogue): EntreeDuDataset<'spe
   return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
 }
 
-/** Le refus de lier `sort` par `c` (`sortsLiables`), ou `null`. */
+/** Les Rituels que `c` peut écrire, connus ou lus à son grimoire. VDM 74 l.52 */
+const rituelsLiables = (c: Combatant, cat: Catalogue): EntreeDuDataset<'spells'>[] => {
+  const connus = new Set(sortsConnus(c, cat));
+  return collectionDuCatalogue('spells', cat).filter((s) => s.isRitual && rituelJouable(s) && (s.cn !== null || s.ritual?.cnFrom !== undefined) && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
+};
+
+/** Les Sorts que `c` peut écrire selon `ecriture`, et les Rituels quand elle en règle l'écriture. VDM 74 l.23, l.52 */
+export const sortsAEcrire = (c: Combatant, { rituel }: NonNullable<TrappingData['ecriture']>, cat: Catalogue): EntreeDuDataset<'spells'>[] =>
+  [...sortsLiables(c, cat), ...(rituel ? rituelsLiables(c, cat) : [])];
+
+/** Le refus de lier `sort` par `c` (`sortsLiables`, `rituelsLiables`), ou `null`. */
 export const refusDeLier = (c: Combatant, sort: string, cat: Catalogue): RaisonDuRefus | null =>
-  (sortsLiables(c, cat).some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
+  ([...sortsLiables(c, cat), ...rituelsLiables(c, cat)].some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
 
 /** Ce qui s'écrit sur le support vierge `item` : l'objet du catalogue et son écriture ; `null` si rien ne s'y écrit. VDM 74 l.24 */
 export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>, cat: Catalogue): { ecrit: EntreeDuDataset<'trappings'>; ecriture: NonNullable<TrappingData['ecriture']> } | null {
@@ -179,12 +198,20 @@ export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>
   return null;
 }
 
-/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 74 l.23-26 */
-export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+/** Ce que joue l'écriture `ecriture` du Sort `sort` : son Test étendu, ou celui d'un Rituel ; `null` quand elle n'en admet pas. VDM 74 l.26, l.55 */
+export const testDeLEcriture = ({ test, drCible, rituel }: NonNullable<TrappingData['ecriture']>, sort: Pick<EntreeDuDataset<'spells'>, 'isRitual'>) =>
+  (sort.isRitual ? rituel ?? null : { test, drCible });
+
+/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 74 l.23-26, l.52-55 */
+export function refusDEcrire(c: Combatant, ecriture: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+  const { talent, outil, test, rituel } = ecriture;
   if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
   if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
-  if (!peutTenter(c, { skill }, cat)) return refusNePeutTenter(c, { skill });
-  return sort === undefined ? null : refusDeLier(c, sort, cat);
+  const sansTest = ({ skill }: typeof test): RaisonDuRefus | null => (peutTenter(c, { skill }, cat) ? null : refusNePeutTenter(c, { skill }));
+  if (sort === undefined) return rituel && !sansTest(rituel.test) ? null : sansTest(test);
+  const liable = sortsAEcrire(c, ecriture, cat).find((s) => s.id === sort);
+  const joue = liable && testDeLEcriture(ecriture, liable);
+  return joue ? sansTest(joue.test) : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } };
 }
 
 /** Les Sorts que `c` peut copier dans son grimoire `livre` : ceux qu'il connaît, et ceux qu'il lit au lieu `lieu` dans un autre

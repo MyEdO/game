@@ -407,14 +407,14 @@ const coupTordu = coupPaye('coup-tordu', (x, c) => valeurDUnAvantage(x.moi, x.fo
 
 /** La ruse `id`, au contact quand elle n'a pas de portée à elle, sur chacun de ceux qu'elle peut tromper : ce que `gagner` vaut contre
  *  lui, à la chance du Test opposé. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
-const ruser = (id: IdDeRuse, gagner: (x: Plateau, cible: Combatant) => number): ValeurDuGeste => (x) => {
+const ruser = (id: IdDeRuse, gagner: (x: Plateau, cible: Combatant, ruse: IdDeRuse) => number): ValeurDuGeste => (x) => {
   const skill = meilleurTestDeLaRuse(x.moi, id, x.cat);
   const ruse = ruseDe(x.moi, id, x.cat);
   if (!skill || !ruse) return [];
   const aPortee = (c: Combatant): boolean => ruse.range !== undefined || ruse.parLaParole || auContact(x.s.scene, x.moi, c, x.cat);
   return adversairesDeLaRuse(x.s.scene, x.moi, id, x.battle, x.cat).filter(aPortee).map((c) => ({
     cible: c, geste: { verbe: 'tenterUneRuse', args: [id, c.id] },
-    valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, testContreLaRuse(ruse), undefined, x.cat)) * gagner(x, c),
+    valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, testContreLaRuse(ruse), undefined, x.cat)) * gagner(x, c, id),
   }));
 };
 
@@ -422,7 +422,7 @@ const ruser = (id: IdDeRuse, gagner: (x: Plateau, cible: Combatant) => number): 
 const distraire = ruser('distraire', (x, c) => (estDistrait(c) || spendableAdvantage(x.battle, c) <= 0 ? 0 : -gainDuClone(x, c, 1, sansElan(elanDe(c)))));
 
 /** LDB 10 l.451 */
-const feinte = ruser('feinte', (x, c) => (x.moi.activeEffects?.some((e) => e.source?.kind === 'talent' && e.source.id === 'feinte')
+const feinte = ruser('feinte', (x, c, ruse) => (x.moi.activeEffects?.some((e) => e.source?.kind === 'talent' && e.source.id === ruse)
   ? 0 : opValue({ op: 'testMod', amount: drsMedians(x.cat).drDOption, unite: 'dr', attaque: 'melee', usage: 'prochain', durationRounds: 2 }, x.moi, x.moi, { ...x.ops, refEnemy: c })));
 
 /** LDB 10 l.95 */

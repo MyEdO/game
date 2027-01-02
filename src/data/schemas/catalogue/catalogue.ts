@@ -402,7 +402,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
     if (effective !== entree) origineParEntreeEffective.set(effective as object, origine as object);
     return effective;
   }
-  const effectifs = Object.fromEntries(
+  const projetes = Object.fromEntries(
     Object.entries(documents).map(([fichier, racine]) => {
       const modifications = modificationsDu.get(fichier);
       return [
@@ -411,8 +411,8 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       ];
     }),
   );
-  const niveaux = niveauxOuverts(effectifs, lire);
-  if (niveaux) effectifs['careerLevels.json'] = niveaux;
+  const niveaux = niveauxOuverts(projetes, lire);
+  const effectifs = niveaux ? { ...projetes, 'careerLevels.json': niveaux } : projetes;
   const cat = enCatalogue(effectifs, composition);
   bibliotheques.set(cat, bibliotheque);
   if (composition.proseVO !== 'enClair' || !dire) return cat;

@@ -236,6 +236,7 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
 
 it('affiche, simule et débite la même augmentation sous le catalogue d’avancement transmis', () => {
   const regles: LivreDeTest['reglesOptionnelles.json'] = [
+    { type: 'reglesOptionnelles', id: 'depense-px-entre-aventures', label: 'PX entre les aventures', citation: 'LDB 06 l.589', group: 'Avancement', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
   ];

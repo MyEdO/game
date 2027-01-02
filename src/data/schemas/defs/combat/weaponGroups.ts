@@ -30,7 +30,7 @@ const chargeParDiscriminant = {
   weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees', 'couvertSansSpecialisation', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'nomDesMunitions', 'poursuivante'],
   ammo: ['poudre'],
   armour: ['matiere', 'couche', 'rangDePort', 'dessousAdmis', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort', 'reparation', 'essayage'],
-  inventory: [],
+  inventory: ['faconne', 'doseSelonLaTaille'],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
 const requisesParDiscriminant = {
@@ -115,6 +115,10 @@ const doc = document(
     couvertSansSpecialisation: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
+    /** LDB 60 l.3, l.42 */
+    faconne: z.literal(true).optional(),
+    /** ADE II 12 l.106 */
+    doseSelonLaTaille: z.literal(true).optional(),
     /** LDB 23 l.74 */
     metiers: metiersSchema.optional(),
   },
@@ -163,6 +167,8 @@ const doc = document(
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
     couvertSansSpecialisation: { label: 'Couvert sans Spécialisation', hint: 'Une Compétence de combat imprimée sans Spécialisation vaut pour les armes du Groupe' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
+    faconne: { label: 'Façonné', hint: 'Un objet du Groupe sort d’un atelier, où il a pu naître défectueux, comme une arme ou une armure' },
+    doseSelonLaTaille: { label: 'Dose selon la Taille', hint: 'Qui réclame plusieurs doses pour un effet, comme un Ogre, les prend d’un objet du Groupe' },
     metiers: { label: 'Métiers', hint: 'Les Métiers qui fabriquent les objets du Groupe, sauf ceux d’une préparation, que nomme sa forme ; vide : tous' },
   },
   {
@@ -178,10 +184,11 @@ const doc = document(
   // `uneMainMonte`, `deuxMains` : les Groupes que lit `weaponHands` ;
   // `explosive` : ceux que lit `armeAPoudre` (`src/engine/oups.ts`) ;
   // `sansMunition`, `munitionDeSiege` : ceux que lit `ammoFamily`, et `meleeParLaForce`, `warMachineResolveChar` (`src/engine/items/`) ;
-  // `poursuivante` : ceux que lit `groupePoursuivant` (`src/engine/weaponGroup.ts`).
+  // `poursuivante` : ceux que lit `groupePoursuivant` (`src/engine/weaponGroup.ts`) ;
+  // `faconne` : ceux que lit `estFaconne` (`src/engine/qualities/craftEconomy.ts`), et `doseSelonLaTaille`, `dosesDeLUsage` (`src/engine/consumables.ts`).
   {
     variantes: VARIANT_RESOLVED_FIELDS,
-    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'poursuivante'] },
+    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'poursuivante', 'faconne', 'doseSelonLaTaille'] },
     affinerEntree: (entree) => affinerAvecCatalogues(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })

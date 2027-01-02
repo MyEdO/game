@@ -45,14 +45,22 @@ export { activiteDeMecenat } from './verdictsDInterlude/offre';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { distanceEnMots } from './codex/mots/conditions';
 export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
-export { dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
-export { presentationDeLEntree, presenteeDeLaRef, revenusDeLEntreprise, sortPresente, type EntreePresentee, type SortPresente } from './presentation';
+export { dessinDuProdige, dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
+export {
+  GRAVURE_DE_L_ETUDE,
+  presentationDeLEntree,
+  presenteeDeLaRef,
+  revenusDeLEntreprise,
+  sortPresente,
+  type EntreePresentee,
+  type SortPresente,
+} from './presentation';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { gardeDite, humanizeFlowSentence } from './codex/mots/flux';
 export { jusquAuxPenitences } from './codex/mots/portees';
 export { libelleDeLEntite, libelleDeLEvenement, humanizeSommeil } from './codex/mots/noms';
 export { opRow } from './codex/opRows';
-export { direLaVO } from './codex/effetEnClair';
+export { direLaVO, effetDuProdige } from './codex/effetEnClair';
 export { libelleDuTeste, sourceDeLaGraine } from './rollSeam';
 export { opposedAttackerLabel, stepDetail, stepPrecision } from './libellesDeJet';
 export { surfaceDesEtapes } from './surfaceDesJets';

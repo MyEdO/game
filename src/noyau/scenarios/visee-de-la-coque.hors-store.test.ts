@@ -67,7 +67,7 @@ function navire(scenario: string, id: string): { raw: Scene; scene: Scene; coque
   const raw = construire(scenario).scene;
   const scene = poserLesNavires(raw, g().catalogue);
   const e = raw.entities.find((x) => x.id === id)!;
-  const coque = { id, footprint: coteDeLEmpreinte(e, g().catalogue) } as Combatant;
+  const coque = combattantDeTest({ id, footprint: coteDeLEmpreinte(e, g().catalogue) });
   placeCombatant(coque, scene, { x: e.pos.x, y: e.pos.y, z: e.z ?? 0 });
   return { raw, scene, coque };
 }

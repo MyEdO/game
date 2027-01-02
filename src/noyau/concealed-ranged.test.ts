@@ -9,6 +9,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { ligneDeValeur, refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDeVisibilite, refDuDegre } from '../engine/ciel';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -58,7 +59,10 @@ describe('Exemple RAW LDB 14 l.93 — « le Test devient simplement Très Diffic
     expect(ligneDe(env, refDeRegle('cible-dissimulee'))).toMatchObject({ value: -20 });
     expect(ligneDe(mods, refDeRegle('viser-une-localisation'))?.value).toBe(-20);
     expect(mods.filter((m) => m.value < 0).reduce((s, m) => s + m.value, 0)).toBe(-40);
-    expect(combineMods(mods, CAT)).toBe(-30);
+    const livre = livreDe(CAT);
+    const plafonnee = (extremes: boolean) => combineMods(mods, catalogueDeTest({ ...livre, regles: { ...livre.regles, 'difficultes-extremes': extremes } }));
+    expect(plafonnee(false)).toBe(-30);
+    expect(plafonnee(true), 'les Difficultés extrêmes portent le plafond à −50 (EDO 81 l.57)').toBe(-40);
   });
 });
 

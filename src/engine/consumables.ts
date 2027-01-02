@@ -270,9 +270,6 @@ export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, 
 export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
   t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
 
-/** La famille des drogues et des poisons. LDB 71 l.3 */
-const DROGUES_ET_POISONS = 'drogues-et-poisons';
-
 /** Les doses de drogue ou de poison qu'il faut à `c` pour en ressentir l'effet : celles de ses Traits, ou une ; une aussi sous un
  *  cœur qui les compte à la Taille (`dosageDe`). ADE II 12 l.106 ; CRB 040 l.11 */
 export const dosesPourUnEffet = (c: Pick<Combatant, 'traits'>, cat: Catalogue): number =>
@@ -281,7 +278,7 @@ export const dosesPourUnEffet = (c: Pick<Combatant, 'traits'>, cat: Catalogue): 
 /** Les doses de `item` que prend `buveur` dans son usage `vise`. ADE II 12 l.106 ; ZI 47 l.147 */
 export const dosesDeLUsage = (item: ObjetAUsage, resolveTrapping: TrappingResolver, buveur: Pick<Combatant, 'traits'>, cat: Catalogue, vise?: UsageVise): number =>
   (usageDeLObjet(item, resolveTrapping, cat, vise)?.usage.dosesParUsage ?? 1)
-    * (ficheDObjetPorte(item, resolveTrapping)?.subType?.id === DROGUES_ET_POISONS ? dosesPourUnEffet(buveur, cat) : 1);
+    * (entreeDe('weaponGroups', ficheDObjetPorte(item, resolveTrapping)?.subType?.id, cat)?.doseSelonLaTaille ? dosesPourUnEffet(buveur, cat) : 1);
 
 /** Prend `n` doses de `item`, : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.150 ; ZI 47 l.147 */
 export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver, n = 1): number {

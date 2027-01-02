@@ -52,7 +52,7 @@ export function combattantDeTest(over: SurchargeDeCombattant = {}): Combatant {
 export function blessuresSurLeProfil<T extends { readonly wounds: { readonly current: number; readonly max: number } }>(fixture: T): T {
   const profil = (fixture as { characteristics?: Partial<Characteristics> }).characteristics;
   if (!profil || !CHAR_KEYS.every((k) => Number.isFinite(profil[k]))) return fixture;
-  const sansBlessures = fixture as unknown as Omit<Combatant, 'wounds'>;
+  const sansBlessures = { ...sansBlessuresDeTest(), ...fixture } as Omit<Combatant, 'wounds'>;
   return { ...fixture, wounds: blessuresPosees(sansBlessures, fixture.wounds.max, fixture.wounds.current) };
 }
 

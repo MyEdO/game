@@ -36,7 +36,7 @@ const REGLE_DU_JUGEMENT = { dressage: 'juger-le-dressage', facture: 'reperer-un-
 /** Ce que l'article `id` laisse juger ; `null` : rien. AA 68 l.5 ; LDB 60 l.42 */
 export const sujetDuJugement = (id: IdDArticle, cat: Catalogue): SujetDuJugement | null => {
   const t = ficheDeLArticle(id, cat);
-  return t ? (estFaconne(t) && regle('marche-defectueux-part', cat) ? 'facture' : null) : catalogEntryOf(id, cat)?.unit?.kind === 'bete' ? 'dressage' : null;
+  return t ? (estFaconne(t, cat) && regle('marche-defectueux-part', cat) ? 'facture' : null) : catalogEntryOf(id, cat)?.unit?.kind === 'bete' ? 'dressage' : null;
 };
 
 /** Les articles au rayon de l'échoppe `m` dont il y a quelque chose à juger. */

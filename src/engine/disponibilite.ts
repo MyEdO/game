@@ -14,8 +14,8 @@ import { memoParIdentite } from '../lib/memoParIdentite';
  *  défectueux (`estFaconne`). LDB 60 l.42 */
 export interface CatalogItem { id: string; label: string; availability: Availability | null; deRoute?: boolean; faconne?: boolean }
 interface JetDeDisponibilite { roll: number; target: number }
-/** Une ligne d'étal : l'article, sa quantité en stock et le jet de Disponibilité qui l'y a mis. */
-/** `defectueux` : l'article sain manquait, le vendeur en tient un qui porte un Défaut. LDB 60 l.42 */
+/** Une ligne d'étal : l'article, sa quantité en stock et le jet de Disponibilité qui l'y a mis ; `defectueux` : l'article sain manquait,
+ *  le vendeur en tient un qui porte un Défaut. LDB 60 l.42 */
 export interface StockLine { id: string; label: string; qty: number; test?: JetDeDisponibilite; defectueux?: true }
 /** Résultat négatif conservé avec l’article et sa Disponibilité effective au moment du jet. */
 export interface EchecDeDisponibilite extends JetDeDisponibilite { id: string; availability: TestedAvailability }

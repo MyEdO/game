@@ -7,6 +7,7 @@ import { cibleEtendueSchema } from '../valeurs/plages';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
 import { difficultySchema } from '../valeurs/difficulte';
 import { fondsDeSortsSchema } from '../valeurs/fondsDeSorts';
+import { castingNumberModSchema } from '../valeurs/incantation';
 import { sourceRefSchema } from '../valeurs/source';
 import { enumNomme, preparationSchema } from '../valeurs/enums';
 import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
@@ -154,6 +155,16 @@ export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObj
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   de: { label: 'Vent réfracté', hint: 'Absent : celui que le lieu favorise, échangé contre celui du porteur' },
 });
+/** VDM 74 l.55-56 */
+const ecritureDeRituelSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  ...cibleEtendueSchema.shape,
+  ni: castingNumberModSchema,
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  ni: { label: 'Niveau d’Incantation', hint: 'De l’Incantation qui inscrit le Rituel' },
+});
 /** VDM 74 l.23-27 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   talent: ref('talent'),
@@ -162,6 +173,7 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
   test: testFixeSchema,
   ...cibleEtendueSchema.shape,
   minutesParTest: z.number().int().positive(),
+  rituel: ecritureDeRituelSchema.optional(),
 }), 'skill', 'difficulty'), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne n’écrit l’objet' },
   outil: { label: 'Outil requis' },
@@ -169,6 +181,7 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
   test: { label: 'Test étendu' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   minutesParTest: { label: 'Durée de chaque Test, en minutes' },
+  rituel: { label: 'Écriture d’un Rituel', hint: 'Absent : aucun Rituel ne s’y lie' },
 });
 /** Les Sorts d'un grimoire dont le livre dit le fonds et le nombre, et ceux qui y sont des pièges. VDM 76 l.21, l.54, l.76 */
 export const contenuDuGrimoireSchema = nommerChamps(z.strictObject({

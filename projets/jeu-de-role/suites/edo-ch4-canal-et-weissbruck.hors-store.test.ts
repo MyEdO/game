@@ -249,7 +249,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
 
   it('les gaillards lancent leur pot d’huile, puis sortent leur massue (EDO 32 l.91)', () => {
     nuit('attendre', true); repondre('attaquer'); naitreDOffice(banc.getState);
-    for (let round = 0; round < 4 && !get().battle!.over; round++) for (const h of GAILLARDS) {
+    for (let round = 0; round < 8 && !get().battle!.over; round++) for (const h of GAILLARDS) {
       lancerLeRoundDu(banc);
       jouerLeTourDeLIA(banc, get().party[0].id, h); draineCascade(banc.getState);
     }

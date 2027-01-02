@@ -4,7 +4,7 @@
  * VDM 74 l.19-27. Et la COPIE d'un Sort dans un grimoire (`copieDeSort`), le temps passant. VDM 76 l.21, l.30-31.
  * Et le Test étendu qui ouvre un grimoire fermé, Sort par Sort ou tout entier (`fermetureDuLivre`). VDM 76 l.86-87, l.92, l.94
  */
-import { copieEnSorcier, ecritureSur, minutesDeLaCopie, refusDEcrire, refusDeCopier, sortsACopier } from '../engine/lecture';
+import { copieEnSorcier, ecritureSur, minutesDeLaCopie, refusDEcrire, refusDeCopier, sortsACopier, testDeLEcriture } from '../engine/lecture';
 import { fermetureDuLivre, litSortParSort, livreSansSerrure, sortsLisibles } from '../engine/grimoire';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { peutTenter, refusNePeutTenter, testInterdit } from '../engine/skills';
@@ -167,7 +167,7 @@ function copierLeSort(get: Get, set: Set, hero: Combatant, livre: ItemInstance, 
 
 /** Ouvre le Test étendu par lequel le porteur du support vierge `uid` y écrit le Sort `spellId`, ou le copie dans ce grimoire
  *  (`copierLeSort`), ou l'y rend lisible s'il y est encore fermé (`dechiffrerLeSort`) ; nul, il ouvre la serrure du livre.
- *  VDM 74 l.23-26 ; VDM 76 l.30-31, l.86-87, l.92, l.94 */
+ *  VDM 74 l.23-26, l.52-55 ; VDM 76 l.30-31, l.86-87, l.92, l.94 */
 function ecrireLeSort(get: Get, set: Set, uid: string, spellId: string | null, enHate: boolean): void {
   if (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid))) return;
   const { catalogue: cat, ouvrirLeTestEtendu } = get();
@@ -179,10 +179,11 @@ function ecrireLeSort(get: Get, set: Set, uid: string, spellId: string | null, e
   if (spellId === null) return;
   if (!vierge) return copierLeSort(get, set, hero, support, spellId, enHate);
   if (refuseSi(get, set, () => refusDEcrire(hero, vierge.ecriture, spellId, cat))) return;
-  const { ecrit, ecriture: { test, drCible, minutesParTest } } = vierge;
+  const { ecrit, ecriture } = vierge;
+  const { test, drCible } = garanti(testDeLEcriture(ecriture, garanti(entreeDe('spells', spellId, cat), spellId, 'Sort à écrire')), spellId, 'Test de l’écriture');
   const stake = derivedStake({ kind: 'objet', id: ecrit.id }, cat);
   ouvrirLeTestEtendu({
-    jet: jetDuPorteurSeul(hero, test, cat), label: refLabel('trappings', { id: ecrit.id, spec: spellId }, undefined, cat), drCible, minutesParRound: minutesParTest,
+    jet: jetDuPorteurSeul(hero, test, cat), label: refLabel('trappings', { id: ecrit.id, spec: spellId }, undefined, cat), drCible, minutesParRound: ecriture.minutesParTest,
     outcome: { kind: 'ecritureDeParchemin', meta: { heroId: hero.id, uid, spellId, ecrit: ecrit.id } },
     ...(stake ? { stake } : {}),
   });

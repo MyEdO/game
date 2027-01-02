@@ -74,7 +74,8 @@ export const TABLES = {
     },
     retardDuCoup: (get, set, step) => {
       const du = garanti(step.meta?.retardDuCoup, step.id, 'coup dont le retard se règle');
-      return confierLaSuiteDeLEtape(set, step, resoudreLeCoup(get, set, { ...du.pa, retard: Number(step.chosen ?? 0) }, du.victimeId));
+      const coup = resoudreLeCoup(get, set, { ...du.pa, retard: Number(step.chosen ?? 0) }, du.victimeId);
+      return confierLaSuiteDeLEtape(set, step, coup);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

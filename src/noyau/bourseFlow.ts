@@ -166,11 +166,11 @@ export function partsDeLaVente(s: EtatDesRangs & Pick<Jeu, 'partsReglees'>, mont
   if (!regles.length) return proposees;
   const pot = duPot.reduce((n, h) => n + toBrass(proposees[h.id]!), 0);
   let reste = pot;
-  const fixees = Object.fromEntries(regles.map((id) => {
+  const fixees = tableTotale(regles, (id) => {
     const part = Math.min(Math.round((pot * reglees[id]!) / 100), reste);
     reste -= part;
-    return [id, part];
-  }));
+    return part;
+  });
   const libres = duPot.filter((h) => !regles.includes(h.id));
   const ancien = regles.reduce((_, id) => id);
   const auReste = libres.length ? perHead(libres, fromBrass(reste)) : { [ancien]: fromBrass(fixees[ancien]! + reste) };

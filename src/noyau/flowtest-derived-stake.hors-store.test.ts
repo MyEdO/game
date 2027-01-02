@@ -161,8 +161,11 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     .flatMap((ty) => [ty, ...(ty.variants ?? [])]).flatMap((t) => [t.effects, t.testDesDegats].flatMap((f) => [...noeudsTestDe(f), ...(f ? testsArmesPar(f) : [])]))
     .map((n) => ({ entryId: 'souffle', stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: 'souffle' }).stake })),
   // `flow` de l'offre d'un phénomène arcanique : la prise enjeue chacun de ses Tests au PHÉNOMÈNE (`avecLePorteurDeLOffre`). HEPG 44 l.195
-  'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => (p.offres ?? []).flatMap((o) =>
-    noeudsTestDe(avecLePorteurDeLOffre(o.flow, { kind: 'phenomene', id: p.id }, catalogueNaval)).map((n) => ({ entryId: p.id, stake: n.test.stake })))),
+  // `effects` d'un phénomène : la source des effets est le phénomène (`clockHooks.ts`). VDM 92 l.17
+  'arcane-phenomena.json': () => catalogueNaval['arcane-phenomena.json'].phenomena.flatMap((p) => [
+    ...(p.offres ?? []).flatMap((o) => noeudsTestDe(avecLePorteurDeLOffre(o.flow, { kind: 'phenomene', id: p.id }, catalogueNaval)).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+    ...(p.effects ?? []).flatMap((e) => noeudsTestDe(e.flow as Flow)).map((n) => ({ entryId: p.id, stake: withDerivedStake(n.test, { kind: 'phenomene', id: p.id }).stake })),
+  ]),
   // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
   // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 29 l.205-211
   'mass-battle.json': () => massBattleHazards.flatMap((h) => [

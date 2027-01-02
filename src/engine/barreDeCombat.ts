@@ -23,3 +23,20 @@ export interface DispositionConsole {
   rangs: Partial<Record<RangRapide, EntreeBarre | null>>;
   connues: string[];
 }
+
+/** Le préfixe de clé (`EntreeBarre.cle`) d'un sort. */
+export const CLE_DE_SORT = 'sort-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'un modèle d'objet. */
+export const CLE_D_OBJET = 'q-objet-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'un modèle de parchemin. */
+export const CLE_DE_PARCHEMIN = 'q-parchemin-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'une Compétence. */
+export const CLE_DE_COMPETENCE = 'avantage-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'une Compétence de défense. */
+export const CLE_DE_DEFENSE = 'defense-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'une attaque de trait. */
+export const CLE_D_ATTAQUE = 'attaque-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'une manœuvre sur soi. */
+export const CLE_DE_MANOEUVRE = 'soi-';
+/** Le préfixe de clé (`EntreeBarre.cle`) d'un geste offert. */
+export const CLE_DE_GESTE = 'geste-';

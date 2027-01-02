@@ -308,7 +308,7 @@ export const APPLIERS_DU_DUEL = {
       return { applique };
     }
     const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(intentionId === undefined ? {} : { intentionId }) };
-    if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, undefined, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
+    if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, sort.rituel, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
     return { applique };
   },
   // La manœuvre au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé. LDB 85 l.290, l.318 ; CRB 115 l.374
