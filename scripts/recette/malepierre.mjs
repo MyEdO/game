@@ -382,8 +382,8 @@ const sansErreur = (erreurs) => assert.deepEqual(erreurs.filter((e) => !e.endsWi
 
 /** La page de `nom` au relay local `relay`, à la cadence de combat `cadence`, son navigateur gardant `garde` d'un soir précédent, et ses
  *  gestes. */
-async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densite = 1 }) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, echecs: erreurs, densite, avant: async (contexte) => { await tirerSous(contexte, nom.length * 7919); await brancherLeRelay(contexte, relay.url); await taireLesSons(contexte) } }, [1280, 720], { 'wfrp4.prefs': '{"tutoriel":false}', ...garde }, '.gs-au-menu')
+async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {} }) {
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, echecs: erreurs, avant: async (contexte) => { await tirerSous(contexte, nom.length * 7919); await brancherLeRelay(contexte, relay.url); await taireLesSons(contexte) } }, [1280, 720], { 'wfrp4.prefs': '{"tutoriel":false}', ...garde }, '.gs-au-menu')
   // Un joueur attend la bataille entière d'un autre.
   page.setDefaultTimeout(600_000)
   const clic = async (selecteur) => {
@@ -510,7 +510,7 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   const n = tour.cle === cle ? tour.n + 1 : 0
   const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
   const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
-  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe)[data-jeu]')].map(ou)
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe, .gisant, .sorti)[data-jeu]')].map(ou)
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
@@ -648,9 +648,9 @@ async function melee() {
   const relay = await leRelayLocal()
   const erreurs = []
   const joueurs = [
-    await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }),
-    await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 }),
-    await ouvrirLeJoueur('Carl', relay, erreurs, { cadence: 'rapide', densite: 2 }),
+    await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto' }),
+    await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide' }),
+    await ouvrirLeJoueur('Carl', relay, erreurs, { cadence: 'rapide' }),
   ]
   const [marc, anna, carl] = joueurs
   try {
