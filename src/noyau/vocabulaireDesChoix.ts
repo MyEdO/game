@@ -18,7 +18,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { libelleDuChoix, libelleDuLitteral } from './libelles';
-import type { Reglage, ValeurDuReglage } from './reglages';
+import type { ReglageAJuger, ValeurAJuger, ValeurDuReglage } from './reglages';
 import { constatDeLaRelache, refusDeChoixDePaie, semainesDuConseil } from './conseilDeBord';
 import { seuilDeDesertion } from './shipCrew';
 import { activityById, craftCatalog, porteUnSort } from '../engine/activities';
@@ -59,27 +59,27 @@ import { fermeALaFaction } from '../engine/flowCore';
 
 /** Le réglage de l'axe `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : ses valeurs `valeurs`,
  *  chacune avec la raison qui la ferme, et sa valeur `courant`. */
-export function reglage<F extends FenetreAChoix>(fenetre: F, axe: AxeDe<F>, valeurs: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => readonly ValeurDuReglage[], courant: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => ValeurDuReglage['valeur'] = () => null) {
-  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => ({
+export function reglage<F extends FenetreAChoix>(fenetre: F, axe: AxeDe<F>, valeurs: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => readonly ValeurAJuger[], courant: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => ValeurDuReglage['valeur'] = () => null) {
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ReglageAJuger => ({
   geste: { verbe: VERBE_DE_CHOIX, fenetre, axe: axe as AxeDuChoix },
   libelle: libelleDuChoix(fenetre, axe),
   courant: courant(s, pid, cat),
-  valeurs: [...valeurs(s, pid, cat)],
+  valeurs: valeurs(s, pid, cat),
   bornes: null,
   note: null,
 });
 }
 
 /** Le réglage `lire`, dont la saisie nomme la valeur attendue par la clé `cle` plutôt que par le geste qui la prend. */
-export function nommeSaValeur(cle: MsgKey, lire: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => Reglage) {
-  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => ({ ...lire(s, pid, cat), libelle: t(cle) });
+export function nommeSaValeur(cle: MsgKey, lire: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => ReglageAJuger) {
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ReglageAJuger => ({ ...lire(s, pid, cat), libelle: t(cle) });
 }
 
 /** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
  *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée,
  *  fermé : seule une rangée le borne. */
 export function quantite<F extends FenetreAChoix>(fenetre: F, axe: AxeDe<F>, bornes: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => { min: number; max: number } | null, courant: (s: Jeu, pid: IdDeHeros, cat: Catalogue) => number) {
-  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ReglageAJuger => {
   const base = { geste: { verbe: VERBE_DE_CHOIX, fenetre, axe: axe as AxeDuChoix }, libelle: libelleDuChoix(fenetre, axe), note: null };
   if (pid === undefined) return { ...base, courant: null, valeurs: [], bornes: null };
   const b = bornes(s, pid, cat);
@@ -94,6 +94,10 @@ export const PARAMETRE_DE_RANGEE = 'pid';
 
 /** Une valeur ouverte, nommée `libelle`, que ferme `refus` (`null` : ouverte). */
 export const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: RaisonDuRefus | null = null): ValeurDuReglage => ({ valeur, libelle, refus });
+/** Une valeur nommée `libelle`, que ferme ce que rendra `refus`. */
+export const aJuger = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: () => RaisonDuRefus | null): ValeurAJuger => ({ valeur, libelle, refus });
+/** La valeur `v`, son refus jugé. */
+export const jugee = (v: ValeurAJuger): ValeurDuReglage => ({ ...v, refus: typeof v.refus === 'function' ? v.refus() : v.refus });
 /** Oui, puis non, tant que `ouvert` (sur le héros `pid` d'un choix de rangée) ; chacune fermée par la raison de `refus`. */
 export function ouiNon(ouvert: (s: Jeu, pid: IdDeHeros | undefined) => boolean, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RaisonDuRefus | null = () => null) {
   return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
@@ -267,13 +271,13 @@ export interface CibleDeLaComposition<T> {
 /** Les valeurs du choix `axe` de la cible `c`, au héros `pid` qui compose l'Activité qu'elle vise, chacune fermée par son
  *  refus (`refusDeLaValeur`). */
 export function valeursDeLaCible<T>(axe: AxeDuBrouillon, c: CibleDeLaComposition<T>) {
-  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] => {
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurAJuger[] => {
   const lu = composee(s, pid, c.lue, cat);
   if (!lu) return [];
   const etat = { ...s, catalogue: cat };
   return c.liste(lu.h, lu.def, s, lu.c, cat).map((x) => {
     const valeur = c.valeur(x);
-    return ouverte(valeur, c.libelle(x, cat, s), refusDeLaValeur(etat, lu.h.id, lu.c, axe, valeur));
+    return aJuger(valeur, c.libelle(x, cat, s), () => refusDeLaValeur(etat, lu.h.id, lu.c, axe, valeur));
   });
 };
 }
