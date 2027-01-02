@@ -35,6 +35,8 @@ import {
   tirer,
   repondre,
 } from './figurants';
+import { mimer } from './gestesDesActions';
+import { CRENEAU_MS } from './tempsDesEffets';
 import { poserLEtat } from './gestesDesPions';
 import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
@@ -590,6 +592,27 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(gueuleDe(vers)).toEqual([x, y]);
     expect(100 + echelleCible * x).toBeCloseTo(contact[0]);
     expect(8 + echelleCible * y).toBeCloseTo(contact[1]);
+  });
+
+  it('Viser épaule l’arquebuse vers le cœur, la tient sans recul puis la ramène en garde', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(figurineDe('arme', { creature: { id: 'humain' }, inventaire: { arquebuse: true } } as Parameters<typeof figurineDe>[1]), 1);
+    const cible = document.createElement('div');
+    Object.assign(el.dataset, { px: '100', py: '100' });
+    Object.assign(cible.dataset, { px: '0', py: '94' });
+    el.style.setProperty('--s', '0.5');
+    cible.style.setProperty('--haut', '110');
+    const t0 = 120, milieu = t0 + CRENEAU_MS / 2;
+    expect(mimer({ quoi: 'geste', de: 'a', vers: 'b', entite: { kind: 'action', id: 'visee' }, couleur: '#fff', rendu: null, cause: null }, el, cible, null, t0, 1)).toBeNull();
+    expect(horloges).toHaveLength(1);
+    const arme = (ms: number) => { horloges[0].currentTime = ms; return leLongDeLArme(el); };
+    const [[, garde]] = arme(t0), [[x, y], , , , [X, Y]] = arme(milieu);
+    expect(X).toBeLessThan(x);
+    expect(y).toBeLessThan(garde - 8);
+    expect(Y + (-200 - X) * (Y - y) / (X - x)).toBeCloseTo(-108, 0);
+    const [u, v] = arme(milieu + 50)[4];
+    expect(Math.hypot(u - X, v - Y)).toBeLessThan(2);
+    expect(Math.abs(arme(t0 + CRENEAU_MS)[0][1] - garde)).toBeLessThan(3);
   });
 
   it('le sort part de la main tendue vers la cible, même à la verticale, sans emporter le boulet ni l’échec', () => {

@@ -125,7 +125,7 @@ interface Figurant {
   /** Ce qui le tient : la peur, ou son courage brisé. */
   emoi: keyof typeof EMOIS | null;
   /** Son dernier tir, l'instant où il part, et de combien sa cible est au-dessus de l'horizon, en radians. */
-  tir: readonly [nom: NomDeTir, ms: number, pente: number] | null;
+  tir: readonly [nom: NomDeTir, ms: number, pente: number, demiVisee?: number] | null;
   /** Vrai tant que l'écran n'a pas montré le choc de ce coup : son arme s'y arrête. */
   attend: boolean;
   /** L'instant que montre sa toile. */
@@ -546,8 +546,10 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
     return { place, allure: face };
   }
   const jeu = jeuDe(f);
+  const depuis = f.tir ? ms - f.tir[1] : 0;
+  const auTir = f.tir?.[3] ? -Math.max(1, Math.abs(depuis) * AVANT_LE_TIR_MS / f.tir[3]) : depuis;
   const { x, allure } = jouer(corps, ms, jeu, {
-    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne && !deProfil ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
+    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne && !deProfil ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], auTir) : { objet: 'arme' as const } : {}),
     plusBas: -f.prise[0] * adoucie(fenetre(ms, f.prise[2], f.prise[1] - 160)) * (1 - adoucie(fenetre(ms, f.prise[1] + 60, f.prise[1] + 340))), aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
   });
   const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
@@ -576,7 +578,7 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
     place.x += dx * avance;
     place.y += dy * avance - Math.min(14, 0.22 * Math.hypot(dx, dy)) * leve;
   }
-  return { place, allure: f.tir ? viser(corps, allure, f.tir[0], ms - f.tir[1], f.tir[2]) : allure };
+  return { place, allure: f.tir ? viser(corps, allure, f.tir[0], auTir, f.tir[2]) : allure };
 }
 
 const SILLAGE = '#fff4d6';
@@ -959,6 +961,34 @@ function tirDe({ corps, deux }: Figurant, projectile: NomDeProjectile | null): N
   const nom = projectile ? TIR_DE[projectile] : 'sort';
   return nom === 'arc' && !arme?.corde ? 'fronde' : (nom === 'epaule' || nom === 'arbalete') && !(arme?.crosse && deux) ? 'poing' : nom;
 }
+function ajusterLeCanon(f: Figurant, cible: Point): Point {
+  const [nom, instant, , demiVisee] = f.tir!, { place, allure } = enScene(f, instant);
+  const { pente, bouche } = pointerLeCanon(f.corps, { ...place, x: place.x - PIED[0], y: place.y - PIED[1] }, allure, nom, cible);
+  f.tir = [nom, instant, pente, demiVisee];
+  return bouche;
+}
+
+/** L'amorce d'un tir, à rebours une fois la cible en joue. */
+export function mettreEnJoue(el: HTMLElement, cible: Point | null, t0: number, vitesse: number, duree: number): void {
+  const f = figurants.get(el);
+  if (!f?.arme || !f.corps.bras || f.couche || mouvementReduit()) return;
+  const { arme, pieces } = f.corps;
+  const nom = arme?.corde ? 'arc' : arme?.crosse ? 'epaule' : pieces.some((q) => q.nom === 'arme-droite' && q.traces.some((t) => t.arme === 'canon')) ? 'poing' : null;
+  if (!nom) return;
+  const [dx, dy] = cible ?? [0, 0], sens = Math.abs(dx) < 1 ? tourneVers(f) : dx < 0 ? -1 : 1;
+  const demi = duree / 2, milieu = t0 + demi, fin = t0 + duree, debut = depart(f, fin, vitesse);
+  tourner(f, sens, debut + t0 + VOLTE_MS);
+  const levee = tir(nom, 0, { x: 0, sens, echelle: 1 }).filter(([t]) => t <= 0);
+  const geste = [...levee, ...levee.slice(0, -1).reverse().map(([t, ...pose]): Temps => [-t, ...pose])];
+  ajouter(f, geste.map(([t, ...pose]): Temps => [milieu + t * demi / AVANT_LE_TIR_MS, ...pose]), fin, vitesse);
+  f.tir = [nom, debut + milieu, 0, demi];
+  if (!cible) return;
+  if (nom === 'arc') {
+    const { place, allure } = enScene(f, debut + milieu), [x, y] = mainEnScene(f.corps, place, allure, 0);
+    f.tir = [nom, debut + milieu, Math.atan2(y - PIED[1] - dy, Math.abs(dx - x + PIED[0])), demi];
+  } else ajusterLeCanon(f, cible);
+}
+
 /** Le temps que prend le pion `el`, si le studio le joue, avant que parte ce qu'il envoie. */
 export const avantLeTir = (el: HTMLElement | null): number => (estJoue(el) ? AVANT_LE_TIR_MS : 0);
 /** Le pion `el` envoie à `part` millisecondes `projectile`, ou un sort, vers qui se tient à `[dx, dy]` de son pied ; rend la bouche du canon, la gueule qui souffle ou la main qui lâche la flèche ou projette le sort, depuis son pied, aux unités de la figurine. */
@@ -977,12 +1007,7 @@ export function tirer(el: HTMLElement, projectile: NomDeProjectile | null, [dx, 
   }
   ajouter(f, jeu, fin, vitesse);
   if (!f.corps.bras) return nom === 'souffle' ? gueuleA(f, t0 + part) : null;
-  if (poudre) {
-    const { place, allure } = enScene(f, t0 + part);
-    const { pente, bouche } = pointerLeCanon(f.corps, { ...place, x: place.x - PIED[0], y: place.y - PIED[1] }, allure, nom, [dx, dy]);
-    f.tir = [nom, t0 + part, pente];
-    return bouche;
-  }
+  if (poudre) return ajusterLeCanon(f, [dx, dy]);
   if (nom !== 'arc' && nom !== 'echec' && (nom !== 'sort' || projectile === 'boulet')) return null;
   const { place, allure } = enScene(f, t0 + part), [x, y] = mainEnScene(f.corps, place, allure, 0);
   return [x - PIED[0], y - PIED[1]];
