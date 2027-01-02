@@ -35,7 +35,7 @@ import type {
   SeuilVerdict,
   CascadeDeResult,
 } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta, DepenseCommune } from './pendings/etape';
 import type { IncantationDue } from './pendings/incantation';
 import type { RevealEntry, PendingDeviation, PendingCritSeverity, SeveriteAReposer } from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
@@ -1344,8 +1344,9 @@ export interface ChoiceSpec {
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
-   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte. */
-  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte ;
+   *  `commune` = ce que le groupe en paiera. */
+  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus; commune?: DepenseCommune }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */

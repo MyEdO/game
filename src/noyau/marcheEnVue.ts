@@ -33,8 +33,7 @@ import {
   type FormuleDeMarche,
   type VariationDeLAchat,
 } from './cargaison';
-import { partsDeLaDepense, porteursDeLaCotisation, bourseDeLaCotisation } from './bourseFlow';
-import type { MotifDeDepense } from '../engine/trainDeVie';
+import { partsDeLaDepense, partsDeLaVente, porteursDeLaCotisation, bourseDeLaCotisation, type MotifDePartage } from './bourseFlow';
 import { refusDeChercherLaContrebande, refusDEvaluerLeVin } from './landMarketFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -63,11 +62,11 @@ export interface OffreEnVue {
 export interface TransfertEnVue extends GesteFermable { vers: PorteurEnVue[]; enc: number; max: number }
 
 /** Un lot de vrac : son uid, l'id de sa cargaison, son nom, ce qui le rend illicite ici (`null` : licite) et si ses papiers le
- *  couvrent (`enRegle`), ce que son porteur, s'il est illicite, a d'illicite et de licite et si ceci cache cela (`couverture`), son Enc, son prix de base par Enc et en tout, sa vente, son bradage,
+ *  couvrent (`enRegle`), ce que son porteur, s'il est illicite, a d'illicite et de licite et si ceci cache cela (`couverture`), son Enc, son prix de base par Enc et en tout, sa vente, ce qu'en reçoit chaque héros, son bradage,
  *  son transfert. */
-export interface LotEnVue { uid: string; cargo: string; nom: string; nature: string | null; enRegle: boolean; couverture: { illicite: number; licite: number; cachee: boolean } | null; icone?: IconId; enc: number; prixParEnc: Money; prixDeBase: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
+export interface LotEnVue { uid: string; cargo: string; nom: string; nature: string | null; enRegle: boolean; couverture: { illicite: number; licite: number; cachee: boolean } | null; icone?: IconId; enc: number; prixParEnc: Money; prixDeBase: Money; devis: (DevisDeVente & { parts: PartDuGroupe[] }) | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
 
-/** La part d'un héros du groupe à une dépense, et ce que tient sa bourse. */
+/** La part d'un héros du groupe dans une dépense ou une vente commune, et ce que tient sa bourse. */
 export interface PartDuGroupe { heros: string; nom: string; part: Money; bourse: Money }
 
 /** Ce que paie un achat : son prix de base, chaque variation et ce qu'elle y ajoute, la part de chaque héros du groupe et ce
@@ -103,10 +102,11 @@ export interface MarcheEnVue {
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });
 
-/** Ce que chaque héros du groupe paie de `montant` pour la dépense `depense`, et ce que tient sa bourse (`partsDeLaDepense`). */
-export function partsDuGroupe(s: Jeu, montant: Money, depense: MotifDeDepense): PartDuGroupe[] {
-  const porteurs = porteursDeLaCotisation(s), debits = partsDeLaDepense(s, porteurs, montant, depense);
-  return porteurs.map((h) => ({ heros: h.id, nom: nomDe(h), part: debits[h.id] ?? fromBrass(0), bourse: bourseOf(h) }));
+/** Ce que chaque héros du groupe paie de `montant` pour la dépense `depense` (`partsDeLaDepense`), ou en reçoit de la vente (`partsDeLaVente`), et ce
+ *  que tient sa bourse. */
+export function partsDuGroupe(s: Jeu, montant: Money, depense: MotifDePartage): PartDuGroupe[] {
+  const porteurs = porteursDeLaCotisation(s), parts = depense === 'vente' ? partsDeLaVente(s, montant) : partsDeLaDepense(s, porteurs, montant, depense);
+  return porteurs.map((h) => ({ heros: h.id, nom: nomDe(h), part: parts[h.id] ?? fromBrass(0), bourse: bourseOf(h) }));
 }
 
 /** Le compte de l'achat que le marché `formule` compose, `null` sans lui. */
@@ -212,10 +212,11 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
         const couverture = couvertureDe(c.cargo, natureDuLot);
         const vente = formule.refusDuPorteur(s, c.id);
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
+        const devis = vente ? null : formule.devisDeVente(s, l, cat);
         return {
           uid: l.uid, cargo: l.cargoId, nom: nomDeLaCargaison(l.cargoId, cat), nature: nature(natureAuLieu(l, trafic, cat)),
           enRegle: natureAuLieu(l, trafic, cat) !== undefined && !illicite, couverture: illicite ? { ...couverture, cachee: estCouverte(couverture) } : null, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
-          devis: vente ? null : formule.devisDeVente(s, l, cat),
+          devis: devis && { ...devis, parts: partsDuGroupe(vueDuMarche(s), devis.estimation, 'vente') },
           vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l, cat) },
           brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l, cat) },
           deplacer: {

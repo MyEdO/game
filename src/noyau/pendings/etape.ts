@@ -6,7 +6,8 @@ import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
 import type { PairedSense } from '../../engine/ops/contexte';
 import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, Main, LigneDeDR } from '../../engine/types';
-import type { Status } from '../../engine/money';
+import type { Money, Status } from '../../engine/money';
+import type { MotifDeDepense } from '../../engine/trainDeVie';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
@@ -58,7 +59,16 @@ import type {
   Suite,
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
-import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity, SeveriteAReposer } from './critique';
+import type {
+  CorruptionDue,
+  CoupALocaliser,
+  CritiqueSansTouche,
+  IllusionDeCritique,
+  RevealEntry,
+  PendingDeviation,
+  PendingCritSeverity,
+  SeveriteAReposer,
+} from './critique';
 import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
@@ -69,6 +79,9 @@ import type { CampDeLaRencontre } from '../../engine/relations';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { BranchesPartielles, CandidatDuTest } from './test';
+
+/** Ce que le groupe paiera à parts réglables (`reglerLaPart`) au motif `depense`. MyEdO/game#3004 */
+export interface DepenseCommune { depense: MotifDeDepense; montant: Money }
 
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
@@ -948,8 +961,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « choix » : options présentées au joueur (l'option retenue pilote la conséquence). Leur
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
-   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte. */
-  options?: { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte ;
+   *  `commune` = ce que le groupe en paiera. */
+  options?: { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus; commune?: DepenseCommune }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

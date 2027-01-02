@@ -1,4 +1,4 @@
-/** Ce que chaque héros paie d'une marchandise, aux zones du commerce. MyEdO/game#3004 */
+/** Ce que chaque héros paie d'une marchandise, ou reçoit d'un lot vendu, aux zones du commerce. MyEdO/game#3004 */
 import { afterEach, expect, it } from 'vitest';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -73,4 +73,15 @@ it('hors des bourses ou sous le Marchandage, la part ne se règle pas ; seul, un
   lesDesA(10, 100, () => acheterAuMarche(marchande.getState, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10));
   marchander(marchande.getState);
   expect(regles(marchande)).toEqual([null, null]);
+});
+
+it('un lot à vendre montre ce que chacun reçoit, réglé au-delà de sa bourse, sans le total qui s’afficherait sur « Brader »', () => {
+  const { getState, zones, heros: [a, b] } = ouvrir(2);
+  const lots = () => zones()!['commerce.services']![0].elements.flatMap((e) => (e.type === 'entite' ? e.elements : [])).filter((e): e is Entite => e.type === 'entite' && e.id === 'lot/lot-2');
+  const page = () => lots()[0].page!.elements;
+  const parts = () => page().filter((e) => e.id.startsWith('part/')).map((e) => (e.type === 'curseur' ? [e.id, ...e.arguments, e.valeur, e.min, e.max] : [e.id]));
+  expect(parts()).toEqual([[`part/${a.id}`, 'vente', a.id, 50, 0, 100], [`part/${b.id}`, 'vente', b.id, 50, 0, 100]]);
+  expect(page().some((e) => e.type === 'ligne' && e.id === 'parts')).toBe(true);
+  getState().reglerLaPart('vente', b.id, 100);
+  expect(parts().map((p) => p[3])).toEqual([0, 100]);
 });

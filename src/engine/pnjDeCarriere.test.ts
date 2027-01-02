@@ -302,6 +302,18 @@ describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux 
   it('le Tueur de Niveau 1 porte sa mention « Honte »', () => {
     expect(porte({ carrieres: { tueur: 1 } }).mentions).toEqual([{ nature: 'intangible', label: 'Honte', nombre: 1 }]);
   });
+  // EDO 79 l.15 ; MyEdO/game#3004
+  it('les bêtes et les véhicules de chaque Niveau atteint se répertorient, à leur nom imprimé et à leur nombre, sans devenir des objets', () => {
+    const dotees = (niveau: number) => levelsForCareer('colporteur', cat).filter((l) => l.niveau <= niveau).flatMap((l) => l.trappings).filter((r) => 'type' in r);
+    for (const niveau of [1, 2, 4]) {
+      const c = porte({ carrieres: { colporteur: niveau } });
+      const portees = (c.mentions ?? []).filter((m) => m.nature === 'bete' || m.nature === 'vehicule');
+      expect(portees.map((m) => m.nature), String(niveau)).toEqual(dotees(niveau).map((r) => ('type' in r && r.type === 'creature' ? 'bete' : 'vehicule')));
+      expect(portees.every((m) => m.label.length > 0 && m.nombre === 1)).toBe(true);
+    }
+    const flotte = porte({ carrieres: { 'patrouilleur-fluvial': 4 } }).mentions!.find((m) => m.nature === 'vehicule')!;
+    expect([flotte.label, flotte.nombre >= 1 && flotte.nombre <= 10]).toEqual(['Bateaux de patrouille', true]);
+  });
 });
 
 describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur tient (#4831)', () => {

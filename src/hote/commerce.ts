@@ -140,7 +140,8 @@ function achatEnComposition(etat: Partie, cle: FenetreDuMarche, m: MarcheEnVue, 
 }
 
 /** Le lot `l` du porteur `p`, et ses voies à sa page : le vendre, le brader, le déplacer. */
-function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
+function lot(etat: Partie, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
+  const cat = catalogueDu(etat);
   const { devis } = l;
   const [premier] = l.deplacer.vers;
   const base = formatMoney(l.prixDeBase);
@@ -161,6 +162,7 @@ function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
     ...(devis ? [puce('mise', t('ecran.commerce.mise'), formatMoney(devis.estimation))] : []),
     ...(devis?.taxePct ? [puce('taxe', t('ecran.marche.taxe'), t('codex.fiche.pourcentage', { pct: devis.taxePct }))] : []),
     choix('voies', t('ecran.commerce.leLot'), voies),
+    ...(devis ? [ligne('parts', t('ecran.commerce.chacunRecoit')), ...partsDeBourse(etat, 'vente', devis.estimation, l.vendre.refus !== null && l.brader.refus !== null, devis.parts).slice(0, -1)] : []),
   ], t(NOTE_DU_LOT[cle])) };
 }
 
@@ -177,7 +179,7 @@ function negoce(etat: Partie, cle: FenetreDuMarche, m: MarcheEnVue, compose: Mar
   return {
     elements: [...m.offres.map((o) => offre(etat, cle, m, o, reglages)), ...milieu(cat, m), ...porteurs.map((p) => avecIcone(entite(`porteur/${p.id}`, p.nom, [
       ligne('sous', t(cle === 'port' && m.porteurs.includes(p) ? 'ecran.commerce.navireDuGroupe' : 'ecran.commerce.porteurDuGroupe')),
-      charge(p, compose?.porteur === p.id ? compose.enc : 0), ...(charges.get(p.id)?.lots ?? []).map((l) => lot(cat, cle, p, l)),
+      charge(p, compose?.porteur === p.id ? compose.enc : 0), ...(charges.get(p.id)?.lots ?? []).map((l) => lot(etat, cle, p, l)),
     ]), p.icone ?? ICONE_DU_PORTEUR))],
     page: page(m.lieu, t('ecran.commerce.chargement'), t('ecran.marche.lieu'), [
       puceDeBourse(m.bourse),

@@ -51,7 +51,7 @@ import type {
   LieuDuPlan,
   FicheDuPorteur,
   Money,
-  MotifDeDepense,
+  MotifDePartage,
   PageDeCreation,
   PlanMisEnPage,
   RouteDuPlan,
@@ -646,14 +646,15 @@ export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce 
 export const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
   ({ type: 'curseur', id, ton: 'neutre', libelle, valeur, min, max, pas: 1, verbe: jeu.type, arguments: jeu.args, refus: null, ...plus });
 
-/** Les bourses du groupe dans la dépense commune `depense` de `montant` (`partsDuGroupe`) et leur total : entre plusieurs, la part d'un héros
- *  que tient le siège qui regarde se règle (`reglerLaPart`), sauf étape `fermee`. MyEdO/game#3004 */
-export function partsDeBourse(etat: Parameters<typeof partsDuGroupe>[0], depense: MotifDeDepense, montant: Money, fermee = false, lignes = partsDuGroupe(etat, montant, depense)): (Puce | Curseur)[] {
-  const total = toBrass(montant), parTete = total / lignes.length;
+/** Les bourses du groupe dans la dépense ou la vente commune `depense` de `montant` (`partsDuGroupe`) et leur total : entre plusieurs, la part d'un
+ *  héros que tient le siège qui regarde se règle (`reglerLaPart`), sauf étape `fermee`. MyEdO/game#3004 */
+export function partsDeBourse(etat: Parameters<typeof partsDuGroupe>[0], depense: MotifDePartage, montant: Money, fermee = false, lignes = partsDuGroupe(etat, montant, depense)): (Puce | Curseur)[] {
+  const total = toBrass(montant), parTete = total / lignes.length, pot = lignes.reduce((n, p) => n + toBrass(p.part), 0);
   const pas = [PA_PER_CO, PA_PER_SC].find((n) => parTete >= n) ?? 1;
   return [...lignes.map((p): Puce | Curseur => {
     const id = `part/${p.heros}`, jeu = { type: NOM_DE_VERBE.reglerLaPart, args: [depense, p.heros] };
     if (fermee || lignes.length < 2 || refusDuSiege(etat, jeu)) return puce(id, p.nom, formatMoney(p.part), formatMoney(p.bourse));
+    if (depense === 'vente') return curseur(id, p.nom, [Math.round((100 * toBrass(p.part)) / (pot || 1)), 0, 100], jeu, { pas: 5, texte: formatMoney(p.part), aide: formatMoney(p.bourse) });
     return curseur(id, p.nom, [toBrass(p.part), 0, Math.min(toBrass(p.bourse), total)], jeu, { pas, texte: formatMoney(p.part), aide: formatMoney(p.bourse) });
   }), puce('part/total', t('ecran.commerce.total'), formatMoney(montant))];
 }

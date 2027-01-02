@@ -15,6 +15,7 @@ import {
   porteurEnVue,
   humanizeLevee,
   opRow,
+  toBrass,
 } from '../../noyau/index';
 import type { Catalogue, EtapeDeConvalescence, FaitApplique, EntreeDuJournal, Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -33,9 +34,18 @@ import {
   texteDesQualites,
   tonDeLEntree,
 } from '../journal';
-import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
+import { ligne, partsDeBourse, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
+
+/** Ce que chaque héros paiera de l'option retenue au choix en cours, à défaut de la plus chère des options ouvertes. MyEdO/game#3004 */
+export function partsDuChoix(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
+  const pc = etat.pendingCascade, e = pc?.participants[pc.cursor];
+  if (cle !== 'cascade' || !e?.options) return [];
+  const [commune] = e.options.filter((o) => !o.refus && (e.chosen === undefined || o.key === e.chosen)).flatMap((o) => o.commune ?? [])
+    .sort((a, b) => toBrass(b.montant) - toBrass(a.montant));
+  return commune ? [ligne('commune', t('ecran.etape.chacunPaie')), ...partsDeBourse(etat, commune.depense, commune.montant)] : [];
+}
 
 /** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter. LDB 19 l.29-58 */
 export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {

@@ -58,7 +58,7 @@ import {
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, PA_PER_CO, auSou, enCo, priceToMoney, type Money } from '../engine/money';
 import {
-  payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, partsDeLaDepense, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
+  payFromGroup, encaisserLaVente, conditionCtxDe, refusDuMontant, partsDeLaDepense, faitsDuMouvement, partsDeLaVente,
   porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
@@ -469,7 +469,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, taxePct, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = partsDuGain(s, prix);
+  const credits = partsDeLaVente(s, prix);
   const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, navire, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -486,7 +486,7 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
   const { navire, lot } = d;
   const cale = navire.cargo ?? [];
   const cargo = v.sellEnc >= lot.enc ? cale.filter((l) => l.uid !== v.lotId) : cale.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix, d.credits);
+  encaisserLaVente(get, set, d.prix, d.credits);
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   return d.applique;
 }
@@ -693,7 +693,8 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const pct = garanti(termes.pct, lot.cargoId, 'pourcentage de bradage');
   const prix = prixBradeAuPort(lot, pct, termes.facteur);
   const cargo = (navire.cargo ?? []).filter((l) => l.uid !== lotId);
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
+  const credits = partsDeLaVente(get(), prix);
+  encaisserLaVente(get, set, prix, credits);
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
   log(get, set, [

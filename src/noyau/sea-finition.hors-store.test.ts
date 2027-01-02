@@ -327,6 +327,20 @@ describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
     expect(get().journal.filter((e) => e.sorte === 'fait')).toEqual([argent(a, -mises[0]), argent(b, -mises[1]), argent(a, rendus[0]), argent(b, rendus[1])]);
     expect(get().party.map((h) => toBrass(bourseOf(h)))).toEqual(mises.map((m, i) => 6 * PA_PER_CO - m + rendus[i]));
   });
+
+  it('Commerce d’opportunité : deux mises de la semaine suivent la même part réglée, close avec la semaine (MDG 80 l.13)', () => {
+    const [a, b] = get().party;
+    set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
+    for (const h of [a, b]) fund(h.id, { gold: 20, silver: 0, brass: 0 });
+    get().reglerLaPart('commerce', a.id, 18 * PA_PER_CO);
+    jouerLaSemaine(get, { [a.id]: { activityId: 'commerce-opportunite', investGold: 10 }, [b.id]: { activityId: 'commerce-opportunite', investGold: 10 } });
+    const reste = () => get().party.map((h) => toBrass(bourseOf(h)) / PA_PER_CO);
+    expect(reste()).toEqual([10, 20]);
+    for (const dr of [1, 1, 1]) jouerLeRound(banc, dr);
+    expect(reste()).toEqual([2, 18]);
+    for (const dr of [1, 1, 1]) jouerLeRound(banc, dr);
+    expect([get().partsReglees, get().pendingSeaActivities]).toEqual([null, null]);
+  });
 });
 
 /** Draine la CASCADE de vente au port (le choix `vendre` au port, dernier reliquat #275/#274 — Ragot → acheteur

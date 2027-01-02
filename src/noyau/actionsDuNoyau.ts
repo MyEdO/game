@@ -760,9 +760,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   chercherLaContrebande: () => void;
   /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
   deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
-  /** Règle à `sous` sous de cuivre, au plus sa bourse, la part du héros `heros` dans la dépense commune `depense` en vue
-   *  (`partsDeLaDepense`) ; une autre dépense réglée s'oublie. MyEdO/game#3004 */
-  reglerLaPart: (depense: import('../engine/trainDeVie').MotifDeDepense, heros: IdDeHeros, sous: number) => void;
+  /** Règle à `part` la part du héros `heros` dans le partage `depense` en vue : en sous de cuivre, au plus sa bourse, d'une dépense commune
+   *  (`partsDeLaDepense`), en pour cent d'une vente (`partsDeLaVente`) ; un autre partage réglé s'oublie. MyEdO/game#3004 */
+  reglerLaPart: (depense: import('./bourseFlow').MotifDePartage, heros: IdDeHeros, part: number) => void;
   /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.93) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
   evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
