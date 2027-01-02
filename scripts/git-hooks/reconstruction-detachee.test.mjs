@@ -66,7 +66,7 @@ test('(b) coalescence : 3 demandes pendant une passe donnent 2 passes, et `solde
 })
 
 /** Un générateur dont aucune attestation n'existe : sa passe a toujours à construire. */
-const generateursPerimes = () => [{ runner: 'node', script: 'g/jamais.mjs', targets: ['docs/jamais.md'] }]
+const generateursPerimes = () => [{ runner: 'node', script: 'g/jamais.mjs', targets: ['sortie/jamais.md'] }]
 
 test('#6149 le créneau : deux arbres d’un dépôt demandent chacun une passe, une seule `build-all` court à la fois', () => {
   const racine = depotDeReconstruction()

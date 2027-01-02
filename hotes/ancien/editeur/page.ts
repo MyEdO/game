@@ -26,13 +26,12 @@ export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: Dep
   addEventListener('beforeunload', (ev) => { if (refusDEnregistrer(session) === null) ev.preventDefault(); });
 }
 
-if (import.meta.main) {
-  // La façade de la page (`construire.mjs`), que l'hôte ne nomme pas à la compilation : un hôte n'importe aucun projet.
-  const { JEUX_DES_PROJETS } = await import(/* @vite-ignore */ new URL('noyau.js', document.baseURI).href) as { JEUX_DES_PROJETS: Record<string, () => Promise<DepotDesProjets['jeu']>> };
+/** Ouvre la page : le choix d'un projet du dépôt, puis son éditeur sous le jeu qu'il déclare dans `jeux`. */
+export async function ouvrirLEditeur(jeux: Readonly<Record<string, () => Promise<DepotDesProjets['jeu']>>>): Promise<void> {
   const projets = await lireAuDepot<{ id: string; label: string; jeu: string }[]>('depot/');
   choixDeCampagne('L’éditeur de campagne', projets.map(({ id, label }) => ({ id, titre: label })), async ({ id }, page) => {
     const { jeu: nom } = projets.find((p) => p.id === id)!;
-    const [lu, jeu, manifeste] = await Promise.all([lireAuDepot<{ id: string }>(`depot/${id}`), JEUX_DES_PROJETS[nom](), lireAuDepot<DepotDesProjets['manifeste']>(INDEX_DU_SOURCE)]);
+    const [lu, jeu, manifeste] = await Promise.all([lireAuDepot<{ id: string }>(`depot/${id}`), jeux[nom](), lireAuDepot<DepotDesProjets['manifeste']>(INDEX_DU_SOURCE)]);
     monterLEditeur(page, lu, { manifeste, jeu, chapitre: chapitreAuDepot, ecrire: (projet, texte) => ecrireAuDepot(`depot/${projet}`, texte) });
   }, 'Quelle campagne voulez-vous modifier ?')();
 }
