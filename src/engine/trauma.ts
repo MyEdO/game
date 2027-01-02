@@ -719,7 +719,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
  *  CRB 115 l.11, l.62 */
 export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traitsAgissants({ ...c, traits }), cat)];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traitsAgissants({ activeEffects: c.activeEffects, passifsProjetes: c.passifsProjetes, pos: c.pos, traits }), cat)];
 }
 
 /** Les passifs de `c` (`passiveMods`) et ceux qu'une aura ou une zone lui projettent. */

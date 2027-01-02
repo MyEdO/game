@@ -74,8 +74,11 @@ export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKe
   && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
 /** Ce que les effets `effets` font disparaître de leur porteur (op `suspendreLObjet`, `quoi`). VDM 75 l.379 */
-const disparus = (effets: readonly EffetSuspendable[], quoi: 'effetsDurables' | 'sequels'): readonly string[] =>
-  effets.flatMap((e) => (e.passive ?? []).flatMap((o): readonly string[] => (o.op === 'suspendreLObjet' && o[quoi]) || []));
+function disparus(effets: readonly EffetSuspendable[], quoi: 'effetsDurables' | 'sequels'): readonly string[] {
+  let genres: readonly string[] = [];
+  for (const { passive } of effets) for (const o of passive ?? []) if (o.op === 'suspendreLObjet' && o[quoi]) genres = [...genres, ...o[quoi]];
+  return genres;
+}
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`), ceux dont la
  *  source est suspendue (`sourceSuspended`) et ceux d'un genre disparu (op `suspendreLObjet`, `effetsDurables`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
@@ -162,7 +165,7 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
   c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
-type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes' | 'pos']?: Readonly<Combatant[K]> };
 
 /** Qui porte des Traits, et ce qui peut les suspendre ; un profil sans vie n'a que `traits`. */
 export type PorteurDeTraits = PorteurDePassifsPoses & { readonly traits?: Readonly<TraitList> };
