@@ -14,7 +14,7 @@ import type { Suite } from './pendings/cloture';
 import type { SujetDeNaissance, SujetBande, SujetFamilier, SujetIndividus, SuiteDeNaissance } from './pendings/designation';
 import type { SceneEntity } from './monde/scene';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { dangersDeLaRoute, EFFECTIF_MAX, tirerUneBande, type Bande } from './bandeDeRencontre';
+import { dangersDeLaRoute, effectifMax, tirerUneBande, type Bande } from './bandeDeRencontre';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -70,7 +70,7 @@ const aUneSuite = (sujet: SujetDeNaissance): sujet is SujetIndividus | SujetBand
 export function bandeDeLaRoute(get: Get, { route, flux }: Pick<SujetBande, 'route' | 'flux'>, des: SourceDeDes): Bande {
   const { worldMap, catalogue } = get();
   const dangers = worldMap && dangersDeLaRoute(worldMap, { id: route }, catalogue);
-  return dangers ? tirerUneBande(des(flux), dangers.candidats, { valeur: dangers.valeur, effectifMax: EFFECTIF_MAX }) : [];
+  return dangers ? tirerUneBande(des(flux), dangers.candidats, { valeur: dangers.valeur, effectifMax: effectifMax(catalogue) }, catalogue) : [];
 }
 
 /** Les étapes des jets que la naissance de `sujet` attend encore, les faces `faces` tombées ; aucune pour un PNJ ou une

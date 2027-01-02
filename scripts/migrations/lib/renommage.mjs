@@ -19,6 +19,9 @@ const documentsDe = (racine) => [
   ...new Set(cheminsDesProjetsLivres(racine).map((rel) => `${dirname(rel)}/composition.json`).filter((rel) => existsSync(join(racine, rel)))),
 ];
 
+/** Les clés que `chemin` porte sont des ids de jeu de données et d'entrée, jamais des champs. */
+const estUneCleDEntree = (rel, chemin) => rel.endsWith('/composition.json') && chemin[0] === 'modifications' && chemin.length <= 2;
+
 /** `doc` où chaque clé suit la première des `regles` (`{ cle, nom, ou? }`, `ou(porteur, chemin, rel)`) qui tient, à son
  *  rang ; une règle sans `nom` garde la clé. Compte les gestes par `cle→nom` dans `compte`, et pousse à `fautes` une
  *  clé dont le porteur a déjà le nom. */
@@ -28,7 +31,7 @@ export function renommerLesCles(doc, regles, rel, compte, fautes) {
     if (Array.isArray(v)) return v.map((x) => visiter(x, chemin));
     if (!estObjet(v)) return v;
     return Object.fromEntries(Object.entries(v).map(([k, x]) => {
-      const nom = parCle.get(k)?.find((r) => !r.ou || r.ou(v, chemin, rel))?.nom ?? k;
+      const nom = estUneCleDEntree(rel, chemin) ? k : parCle.get(k)?.find((r) => !r.ou || r.ou(v, chemin, rel))?.nom ?? k;
       if (nom !== k) {
         if (Object.hasOwn(v, nom)) fautes.push(`${rel} › ${chemin.join('.')} : \`${k}\` ET \`${nom}\``);
         compte[`${k}→${nom}`] = (compte[`${k}→${nom}`] ?? 0) + 1;

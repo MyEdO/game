@@ -7914,6 +7914,8 @@
             "spec": "forgeron"
           },
           "difficulty": "difficile",
+          "minutes": 60,
+          "maison": "Le livre ne donne pas la durée de ce Test (ADE3 27 l.28) : une heure, celle d’un Test de réparation d’une armure (ADE3 24 l.17).",
           "when": {
             "kind": "any",
             "of": [
@@ -15076,7 +15078,8 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "fournitureDeSoin": true
   },
   {
     "id": "outils-professionnels",
@@ -15610,7 +15613,8 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "fournitureDeSoin": true
   },
   {
     "id": "outils-professionnels-navigateur",
@@ -17267,7 +17271,8 @@
           }
         ]
       }
-    }
+    },
+    "fournitureDeSoin": true
   },
   {
     "id": "faxtoryll",
@@ -20927,7 +20932,8 @@
           "note": "CRB 100 l.44"
         }
       }
-    ]
+    ],
+    "fournitureDeSoin": true
   },
   {
     "id": "batonnet-de-fusain",

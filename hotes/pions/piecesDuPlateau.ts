@@ -1,4 +1,5 @@
 /** Le bâti du plateau : appareils de maçonnerie, volumes, toits, charpentes et décors. */
+import { normaleDeNewell } from '../../src/geometry/planDePan';
 import { HAUTEUR_D_ARETE, TH, TW } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
 import { type AppareilEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
@@ -229,6 +230,15 @@ const cerneDuBloc = (e: [number, number], sud: [number, number], o: [number, num
 /** Le produit vectoriel de `u` par `v`. */
 export const vectoriel = ([ux, uy, uz]: number[], [vx, vy, vz]: number[]) => [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
 
+/** La face de sommets `sommets` : son tracé à l'écran et son double d'aire orientée, son centre et sa normale en cases. */
+function faceProjetee(sommets: readonly Sommet[], projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number) {
+  const ecran = sommets.map(([x, y, hM]) => projete(x, y, hM));
+  const aire = ecran.reduce((s, a, i) => { const b = ecran[(i + 1) % ecran.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+  const p = sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]);
+  const centre = [0, 1, 2].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
+  return { ecran, aire, centre, normale: vectoriel(p[1].map((v, k) => v - p[0][k]), p[2].map((v, k) => v - p[0][k])) };
+}
+
 /** Les faces `faces` d'un décor en volume, projetées (`projete`) : son ombre portée au sol, puis chaque face tournée vers
  *  le regard (`FaceEnVue`, faces orientées vers le dehors), de la plus lointaine à la plus proche, au ton de son
  *  orientation (`TONS`) : dessus si elle regarde le ciel, sinon flanc éclairé ou à l'ombre selon qu'elle regarde le
@@ -237,15 +247,7 @@ export function volumeDesFaces(faces: readonly FaceEnVue[], projete: (x: number,
   const sommets = faces.flatMap((f) => f.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]));
   const milieu = [0, 1, 2].map((k) => sommets.reduce((s, p) => s + p[k], 0) / sommets.length);
   const vues = faces.map((f) => {
-    const ecran = f.sommets.map(([x, y, hM]) => projete(x, y, hM));
-    let aire = 0;
-    for (let i = 0; i < ecran.length; i++) {
-      const [a, b] = [ecran[i], ecran[(i + 1) % ecran.length]];
-      aire += a[0] * b[1] - b[0] * a[1];
-    }
-    const p = f.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]);
-    const centre = [0, 1, 2].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
-    const brute = vectoriel(p[1].map((v, k) => v - p[0][k]), p[2].map((v, k) => v - p[0][k]));
+    const { ecran, aire, centre, normale: brute } = faceProjetee(f.sommets, projete, metresParCase);
     const dehors = brute.reduce((s, v, k) => s + v * (centre[k] - milieu[k]), 0) < 0 ? brute.map((v) => -v) : brute;
     const ton: Ton = dehors[2] / (Math.hypot(...dehors) || 1) > 0.7 ? 'dessus' : dehors[1] >= dehors[0] ? 'clair' : 'ombre';
     return { d: `M${ecran.map(pt).join('L')}Z`, aire, profondeur: centre[0] + centre[1], haut: centre[2], ton, couleur: f.couleur };
@@ -285,14 +287,7 @@ function decoupeParLaCase(poly: readonly Sommet[], x: number, y: number): Sommet
 
 /** La normale de Newell du polygone `poly`, hauteurs à l'échelle des cases (`metresParCase`), tournée vers le ciel. */
 function normaleVersLeCiel(poly: readonly Sommet[], metresParCase: number): [number, number, number] {
-  const n: [number, number, number] = [0, 0, 0];
-  poly.forEach(([x, y, h], i) => {
-    const [x2, y2, h2] = poly[(i + 1) % poly.length];
-    const [z, z2] = [h / metresParCase, h2 / metresParCase];
-    n[0] += (y - y2) * (z + z2);
-    n[1] += (z - z2) * (x + x2);
-    n[2] += (x - x2) * (y + y2);
-  });
+  const n = normaleDeNewell(poly.map(([x, y, h]) => [x, y, h / metresParCase] as const));
   return n[2] < 0 ? [-n[0], -n[1], -n[2]] : n;
 }
 
@@ -489,13 +484,9 @@ interface FaceDeCrete { face: Crete['faces'][number]; ecran: [number, number][];
  *  haut. */
 export function facesVuesDeLaCrete(crete: Crete, projete: (x: number, y: number, hM: number) => [number, number], metresParCase: number): FaceDeCrete[] {
   return crete.faces.flatMap((face): FaceDeCrete[] => {
-    const ecran = face.sommets.map(([x, y, hM]) => projete(x, y, hM));
-    let aire = 0;
-    ecran.forEach((a, i) => { const b = ecran[(i + 1) % ecran.length]; aire += a[0] * b[1] - b[0] * a[1]; });
+    const { ecran, aire, centre, normale: brute } = faceProjetee(face.sommets, projete, metresParCase);
     if (aire * SENS_DES_FACES_VUES <= 1e-6) return [];
-    const p = face.sommets.map(([x, y, hM]) => [x, y, hM / metresParCase]);
-    const centre = [0, 1, 2].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
-    const normale = vectoriel(p[1].map((v, k) => v - p[0][k]), p[2].map((v, k) => v - p[0][k])).map(Math.abs);
+    const normale = brute.map(Math.abs);
     const ton: Ton = normale[2] >= Math.max(normale[0], normale[1]) ? 'dessus' : normale[1] >= normale[0] ? 'clair' : 'ombre';
     return [{ face, ecran, ton, profondeur: centre[0] + centre[1], haut: centre[2] }];
   }).sort((a, b) => a.profondeur - b.profondeur || a.haut - b.haut);

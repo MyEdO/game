@@ -8,7 +8,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { minutesParSemaine } from '../engine/clock';
-import { rangDansLAccord, SEMAINES_AVANT_DE_ROMPRE, type AccordConclu, type PartieDAccord } from '../engine/accords';
+import { rangDansLAccord, valeursDesAccords, type AccordConclu, type PartieDAccord } from '../engine/accords';
 import { attitudeDuScore, gravite } from '../engine/entente';
 import { nombreDHommes } from '../engine/effectifs';
 import { cranEntre, relationsDe } from '../engine/factions';
@@ -33,19 +33,13 @@ import { ententeEnvers } from './ententes';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
-/** Combien de fois plus forte est celle qui trahit. */
-const FORCE_DU_TRAITRE = 3;
-/** Combien de fois plus forte est celle à qui l'on demande une trêve, et celle à qui l'on offre un tribut. */
-const FORCE_POUR_UNE_TREVE = 2, FORCE_POUR_UN_TRIBUT = 4;
-/** Ce qu'il faut d'estime en plus de l'entente demandée pour qu'une faction fasse le premier pas vers une compagnie. */
-const ESTIME_DU_PREMIER_PAS = 10;
-
 /** L'accord que la faction `id` trahirait : assez vieux, avec une bien plus faible qu'elle tient au plus pour rivale. PUR. */
 const aTrahir = (s: EnJeu, id: Id<'faction'>, force: (p: PartieDAccord) => number): AccordConclu | undefined => s.accords.find((x) => {
   const rang = rangDansLAccord(x.entre, deLaFaction(id));
-  if (rang === undefined || semainesDepuis(s, x.depuis) < SEMAINES_AVANT_DE_ROMPRE) return false;
+  const { ruptureSemaines, forceDuTraitre } = valeursDesAccords(s.catalogue);
+  if (rang === undefined || semainesDepuis(s, x.depuis) < ruptureSemaines) return false;
   const autre = x.entre[1 - rang];
-  return force(autre) * FORCE_DU_TRAITRE <= force(x.entre[rang]) && gravite(attitudeDuScore(ententeEnvers(s, id, jugee(s, autre)), s.catalogue)) >= gravite('rival');
+  return force(autre) * forceDuTraitre <= force(x.entre[rang]) && gravite(attitudeDuScore(ententeEnvers(s, id, jugee(s, autre)), s.catalogue)) >= gravite('rival');
 });
 
 /** Ce que la faction `id` proposerait à la partie `autre` : à une ennemie bien plus forte, une trêve ou un tribut ; à une compagnie qu'elle estime, la garde d'un lieu, ou à sa troupe un contrat ; à qui partage une
@@ -54,13 +48,14 @@ function aProposer(s: EnJeu, id: Id<'faction'>, autre: PartieDAccord, force: (p:
   const elle = deLaFaction(id);
   const offre = (accord: Id<'accord'>): Proposition => ({ nature: { id: accord }, entre: [elle, autre], de: 0 });
   const rapport = force(autre) / force(elle);
+  const { forcePourUneTreve, forcePourUnTribut, premierPas } = valeursDesAccords(s.catalogue);
   if (gravite(cranEntre(relationsDe(s), { faction: id }, jugee(s, autre))) >= gravite('hostile')) {
-    return rapport >= FORCE_POUR_UN_TRIBUT ? [offre('tribut')] : rapport >= FORCE_POUR_UNE_TREVE ? [offre('treve')] : [];
+    return rapport >= forcePourUnTribut ? [offre('tribut')] : rapport >= forcePourUneTreve ? [offre('treve')] : [];
   }
   const entente = ententeEnvers(s, id, jugee(s, autre));
   const demandee = (accord: Id<'accord'>): number => garanti(entreeDe('accords', accord, s.catalogue), accord, 'nature d’un accord').entente;
   const aUneCompagnie = (accord: Id<'accord'>): Proposition[] =>
-    ('compagnie' in autre && entente >= demandee(accord) + ESTIME_DU_PREMIER_PAS ? [accord === 'serment' ? { nature: { id: accord }, entre: [autre, elle], de: 1 } : offre(accord)] : []);
+    ('compagnie' in autre && entente >= demandee(accord) + premierPas ? [accord === 'serment' ? { nature: { id: accord }, entre: [autre, elle], de: 1 } : offre(accord)] : []);
   const amies = entente >= demandee('mariage') && ('compagnie' in autre || ententeEnvers(s, autre.faction.id, { faction: id }) >= demandee('mariage'));
   return [
     ...aUneCompagnie('serment'), ...(amies ? [offre('mariage')] : []), ...(ontUnEnnemiCommun(s, elle, autre) ? [offre('alliance')] : []),

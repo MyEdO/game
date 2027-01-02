@@ -47,7 +47,7 @@ const MALADIE = {
   variants: [{
     when: { coeur: '5e' }, source: sourceDuCoeur('5e'),
     contractDifficulty: 'accessible', aggravationInfection: null, testDeContraction: null, incubation: jours(0), duration: jours(2),
-    symptoms: [{ symptom: 'symptome-partage-de-fixture' }], apresGuerison: null, infectionPassive: null,
+    symptoms: [{ symptom: 'symptome-partage-de-fixture' }], apresGuerison: null, infectionPassive: null, infectionPeriodeJours: null,
     contaminatesWaterBarrel: null, dailyTest: null, mutation: null, dureeAuFrais: null, reExposition: null, neToucheQue: null,
     suite: null, endTestDifficulty: null,
   }],

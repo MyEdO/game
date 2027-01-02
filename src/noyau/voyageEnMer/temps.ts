@@ -6,8 +6,7 @@ import type { GroupeExpose } from '../expositionAMaladie';
 import type { TravelPlan } from '../devisDeTrajet';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import type { porteursABord } from '../conseilDeBord';
-import { regle } from '../../data/schemas/catalogue/catalogue';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
 import { MINUTES_PER_DAY, minutesUntilNext, dayIndex } from '../../engine/clock';
 import { traverseeCommandee } from '../voyageCadence';
@@ -24,7 +23,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { runCascadeImmediate } from '../piloteDeCascade';
 import { checkPartyWiped } from '../partyWipe';
 import { t } from '../../i18n';
-import { JOURS_DU_MOIS, buildScurvySteps, joursSansFraisABord } from './vivres';
+import { regleDuScorbut, buildScurvySteps, joursSansFraisABord } from './vivres';
 import { patchSea, noteSeaLine } from './journal';
 import { millesDuJour } from './jour';
 
@@ -34,10 +33,11 @@ export function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalo
     source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));
 }
 
-/** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
+/** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `joursDuMois` jours sans vivre
  *  frais (`buildScurvySteps`). MDG 75 l.29 */
-export function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>, debut: number): number {
-  const jours = Math.min(...porteurs.map(({ porteur }) => JOURS_DU_MOIS - ((porteur.regimeDeBord?.joursSansVivreFrais ?? 0) % JOURS_DU_MOIS)));
+export function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>, debut: number, cat: Catalogue): number {
+  const { joursDuMois } = regleDuScorbut(cat);
+  const jours = Math.min(...porteurs.map(({ porteur }) => joursDuMois - ((porteur.regimeDeBord?.joursSansVivreFrais ?? 0) % joursDuMois)));
   return (minutesUntilNext(debut, 0) || MINUTES_PER_DAY) + (jours - 1) * MINUTES_PER_DAY;
 }
 
@@ -109,7 +109,7 @@ export function jouerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes:
 }
 
 /** Fin d'un pas d'horloge en mer : en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
- *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 75 l.29 ; #4453 */
+ *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `joursDuMois`. MDG 75 l.29 ; #4453 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;

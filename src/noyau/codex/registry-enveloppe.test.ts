@@ -90,7 +90,7 @@ const CLES: Record<string, string> = {
   "siegeEngines": '9dd4349671ccff88',
   "weaponGroups": '0efad77909a216b4',
   "astres": 'd1af6a0d9745d934',
-  "qualities": '6562abdb1b45a714',
+  "qualities": '89420da73ee09064',
   "etats": '4a79ca8345eb3413',
   "etatsDObjet": 'f63acf5c95ec3072',
   "maladies": '5837eb6693a3d9e3',
@@ -119,6 +119,8 @@ const CLES: Record<string, string> = {
   "milieux": '26f0dd25a163d81d',
   "terrainsDElection": '752abe9d64b8ec06',
   "modelesDeBatiment": '7ec365878940bd8f',
+  "metiersDeMaison": 'fc072dd256014b9b',
+  "trainsDeVie": 'fc072dd256014b9b',
   "motivations": 'bf1827f311a9436c',
   "sortesDAmbition": 'f6e3a2f2907595ea',
   "profilsDeVoyage": '752abe9d64b8ec06',
@@ -211,7 +213,7 @@ const CLES: Record<string, string> = {
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": 'ff0c91e55f80694b',
   "crewMorale": 'be7be9a901f0f010',
-  "regles": '5dc1c31319ae3bcd',
+  "regles": '1dcde28f13a0c42a',
 };
 
 /** Union des clés PRÉSENTES par catégorie (diagnostic lisible — un item isolé qui gagne une clé que
@@ -287,6 +289,8 @@ const FORME: Record<string, string> = {
   "milieux": 'aussiDans id label maison sections source',
   "terrainsDElection": 'id label maison sections source',
   "modelesDeBatiment": 'id label meta source',
+  "metiersDeMaison": 'id label meta sections',
+  "trainsDeVie": 'id label meta sections',
   "motivations": 'aussiDans desc id label maison sections source',
   "sortesDAmbition": 'aussiDans desc id label maison meta sections source',
   "profilsDeVoyage": 'id label maison sections source',

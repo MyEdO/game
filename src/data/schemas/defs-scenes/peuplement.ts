@@ -3,7 +3,6 @@
  * et qui tient quoi s'en déduit sur ses maisons (`peupler`, `src/noyau/monde/ville/peupler.ts`). Chaque ville inscrit son fichier par un module voisin.
  */
 import { z } from 'zod';
-import { metierDeMaisonSchema } from '../grammaire/bati';
 import { listeCle } from '../grammaire/collection-cle';
 import type { Sortie } from '../grammaire/journee-type';
 import { document } from '../grammaire/document';
@@ -25,7 +24,7 @@ const oui = z.literal(true);
 /** Un endroit où s'exerce un métier, essayé dans l'ordre : les ateliers de ces métiers de maison ; des adresses du guide ; une tournée de l'une à l'autre ; la maison
  *  d'un maître ; chez soi ; un poste en armes de la carte, pour sa part de l'effectif ; hors les murs. */
 const lieuDExerciceSchema = z.union([
-  nommerChamps(z.strictObject({ ateliers: z.array(metierDeMaisonSchema).min(1) }), { ateliers: { label: 'ateliers' } }),
+  nommerChamps(z.strictObject({ ateliers: refs('metierDeMaison', { min: 1 }) }), { ateliers: { label: 'ateliers' } }),
   nommerChamps(z.strictObject({ adresses }), { adresses: { label: 'adresses', texte: TECHNIQUE } }),
   nommerChamps(z.strictObject({ tournee: adresses }), { tournee: { label: 'tournée', texte: TECHNIQUE } }),
   nommerChamps(z.strictObject({ maitre: oui }), { maitre: { label: 'chez un maître' } }),

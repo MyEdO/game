@@ -10,7 +10,7 @@ const CAT = catalogueDeTest({
     { id: 'fabrique', type: 'traits', label: 'Fabriqué', source, capabilities: { woundsUseForce: true } },
     { id: 'endurant', type: 'traits', label: 'Endurant', source, capabilities: { bonusWoundsBE: true } },
     { id: 'lien', type: 'traits', label: 'Lien', source, capabilities: { bonusWoundsBFM: true } },
-    { id: 'nuee', type: 'traits', label: 'Nuée', source, capabilities: { swarm: true } },
+    { id: 'nuee', type: 'traits', label: 'Nuée', source, capabilities: { swarm: true, constructionDeNuee: { blessures: 5, capaciteDeCombat: 10 } } },
   ],
 });
 

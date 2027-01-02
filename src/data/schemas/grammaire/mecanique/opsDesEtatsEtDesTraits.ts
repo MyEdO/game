@@ -462,10 +462,10 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }),
-  /** `inattaquable` — passif : aucune attaque de qui est des `groupes` ne prend le porteur pour cible (`inattaquable`, `engine/conditions.ts`) ; une
-   *  zone le couvre encore. MSR 54 l.183 */
-  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
-    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', texte: { regime: 'technique' }, neuve: [''] },
+  /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
+   *  `engine/conditions.ts`) ; une zone le couvre encore. MSR 54 l.183 ; VDM 57 l.199 */
+  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional() }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Absents : pour quiconque', texte: { regime: 'technique' } },
   }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
    *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.163 */
@@ -490,12 +490,11 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     op: { label: "opération" }, skills: { label: "Compétences", hint: 'Absentes : toutes', texte: { regime: "technique" }, neuve: [''] },
     contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
   }),
-  /** `decalageDeMeteo` — passif : ce que le porteur ajoute à chaque dé des tables de météo, en mer comme à terre
-   *  (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`). HEPG 46 l.73 */
-  decalageDeMeteo: nommerChamps(z.strictObject({ op: z.literal('decalageDeMeteo'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "décalage du dé", neuve: 1 } }),
-  /** `decalageDeSite` — passif : ce que le porteur debout ajoute au dé de la table de sites qu'ouvre sa compagnie
-   *  (`decalageDuDeDeSite`, `noyau/sites.ts`). Lustria 84 l.11 ; Salzenmund 65 l.44 */
-  decalageDeSite: nommerChamps(z.strictObject({ op: z.literal('decalageDeSite'), mod: z.number().int().positive() }), { op: { label: "opération" }, mod: { label: "décalage du dé", neuve: 10 } }),
+  /** `decalageDuDe` — passif : ce que le porteur ajoute à un dé de table. `meteo` : chaque dé de la météo de ses voyageurs, en mer
+   *  comme à terre (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`) ; `site` : le dé de la table de sites qu'ouvre sa compagnie, tant
+   *  qu'il est debout (`decalageDuDeDeSite`, `noyau/sites.ts`). HEPG 46 l.73 ; Lustria 84 l.11 ; Salzenmund 65 l.44 */
+  decalageDuDe: nommerChamps(z.strictObject({ op: z.literal('decalageDuDe'), table: enumNomme({ meteo: 'de la météo', site: 'd’un site' }), mod: z.number().int() })
+    .refine((o) => o.table !== 'site' || o.mod > 0, { path: ['mod'], message: 'Le dé d’un site ne se décale que vers le haut.' }), { op: { label: "opération" }, table: { label: "dé", neuve: 'meteo' }, mod: { label: "décalage du dé", neuve: 1 } }),
   /** `trouvaillesAuMaximum` — passif : les dés de ce que rend une fouille du site de sa compagnie valent leur face haute
    *  (`trouvailleAuMaximum`). MyEdO/game#5215 */
   trouvaillesAuMaximum: nommerChamps(z.strictObject({ op: z.literal('trouvaillesAuMaximum') }), { op: { label: "opération" } }),

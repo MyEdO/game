@@ -180,6 +180,9 @@ export const TYPES = {
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   // EDO 84 l.11-22
   jourDeLaSemaine: { espace: 'calendarWeekdays.json', catalogue: 'jours de la semaine' },
+  // MyEdO/game#8127
+  metierDeMaison: { espace: 'metiers-de-maison.json', catalogue: 'métiers de maison' },
+  trainDeVie: { espace: 'trains-de-vie.json', catalogue: 'trains de vie' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491

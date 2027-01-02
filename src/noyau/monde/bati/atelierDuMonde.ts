@@ -227,7 +227,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const dehors = batirLeDehors(scene);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
   const contours = emprisesDuBati(scene), vitres = releverLesVitres(croisees.pieces, contours);
-  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches, foyers: decors.foyers, entiere }));
+  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches, foyers: decors.foyers, decoupes: decors.decoupes, entiere }));
   const escaliers = [...vis, ...tourelles];
   const aBatir = plans.map((plan, i) => [dehors, plan, batiments[i].emprises[0], delabrementDans(scene)(batiments[i].emprises[0])] as const);
   for (const b of aBatir) batirLesFosses(...b);

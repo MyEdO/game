@@ -257,7 +257,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   coequipierHorsEquipe: [{ jeu: { id: 'dominos' } }],
   coequipierSansProfil: [{ jeu: { id: 'dominos' }, profil: { id: 'humain' } }],
   budgetDeLaRecrue: [{ carriere: { id: 'chasseur' }, raison: { motif: 'budgetInvalide', px: 1, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  repartitionDesPoints: [{ raison: { motif: 'pointsManquants', car: 'force-mentale' } }],
+  repartitionDesPoints: [{ total: 100, raison: { motif: 'pointsManquants', car: 'force-mentale' } }],
   advancedSkillOutOfCareer: [{ qui: HILDA, competence: { id: 'savoir' } }],
   skillNotAcquirable: [{ qui: HILDA, competence: { id: 'savoir' } }],
   talentOutOfCareer: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
@@ -703,7 +703,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       humanizeRefus({ motif: 'budgetInvalide', px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }),
       humanizeRefus({ motif: 'editionHorsCoeur', edition: '5e', coeur: '4e' }),
       humanizeRefus({ motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }, cat),
-      humanizeRefus({ motif: 'repartitionDesPoints', raison: { motif: 'partyInCombat' } }),
+      humanizeRefus({ motif: 'repartitionDesPoints', total: 100, raison: { motif: 'partyInCombat' } }),
       humanizeRefus({ motif: 'ficheInconnue', id: 'gobelin' }),
     ]).toEqual([
       t('refus.partyFull', { max: 4 }),
@@ -715,7 +715,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       t('refus.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
       t('refus.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
       t('refus.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
-      t('refus.repartitionDesPoints', { raison: t('refus.partyInCombat') }),
+      t('refus.repartitionDesPoints', { total: 100, raison: t('refus.partyInCombat') }),
       t('refus.ficheInconnue', { id: 'gobelin' }),
     ]);
   });

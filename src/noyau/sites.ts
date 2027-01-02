@@ -17,7 +17,7 @@ import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { activityById, specsAuTest } from '../engine/activities';
-import { travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/equipageDEtape';
+import { travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/equipageDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { croissanceDuLieu } from '../engine/croissances';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -41,7 +41,7 @@ import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
+import { activiteDeLEtape, appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
 import { runCascadeImmediate } from './piloteDeCascade';
 import { type TableStepDef } from './tableDEtape';
 import { testDExposition } from './corruptionFlow';
@@ -201,11 +201,11 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
 }
 
 /** Ce que la compagnie `compagnie` ajoute au dé de la table de sites `table` qu'elle ouvre au lieu `lieu` : ses membres debout
- *  (op passive `decalageDeSite`), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
+ *  (op passive `decalageDuDe`), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
  *  des routes qui y mènent, régions du lieu comprises (`hasItem.duTrajet`), une fois. PUR. Salzenmund 65 l.44 ; Lustria 84 l.11 ; MyEdO/game#6500 */
 function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, table: EntreeDuDataset<'tablesDeSites'>, lieu: MapPlace | undefined): number {
   const cat = s.catalogue;
-  const desMembres = passifsDeLaBande(s, compagnie, 'decalageDeSite').reduce((n, { mod }) => n + mod, 0);
+  const desMembres = passifsDeLaBande(s, compagnie, 'decalageDuDe').reduce((n, { table: de, mod }) => n + (de === 'site' ? mod : 0), 0);
   if (!table.modificateurs) return desMembres;
   const ctx = conditionCtxDe(s, compagnie), monde = garanti(ctx.monde, compagnie, 'monde de la compagnie au site');
   const parRoute = lieu && s.worldMap ? routesDuLieu(s.worldMap, lieu.id).map((r) => {
@@ -902,10 +902,9 @@ export const TABLES = {
     },
     /** Lustria 84 l.44-51 */
     [ETAPE_DE_FOUILLE]: entrepris((get, set, step, hero) => {
-      if (!step.result || !hero) return;
-      const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
-      if (!def || !spec) return;
+      const activite = activiteDeLEtape(get(), step, hero);
+      if (!step.result || !hero || !activite) return;
+      const { def, spec } = activite;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
     }),
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */

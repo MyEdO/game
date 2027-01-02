@@ -793,6 +793,18 @@
         },
         {
           "fichiers": [
+            "metiers-de-maison.json"
+          ],
+          "desc": "Les métiers des maisons ordinaires d'une ville, dans l'ordre où leur nom s'y lit : le motif qui le dit (`dits`, sans casse), l'`enseigne`, ce qu'ils tiennent `devant` leur porte, l'atelier (`dedans`) ou le `train` de vie qui les meuble, le `dallage` ; l'entrée sans motif vaut pour les autres et dit le nom d'un `domicile`, sur lequel seul l'emporte un métier `auLogis` ; désignés par `ref('metierDeMaison')` depuis les emprises (`metier`)"
+        },
+        {
+          "fichiers": [
+            "trains-de-vie.json"
+          ],
+          "desc": "Ce qui meuble une maison que personne n'a décrite : la `part` du sol meublée, les `genres` de maison qui le suivent et ce qu'un logis y tient `devant` sa porte, la `decoupe` de ses niveaux en pièces, et ses `besoins` par pièce (`choix`, `auSol`, `autour`, `une`), le sol qu'y tient une personne (`parTeteM2`) ou un foyer (`foyerM2`) ; désigné par `ref('trainDeVie')` depuis `metiers-de-maison.json › train`"
+        },
+        {
+          "fichiers": [
             "ambiance.json",
             "lightLevels.json",
             "lightTones.json"

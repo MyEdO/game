@@ -221,9 +221,9 @@ describe('les morceaux du bâti', () => {
       const fleuve = litDuFleuve(taille);
       const auSol = fleuve.map(({ x }) => [{ y: 1, x, relief: x }]);
       const foyers = auSol.map((points) => Object.assign([...points], { decor: 'four', solM: 0, sommetM: 2 }));
-      const decors = { foyers, absent: undefined, auSol };
+      const decors = { foyers, absent: undefined, auSol, decoupes: {} };
       const scene = { ...base, fleuve };
-      const attendu = hash32(JSON.stringify([[], null, [], null, fleuve, [], null, [], null, 1.12345679, { foyers: auSol, auSol }]));
+      const attendu = hash32(JSON.stringify([[], null, [], null, fleuve, [], null, [], null, 1.12345679, { foyers: auSol, auSol, decoupes: {} }]));
       const calcul = preparerEmpreinteDuBati(scene, decors);
       const parcours = calcul.preparer();
       if (taille) expect(parcours.next().done).toBe(false);
@@ -237,7 +237,7 @@ describe('les morceaux du bâti', () => {
     const base = sceneDe(60, []);
     const pauses = (taille: number) => {
       const fleuve = litDuFleuve(taille);
-      const scene = { ...base, fleuve }, decors = { auSol: [], foyers: [] };
+      const scene = { ...base, fleuve }, decors = { auSol: [], foyers: [], decoupes: {} };
       const calcul = preparerEmpreinteDuBati(scene, decors);
       const nombre = [...calcul.preparer()].length;
       expect(calcul.lire()).toBe(empreinteDuBati(scene, decors));

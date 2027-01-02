@@ -25,10 +25,13 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
   porteesM: PorteesM;
   travaux: number;
   dessiner: (rang: number, vue: VueDuBati) => Promise<Dessin>;
-  /** Un morceau vient de paraître, ou de changer de dessin. */
-  changer: () => void;
+  /** Un morceau change de dessin. `remplacement` signale la relève d'un dehors visible. */
+  changer: (remplacement: boolean) => void;
 }) {
-  const abords = abordsM(porteesM), morceaux = boites.map((boite, rang) => ({ boite, rang, distance: ecart(boite, depart), occupe: false, reprendreAuLoin: false, dessins: new Map<VueDuBati, Dessin>(), pannes: new Set<VueDuBati>() }));
+  const abords = abordsM(porteesM), morceaux = boites.map((boite, rang) => ({
+    boite, rang, distance: ecart(boite, depart), occupe: false, reprendreAuLoin: false,
+    dehors: undefined as VueDuBati | undefined, dessins: new Map<VueDuBati, Dessin>(), pannes: new Set<VueDuBati>(),
+  }));
   type Morceau = (typeof morceaux)[number];
   let oeil = depart, coupe = 0, enCours = 0, enMarche = false, arrete = false, auPlus = 0;
   /** Ce que la ville coupée au-dessus de ses dedans en ouvre à l'œil. */
@@ -50,10 +53,12 @@ export function dessinerAutour(depart: Point, { boites, porteesM, travaux, dessi
     attente = undefined;
   }
   /** Montre de `m` la plus fine de ses vues du dehors, et son dedans. */
-  function montrer({ dessins }: Morceau) {
+  function montrer(m: Morceau) {
+    const { dessins, dehors: precedent } = m;
     const dehors = [...VUES_DU_BATI].reverse().find((vue) => vue !== 'dedans' && dessins.has(vue));
     for (const [vue, dessin] of dessins) dessin.montrer(vue === dehors || vue === 'dedans');
-    changer();
+    m.dehors = dehors;
+    changer(precedent !== undefined && dehors !== undefined && precedent !== dehors);
   }
   /** Une ébauche en route prend le relais du détail dès qu'elle est prête. */
   function accorder(m: Morceau, arrivee = false) {

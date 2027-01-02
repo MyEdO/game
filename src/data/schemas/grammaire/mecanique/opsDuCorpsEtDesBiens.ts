@@ -23,13 +23,12 @@ import { statutSchema } from '../valeurs/recolte';
 import { perSLSchema, ouReserve } from '../valeurs/plages';
 import { acteDeDeverrouillageSchema, difficultySchema } from '../valeurs/difficulte';
 import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
-import { formulaSchema, formuleNommee, formuleSansTirageSchema } from '../valeurs/formules';
+import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { hitLocationSchema, matiereDObjetSchema } from '../valeurs/armure';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { hauteurDeChuteSchema } from '../hauteurDeChute';
 import { issueDeDefautSchema } from '../fabrication';
-import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { champsDuChangement, META_DU_CHANGEMENT } from './habitant';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
@@ -548,11 +547,6 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  réglage du tour de campagne (`ReglageDuTour.levees`), sous leur plafond ; cachées, à l'entour du lieu du héros visé.
    *  Rien sans levée de cette faction. DSLF 104 l.69 ; MyEdO/game#7467 */
   leverDesCompagnies: nommerChamps(z.strictObject({ op: z.literal('leverDesCompagnies'), faction: ref('faction'), count: z.number().int().min(1), countParDR: perSLSchema.optional() }), { op: { label: "opération" }, faction: { label: "faction" }, count: { label: "nombre" }, countParDR: { label: "nombre par DR" } }),
-  /** `jaugeDeCampagne` — op du MONDE : la jauge de porteur `campagne` que tient la compagnie du porteur du Flow
-   *  (`noyau/jaugesDeCampagne.ts`) varie de `delta`, atteint `score`, ou compte son `facteur`. EER 007 l.226-240 ; MyEdO/game#7486 */
-  jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
-    .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
-    .check(controleDuFacteurDeJauge), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
   /** Ops du MONDE des CONTACTS (famille `contacts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde

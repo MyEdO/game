@@ -7,7 +7,8 @@ import { z } from 'zod';
 import { ISSUES_DE_L_AFFAIRE, issuesDAffaireSchema, naissanceDAffaireSchema } from '../../grammaire/affaire-de-ville';
 import { ouvrirPortees } from '../../grammaire/collection-cle';
 import { document } from '../../grammaire/document';
-import { ref } from '../../grammaire/ref';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
+import { ref, refs } from '../../grammaire/ref';
 
 export const file = 'affaires-de-ville.json';
 export const famille = 'entite';
@@ -21,6 +22,8 @@ const doc = document(
     repos: z.number().int().min(0),
     issues: issuesDAffaireSchema,
     sinon: ref(ISSUES_DE_L_AFFAIRE),
+    /** Une carrière s'y répète à volonté. MyEdO/game#7801 */
+    figurants: listeSansCle(refs('career', { min: 1 })).optional(),
   },
   {
     when: { label: 'Naît quand', hint: 'Vide : elle ne vient au conseil que si un élu la propose' },
@@ -28,6 +31,7 @@ const doc = document(
     repos: { label: 'Repos (jours)', hint: 'Le temps avant qu’elle ne puisse renaître' },
     issues: { label: 'Issues' },
     sinon: { label: 'Sans décision', hint: 'L’issue qui vaut quand personne ne l’emporte' },
+    figurants: { label: 'Figurants', hint: 'Les carrières de ceux qu’une page montre à l’œuvre pour ce que l’affaire règle : au guet, aux rues, au chantier' },
   },
   {
     codex: { keys: ['affairesDeVille'] },

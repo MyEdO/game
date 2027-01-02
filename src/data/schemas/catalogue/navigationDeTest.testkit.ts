@@ -23,11 +23,11 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
     },
     longsVoyages: {
       millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, bordeesDeNuit: 1, progressionPctParDR: 1, source,
-      vivresDeCale: [{ id: 'ration-biscuits-de-mer' }], tonneauDeCale: { id: 'tonneau-d-eau-douce' }, maison: 'Témoin du catalogue',
+      vivresDeCale: [{ id: 'ration-biscuits-de-mer' }], tonneauDeCale: { id: 'tonneau-d-eau-douce' }, litresParTonneau: 145, maison: 'Témoin du catalogue',
     },
     poursuite: {
       distanceUnitM: 1, source, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, drDeltas: [{ min: null, max: null, delta: 0, source }],
-      lowMPenalty: [], voileSansProfil: 1, maison: 'Témoin du catalogue',
+      lowMPenalty: [], voileSansProfil: 1, voilesSansVent: 1, maison: 'Témoin du catalogue',
     },
     reparation: {
       portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, lissageRepairSurcoutPct: 0, charpentierMalus: 0,
@@ -36,7 +36,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       joursDePose: tirage, maison: 'Témoin du catalogue',
     },
     vent: {
-      windTickThreshold: 1, windTicksPerDay: 1,
+      windTickDie: { n: 1, sides: 10 }, windTickThreshold: 1, windTicksPerDay: 1,
       roseDesVents: { die: { n: 1, sides: 1 }, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
       effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
       affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'greement' }, driftPctOfSpeed: 0 },

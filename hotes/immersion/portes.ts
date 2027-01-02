@@ -11,6 +11,7 @@ import {
 import { boutonDuGeste } from './geste';
 import type { DecorPose, DecorsReunis, DessinDuDecor } from './decorsReunis';
 import { dessinsDUnModele } from './dessinsDuDecor';
+import type { Compiler } from './prechauffe';
 import { maillageDuLot } from './lotDuBati';
 
 type Point = { x: number; z: number };
@@ -83,7 +84,8 @@ function retourne(lot: LotDeBati): LotDeBati {
 export async function poserLesPortes(
   racine: HTMLElement, camera: PerspectiveCamera, portes: readonly PorteDuBati[], decors: Pick<DecorsReunis, 'decor'>,
   milieu: { origine: Point; contours: readonly (readonly Point[])[]; altitude?: AltitudeDeLaScene }, matiere: (nom: string) => Promise<Material>,
-  scene: EtatDesPortes, { auContact, actionner: jouer, passant }: {
+  scene: EtatDesPortes, { auContact, actionner: jouer, passant, signal }: {
+    signal: AbortSignal;
     /** Les portes que l'œil touche (`PorteDuBati.id`). */
     auContact: () => ReadonlySet<string>;
     /** Actionne la porte dans la partie : le refus à dire, `null` jouée. */
@@ -151,7 +153,7 @@ export async function poserLesPortes(
     mobiles.get(i)?.forEach((poser, j) => poser(pose(vantaux[i][j], fraction)));
   }
   /** Dessine `parmi` des portes, leurs vantaux ouvragés avec elles ; la fonction rendue les efface. */
-  async function monter(parmi: readonly PorteDuBati[]): Promise<() => void> {
+  async function monter(parmi: readonly PorteDuBati[], compiler?: Compiler): Promise<() => void> {
     const ouvrages: DecorPose[] = [], installes: number[] = [];
     const poserUn = (dessins: readonly DessinDuDecor[]) => { const decor = decors.decor(dessins, false); ouvrages.push(decor); return decor; };
     async function preparerLOuvrage(p: PorteDuBati, lots: NonNullable<PorteDuBati['vantail']>) {
@@ -163,36 +165,52 @@ export async function poserLesPortes(
         return (m: Matrix4) => { m.multiply(repere); for (const decor of vantail) decor.placer(m.elements); };
       };
     }
+    function installer(i: number, battants: ((m: Matrix4) => void)[]) {
+      mobiles.set(i, battants);
+      installes.push(i);
+      placer(i, estOuverte(portes[i]) ? 1 : 0);
+    }
     const siens = await Promise.all(parmi.map(async (p) => {
       const i = rangs.get(p.id)!;
       if (p.vantail) {
         const lots = p.vantail;
         const battants = await Promise.all(vantaux[i].map((v) => preparerLOuvrage(v, lots)));
-        return { i, installer: () => battants.map((monterLeBattant) => monterLeBattant()) };
+        return () => {
+          const mobilesDuVantail = battants.map((monterLeBattant) => monterLeBattant());
+          return () => installer(i, mobilesDuVantail);
+        };
       }
       const { cadre, planches, ferrures } = await modeleDe(p);
-      const installer = () => {
-        if (p.epaisseurM === undefined) {
-          const fixe = pose(p, 0);
-          if (p.gondADroite) fixe.multiply(retourner);
-          for (const cote of p.maconnerie ? [interieur] : [interieur, exterieur]) poserUn(cadre).placer(dormant.multiplyMatrices(fixe, cote).elements);
-        }
-        return vantaux[i].map(() => {
+      return () => {
+        const cotes = p.epaisseurM !== undefined ? [] : p.maconnerie ? [interieur] : [interieur, exterieur];
+        const cadres = cotes.map((cote) => ({ cote, decor: poserUn(cadre) }));
+        const battants = vantaux[i].map(() => {
           const battant = [poserUn(planches), poserUn(ferrures)];
           return (m: Matrix4) => { for (const decor of battant) decor.placer(m.elements); };
         });
+        return () => {
+          if (cadres.length) {
+            const fixe = pose(p, 0);
+            if (p.gondADroite) fixe.multiply(retourner);
+            for (const { cote, decor } of cadres) decor.placer(dormant.multiplyMatrices(fixe, cote).elements);
+          }
+          installer(i, battants);
+        };
       };
-      return { i, installer };
     }));
     const effacer = () => {
       for (const i of installes) mobiles.delete(i);
       for (const o of ouvrages) o.oublier();
     };
     try {
-      for (const { i, installer } of siens) {
-        mobiles.set(i, installer());
-        installes.push(i);
-        placer(i, estOuverte(portes[i]) ? 1 : 0);
+      signal.throwIfAborted();
+      if (compiler) {
+        const installations = siens.map((creer) => creer());
+        await Promise.all(ouvrages.map((ouvrage) => ouvrage.preparer(compiler)));
+        signal.throwIfAborted();
+        for (const installerLaPorte of installations) installerLaPorte();
+      } else {
+        for (const creer of siens) creer()();
       }
       return effacer;
     } catch (erreur) {

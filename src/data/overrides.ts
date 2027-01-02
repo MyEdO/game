@@ -147,6 +147,7 @@ import {
   tablesDeCoque,
   critiquesDeCoque,
 } from './index';
+import { trainsDeVie, metiersDeMaison } from './collections';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
 // vient déjà d'`engine/massBattle.ts`). Le module JSON est un singleton ESM : cette référence EST la
@@ -248,6 +249,8 @@ const ARRAYS = {
   buildings,
   // Modèles de bâtiment, que l'onglet Codex « Modèles de bâtiment » édite.
   modelesDeBatiment,
+  metiersDeMaison,
+  trainsDeVie,
   // Sortes d'établissement de lieu, et leurs niveaux, que l'onglet Codex « Établissements » édite (MyEdO/game#5479).
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.

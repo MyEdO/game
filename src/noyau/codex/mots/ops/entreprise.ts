@@ -1,5 +1,6 @@
 /** Les phrases des ops : les entreprises et les organisations. */
 import { t } from '../../../../i18n';
+import { regle } from '../../../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { marqueNommee, ouLesLibelles, sourceNommee } from '../noms';
 import { humanizeFormula } from '../nombres';
@@ -13,7 +14,7 @@ export const MOTS_DE_L_ENTREPRISE = {
   refuserLePret: (o) => t(`codex.op.refuserLePret.${o.refus}`),
   rembourser: (o) => o.montant === undefined ? t('codex.op.rembourser.bornes') : t(o.pret ? 'codex.op.rembourser.pret' : 'codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) }),
   niveauPerdu: (o, cat) => o.sorte ? t(o.tous ? 'codex.op.niveauPerdu.tous' : 'codex.op.niveauPerdu.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu'),
-  entrepriseRachetee: (o, cat) => o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t('codex.op.entrepriseRachetee'),
+  entrepriseRachetee: (o, cat) => o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), fois: o.fois }) : t('codex.op.entrepriseRachetee', { fois: o.fois }),
   marquer: (o, cat) => t(o.compte === undefined ? 'codex.op.marquer' : o.compte === 'dr' ? 'codex.op.marquer.dr' : 'codex.op.marquer.compte', { sorte: o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : t('codex.op.marquer.entreprise'), marque: o.sorte && o.marque !== undefined ? marqueNommee([o.sorte.id], o.marque, cat) : t('codex.op.marquer.personnel'), compte: o.compte === undefined || o.compte === 'dr' ? '' : humanizeFormula(o.compte, cat) }),
   demarquer: (o, cat) => {
     const { sorte } = o;
@@ -25,7 +26,10 @@ export const MOTS_DE_L_ENTREPRISE = {
       + (['oisifs', 'renvoi'] as const).map((k) => (o[k] ? t(`codex.op.demarquer.${k}`) : '')).join('');
   },
   mettreAuTravail: () => t('codex.op.mettreAuTravail'),
-  rivalite: (o) => t(`codex.op.rivalite.${o.geste}`),
+  rivalite: (o, cat) => {
+    const part = o.geste === 'menacer' ? regle('concurrent-intimide-un-sur', cat) : o.geste === 'frapper' ? regle('concurrent-frappe-un-sur', cat) : undefined;
+    return t(`codex.op.rivalite.${o.geste}`, part === undefined ? {} : { n: part });
+  },
   adherer: (o, cat) => t('codex.op.adherer', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }),
   quotaAcquitte: (o, cat) => t('codex.op.quotaAcquitte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }),
   competenceAuChoix: (o, cat) => t('codex.op.competenceAuChoix', { skills: ouLesLibelles('skills', o.skills, cat) }),

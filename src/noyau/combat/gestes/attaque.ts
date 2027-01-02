@@ -2,7 +2,7 @@
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { activeCombatant, refusDuDetourne, refusDuLargage } from '../arme';
-import { adversairesADesarmer, battementFoes, distraireFoes, meilleurTestDuDistraire, startBattement, startDesarmer, startDistraire } from '../../battement';
+import { adversairesADesarmer, battementFoes, distraireFoes, meilleurTestDuDistraire, ouvrirLaManoeuvre } from '../../battement';
 import { attaqueImmediate, availableAttacks, avantageDebite, enginMene } from '../../effetsDeManoeuvre';
 import { ciblesDeManoeuvre } from '../../combatManeuvers';
 import { posteDeLaBataille } from '../../monde/shipPostes';
@@ -100,13 +100,13 @@ export interface VerbesDeLaBarreDAttaque {
   /** Action « cumuler l'Avantage » (LDB 09 l.303-306) : Test de la Compétence `skillId` (Intuition/
    *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
-  /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
+  /** Battement `foeId` (`ouvrirLaManoeuvre`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 86 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
-  /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
+  /** Distraire `foeId` (`ouvrirLaManoeuvre`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
    *  LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
   tenterDeDistraire: (foeId?: IdDeCombattant) => void;
-  /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
+  /** Désarmer `foeId` (`ouvrirLaManoeuvre`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
    *  LDB 10 l.306 */
   tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
   /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
@@ -239,7 +239,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasBattement(active, get().catalogue)) return;
       const foes = battementFoes(active, battle, get().catalogue);
-      startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'battement', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199
     tenterDeDistraire: (foeId?: string) => {
@@ -248,7 +248,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
-      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'distraire', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {
@@ -257,7 +257,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
       const foes = adversairesADesarmer(active, battle.combatants, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
-      startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'desarmer', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // AA 84 l.33-34
     tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: string) => {

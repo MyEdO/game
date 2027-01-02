@@ -241,7 +241,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   const declares = [...enc.camps ?? [], ...campsDesCompagnies(get(), camps)];
   const ouverture: OuvertureDuCombat = {
     get, scene, cat, party, enc, opts, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat),
-    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length, opts?.scenario?.encercle) : null,
+    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length, cat, opts?.scenario?.encercle) : null,
     camps: declares.length ? campsALEntree(declares) : undefined,
     attend: new Set(opts?.scenario?.reserve?.membres), sortie: [],
   };
@@ -560,7 +560,7 @@ function batailleOuverte({ get, cat, enc, camps, sortie }: OuvertureDuCombat, co
     victoryCondition: enc.victoryCondition,
     ...(enc.rixe || rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
     camps, siege: enc.siege, dangereuse: enc.dangereuse, butinDesVaincus: enc.butinDesVaincus, deroute: enc.deroute,
-    advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, { ...enc, camps }) : undefined,
+    advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, cat, { ...enc, camps }) : undefined,
   };
 }
 

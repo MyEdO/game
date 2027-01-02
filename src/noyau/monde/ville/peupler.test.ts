@@ -50,8 +50,8 @@ describe('peupler', () => {
   });
 
   it('ouvre chaque atelier de son quartier avant d’en remplir un', () => {
-    const deux = { ...peuplement, metiers: [metier('forgeron', { bas: 2 }, [{ ateliers: ['forgeron'] }])], situations: [] } as unknown as Peuplement;
-    expect(peupler({ ...ville, peuplement: deux, effectifs: [] }).gens.map((g) => g.emploi && 'ou' in g.emploi && 'local' in g.emploi.ou[0] && g.emploi.ou[0].local).sort()).toEqual(['forge1', 'forge2']);
+    const huit = { ...peuplement, metiers: [metier('forgeron', { bas: 8 }, [{ ateliers: ['forgeron'] }])], situations: [] } as unknown as Peuplement, forges = Array.from({ length: 8 }, (_, i) => local(`f${i}`, 'bas', 4, { metier: 'forgeron', postes: 4 }));
+    expect(new Set(peupler({ ...ville, peuplement: huit, effectifs: [], locaux: forges }).gens.map((g) => JSON.stringify(g.emploi))).size).toBe(8);
   });
 
   it('donne au riche la maison trois fois trop grande, et serre plusieurs ménages dans un taudis', () => {

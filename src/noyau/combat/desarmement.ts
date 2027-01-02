@@ -6,6 +6,7 @@ import { porteurParId } from '../monde/combatants';
 import { faireErrer } from './deplacementImpose';
 import { faireTomberLeSouffle } from './finDeCombat';
 import { bornesDeLaScene, pointDeChute } from '../monde/espaceDeLaScene';
+import { volDeLArmeDesarmee } from '../../engine/combatFeatures/dispatch';
 import { scatter } from '../../engine/scatter';
 import { echelleDe } from '../../geometry/grid';
 import { faireTomberLImpact } from './impacts';
@@ -21,7 +22,7 @@ import {
 } from './crochets';
 import { EVT, bus } from '../bus';
 import { t as tr } from '../../i18n';
-import { DISTANCE_DU_DESARMEMENT, METRES_PAR_UNITE, poserLesZonesALArrivee } from './zoneDuSort';
+import { METRES_PAR_UNITE, poserLesZonesALArrivee } from './zoneDuSort';
 import type { Combatant, ItemInstance, Weapon } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Applique } from '../../engine/faits';
@@ -78,7 +79,7 @@ export function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, directi
 }
 
 /** `attaquant` désarme `porteur` de l'arme tenue `arme` : l'événement `onSaisieEnLAir` joue les effets que son Talent
- *  déclare quand il la saisit au vol ; sinon `onDesarmement`, et l'objet lâché vole à 1d10 pieds dans une direction de
+ *  déclare quand il la saisit au vol ; sinon `onDesarmement`, et l'objet lâché vole à sa distance (`volDeLArmeDesarmee`) dans une direction de
  *  la Dispersion, lue entre eux, sauf la distance et la direction que `pose` fixe : les deux fixées, il tombe sans dé.
  *  Rend ce qui s'est écrit. CRB 021 l.195 ; CRB 036 l.259 ; LDB 10 l.306 */
 export function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, issue: 'chute' | LaissezPasser, pose: PoseDuDesarmement = {}): Applique {
@@ -96,7 +97,7 @@ export function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Co
   else emitCombatEvent('onDesarmement', { ...evenement, triggerCtx: { ...triggerCtx, onLacher: (_c, objet) => envoles.push(objet) } });
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   for (const objet of envoles) {
-    const d: DispersionDifferee = { depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds', chute: { genre: 'armeDesarmee', objet }, ...pose };
+    const d: DispersionDifferee = { depuis: attaquant.pos ?? vers, vers, distance: volDeLArmeDesarmee(attaquant, get().catalogue), unite: 'pieds', chute: { genre: 'armeDesarmee', objet }, ...pose };
     if (d.direction !== undefined && d.distancePosee !== undefined) faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]);
     else ouvrirLaDispersion(set, d, get().catalogue);
   }
@@ -119,7 +120,7 @@ export function saisirEnLAir(get: Get, set: SetFn, attaquant: Combatant, porteur
  *  humain qui a un choix l'arrête à l'étape `issueDuDesarmer`. LDB 10 l.306 */
 export function jouerLeDesarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const choix = choixDuDesarmer(attaquant, porteur, arme, marge, get().catalogue);
-  const distances = distancesDuDesarmement();
+  const distances = distancesDuDesarmement(attaquant, get().catalogue);
   const loin = distances[distances.length - 1];
   const faits = faitsDeLaSaisie(attaquant, porteur, arme, get().catalogue);
   if (!tenuParUnHumain(get(), attaquant.id)) {

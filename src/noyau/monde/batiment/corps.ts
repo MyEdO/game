@@ -33,6 +33,7 @@ import { altitudeDeLaScene } from '../altitude';
 import { CONTREMARCHE_M } from '../relief';
 import { reperesDuReleve } from '../reperesDuReleve';
 import type { Emprise, Scene } from '../scene';
+import type { DecorsDuBati } from '../volume/partsDesCases';
 import { battantsOuverts } from '../bati/charniere';
 import { pendreLesPortesDuRez, portesDuDedans } from './batir';
 import { dedansDOffice, foyerPartage } from './decoupe';
@@ -178,10 +179,12 @@ function desserviesParLePlan({ passages = [] }: Batiment, maisons: readonly Mais
 
 /** Le dedans de toutes les maisons où l'on monte : les bâtiments décrits, et ceux dont l'escalier se calcule, que leurs
  *  emprises soient ou non réunies par un bâtiment. Une porte qui barrerait l'escalier y change de gond. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
-export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches, foyers = [], entiere = () => true }: {
+export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches, foyers = [], decoupes, entiere = () => true }: {
   vitres: ReadonlyMap<string, readonly Vitre[]>; souches: readonly { emprise: string; centre: readonly [number, number] }[];
   /** Les foyers posés dans la scène, en cases. */
   foyers?: readonly (readonly Point[])[];
+  /** La découpe d'office de chaque maison, par l'id de son emprise, sauf celle qui n'a qu'un gabarit. */
+  decoupes: DecorsDuBati['decoupes'];
   /** Vrai d'une maison dont on veut le dedans. */
   entiere?: (maison: { emprise: string }) => boolean;
 }) {
@@ -218,7 +221,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
         } }),
         voisines: avanceesDans(plansDuBati, b.emprises, e.id),
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
-        serree: e.batisseur?.type === 'maisonMarchande' && !nommees.has(e.id) && foyerPartage(niveaux.filter((c) => !c.comble && !c.aCiel), e.batisseur) !== undefined,
+        serree: !nommees.has(e.id) && !!decoupes[e.id] && foyerPartage(niveaux.filter((c) => !c.comble && !c.aCiel), decoupes[e.id]) !== undefined,
       });
       complet = { ...complet, passages: [...complet.passages ?? [], ...passages] };
       if (gondOppose?.gondADroite) delete gondOppose.gondADroite;
@@ -228,11 +231,11 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     // D'une maison d'un seul niveau, il suffit d'une porte.
     if (!complet.passages?.length && !complet.pieces?.length && (corps.length > 1 || !seuils.length)) continue;
     let plan = planDuBatiment(complet, corps, seuils, balcons);
-    const { batisseur } = siennes[0].emprise, siennesDuRez = seuils.filter((p) => b.emprises.includes(p.emprise));
-    if (!nommees.has(b.emprises[0]) && batisseur?.type === 'maisonMarchande') {
+    const decoupe = nommees.has(b.emprises[0]) ? undefined : decoupes[b.emprises[0]], siennesDuRez = seuils.filter((p) => b.emprises.includes(p.emprise));
+    if (decoupe) {
       const genes = { vitres: vitres.get(b.emprises[0]) ?? [], souches: [...souchesDe(b.emprises[0]), ...poses.filter((f) => dansUn(f, corps.map((c) => c.contour)))] }, dUnTenant = { complet, plan };
       for (const tirage of [...DECOUPES_D_OFFICE, undefined]) {
-        const dit = dedansDOffice(dUnTenant.complet, dUnTenant.plan, batisseur, genes, tirage);
+        const dit = dedansDOffice(dUnTenant.complet, dUnTenant.plan, decoupe, genes, tirage);
         if (!dit) continue;
         complet = dit;
         const coupe = planOuRien(() => planDuBatiment(complet, corps, seuils, balcons));

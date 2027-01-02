@@ -1,6 +1,7 @@
 /** Ce que l'IA lit du champ : portées, vues, routes et dangers. */
 import { campOf, effectivelyHostile } from '../../../engine/relations';
-import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
+import { metresParPointDeMouvement } from '../../../engine/movement';
+import { Combatant, Weapon, type CoverClass, type EffectSource } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe } from '../../../geometry/grid';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
@@ -122,8 +123,8 @@ export const imposer = (ia: Situation, imposee: CauseDeLaDecision, action: Enemy
 export const evaluationDe = (ia: Tour, refEnemy: Combatant | null) =>
   ({ elan: elanDe(ia.enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: ia.input.catalogue, combatants: ia.input.combatants, scene: ia.input.scene, lieu: ia.input.lieu });
 /** Ce que l'acteur gagne au geste `flow` joué sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`), face à `refEnemy`. */
-export const valeurSurSoi = (ia: Tour, flow: Flow, refEnemy: Combatant | null): number =>
-  valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], evaluationDe(ia, refEnemy));
+export const valeurSurSoi = (ia: Tour, flow: Flow, refEnemy: Combatant | null, genre?: EffectSource['kind']): number =>
+  valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], { ...evaluationDe(ia, refEnemy), genre });
 /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
 export const capacitesSurSoi = (ia: Tour, refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(ia.enemy, ia.input.catalogue).flatMap((def) => {
   if (def.activation !== 'action' || !ia.input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
@@ -317,7 +318,7 @@ const dangerProche = (ia: Marche, to: Pt): number => ia.heroThreatWeapons.reduce
   const { h, melee, ranged } = menace;
   if (!h.pos) return total;
   const dist = distanceDe(ia, to, h);
-  const dm = melee && dist <= ia.mr + casesDansLaPortee(2 * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? coupSubi(ia, menace, melee, to, dist) : 0;
+  const dm = melee && dist <= ia.mr + casesDansLaPortee(metresParPointDeMouvement(ia.cat).marche * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? coupSubi(ia, menace, melee, to, dist) : 0;
   const dr = ranged ? coupSubi(ia, menace, ranged, to, dist) : 0;
   return total + Math.max(dm, dr);
 }, 0);

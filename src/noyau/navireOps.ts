@@ -61,8 +61,9 @@ import {
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { jouerLOpDeJauge } from '../engine/faitsDeJauge';
+import { litresParTonneau, tonneauxDuBord } from '../engine/seaNavigation';
 import { currentSeason } from '../engine/saisons';
-import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, tonneauxDuBord, type LotDeVivres } from '../engine/provisions';
+import { embarquerDesVivres, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -574,7 +575,7 @@ export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'ui
 export function ajouterDeLEau(get: Get, set: Set, n: number | 'pleins', source: SourceDuFait | undefined): EntreeDuJournal[] {
   const vessel = garanti(get().vessel, 'provisions', 'navire de campagne de la coque visée');
   if (vessel.waterLitres == null) return [entreeDeSansObjet(nomDuNavire(vessel, get().catalogue), { op: 'provisions', suivi: 'eauDouce' })];
-  const litres = n === 'pleins' ? tonneauxDuBord(vessel) * LITRES_PAR_TONNEAU - vessel.waterLitres : n * LITRES_PAR_TONNEAU;
+  const cat = get().catalogue, litres = (n === 'pleins' ? tonneauxDuBord(vessel, cat) : n) * litresParTonneau(cat) - (n === 'pleins' ? vessel.waterLitres : 0);
   set({ vessel: { ...vessel, waterLitres: vessel.waterLitres + litres } });
   const coque = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque;
   return litres ? [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', litres, vessel.waterLitres + litres), source)] : [];

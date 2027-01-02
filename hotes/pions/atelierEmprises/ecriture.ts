@@ -179,10 +179,24 @@ export function desencombrer(atelier: Atelier) {
   if (retires) appliquer(atelier, emprises);
   message(atelier, retires ? `${retires} ajouts logés chez un voisin retirés.` : 'Aucun ajout n’est logé chez un voisin.');
 }
+/** Le secteur que l'atelier tient ouvert. */
+function secteurOuvert({ etat }: Atelier): SecteurTrace {
+  const secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
+  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  return secteur;
+}
+/** Pose `suite` à la place de `secteur` si une de ses maisons en change, et rend celles qui changent. */
+function poserLesMaisons(atelier: Atelier, secteur: SecteurTrace, suite: SecteurTrace): Emprise[] {
+  const maisons = suite.emprises.filter((e, i) => e !== secteur.emprises[i]), { etat } = atelier;
+  if (maisons.length) {
+    valider(atelier, maisons);
+    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? suite : s)) });
+  }
+  return maisons;
+}
 /** Habille les maisons ordinaires du secteur ouvert : le métier que dit leur nom, son enseigne, une lanterne et des objets devant la porte. */
 export function habillerLeSecteur(atelier: Atelier) {
-  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
-  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = secteurOuvert(atelier);
   const autres = etat.secteurs.filter((s) => s !== secteur), pris = new Set<string>();
   const suite = trace.habillerLesMaisons(secteur, { emprises: autres.flatMap((s) => s.emprises), decors: autres.flatMap((s) => s.decors) },
     new Set(batimentsDe(etat).flatMap((b) => b.emprises)), repere, catalogue, (maison, prop) => {
@@ -190,42 +204,27 @@ export function habillerLeSecteur(atelier: Atelier) {
       pris.add(id);
       return id;
     });
-  const maisons = suite.emprises.filter((e, i) => e !== secteur.emprises[i]);
-  if (maisons.length) {
-    valider(atelier, maisons);
-    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? suite : s)) });
-  }
+  const maisons = poserLesMaisons(atelier, secteur, suite);
   message(atelier, maisons.length ? `Maisons habillées dans « ${secteur.id} » : ${maisons.length}, objets devant leurs portes : ${pris.size}.` : `Aucune maison de « ${secteur.id} » n’attend d’habillage.`);
 }
 /** Renforce les maisons de pierre du secteur ouvert : contreforts sur l'appareil, soubassements et chaînes d'angle sur le mur lisse. */
 export function maconnerLeSecteur(atelier: Atelier) {
-  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
-  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = secteurOuvert(atelier);
   const emprises = trace.maconnerLesMaisons(secteur.emprises, etat.secteurs.filter((s) => s !== secteur).flatMap((s) => s.emprises), repere, catalogue);
-  const maisons = emprises.filter((e, i) => e !== secteur.emprises[i]);
-  if (maisons.length) {
-    valider(atelier, maisons);
-    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? { ...secteur, emprises } : s)) });
-  }
+  const maisons = poserLesMaisons(atelier, secteur, { ...secteur, emprises });
   message(atelier, maisons.length ? `Maisons de pierre renforcées dans « ${secteur.id} » : ${maisons.length}.` : `Aucune maison de pierre de « ${secteur.id} » n’attend de renfort.`);
 }
 /** Remet de niveau les égouts de biais du secteur ouvert. */
 export function mettreLeSecteurDeNiveau(atelier: Atelier) {
-  const { etat, repere, options: { trace } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
-  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const { repere, options: { trace } } = atelier, secteur = secteurOuvert(atelier);
   const { emprises, laissees } = trace.mettreLesToitsDeNiveau(secteur.emprises, repere);
-  const maisons = emprises.filter((e, i) => e !== secteur.emprises[i]);
-  if (maisons.length) {
-    valider(atelier, maisons);
-    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? { ...secteur, emprises } : s)) });
-  }
+  const maisons = poserLesMaisons(atelier, secteur, { ...secteur, emprises });
   message(atelier, (maisons.length ? `Toits remis de niveau dans « ${secteur.id} » : ${maisons.length}.` : `Aucun toit de « ${secteur.id} » n’est à remettre de niveau.`)
     + (laissees.length ? ` À tracer à la main : ${laissees.join(', ')}.` : ''));
 }
 /** Écarte des murs les décors du dehors du secteur ouvert, et retire du pied de ses maisons ceux que rien n'y justifie. */
 export function degagerLeSecteur(atelier: Atelier) {
-  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
-  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = secteurOuvert(atelier);
   const autres = etat.secteurs.filter((s) => s !== secteur);
   const retires = new Set(trace.decorsSansRaison(secteur, { emprises: autres.flatMap((s) => s.emprises) }, repere, catalogue)), decors = secteur.decors.filter((d) => !retires.has(d));
   const tous = <K extends 'terrasses' | 'montees'>(cle: K) => etat.secteurs.flatMap((s): NonNullable<SecteurTrace[K]>[number][] => s[cle] ?? []);

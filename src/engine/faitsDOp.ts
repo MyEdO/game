@@ -464,8 +464,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   // VDM 69 l.35
   push: (o) => (o.direction === 'auHasard' ? [{ champ: 'direction', spec: { n: 1, sides: DIR8_ORDER.length }, libelle: t('op.poussee.deCap') }] : []),
   // LDB 18 l.328, l.332
-  echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
-    const de = o.remove ? undefined : deDExposition(exposureFailureRank(target, o.volet));
+  echecDExposition: (o, target, ctx): DeDeclare<ChampsDOp['echecDExposition']>[] => {
+    const de = o.remove ? undefined : deDExposition(exposureFailureRank(target, o.volet, catalogueDu(ctx)));
     return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
   // SWC 06 l.85

@@ -14,7 +14,6 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { refusDeRecuperation } from '../engine/rest';
-export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { REGLE_DES_GAGES, type CodexTarget } from '../engine/ruleRefs';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export {
@@ -111,6 +110,7 @@ export {
   formatImperial,
   formatJourImperial,
   heureImperiale,
+  dureeEnJours,
   jourImperial,
   joursParSemaine,
   MINUTES_PER_DAY,
@@ -165,11 +165,11 @@ export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption'
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-export { memeSpecialisation, refCouvre, type RefASpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { idDe, memeSpecialisation, recordDIds, refCouvre, refOuSpec, refs, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
-export { parserSousCatalogue } from '../data/schemas/catalogue/references';
+export { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { fluxDeCreation, skillCharacteristicById } from '../engine/character';
 export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
@@ -329,7 +329,7 @@ export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
-export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
+export { libellesDeLEchecDExposition } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 export { formatDice, formatEffetSigne, type DiceSpec } from '../engine/dice';
 export {

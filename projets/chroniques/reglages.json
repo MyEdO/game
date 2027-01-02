@@ -1,0 +1,179 @@
+{
+ "maison": "Tour d’un jour (MyEdO/game#5585) ; plateau de chaque lieu et de chaque paysage (MyEdO/game#6082, MyEdO/game#6460) ; rencontres sans joueur résumées (MyEdO/game#5982) ; rythmes et plafonds des levées (MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7495, MyEdO/game#7672 ; MSR 58 l.13 ; DSLF 104 l.67-90) ; équipes des repaires (MyEdO/game#7728) ; déserteurs (AA 09 l.11 ; MyEdO/game#7713) ; vue, éclaireurs et pistage (MyEdO/game#7801)",
+ "tailleDuGroupe": 4,
+ "tour": {
+  "duree": 1440,
+  "rencontre": "rencontre",
+  "levees": {
+   "service-imperial-des-patrouilleurs-routiers": {
+    "profil": "patrouille-routiere",
+    "label": "Levée de la patrouille routière",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 6
+   },
+   "patrouille-fluviale-imperiale": {
+    "profil": "patrouille-fluviale",
+    "label": "Levée de la patrouille fluviale",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 5
+   },
+   "armee-reguliere-du-reikland": {
+    "profil": "troupe",
+    "label": "Patrouille de l’armée",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 3
+   },
+   "repurgateurs": {
+    "profil": "repurgateurs",
+    "label": "Levée des répurgateurs",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 3
+   },
+   "hommes-betes": {
+    "profil": "harde",
+    "label": "Levée de la harde",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 6
+   },
+   "mutants-hors-la-loi": {
+    "profil": "mutants",
+    "label": "Levée des mutants",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 4
+   },
+   "bandits": {
+    "profil": "brigands",
+    "label": "Levée des brigands",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 5
+   },
+   "pirates-des-rivieres": {
+    "profil": "pirates",
+    "label": "Levée des pirates",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 5
+   },
+   "gobelins-des-forets": {
+    "profil": "gobelins",
+    "label": "Levée des gobelins",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 5
+   },
+   "main-pourpre": {
+    "profil": "cellule-de-culte",
+    "label": "Levée de la Main pourpre",
+    "rythme": {
+     "semaines": 3
+    },
+    "plafond": 4
+   },
+   "couronne-rouge": {
+    "profil": "cercle-de-la-couronne-rouge",
+    "label": "Levée de la Couronne rouge",
+    "rythme": {
+     "semaines": 3
+    },
+    "plafond": 4
+   },
+   "maison-wittgenstein": {
+    "profil": "patrouille-des-wittgenstein",
+    "label": "Patrouille des Wittgenstein",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "morts-sans-repos": {
+    "profil": "morts-errants",
+    "label": "Morts errants",
+    "rythme": {
+     "semaines": 3
+    },
+    "plafond": 5
+   },
+   "parade-nocturne": {
+    "profil": "trainards",
+    "label": "Traînards de la Parade",
+    "rythme": {
+     "semaines": 3
+    },
+    "plafond": 3
+   },
+   "chasseurs-de-primes": {
+    "profil": "chasseurs-de-primes",
+    "label": "Chasseurs de primes",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 2
+   },
+   "recherches": {
+    "profil": "recherche",
+    "label": "Recherché",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 4,
+    "cachee": true,
+    "puis": [
+     {
+      "op": "tirageCommun",
+      "table": {
+       "id": "mandat-du-tribunal"
+      },
+      "target": "heros"
+     }
+    ]
+   }
+  },
+  "equipes": {
+   "gang": {
+    "poste": "gros-bras",
+    "profil": "equipe-de-gang",
+    "label": "Gros bras du gang",
+    "faction": "gangs-des-aventuriers",
+    "enVille": true
+   },
+   "bande-de-hors-la-loi": {
+    "poste": "hors-la-loi",
+    "profil": "equipe-de-bande",
+    "label": "Hommes de la bande",
+    "faction": "bandes-des-aventuriers"
+   }
+  },
+  "deserteurs": {
+   "faction": "bandits",
+   "profil": "brigands",
+   "label": "Bande de déserteurs",
+   "de": [
+    "armee-reguliere-du-reikland",
+    "maison-hardenburg",
+    "maison-wallenstein",
+    "maison-saponatheim",
+    "conseil-de-kemperbad"
+   ]
+  },
+  "rencontres": "resumees",
+  "vue": "sur-place",
+  "eclaireurs": true,
+  "pistage": true
+ }
+}

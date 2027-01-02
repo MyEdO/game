@@ -132,12 +132,9 @@ export function porteursDeLaCotisation(s: EtatDesRangs | (Jeu & Partial<Catalogu
   });
 }
 
-/** La part d'un gain que reçoit un homme de main (`estHommeDeMain`), contre une à chaque porteur du pot et à chaque lieutenant. CRB 101 l.17 */
-const PART_DE_L_HOMME_DE_MAIN = 1 / 2;
-
 /** Le partage du gain `montant` de la cotisation, par tête entre ses vivants, ses porteurs (`porteursDeLaCotisation`), ses membres quand elle n'en a
- *  pas : la part de chaque lieutenant à gages va au pot, `PART_DE_L_HOMME_DE_MAIN` à la bourse de chaque homme de main.
- *  MyEdO/game#5215 ; MyEdO/game#7875 */
+ *  pas : la part de chaque lieutenant à gages va au pot, la part `part-de-l-homme-de-main-pct` à la bourse de chaque homme de main (`estHommeDeMain`).
+ *  CRB 101 l.17 ; MyEdO/game#5215 ; MyEdO/game#7875 */
 export function partsDuGain(s: EtatDesRangs, montant: Money, cotisation?: Cotisation): Record<string, Money> {
   const vivants = (x: Combatant[]) => (x.some((h) => !h.dead) ? x.filter((h) => !h.dead) : x);
   const porteurs = vivants(porteursDeLaCotisation(s, cotisation));
@@ -145,8 +142,9 @@ export function partsDuGain(s: EtatDesRangs, montant: Money, cotisation?: Cotisa
   if (!porteurs.length) return perHead(membres, montant);
   const aGages = membres.filter((h) => !porteurs.includes(h) && tientSaBourse(s, h));
   const hommes = aGages.filter((h) => estHommeDeMain(s, h));
-  const parts = porteurs.length + aGages.length - hommes.length + hommes.length * PART_DE_L_HOMME_DE_MAIN;
-  const deLHomme = Math.floor((toBrass(montant) * PART_DE_L_HOMME_DE_MAIN) / parts);
+  const part = regle('part-de-l-homme-de-main-pct', catalogueDu(s)) / 100;
+  const parts = porteurs.length + aGages.length - hommes.length + hommes.length * part;
+  const deLHomme = Math.floor((toBrass(montant) * part) / parts);
   return { ...perHead(porteurs, fromBrass(toBrass(montant) - deLHomme * hommes.length)), ...Object.fromEntries(hommes.map((h) => [h.id, fromBrass(deLHomme)])) };
 }
 

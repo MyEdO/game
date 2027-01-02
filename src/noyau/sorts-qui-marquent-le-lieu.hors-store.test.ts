@@ -164,7 +164,7 @@ describe('Mistral de la stratosphère (VDM 45 l.167-169)', () => {
   it('chaque heure rend un échec d’Exposition', () => {
     const c = souffler();
     rounds(c, 1);
-    const poses = () => new Set(echecsDExpositionPoses(c.qui('e'), 'froid')).size;
+    const poses = () => new Set(echecsDExpositionPoses(c.qui('e'), 'froid', CAT)).size;
     expect(poses()).toBeGreaterThan(0);
     const total = () => (c.qui('e').activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
     const avant = total();

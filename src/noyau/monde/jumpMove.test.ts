@@ -16,7 +16,7 @@ const cat = catalogueDeTest({
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest(appui)],
   'props.json': [{ ...decorBoiteDeTest('brasero'), solid: true }],
   'regles.json': [{
-    type: 'regles', id: 'saut', label: 'Saut', source,
+    type: 'regles', id: 'saut', label: 'Saut', source, allongeDuSaut: { aLaReussiteCm: 15, parDRCm: 30, auPlusM: 2 },
     tests: [
       { id: 'avec-elan', label: 'Saut avec élan', source, test: { skill: { id: 'athletisme' }, difficulty: 'accessible' } },
       { id: 'sans-elan', label: 'Saut sans élan', source, test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } },

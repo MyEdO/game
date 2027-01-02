@@ -8257,7 +8257,7 @@
        "speakerId": {
         "id": "bs-ottokar"
        },
-       "desc": "*Il ouvre la bouche. Pour une fois, il ne s’en sert pas. Il cherche dans sa poche le trakt où il a écrit que la déesse de la pitié avait bien tort de la laisser vivre, et il le plie en quatre, très petit.* « J’ai mille deux cents exemplaires de ça dehors », *dit-il. C’est la première fois que vous l’entendez parler.* « Bon. BON. C’est donc qu’*ils* nous lisent ! »",
+       "desc": "*Il ouvre la bouche. Pour une fois, il ne s’en sert pas. Il cherche dans sa poche le trakt où il s’étonnait que la déesse de la pitié la laisse vivre, et il le plie en quatre, très petit.* « J’ai mille deux cents exemplaires de ça dehors », *dit-il. C’est la première fois que vous l’entendez parler.* « Bon. BON. C’est donc qu’*ils* nous lisent ! »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 55,
@@ -49185,7 +49185,7 @@
        "speakerId": {
         "id": "bs-schtupp"
        },
-       "desc": "« Frauline Stein a fait déposer une malle à la consigne », *dit Schtupp sans lever la tête.* « Elle a retenu une place dans la première diligence, demain, à l’aube. Ce n’est pas un secret. C’est un horaire. »",
+       "desc": "« Frauline Stein a fait déposer une malle à la consigne », *dit Schtupp sans lever la tête.* « Elle a retenu une place dans la première diligence, à l’aube qui suit Geheimnisnacht. Ce n’est pas un secret. C’est un horaire. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 72,
@@ -49314,7 +49314,7 @@
        "speakerId": {
         "id": "bs-gertie"
        },
-       "desc": "« Lena ? Elle n’est pas d’ici. Elle a logé trois nuits, et puis le théâtre. Je ne sais pas où elle passe ses soirées. » *Elle casse la noix, par habitude, et regarde ce qu’il y a dedans.* « Oh », *dit Gertie.*",
+       "desc": "« Lena ? Elle n’est pas d’ici. Elle est descendue de la diligence, et elle est montée droit au théâtre. Je ne sais pas où elle passe ses soirées. » *Elle casse la noix, par habitude, et regarde ce qu’il y a dedans.* « Oh », *dit Gertie.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 71,

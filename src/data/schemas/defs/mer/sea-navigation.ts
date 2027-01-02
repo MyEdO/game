@@ -122,6 +122,8 @@ const champs = {
     source: sourceRefSchema,
     vivresDeCale: z.array(ref('trapping')).min(1),
     tonneauDeCale: ref('trapping'),
+    /** MDG 76 l.9 */
+    litresParTonneau: z.number().positive(),
     maison: maisonSchema,
   }), {
     millesParJourParM: { label: 'Milles par jour et par point de Mouvement' },
@@ -131,6 +133,7 @@ const champs = {
     source: { label: 'Source' },
     vivresDeCale: { label: 'Vivres de la cale, dans l’ordre où l’équipage les mange', texte: { regime: 'technique' } },
     tonneauDeCale: { label: 'Tonneau d’eau acheté pour la cale', texte: { regime: 'technique' } },
+    litresParTonneau: { label: 'Litres d’un tonneau d’eau' },
     maison: { label: 'Arbitrage maison' },
   }),
   poursuite: nommerChamps(z.strictObject({
@@ -148,6 +151,7 @@ const champs = {
     drDeltas: z.array(nommerChamps(tableRange.extend({ delta: z.number(), source: sourceRefSchema }), { ...metaDesChamps(tableRange, { exigees: true }), delta: { label: 'Variation' }, source: { label: 'Source' } })),
     lowMPenalty: z.array(nommerChamps(z.strictObject({ m: z.number(), dr: z.number(), source: sourceRefSchema }), { m: { label: 'Mouvement' }, dr: { label: 'Degrés de Réussite' }, source: { label: 'Source' } })),
     voileSansProfil: z.number().int().min(1),
+    voilesSansVent: z.number().int().min(0),
     roundsParManche: z.number().int().min(1),
     guet: guetEnMerSchema,
     maison: maisonSchema,
@@ -158,6 +162,7 @@ const champs = {
     drDeltas: { label: 'Variations de DR' },
     lowMPenalty: { label: 'Pénalité de faible Mouvement' },
     voileSansProfil: { label: 'Voile du Poursuivant sans profil' },
+    voilesSansVent: { label: 'Mouvement des voiles sans vent' },
     roundsParManche: { label: 'Rounds par manche' },
     guet: { label: 'Guet d’une route de mer' },
     maison: { label: 'Arbitrage maison' },

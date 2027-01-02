@@ -118,7 +118,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(actionGate('course', contexte(partie))).toEqual({ ok: true });
       const zone = computeRunReach(lire(partie));
       const mpt = sceneMetresPerTile(partie.etat().scene);
-      const plafond = distanceDeCourse(metresDuMouvement(b0, H), mouvementDeCourse(b0, H), 1, 0, mpt) - (b0.movementUsed ?? 0);
+      const plafond = distanceDeCourse(metresDuMouvement(b0, H), mouvementDeCourse(b0, H), 1, 0, mpt, CAT) - (b0.movementUsed ?? 0);
       expect(zone.size, 'aucune zone de Course après la Marche').toBeGreaterThan(0);
       expect(Math.max(...zone.values())).toBeLessThanOrEqual(plafond);
       courir(partie, laPlusLointaine(zone, computeMoveReach(lire(partie))));
@@ -129,7 +129,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       envoyer(partie, 'jetValider', 'cascade');
       const b = partie.etat().battle!;
       expect(b.acted).toBe(true);
-      expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(metresDuMouvement(b, H), mouvementDeCourse(b, H), 1, dr, mpt)));
+      expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(metresDuMouvement(b, H), mouvementDeCourse(b, H), 1, dr, mpt, CAT)));
       expect(b.movementUsed).toBeLessThanOrEqual(b.runBudget!);
     } finally {
       partie.fermer();

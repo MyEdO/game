@@ -912,9 +912,9 @@ export const DESIGNATIONS = {
   },
   IdDeCouchage: {
     mot: 'id de couchage',
-    lire: (s) => (s.pendingRest ? ids(couchagesDeLaNuit(s.pendingRest, s.party)) : []),
+    lire: (s) => (s.pendingRest ? ids(couchagesDeLaNuit(s.pendingRest, s.party, undefined, catalogueDu(s))) : []),
     nom: (s) => {
-      const couchages = s.pendingRest ? indexe(couchagesDeLaNuit(s.pendingRest, s.party), (c) => c.id, (c) => c.libelle) : sansNom;
+      const couchages = s.pendingRest ? indexe(couchagesDeLaNuit(s.pendingRest, s.party, undefined, catalogueDu(s)), (c) => c.id, (c) => c.libelle) : sansNom;
       return (id) => couchages(id) ?? libelleDuLitteral(id, 'couchage');
     },
   },

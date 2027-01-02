@@ -43,7 +43,7 @@ export interface PendingRest extends PendingBase {
   /** OÙ le groupe passe la nuit, dit par l'APPELANT d'`ouvrirLeRepos` (route de la halte, navire, scène courante,
    *  établissement). */
   lieu: LieuDuRepos;
-  /** Qualité de la chambre et du repas (`QUALITE_DU_REPOS`). */
+  /** Qualité de la chambre et du repas (`nuitALAuberge`). */
   quality: QualiteDeRepos;
   jours: number;
   perHero: Record<string, { lodging: RestLodging; food: RestFood }>;
@@ -65,37 +65,34 @@ export function serviceBrass(id: string, cat: Catalogue): number {
   return toBrass(priceToMoney(service.price));
 }
 
-/** La qualité d'une chambre et d'un repas : facteur des prix listés, risque (en %) d'exposition à la
- *  Courante galopante du repas consommé. LDB 66 l.5 */
-export const QUALITE_DU_REPOS = {
-  pietre: { prix: 0.5, courante: 10 },
-  normale: { prix: 1, courante: 0 },
-  grande: { prix: 2, courante: 0 },
-} as const satisfies Record<QualiteDeRepos, { prix: number; courante: number }>;
+/** Ce que la qualité change au prix listé et au risque d'un repas, les lits et le prix de chaque chambre, à la fiche
+ *  `nuit-a-l-auberge`. LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
+export const nuitALAuberge = (cat: Catalogue) => garanti(entreeDe('regles', 'nuit-a-l-auberge', cat)?.nuitALAuberge, 'nuit-a-l-auberge', 'nuit à l’auberge');
+/** Les lits d'une chambre du couchage `couchage`. LDB 66 l.28 */
+export const litsDeLaChambre = (couchage: CouchageEnChambre, cat: Catalogue): number => nuitALAuberge(cat).chambres[couchage].lits;
+export const COUCHAGES_EN_CHAMBRE = ['chambre', 'grande', 'belle'] as const satisfies readonly CouchageEnChambre[];
+export const enChambre = (id: CouchageDuRepos['id']): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((c) => c === id);
 
-/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 ; TAV 18 l.29-31 */
-export const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
-
-/** LDB 66 l.12-16, l.28 */
-export const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
-  commune: { id: 'chambre-commune-nuit', multiplicateur: 1 },
-  chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix, lits: CHAMBRES.chambre.lits },
-  grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix, lits: CHAMBRES.grande.lits },
-  belle: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.belle.prix, lits: CHAMBRES.belle.lits },
-  repas: { id: 'repas-auberge', multiplicateur: 1, risqueDuRepas: true },
+/** Le service au tarif duquel se paie chaque couchage. LDB 66 l.12-16, l.28 */
+export const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; risqueDuRepas?: boolean }> = {
+  commune: { id: 'chambre-commune-nuit' },
+  chambre: { id: 'chambre-privee-nuit' },
+  grande: { id: 'chambre-privee-nuit' },
+  belle: { id: 'chambre-privee-nuit' },
+  repas: { id: 'repas-auberge', risqueDuRepas: true },
 };
 
 /** LDB 66 l.5 */
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
   if (couchage.price) return fromBrass(toBrass(toMoney(couchage.price)) * facteur);
-  const service = SERVICES_DU_REPOS[couchage.id];
-  const prix = serviceBrass(service.id, cat) * service.multiplicateur;
-  return fromBrass(Math.ceil(prix * QUALITE_DU_REPOS[qualite].prix * facteur));
+  const chambre = enChambre(couchage.id);
+  const { qualities, chambres } = nuitALAuberge(cat);
+  const prix = (serviceBrass(SERVICES_DU_REPOS[couchage.id].id, cat) * (chambre ? chambres[chambre].prixPct : 100)) / 100;
+  return fromBrass(Math.ceil((prix * qualities[qualite].prixPct * facteur) / 100));
 }
 
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
 export const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
-export const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
 export const LIBELLES_DE_CHAMBRE = {
   chambre: { prise: 'rf.chambre', neuve: 'rf.chambreNeuve' },
@@ -137,8 +134,9 @@ export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: C
 
 /** L'appariement par défaut en chambres du couchage `couchage` : les héros vivants de `heros`, dans leur ordre, par lits
  *  de la chambre, vers l'id de leur chambre. LDB 66 l.28 PUR. */
-export function appariementEnChambres(heros: Combatant[], couchage: CouchageEnChambre): Record<string, IdDeChambre> {
-  return Object.fromEntries(heros.filter((h) => !h.dead).map((h, i) => [h.id, idDeChambre(couchage, Math.floor(i / CHAMBRES[couchage].lits) + 1)]));
+export function appariementEnChambres(heros: Combatant[], couchage: CouchageEnChambre, cat: Catalogue = catalogueDuProcessus()): Record<string, IdDeChambre> {
+  const lits = litsDeLaChambre(couchage, cat);
+  return Object.fromEntries(heros.filter((h) => !h.dead).map((h, i) => [h.id, idDeChambre(couchage, Math.floor(i / lits) + 1)]));
 }
 
 /** Ce que la note d'une nuit lit d'elle. */

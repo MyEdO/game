@@ -44,8 +44,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienDeVie: z.boolean().optional(),
   /** VDM 57 l.199 */
   pasDeGainDElan: z.boolean().optional(),
-  /** VDM 57 l.199 */
-  inattaquable: z.boolean().optional(),
   /** VDM 69 l.266-274 ; VDM 27 l.228-230 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
   /** VDM 83 l.155, l.159 */
@@ -80,6 +78,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
     physTable: { label: 'Table de mutations physiques' },
   }).optional(),
   swarm: z.boolean().optional(),
+  /** LDB 85 l.253 ; CRB 115 l.308 */
+  constructionDeNuee: nommerChamps(z.strictObject({ blessures: z.number().int().min(1), capaciteDeCombat: z.number().int() }), {
+    blessures: { label: 'Blessures multipliées par' }, capaciteDeCombat: { label: 'Capacité de Combat' },
+  }).optional(),
   /** LDB 85 */
   naturalWeapon: nommerChamps(z.strictObject({ ranged: z.boolean().optional() }), { ranged: { label: 'À distance' } }).optional(),
   /** LDB 85 l.205-207 */
@@ -195,7 +197,6 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienAuMaitre: { label: 'Liée à son propriétaire', hint: 'La bête ne se cède pas, part avec son propriétaire et sert ses auras de compagnon ; à sa mort elle disparaît, sauf si sa vie est aussi liée à la sienne' },
   lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
   pasDeGainDElan: { label: 'Sans gain d’Avantage' },
-  inattaquable: { label: 'Inattaquable', hint: 'Aucune attaque ne peut prendre le porteur pour cible ; une zone le couvre encore' },
   issuesDEmpoignade: { label: 'Issues de l’Empoignade', hint: 'Les seules que la prise du porteur ouvre quand il gagne le Test opposé ; absentes, celles de toute Empoignade' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
@@ -209,6 +210,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },
   swarm: { label: 'Nuée' },
+  constructionDeNuee: { label: 'Profil d’une Nuée', hint: 'Ce que gagne la Nuée sur le profil d’une créature type' },
   naturalWeapon: { label: 'Arme naturelle' },
   spellcaster: { label: 'Lanceur de Sorts' },
   castingKind: { label: 'Type d’incantation' },

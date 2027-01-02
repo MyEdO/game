@@ -95,7 +95,7 @@ const CAT = catalogueAvec({
   'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET, { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } }],
   'traits.json': [
     trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
-    trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
+    trait('hors-d-atteinte-du-banc', { passive: [{ op: 'inattaquable' }] }),
     trait('sans-elan-du-banc', { capabilities: { pasDeGainDElan: true } }),
     trait('prise-du-banc', { capabilities: { issuesDEmpoignade: ['empetrer', 'etrangler', 'dissoudre'] } }),
     trait('crainte-du-banc', { indice: { label: 'Indice' }, passive: [{ op: 'testMod', amount: 0 }] }),
@@ -532,6 +532,12 @@ describe('les capacités de la créature (VDM 57 l.199)', () => {
     expect([inattaquable(garde, par, CAT), inattaquable(garde, { ...par, groups: ['mort-vivant'] }, CAT)]).toEqual([false, true]);
     applyOps(c, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
     expect(inattaquable(c, par, CAT)).toBe(true);
+  });
+
+  it('une Ombre insaisissable du livre l’est devant quiconque, mort-vivant ou non', () => {
+    const ombre = combattantDeTest({ id: 'c', camp: 'ennemis', traits: [{ id: 'ombre-insaisissable' }] as never });
+    const par = combattantDeTest({ id: 'par', camp: 'groupe' });
+    expect([inattaquable(ombre, par), inattaquable(ombre, { ...par, groups: ['mort-vivant'] }), inattaquable({ ...ombre, traits: [] }, par)]).toEqual([true, true, false]);
   });
 
 

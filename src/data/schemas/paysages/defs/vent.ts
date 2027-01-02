@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
+import { n } from '../formes';
 import {
   cerne,
   chandelle,
@@ -34,7 +35,7 @@ const pentacle = (x: number, y: number, r: number, b: number, couleur: string, f
 };
 
 function feu(): string {
-  const id = 'vent-feu', x = 1050, r = alea(301);
+  const id = 'vent-feu', x = 1050, r = seedStream(301);
   return `${embrase(id, 'gravure-encre', 'gravure-sang-ombre', 'gravure-sang', x, 520, .1, 17)}${halo(`${id}-coeur`, x, 420, 620, 'gravure-flamme', .8)}${toits(620, 260, 303, 'gravure-encre')}
     ${[[440, 200, 70], [640, 120, 84], [1480, 140, 90], [1310, 230, 70]].map(([a, h, l]) => cerne(trace([[a - l, 700], [a - l * .7, h + 40], [a + l * .7, h + 40], [a + l, 700]]), 'gravure-nuit', 6) + cerne(trace([[a - l, h + 44], [a - l * .9, h], [a + l * .9, h], [a + l, h + 44]]), 'gravure-pierre-ombre', 5) + halo(`${id}-t${a}`, a, h - 30, 190, 'gravure-flamme', .8) + [-.5, 0, .5].map((u, k) => flamme(a + u * l, h + 4, 90 + (k % 2) * 50)).join('') + plein(ogive(a, 420, l * .5, 90), 'gravure-flamme')).join('')}
     ${cerne(`M${x - 230} 700Q${x - 150} 560 ${x - 120} 520H${x + 120}Q${x + 150} 560 ${x + 230} 700Z`, 'gravure-pierre-ombre', 6)}${trait(`M${x - 60} 560L${x - 90} 690M${x + 50} 550L${x + 80} 690M${x - 130} 620H${x + 140}`, 'gravure-flamme', 7, .9)}
@@ -66,7 +67,7 @@ function metal(): string {
 }
 
 function vie(): string {
-  const id = 'vent-vie', x = 1050, r = alea(351);
+  const id = 'vent-vie', x = 1050, r = seedStream(351);
   const fleurs = Array.from({ length: 46 }, () => { const a = r() * 1600, b = 720 + r() * 150, q = 7 + r() * 8, c = ['gravure-os', 'gravure-sang', 'gravure-or', 'gravure-mauve-clair'][Math.floor(r() * 4)]; return trait(`M${n(a)} ${n(b)}v${n(q * 3)}`, 'gravure-feuille-ombre', 4) + [0, 1, 2, 3, 4].map((k) => plein(rond(a + Math.cos(k / 5 * TAU) * q * .7, b + Math.sin(k / 5 * TAU) * q * .7, q * .5), c)).join('') + plein(rond(a, b, q * .4), 'gravure-or-clair'); }).join('');
   const racine = (s: 1 | -1, d: number) => `M${x + s * 60} 600C${x + s * d * .5} 620 ${x + s * d * .6} 690 ${x + s * d} ${n(700 + d * .12)}`;
   return `${embrase(id, 'gravure-mer', 'gravure-verre', 'gravure-or-clair', x, 420, .2, 17)}${montagne(1420, 260, 420, 640, 'gravure-mer', 'gravure-mer-claire')}${montagne(600, 290, 480, 640, 'gravure-mer', 'gravure-mer-claire')}${plein('M0 900V600Q400 540 860 590T1600 570V900Z', 'gravure-feuille')}${halo(`${id}-coeur`, x, 380, 560, 'gravure-or-clair', .7)}
@@ -79,7 +80,7 @@ function vie(): string {
 }
 
 function cieux(): string {
-  const id = 'vent-cieux', x = 1050, r = alea(371);
+  const id = 'vent-cieux', x = 1050, r = seedStream(371);
   const astres: P[] = [[620, 130], [700, 220], [820, 190], [900, 90], [1250, 90], [1350, 170], [1460, 120], [1500, 250], [1390, 300], [560, 300]];
   const tour = (a: number, l: number, y: number, c: string, clair: string) => cerne(rect(a - l / 2, y, l, 900 - y), c, 6) + plein(rect(a - l * .42, y + 4, l * .2, 896 - y), clair, .5) + cerne(rect(a - l * .62, y - 10, l * 1.24, 24), clair, 5) + [120, 250].map((d) => cerne(ogive(a, y + d, l * .24, 70), 'gravure-flamme', 4)).join('');
   return `${ciel(id, 'gravure-mer', 373)}${halo(`${id}-nuee`, 1100, 200, 760, 'gravure-mer-claire', .4, 340)}${Array.from({ length: 150 }, () => plein(rond(r() * 1600, r() * 560, 1 + r() * 2.4), 'gravure-os', .3 + r() * .7)).join('')}
@@ -110,7 +111,7 @@ function mort(): string {
 }
 
 function bete(): string {
-  const id = 'vent-bete', x = 1050, r = alea(441);
+  const id = 'vent-bete', x = 1050, r = seedStream(441);
   const yeux = (a: number, b: number, e: number) => plein(`M${a - 20 * e} ${b}q${9 * e} ${-10 * e} ${16 * e} ${3 * e}q${-9 * e} ${6 * e} ${-16 * e} ${-3 * e}ZM${a + 20 * e} ${b}q${-9 * e} ${-10 * e} ${-16 * e} ${3 * e}q${9 * e} ${6 * e} ${16 * e} ${-3 * e}Z`, 'gravure-flamme');
   const tronc = (a: number, l: number, c: string) => cerne(`M${a - l} 900Q${a - l * .5} 640 ${a - l * .55} 300T${a - l * .5} -10H${a + l * .5}Q${a + l * .4} 400 ${a + l * .6} 640T${a + l * 1.1} 900Z`, c, 6) + trait(`M${a - l * .2} 20V640M${a + l * .15} 100V700`, 'gravure-encre', 5, .5);
   return `${embrase(id, 'gravure-encre', 'gravure-bois-ombre', 'gravure-bois-clair', x, 520, .1, 13)}${plein(rond(x, 300, 190), 'gravure-flamme', .85)}${plein(rond(x, 300, 166), 'gravure-or-clair', .5)}${[460, 620, 760, 1320, 1400, 1560].map((a, k) => tronc(a, 34 + (k % 3) * 16, k % 2 ? 'gravure-bois-ombre' : 'gravure-nuit')).join('')}${plein('M0 900V680Q500 630 1050 660T1600 650V900Z', 'gravure-bois-ombre')}${halo(`${id}-clairiere`, x, 640, 460, 'gravure-flamme', .5, 120)}

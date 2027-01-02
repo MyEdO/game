@@ -1,3 +1,4 @@
+import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { CHAMP_DU_DR } from '../../../../engine/formule';
 import { nommerChamps, nommerNoeud, metaDesChamps, variante, type MetaDesChamps } from '../meta';
@@ -966,6 +967,16 @@ export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ 
 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);
+
+export const nomDOpJauge = { op: z.literal('jauge') };
+
+const champsDeLaJaugeDuGroupe = { ...nomDOpJauge, groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
+/** Les formes de `jauge` à `groupe`, op du MONDE (`estOpDeJaugeDeCampagne`), admise au régime `opsDuGroupe`. EER 007 l.226-240 ; MyEdO/game#7486 */
+export const FORMES_DE_LA_JAUGE_DU_GROUPE = [
+  variante('variation, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, delta: formuleNommee }), { ...metaDeLaJaugeDuGroupe, delta: { label: 'variation' } }), 'opJaugeDe', 'groupe.variation')),
+  variante('score atteint, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, score: z.number().int() }), { ...metaDeLaJaugeDuGroupe, score: { label: 'score atteint' } }), 'opJaugeDe', 'groupe.score')),
+  variante('facteur, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { ...metaDeLaJaugeDuGroupe, facteur: { label: 'facteur', texte: { regime: 'technique' } } }), 'opJaugeDe', 'groupe.facteur')),
+] as const;
 
 /** Ce que l'op `corruptionExposure` abrite : chaque gain de Corruption lié à `align` (tout gain sans elle) appelle ce Test, dont
  *  la réussite l'annule ; `aggravee`, son échec y ajoute ses DR d'échec. HEPG 48 l.33 */

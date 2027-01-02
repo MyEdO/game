@@ -2148,6 +2148,13 @@
         }
       }
     ],
+    "figurants": [
+      "bourgeois",
+      "artisan",
+      "villageois",
+      "marchand",
+      "nonne"
+    ],
     "maison": "Le livre dit ce qui fâche les habitants et ce qui les apaise, sans le chiffrer (EERC 108 l.5-39) : le score, ses dés, ses paliers et la semaine de son recalcul suivent le Moral d’équipage (MDG 74 l.11-71). Un lieu tient sa popularité tant que ses habitants sont mécontents : revenue à sa base, elle ne se compte plus. Aux émeutes, la milice ne contraint plus ses voisins ; aux pillages, le Guet garde les entrepôts et ne marche plus. Le sac d’un lieu qui s’est rendu vaut un dé de plus que l’impôt trop lourd. Valeurs maison révisables.",
     "source": {
       "book": "empire-en-ruine-compagnon",

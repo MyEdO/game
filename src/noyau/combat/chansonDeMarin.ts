@@ -42,7 +42,7 @@ function etapeDeChanson(get: Get, ship: string, chanteur: Combatant, chanson: st
  *  (`chanteurDuNavire`). Rien quand le quart a eu la sienne. MDG 39 l.32-40 */
 export function ouvrirLaChanson(get: Get, set: SetFn, ship: Combatant, chanson?: string): void {
   const { battle, catalogue, gameTime } = get();
-  const chanteur = battle && !quartChante(ship, gameTime) ? chanteurDuNavire(ship, battle, catalogue) : undefined;
+  const chanteur = battle && !quartChante(ship, gameTime, catalogue) ? chanteurDuNavire(ship, battle, catalogue) : undefined;
   const entonnee = chanteur && (chanson ?? chansonsConnues(chanteur, catalogue)[0]);
   const step = entonnee ? etapeDeChanson(get, ship.id, chanteur, entonnee) : undefined;
   if (!battle || !step) return;
@@ -81,7 +81,7 @@ export function appliquerLaChanson(get: Get, set: SetFn, step: CascadeStep & { r
   const chanteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'chanteur');
   gacherLaVisee(battle, chanteur, 'autre', get().catalogue);
   const lignes = step.result.success ? applyShantyToCrew(get, ship, chanteur, garanti(step.meta?.chanson, step.id, 'chanson choisie'), step.result.sl) : [];
-  ship.lastShantyQuart = quartIndex(get().gameTime);
+  ship.lastShantyQuart = quartIndex(get().gameTime, get().catalogue);
   set({ battle: { ...get().battle! } });
   bus.emit(EVT.SCENE_DIRTY);
   return lignes;

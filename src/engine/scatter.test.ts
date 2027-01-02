@@ -5,7 +5,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 /** Un diagramme de témoin sur 1d4 : deux directions depuis la cible, puis les pieds du lanceur et ceux de la cible. */
 const CAT = catalogueDeTest({
   'dispersion.json': {
-    id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 4 },
+    id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 4 }, distance: { n: 2, sides: 10 },
     entries: [
       { id: 'nord-ouest', min: 1, max: 1, depuis: 'cible', dx: -1, dy: -1 },
       { id: 'est', min: 2, max: 2, depuis: 'cible', dx: 1, dy: 0 },

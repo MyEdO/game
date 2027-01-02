@@ -26,14 +26,13 @@ import { sourceRefSchema } from './valeurs/source';
 import { SANS_LIVRE_DEFINITIF } from './sans-livre';
 import { SCHEMA_DEFS } from '../_registry.generated';
 import { entreePartielle as creaturePartielle } from '../defs/creatures/creatures';
-import { defDe, enfantsDe } from './descente';
+import { defDe, enfantsDe, ouverts } from './descente';
 import { estObjet } from '../../../lib/objet.mjs';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { ADRESSE, CATALOGUE, EXPOSITION, SOURCE_EXTRAITE, SOURCE_SANS_EXTRACTION } from '../../../livresDeFixture.testkit';
 
 /** Les champs du patch d'une entrée : ceux de l'objet que son sceau tient. */
-const champsDuPatch = (patch: unknown): string[] =>
-  enfantsDe(defDe(patch)?.type === 'pipe' ? enfantsDe(patch)[0].noeud : patch).flatMap(({ segment }) => (/^\.[^*]/.test(segment) ? [segment.slice(1)] : []));
+const champsDuPatch = (patch: unknown): string[] => [...new Set(ouverts([patch]).flatMap((n) => enfantsDe(n).flatMap(({ cle }) => cle ?? [])))];
 
 describe('document() — enveloppe posée par la fabrique', () => {
   const fiche = document(

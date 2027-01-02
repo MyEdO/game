@@ -3,6 +3,7 @@ import { type Immersion, instantDuCiel, ombresTropVieilles, refaireLesOmbres, vi
 import { HemisphereLight, SRGBColorSpace, Vector3 } from 'three';
 import { COURBES } from './contrat';
 import { lens } from '../optique';
+import { compilerDansLaCible } from '../prechauffe';
 import { type SourceDeLumiere, sceneSun } from '../../../src/noyau/index';
 import { ENERGIE_EN_THREE } from '../atmosphere';
 import { eclairer } from '../lumiere';
@@ -97,6 +98,7 @@ export const reglerLImage = (im: Immersion) => {
   }
   const optique = im.reglages.controle ? undefined : lens(im.rendu, im.scene, im.camera, im.milieu.atmosphere, im.origine);
   im.peindre = optique?.peindre ?? (() => im.rendu.render(im.scene, im.camera));
+  im.compiler = (objet) => compilerDansLaCible(im.rendu, optique?.rt ?? null, objet, im.camera, im.scene, im.vie.signal);
   return optique?.programmes;
 };
 export const image = (im: Immersion, maintenant: number) => {

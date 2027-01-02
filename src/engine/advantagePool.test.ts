@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
@@ -48,11 +49,11 @@ describe('advantagePool — camp & réserves (AA 84 l.11-13)', () => {
 
 describe('initialAdvantagePools — table d’Avantage initial (AA 84 l.51-63)', () => {
   it('paliers de Surnombre (AA 84 l.58-60)', () => {
-    expect(outnumberAdvantage(1)).toBe(0);
-    expect(outnumberAdvantage(1.5)).toBe(1);
-    expect(outnumberAdvantage(2)).toBe(2);
-    expect(outnumberAdvantage(3)).toBe(3);
-    expect(outnumberAdvantage(5)).toBe(3);
+    expect(outnumberAdvantage(1, catalogueDuProcessus())).toBe(0);
+    expect(outnumberAdvantage(1.5, catalogueDuProcessus())).toBe(1);
+    expect(outnumberAdvantage(2, catalogueDuProcessus())).toBe(2);
+    expect(outnumberAdvantage(3, catalogueDuProcessus())).toBe(3);
+    expect(outnumberAdvantage(5, catalogueDuProcessus())).toBe(3);
   });
 
   it('exemple canon (AA 84 l.65) : surprise alliés +2 ; surnombre ×2 adversaires +2 ; menace manticore adversaires +3', () => {
@@ -61,15 +62,15 @@ describe('initialAdvantagePools — table d’Avantage initial (AA 84 l.51-63)',
       surprise: 'groupe',
       outnumber: { camp: 'ennemis', ratio: 11 / 5 },
       threat: { camp: 'ennemis', tier: 'tresDangereuse' },
-    });
+    }, catalogueDuProcessus());
     expect(p.groupe).toBe(2); // surprise
     expect(p.ennemis).toBe(5); // 2 (surnombre) + 3 (manticore)
   });
 
   it('Terrain léger/lourd et Manœuvrabilité', () => {
-    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: false } }).groupe).toBe(1);
-    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: true } }).groupe).toBe(2);
-    expect(initialAdvantagePools(['groupe', 'ennemis'], { maneuverability: 'ennemis' }).ennemis).toBe(2);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: false } }, catalogueDuProcessus()).groupe).toBe(1);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { terrain: { camp: 'groupe', heavy: true } }, catalogueDuProcessus()).groupe).toBe(2);
+    expect(initialAdvantagePools(['groupe', 'ennemis'], { maneuverability: 'ennemis' }, catalogueDuProcessus()).ennemis).toBe(2);
   });
 });
 

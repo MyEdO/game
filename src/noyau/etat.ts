@@ -499,7 +499,7 @@ export interface EtatDeJeu {
   /** Les Ambitions soldées, à la sorte de leur porteur (`sorteDe`), depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
    *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
   ambitionsSoldees: { ambition: string; sorte: string; perdue?: true }[];
-  /** Les jauges de porteur `campagne` que l'op `jaugeDeCampagne` a posées sur la compagnie du groupe, par id
+  /** Les jauges de porteur `campagne` que l'op `jauge` à `groupe` a posées sur la compagnie du groupe, par id
    *  (`noyau/jaugesDeCampagne.ts`). MyEdO/game#7486 */
   jauges: import('../engine/jauges').JaugesPortees;
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé

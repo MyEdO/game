@@ -10,9 +10,6 @@ import type { refusDeLaDetteSchema } from '../data/schemas/grammaire/valeurs/enu
 /** Ce que refuse un débiteur : l'intérêt (`interet`), ou la dette qu'il renie (`dette`). ADE3 07 l.23, l.29 */
 export type RefusDeLaDette = z.infer<typeof refusDeLaDetteSchema>;
 
-/** L'intérêt manqué dont le créancier fait un Exemple. ADE3 07 l.29 */
-export const IMPAYES_DE_L_EXEMPLE = 3;
-
 /** Ce que l'on doit à un prêteur : `montant` sous de cuivre au `creancier`, les intérêts manqués depuis que la dette court
  *  (`impayes`), le facteur qui majore l'intérêt suivant jusqu'au premier payé (`majoration`), ce que le débiteur refuse à la prochaine
  *  échéance (`refus`), et, au tour de campagne, la minute d'où elle court (`depuis`). ADE3 07 l.13, l.19, l.23, l.27, l.29 */
@@ -36,12 +33,12 @@ export function creanceRefusee<C extends Creance>(c: C, refus: RefusDeLaDette | 
   return { ...sans, ...(refus ? { refus } : {}) } as C;
 }
 
-/** La créance `c` après une échéance, son refus levé : `payee`, sa majoration effacée ; sinon un impayé de plus, au moins le
- *  troisième (`IMPAYES_DE_L_EXEMPLE`) quand la dette est reniée. PUR. ADE3 07 l.23, l.27, l.29 */
-export function creanceApresLEcheance<C extends Creance>(c: C, payee: boolean): C {
+/** La créance `c` après une échéance, son refus levé : `payee`, sa majoration effacée ; sinon un impayé de plus, au moins
+ *  ceux dont le créancier fait un Exemple (`exemple`) quand la dette est reniée. PUR. ADE3 07 l.23, l.27, l.29 */
+export function creanceApresLEcheance<C extends Creance>(c: C, payee: boolean, exemple: number): C {
   const { majoration, ...sans } = creanceRefusee(c, undefined);
   if (payee) return sans as C;
-  return { ...sans, ...(majoration ? { majoration } : {}), impayes: Math.max(c.impayes + 1, c.refus === 'dette' ? IMPAYES_DE_L_EXEMPLE : 0) } as C;
+  return { ...sans, ...(majoration ? { majoration } : {}), impayes: Math.max(c.impayes + 1, c.refus === 'dette' ? exemple : 0) } as C;
 }
 
 /** Le prêt de `c`, `undefined` sans prêt : il n'en a qu'un. */

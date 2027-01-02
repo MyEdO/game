@@ -88,6 +88,8 @@ import type * as calendarPhasesDef from './schemas/defs/voyage/calendarPhases';
 import type * as merchantsDef from './schemas/defs/commerce/merchants';
 import type * as buildingsDef from './schemas/defs/lieux/buildings';
 import type * as modelesDeBatimentDef from './schemas/defs/scene/modeles-de-batiment';
+import type * as metiersDeMaisonDef from './schemas/defs/scene/metiers-de-maison';
+import type * as trainsDeVieDef from './schemas/defs/scene/trains-de-vie';
 import type * as structuresDef from './schemas/defs/combat/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/voyage/calendarWeekdays';
 import type * as weatherDef from './schemas/defs/voyage/weather';
@@ -130,6 +132,8 @@ import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/scene/terrains';
 import buildingsJson from './buildings.json';
 import modelesDeBatimentJson from './modeles-de-batiment.json';
+import metiersDeMaisonJson from './metiers-de-maison.json';
+import trainsDeVieJson from './trains-de-vie.json';
 import navalTraitsJson from './naval-traits.json';
 import navalPortsJson from './naval-ports.json';
 import lieuxServicesJson from './lieux-services.json';
@@ -373,6 +377,10 @@ export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
 /** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
 export const modelesDeBatiment = datasetDe<typeof modelesDeBatimentDef>(modelesDeBatimentJson);
+/** Les métiers que disent les maisons d'une ville (`metiers-de-maison.json`, MyEdO/game#8127). */
+export const metiersDeMaison = datasetDe<typeof metiersDeMaisonDef>(metiersDeMaisonJson);
+/** Ce qui meuble les maisons que personne n'a décrites (`trains-de-vie.json`, MyEdO/game#8127). */
+export const trainsDeVie = datasetDe<typeof trainsDeVieDef>(trainsDeVieJson);
 
 /**
  * Les matières d'UN domaine — vue DÉRIVÉE du document, jamais un second catalogue, et jamais un

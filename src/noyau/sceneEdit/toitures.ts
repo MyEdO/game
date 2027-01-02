@@ -4,6 +4,7 @@ import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import type { Scene, ArchitectureBody, BuildingMass, RoofDefaults, SceneDesToits } from '../monde/scene';
 import { tileAt } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { boiteDe } from '../../geometry/indexDeBoites';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import { stairFlightCells, interiorCells } from '../planDefects';
 import { estAbsent } from '../monde/terrain';
@@ -303,6 +304,13 @@ export function adoptableOpeningsAt(scene: Scene, z: number, cat: Catalogue = ca
   return out;
 }
 
+/** La boîte englobante des cases `cells`. */
+const boiteDesCases = (cells: ReadonlySet<string>) =>
+  boiteDe([...cells].map((key) => {
+    const [x, y] = key.split(',').map(Number);
+    return { x, y };
+  }));
+
 /** Rectangle PLEIN d'aire maximale inscrit dans `cells` — histogramme de colonnes + pile, une passe
  *  en O(cases) : chaque rectangle maximal est examiné une fois, à la dépile de sa colonne la plus
  *  basse. Départage entièrement DÉTERMINISTE, du plus significatif au moins : aire, puis grand côté
@@ -310,12 +318,7 @@ export function adoptableOpeningsAt(scene: Scene, z: number, cat: Catalogue = ca
  *  aucun aléa, la même emprise rend toujours le même rectangle. `null` si `cells` est vide. */
 function largestRectIn(cells: ReadonlySet<string>): RectDeCases | null {
   if (!cells.size) return null;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const key of cells) {
-    const [x, y] = key.split(',').map(Number);
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-  }
+  const { x0: minX, x1: maxX, y0: minY, y1: maxY } = boiteDesCases(cells);
   const width = maxX - minX + 1;
   const heights = new Array<number>(width).fill(0);
   const stack: number[] = [];
@@ -380,12 +383,7 @@ export function ridgeAxisOf(cells: ReadonlySet<string>): 'x' | 'y' {
   const spanX = maxCrossSpan(cells, 'x');
   const spanY = maxCrossSpan(cells, 'y');
   if (spanX !== spanY) return spanX < spanY ? 'x' : 'y';
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const key of cells) {
-    const [x, y] = key.split(',').map(Number);
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-  }
+  const { x0: minX, x1: maxX, y0: minY, y1: maxY } = boiteDesCases(cells);
   return maxX - minX >= maxY - minY ? 'x' : 'y';
 }
 

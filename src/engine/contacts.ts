@@ -3,6 +3,8 @@
  * évolution. DSLF 052, 053 ; MyEdO/game#7420
  */
 import { relationDuContactSchema, serviceDuContactSchema, type RelationDuContact, type ServiceDuContact } from '../data/schemas/grammaire/contacts';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MINUTES_PER_DAY } from './clock';
 
@@ -24,13 +26,12 @@ export type RefDeContact = Pick<Contact, 'sorte' | 'lieu'>;
 /** Les deux références désignent-elles le même contact, par sa sorte et son lieu ? */
 export const memeContact = (a: RefDeContact, b: RefDeContact): boolean => a.sorte === b.sorte && a.lieu === b.lieu;
 
-/** Le plus haut D10 de chaque rang de qualité. DSLF 052 l.13-18 */
-const SEUILS_DU_D10 = [1, 3, 7, 9, 10] as const;
-const rangDuJet = (jet: number): number => SEUILS_DU_D10.findIndex((s) => jet <= s);
+const rangDuJet = (jet: number, cat: Catalogue): number =>
+  garanti(entreeDe('regles', 'qualite-des-contacts', cat)?.seuilsDeQualite, 'qualite-des-contacts', 'seuils du D10').findIndex((s) => jet <= s);
 /** La qualité que donne le D10 `jet`. DSLF 052 l.13-18 */
-export const serviceDuJet = (jet: number): ServiceDuContact => serviceDuContactSchema.options[rangDuJet(jet)];
+export const serviceDuJet = (jet: number, cat: Catalogue): ServiceDuContact => serviceDuContactSchema.options[rangDuJet(jet, cat)];
 /** La relation avec un contact que donne le jet `jet`, au rang de `rangDuJet`. */
-export const relationDuJet = (jet: number): RelationDuContact => relationDuContactSchema.options[rangDuJet(jet)];
+export const relationDuJet = (jet: number, cat: Catalogue): RelationDuContact => relationDuContactSchema.options[rangDuJet(jet, cat)];
 
 /** La valeur à `pas` crans de `v` dans `options`, bornée à ses extrémités. */
 const decalee = <T>(options: readonly T[], v: T, pas: number): T => options[Math.max(0, Math.min(options.length - 1, options.indexOf(v) + pas))];
@@ -43,11 +44,12 @@ export const contactAuxCrans = (c: Contact, { service = 0, relation = 0 }: { ser
 export const contactPresent = (c: Contact, gameTime: number): boolean => c.absentJusqua === undefined || c.absentJusqua <= gameTime;
 
 /** Ce qui sépare deux tirages de l'évolution d'un Contact, en minutes de jeu. DSLF 053 l.9 */
-const TRIMESTRE = 90 * MINUTES_PER_DAY;
+const evolution = (cat: Catalogue): number =>
+  garanti(entreeDe('regles', 'evolution-des-contacts', cat)?.evolutionJours, 'evolution-des-contacts', 'jours d’une évolution à la suivante') * MINUTES_PER_DAY;
 /** L'évolution du Contact `c` reste-t-elle à tirer pour un trimestre échu à l'horloge `gameTime`. DSLF 053 l.9 */
-export const trimestreEchu = (c: Contact, gameTime: number): boolean => c.suiviJusqua + TRIMESTRE <= gameTime;
+export const trimestreEchu = (c: Contact, gameTime: number, cat: Catalogue): boolean => c.suiviJusqua + evolution(cat) <= gameTime;
 /** Le Contact `c`, son évolution tirée pour un trimestre de plus, sans dépasser l'horloge `gameTime`. DSLF 053 l.9 */
-export const contactSuivi = (c: Contact, gameTime: number): Contact => ({ ...c, suiviJusqua: Math.min(gameTime, c.suiviJusqua + TRIMESTRE) });
+export const contactSuivi = (c: Contact, gameTime: number, cat: Catalogue): Contact => ({ ...c, suiviJusqua: Math.min(gameTime, c.suiviJusqua + evolution(cat)) });
 
 /** Le Contact `c` a-t-il au moins le service et la relation que nomme `lu`. */
 export const contactPorte = (c: Contact, lu: { service?: ServiceDuContact; relation?: RelationDuContact }): boolean =>

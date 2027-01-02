@@ -9,7 +9,7 @@ import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { boutsDesPassages, meublerLaPiece, milieuDe, piecesAMeubler } from '../monde/batiment/mobilier';
 import { gabaritsDOffice } from '../monde/batiment/mobilierDOffice';
 import { cotesDe } from '../monde/batiment/plan';
-import { TRAINS_DE_VIE, type TrainDeVieId } from '../monde/batiment/trainsDeVie';
+import { trainDeVie, type TrainDeVie } from '../monde/batiment/trainsDeVie';
 import { type Emprise } from '../monde/scene';
 import { interieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';
 import { poserLeMeuble } from './meublesDuTrace';
@@ -20,7 +20,7 @@ type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 /** Les décors qui meublent, au train de vie `train`, les niveaux sans meuble du bâtiment `b` ; `idLibre` nomme celui du type qu'on lui dit.
  *  Aucun n'ajoute de signalement au dedans. */
 export function meublerLesNiveauxVides(
-  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVieId, idLibre: (emprise: string, prop: string) => string,
+  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVie['id'], idLibre: (emprise: string, prop: string) => string,
 ): DecorPose[] {
   const { plan, refus, signalements } = interieurDuTrace(emprises, b, secteur, rep, cat);
   if (!plan) throw new Error(refus ?? 'Cette maison n’a pas de dedans à meubler.');
@@ -32,7 +32,7 @@ export function meublerLesNiveauxVides(
 
 /** `meublerLesNiveauxVides`, le dedans relevé parmi les seules maisons `emprises`. */
 function meublerParmi(
-  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVieId, idLibre: (emprise: string, prop: string) => string,
+  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVie['id'], idLibre: (emprise: string, prop: string) => string,
 ): DecorPose[] {
   const avant = interieurDuTrace(emprises, b, secteur, rep, cat);
   if (!avant.plan) throw new Error(avant.refus);
@@ -44,7 +44,7 @@ function meublerParmi(
   for (const { plancher: c, piece, graine } of piecesAMeubler(plan)) {
     if (avant.meubles.some((q) => !q.dehors && !q.enFacade && q.niveau === c.niveau && dansLeContour(milieuDe(q.contour), c.contour))) continue;
     const genes = { passages, vitres: [], conduits: [], hauteurLibre: c.comble ? comble(emprises.find((e) => e.id === c.emprise)!)?.hauteurLibre : undefined };
-    for (const { prop, emprise, sol: _sol, ...vers } of meublerLaPiece(plan, c, piece.contour, TRAINS_DE_VIE[train], gabarits, genes, graine(train)))
+    for (const { prop, emprise, sol: _sol, ...vers } of meublerLaPiece(plan, c, piece.contour, trainDeVie(train, cat), gabarits, genes, graine(train)))
       poses.push(...poserLeMeuble([], idLibre(emprise, prop), prop as IdDeDecor, vers, rep, cat));
   }
   // Tant que le dedans se plaint, partent les meubles qu'il nomme, sinon le plus proche de chaque passage qu'il nomme, sinon le dernier de tous.

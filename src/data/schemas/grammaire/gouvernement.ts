@@ -24,6 +24,12 @@ export const themeDeVilleSchema = nommerNoeud(enumNomme({
 const poidsDuThemeSchema = z.number().int().min(-2).max(2).refine((n) => n !== 0, { error: 'Un thème sans poids ne s’écrit pas.' });
 export const themesPesesSchema = z.partialRecord(themeDeVilleSchema, poidsDuThemeSchema);
 
+/** L'habit d'une voix qu'une page montre au conseil : la carrière que montre ce dont elle se soucie d'abord, ou `autre`. */
+export const habitsDesVoixSchema = nommerChamps(z.strictObject({ parTheme: z.partialRecord(themeDeVilleSchema, ref('career')), autre: ref('career') }), {
+  parTheme: { label: 'Selon son souci', hint: 'La carrière de la voix qui se soucie d’abord de ce thème' },
+  autre: { label: 'Les autres', hint: 'La carrière d’une voix dont le souci n’en a pas, ou qui n’en a aucun' },
+});
+
 /** Les sièges d'un gouvernement, que désignent son départage et ses positions. */
 export const SIEGES_DU_GOUVERNEMENT = { collection: 'sieges', catalogue: 'sièges du gouvernement' } as const satisfies PorteeLocale;
 

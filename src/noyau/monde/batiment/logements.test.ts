@@ -5,7 +5,7 @@ import { releverLeBati } from '../bati/atelierDuMonde';
 import type { Emprise } from '../scene';
 import { decorsDuBati } from '../volume/passagesDuCorps';
 import { logementsDe } from './logements';
-import { TRAINS_DE_VIE } from './trainsDeVie';
+import { trainDeVie } from './trainsDeVie';
 import { signalementsDuBatiment } from './verifications';
 
 const porte = { type: 'porteDeFacade' as const, modele: 'cintree' as const, cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' };
@@ -13,7 +13,7 @@ const porte = { type: 'porteDeFacade' as const, modele: 'cintree' as const, cote
 const lire = (change: Partial<Maison>, [large, profond]: [number, number]) => {
   const e = maison('a', rectangle(0, 0, large, profond), [porte] as Emprise['ajouts']), batisseur: Maison = { ...(e.batisseur as Maison), genre: 'taudis', ...change };
   const scene = sceneDe(40, [{ ...e, batisseur: { ...batisseur, h: batisseur.floors * batisseur.story } }]), [b] = releverLeBati(scene, decorsDuBati(scene, cat)).batiments;
-  return { b, logements: logementsDe(b, batisseur) };
+  return { b, logements: logementsDe(b, batisseur, cat) };
 };
 const immeuble = () => lire({ floors: 3 }, [12, 9]);
 
@@ -45,11 +45,11 @@ describe('logementsDe', () => {
     }
   });
   it('compte les personnes d’après le sol et le train de vie, hors de l’atelier, et personne dans une remise', () => {
-    for (const { aireM2, personnes } of immeuble().logements) expect(personnes).toBe(Math.max(1, Math.floor(aireM2 / TRAINS_DE_VIE.misere.parTeteM2)));
+    for (const { aireM2, personnes } of immeuble().logements) expect(personnes).toBe(Math.max(1, Math.floor(aireM2 / trainDeVie('misere', cat).parTeteM2!)));
     const [[pauvre], [aisee], [savetier], [echoppe], [remise]] = ([{ floors: 1 }, { floors: 1, genre: 'marchand' }, { floors: 2, metier: 'cordonnier' }, { floors: 1, metier: 'cordonnier' }, { floors: 2, metier: 'remise' }] as Partial<Maison>[]).map((change) => lire(change, [8, 7]).logements);
     expect([pauvre, aisee, echoppe, remise].map(({ personnes }) => personnes)).toEqual([12, 4, 6, 0]);
     expect(savetier.personnes).toBeGreaterThanOrEqual(12);
-    expect(savetier.personnes).toBeLessThan(Math.floor(savetier.aireM2 / TRAINS_DE_VIE.misere.parTeteM2));
+    expect(savetier.personnes).toBeLessThan(Math.floor(savetier.aireM2 / trainDeVie('misere', cat).parTeteM2!));
   });
   it('rend les mêmes logements à chaque lecture', () => {
     expect(immeuble().logements).toEqual(immeuble().logements);

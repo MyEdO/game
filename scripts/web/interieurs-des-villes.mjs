@@ -16,7 +16,7 @@ const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 const VILLES = join(DEPOT, 'src/scenes/villes'), CACHE = join(DEPOT, 'node_modules/.cache/interieurs-des-villes')
 const FIL = new URL('./fil-des-interieurs.mjs', import.meta.url), FILS = filsDeLaMachine({ tasMo: 2500, memoire: 3.5e9 })
 /** Les données du catalogue que lit le jugement ; le fil refuse qu'il en lise une autre. */
-const DONNEES = ['materials.json', 'props.json', 'semences-de-scene.json']
+const DONNEES = ['materials.json', 'props.json', 'semences-de-scene.json', 'trains-de-vie.json', 'metiers-de-maison.json']
 
 const rouge = (nom, dits) => `${nom} :\n${dits.map((dit) => `  - ${dit}`).join('\n')}`
 

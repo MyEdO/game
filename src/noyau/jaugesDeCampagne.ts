@@ -1,4 +1,4 @@
-/** LES JAUGES DE CAMPAGNE (`jauges.json`, porteur `campagne`) : chaque compagnie tient les siennes, que l'op `jaugeDeCampagne`
+/** LES JAUGES DE CAMPAGNE (`jauges.json`, porteur `campagne`) : chaque compagnie tient les siennes, que l'op `jauge` à `groupe`
  *  déplace, qu'une Condition lit (`MondeEnLecture.jauges`) et dont le palier donne ses passifs à ses membres.
  *  EER 007 l.226-240 ; EERC 109 ; MyEdO/game#7486 */
 import type { EtatObserve, Jeu } from './etat';
@@ -34,12 +34,11 @@ export const jaugesALaBascule = (s: Pick<Jeu, 'jauges' | 'compagnies' | 'compagn
 });
 
 /** Joue l'op `o` sur les jauges de la compagnie `id` ; `valeurDe` rend la valeur de sa Formule, ses dés déjà tombés. */
-export function jouerLaJaugeDeCampagne(get: Get, set: Set, { jauge, delta, score, facteur }: Extract<GameOp, { op: 'jaugeDeCampagne' }>, id: IdDeCompagnie, valeurDe: (f: Formula) => number, source?: SourceDuFait): EntreeDuJournal[] {
+export function jouerLaJaugeDeCampagne(get: Get, set: Set, o: Extract<GameOp, { op: 'jauge'; groupe: true }>, id: IdDeCompagnie, valeurDe: (f: Formula) => number, source?: SourceDuFait): EntreeDuJournal[] {
   const s = get();
   const { label } = garanti(compagnieParId(s, id), id, 'compagnie de la jauge');
   const porteur = { id, camp: 'groupe' as const, label: dataLabel(label, id) };
-  const op = facteur ? { op: 'jauge' as const, jauge, facteur } : score !== undefined ? { op: 'jauge' as const, jauge, score } : { op: 'jauge' as const, jauge, delta: garanti(delta, jauge.id, 'variation de la jauge') };
-  const { portees, entrees, sansObjet } = jouerLOpDeJauge(porteur, jaugesDeLaCompagnie(s, id), op, { lancer: (de) => totalDuDe(de, 0), valeurDe, source, cat: catalogueDu(s) });
+  const { portees, entrees, sansObjet } = jouerLOpDeJauge(porteur, jaugesDeLaCompagnie(s, id), o, { lancer: (de) => totalDuDe(de, 0), valeurDe, source, cat: catalogueDu(s) });
   set(id === s.compagnieDuGroupe ? { jauges: portees } : { compagnies: avecLesJauges(s, id, portees) });
   return sansObjet ? [entreeDeSansObjet(nomDe(porteur), sansObjet)] : entrees;
 }

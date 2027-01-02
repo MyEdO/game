@@ -72,7 +72,7 @@ export function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites:
   return [...suites];
 }
 
-/** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
+/** Les ops `ops` de `source` (une maladie, l'origine d'un symptôme octroyé, une règle), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 export function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'issue' | 'onTempsDeMaladie'>): EntreeDuJournal[] {

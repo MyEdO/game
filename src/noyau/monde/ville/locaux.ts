@@ -7,11 +7,10 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { BatiDUnMorceau } from '../bati/atelierDuMonde';
 import { logementsDe } from '../batiment/logements';
-import { metierDuNom } from '../batiment/metiers';
 import { type MeubleDuPlan, milieuDe } from '../batiment/mobilier';
 import { type MeubleDOffice, mobilierDOffice } from '../batiment/mobilierDOffice';
 import type { Point } from '../batiment/plan';
-import { trainDuBati } from '../batiment/trainsDeVie';
+import { metierDuNom, trainDuBati } from '../batiment/trainsDeVie';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor } from '../poseDuDecor';
 import { reperesDuReleve } from '../reperesDuReleve';
@@ -85,13 +84,13 @@ export function locauxDeLaVille({ scene, bati, cat, quartierDe, adresses, solSou
   return bati.batiments.flatMap((b) => {
     const [maison] = b.emprises, e = emprises.get(maison), quartier = quartierDe(maison), batisseur = e?.batisseur;
     if (!e || quartier === undefined || batisseur?.type !== 'maisonMarchande') return [];
-    const murs = b.emprises.flatMap((id) => emprises.get(id) ?? []).map(({ contour }) => contour.map(enReleve)), logements = logementsDe(b, batisseur), meubles = office.get(maison)?.meubles();
+    const murs = b.emprises.flatMap((id) => emprises.get(id) ?? []).map(({ contour }) => contour.map(enReleve)), logements = logementsDe(b, batisseur, cat), meubles = office.get(maison)?.meubles();
     const places = meubles ? placesDesMeubles(meubles, cat) : dans(decors, murs), adresse = dans(lieux, murs)[0]?.id, tenant = e.label === undefined ? undefined : tenantDuNom(e.label), milieu = milieuDe(murs[0]);
     return logements.map(({ id, niveaux, sols, personnes }) => {
       const siennes = logements.length < 2 ? places : places.filter((p) => sols.some((s) => s.niveau === p.niveau && dansLeContour({ x: p.x, y: p.z }, s.contour))), compter = (usage: UsageDePlace) => siennes.filter((p) => p.usage === usage).length;
       return {
         local: {
-          id, maison, ...(adresse !== undefined && { adresse }), ...(tenant !== undefined && { tenant }), quartier, metier: batisseur.metier ?? (adresse === undefined ? metierDuNom(e.label) : 'logis'), train: trainDuBati(batisseur),
+          id, maison, ...(adresse !== undefined && { adresse }), ...(tenant !== undefined && { tenant }), quartier, metier: batisseur.metier ?? (adresse === undefined ? metierDuNom(e.label, cat) : 'logis'), train: trainDuBati(batisseur, cat).id,
           personnes: Math.min(compter('dormir'), meubles ? personnes : Infinity), assises: compter('asseoir'), postes: compter('travailler'), acces: entrees.get(maison) ?? { x: milieu.x, z: milieu.y }, niveau: Math.min(...niveaux),
         },
         places: [...siennes, ...placesDebout(sols, meubles ?? [], solSous)],

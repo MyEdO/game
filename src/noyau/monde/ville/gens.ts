@@ -1,9 +1,8 @@
 /** LES GENS D'UNE VILLE : qui y vit, où il loge, ce qu'il y tient, et la place qu'il occupe à une heure. PUR. MyEdO/game#8162 */
 import type { z } from 'zod';
-import type { MetierDeMaison } from '../../../data/schemas/grammaire/bati';
 import type { Sortie } from '../../../data/schemas/grammaire/journee-type';
 import type { emploiSchema, refDeTenueSchema } from '../../../data/schemas/grammaire/mecanique/habitant';
-import type { TrainDeVieId } from '../batiment/trainsDeVie';
+import type { MetierTenu, TrainDeVie } from '../batiment/trainsDeVie';
 
 /** Un point du relevé (m). */
 export interface PointDeVille { x: number; z: number }
@@ -16,8 +15,8 @@ export interface LocalDeVille {
   adresse?: string;
   tenant?: string;
   quartier: string;
-  metier: MetierDeMaison;
-  train: TrainDeVieId;
+  metier: MetierTenu;
+  train: TrainDeVie['id'];
   personnes: number;
   assises: number;
   postes: number;

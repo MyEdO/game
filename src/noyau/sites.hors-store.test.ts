@@ -55,10 +55,10 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.vivante}`]);
   });
 
-  it('par le dé du site : chaque source l’ajoute de son `decalageDeSite`, une fois quel que soit le nombre de ses porteurs, un mort n’y ajoute rien (Salzenmund 65 l.44)', () => {
+  it('par le dé du site : chaque source l’ajoute de son `decalageDuDe`, une fois quel que soit le nombre de ses porteurs, un mort n’y ajoute rien, ni un décalage de météo (Salzenmund 65 l.44)', () => {
     const tiree = (sources: readonly string[], dead = false) => {
       const b = banc();
-      const flair = (id: string) => ({ label: 'Flair', bonus: 0, duration: { scale: 'permanent' as const }, source: { kind: 'talent' as const, id }, passive: [{ op: 'decalageDeSite' as const, mod: 15 }] });
+      const flair = (id: string) => ({ label: 'Flair', bonus: 0, duration: { scale: 'permanent' as const }, source: { kind: 'talent' as const, id }, passive: [{ op: 'decalageDuDe' as const, table: 'site' as const, mod: 15 }, { op: 'decalageDuDe' as const, table: 'meteo' as const, mod: -60 }] });
       b.setState((s) => ({ party: s.party.map((h, i) => ({ ...h, activeEffects: [flair(sources[i])], ...(i && dead ? { dead } : {}) })) }));
       b.actions.entrerAuSite(undefined, undefined, undefined, TABLE_DES_RUINES);
       draineCascade(b.getState, 5, poseSurDeNonTombe(60));

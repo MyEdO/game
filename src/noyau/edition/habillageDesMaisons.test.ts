@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
-import { metierDuNom, METIERS } from '../monde/batiment/metiers';
+import { metierDe, metierDuNom } from '../monde/batiment/trainsDeVie';
 import { decorsGenantLaRue, decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
@@ -22,18 +22,14 @@ const neufs = (e: Emprise) => (e.ajouts ?? []).slice(1), metier = (e: Emprise) =
 
 describe('metierDuNom', () => {
   it('lit le métier que dit le nom, au masculin comme au féminin, et un logis sinon', () => {
-    expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
+    expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n, cat))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
   });
   it('tient pour logis la maison où l’on habite, et pour réserve celle où l’on range, quel que soit le métier de qui la tient', () => {
-    expect(['Masure de la fileuse Adele', 'Maison du sellier Lothar', 'Hôtel des von Dorn', 'Réserve du tisserand Raban', 'Magasin du haleur Gero'].map((n) => metierDuNom(n))).toEqual(['logis', 'logis', 'logis', 'remise', 'remise']);
-    expect(['Maison de change', 'Logis des sergents du premier régiment', 'Atelier de l’horloger', 'Pension du tailleur Jörg'].map((n) => metierDuNom(n))).toEqual(['orfevre', 'garde', 'horloger', 'logeur']);
+    expect(['Masure de la fileuse Adele', 'Maison du sellier Lothar', 'Hôtel des von Dorn', 'Réserve du tisserand Raban', 'Magasin du haleur Gero'].map((n) => metierDuNom(n, cat))).toEqual(['logis', 'logis', 'logis', 'remise', 'remise']);
+    expect(['Maison de change', 'Logis des sergents du premier régiment', 'Atelier de l’horloger', 'Pension du tailleur Jörg'].map((n) => metierDuNom(n, cat))).toEqual(['orfevre', 'garde', 'horloger', 'logeur']);
   });
   it('lit les maisons publiques, avant le mot que leur nom porte en plus', () => {
-    expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
-  });
-  it('ne nomme que des décors du catalogue', () => {
-    const connus = new Set(cat['props.json'].map(({ id }) => id as string));
-    expect(Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans ?? []]).filter((id) => !connus.has(id))).toEqual([]);
+    expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n, cat))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
   });
 });
 
@@ -52,8 +48,8 @@ describe('habillerLesMaisons', () => {
   });
   it('ne tient devant une maison que ce que son métier y a, deux objets au plus, et devant un logis un seul siège ou des fleurs', () => {
     const rang = (label: string) => Array.from({ length: 12 }, (_, i) => nommee(`m${i}`, label, i * 20, 0, 2)), types = (d: DecorPose[]) => new Set(d.map((x) => x.decor!.id as string));
-    const forges = habiller(rang('Forgeron')), logis = habiller(rang('Maison du fond')), parMaison = (d: DecorPose[]) => [...new Set(d.map((x) => x.id.split('-')[0]))].map((m) => d.filter((x) => x.id.startsWith(`${m}-`)).length);
-    expect([...types(forges.decors)].filter((t) => !METIERS.forgeron.devant.includes(t))).toEqual([]);
+    const aLaForge: readonly string[] = metierDe('forgeron', cat).devant!, forges = habiller(rang('Forgeron')), logis = habiller(rang('Maison du fond')), parMaison = (d: DecorPose[]) => [...new Set(d.map((x) => x.id.split('-')[0]))].map((m) => d.filter((x) => x.id.startsWith(`${m}-`)).length);
+    expect([...types(forges.decors)].filter((t) => !aLaForge.includes(t))).toEqual([]);
     expect(new Set(parMaison(forges.decors))).toEqual(new Set([1, 2]));
     expect(parMaison(forges.decors)).toHaveLength(12);
     expect([...types(logis.decors)].filter((t) => t !== 'banc' && t !== 'jardiniere-de-simples')).toEqual([]);

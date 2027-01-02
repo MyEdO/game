@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferGeometry, type Camera, Group, Matrix4, type Mesh, MeshBasicMaterial, MeshStandardMaterial, ShaderLib, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { oeilAuDessusDe, renduDePapier } from './carte.testkit';
 import { tracerLesCellules } from './cellules';
 import { DECORS, type DessinDuDecor, reunirLesDecors } from './decorsReunis';
@@ -28,6 +28,26 @@ function decors() {
 }
 
 describe('reunirLesDecors', () => {
+  it('prépare une seule fois les tirages peints partagés, sans déplacer les poses', async () => {
+    const { reunis, suivre, vus, peints } = decors(), premier = reunis.decor([dessin()], false), second = reunis.decor([dessin()], false);
+    premier.placer(poses(4));
+    const compiler = vi.fn(async () => {});
+    await Promise.all([premier.preparer(compiler), second.preparer(compiler)]);
+    await second.preparer(compiler);
+    expect(compiler.mock.calls).toEqual([[peints()[0]]]);
+    suivre(0);
+    expect(vus()).toEqual([[4]]);
+  });
+
+  it('reprend le tirage rejeté sans recompiler ceux déjà prêts', async () => {
+    const { reunis, peints } = decors(), decor = reunis.decor([dessin(), dessin(0, 10, new MeshBasicMaterial({ alphaTest: 0.5 }))], true);
+    const compiler = vi.fn(async () => {}).mockRejectedValueOnce(new Error('interrompu'));
+    await expect(decor.preparer(compiler)).rejects.toThrow('interrompu');
+    await decor.preparer(compiler);
+    expect(compiler).toHaveBeenCalledTimes(3);
+    expect(compiler).toHaveBeenLastCalledWith(peints()[0]);
+  });
+
   it('garde les décors que l’œil distingue, et ne dit un changement que s’il y en a un', () => {
     const { reunis, suivre, vus } = decors();
     reunis.decor([dessin(0, 300)], false).placer(poses(0, 20, 1000));

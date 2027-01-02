@@ -5,7 +5,6 @@
 import { groupMatch, groupesDe } from './groups';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { elanDe, perdreLElan } from './elan';
-import { traitCapability } from './traits/dispatch';
 import { manqueDAir, suffocationTick } from './suffocation';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { constaterDeces } from './fortune';
@@ -32,7 +31,7 @@ import { groupAdvantage } from './advantagePool';
 import { blessuresDeFeu, blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres, passifsSubis } from './trauma';
+import { passifsAvecLesTraits, annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { apercoit } from './perception';
@@ -769,10 +768,10 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
   };
 }
 
-/** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
- *  `inattaquable`). VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
-export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c, 'inattaquable', cat) || tempsSuspendu(c)
-  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
+/** Nulle attaque de `par` ne peut prendre `c` pour cible : son temps est suspendu, ou un passif l'en garde (op `inattaquable`),
+ *  celui d'un Trait compris. VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
+export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => tempsSuspendu(c)
+  || [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].some(({ op }) => op.op === 'inattaquable' && (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.199 */

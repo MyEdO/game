@@ -115,16 +115,18 @@ export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Cat
 
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 72 l.50). */
 export interface UndercrewPenalty {
-  /** Tranches de 10 % d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
+  /** Tranches d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
   tranches: number;
-  /** `UNDERCREW_DR` par tranche, appliqué au total du Test d'équipage. */
+  /** Le DR du manque de bras (`crew-test-types.json`) par tranche, appliqué au total du Test d'équipage. */
   dr: number;
   /** Vrai dès la 1re tranche : plafond au Succès Minime (`capToSuccesMinime`). */
   capSuccesMinime: boolean;
 }
 
-/** DR d'un Test d'équipage joué SOUS l'effectif minimal (MDG 72 l.50) : −2 DR. */
-export const UNDERCREW_DR = -2;
+/** Ce que coûte un équipage sous l'effectif minimal. MDG 72 l.50 */
+const manqueDeBras = (cat: Catalogue) => garanti(cat['crew-test-types.json'], 'crew-test-types.json', 'Tests d’équipage').manqueDeBras;
+/** Le total d'un Test d'équipage que personne ne tient, sous l'effectif minimal. MDG 72 l.50 */
+export const drSansBras = (cat: Catalogue): number => capToSuccesMinime(manqueDeBras(cat).dr);
 /** Plafonne un total de DR d'équipage au Succès Minime — MDG 72 l.50, bande LDB 12 l.110 (« 0 ou 1 |
  *  Succès Minime ») : le plafond est le HAUT de la bande, 1 DR (arbitrage utilisateur [entériné 2026-08-03], #1019).
  *  SOURCE UNIQUE : aucun `total > 0 ? 0` en dur ailleurs. PUR. */
@@ -142,11 +144,12 @@ export function crewTestSuccess(total: number, cat: Catalogue = catalogueDuProce
 }
 
 /** Manque de bras d'un navire dont `present` gens tiennent un minimum requis de `minimum` : une tranche dès le premier
- *  bras manquant d'un petit équipage, une par tranche de 10 % manquante d'un `grandNavire`. MDG 72 l.50 ; PUR. */
-export function undercrewPenalty(minimum: number, present: number, grandNavire: boolean): UndercrewPenalty {
+ *  bras manquant d'un petit équipage, une par tranche manquante d'un `grandNavire`. MDG 72 l.50 ; PUR. */
+export function undercrewPenalty(minimum: number, present: number, grandNavire: boolean, cat: Catalogue): UndercrewPenalty {
+  const { dr, tranchePct } = manqueDeBras(cat);
   const manquants = Math.max(0, minimum - present);
-  const tranches = !manquants ? 0 : grandNavire ? Math.floor((manquants * 10) / minimum) : 1;
-  return tranches ? { tranches, dr: UNDERCREW_DR * tranches, capSuccesMinime: true } : { tranches: 0, dr: 0, capSuccesMinime: false };
+  const tranches = !manquants ? 0 : grandNavire ? Math.floor((manquants * 100) / (minimum * tranchePct)) : 1;
+  return tranches ? { tranches, dr: dr * tranches, capSuccesMinime: true } : { tranches: 0, dr: 0, capSuccesMinime: false };
 }
 
 /** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle, et ce qu'il reste de Blessures à

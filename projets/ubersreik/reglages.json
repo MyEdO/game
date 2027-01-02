@@ -1,0 +1,196 @@
+{
+ "maison": "Tour d’un jour (MyEdO/game#5994) ; plateau de chaque quartier et de chaque rue (MyEdO/game#6082) ; rythmes et plafonds des levées (MyEdO/game#6081, MyEdO/game#7467, MyEdO/game#7495, MyEdO/game#7553, MyEdO/game#7672 ; DSLF 104 l.67-90) ; équipes des repaires (MyEdO/game#7728) ; déserteurs (AA 09 l.11 ; MyEdO/game#7713) ; vue, éclaireurs et pistage (MyEdO/game#7801)",
+ "tailleDuGroupe": 4,
+ "tour": {
+  "duree": 1440,
+  "rencontre": "rencontre",
+  "levees": {
+   "guet-d-ubersreik": {
+    "profil": "patrouille-du-guet",
+    "label": "Levée du Guet",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 4
+   },
+   "gangs-du-baron": {
+    "profil": "bande-du-baron",
+    "label": "Levée du Baron",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 4
+   },
+   "clan-havrebas": {
+    "profil": "bande-havrebas",
+    "label": "Levée des Havrebas",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 3
+   },
+   "doigts-crochus": {
+    "profil": "doigts-crochus",
+    "label": "Levée des Doigts Crochus",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 2
+   },
+   "chasseurs-de-primes": {
+    "profil": "chasseurs-de-primes",
+    "label": "Chasseurs de primes",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "recherches": {
+    "profil": "recherche",
+    "label": "Recherché",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 4,
+    "cachee": true,
+    "puis": [
+     {
+      "op": "tirageCommun",
+      "table": {
+       "id": "mandat-du-tribunal"
+      },
+      "target": "heros"
+     }
+    ]
+   },
+   "service-imperial-des-patrouilleurs-routiers": {
+    "profil": "patrouille-routiere",
+    "label": "Levée de la patrouille routière",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 3
+   },
+   "armee-reguliere-du-reikland": {
+    "profil": "troupe",
+    "label": "Levée de l’armée",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 2
+   },
+   "maison-jungfreud": {
+    "profil": "regiment",
+    "label": "Levée des von Jungfreud",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 3
+   },
+   "maison-aschaffenberg": {
+    "profil": "troupe",
+    "label": "Levée des Aschaffenberg",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "maison-bruner": {
+    "profil": "forte-troupe",
+    "label": "Levée des von Bruner",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 2
+   },
+   "maison-schluessel": {
+    "profil": "troupe",
+    "label": "Levée des von Schluessel",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "maison-schadelfaust": {
+    "profil": "troupe",
+    "label": "Levée des Schadelfaust",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "guilde-des-marchands-d-ubersreik": {
+    "profil": "convoi-de-la-guilde",
+    "label": "Convoi de la Guilde des Marchands",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 2
+   },
+   "bandits": {
+    "profil": "brigands",
+    "label": "Levée des brigands",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 3
+   },
+   "gobelins-des-forets": {
+    "profil": "gobelins",
+    "label": "Levée de la Mort Rampante",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 3
+   },
+   "hommes-betes": {
+    "profil": "harde",
+    "label": "Levée de la harde",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 1
+   },
+   "morts-sans-repos": {
+    "profil": "morts-sans-repos",
+    "label": "Morts sans repos",
+    "rythme": {
+     "semaines": 3
+    },
+    "plafond": 2
+   }
+  },
+  "equipes": {
+   "gang": {
+    "poste": "gros-bras",
+    "profil": "equipe-de-gang",
+    "label": "Gros bras du gang",
+    "faction": "gangs-des-aventuriers",
+    "enVille": true
+   },
+   "bande-de-hors-la-loi": {
+    "poste": "hors-la-loi",
+    "profil": "equipe-de-bande",
+    "label": "Hommes de la bande",
+    "faction": "bandes-des-aventuriers"
+   }
+  },
+  "deserteurs": {
+   "faction": "bandits",
+   "profil": "brigands",
+   "label": "Bande de déserteurs",
+   "de": [
+    "armee-reguliere-du-reikland",
+    "maison-jungfreud",
+    "maison-aschaffenberg",
+    "maison-bruner",
+    "maison-schluessel",
+    "maison-schadelfaust"
+   ]
+  },
+  "rencontres": "jouees",
+  "vue": "sur-place",
+  "eclaireurs": true,
+  "pistage": true
+ }
+}

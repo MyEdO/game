@@ -15,7 +15,7 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { JEU } from '../partie';
 
 const DOSSIER = fileURLToPath(new URL('./parties-publiees', import.meta.url));
-const PUBLIEES = ['2027-01-01-fondation', '2027-01-01-semaine'];
+const PUBLIEES = ['2027-01-01-fondation', '2027-01-01-semaine', '2027-01-02-fondation', '2027-01-02-semaine'];
 
 it.each(PUBLIEES)('la partie %s se reprend', async (nom) => {
   const texte = brotliDecompressSync(readFileSync(join(DOSSIER, `${nom}.json.br`))).toString(), ecrite = JSON.parse(texte) as SaveGame;

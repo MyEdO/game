@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 import {
   caisse, cerne, chandelle, ciel, coffre, comete, corbeau, crane, cristal, defs, flamme, flou, grappe, gravats, gravure, halo, mur, paves, planches, plein, poussieres, poutre, rai, rect, rond, toile, toits, tonneau, trace, trait,
   type P,
@@ -8,7 +9,7 @@ import {
 /** Ce que des ruines étaient devenues, une gravure par rangée de leur table. MyEdO/game#7875 */
 
 function pierresNues(): string {
-  const id = 'fouille-pierres-nues', r = alea(11);
+  const id = 'fouille-pierres-nues', r = seedStream(11);
   const pas = Array.from({ length: 13 }, (_, k) => { const t = k / 13, y = 860 - t * 268, x = 700 + t * 210 + (k % 2 ? 1 : -1) * (26 - 20 * t), e = 1.5 - t * 1.15; return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(28 + (k % 2 ? 8 : -6))}) scale(${e.toFixed(2)})">${plein(rond(0, -9, 7, 11) + rond(0, 9, 5, 6), 'gravure-encre', .75)}</g>`; }).join('');
   const arche = (px: number, py: number) => px > 610 && px < 1010 && (py > 330 || Math.hypot(px - 810, py - 330) < 200);
   return `${ciel(id, 'gravure-pierre', 4)}${defs(flou(`${id}-flou`, 16))}${halo(`${id}-lune`, 850, 300, 330, 'gravure-lune', .55)}${plein(rond(850, 268, 54), 'gravure-lune')}${plein(rond(832, 256, 10) + rond(868, 284, 7) + rond(858, 246, 5), 'gravure-ciel', .35)}
@@ -43,7 +44,7 @@ function demeureEffondree(): string {
 }
 
 function echoppeAbandonnee(): string {
-  const id = 'fouille-echoppe-abandonnee', r = alea(41);
+  const id = 'fouille-echoppe-abandonnee', r = seedStream(41);
   const etagere = (x: number, y: number, l: number) => {
     let s = '';
     for (let px = x + 22; px < x + l - 20; px += 34 + r() * 30) {
@@ -71,7 +72,7 @@ function echoppeAbandonnee(): string {
 }
 
 function caveMuree(): string {
-  const id = 'fouille-cave-muree', r = alea(53);
+  const id = 'fouille-cave-muree', r = seedStream(53);
   const bord = Array.from({ length: 30 }, (_, k) => { const a = k / 30 * Math.PI * 2, q = 1 + (r() - .5) * .2; return [800 + Math.cos(a) * 430 * q, 380 + Math.sin(a) * 300 * q] as P; });
   const dedans = (px: number, py: number) => { const [u, v] = [(px - 800) / 440, (py - 380) / 310]; return u * u + v * v < 1.02 + Math.sin(Math.atan2(v, u) * 9) * .08; };
   const voute = [0, 1, 2].map((k) => trait(`M${380 + k * 90} 640V${360 - k * 10}A${420 - k * 90} ${300 - k * 66} 0 0 1 ${1220 - k * 90} ${360 - k * 10}V640`, k ? 'gravure-bois-clair' : 'gravure-pierre', 26 - k * 6, .5 - k * .1)).join('');
@@ -88,7 +89,7 @@ function caveMuree(): string {
 }
 
 function maisonNoble(): string {
-  const id = 'fouille-maison-noble', r = alea(61);
+  const id = 'fouille-maison-noble', r = seedStream(61);
   const fenetre = (x: number) => `${cerne(`M${x} 470V190A62 74 0 0 1 ${x + 124} 190V470Z`, 'gravure-ciel', 6)}${plein(rond(x + 72, 216, 30), 'gravure-lune', .9)}${trait(`M${x + 62} 116V470M${x} 230H${x + 124}M${x} 320H${x + 124}M${x} 404H${x + 124}`, 'gravure-encre', 5)}${plein(trace([[x + 64, 322], [x + 90, 340], [x + 118, 324], [x + 104, 372], [x + 118, 400], [x + 78, 390]]), 'gravure-nuit')}`;
   const rideau = (x: number, s: 1 | -1) => cerne(`M${x} 92H${x + s * 78}C${x + s * 74} 210 ${x + s * 34} 280 ${x + s * 20} 356C${x + s * 34} 430 ${x + s * 54} 500 ${x + s * 48} 566L${x + s * 30} 548L${x + s * 18} 592L${x} 556L${x - s * 18} 584C${x - s * 26} 420 ${x - s * 20} 240 ${x} 92Z`, 'gravure-sang', 5) + trait(`M${x + s * 52} 104C${x + s * 48} 210 ${x + s * 18} 280 ${x + s * 8} 350C${x + s * 16} 430 ${x + s * 28} 490 ${x + s * 26} 540M${x + s * 24} 104C${x + s * 22} 210 ${x + s * 2} 290 ${x - s * 2} 350C${x} 430 ${x + s * 4} 490 ${x} 546`, 'gravure-sang-ombre', 8, .85) + cerne(rect(x + (s > 0 ? -14 : -30), 344, 44, 16), 'gravure-laiton', 3);
   const tapisserie = (x: number) => `${cerne(rect(x - 12, 110, 184, 12), 'gravure-laiton', 3)}${cerne(`M${x} 120H${x + 160}V470L${x + 140} 440L${x + 126} 500L${x + 100} 452L${x + 84} 524L${x + 56} 470L${x + 40} 506L${x + 18} 446L${x} 480Z`, 'gravure-sang-ombre', 4)}${trait(`M${x + 14} 132H${x + 146}V430M${x + 14} 132V430`, 'gravure-laiton', 4, .8)}${plein(`M${x + 80} 190L${x + 122} 214V270Q${x + 118} 316 ${x + 80} 338Q${x + 42} 316 ${x + 38} 270V214Z`, 'gravure-sang')}${trait(`M${x + 80} 214V316M${x + 50} 250H${x + 110}`, 'gravure-or', 9, .85)}`;
@@ -120,11 +121,11 @@ function lueurVerte(): string {
 }
 
 function filon(): string {
-  const id = 'fouille-filon', r = alea(141);
+  const id = 'fouille-filon', r = seedStream(141);
   const faille = 'M640 900L700 800L668 742L740 676L716 622L790 566L770 520L812 470L850 520L836 566L900 622L872 680L950 742L910 800L1000 900Z';
   const facade = (s: 1 | -1, k: number, graine: number) => {
     const [xa, xb] = [800 + s * (820 - k * 170), 800 + s * (660 - k * 158)], [ya, yb] = [-40 + k * 100, 40 + k * 92], [ba, bb] = [870 - k * 92, 800 - k * 82];
-    const q = alea(graine), p = (t: number, v: number): P => [xa + (xb - xa) * t, (ya + (yb - ya) * t) * (1 - v) + (ba + (bb - ba) * t) * v];
+    const q = seedStream(graine), p = (t: number, v: number): P => [xa + (xb - xa) * t, (ya + (yb - ya) * t) * (1 - v) + (ba + (bb - ba) * t) * v];
     const baies = [.2, .45, .7].flatMap((v) => [.18, .6].map((t) => cerne(trace([p(t, v), p(t + .24, v), p(t + .24, v + .14), p(t, v + .14)]), q() < .5 ? 'malepierre' : 'gravure-encre', 4))).join('');
     return cerne(trace([p(0, 0), p(.3, -.1 * q()), p(.5, .04), p(.75, -.08 * q()), p(1, 0), p(1, 1), p(0, 1)]), k % 2 ? 'gravure-pierre-ombre' : 'gravure-nuit', 5) + trait([.17, .42, .67].map((v) => `M${p(0, v).map(n).join(' ')}L${p(1, v).map(n).join(' ')}`).join('') + `M${p(.5, .05).map(n).join(' ')}L${p(.5, 1).map(n).join(' ')}`, 'gravure-bois', 11, .8) + baies + trait(`M${p(1, 0).map(n).join(' ')}L${p(1, 1).map(n).join(' ')}`, 'malepierre-claire', 5, .75);
   };

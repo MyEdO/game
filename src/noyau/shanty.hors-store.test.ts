@@ -11,11 +11,14 @@ import { poserLEtat } from '../engine/poseDesEtats';
 import { testValue, testValueParts } from '../engine/skills';
 import { contexteDeBord } from './monde/shipPostes';
 import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { fenetreDeLaChanson } from './combat/chansonDeMarin';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { endShanty } from './finDuChant';
-import { applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
+import {
+  applyShantyToCrew,
+  quartIndex,
+} from './shipCrew';
 import { etapeDeLaChanson } from './conseilDeBord';
 import { jouerLIssueDuTest } from './declenchement';
 import { resolveFlowTest } from './combat/triggeredTest';
@@ -147,7 +150,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
     openShanty();
     reussir();
     for (const id of ['barde', 'marin']) expect(skillDRBonus(surLePont(id), { id: 'corps-a-corps' })).toBe(1);
-    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0));
+    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0, catalogueDuProcessus()));
     expect(surLePont('barde').singingShanty?.shantyId).toBe(CHANT.id);
     delete surLePont('barde').singingShanty;
     banc.getState().chanterLaChanson('ship');
@@ -162,7 +165,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
     banc.getState().jetValider('cascade');
     expect(surLePont('barde').singingShanty).toBeUndefined();
     expect(skillDRBonus(surLePont('marin'), { id: 'corps-a-corps' })).toBe(0);
-    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0));
+    expect(surLePont('ship').lastShantyQuart).toBe(quartIndex(0, catalogueDuProcessus()));
   });
 
   it('fin de chant sur Dégâts (MDG 39 l.38) : endShanty retire l’effet de TOUT l’équipage, et dit sa fin sur chaque porteur', () => {
@@ -228,7 +231,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
   it('QUART = 4 h : au quart suivant, on peut de nouveau chanter', () => {
     openShanty();
     reussir();
-    banc.setState({ gameTime: QUART_MINUTES }); // quart suivant
+    banc.setState({ gameTime: regle('mer-quart-minutes', banc.getState().catalogue) }); // quart suivant
     const bard = banc.getState().battle!.combatants.find((c) => c.id === 'barde')!;
     delete bard.singingShanty; // le chant précédent est fini
     banc.getState().chanterLaChanson('ship');

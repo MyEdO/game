@@ -5,23 +5,14 @@ import { auMillieme } from '../../../lib/auMillieme';
 import { hash32, seedStream } from '../../../lib/hash';
 import type { Vitre } from '../bati/vitres';
 import { CONTREMARCHE_M, ENJAMBEE_M, RAYON_DE_L_OEIL_M } from '../relief';
-import { METIERS } from './metiers';
 import { cotesDe, passagesDuPlan, type PlancherDuPlan, type PlanDuBatiment, type Point } from './plan';
-import { type Tenue, trainDuBati, type TrainDeVie, type TrainDeVieId, TRAINS_DE_VIE } from './trainsDeVie';
+import type { DecoupeDOffice, TrainDeVie } from './trainsDeVie';
 
 export type Piece = NonNullable<Batiment['pieces']>[number];
 type Passage = NonNullable<Batiment['passages']>[number];
 type Limite = NonNullable<Batiment['limites']>[number];
 type Local = NonNullable<Batiment['locaux']>[number];
 
-/** Ce qu'un train de vie fait d'un niveau : l'aire (m²) où tend une pièce, la part des pièces au plancher relevé, celle des cloisons de planches et celle des baies sans porte. */
-export interface Decoupe { aire: number; relevees: number; planches: number; sansPorte: number }
-export const DECOUPES: Record<TrainDeVieId, Decoupe> = {
-  misere: { aire: 9, relevees: 0.75, planches: 0.45, sansPorte: 0.3 }, modeste: { aire: 15, relevees: 0.15, planches: 0.25, sansPorte: 0.15 }, aise: { aire: 24, relevees: 0, planches: 0, sansPorte: 0.05 },
-  garde: { aire: 26, relevees: 0, planches: 0.2, sansPorte: 0.1 }, bureau: { aire: 22, relevees: 0, planches: 0, sansPorte: 0.05 }, remise: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 }, ecurie: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
-  dispensaire: { aire: 30, relevees: 0, planches: 0, sansPorte: 0.05 }, musee: { aire: 40, relevees: 0, planches: 0, sansPorte: 0.6 }, grenier: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
-  nain: { aire: 18, relevees: 0, planches: 0, sansPorte: 0.3 }, atelierNain: { aire: 34, relevees: 0, planches: 0, sansPorte: 0.3 },
-};
 /** La plus petite pièce (m²), et son plus petit côté (m). */
 const AIRE_MINIMALE_M2 = 4.5, COTE_MINIMAL_M = 1.7;
 /** Le vide (m) gardé entre une cloison et une volée, un bout de volée ou une porte, une fenêtre. */
@@ -218,7 +209,7 @@ const devantLaPorte = (p: Point, contour: readonly Point[]): Point => {
 export const toucheLe = (p: Point, contour: readonly Point[]) => cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) < 0.02 ** 2);
 
 /** Les morceaux d'un niveau dits au bâtiment : une pièce chacun, une porte par cloison, des marches où la pièce en prend. */
-export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planches, sansPorte }: Decoupe, libre: (prefixe: string) => string) {
+export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planches, sansPorte }: TrainDeVie['decoupe'], libre: (prefixe: string) => string) {
   const de = seedStream(hash32('portes', c.emprise!, c.niveau)), pieces = new Map(morceaux.map((m): [Morceau, Piece] => {
     const label = m.commune && c.niveau ? 'Escalier' : m.fixe ? (c.niveau ? 'Palier' : 'Entrée') : aire(m.contour) < 7 ? 'Réduit' : 'Chambre';
     return [m, { id: libre('piece'), label, niveau: c.niveau, contour: auReleve(m.contour), ...(m.local && { local: { id: m.local.id } }), ...(m.commune && { commune: m.commune }), ...(m.releveM && { releveM: m.releveM }) }];
@@ -271,20 +262,17 @@ const AUTOUR_D_UNE_SOUCHE_M = 0.8;
 /** Les niveaux du `plan` où l'on vit, du rez-de-chaussée au dernier étage plein. */
 export const niveauxHabitables = (plan: PlanDuBatiment) => plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel);
 /** Le sol (m²) d'un foyer dans une maison de ces `niveaux` habitables, si plusieurs s'y partagent ses étages. */
-export function foyerPartage(niveaux: readonly { contour: readonly Point[] }[], tenue: Tenue): number | undefined {
-  const { foyerM2 }: TrainDeVie = TRAINS_DE_VIE[trainDuBati(tenue)];
-  return foyerM2 && (!tenue.metier || tenue.metier === 'logis') && niveaux.length > 1 && niveaux.reduce((s, c) => s + aire(c.contour), 0) >= 2 * foyerM2 ? foyerM2 : undefined;
-}
+export const foyerPartage = (niveaux: readonly { contour: readonly Point[] }[], { foyerM2 }: DecoupeDOffice): number | undefined =>
+  (foyerM2 && niveaux.length > 1 && niveaux.reduce((s, c) => s + aire(c.contour), 0) >= 2 * foyerM2 ? foyerM2 : undefined);
 /** Un tirage d'une découpe d'office, `partagee` entre plusieurs foyers ou d'un seul. */
 interface Tirage { rang: number; partagee: boolean }
-/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, au tirage `tirage`, et le sol de son métier ;
+/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, à sa `decoupe` et au tirage `tirage`, et le sol de son métier ;
  *  rien si elle ne se partage pas comme il le demande. */
-export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, tenue: Tenue, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, tirage?: Tirage): Batiment | undefined {
-  const { metier } = tenue, train = trainDuBati(tenue), foyerM2 = tirage?.partagee ? foyerPartage(niveauxHabitables(plan), tenue) : undefined;
+export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, decoupe: DecoupeDOffice, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, tirage?: Tirage): Batiment | undefined {
+  const { dallage } = decoupe, foyerM2 = tirage?.partagee ? foyerPartage(niveauxHabitables(plan), decoupe) : undefined;
   if (tirage?.partagee && !foyerM2) return;
   const conduits = souches.map(({ x, y }) => ({ contour: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => ({ x: x + u * AUTOUR_D_UNE_SOUCHE_M, y: y + v * AUTOUR_D_UNE_SOUCHE_M })), bas: -Infinity, haut: Infinity }));
   const rangs = new Map<string, number>(), libre = (prefixe: string) => { const n = (rangs.get(prefixe) ?? 0) + 1; rangs.set(prefixe, n); return `${prefixe}-${n}`; };
-  const decoupe = DECOUPES[train], dallage = metier && metier !== 'logis' && METIERS[metier].dallage;
   if (!tirage) return dallage ? { ...b, dallage } : b;
   const niveaux: { c: PlancherDuPlan; morceaux: Morceau[] }[] = [], locaux: Local[] = [];
   for (const c of niveauxHabitables(plan)) {

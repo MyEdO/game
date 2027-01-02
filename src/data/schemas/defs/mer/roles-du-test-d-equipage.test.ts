@@ -25,7 +25,7 @@ const typeDeTest = {
 };
 const document = {
   id: 'tests-d-equipage-de-fixture', type: 'crew-test-types', label: 'Tests d’équipage de test',
-  source, types: [typeDeTest],
+  source, types: [typeDeTest], manqueDeBras: { dr: -2, tranchePct: 10 },
 };
 const avec = (cle: 'essential' | 'roles', valeur: unknown) => ({
   ...document, types: [{ ...typeDeTest, [cle]: valeur }],

@@ -36,7 +36,7 @@ import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 /** La belligérante, en guerre avec la guilde et la ligue. */
 const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
 poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE],
-  'trappings.json': (documents['trappings.json'] as readonly { id: string }[]).map((x) => (x.id === OBJETS.or ? { ...x, passive: [{ op: 'decalageDeMeteo', mod: 1 }] } : x)) }) });
+  'trappings.json': (documents['trappings.json'] as readonly { id: string }[]).map((x) => (x.id === OBJETS.or ? { ...x, passive: [{ op: 'decalageDuDe', table: 'meteo', mod: 1 }] } : x)) }) });
 
 const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;
 /** Le jeu des conquérants sous le réglage `reglage`. */

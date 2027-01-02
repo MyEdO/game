@@ -1595,6 +1595,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'soi'
   | 'soif'
   | 'soignant'
+  | 'soignee'
   | 'soigneur'
   | 'soin'
   | 'soins'

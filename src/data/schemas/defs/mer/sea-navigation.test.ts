@@ -62,10 +62,10 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   longsVoyages: {
     millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, bordeesDeNuit: 1, progressionPctParDR: 1, source, maison: 'Configuration de test',
     vivresDeCale: [{ id: idDeFixtureSousCatalogue('trapping', vivres.id, undefined, cat) }],
-    tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) },
+    tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) }, litresParTonneau: 145,
   },
   poursuite: {
-    distanceUnitM: 1, voileSansProfil: 1, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, lowMPenalty: [], source, maison: 'Configuration de test',
+    distanceUnitM: 1, voileSansProfil: 1, voilesSansVent: 1, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, lowMPenalty: [], source, maison: 'Configuration de test',
     drDeltas: [
       { min: null, max: -1, delta: -1, source },
       { min: 0, max: 1, delta: 0, source },

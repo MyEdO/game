@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /** L'astre d'un ciel : le soleil ou la lune, et son halo de rayon `halo` et d'opacité `eclat`. */
 type Astre = { x: number; y: number; halo: number; eclat: number; lune?: true };
@@ -11,7 +12,7 @@ type Nuees = { jeton: string; reflet: 'dessus' | 'dessous' };
  *  `nuages` nuages `nuees`. */
 function ciel(m: string, astre: Astre, etoiles: number, eclat: number, nuages: number, nuees: Nuees): string {
   const id = `ciel-${m}`;
-  const r = alea(m.length * 7 + etoiles);
+  const r = seedStream(m.length * 7 + etoiles);
   const semis = Array.from({ length: etoiles }, () => `<circle cx="${n(r() * 1600)}" cy="${n(r() * 300)}" r="${n(0.6 + r() * 1)}" fill="var(--lune)" opacity="${n(eclat * (0.3 + r() * 0.7))}"/>`).join('');
   const formes = Array.from({ length: nuages }, () => {
     const [x, y, w, h] = [r() * 1800 - 100, 110 + r() * 300, 160 + r() * 420, 10 + r() * 24];

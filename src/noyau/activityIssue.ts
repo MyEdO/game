@@ -3,8 +3,12 @@
  * d’Étape, EDOC 048-054), en mer (chemin générique, MDG 80 l.3-37) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
  * déclare (`ActivityDef.resolution`) et rien d'autre, sans branche de contexte.
  */
-import { applyTravelActivityResult, type SpecAuTest } from '../engine/activities';
-import { type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/equipageDEtape';
+import {
+  activityById,
+  applyTravelActivityResult,
+  type SpecAuTest,
+} from '../engine/activities';
+import { travelActivitySpec, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { dayIndex } from '../engine/clock';
@@ -17,12 +21,22 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { jouerSurLeNavire } from './effets/feuille';
 import { jouerDesOps } from './effets/ops';
 import type { Get, Set } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { CascadeStep } from './pendings/cascade';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Les voies au choix du Test d'une Activité, une par spec (`travelActivitySpecs`), chacune à sa Difficulté `difficulty` (la sienne
  *  par défaut), sous ses modificateurs et la valeur qu'elle pose. LDB 12 l.195 */
 export const voiesDeLActivite = (specs: readonly SpecAuTest[], difficulty?: Difficulty): VoieDuTest[] =>
   specs.map((spec) => ({ test: spec.test, ...(spec.valeurPosee ? { valeur: spec.value } : {}), difficulty: difficulty ?? spec.difficulty, surLaCible: spec.mods }));
+
+/** L'Activité que désigne l'étape `step` et la spec que `hero` en joue ; `undefined` sans héros, Activité ni spec. */
+export function activiteDeLEtape(s: CatalogueDeLaPartie, step: Pick<CascadeStep, 'meta' | 'teste'>, hero: Combatant | undefined): { def: ActivityDef; spec: TravelActivitySpec } | undefined {
+  const id = step.meta?.activityId;
+  const def = typeof id === 'string' ? activityById(id, s.catalogue) : undefined;
+  const spec = hero && def && travelActivitySpec(hero, def, { teste: step.teste }, s.catalogue);
+  return def && spec ? { def, spec } : undefined;
+}
 
 /** Applique à `hero` l'issue de l'Activité `def` dont la spec et le jet (déjà résolu, sans jet, ou `null`
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation

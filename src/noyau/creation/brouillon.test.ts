@@ -61,7 +61,7 @@ import {
   ilManqueUnDe,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
-import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
+import { valeursDeLaCreation } from '../../engine/character';
 import { bourseOf } from '../../engine/bourse';
 import { rollDice } from '../../engine/dice';
 import { refusDeLaPrise } from '../../engine/acquisitionTalents';
@@ -469,7 +469,7 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
   });
   it('validation étape 3 : la répartition refusée nomme la Caractéristique (LDB 06 l.25)', () => {
     const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
-    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'repartitionDesPoints', raison: { motif: 'pointsSousLeMinimum', car: 'force', min: BORNES_DES_POINTS_LDB.min } });
+    expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'repartitionDesPoints', total: 100, raison: { motif: 'pointsSousLeMinimum', car: 'force', min: valeursDeLaCreation(cat)['4e'].points.min } });
   });
   it('talents aléatoires : AUCUN tiré avant leur jet (ni liste ni acquis), chacun à faire ; un jet tombé en donne un', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »
@@ -522,10 +522,10 @@ describe('Riverains ⇄ Côtiers (MDG 39 l.9, #393 P2 correctif utilisateur)', (
 describe('bonus de PX (LDB 04/05)', () => {
   it('espèce : +20 tant qu\'on choisit une espèce de la borne tirée, 0 sinon', () => {
     const d1 = avecLeJetDEspece(draft(), 42, cat);
-    expect(speciesXp(d1)).toBe(20);
+    expect(speciesXp(d1, cat)).toBe(20);
     // Une espèce HORS de la borne tirée perd le bonus (la borne d100 ne contient pas tout).
     const outside = ['nains', 'halflings', 'hauts-elfes'].find((id) => !d1.speciesRoll!.ids.includes(id))!;
-    expect(speciesXp(withSpecies(d1, outside))).toBe(0);
+    expect(speciesXp(withSpecies(d1, outside), cat)).toBe(0);
   });
   it('carrière : +50 (1er jet), +25 (parmi 3), 0 (libre / relances)', () => {
     const d1 = avecLeJetDeCarriere(draft(), 31, cat);
@@ -908,10 +908,10 @@ describe('signe astral (ADE II 18) — étape, tirage, PX et effet', () => {
 
   it('starXp : +25 si le tirage est gardé, 0 si choix libre (ADE II 18 l.9)', () => {
     const rolled = avecLeJetDuSigne(draft(), 1, undefined, cat);
-    expect(starXp(rolled)).toBe(25);
+    expect(starXp(rolled, cat)).toBe(25);
     const other = stars.find((s) => s.id !== rolled.starRoll)!.id;
-    expect(starXp({ ...rolled, star: other })).toBe(0);
-    expect(starXp(draft())).toBe(0); // aucun tirage
+    expect(starXp({ ...rolled, star: other }, cat)).toBe(0);
+    expect(starXp(draft(), cat)).toBe(0); // aucun tirage
   });
 
   it('l’ascendant et chaque Demeure céleste prennent la rangée imprimée de leur jet, sans sous-tirage ni toucher au signe astral (ADE II 20 l.90, l.108)', () => {

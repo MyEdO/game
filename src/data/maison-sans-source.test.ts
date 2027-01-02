@@ -21,11 +21,11 @@ describe('provenance des documents de données', () => {
     expect(Object.keys(SANS_LIVRE_DEFINITIF).sort()).toEqual([
       'actions', 'ambiance', 'apparences', 'books', 'buildings', 'calendarPhases',
       'defauts-de-compilation', 'donnees.manifest', 'gabarits', 'garde-robe', 'groups', 'lieux-services', 'lightLevels',
-      'lightTones', 'lisieres', 'materials', 'merchantFamilies', 'merchants',
+      'lightTones', 'lisieres', 'materials', 'merchantFamilies', 'merchants', 'metiers-de-maison',
       'primitives.manifest', 'props',
       'raceAppearance', 'raw.manifest', 'rendus',
       'semences-de-scene', 'structureAppearance',
-      'systemes.manifest',
+      'systemes.manifest', 'trains-de-vie',
     ]);
 
     const communes = Object.keys(SANS_LIVRE_DEFINITIF).filter((k) => k in SOURCE_EN_PROFONDEUR);

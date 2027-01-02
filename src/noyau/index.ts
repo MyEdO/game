@@ -395,8 +395,8 @@ export {
   surelevationMaximale,
 } from './edition/meublesDuTrace';
 export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
-export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export { decoupeDOffice } from './monde/batiment/trainsDeVie';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { type Logement, logementsDe } from './monde/batiment/logements';
 export { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
@@ -733,10 +733,10 @@ export {
 } from './interludeEnVue';
 export { faitsDeLaPratique } from './interlude/pratique';
 export { refusDeLInterlude } from './interlude/ouverture';
-export { RYTHME_DES_ACTIVITES } from './interlude/budget';
+export { rythmeDesActivites } from './interlude/budget';
 export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
-export { seDonneDOffice } from './verdictsDInterlude/cibles';
+export { opsDuFlow, seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE } from './chambresDuRepos';
@@ -948,7 +948,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
 export { auxIds, sansLeCompteurDesIds } from './idsDuMonde';
-export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
+export { candidatsDesMilieux, effectifMax, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './conseilDeBord';
 

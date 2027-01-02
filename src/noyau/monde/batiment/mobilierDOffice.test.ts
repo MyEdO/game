@@ -10,7 +10,6 @@ import { decorsDuBati } from '../volume/passagesDuCorps';
 import { logementsDe } from './logements';
 import { seGenent } from './mobilier';
 import { mobilierDecrit, mobilierDOffice } from './mobilierDOffice';
-import { METIERS } from './metiers';
 import { atteindre } from './verifications';
 
 const porte = { type: 'porteDeFacade' as const, modele: 'cintree' as const, cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' };
@@ -44,7 +43,7 @@ describe('mobilierDOffice', () => {
   it('tient au rez-de-chaussée l’atelier du métier, et un lit dans le logis d’un seul niveau', () => {
     const { maisons } = meubler([logis('forge', 0, { metier: 'forgeron' }), logis('masure', 12, { genre: 'taudis', floors: 1, h: 3.4, rise: 1.4 })]);
     const [forge, masure] = maisons.map((m) => m.meubles());
-    expect(forge.filter((m) => m.niveau === 0).map(({ prop }) => prop)).toContain(METIERS.forgeron.dedans![1]);
+    expect(forge.filter((m) => m.niveau === 0).map(({ prop }) => prop)).toContain(entreeDe('metiersDeMaison', 'forgeron', cat)!.dedans![1]);
     expect(masure.some(({ prop }) => /paillasse|grabat|couchette|chiffons/.test(prop))).toBe(true);
   });
   it.each([
@@ -100,7 +99,7 @@ describe('mobilierDOffice', () => {
     expect(forge.manques(forge.meubles().filter(({ prop }) => !dit(prop, 'dormir')))).toEqual([{ quoi: 'lit' }]);
   });
   it('nomme, dans un immeuble, le seul logement qui perd ses lits', () => {
-    const emprises = [logis('immeuble', 0, { genre: 'taudis', floors: 3, h: 9.6 }, [12, 9])], { bati, maisons: [m] } = meubler(emprises), logements = logementsDe(bati.batiments[0], emprises[0].batisseur as Maison), perdant = logements[logements.length - 1];
+    const emprises = [logis('immeuble', 0, { genre: 'taudis', floors: 3, h: 9.6 }, [12, 9])], { bati, maisons: [m] } = meubler(emprises), logements = logementsDe(bati.batiments[0], emprises[0].batisseur as Maison, cat), perdant = logements[logements.length - 1];
     const sien = ({ prop, x, z, niveau }: { prop: string; x: number; z: number; niveau: number }) => dit(prop, 'dormir') && perdant.sols.some((s) => s.niveau === niveau && dansLeContour({ x, y: z }, s.contour));
     expect([logements.length > 1, m.manques()]).toEqual([true, []]);
     expect(m.manques(m.meubles().filter((x) => !sien(x)))).toEqual([{ quoi: 'lit', local: perdant.label }]);
@@ -112,7 +111,7 @@ describe('mobilierDOffice', () => {
   it('donne un siège à chacun de ceux qui couchent au logis, sans barrer un passage', () => {
     const emprises = [logis('grand', 0, { genre: 'artisan', floors: 3, h: 9.9 }, [14, 11]), logis('petit', 16, { genre: 'quais' })], { bati, maisons } = meubler(emprises);
     for (const [i, m] of maisons.entries()) {
-      const personnes = logementsDe(bati.batiments[i], emprises[i].batisseur as Maison).reduce((n, l) => n + l.personnes, 0);
+      const personnes = logementsDe(bati.batiments[i], emprises[i].batisseur as Maison, cat).reduce((n, l) => n + l.personnes, 0);
       expect(personnes).toBeGreaterThan(4);
       expect(m.meubles().flatMap(({ prop }) => entreeDe('props', prop, cat)!.places ?? []).filter((p) => p.usage === 'asseoir').length).toBeGreaterThanOrEqual(personnes);
     }

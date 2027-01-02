@@ -44,6 +44,7 @@
  */
 import { dansLeContour } from '../../geometry/contour';
 import { DIR8_ORDER, estCardinal, type Dir4, type Dir8 } from '../../geometry/dir8';
+import { normaleDeNewell } from '../../geometry/planDePan';
 import type { z } from 'zod';
 import type { EntreeDe } from './datasets';
 import type * as propsDef from './defs/scene/props';
@@ -161,15 +162,8 @@ export type PropVolumeRecipe = PropData['volume'];
 
 /** Normale (non unitaire) d'un polygone local, en convention three (X = est, Y = haut, Z = sud) — Newell. */
 function normale(poly: readonly PropPoint3[]): PropPoint3 {
-  let nx = 0, ny = 0, nz = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i];
-    const b = poly[(i + 1) % poly.length];
-    nx += (a.hM - b.hM) * (a.yM + b.yM);
-    ny += (a.yM - b.yM) * (a.xM + b.xM);
-    nz += (a.xM - b.xM) * (a.hM + b.hM);
-  }
-  return { xM: nx, yM: ny, hM: nz };
+  const [xM, yM, hM] = normaleDeNewell(poly.map((p) => [p.xM, p.hM, p.yM]));
+  return { xM, yM, hM };
 }
 
 /** Barycentre des sommets d'une primitive : un point STRICTEMENT INTÉRIEUR à son volume, quelle que

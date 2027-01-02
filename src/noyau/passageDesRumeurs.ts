@@ -52,10 +52,10 @@ const resteAFouiller = (s: Jeu, lieu: IdDeLieu): boolean => {
 /** La compagnie `r.porteur` sait-elle déjà ce que dit la rumeur `r` : un site dans son brouillard, un objet qu'elle tient ou
  *  dont elle est dite tenir, ou une rumeur du même sujet (`memeSujet`) ; d'une garnison, ce qu'elle en sait est au moins aussi frais, ou n'en diffère
  *  guère (`faitNouvelle`). PUR. */
-function saitDeja(s: Jeu, r: RumeurQuiVoyage): boolean {
+function saitDeja(s: EtatDuPassage, r: RumeurQuiVoyage): boolean {
   if (r.genre === 'garnison') {
     const su = gardesSues(s, observatrice(s, r.porteur))(r.lieu);
-    return su !== undefined && (su.dOu === 'vue' || su.jour >= r.jour || !faitNouvelle(su, r.hommes));
+    return su !== undefined && (su.dOu === 'vue' || su.jour >= r.jour || !faitNouvelle(su, r.hommes, catalogueDu(s)));
   }
   return rumeursDe(s, r.porteur).some((x) => memeSujet(r, x)) || (r.genre === 'site'
     ? lieuxConnus(s, r.porteur).has(r.lieu)

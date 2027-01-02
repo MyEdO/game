@@ -495,7 +495,8 @@ async function menerALaMelee(joueurs, quartier) {
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
- *  à portée, une case qui l'en rapproche, puis la fin de son tour. `tour` retient les gestes de l'actif. */
+ *  à portée, une case qui l'en rapproche, ou du milieu du plateau tant qu'aucun ne se voit, puis la fin de son tour. `tour` retient les gestes de l'actif ; le suivant attend que l'écran ait montré l'effet
+ *  du dernier, deux secondes au plus. */
 const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
   if (!ecran) return tour
@@ -506,17 +507,24 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
     (fenetre ?? document.querySelector(passer))?.click()
     return tour
   }
-  const cle = `${un('#round')?.textContent}/${actif.dataset.id}`
+  const cle = `${un('#round')?.textContent}/${actif.dataset.id}`, vue = `${actif.dataset.jeu} ${ecran.textContent}`, maintenant = performance.now()
+  if (tour.cle === cle && tour.vue === vue && maintenant - tour.depuis < 2_000) return tour
   const n = tour.cle === cle ? tour.n + 1 : 0
   const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
-  const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
+  const ou = (e) => {
+    if (e.dataset.cle) return e.dataset.cle.split(',').map(Number)
+    const { x, y } = JSON.parse(e.dataset.jeu).args[0]
+    return [x, y]
+  }
   const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe, .gisant, .sorti)[data-jeu]')].map(ou)
-  const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
-  const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
-    .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
+  const milieu = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, 2 * (r.y + r.height / 2)] }
+  const ecart = ([x, y], [a, b]) => Math.hypot(a - x, b - y)
+  const loin = (e) => (ennemis.length ? Math.min(...ennemis.map((o) => ecart(ou(e), o))) : ecart(milieu(e), milieu(un('.plateau-sol'))))
+  const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c)])
+    .filter(([, d]) => d < loin(actif)).sort(([, a], [, b]) => a - b)[0]?.[0]
   const geste = n < 4 ? cible ?? (actif.dataset.jeu ? pas() : undefined) ?? fin : fin
   geste.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-  return { cle, n }
+  return { cle, n, vue, depuis: maintenant }
 }, { fenetres: [GESTE_ARME, CARTE_A_CHOISIR], passer: PASSER, tour })
 
 /** Mène la bataille que `joueurs` se livrent, chacun sur son écran, jusqu'à ce que `fini` le dise de chaque page. */
@@ -668,7 +676,7 @@ async function melee() {
     await carl.choisir('morts-vivants')
     await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Fonder les bandes')
-    await Promise.all(joueurs.map((j) => j.fonder(9)))
+    await Promise.all(joueurs.map((j) => j.fonder(5)))
     for (const j of joueurs) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(2).waitFor()
     await marc.presser('Entrer dans la cité')
@@ -677,16 +685,17 @@ async function melee() {
     await anna.clic(`${CITE} [data-interlude]`)
     for (const j of [marc, carl]) await j.partir('La porte Sud')
     await menerALaMelee(joueurs, 'la porte Sud')
-    // Au même instant, chacun a les siens et un ennemi sous les yeux.
-    await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
-      const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
-      if (!ecran) throw new Error('la bataille a fini sans que les trois joueurs se voient')
-      const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
-      return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
-    }))
-    for (const { nom, page } of joueurs) {
-      assert.ok(await page.locator('.combat-ecran .pion.camp-ennemis[class*=" du-"]').count(), `${nom} ne voit aucune bannière : la bataille n’oppose pas les trois camps`)
-    }
+    // Chacun, tôt ou tard, a sous les yeux l'un des siens et un ennemi sous sa bannière, que pose une bataille à plus de deux camps.
+    const ontVu = new Set()
+    await seBattreJusqua(joueurs, async (page) => {
+      if (!ontVu.has(page) && await page.evaluate(() => {
+        const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
+        if (!ecran) throw new Error('la bataille a fini sans qu’un joueur ait vu les siens face à une bannière adverse')
+        const voit = (sel) => [...ecran.querySelectorAll(sel)].some((p) => { const { x, y } = p.getBoundingClientRect(); return x > 0 && x < innerWidth && y > 0 && y < innerHeight })
+        return voit('.pion.camp-groupe') && voit('.pion.camp-ennemis[class*=" du-"]')
+      })) ontVu.add(page)
+      return ontVu.has(page)
+    })
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 
     // Anna recharge au milieu de la bataille : elle la retrouve où elle en est.

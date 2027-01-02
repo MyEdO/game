@@ -293,7 +293,7 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
     expect(metierDe(h, catalogue)).toBe('Augure');
     expect([cibleSansVue(h).length, h.traumas!.map((x) => x.traumaId)]).toEqual([1, ['oeil-perdu', 'cecite']]);
     expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
-    expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([1]);
+    expect(opsDuPorteur(h, 'decalageDuDe', catalogue).map((o) => [o.table, o.mod])).toEqual([['site', 1]]);
     for (const id of ['plastron', 'bouclier'])
       expect(refusDeProtection(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toMatchObject({ motif: 'protectionInterdite', par: { category: 'plansDeCarriere', id: h.planDeCarriere } });
   });

@@ -65,13 +65,15 @@ export const sourceNeuveSchema = nommerChamps(z.strictObject(champsDeSourceNeuve
 const testDUnPassifSchema = nommerChamps(jetSchema.required({ difficulty: true }).superRefine((v, ctx) => {
   nommerCeQueTesteLeJet(v, ctx);
 }), metaDesChamps(jetSchema, { exigees: true }));
+/** Le renvoi d'un coup réduit à rien : un tir part vers un corps à ce rayon au plus. VDM 69 l.50 */
+const renvoiDuCoupSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive() }), { radiusM: { label: 'renvoi d’un tir, jusqu’à (m)' } });
 export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Annuler', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), surLeBonusDEndurance: z.literal(true).optional(), ...champContre,
-    test: testDUnPassifSchema.optional(), renvoi: z.literal(true).optional(),
+    test: testDUnPassifSchema.optional(), renvoi: renvoiDuCoupSchema.optional(),
   }).superRefine((o, ctx) => {
     if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
     refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);
@@ -244,6 +246,19 @@ export const stakeRefSchema = z.union([
   catalogStakeSchema,
   authoredStakeSchema,
 ]);
+
+/** Le Test étendu : son jet, sa Difficulté, son libellé, le DR à atteindre et son enjeu. Forme partagée, sans refine. LDB 12 l.172-174 */
+export const testEtenduSchema = nommerChamps(z.strictObject({
+  ...jetSchema.shape,
+  difficulty: difficultySchema,
+  label: z.string(),
+  ...cibleEtendueSchema.shape,
+  stake: stakeRefSchema,
+}), {
+  ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: 'Difficulté', neuve: 'intermediaire' },
+  label: { label: 'libellé', texte: { regime: 'designation' }, neuve: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }), drCible: { label: 'DR à atteindre', neuve: 10 }, stake: { label: 'enjeu', neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } },
+});
 
 /** FACILITATION d'un jet par ce que porte le jeteur (Compétence, Talent) : `steps` crans plus facile,
  *  au signe d'`easeDifficulty` (`src/engine/tests.ts`). Forme partagée (`FlowTest.easierIf`, Spécial

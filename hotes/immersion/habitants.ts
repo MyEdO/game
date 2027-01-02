@@ -3,13 +3,14 @@ import { type Frustum, Group, type PerspectiveCamera, Sphere, Vector3 } from 'th
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   carreDeLaDistanceAuSegment, figurantDe, libelleDe, lireLesPlacesDeVille, metierDit, ouvrirLaVille, RAYON_DE_L_OEIL_M, type Catalogue, type EcartsDHabitants, type EmploiEnArmes, type GensServis, type HabitantDeVille, type LiensDeFiche, type PlaceDeVille,
-  type Ou, type PlaceTenue, type PointDeVille as Point, type RefDeTenue, type LanterneDeVille, lanternesTenues,
+  type Ou, type PlaceTenue, type PointDeVille as Point, type PointDuChemin, type RefDeTenue, type LanterneDeVille, lanternesTenues,
 } from '../../src/noyau/index';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
 import { entendreLesAppels } from './appels';
 import { regardDe } from './cellules';
+import type { Compiler } from './prechauffe';
 import { lireLesEvenements, seTient, verifierLesLieux, type EvenementDeVille, type PartDEvenement } from './evenements';
 import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, type Marcheur, type Pas, type Posture } from './habitants/allure';
 import { devantLesLieux, type Marche, suivreLaTrace } from './habitants/arrets';
@@ -40,6 +41,7 @@ export interface Presence { fiche: Habitant; liens: HabitantDeVille; journee: st
 export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
 interface Options extends Marche {
+  compiler: Compiler;
   cat: Catalogue;
   population?: Population;
   /** L'empreinte du bâti servi qui se montre ; absente, la ville se calcule ou se dessine, et nul relevé n'en dit les gens. */
@@ -93,6 +95,8 @@ interface Corps extends Marcheur {
   portees: ReturnType<typeof verifierHabitant>['portees'];
   glb?: GLTF;
   acteur?: ReturnType<typeof incarner>;
+  /** Son acteur se prépare, ou n'a pas pu l'être. */
+  engage?: true;
 }
 
 /** Les liens de qui a la fiche `fiche` : ce qu'elle fixe, sinon ce que la ville publiée en dit ; un logis que rien ne dit est hors de vue. */
@@ -113,7 +117,7 @@ async function lireLaVille(base: string, signal: AbortSignal, { population, empr
     verifierLesLieux(id, [...(logis ? [logis] : []), ...(emploi && 'ou' in emploi ? emploi.ou : emploi && 'tournee' in emploi ? emploi.tournee : []), ...Object.values(habitudes).flat()], connu);
   }
   const gens = [...fiches.map((f) => liensDe(f, siens.get(f.id))), ...(publies?.gens ?? []).filter(({ id }) => !fichesParId.has(id))];
-  const ville = ouvrirLaVille({ peuplement: publies?.peuplement, gens, locaux: publies?.locaux ?? [], rues: publies?.rues ?? { x0: 0, z0: 0, large: 0, points: '', pas: '' } }, { adresses, places, evenements, cat });
+  const ville = ouvrirLaVille({ peuplement: publies?.peuplement, gens, locaux: publies?.locaux ?? [], rues: publies?.rues ?? { x0: 0, z0: 0, large: 0, points: '', pas: '', ponts: [] } }, { adresses, places, evenements, cat });
   const catalogue = gens.length ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
   signal.throwIfAborted();
   const modeles = modelesDesHabitants(fiches, catalogue, cat), figures = new Map(fiches.map((fiche) => [fiche.id, { fiche, ...verifierHabitant(fiche, modeles, cat) }]));
@@ -232,14 +236,29 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     void charge.promesse.then((glb) => { c.glb = glb; }, () => undefined);
   }
+  /** Prépare l'acteur de `c`, qui paraît une fois ses programmes compilés, si `c` est encore là. */
+  async function preparer(c: Corps, glb: GLTF) {
+    c.engage = true;
+    let acteur: Corps['acteur'];
+    try {
+      acteur = incarner(c.modele, glb, c.fiche, c.portees, cat, cachent);
+      await options.compiler(acteur.corps);
+      if (vie.signal.aborted || corps.get(c.passant.liens.id) !== c) return;
+      acteur.corps.visible = false;
+      scene.add(acteur.corps);
+      c.acteur = acteur;
+    } catch (erreur) {
+      if (!vie.signal.aborted) console.error('Création de ' + c.fiche.id, erreur);
+    } finally {
+      if (!c.acteur) acteur?.demonter();
+    }
+  }
   /** Donne son corps au premier qui attend le sien. */
   function incarnerLeSuivant() {
     for (const c of corps.values()) {
-      if (c.acteur) continue;
+      if (c.engage) continue;
       if (!c.glb) { charger(c); continue; }
-      c.acteur = incarner(c.modele, c.glb, c.fiche, c.portees, cat, cachent);
-      c.acteur.corps.visible = false;
-      scene.add(c.acteur.corps);
+      void preparer(c, c.glb);
       return;
     }
   }
@@ -251,9 +270,9 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   /** Met `c` où le veut son heure, tout de suite ; `false` : il n'est nulle part où l'on puisse le voir. */
   function placer(c: Corps, seuil?: Point): boolean {
     const { passant } = c, { ou } = passant.moment!, but = tenir(passant.place), chef = 'derriere' in ou ? corps.get(ou.derriere) : undefined;
-    const ici = seuil ?? but ?? (chef && 'derriere' in ou ? chef.trace.derriere(chef.position, (ou.rang + 1) * ECART_DE_LA_FILE_M) : 'de' in ou ? passant.ici : undefined);
+    const ici: PointDuChemin & Partial<Posture> | undefined = seuil ?? but ?? (chef && 'derriere' in ou ? chef.trace.derriere(chef.position, (ou.rang + 1) * ECART_DE_LA_FILE_M) : 'de' in ou ? passant.ici : undefined);
     if (!ici) return false;
-    c.position = { cap: 0, solM: 'pontM' in ici ? ici.pontM : undefined, ...ici };
+    c.position = { cap: 0, solM: ici.pontM, ...ici };
     allure.partir(c, but);
     if (but) c.route = [];
     else if (c.route.length) c.position.cap = Math.atan2(c.route[0].x - ici.x, c.route[0].z - ici.z);

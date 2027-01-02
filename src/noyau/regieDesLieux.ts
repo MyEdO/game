@@ -55,9 +55,6 @@ import { designeLeLieu, placeById, type MapPlace } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les semaines de charges d'avance sans lesquelles nul n'engage d'homme ni d'ouvrage. Valeur maison. */
-const SEMAINES_DE_CHARGES = 2;
-
 /** Les postes du lieu `place` que paie qui le tient : les siens, hors du Guet que paie son conseil. PUR. EDOC 027 l.5 */
 function postesDuSeigneur(s: EnJeu, place: MapPlace): PosteDuLieu[] {
   const enseigne = enseigneDeLaGarde(s, place.id);
@@ -78,20 +75,21 @@ export const chargeDuLieu = (s: EnJeu, place: MapPlace, auComplet = false): numb
   return toBrass(soldeDuJour({ effectif: reunis(hommes, morts) }, catalogueDu(s)));
 };
 
-/** Ce que coûtent en `SEMAINES_DE_CHARGES` à la faction `faction` les garnisons de ses lieux et ses compagnies en campagne, en sous de cuivre. PUR. */
+/** Ce que coûtent, le temps des charges d'avance (`charges-d-avance-semaines`), à la faction `faction` les garnisons de ses lieux et ses compagnies en campagne, en sous de cuivre. PUR. */
 export function chargesDeLaFaction(s: EnJeu, faction: Id<'faction'>): number {
   const cat = catalogueDu(s);
   const troupes = regle('cout-de-la-guerre', cat) ? s.compagnies.filter((c) => c.pilotage && !c.garde && !c.franche && c.faction === faction) : [];
   const parJour = lieuxDeLaFaction(s, faction).reduce((n, p) => n + chargeDuLieu(s, p), 0) + troupes.reduce((n, c) => n + toBrass(soldeDuJour(c, cat)), 0);
-  return parJour * joursParSemaine(cat) * SEMAINES_DE_CHARGES;
+  return parJour * joursParSemaine(cat) * regle('charges-d-avance-semaines', cat);
 }
 
-/** Qui tient le lieu `lieu` a-t-il de quoi remplacer ses morts au poste `poste` : `SEMAINES_DE_CHARGES` de sa solde au complet ; vrai d'un poste qu'il ne paie pas. PUR. */
+/** Qui tient le lieu `lieu` a-t-il de quoi remplacer ses morts au poste `poste` : les charges d'avance (`charges-d-avance-semaines`) de sa solde au complet ; vrai d'un poste qu'il ne paie pas. PUR. */
 export function peutRecruter(s: EnJeu, lieu: IdDeLieu, poste: PosteDuLieu): boolean {
   if (!soldeDue(s)) return true;
   const place = garanti(placeById(s.worldMap!, lieu), lieu, 'lieu qui recrute');
+  const cat = catalogueDu(s);
   const bourse = postesDuSeigneur(s, place).includes(poste) ? bourseDuSeigneur(s, lieu) : null;
-  return bourse === null || peutPayer(s, bourse, chargeDuLieu(s, place, true) * joursParSemaine(catalogueDu(s)) * SEMAINES_DE_CHARGES);
+  return bourse === null || peutPayer(s, bourse, chargeDuLieu(s, place, true) * joursParSemaine(cat) * regle('charges-d-avance-semaines', cat));
 }
 
 /** Écrit la solde `solde` de la garnison du lieu `lieu`, absente quand elle est payée entière. */
@@ -146,7 +144,7 @@ function solderLaGarnison(get: Get, set: Set, place: MapPlace, jours: number): B
     if (!solde.demie) dire(get, lieu, { etat: 'demie' });
     return undefined;
   }
-  const { suite, jours: dus } = suiteDesImpayes(solde, jours, dayIndex(s.gameTime));
+  const { suite, jours: dus } = suiteDesImpayes(solde, jours, dayIndex(s.gameTime), catalogueDu(s));
   if (suite === 'partent') return void laisserPartirLaGarnison(get, set, lieu);
   ecrireLaSolde(get, set, lieu, { impayee: { ...solde.impayee, jours: dus } });
   constater(get, set, { lieu, poste: 'garnison' }, 'sansGages');

@@ -10,7 +10,6 @@ import {
   randomSpeciesTable,
   carriereAuJet,
   validatePointBuy,
-  POINT_BUY_TOTAL,
   richesseAuxFaces,
   tirerLesDetails,
   traitsDuPhysique,
@@ -19,13 +18,9 @@ import {
   signeAuJet,
   signesAuChoix,
   appliquerLesOpsDeNaissance,
-  XP_SPECIES_ACCEPTED,
-  XP_CAREER_FIRST,
-  XP_CAREER_TOP3,
-  XP_CHARS_KEPT,
-  XP_CHARS_REASSIGNED,
-  XP_STAR_ROLLED,
 } from './creation';
+import { valeursDeLaCreation } from './character';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { careersForSpecies, offreDuJet } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../data/schemas/catalogue/creation';
@@ -34,16 +29,17 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 import { catalogueDeCreation, LIVRE_DE_CREATION, REGLE_DE_L_OGRE, REGLE_DU_GNOME } from './creationDeTest.testkit';
 
 const cat = catalogueDeCreation();
+const CREATION = valeursDeLaCreation(catalogueDuProcessus())['4e'];
 const species = collectionDuCatalogue('species', cat);
 const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 
 describe('bonus de PX des choix aléatoires (LDB 04 l.91, LDB 05 l.208-316, LDB 06 l.3-25)', () => {
   it('valeurs verbatim', () => {
-    expect(XP_SPECIES_ACCEPTED).toBe(20);
-    expect(XP_CAREER_FIRST).toBe(50);
-    expect(XP_CAREER_TOP3).toBe(25);
-    expect(XP_CHARS_KEPT).toBe(50);
-    expect(XP_CHARS_REASSIGNED).toBe(25);
+    expect(CREATION.especeTiree.px).toBe(20);
+    expect(CREATION.premiereCarriere.px).toBe(50);
+    expect(CREATION.troisCarrieres.px).toBe(25);
+    expect(CREATION.jetsGardes.px).toBe(50);
+    expect(CREATION.jetsReassignes.px).toBe(25);
   });
 });
 
@@ -114,8 +110,8 @@ const opsDuSigne = (id: string) => garanti(entreeDe('stars', id, cat), id, 'sign
 describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 18 l.11)', () => {
   const baseChars = () => tableTotale(CHAR_KEYS, () => 30);
 
-  it('XP_STAR_ROLLED = 25 (ADE II 18 l.9)', () => {
-    expect(XP_STAR_ROLLED).toBe(25);
+  it('le signe astral gardé : 25 PX (ADE II 18 l.9)', () => {
+    expect(CREATION.signeAstral?.px).toBe(25);
   });
 
   it('applique les charMod (±carac) du signe', () => {
@@ -209,17 +205,18 @@ describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => 
 
 describe('répartition de 100 Points (LDB 06 l.25 : min 4, max 18)', () => {
   const alloc = (v: number): Record<CharKey, number> => tableTotale(CHAR_KEYS, () => v);
+  const repartir = (a: Record<CharKey, number>) => validatePointBuy(a, CREATION.points, { cles: CHAR_KEYS, total: CREATION.points.total });
   it('valide : 10 × 10 = 100', () => {
-    expect(validatePointBuy(alloc(10)).ok).toBe(true);
-    expect(POINT_BUY_TOTAL).toBe(100);
+    expect(repartir(alloc(10)).ok).toBe(true);
+    expect(CREATION.points.total).toBe(100);
   });
   it('refus : valeur manquante, min < 4, max > 18, total ≠ 100', () => {
-    expect(validatePointBuy({ ...alloc(10), force: 9.5 })).toEqual({ ok: false, reason: { motif: 'pointsManquants', car: 'force' } });
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 3, 'capacite-de-tir': 17 }))
+    expect(repartir({ ...alloc(10), force: 9.5 })).toEqual({ ok: false, reason: { motif: 'pointsManquants', car: 'force' } });
+    expect(repartir({ ...alloc(10), 'capacite-de-combat': 3, 'capacite-de-tir': 17 }))
       .toEqual({ ok: false, reason: { motif: 'pointsSousLeMinimum', car: 'capacite-de-combat', min: 4 } });
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 19, 'capacite-de-tir': 1 }))
+    expect(repartir({ ...alloc(10), 'capacite-de-combat': 19, 'capacite-de-tir': 1 }))
       .toEqual({ ok: false, reason: { motif: 'pointsAuDelaDuMaximum', car: 'capacite-de-combat', max: 18 } });
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 11 })).toEqual({ ok: false, reason: { motif: 'totalDesPoints', pose: 101, total: 100 } });
+    expect(repartir({ ...alloc(10), 'capacite-de-combat': 11 })).toEqual({ ok: false, reason: { motif: 'totalDesPoints', pose: 101, total: 100 } });
   });
 });
 

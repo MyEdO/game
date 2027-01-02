@@ -213,7 +213,7 @@ const meilleurAuTest = (s: Jeu, membres: readonly Combatant[], t: { id: string; 
 export function marchandeurAuComptoir(s: Jeu, m: MerchantState, sens: SensDuPrix, cat: Catalogue): (MeilleurAuTest & { gain: [auMoins: number, auPlus: number] }) | null {
   const membres = porteursDeLaVisite(s, m);
   const qui = meilleurAuTest(s, membres, marchandeurPrevu(membres, cat));
-  const gain = (drNet: number) => Math.abs(variationDuMarchandage({ won: true, drNet, negotiator: false }, sens));
+  const gain = (drNet: number) => Math.abs(variationDuMarchandage({ won: true, drNet, negotiator: false }, sens, cat));
   return qui && { ...qui, gain: [gain(0), gain(Infinity)] };
 }
 

@@ -54,7 +54,7 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
     return !im.espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
   }
   void installerLesHabitants(im.racine, im.camera, foule, ville.base, im.vie.signal, {
-    cat: im.cat, origine: im.origine, adresses, population: ville.population, empreinte: im.empreinte, minute, auPoste: ville.auPoste, ecarts: ville.ecarts, aborder: ville.aborder, sOffre: ville.sOffre,
+    compiler: im.compiler!, cat: im.cat, origine: im.origine, adresses, population: ville.population, empreinte: im.empreinte, minute, auPoste: ville.auPoste, ecarts: ville.ecarts, aborder: ville.aborder, sOffre: ville.sOffre,
     libre: (x, z) => libreEnMetres(im, x, z), arriveeLibre: (x, z) => arriveeLibre(im, x, z), seuils,
     stationnement: (x, z) => {
       const point = { x, y: z };
