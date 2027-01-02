@@ -200,6 +200,9 @@ const NOMMES = [
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
   'election|nomination|fonction|rotation',
+  'enfant|jeune|ancien',
+  // `fin` de l'op `changerUnHabitant` (#8169) : ce qui ôte un habitant de sa ville.
+  'mort|depart',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `effetVoulu` d'une rangée de détérioration. VDM 75 l.80

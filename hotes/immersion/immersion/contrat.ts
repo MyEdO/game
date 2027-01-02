@@ -9,7 +9,7 @@ import {
   type ToneMapping,
   type WebGLRenderer,
 } from 'three';
-import type { PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
+import type { EcartsDHabitants, PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
 import type { VueDeLOeil } from '../oeil';
 import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
@@ -70,8 +70,10 @@ export interface ImmersionMontee {
   place(): PlaceDuVisiteur | null;
   /** Remet le visiteur à `place`, à son étage ; au plus près dans la rue s'il ne peut plus s'y tenir. */
   reprendre(place: PlaceDuVisiteur): void;
-  /** Les habitants de la ville ; aucun tant qu'ils ne sont pas chargés. */
+  /** Les habitants de la ville qui ont une fiche ; aucun tant qu'ils ne sont pas chargés. */
   habitants(): readonly Presence[];
+  /** L'habitant `id`, qu'il ait une fiche ou non. */
+  habitant(id: string): Presence | undefined;
   /** Les événements de la ville, tenus en ce moment ou non ; aucun tant que ses habitants ne sont pas chargés. */
   evenements(): readonly EvenementEnVue[];
   /** Suspend la marche et les gestes du visiteur, qui lit autre chose. */
@@ -94,6 +96,7 @@ export interface Ville {
   population?: Population;
   adresses: readonly AdresseDeVille[];
   auPoste?: PresenceAuPoste;
+  ecarts?: () => EcartsDHabitants;
   /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
   aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;
   /** Vrai si quoi que ce soit se fait à cette adresse sans y trouver personne. */

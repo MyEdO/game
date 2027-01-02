@@ -4,7 +4,7 @@
   {"id":"pirates-de-la-teufel","nom":"Les Pirates de la Teufel, au Théâtre des Variétés","adresse":"theatre-des-varietes","debut":1080,"fin":1380},
   {"id":"vepres-de-sigmar","nom":"Les vêpres sur le parvis du Grand Temple","adresse":"grand-temple-de-sigmar","debut":1140,"fin":1230},
   {"id":"releve-du-guet","nom":"La relève du Guet à la Porte Nord","adresse":"porte-nord","debut":1020,"fin":1080},
-  {"id":"ronde-du-matin","nom":"La ronde du matin, autour de la Marktplatz","adresse":"poste-du-guet","debut":480,"fin":780,"tournee":["poste-du-guet","grand-temple-de-sigmar","temple-de-verena","marktplatz","sprichstumpf"]},
-  {"id":"ronde-de-nuit","nom":"La ronde de nuit du Quartier des Marchands","adresse":"thulmannplatz","debut":1260,"fin":300,"tournee":["thulmannplatz",{"x":1066,"z":951,"lacet":0},"vieux-grenier"]},
-  {"id":"serpent-des-gamins","nom":"Les gamins jouent au serpent sur la Marktplatz","adresse":"marktplatz","debut":540,"fin":1080,"tournee":["marktplatz","hotel-de-ville","sprichstumpf"]}
+  {"id":"ronde-du-matin","nom":"La ronde du matin, autour de la Marktplatz","adresse":"poste-du-guet","debut":480,"fin":780,"tournee":[{"adresse":"poste-du-guet"},{"adresse":"grand-temple-de-sigmar"},{"adresse":"temple-de-verena"},{"adresse":"marktplatz"},{"adresse":"sprichstumpf"}]},
+  {"id":"ronde-de-nuit","nom":"La ronde de nuit du Quartier des Marchands","adresse":"thulmannplatz","debut":1260,"fin":300,"tournee":[{"adresse":"thulmannplatz"},{"place":"bourse-aux-grains-aux-abords-1"},{"adresse":"vieux-grenier"}]},
+  {"id":"serpent-des-gamins","nom":"Les gamins jouent au serpent sur la Marktplatz","adresse":"marktplatz","debut":540,"fin":1080,"tournee":[{"adresse":"marktplatz"},{"adresse":"hotel-de-ville"},{"adresse":"sprichstumpf"}]}
 ]

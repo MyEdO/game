@@ -180,8 +180,8 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
  * verrou de la ville : 409 `{ raison, secteurs }` si l'empreinte d'un de ces secteurs sur le disque n'est pas l'attendue,
  * 422 `{ raison }` un `apres` qui ne désigne aucun secteur placé avant, 422 `{ raison, secteur }` un id en double entre
  * secteurs après la fusion (`doublonDeVille`), `secteur` étant le secteur du corps qui le porte, et 503 `{ raison }` si
- * le verrou ne se prend pas. `GET villes/<id>/habitants` rend `{ habitants, empreinte }` du relevé du projet qui déclare
- * ce document. `PUT villes/<id>/habitants` reçoit `{ habitant, empreinte }`, remplace la fiche de même id et rend
+ * le verrou ne se prend pas. `GET villes/<id>/habitants` rend `{ habitants, places, empreinte }` du relevé du projet qui déclare
+ * ce document, et `peuplement`, les vies et les quartiers où choisir, si la ville en a un (`lireLePeuplement`). `PUT villes/<id>/habitants` reçoit `{ habitant, empreinte }`, remplace la fiche de même id et rend
  * `{ empreinte }` (hash32 du texte écrit). 409 si le relevé a changé, 422 pour une fiche invalide, 404 sans relevé.
  * Tout autre chemin plus profond sous `villes/` reste un fichier de l'export : les ressources d'une
  * ville servie y vivent (`villes/<base>/`).
@@ -325,8 +325,47 @@ function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
   }
 }
 
+/** Les vies et les quartiers du peuplement de la ville `id`, nommés, les quartiers par la carte de son projet `source` ; rien sans peuplement. */
+function lireLePeuplement(depot, source, id) {
+  const fichier = join(depot, 'src/scenes/peuplements', `${id}.json`), lire = (chemin) => JSON.parse(readFileSync(chemin, 'utf8'))
+  if (!existsSync(fichier)) return
+  const { quartiers, metiers, situations } = lire(fichier)
+  const places = readdirSync(source).filter((nom) => nom.endsWith('-projet.json')).flatMap((nom) => lire(join(source, nom)).worldMap?.places ?? [])
+  const nommer = ({ id, label, famille }) => ({ id, label, famille })
+  return { vies: [...metiers, ...situations].map(nommer), quartiers: quartiers.map((q) => ({ id: q.id, label: places.find((p) => p.id === q.id)?.label ?? q.id })) }
+}
+
+/** Les lieux que disent les liens de `fiche`. */
+const lieuxDesLiens = ({ logis, emploi, habitudes, evenements }) =>
+  [logis, emploi?.ou, emploi?.tournee, ...Object.values(habitudes ?? {}), ...(evenements ?? []).map(({ tournee }) => tournee)].flatMap((lieux) => lieux ?? [])
+
+/** Pourquoi les liens de `fiche` ne tiennent pas dans sa ville ; `avant`, la fiche du disque, dont un local se garde faute de pouvoir se vérifier. */
+function refusDesLiens(fiche, avant, { depot, source, places, peuplement }) {
+  const lire = (chemin) => JSON.parse(readFileSync(chemin, 'utf8')), { vie, quartier, logis, emploi, journees, habitudes } = fiche
+  const types = new Map(lire(join(depot, 'src/data/journees-types.json')).map((j) => [j.id, j])), adresses = lire(join(source, 'adresses.json'))
+  const estUnLieu = (lieu) => estObjet(lieu) && Object.keys(lieu).length === 1 && ['local', 'adresse', 'place'].some((sorte) => typeof lieu[sorte] === 'string')
+  const sontDesLieux = (lieux) => Array.isArray(lieux) && lieux.length > 0 && lieux.every(estUnLieu)
+  if (peuplement && !peuplement.vies.some(({ id }) => id === vie)) return `vie inconnue : ${vie}`
+  if (peuplement && !peuplement.quartiers.some(({ id }) => id === quartier)) return `quartier inconnu : ${quartier}`
+  if (logis !== undefined && !estUnLieu(logis)) return 'logis invalide'
+  if (emploi !== undefined) {
+    const { armes, ...ouvrage } = estObjet(emploi) ? emploi : {}, [genre, ...reste] = Object.keys(ouvrage)
+    if (reste.length || !(genre === 'hors' ? ouvrage.hors === true && !armes : ['ou', 'tournee'].includes(genre) && sontDesLieux(ouvrage[genre]))) return 'emploi invalide'
+    if (armes !== undefined && !isDeepStrictEqual(armes, avant.emploi?.armes)) return 'poste en armes immuable'
+  }
+  if (journees !== undefined && (!Array.isArray(journees) || !journees.length)) return 'journées invalides'
+  const journee = journees?.find((id) => !types.has(id))
+  if (journee !== undefined) return `journée inconnue : ${journee}`
+  if (habitudes !== undefined && (!estObjet(habitudes) || !Object.values(habitudes).every(sontDesLieux))) return 'sorties invalides'
+  const sortie = Object.keys(habitudes ?? {}).find((s) => ![...types.values()].some(({ moments }) => moments.some(({ role }) => role === s)))
+  if (sortie !== undefined) return `sortie inconnue : ${sortie}`
+  const absent = lieuxDesLiens(fiche).find((lieu) => 'local' in lieu ? !lieuxDesLiens(avant).some((l) => isDeepStrictEqual(l, lieu))
+    : !('adresse' in lieu ? adresses : places).some(({ id }) => id === (lieu.adresse ?? lieu.place)))
+  if (absent) return `lieu inconnu : ${Object.values(absent)[0]}`
+}
+
 function modifierHabitant(fiche, saisie) {
-  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques } = saisie
+  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques, metier, vie, quartier, logis, emploi, journees, habitudes } = saisie
   const texte = (s) => typeof s === 'string' && s.trim().length > 0
   const identifiant = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]+$/.test(s)
   if (saisie.modele !== fiche.modele) return 'modèle immuable'
@@ -339,8 +378,9 @@ function modifierHabitant(fiche, saisie) {
     || Object.entries(variantesPieces).some(([piece, variante]) => !pieces.includes(piece) || !reference(variante)))) return 'variantes de pièces invalides'
   if (formesDeTete !== undefined && (!estObjet(formesDeTete)
     || Object.entries(formesDeTete).some(([cle, poids]) => !estFormeDeTete(cle) || !Number.isFinite(poids) || poids < 0 || poids > 1))) return 'formes de tête invalides'
+  if (!texte(metier)) return 'métier invalide'
   if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
-  Object.assign(fiche, { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques })
+  Object.assign(fiche, { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques, metier, vie, quartier, logis, emploi, journees, habitudes })
   for (const cle of Object.keys(saisie)) {
     if (!isDeepStrictEqual(fiche[cle], saisie[cle])) return `champ immuable : ${cle}`
   }
@@ -349,7 +389,7 @@ function modifierHabitant(fiche, saisie) {
 /** Les places `saisies`, déplacées parmi `places` : celles où `fiche` se tient. */
 function deplacerLesPlaces(places, fiche, saisies) {
   if (!Array.isArray(saisies)) return 'places invalides'
-  const siennes = new Set(fiche.horaires.flatMap(({ tournee }) => (tournee ?? []).flatMap((etape) => etape.place ?? [])))
+  const siennes = new Set(lieuxDesLiens(fiche).flatMap(({ place }) => place ?? []))
   for (const saisie of saisies) {
     const place = siennes.has(saisie?.id) && places.find(({ id }) => id === saisie.id)
     if (!place) return `place étrangère : ${saisie?.id}`
@@ -365,14 +405,14 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
   if (!/^[a-zA-Z0-9_-]+$/.test(id) || !lstatSync(projets, { throwIfNoEntry: false })?.isDirectory()) return void res.writeHead(404).end()
   const sources = declarationsDeVille(projets).filter(({ document }) => document === id)
   if (sources.length !== 1) return void res.writeHead(404).end()
-  const releve = join(sources[0].source, 'releve')
+  const [{ source }] = sources, releve = join(source, 'releve')
   const cible = join(releve, 'habitants.json')
   const desPlaces = join(releve, 'places.json')
   const lireLesPlaces = () => existsSync(desPlaces) ? readFileSync(desPlaces, 'utf8') : '[]\n'
   if (!lstatSync(releve, { throwIfNoEntry: false })?.isDirectory() || !lstatSync(cible, { throwIfNoEntry: false })?.isFile()) return void res.writeHead(404).end()
   if (req.method === 'GET') {
     const texte = readFileSync(cible, 'utf8'), places = lireLesPlaces()
-    return json(200, { habitants: JSON.parse(texte), places: JSON.parse(places), empreinte: hash32(texte + places) })
+    return json(200, { habitants: JSON.parse(texte), places: JSON.parse(places), empreinte: hash32(texte + places), peuplement: lireLePeuplement(depot, source, id) })
   }
   if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
   const texte = await lireLeCorps(req)
@@ -393,7 +433,8 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
     const fiche = habitants.find((h) => h.id === habitant.id)
     if (!fiche) return json(422, { raison: `Habitant inconnu : ${habitant.id}` })
     const tenueModifiee = ['pieces', 'coiffure', 'variantesPieces'].some((cle) => !isDeepStrictEqual(fiche[cle], habitant[cle]))
-    const raison = modifierHabitant(fiche, habitant) ?? deplacerLesPlaces(places, fiche, corps.places) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
+    const avant = structuredClone(fiche)
+    const raison = modifierHabitant(fiche, habitant) ?? refusDesLiens(fiche, avant, { depot, source, places, peuplement: lireLePeuplement(depot, source, id) }) ?? deplacerLesPlaces(places, avant, corps.places) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
     if (raison) return json(422, { raison: `${habitant.id} : ${raison}` })
     const enTexte = (entrees) => `[\n  ${entrees.map((e) => JSON.stringify(e)).join(',\n  ')}\n]\n`
     const resultat = enTexte(habitants), resultatDesPlaces = corps.places.length ? enTexte(places) : placesDuDisque

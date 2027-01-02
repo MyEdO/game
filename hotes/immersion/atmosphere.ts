@@ -12,6 +12,8 @@ import { PORTEE_M, USURE } from './champDuSol';
 export const ENERGIE_EN_THREE = Math.PI;
 
 export interface InstantDuCiel {
+  /** Le rang du jour depuis l'époque (`dayIndex`), et sa minute. */
+  jour: number;
   minute: number;
   fx: FxDuLieu;
 }

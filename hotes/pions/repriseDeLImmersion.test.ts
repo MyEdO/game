@@ -13,7 +13,7 @@ it('la ville se redessine d’elle-même où l’œil était, puis renonce si la
   const vie = new AbortController(), racine = document.createElement('main'), cible = maison('a', [18, 18, 26, 26]);
   document.body.append(racine);
   Object.defineProperties(racine, { clientWidth: { value: 600 }, clientHeight: { value: 600 } });
-  page.servir({ 'ville/releve/climat.json': '{"minute":720,"cycleSecondes":360,"temps":"sec"}' });
+  page.servir({ 'ville/releve/climat.json': '{"jour":68,"minute":720,"cycleSecondes":360,"temps":"sec"}' });
   const { immersion } = await ouvrirLaScene(racine, { scenario: 'essai', ville: 'ville', releve: true, vue: '' }, 'aucune', false, vie.signal, true, {
     ville: preparerVilleDuCommun(documentDeVille([cible])), repere: { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M }, cible, emprises: [cible], batiments: [],
   });

@@ -17,11 +17,11 @@ it('l’aperçu montre à sa place l’habitant du dépôt malgré le relevé st
   const ville = preparerVilleDuCommun(documentDeVille([cible]));
   const repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M };
   const place = { id: 'forge', x: 30, z: 32, lacet: 0 };
-  const habitants = [{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['Bonjour.'],
-    horaires: [{ debut: 0, fin: 1440, tournee: [{ place: 'forge' }] }] }] as unknown as Habitant[];
+  const habitants = [{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['Bonjour.'], vie: 'charron', quartier: 'bourg',
+    logis: { place: 'forge' }, emploi: { ou: [{ place: 'forge' }] } }] as Habitant[];
   page.servir({
     'ville/adresses.json': '[]', 'ville/panoramas.json': '[]', 'ville/releve/habitants.json': '[]',
-    'ville/releve/climat.json': '{"minute":720,"cycleSecondes":360,"temps":"sec"}',
+    'ville/releve/climat.json': '{"jour":68,"minute":720,"cycleSecondes":360,"temps":"sec"}',
     'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
     'ville/releve/habitants/homme.glb': JSON.stringify({
       asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: [0, 1] }], nodes: [{ name: 'thigh_L' }, { name: 'head' }],

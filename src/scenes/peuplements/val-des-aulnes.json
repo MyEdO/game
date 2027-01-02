@@ -1,0 +1,1160 @@
+{
+ "type": "peuplement",
+ "id": "peuplement-du-val-des-aulnes",
+ "label": "Les gens du Val des Aulnes",
+ "maison": "hameau d’essai : ses habitants ne sont nommés ni comptés à aucun folio",
+ "quartiers": [
+  {
+   "id": "val",
+   "secteurs": [
+    "place-haute",
+    "cour-des-charrons"
+   ],
+   "sorties": {
+    "taverne": [
+     "auberge"
+    ],
+    "temple": [
+     "place"
+    ],
+    "marche": [
+     "place"
+    ],
+    "promenade": [
+     "place"
+    ],
+    "jeu": [
+     "auberge"
+    ]
+   }
+  }
+ ],
+ "metiers": [
+  {
+   "id": "charron",
+   "label": "Charron",
+   "labelF": "Charronne",
+   "famille": "Bois et bâtiment",
+   "career": {
+    "id": "artisan"
+   },
+   "tenue": "forge",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "charron"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Une roue, c’est un cercle qui a beaucoup travaillé.",
+    "Votre essieu gémit, vous devriez l’écouter avant la prochaine côte.",
+    "Les charretiers accusent la roue, et moi j’accuse le charretier."
+   ]
+  },
+  {
+   "id": "aubergiste-ou-tavernier",
+   "label": "Tavernier",
+   "labelF": "Tavernière",
+   "famille": "Auberge, table et plaisirs",
+   "career": {
+    "id": "bourgeois"
+   },
+   "tenue": "service",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "logeur"
+     ]
+    }
+   ],
+   "journees": [
+    "midi-et-soir"
+   ],
+   "repliques": [
+    "Il reste une table, un banc, et une dispute en cours au fond.",
+    "Ici on paye d’abord, on boit ensuite, et l’on chante le moins possible.",
+    "Le ragoût est d’hier, mais il s’est bonifié."
+   ]
+  },
+  {
+   "id": "serveur",
+   "label": "Serveur",
+   "labelF": "Serveuse",
+   "famille": "Auberge, table et plaisirs",
+   "career": {
+    "id": "serviteur"
+   },
+   "tenue": "service",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "auberge"
+     ]
+    }
+   ],
+   "journees": [
+    "midi-et-soir"
+   ],
+   "repliques": [
+    "Deux chopes, une soupe, et gardez vos coudes, j’arrive !",
+    "Les gens tristes laissent plus de monnaie que les gens gais.",
+    "J’ai oublié votre commande, mais je n’ai pas oublié votre figure."
+   ]
+  },
+  {
+   "id": "charretier",
+   "label": "Charretier",
+   "labelF": "Charretière",
+   "famille": "Rue",
+   "career": {
+    "id": "cocher"
+   },
+   "tenue": "cocher",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "tournee": [
+      "place",
+      "auberge"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Place ! L’essieu tient par miracle et par ficelle.",
+    "Le pont est large pour deux, mais l’autre se croit trois.",
+    "Mon cheval connaît le chemin, et moi je connais les jurons."
+   ]
+  }
+ ],
+ "situations": [
+  {
+   "id": "tient-la-maison",
+   "label": "Tient la maison",
+   "tenue": "menage",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 2
+    }
+   ],
+   "journees": [
+    "tient-la-maison"
+   ],
+   "menage": "conjoint",
+   "repliques": [
+    "Trois sous le pain ! Et la boulangère me souhaite bonne journée !",
+    "Essuyez vos pieds, même si c’est la rue, je viens de balayer.",
+    "La soupe est au feu, les petits sont au puits, et moi j’ai deux minutes.",
+    "La voisine a un rideau neuf, et l’on se demande bien avec quel argent.",
+    "Un œuf pour cinq, cela se cuisine, mais cela ne se raconte pas.",
+    "Ils rentrent tous affamés, à croire que le travail se fait avec les dents."
+   ]
+  },
+  {
+   "id": "enfant",
+   "label": "Enfant",
+   "tenue": "enfant",
+   "age": "enfant",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 2
+    }
+   ],
+   "journees": [
+    "enfant"
+   ],
+   "menage": "enfant",
+   "repliques": [
+    "T’as vu l’ogre du marché ? Il m’a dit bonjour !",
+    "On joue au siège du pont, et toi tu fais le troll.",
+    "J’ai craché du haut du pont, et c’est arrivé sur un bateau.",
+    "Le vieux nain, il dit qu’il a deux cents ans, et moi j’en ai presque dix.",
+    "Maman a dit de pas parler aux inconnus, alors dis-moi ton nom.",
+    "C’est même pas moi, pour le carreau."
+   ]
+  },
+  {
+   "id": "ancien",
+   "label": "Ancien",
+   "labelF": "Ancienne",
+   "tenue": "ancien",
+   "age": "ancien",
+   "habitants": [
+    {
+     "quartier": "val",
+     "count": 1
+    }
+   ],
+   "journees": [
+    "ancien"
+   ],
+   "menage": "ancien",
+   "repliques": [
+    "J’ai vu trois ducs, quatre crues, et un pain à un sou.",
+    "Le pont tient toujours, et moi aussi, mais c’est le pont qui craque le moins.",
+    "Parlez du bon côté, l’autre est resté à la bataille.",
+    "De mon temps, le brouillard était plus épais, et l’on y voyait mieux.",
+    "Les Jungfreud sont partis ? Ils reviendront, j’ai connu leur grand-père.",
+    "Je m’assieds là tous les jours, si je n’y suis plus, demandez au temple."
+   ]
+  }
+ ],
+ "tenues": [
+  {
+   "id": "forge",
+   "label": "Tablier de cuir",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier",
+       "beret"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier",
+       "toque"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier",
+       "toque"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier",
+       "foulard"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-de-cuir"
+       }
+      }
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-sable"
+     },
+     {
+      "id": "tissu-vert-sauge"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-rouille"
+     },
+     {
+      "id": "tissu-olive"
+     },
+     {
+      "id": "tissu-canard"
+     },
+     {
+      "id": "tissu-vieux-rose"
+     },
+     {
+      "id": "tissu-bleu"
+     },
+     {
+      "id": "tissu-vert"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "cuir-fauve"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-ecru"
+     }
+    ]
+   }
+  },
+  {
+   "id": "service",
+   "label": "Tablier blanc sur la chemise",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-blanc"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-blanc"
+       }
+      }
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-blanc"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier",
+       "foulard"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-blanc"
+       }
+      }
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-sable"
+     },
+     {
+      "id": "tissu-vert-sauge"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-rouille"
+     },
+     {
+      "id": "tissu-olive"
+     },
+     {
+      "id": "tissu-canard"
+     },
+     {
+      "id": "tissu-vieux-rose"
+     },
+     {
+      "id": "tissu-bleu"
+     },
+     {
+      "id": "tissu-vert"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "cuir-noir"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-rouille"
+     }
+    ]
+   }
+  },
+  {
+   "id": "menage",
+   "label": "Robe et tablier de ménage",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "tablier"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint"
+      ]
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier"
+      ],
+      "variantesPieces": {
+       "tablier": {
+        "id": "tablier-blanc"
+       }
+      }
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier",
+       "toque"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "foulard"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe"
+      ]
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-sable"
+     },
+     {
+      "id": "tissu-vert-sauge"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-rouille"
+     },
+     {
+      "id": "tissu-olive"
+     },
+     {
+      "id": "tissu-canard"
+     },
+     {
+      "id": "tissu-vieux-rose"
+     },
+     {
+      "id": "tissu-bleu"
+     },
+     {
+      "id": "tissu-vert"
+     },
+     {
+      "id": "fourrure-grise"
+     },
+     {
+      "id": "tissu-gris"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "cuir-noir"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-ecru"
+     },
+     {
+      "id": "tissu-creme"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cocher",
+   "label": "Manteau de cocher",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "chapeau",
+       "cape"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "cape",
+       "beret"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "chapeau",
+       "capuche"
+      ]
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "chapeau",
+       "cape"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "chapeau",
+       "cape"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "cape",
+       "beret"
+      ]
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-vert-sombre"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-lie-de-vin"
+     },
+     {
+      "id": "tissu-rouille"
+     },
+     {
+      "id": "tissu-olive"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "cuir-noir"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-lie-de-vin"
+     }
+    ]
+   }
+  },
+  {
+   "id": "enfant",
+   "label": "Habit d’enfant",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "beret"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "capuche"
+      ]
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "robe"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "capuche"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise"
+      ]
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-sable"
+     },
+     {
+      "id": "tissu-vert-sauge"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-rouille"
+     },
+     {
+      "id": "tissu-olive"
+     },
+     {
+      "id": "tissu-canard"
+     },
+     {
+      "id": "tissu-vieux-rose"
+     },
+     {
+      "id": "tissu-bleu"
+     },
+     {
+      "id": "tissu-vert"
+     },
+     {
+      "id": "fourrure-grise"
+     },
+     {
+      "id": "tissu-ecru"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "cuir-noir"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-ocre"
+     },
+     {
+      "id": "tissu-rouge"
+     },
+     {
+      "id": "tissu-ecru"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ancien",
+   "label": "Vieil habit chaud",
+   "habits": {
+    "M": [
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "cape"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "toque"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "chemise",
+       "capuche"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "haut-de-chausses",
+       "pourpoint",
+       "cape",
+       "beret"
+      ]
+     }
+    ],
+    "F": [
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "cape"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "capuche"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "foulard"
+      ]
+     },
+     {
+      "pieces": [
+       "bottes",
+       "robe",
+       "tablier",
+       "toque"
+      ]
+     }
+    ]
+   },
+   "etoffes": {
+    "vet1": [
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "fourrure-grise"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "fer-sombre"
+     },
+     {
+      "id": "tissu-sable"
+     },
+     {
+      "id": "fourrure-fauve"
+     },
+     {
+      "id": "bois-clair"
+     },
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-prune"
+     }
+    ],
+    "vet2": [
+     {
+      "id": "tissu-brun"
+     },
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-anthracite"
+     },
+     {
+      "id": "tissu-bleu-gris"
+     },
+     {
+      "id": "bois-brun"
+     }
+    ],
+    "cuir": [
+     {
+      "id": "cuir-brun"
+     },
+     {
+      "id": "bois-brun"
+     },
+     {
+      "id": "cuir-noir"
+     }
+    ],
+    "accent": [
+     {
+      "id": "tissu-gris"
+     },
+     {
+      "id": "tissu-ecru"
+     },
+     {
+      "id": "tissu-brun"
+     }
+    ]
+   }
+  }
+ ],
+ "peuples": [
+  {
+   "race": {
+    "id": "humain"
+   },
+   "coiffures": {
+    "M": [
+     {
+      "poids": 3
+     },
+     {
+      "poids": 3,
+      "coiffure": {
+       "id": "barbe-courte"
+      }
+     },
+     {
+      "poids": 2,
+      "coiffure": {
+       "id": "moustache"
+      }
+     }
+    ],
+    "F": [
+     {
+      "poids": 2
+     },
+     {
+      "poids": 2,
+      "coiffure": {
+       "id": "cheveux-nattes"
+      }
+     },
+     {
+      "poids": 2,
+      "coiffure": {
+       "id": "cheveux-longs"
+      }
+     },
+     {
+      "poids": 2,
+      "coiffure": {
+       "id": "cheveux-boucles"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

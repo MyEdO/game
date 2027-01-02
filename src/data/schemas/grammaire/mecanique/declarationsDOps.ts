@@ -55,6 +55,7 @@ import { hauteurDeChuteSchema } from '../hauteurDeChute';
 import { issueDeDefautSchema } from '../fabrication';
 import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { departDuContactSchema } from '../contacts';
+import { champsDuChangement, META_DU_CHANGEMENT } from './habitant';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
 import { idDeRegionSchema, refDeLieuSchema } from '../lieu';
@@ -1211,6 +1212,12 @@ export const DECLARATIONS_D_OPS = {
   /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu `lieu` ; absent, celui où se tient la compagnie du porteur
    *  (`EtatDeJeu.fretDesLieux`, `noyau/etatsDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
   apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema, lieu: ref(LIEUX_DU_PROJET).optional() }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, lieu: { label: "lieu", texte: { regime: "technique" } } }),
+  /** `changerUnHabitant` — ce que la partie change, à sa minute, à l'habitant `habitant` d'une ville, par son id, au lieu `lieu` ; absent, celui où se tient la compagnie
+   *  du porteur (`EtatDesPostes.habitants`, `noyau/habitantsDeVille.ts`) ; refusée sans position ; sans effet sur un mort, ni sur l'effectif d'un poste. MyEdO/game#8169 */
+  changerUnHabitant: nommerChamps(z.strictObject({ op: z.literal('changerUnHabitant'), lieu: ref(LIEUX_DU_PROJET).optional(), habitant: z.string().min(1), ...champsDuChangement })
+    .refine((o) => o.fin !== undefined || o.ouvrage !== undefined || o.logis !== undefined, { message: 'changerUnHabitant : nommez ce qui change.' }), {
+    op: { label: "opération" }, lieu: { label: "lieu", texte: { regime: "technique" } }, habitant: { label: "habitant", texte: { regime: "technique" } }, ...META_DU_CHANGEMENT,
+  }),
   /** `echangerDuRavitaillement` — `n` (signé, non nul : un import, une vente) ajouté à l'échange de ravitaillement du lieu
    *  où se tient la compagnie du porteur (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */

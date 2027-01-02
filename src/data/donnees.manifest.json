@@ -476,6 +476,12 @@
         },
         {
           "fichiers": [
+            "journees-types.json"
+          ],
+          "desc": "Journées types des habitants d'une ville, valeur maison (`moments` : ce qu'on fait de chaque heure, de 5 h à 5 h ; `jours` : ceux où un moment prime sur celui de tous les jours) ; communes à toutes les villes, lues par `noyau/monde/ville/journees.ts`"
+        },
+        {
+          "fichiers": [
             "accords.json"
           ],
           "desc": "Accords entre factions, ou d'une faction et d'une compagnie de joueur (`cran` : ce qu'elles sont l'une pour l'autre tant qu'il court ; `rupture` : où sa trahison les fait tomber ; `entente` : ce qu'il demande ; `redevable`, `mariage`, `fief` : ce qu'il coûte et ouvre) ; désignés par `ref('accord')` depuis l'état de la partie"

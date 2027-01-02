@@ -8,27 +8,34 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 const etal = { id: 'etal', adresse: 'pont', x: 8, z: 7, lacet: 10, solM: 4, assise: { sur: 'siege', hautM: 0.6 } }, foire = { ...etal, id: 'foire', z: 5 }, ronde = { id: 'ronde', x: 1, z: 2, lacet: 3 };
 const original = {
   id: 'margot', nom: 'Margot', metier: 'Tisserande', modele: 'adulte', repliques: ['Bonjour.'], pieces: ['robe'],
-  horaires: [{ debut: 360, fin: 600, tournee: ['pont', { place: 'etal' }] }, { evenement: 'foire', tournee: [{ place: 'foire' }] }, { evenement: 'ronde' }],
+  vie: 'tisserand', quartier: 'rive', emploi: { armes: { lieu: 'rive', poste: 'guet' }, tournee: [{ adresse: 'pont' }, { place: 'etal' }] }, habitudes: { taverne: [{ place: 'etal' }] },
+  evenements: [{ id: 'foire', tournee: [{ place: 'foire' }] }, { id: 'ronde' }],
 };
-const hugo = { ...original, id: 'hugo', nom: 'Hugo', horaires: [{ debut: 0, fin: 60, tournee: [{ place: 'foire' }] }] };
+const hugo = { ...original, id: 'hugo', nom: 'Hugo', emploi: { ou: [{ place: 'foire' }] }, habitudes: undefined, evenements: undefined };
+const peuplement = { vies: [{ id: 'tisserand', label: 'Tisserand', famille: 'Étoffe' }, { id: 'rentier', label: 'Rentier' }], quartiers: [{ id: 'rive', label: 'La Rive' }, { id: 'butte', label: 'La Butte' }] };
 const champ = (sel: string) => document.querySelector<HTMLInputElement>(sel)!;
+const menus = (cle: string) => [...document.querySelectorAll<HTMLSelectElement>(`[data-${cle}]`)];
+function choisir(menu: HTMLSelectElement, valeur: string) {
+  menu.value = valeur;
+  menu.dispatchEvent(new Event('change'));
+}
 const statut = () => document.querySelector('[role="status"]')!.textContent;
 const enregistrer = () => champ('[data-enregistrer-habitant]').click();
 
-async function monter(conflit = false) {
+async function monter({ conflit = false, servi = {} }: { conflit?: boolean; servi?: object } = {}) {
   vi.spyOn(immersion, 'gardeRobeDuModele').mockResolvedValue({
     coiffures: ['moustache'], pieces: ['robe', 'chemise', 'tablier', 'tablier-de-cuir'],
   });
   const recu = vi.fn();
   let habitant = original, empreinte = 17, places: { id: string }[] = [etal, foire, ronde];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === 'bourg/adresses.json') return Response.json([{ id: 'pont', arrivee: { x: 1, z: 3 } }]);
+    if (url === 'bourg/adresses.json') return Response.json([{ id: 'pont', nom: 'Le pont', arrivee: { x: 1, z: 3 } }]);
     if (url === 'bourg/releve/habitants/index.json') return Response.json({ modeles: [{
       id: 'adulte', fichier: 'adulte.glb', formesDeTete: ['nez_fort'], groupesDePieces: [{ pieces: ['robe', 'chemise'], obligatoire: true }],
     }] });
     if (url === 'bourg/releve/evenements.json') return Response.json([{ id: 'foire', nom: 'La foire', adresse: 'pont', debut: 720, fin: 780 }, { id: 'ronde', nom: 'La ronde', adresse: 'pont', debut: 800, fin: 820, tournee: [{ place: 'ronde' }] }]);
     if (url !== 'villes/ville-test/habitants') throw new Error(url);
-    if (init?.method !== 'PUT') return Response.json({ habitants: [habitant, hugo], places, empreinte });
+    if (init?.method !== 'PUT') return Response.json({ habitants: [habitant, hugo], places, empreinte, ...servi });
     const corps = JSON.parse(String(init.body));
     recu(corps);
     if (conflit) return Response.json({ raison: 'Modifié ailleurs' }, { status: 409 });
@@ -46,7 +53,7 @@ async function monter(conflit = false) {
   const liste = document.querySelector('select')!;
   liste.value = original.id;
   liste.dispatchEvent(new Event('change'));
-  await vi.waitFor(() => expect(champ('[data-nom-habitant]')).toBeTruthy());
+  await vi.waitFor(() => expect([statut(), !!champ('[data-nom-habitant]')]).toEqual(['', true]));
   return recu;
 }
 
@@ -99,8 +106,8 @@ it('relit la posture debout et retrouve la fiche d’origine en revenant à la p
 
 it('relit la fiche écrite sous empreinte, et déplace ses places à leur id, sans toucher leurs autres propriétés', async () => {
   const recu = await monter();
-  expect(document.body.textContent).toContain('Place · 6 h 00 – 10 h 00');
-  expect(document.body.textContent).toContain('Place · 12 h 00 – 13 h 00 · aussi à Hugo');
+  expect(document.body.textContent).toContain('Place · Ouvrage, Taverne');
+  expect(document.body.textContent).toContain('Place · Événement « La foire » · aussi à Hugo');
   expect(document.body.textContent).toContain('Nez fort');
   champ('[data-nom-habitant]').value = 'Marguerite';
   champ('[data-repliques]').value = 'Salut !\nÀ demain.';
@@ -134,8 +141,64 @@ it('relit la fiche écrite sous empreinte, et déplace ses places à leur id, sa
   expect(champ('[value="tablier"]').checked).toBe(true);
 });
 
+it('montre les liens de la fiche, les change dans les listes de la ville, et retire de la fiche ce que la ville attribue', async () => {
+  const recu = await monter({ servi: { peuplement } });
+  const valeurs = (cle: string) => menus(cle).map((m) => m.value), libelles = (cle: string) => [...menus(cle)[0].options].map((o) => o.text);
+  expect([valeurs('vie'), valeurs('quartier'), valeurs('emploi'), valeurs('ouvrage'), valeurs('journee'), valeurs('taverne'), valeurs('temple')])
+    .toEqual([['tisserand'], ['rive'], ['tournee'], ['adresse/pont', 'place/etal', ''], [''], ['place/etal', ''], ['']]);
+  expect([...menus('vie')[0].querySelectorAll('optgroup')].map((g) => g.label)).toEqual(['Étoffe', 'Sans métier']);
+  expect(libelles('quartier')).toEqual(['La Rive', 'La Butte']);
+  expect(libelles('temple')).toEqual(['Attribué par la ville', 'Le pont', 'Le pont · etal', 'Le pont · foire', 'ronde']);
+  expect(libelles('journee')).toEqual(['Attribué par la ville', ...catalogueDuProcessus()['journees-types.json'].map((j) => j.label)]);
+  choisir(menus('vie')[0], 'rentier');
+  choisir(menus('quartier')[0], 'butte');
+  choisir(menus('logis')[0], 'adresse/pont');
+  champ('[data-metier-habitant]').value = 'Rentière';
+  choisir(menus('ouvrage')[0], 'place/ronde');
+  choisir(menus('ouvrage')[1], '');
+  choisir(menus('journee')[0], 'nuit');
+  choisir(menus('taverne')[0], '');
+  choisir(menus('temple')[0], 'adresse/pont');
+  choisir(menus('temple')[1], 'place/foire');
+  expect(menus('temple')).toHaveLength(3);
+  enregistrer();
+  await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
+  const ecrite = recu.mock.calls[0][0].habitant;
+  expect(ecrite).toEqual({ ...original, metier: 'Rentière', vie: 'rentier', quartier: 'butte', logis: { adresse: 'pont' }, emploi: { armes: original.emploi.armes, tournee: [{ place: 'ronde' }] }, journees: ['nuit'], habitudes: { temple: [{ adresse: 'pont' }, { place: 'foire' }] } });
+  choisir(menus('ouvrage')[0], '');
+  enregistrer();
+  await vi.waitFor(() => expect(statut()).toContain('au moins un lieu d’ouvrage'));
+  choisir(menus('emploi')[0], '');
+  expect(menus('ouvrage')[0].closest<HTMLElement>('.ae-acces')!.hidden).toBe(true);
+  choisir(menus('journee')[0], '');
+  choisir(menus('logis')[0], '');
+  for (const menu of menus('temple')) choisir(menu, '');
+  enregistrer();
+  await vi.waitFor(() => expect(recu).toHaveBeenCalledTimes(2));
+  for (const lien of ['logis', 'emploi', 'journees', 'habitudes']) expect(recu.mock.calls[1][0].habitant).not.toHaveProperty(lien);
+  await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
+  expect(menus('emploi')[0].value).toBe('');
+  choisir(menus('emploi')[0], 'hors');
+  enregistrer();
+  await vi.waitFor(() => expect(recu).toHaveBeenCalledTimes(3));
+  expect(recu.mock.calls[2][0].habitant.emploi).toEqual({ hors: true });
+});
+
+it('garde son panneau sans peuplement, moins la vie et le quartier', async () => {
+  await monter();
+  expect([menus('vie'), menus('quartier')]).toEqual([[], []]);
+  expect([menus('emploi'), menus('journee')].map((m) => m.length)).toEqual([1, 1]);
+});
+
+it('montre un lien hors des listes sans le perdre', async () => {
+  const recu = await monter({ servi: { peuplement: { ...peuplement, vies: peuplement.vies.slice(1) } } });
+  expect(menus('vie')[0].selectedOptions[0].text).toBe('tisserand (hors des listes)');
+  enregistrer();
+  await vi.waitFor(() => expect(recu).toHaveBeenCalledWith({ empreinte: 17, habitant: original, places: [] }));
+});
+
 it('refuse une association et un poids invalides avant envoi, garde le brouillon en cas de conflit', async () => {
-  const recu = await monter(true);
+  const recu = await monter({ conflit: true });
   champ('[data-nom-habitant]').value = 'Marge';
   champ('[data-repliques]').value = '  \n ';
   enregistrer();

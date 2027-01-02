@@ -285,9 +285,11 @@ describe('servir, les villes de l’Atelier', () => {
     const adresse = url + route;
     const place = { id: 'guet', x: 1, z: 2, lacet: 30, solM: 4 }, autre = { ...place, id: 'quai' };
     const desPlaces = join(projet, 'releve/places.json'), textePlaces = JSON.stringify([place, autre]);
-    const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: [{ debut: 0, fin: 480, tournee: ['auberge', { place: 'guet' }] }, { evenement: 'ronde' }], repliques: ['Bonjour'] };
+    const fiche = { id: 'a', nom: 'A', metier: 'Guet', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, vie: 'veilleur', quartier: 'rive', emploi: { armes: { lieu: 'rive', poste: 'guet' }, tournee: [{ adresse: 'auberge' }, { place: 'guet' }] },
+      habitudes: { taverne: [{ local: 'maison/0' }] }, evenements: [{ id: 'ronde' }], repliques: ['Bonjour'] };
     const voisin = { ...fiche, id: 'b' };
-    const initial = [{ ...fiche, emploi: 'guet' }, voisin];
+    const peuplement = { vies: [{ id: 'veilleur', label: 'Veilleur', famille: 'Armes' }, { id: 'rentier', label: 'Rentier' }], quartiers: [{ id: 'rive', label: 'La Rive' }, { id: 'butte', label: 'butte' }] };
+    const initial = [fiche, voisin];
     const texte = JSON.stringify(initial);
     const empreinte = hash32(texte + textePlaces);
     const envoyer = (habitant: unknown, version = empreinte, places: unknown = []) => fetch(adresse, { method: 'PUT', body: JSON.stringify({ habitant, empreinte: version, places }) });
@@ -301,10 +303,15 @@ describe('servir, les villes de l’Atelier', () => {
     writeFileSync(join(projet, 'releve/habitants/index.json'), JSON.stringify({ modeles: [{
       id: 'homme', fichier: 'homme.glb', formesDeTete: ['nez_fort'], groupesDePieces: [{ pieces: ['robe', 'chemise'], obligatoire: true }, { pieces: ['bottes'], obligatoire: true }],
     }] }));
+    mkdirSync(join(depot, 'src/scenes/peuplements'), { recursive: true });
+    writeFileSync(join(depot, 'src/data/journees-types.json'), JSON.stringify([{ id: 'jour', moments: [{ role: 'taverne' }] }]));
+    writeFileSync(join(projet, 'adresses.json'), JSON.stringify([{ id: 'auberge' }]));
+    writeFileSync(join(projet, 'ailleurs-projet.json'), JSON.stringify({ worldMap: { places: [{ id: 'rive', label: 'La Rive' }] } }));
     writeFileSync(join(projet, 'arrivees-quartiers.json'), JSON.stringify({ document: 'bourg', ville: 'villes/ville-test' }));
     expect((await fetch(adresse)).status).toBe(404);
     writeFileSync(releve, texte);
     expect(await (await fetch(adresse)).json()).toEqual({ habitants: initial, places: [], empreinte: hash32(`${texte}[]\n`) });
+    writeFileSync(join(depot, 'src/scenes/peuplements/bourg.json'), JSON.stringify({ quartiers: [{ id: 'rive' }, { id: 'butte' }], metiers: [{ id: 'veilleur', label: 'Veilleur', famille: 'Armes' }], situations: [{ id: 'rentier', label: 'Rentier' }] }));
     writeFileSync(desPlaces, textePlaces);
     expect((await fetch((await demarrer()) + route)).status).toBe(404);
     expect((await fetch(url + 'villes/ailleurs/habitants')).status).toBe(404);
@@ -312,7 +319,7 @@ describe('servir, les villes de l’Atelier', () => {
     expect((await fetch(adresse, { method: 'DELETE' })).status).toBe(405);
     const lu = await fetch(adresse);
     expect(lu.headers.get('cache-control')).toBe('no-store');
-    expect(await lu.json()).toEqual({ habitants: initial, places: [place, autre], empreinte });
+    expect(await lu.json()).toEqual({ habitants: initial, places: [place, autre], empreinte, peuplement });
     const indisponible = await envoyer({ ...fiche, pieces: [...fiche.pieces, 'beret'] });
     expect(indisponible.status).toBe(422);
     expect((await indisponible.json()).raison).toContain('modèle indisponible');
@@ -334,11 +341,21 @@ describe('servir, les villes de l’Atelier', () => {
       { pieces: ['bottes'] }, { pieces: [...fiche.pieces, 'chemise'] }, { pieces: [...fiche.pieces, 'inconnue'] },
       { pieces: [...fiche.pieces, 'beret-de-parade'] }, { coiffure: { id: 'robe' } }, { coiffure: { id: 'inconnue' } },
       { variantesPieces: { robe: { id: 'beret-de-parade' } } }, { variantesPieces: { robe: { id: 'inconnue' } } },
-      { formesDeTete: { visage_inverse: 0.5 } }, { formesDeTete: { nez_fort: 2 } }, { repliques: [] }, { repliques: [1] }, { emploi: 'autre' }, { horaires: [] },
+      { formesDeTete: { visage_inverse: 0.5 } }, { formesDeTete: { nez_fort: 2 } }, { repliques: [] }, { repliques: [1] }, { metier: ' ' }, { evenements: [] }, { logis: 'auberge' }, { logis: { local: 'maison/1' } },
+      { emploi: 'autre' }, { emploi: {} }, { emploi: { ou: [] } }, { emploi: { ou: ['auberge'] } }, { emploi: { hors: false } }, { emploi: { ou: [{ place: 'guet' }], hors: true } }, { journees: [] }, { habitudes: { taverne: [] } },
     ]) {
       const refus = await envoyer({ ...fiche, ...faute });
       expect(refus.status).toBe(422);
       expect((await refus.json()).raison).toContain('id' in faute ? faute.id : fiche.id);
+    }
+    for (const [faute, raison] of [
+      [{ vie: 'dragon' }, 'vie inconnue : dragon'], [{ vie: undefined }, 'vie inconnue : undefined'], [{ quartier: 'lune' }, 'quartier inconnu : lune'], [{ journees: ['jour', 'jamais'] }, 'journée inconnue : jamais'],
+      [{ emploi: { ou: [{ place: 'nulle-part' }] } }, 'lieu inconnu : nulle-part'], [{ emploi: { tournee: [{ adresse: 'guet' }] } }, 'lieu inconnu : guet'],
+      [{ habitudes: { taverne: [{ adresse: 'rasee' }] } }, 'lieu inconnu : rasee'], [{ habitudes: { taverne: [{ local: 'maison/1' }] } }, 'lieu inconnu : maison/1'],
+      [{ habitudes: { bal: [{ adresse: 'auberge' }] } }, 'sortie inconnue : bal'], [{ emploi: { armes: { lieu: 'rive', poste: 'garnison' }, ou: [{ place: 'guet' }] } }, 'poste en armes immuable'],
+    ] as const) {
+      const refus = await envoyer({ ...fiche, ...faute });
+      expect([refus.status, (await refus.json()).raison]).toEqual([422, `a : ${raison}`]);
     }
     for (const faute of [{ solM: 5 }, { lacet: null }, { id: 'quai' }, { id: 'inconnue' }]) {
       const refus = await envoyer(fiche, empreinte, [{ ...place, ...faute }]);
@@ -346,7 +363,8 @@ describe('servir, les villes de l’Atelier', () => {
     }
     expect([releve, desPlaces].map((f) => readFileSync(f, 'utf8'))).toEqual([texte, textePlaces]);
     const modifie = { ...fiche, nom: 'Anna', pieces: [...fiche.pieces, 'beret'], variantesPieces: { beret: { id: 'beret-de-parade' } }, coiffure: undefined, formesDeTete: { nez_fort: 0.4 },
-      repliques: ['Halte !'], posture: 'attentive' };
+      repliques: ['Halte !'], metier: 'Sergente', logis: { adresse: 'auberge' }, posture: 'attentive', vie: 'rentier', quartier: 'butte', journees: ['jour'],
+      emploi: { armes: fiche.emploi.armes, ou: [{ place: 'guet' }] }, habitudes: { taverne: [{ adresse: 'auberge' }, { place: 'quai' }, { local: 'maison/0' }] } };
     const deplacee = { ...place, x: -3, z: 4, lacet: 90 }, succes = await envoyer(modifie, empreinte, [deplacee]);
     expect(succes.status).toBe(200);
     const ecrit = readFileSync(releve, 'utf8'), placesEcrites = readFileSync(desPlaces, 'utf8'), version = hash32(ecrit + placesEcrites);
@@ -354,7 +372,7 @@ describe('servir, les villes de l’Atelier', () => {
     expect(await succes.json()).toEqual({ empreinte: version });
     expect((await envoyer(fiche)).status).toBe(409);
     expect(readFileSync(releve, 'utf8')).toBe(ecrit);
-    expect(await (await fetch(adresse)).json()).toEqual({ habitants: [{ ...modifie, emploi: 'guet' }, voisin], places: [deplacee, autre], empreinte: version });
+    expect(await (await fetch(adresse)).json()).toEqual({ habitants: [modifie, voisin], places: [deplacee, autre], empreinte: version, peuplement });
     const retour = await envoyer(fiche, version, [place]);
     expect(retour.status).toBe(200);
     expect((await (await fetch(adresse)).json()).habitants).toEqual(initial);

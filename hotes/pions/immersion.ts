@@ -73,6 +73,7 @@ export interface Visite {
   panorama?: string;
   climat?: ClimatDePartie;
   auPoste?: PresenceAuPoste;
+  ecarts?: Ville['ecarts'];
   groupe?: GroupeEnVisite;
   /** Le nom d'un lieu de la carte. */
   nommer?: (lieu: string) => string | undefined;
@@ -171,7 +172,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, population: trace?.population, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
+      ville && { base: ville.base, adresses: ville.adresses, population: trace?.population, auPoste: visite.auPoste, ecarts: visite.ecarts, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);

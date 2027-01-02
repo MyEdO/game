@@ -1,85 +1,65 @@
-import {
-  AnimationClip, AnimationMixer, BufferAttribute, BufferGeometry, Color, ColorManagement, Euler, type Frustum, Group, Mesh, Quaternion, QuaternionKeyframeTrack, type Skeleton, SkinnedMesh, Sphere,
-  Texture, Vector3, type Object3D, type PerspectiveCamera,
-} from 'three';
+/** LES HABITANTS DE LA VILLE VISITÉE : ceux que leur heure met à portée de l'œil y prennent corps, vont, s'arrêtent, s'assoient, dorment et parlent ; les autres ne sont que leurs liens. MyEdO/game#8162 */
+import { type Frustum, Group, type PerspectiveCamera, Sphere, Vector3 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces,
-  lireLesPlacesDeVille, pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete,
-  type Palette, type PlaceDeVille, type Portee,
+  carreDeLaDistanceAuSegment, figurantDe, libelleDe, lireLesPlacesDeVille, metierDit, ouvrirLaVille, RAYON_DE_L_OEIL_M, type Catalogue, type EcartsDHabitants, type EmploiEnArmes, type GensServis, type HabitantDeVille, type LiensDeFiche, type PlaceDeVille,
+  type Ou, type PlaceTenue, type PointDeVille as Point, type RefDeTenue,
 } from '../../src/noyau/index';
-import { hash32 } from '../../src/lib/hash';
-import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
-import { estObjet } from '../../src/lib/objet.mjs';
+import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
 import { entendreLesAppels } from './appels';
-import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille, type Moment } from './evenements';
+import { regardDe } from './cellules';
+import { lireLesEvenements, seTient, verifierLesLieux, type EvenementDeVille, type PartDEvenement } from './evenements';
+import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, type Marcheur, type Posture } from './habitants/allure';
+import { devantLesAdresses, type Marche, suivreLaTrace } from './habitants/arrets';
+import { cheminDuModele, incarner, liberer, modelesDesHabitants, verifierHabitant, type Cachent, type Figure, type Modele } from './habitants/corps';
+import { distance, PORTEE_DEDANS_M, suivreLesPresences, type Passant } from './habitants/presence';
 import { lireAuReleve, lireLeReleve } from './releve';
 
-type Point = { x: number; z: number };
-type Pose = Point & { lacet?: number };
-export interface Habitant extends CoiffureEtPieces {
-  id: string;
+/** Un habitant que l'on rencontre : sa figure, son nom, ce qu'il dit, et de ses liens ce que sa fiche en fixe. */
+export interface Habitant extends Figure, LiensDeFiche {
   nom: string;
   metier: string;
-  modele: string;
-  hauteur?: number;
-  palette?: Palette;
-  formesDeTete?: FormesDeTete;
-  posture?: PostureDebout;
-  largeurRelative?: number;
-  /** La taille de la tête, en part de celle d'un adulte de même hauteur : un enfant l'a plus grosse. */
-  teteRelative?: number;
-  horaires: unknown;
-  service?: string;
-  emploi?: EmploiEnArmes;
   repliques: string[];
+  evenements?: PartDEvenement[];
   /** Ce qu'il crie à qui passe. */
   appel?: string;
 }
-/** Les habitants d'une ville, et les places où ils se tiennent. */
+/** Les fiches des habitants d'une ville, et les places où ils se tiennent. */
 export interface Population { habitants: Habitant[]; places: PlaceDeVille[] }
-export interface Modele {
-  id: string;
-  fichier: string;
-  sha256?: string;
-  formesDeTete?: string[];
-  groupesDePieces?: { pieces: string[]; obligatoire?: boolean }[];
-  hauteur: number;
-  distanceParCycle: number;
-}
 /** Ce que le visiteur écoute : l'habitant `avec` qui lui parle, ou un récit que nul ne dit. */
 export interface Parole { avec?: string }
 
-/** Un habitant de la ville montée : ses heures, et où il se tient, `null` hors d'elles. */
-export interface Presence { fiche: Habitant; horaires: readonly Moment[]; ici: Point | null }
+/** Ce qu'un habitant va faire d'ordinaire à ces adresses : son ouvrage, ou une sortie, la préférée d'abord. */
+export interface Habitude { quoi: 'emploi' | keyof HabitantDeVille['habitudes']; adresses: string[] }
+/** Un habitant de la ville montée : sa fiche, ses liens, sa journée type et ses habitudes, et où il se tient ; `null`, hors de la ville ou dans une pièce dérobée. */
+export interface Presence { fiche: Habitant; liens: HabitantDeVille; journee: string; habitudes: Habitude[]; ici: Point | null }
 
 /** Le `rang`-ième habitant en armes d'un poste y est-il encore (`tientSonPoste`). MyEdO/game#7672 */
 export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
-interface Options {
+interface Options extends Marche {
   cat: Catalogue;
   population?: Population;
+  /** L'empreinte du bâti servi qui se montre ; absente, la ville se calcule ou se dessine, et nul relevé n'en dit les gens. */
+  empreinte?: number;
   adresses: readonly AdresseDeVille[];
   seuils: ReadonlySet<string>;
-  stationnement: (x: number, z: number) => boolean;
   origine: Point;
+  /** La minute de la ville, comptée depuis l'époque. */
   minute: () => number;
-  libre: (x: number, z: number) => boolean;
-  passe: (de: Point, vers: Point) => boolean;
   /** Les points du chemin de `de` à `vers`, `de` exclu, cherché par à-coups ; aucun s'il n'en est pas. */
   chemin: (de: Point, vers: Point) => Generator<void, Point[]>;
-  vueDegagee: (de: Lieu, vers: Lieu, hauteurM: number) => boolean;
-  arriveeLibre?: (x: number, z: number) => Point;
+  vueDegagee: (de: Point & { solM?: number }, vers: Point & { solM?: number }, hauteurM: number) => boolean;
   /** La cote du sol, ou du plancher qu'on foule depuis `depuis`. */
   sol: (x: number, z: number, depuis?: number) => number;
   /** L'altitude (m) où ce sol se dessine. */
   altitude: (x: number, z: number) => number;
-  /** Les murs cachent à `regard` ce qui se tient autour de `point`. */
-  cachent: (point: Vector3, regard: Frustum) => boolean;
+  cachent: Cachent;
   auPoste?: PresenceAuPoste;
+  /** Ce que la partie a changé aux habitants : un autre objet dès que quelque chose y change. */
+  ecarts?: () => EcartsDHabitants;
   /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
   aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;
   /** Ce que l'on peut faire à cette adresse sans y trouver personne : vrai s'il y a quoi que ce soit. */
@@ -89,577 +69,139 @@ interface Options {
 /** À quelle distance (m) de son arrivée une adresse que nul ne tient s'aborde. */
 const DEVANT_L_ADRESSE_M = 4;
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
-/** L'écart (m) au-delà duquel la cote d'un poste n'est pas celle du sol où l'on marche : les planches d'un échafaudage. */
-const ECART_DU_PLANCHER_M = 0.6;
-/** L'allure (m/s) d'un habitant qui marche. */
-const VITESSE_M_S = 1.28;
-/** L'écart (m) d'une file, d'un marcheur au suivant, et celui au-delà duquel il cherche son chemin pour la rejoindre. */
-const ECART_DE_LA_FILE_M = 1.2, RATTRAPAGE_M = 2;
-const RECHERCHE_PAR_IMAGE_MS = 2;
-/** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et l'assise si l'on s'y assied. */
-type Lieu = Point & { solM?: number; assise?: Assise };
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
+/** L'écart (m) de deux passants arrêtés. */
+const ECART_ARRETES_M = 0.74;
+/** Ceux qui ont un corps en même temps, au plus. */
+const CORPS = 80;
+/** À combien de fois sa distance compte qui est dans une maison, et qui a déjà un corps. */
+const POIDS_DEDANS = 2.5, POIDS_PRESENT = 0.8;
+/** Le temps (s) d'un relevé des présences à l'autre, et le saut (min) de l'heure qui remet chacun à sa place. */
+const RELEVE_S = 0.25, SAUT_MIN = 3;
+/** À cette distance (m), nul ne remarque qui paraît ou s'en va. */
+const AU_LOIN_M = 50;
+/** La journée de qui une fiche sans peuplement ne dit pas la sienne. */
+const JOURNEE_PAR_DEFAUT = 'jour';
 
-function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
-  const reserves: Point[] = [];
-  function ancrer(pose: Pose, angleLibre: number, fixe: boolean, auSeuil: boolean) {
-    const admissible = auSeuil ? stationnement : libre;
-    const rayonMax = auSeuil ? 12 : fixe ? 3.5 : 10;
-    const oriente = pose.lacet !== undefined;
-    const angle = pose.lacet === undefined ? angleLibre : pose.lacet * Math.PI / 180;
-    const origine = (fixe || oriente) && arriveeLibre ? arriveeLibre(pose.x, pose.z) : pose;
-    for (let r = fixe ? 1.9 : 3; r <= rayonMax; r += 0.7) {
-      const n = Math.ceil(2 * Math.PI * r / 0.72);
-      for (let k = 0; k < n; k++) {
-        const ecart = oriente ? (k % 2 ? -1 : 1) * (0.24 + Math.floor(k / 2) * 2 * Math.PI / n) : k * 2 * Math.PI / n;
-        const a = angle + ecart;
-        const point = { x: origine.x + Math.sin(a) * r, z: origine.z - Math.cos(a) * r };
-        if (admissible(point.x, point.z) && reserves.every((p) => distance(p, point) > 1.1) && (!(fixe || oriente) || passe(origine, point))) {
-          reserves.push(point);
-          return { ...point, cap: Math.atan2(origine.x - point.x, origine.z - point.z) };
-        }
-      }
-    }
-    return undefined;
-  }
-  return (i: number, horaires: readonly Moment[]) => {
-    for (const { tournee } of horaires) for (const pose of tournee) {
-      if (pose.place !== undefined) reserves.push(pose);
-    }
-    const parcours = new Map<string, Point & { cap: number }>();
-    return ({ tournee }: Moment, disponible: (p: Lieu) => boolean) => {
-      const etapes: (Lieu & { cap: number })[] = [];
-      const fixe = tournee.length === 1;
-      for (const [j, pose] of tournee.entries()) {
-        if (pose.place !== undefined) {
-          if (!disponible(pose)) return undefined;
-          const angle = pose.lacet * Math.PI / 180;
-          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, assise: pose.assise, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
-          continue;
-        }
-        const auSeuil = pose.adresse !== undefined && seuils.has(pose.adresse);
-        const cle = pose.x + ',' + pose.z + (auSeuil ? '/seuil' : '');
-        let point = parcours.get(cle);
-        if (!point) {
-          point = ancrer(pose, fixe ? 0.43 : i + j * 2, fixe, auSeuil);
-          if (!point) return undefined;
-          parcours.set(cle, point);
-        }
-        etapes.push(point);
-      }
-      return etapes;
-    };
+interface Corps extends Marcheur {
+  fiche: Habitant;
+  modele: Modele;
+  portees: ReturnType<typeof verifierHabitant>['portees'];
+  glb?: GLTF;
+  acteur?: ReturnType<typeof incarner>;
+}
+
+/** Les liens de qui a la fiche `fiche` : ce qu'elle fixe, sinon ce que la ville publiée en dit ; un logis que rien ne dit est hors de vue. */
+const liensDe = ({ id, quartier, vie, logis, emploi, journees, habitudes }: LiensDeFiche, publies?: HabitantDeVille): HabitantDeVille => ({
+  id, quartier, vie, menage: publies?.menage ?? id, niveau: publies?.niveau, logis: logis ?? publies?.logis ?? { local: id }, emploi: emploi ?? publies?.emploi,
+  ...(journees || !publies ? { journees: journees ?? [JOURNEE_PAR_DEFAUT], equipe: 0 } : { journees: publies.journees, equipe: publies.equipe }), habitudes: { ...publies?.habitudes, ...habitudes },
+});
+
+async function lireLaVille(base: string, signal: AbortSignal, { population, empreinte, cat, adresses: toutes }: Options) {
+  const { habitants: fiches, places: brutes } = population ?? {
+    habitants: await lireLeReleve<Habitant[]>(base + '/habitants.json', signal), places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
   };
-}
-
-/** L'écart (m) de deux pas retenus. */
-const PAS_M = 0.2;
-
-/** Les pas de qui mène une file, du plus ancien au dernier ; vides tant qu'il n'en a pas fait. */
-function suivreLaTrace({ libre, passe }: Pick<Options, 'libre' | 'passe'>) {
-  let pas: Point[] = [];
-  return {
-    /** Il se tient en `ici` ; `longueurM` : ce que la file couvre derrière lui, d'abord rangée en ligne droite où la rue le permet. */
-    noter(ici: Point & { cap: number }, longueurM: number) {
-      const dernier = pas[pas.length - 1];
-      if (!dernier) {
-        for (let k = 0; k < 16 && !pas.length; k++) {
-          const a = ici.cap + Math.PI + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 8;
-          const queue = { x: ici.x + Math.sin(a) * longueurM, z: ici.z + Math.cos(a) * longueurM };
-          if (libre(queue.x, queue.z) && passe(queue, ici)) pas = [queue];
-        }
-      }
-      if (dernier && distance(dernier, ici) < PAS_M) return;
-      pas.push({ x: ici.x, z: ici.z });
-      if (pas.length > 2 + 2 * longueurM / PAS_M) pas.shift();
-    },
-    /** Le point de ses pas à `d` mètres derrière `ici`. */
-    derriere(ici: Point, d: number): Point | undefined {
-      let avant = ici, reste = d;
-      for (let i = pas.length - 1; i >= 0; i--) {
-        const l = distance(avant, pas[i]);
-        if (l >= reste) return { x: avant.x + (pas[i].x - avant.x) * reste / (l || 1), z: avant.z + (pas[i].z - avant.z) * reste / (l || 1) };
-        reste -= l;
-        avant = pas[i];
-      }
-      return undefined;
-    },
-    oublier() { pas = []; },
-  };
-}
-
-type Attribut = BufferGeometry['attributes'][string];
-
-function figerLesFormes() {
-  const calculs: { base: Attribut; cibles: Attribut[]; poids: number[]; resultat: BufferAttribute }[] = [];
-  function deformer(base: Attribut, cibles: Attribut[], poids: number[]) {
-    const connu = calculs.find((c) => c.base === base && c.cibles.length === cibles.length
-      && cibles.every((a, i) => a === c.cibles[i] && poids[i] === c.poids[i]));
-    if (connu) return connu.resultat;
-    const resultat = new BufferAttribute(new Float32Array(base.count * 3), 3);
-    const sommet = new Vector3(), delta = new Vector3();
-    for (let i = 0; i < base.count; i++) {
-      sommet.fromBufferAttribute(base, i);
-      for (let j = 0; j < cibles.length; j++) {
-        if (poids[j]) sommet.addScaledVector(delta.fromBufferAttribute(cibles[j], i), poids[j]);
-      }
-      resultat.setXYZ(i, sommet.x, sommet.y, sommet.z);
-    }
-    calculs.push({ base, cibles, poids, resultat });
-    return resultat;
+  const servis = empreinte === undefined ? undefined : await lireAuReleve<GensServis & { empreinte: number }>(base + '/gens.bin', signal, true), publies = servis?.empreinte === empreinte ? servis : undefined;
+  const adresses = new Map(toutes.map((a) => [a.id, a])), places = lireLesPlacesDeVille(brutes, adresses), fichesParId = new Map(fiches.map((f) => [f.id, f])), siens = new Map(publies?.gens.map((h) => [h.id, h]));
+  const connu = (ref: RefDeTenue) => ('adresse' in ref ? adresses.has(ref.adresse) : 'place' in ref ? places.has(ref.place) : !publies || publies.locaux.some(({ id }) => id === ref.local));
+  const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], fiches, connu);
+  for (const { id, logis, emploi, habitudes = {} } of fiches) {
+    verifierLesLieux(id, [...(logis ? [logis] : []), ...(emploi && 'ou' in emploi ? emploi.ou : emploi && 'tournee' in emploi ? emploi.tournee : []), ...Object.values(habitudes).flat()], connu);
   }
-  return (variante: BufferGeometry, influences: number[]) => {
-    if (!variante.morphTargetsRelative || variante.morphAttributes.color) return;
-    if (influences.some((p) => p !== 0)) {
-      for (const nom of ['position', 'normal'] as const) {
-        const cibles = variante.morphAttributes[nom], base = variante.attributes[nom];
-        if (base && cibles) variante.setAttribute(nom, deformer(base, cibles, influences));
-      }
+  const gens = [...fiches.map((f) => liensDe(f, siens.get(f.id))), ...(publies?.gens ?? []).filter(({ id }) => !fichesParId.has(id))];
+  const ville = ouvrirLaVille({ peuplement: publies?.peuplement, gens, locaux: publies?.locaux ?? [], rues: publies?.rues ?? { x0: 0, z0: 0, large: 0, points: '', pas: '' } }, { adresses, places, evenements, cat });
+  const catalogue = gens.length ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
+  signal.throwIfAborted();
+  const modeles = modelesDesHabitants(fiches, catalogue, cat), figures = new Map(fiches.map((fiche) => [fiche.id, { fiche, ...verifierHabitant(fiche, modeles, cat) }]));
+  /** Qui est l'habitant `h` : sa fiche, au métier de la vie qu'il mène, ou la figure que le peuplement donne à qui n'en a pas. */
+  function figureDe(h: HabitantDeVille) {
+    let figure = figures.get(h.id);
+    if (!figure || figure.fiche.vie !== h.vie) {
+      const sienne = fichesParId.get(h.id), { peuplement } = publies!;
+      const fiche: Habitant = sienne ? { ...sienne, vie: h.vie, metier: sienne.vie === h.vie ? sienne.metier : metierDit(h.vie, sienne.modele, peuplement) } : { ...figurantDe(h, peuplement, cat), vie: h.vie, quartier: h.quartier };
+      figures.set(h.id, figure = { fiche, ...verifierHabitant(fiche, modeles, cat) });
     }
-    variante.morphAttributes = {};
-  };
-}
-
-const TEINTES = ['vet1', 'vet2', 'cuir', 'accent'] as const;
-const REFLETS = ['cheveux', 'yeux'] as const;
-const EMPLACEMENTS: readonly string[] = [...TEINTES, ...REFLETS];
-
-function couleursDuCorps(palette: Palette, formesAnimees: boolean) {
-  const poids = ColorManagement.getLuminanceCoefficients(new Vector3());
-  const teintes = TEINTES.flatMap((nom) => {
-    const couleur = palette[nom];
-    if (!couleur) return [];
-    const { r, g, b } = new Color(couleur);
-    const ton = new Vector3(r, g, b);
-    const luminance = ton.dot(poids);
-    if (luminance) ton.divideScalar(luminance);
-    else ton.setScalar(1);
-    const contraste = Math.max(ton.x, ton.y, ton.z) - 1;
-    const gain = nom === 'vet1' ? 0 : Math.sqrt(luminance) - 0.5;
-    return [{ attribut: nom === 'vet1' ? '_teinture' : '_' + nom, ton, contraste, gain }];
-  });
-  const tons = REFLETS.flatMap((nom) => {
-    const couleur = palette[nom];
-    return couleur ? [{ attribut: '_' + nom, couleur: new Color(couleur) }] : [];
-  });
-  const couleurs: { source: Attribut; masques: Attribut[]; resultat: BufferAttribute }[] = [];
-  const variantes = new Map<BufferGeometry, BufferGeometry>();
-  const figer = formesAnimees ? undefined : figerLesFormes();
-  const canaux = [...teintes, ...tons];
-  function teindre(source: Attribut, masques: Attribut[]) {
-    const connue = couleurs.find((c) => c.source === source && masques.every((m, j) => m === c.masques[j]));
-    if (connue) return connue.resultat;
-    const resultat = new BufferAttribute(new Float32Array(source.count * source.itemSize), source.itemSize);
-    const origine = new Vector3(), cible = new Vector3();
-    for (let i = 0; i < source.count; i++) {
-      origine.set(source.getX(i), source.getY(i), source.getZ(i));
-      for (let j = 0; j < teintes.length; j++) {
-        const part = masques[j]?.getX(i) ?? 0;
-        if (part <= 0) continue;
-        const { ton, contraste, gain } = teintes[j];
-        const lumiere = origine.dot(poids);
-        const y = lumiere + gain * lumiere * (1 - lumiere);
-        // Désaturer les hautes lumières sans écrêter un canal et perdre leur relief.
-        const amplitude = contraste > 0 ? Math.min(y, (1 - y) / contraste) : y;
-        cible.copy(ton).subScalar(1).multiplyScalar(amplitude).addScalar(y);
-        origine.lerp(cible, part);
-      }
-      for (let j = 0; j < tons.length; j++) {
-        const reflet = masques[teintes.length + j]?.getX(i) ?? 0;
-        if (reflet <= 0) continue;
-        const { r, g, b } = tons[j].couleur;
-        origine.set(r, g, b).multiplyScalar(reflet).clampScalar(0, 1);
-      }
-      resultat.setXYZ(i, origine.x, origine.y, origine.z);
-      if (source.itemSize === 4) resultat.setW(i, source.getW(i));
-    }
-    couleurs.push({ source, masques, resultat });
-    return resultat;
+    return figure;
   }
-  return {
-    appliquer(source: BufferGeometry, influences?: number[]) {
-      const { color } = source.attributes;
-      const masques = canaux.map(({ attribut }) => source.attributes[attribut]);
-      if (!color || !masques.some(Boolean)) return source;
-      const existante = variantes.get(source);
-      if (existante) return existante;
-      const nuance = teindre(color, masques);
-      const variante = new BufferGeometry();
-      variante.attributes = { ...source.attributes, color: nuance };
-      variante.setIndex(source.index);
-      variante.morphAttributes = source.morphAttributes;
-      variante.morphTargetsRelative = source.morphTargetsRelative;
-      if (influences) figer?.(variante, influences);
-      variante.groups = source.groups;
-      variante.setDrawRange(source.drawRange.start, source.drawRange.count);
-      variante.boundingBox = source.boundingBox?.clone() ?? null;
-      variante.boundingSphere = source.boundingSphere?.clone() ?? null;
-      variantes.set(source, variante);
-      return variante;
-    },
-    demonter() {
-      for (const [source, variante] of variantes) {
-        variante.setIndex(null);
-        for (const nom of Object.keys(source.attributes)) {
-          if (variante.attributes[nom] === source.attributes[nom]) variante.deleteAttribute(nom);
-        }
-        variante.dispose();
-      }
-      variantes.clear();
-      couleurs.length = 0;
-    },
-  };
+  return { ville, adresses, places, evenements, fichesParId, figureDe };
 }
 
-function listeDePieces(valeur: unknown, cat: Catalogue): valeur is string[] {
-  return Array.isArray(valeur) && valeur.every((id) => typeof id === 'string' && !!pieceRacine(id, cat));
-}
+const SANS_ECART: EcartsDHabitants = {};
 
-function habiller(corps: Object3D, modele: string, portees: readonly Portee[], cat: Catalogue) {
-  const coiffures = new Map<string, Mesh[]>(), pieces = new Map<string, Mesh[]>();
-  let defaut: string | undefined;
-  corps.traverse((objet) => {
-    if (!(objet instanceof Mesh)) return;
-    if (Array.isArray(objet.material)) {
-      if (objet.material.some((m) => m.userData.portee !== undefined))
-        throw new Error('Pièce sur une primitive à plusieurs matériaux dans ' + modele);
-      return;
-    }
-    const cle: unknown = objet.material.userData.portee;
-    if (cle === undefined) return;
-    if (!cle || typeof cle !== 'object' || Object.keys(cle).some((k) => !['champ', 'id', 'defaut', 'masqueePar'].includes(k))) {
-      throw new Error('Clé de garde-robe invalide dans ' + modele);
-    }
-    let masquee = false;
-    if ('masqueePar' in cle) {
-      const piecesMasquantes = cle.masqueePar;
-      if (!listeDePieces(piecesMasquantes, cat)) throw new Error('Liste de pièces masquantes invalide dans ' + modele);
-      masquee = portees.some((p) => dansLeGroupe(p, piecesMasquantes));
-      if (Object.keys(cle).length === 1) {
-        objet.visible = !masquee;
-        return;
-      }
-    }
-    if (!('champ' in cle) || (cle.champ !== 'coiffure' && cle.champ !== 'piece')
-      || !('id' in cle) || typeof cle.id !== 'string' || !cle.id.trim()
-      || ('defaut' in cle && (typeof cle.defaut !== 'boolean' || (cle.defaut && cle.champ !== 'coiffure')))) {
-      throw new Error('Clé de garde-robe invalide dans ' + modele);
-    }
-    const { champ, id } = cle;
-    if (champ === 'coiffure' ? entreeDe('gardeRobe', id, cat)?.kind !== 'coiffure' : !pieceRacine(id, cat))
-      throw new Error('Clé de garde-robe inconnue dans ' + modele + ' : ' + champ + ' = ' + id);
-    if ('defaut' in cle && cle.defaut) {
-      if (defaut !== undefined && defaut !== id) throw new Error('Coiffures par défaut concurrentes dans ' + modele);
-      defaut = id;
-    }
-    const groupe = champ === 'coiffure' ? coiffures : pieces;
-    if (!groupe.has(id)) groupe.set(id, []);
-    if (!masquee) groupe.get(id)!.push(objet);
-    objet.visible = false;
-  });
-  const coiffure = portees.find(({ cle }) => cle.champ === 'coiffure')?.cle.id ?? defaut;
-  function montrer(primitives: Mesh[] | undefined, id: string) {
-    if (!primitives) throw new Error('Élément de garde-robe absent du GLB de ' + modele + ' : ' + id);
-    for (const primitive of primitives) primitive.visible = true;
+/** Les adresses que tient chacun de `gens` : celles de son ouvrage ; devant sa porte, seul qui a une fiche en rend le service. */
+const tenuesDe = (gens: readonly HabitantDeVille[], adresseDe: (ref: RefDeTenue) => string | undefined, aUneFiche: (id: string) => boolean) =>
+  new Map(gens.map(({ id, emploi }) => [id, new Set((emploi && 'ou' in emploi ? emploi.ou : []).flatMap((ref) => ('adresse' in ref && !aUneFiche(id) ? [] : adresseDe(ref) ?? [])))] as const));
+
+/** Le poste de chaque habitant en armes de `gens`, et son rang parmi les hommes que ce poste compte. */
+function rangsEnArmes(gens: readonly HabitantDeVille[]) {
+  const rangs = new Map<string, { armes: EmploiEnArmes; rang: number }>(), comptes = new Map<string, number>();
+  for (const { id, emploi } of gens) {
+    if (!emploi || !('armes' in emploi) || !emploi.armes) continue;
+    const { armes } = emploi, cle = `${armes.lieu}/${armes.poste}`, rang = armes.chef ? 0 : comptes.get(cle) ?? 0;
+    rangs.set(id, { armes, rang });
+    if (!armes.chef) comptes.set(cle, rang + 1);
   }
-  if (coiffure) montrer(coiffures.get(coiffure), coiffure);
-  for (const { cle } of portees) {
-    if (cle.champ === 'piece') montrer(pieces.get(cle.id) ?? (cle.racine ? pieces.get(cle.racine) : undefined), cle.id);
-  }
-  return { coiffures: [...coiffures.keys()], pieces: [...pieces.keys()] };
+  return rangs;
 }
 
-/** Le demi-angle (rad) de chaque articulation d'un corps assis, autour de x puis de z. */
-const ASSIS: Readonly<Record<Assise['sur'], Readonly<Record<string, { x: number; z: number }>>>> = {
-  selle: {
-    thigh_L: { x: -0.52, z: -0.3 }, thigh_R: { x: -0.52, z: 0.3 },
-    knee_L: { x: 0.62, z: 0 }, knee_R: { x: 0.62, z: 0 },
-    shoulder_L: { x: -0.2, z: 0 }, shoulder_R: { x: -0.2, z: 0 },
-  },
-  siege: {
-    thigh_L: { x: -0.76, z: -0.07 }, thigh_R: { x: -0.76, z: 0.07 },
-    knee_L: { x: 0.74, z: 0 }, knee_R: { x: 0.74, z: 0 },
-    shoulder_L: { x: -0.26, z: 0 }, shoulder_R: { x: -0.26, z: 0 },
-  },
-};
-/** Ce que le bassin (m) garde d'épaisseur entre le siège et la hanche. */
-const ASSIETTE_M = 0.1;
-
-function asseoir(repos: AnimationClip, sur: Assise['sur']) {
-  return new AnimationClip('assis-' + sur, repos.duration, repos.tracks.map((piste) => {
-    const articulation = piste.name.endsWith('.quaternion') ? ASSIS[sur][piste.name.split('.')[0]] : undefined;
-    return articulation ? new QuaternionKeyframeTrack(piste.name, [0], new Quaternion()
-      .setFromEuler(new Euler(2 * articulation.x, 0, 2 * articulation.z, 'ZXY')).toArray()) : piste;
-  }));
-}
-
-const postures = new WeakMap<AnimationClip, Partial<Record<PostureDebout | 'detendue-droite', AnimationClip>>>();
-
-function debout(repos: AnimationClip, { id, posture = POSTURE_PAR_DEFAUT }: Habitant) {
-  const variantes = postures.get(repos) ?? {};
-  postures.set(repos, variantes);
-  const attentive = posture === 'attentive';
-  const droite = !attentive && hash32(id, 'cote') >= 2 ** 31;
-  const miroir = droite ? -1 : 1;
-  const variante = droite ? 'detendue-droite' : posture;
-  return variantes[variante] ??= new AnimationClip(variante, repos.duration, repos.tracks.map((piste) => {
-    const os = piste.name.split('.')[0];
-    if (!piste.name.endsWith('.quaternion') || !/^(chest|(shoulder|elbow|wrist)_[LR])$/.test(os)) return piste;
-    const copie = piste.clone(), rotation = new Quaternion(), correction = new Quaternion(), angles = new Euler(0, 0, 0, 'YXZ');
-    const flechi = os.endsWith(droite ? '_R' : '_L'), signe = os.endsWith('_L') ? 1 : -1;
-    const coude = attentive ? -1.96 : -0.97;
-    for (const [i, temps] of piste.times.entries()) {
-      const cycle = temps * 2 * Math.PI / repos.duration + (flechi ? 0 : 1.2);
-      const souffle = Math.sin(cycle), flexion = Math.sin(cycle - 0.5);
-      if (os === 'chest') {
-        if (attentive) angles.set(0, 0.05, 0);
-        else angles.set(0.035, -0.035 * miroir, 0.025 * miroir);
-      } else if (os.startsWith('shoulder')) {
-        if (flechi) angles.set((attentive ? 0.26 : 0.23) + 0.025 * souffle, attentive ? 0.96 : signe * 0.28, attentive ? 0.05 : signe * 0.095);
-        else angles.set(0.055 + 0.025 * souffle, signe * 0.09, signe * 0.061);
-      } else if (os.startsWith('elbow')) {
-        angles.set((flechi ? coude : -0.17) + 0.045 * flexion, 0, 0);
-      } else angles.set(0.06 * flexion, attentive && flechi ? 0.65 : signe * 0.09, signe * (0.045 + 0.025 * souffle));
-      rotation.fromArray(piste.values, 4 * i).premultiply(correction.setFromEuler(angles)).toArray(copie.values, 4 * i);
-    }
-    return copie;
-  }));
-}
-
-/** Réduit `corps` à ce qu'il porte, d'un seul squelette par peau, caché d'un bloc quand il est hors du regard ou derrière les murs. */
-function alleger(corps: Object3D, hauteurM: number, cachent: Options['cachent']) {
-  const enTrop: Object3D[] = [], squelettes = new Map<Skeleton['boneInverses'], Skeleton>(), sphere = new Sphere(undefined, hauteurM);
-  corps.traverse((objet) => {
-    if (!(objet instanceof Mesh)) return;
-    if (!objet.visible) { enTrop.push(objet); return; }
-    if (objet instanceof SkinnedMesh) {
-      const { skeleton } = objet, commun = squelettes.get(skeleton.boneInverses);
-      if (commun) objet.skeleton = commun;
-      else squelettes.set(skeleton.boneInverses, skeleton);
-    }
-    objet.intersectsFrustum = (regard: Frustum) => {
-      sphere.center.copy(corps.position).y += hauteurM / 2;
-      return regard.intersectsSphere(sphere) && !cachent(sphere.center, regard);
-    };
-  });
-  for (const objet of enTrop) objet.removeFromParent();
-}
-
-function incarner(modele: Modele, glb: GLTF, fiche: Habitant, portees: readonly Portee[], { cat, cachent }: Pick<Options, 'cat' | 'cachent'>) {
-  const { hauteur = modele.hauteur, largeurRelative = 1, teteRelative = 1, palette, formesDeTete } = fiche;
-  const clipMarche = AnimationClip.findByName(glb.animations, 'marche');
-  const clipRepos = AnimationClip.findByName(glb.animations, 'repos');
-  if (!clipMarche || !clipRepos) throw new Error('Animations absentes pour ' + modele.id);
-  const corps = clone(glb.scene);
-  habiller(corps, modele.id + ' pour ' + fiche.id, portees, cat);
-  alleger(corps, hauteur, cachent);
-  const tete = corps.getObjectByName('head');
-  if (!tete) throw new Error('Tête absente du GLB de ' + modele.id);
-  tete.updateWorldMatrix(true, false);
-  const echelle = hauteur / (modele.hauteur + (teteRelative - 1) * (modele.hauteur - tete.matrixWorld.elements[13]));
-  tete.scale.setScalar(teteRelative);
-  corps.scale.set(echelle * largeurRelative, echelle, echelle * largeurRelative);
-  const absentes = new Set(Object.keys(formesDeTete ?? {}));
-  const couleurs = palette ? couleursDuCorps(palette, [clipMarche, clipRepos].some((clip) =>
-    clip.tracks.some((piste) => piste.name.includes('.morphTargetInfluences')))) : undefined;
-  corps.traverseVisible((objet) => {
-    if (!(objet instanceof Mesh)) return;
-    objet.receiveShadow = true;
-    const { morphTargetDictionary: noms, morphTargetInfluences: influences } = objet;
-    if (formesDeTete && noms && influences) {
-      for (const [nom, i] of Object.entries(noms)) {
-        if (!estFormeDeTete(nom) || i >= influences.length) continue;
-        influences[i] = formesDeTete[nom] ?? 0;
-        absentes.delete(nom);
-      }
-    }
-    if (couleurs) objet.geometry = couleurs.appliquer(objet.geometry, influences);
-  });
-  if (absentes.size) {
-    couleurs?.demonter();
-    throw new Error('Formes de tête absentes du GLB de ' + modele.id + ' : ' + [...absentes].join(', '));
-  }
-  const mouvement = new AnimationMixer(corps);
-  const marche = mouvement.clipAction(clipMarche);
-  const repos = mouvement.clipAction(debout(clipRepos, fiche));
-  const phase = hash32(fiche.id, 'repos') / 2 ** 32 * clipRepos.duration;
-  repos.timeScale = 0.94 + 0.12 * hash32(fiche.id, 'cadence') / 2 ** 32;
-  repos.play();
-  repos.time = phase;
-  const assis = { selle: mouvement.clipAction(asseoir(clipRepos, 'selle')), siege: mouvement.clipAction(asseoir(clipRepos, 'siege')) };
-  const hanche = corps.getObjectByName('thigh_L');
-  if (!hanche) throw new Error('Hanche absente du GLB de ' + modele.id);
-  let action = repos;
-  return {
-    corps,
-    /** Ce que le corps monte (m) pour s'asseoir à `hautM`. */
-    monteeM: (hautM: number) => hautM + (ASSIETTE_M - hanche.position.y) * echelle,
-    jouer(dt: number, pas: number, assise?: Assise) {
-      const suivante = assise ? assis[assise.sur] : pas > 0 ? marche : repos;
-      if (suivante !== action) {
-        action.fadeOut(0.18);
-        action = suivante.reset().fadeIn(0.18).play();
-        if (action === repos) repos.time = (phase + mouvement.time * repos.timeScale) % clipRepos.duration;
-      }
-      if (pas > 0 && dt > 0) marche.timeScale = pas * marche.getClip().duration / (modele.distanceParCycle * echelle * dt);
-      mouvement.update(dt);
-    },
-    demonter() {
-      mouvement.stopAllAction();
-      mouvement.uncacheRoot(corps);
-      couleurs?.demonter();
-      corps.traverse((objet) => { if (objet instanceof SkinnedMesh) objet.skeleton.dispose(); });
-      corps.removeFromParent();
-    },
-  };
-}
-
-function liberer(glb: GLTF) {
-  const textures = new Set<Texture>();
-  glb.scene.traverse((objet) => {
-    if (!(objet instanceof Mesh)) return;
-    if (objet instanceof SkinnedMesh) objet.skeleton.dispose();
-    objet.geometry.dispose();
-    for (const matiere of [objet.material].flat()) {
-      for (const valeur of Object.values(matiere)) if (valeur instanceof Texture) textures.add(valeur);
-      matiere.dispose();
-    }
-  });
-  for (const texture of textures) texture.dispose();
-}
-
-export function modelesDesHabitants(population: Habitant[], catalogue: { modeles: Modele[] }, cat: Catalogue) {
-  for (const modele of catalogue.modeles) {
-    const groupes = modele.groupesDePieces;
-    if (groupes !== undefined && (!Array.isArray(groupes) || !groupes.length || groupes.some((g) =>
-      !g || !listeDePieces(g.pieces, cat) || !g.pieces.length || new Set(g.pieces).size !== g.pieces.length
-      || (g.obligatoire !== undefined && typeof g.obligatoire !== 'boolean')))) {
-      const habitants = population.filter((f) => f.modele === modele.id).map((f) => f.id);
-      throw new Error('Groupes de pièces invalides pour ' + [modele.id, ...habitants].join(' · '));
-    }
-    const formes = modele.formesDeTete;
-    if (formes !== undefined && (!Array.isArray(formes) || !formes.every(estFormeDeTete) || new Set(formes).size !== formes.length)) {
-      throw new Error('Catalogue des formes de tête invalide pour ' + modele.id);
-    }
-  }
-  return new Map(catalogue.modeles.map((m) => [m.id, m]));
-}
-
-export function verifierHabitant(fiche: Habitant, modeles: ReadonlyMap<string, Modele>, cat: Catalogue) {
-  const { palette, coiffure, pieces, variantesPieces } = fiche;
-  const choix = lireCoiffureEtPieces({ coiffure, pieces, variantesPieces }, cat);
-  if (!choix.ok) {
-    const raisons = choix.fautes.map((f) => f.chemin.join('.') + ' : ' + f.message);
-    throw new Error('Garde-robe invalide pour ' + fiche.id + ' : ' + raisons.join(' · '));
-  }
-  const portees = porteesDeCoiffureEtPieces(choix.valeur, cat);
-  if (palette !== undefined && (!estObjet(palette)
-    || Object.entries(palette).some(([nom, couleur]) => !EMPLACEMENTS.includes(nom)
-      || typeof couleur !== 'string' || !/^#[0-9a-f]{6}$/i.test(couleur)))) {
-    throw new Error('Palette invalide pour ' + fiche.id);
-  }
-  for (const part of ['largeurRelative', 'teteRelative'] as const) {
-    const valeur = fiche[part];
-    if (valeur !== undefined && (!Number.isFinite(valeur) || valeur <= 0)) throw new Error(part + ' invalide pour ' + fiche.id);
-  }
-  if (fiche.posture !== undefined && !estPostureDebout(fiche.posture)) throw new Error('Posture invalide pour ' + fiche.id);
-  const modele = modeles.get(fiche.modele);
-  if (!modele) throw new Error('Modèle inconnu pour ' + fiche.id);
-  if (fiche.formesDeTete !== undefined) {
-    const formes = formesDeTeteSchema.safeParse(fiche.formesDeTete);
-    if (!formes.success) throw new Error('Formes de tête invalides pour ' + fiche.id + ' : ' + formes.error.message);
-  }
-  const refus = incompatibiliteDuModele(fiche.id, modele, portees, fiche.formesDeTete);
-  if (refus) throw new Error(refus);
-  return { modele, portees };
-}
-
-function cheminDuModele(base: string, modele: Modele) {
-  return base + '/habitants/' + modele.fichier + (modele.sha256 ? '?v=' + modele.sha256 : '');
-}
-
-export async function gardeRobeDuModele(base: string, modele: Modele, cat: Catalogue) {
-  const glb = await new GLTFLoader().loadAsync(cheminDuModele(base, modele));
-  try {
-    return habiller(glb.scene, modele.id, [], cat);
-  } finally {
-    liberer(glb);
-  }
+/** Les habitudes de `liens`, aux adresses que dit `adresseDe`. */
+export function habitudesDe({ emploi, habitudes }: HabitantDeVille, adresseDe: (ref: RefDeTenue) => string | undefined): Habitude[] {
+  const ouvrage = emploi && 'ou' in emploi ? emploi.ou : emploi && 'tournee' in emploi ? emploi.tournee : [];
+  return ([['emploi', ouvrage], ...Object.entries(habitudes)] as [Habitude['quoi'], RefDeTenue[]][])
+    .map(([quoi, refs]) => ({ quoi, adresses: [...new Set(refs.flatMap((ref) => adresseDe(ref) ?? []))] })).filter(({ adresses }) => adresses.length);
 }
 
 export async function installerLesHabitants(racine: HTMLElement, camera: PerspectiveCamera, monde: Group, base: string, signal: AbortSignal, options: Options) {
-  const { habitants: population, places: brutes } = options.population ?? {
-    habitants: await lireLeReleve<Habitant[]>(base + '/habitants.json', signal), places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
-  };
-  const catalogue = population.length
-    ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
-  signal.throwIfAborted();
-  const adresses = new Map(options.adresses.map((a) => [a.id, a]));
-  const places = lireLesPlacesDeVille(brutes, adresses);
-  const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], adresses, places);
-  signal.throwIfAborted();
-  const modeles = modelesDesHabitants(population, catalogue, options.cat);
-  const { libre, passe, sol, altitude, origine, cat } = options;
-  const preparer = preparerLesArrets(options);
+  const { cat, sol, altitude, origine, cachent, passe, auPoste } = options;
+  const { ville: ouverte, adresses, places, evenements, fichesParId, figureDe } = await lireLaVille(base, signal, options);
+  const { locaux, point } = ouverte;
+
+  const adresseDe = (ref: RefDeTenue) => ('adresse' in ref ? ref.adresse : 'place' in ref ? places.get(ref.place)?.adresse : locaux.get(ref.local)?.adresse);
+  /** Ce que tiennent les habitants `gens` : leur rang en armes, leurs adresses, et celles à service que nul ne tient. */
+  const ceQueTiennent = memoParIdentite((gens: readonly HabitantDeVille[]) => {
+    const tenues = tenuesDe(gens, adresseDe, (id) => fichesParId.has(id)), servis = new Set([...tenues.values()].flatMap((t) => [...t]).map((id) => adresses.get(id)?.service));
+    return { rangs: rangsEnArmes(gens), tenues, sansTenancier: options.sOffre ? options.adresses.filter((a) => a.service !== undefined && !servis.has(a.service)) : [] };
+  });
+  const suivi = suivreLesPresences(ouverte, {
+    absent: ({ id }) => { const poste = ceQueTiennent(suivi.gens()).rangs.get(id); return !!poste && auPoste?.(poste.armes, poste.rang) === false; }, ecarts: options.ecarts ?? (() => SANS_ECART), minute: options.minute(),
+  });
+  const devant = devantLesAdresses(options, adresses, options.seuils);
+
+  /** Les corps, par habitant ; le moment dont chacun de ceux qui ont rendu le leur n'a plus rien à montrer ; combien suivent qui mène une file. */
+  const corps = new Map<string, Corps>(), partis = new Map<string, Passant['moment']>(), files = new Map<string, number>();
+  const vie = new AbortController(), chargeur = new GLTFLoader(), scene = new Group();
+  monde.add(scene);
+  let interactionsSuspendues = false, regard: Frustum = regardDe(camera), oeil: Point = { x: 0, z: 0 }, derniere: number | undefined, avantReleve = 0;
+  const buste = new Vector3(), sphere = new Sphere(buste, 1);
+
   /** La cote du sol sous un habitant, ou celle de son poste quand elle s'en écarte. */
-  const solSous = ({ x, z, solM }: Lieu) => {
+  const solSous = ({ x, z, solM }: Point & { solM?: number }) => {
     const cote = sol(x, z, solM);
     return solM !== undefined && Math.abs(cote - solM) > ECART_DU_PLANCHER_M ? solM : cote;
   };
-  const comptes = new Map<string, number>();
-  const rangAuPoste = ({ emploi }: Habitant) => {
-    if (!emploi || emploi.chef) return 0;
-    const cle = `${emploi.lieu}/${emploi.poste}`, rang = comptes.get(cle) ?? 0;
-    comptes.set(cle, rang + 1);
-    return rang;
-  };
-  const voisins = population.map((fiche, i) => {
-    const { modele, portees } = verifierHabitant(fiche, modeles, cat);
-    const horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, adresses, places, evenements));
-    return {
-      fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
-      horaire: undefined as Moment | undefined,
-      adresse: undefined as AdresseDeVille | undefined,
-      etapes: [] as (Lieu & { cap: number })[],
-      place: false, orientation: 0, recherche: undefined as ReturnType<Options['chemin']> | undefined,
-      position: { x: 0, z: 0, cap: 0 } as Lieu & { cap: number }, arret: -1, but: 0, reprise: 0,
-      chemin: [] as Point[], trace: suivreLaTrace(options), attente: i % 7, charge: false, bloque: 0,
-      acteur: undefined as ReturnType<typeof incarner> | undefined,
-    };
+  /** La cote du sol où se tient l'œil. */
+  const solDeLOeil = () => sol(oeil.x, oeil.z, camera.position.y - 1.55);
+  function vu(p: Point & { solM?: number; local?: string }) {
+    const d = distance(p, oeil), cote = solSous(p);
+    if (d > (p.local === undefined ? AU_LOIN_M : PORTEE_DEDANS_M)) return false;
+    buste.set(p.x - origine.x, cote + altitude(p.x, p.z) + 1, p.z - origine.z);
+    return regard.intersectsSphere(sphere) && !cachent(buste, regard) && options.vueDegagee({ ...oeil, solM: solDeLOeil() }, p, 1);
+  }
+  const arrete = ({ route, position: { assise, couche, local } }: Marcheur) => !route.length && !assise && couche === undefined && local === undefined;
+  const occupeParUnAutre = (c: Marcheur | undefined, p: Point) => [...corps.values()].some((autre) => autre !== c && arrete(autre) && distance(autre.position, p) < ECART_ARRETES_M
+    && !(c && 'derriere' in c.moment.ou && (('derriere' in autre.moment.ou && autre.moment.ou.derriere === c.moment.ou.derriere) || c.moment.ou.derriere === autre.passant.liens.id)));
+  const allure = allureDesPassants({
+    passe, chemin: options.chemin, sol, vu, seuil: (local) => locaux.get(local)?.acces, parLesRues: (de, vers) => suivi.cheminDe(de, vers)!,
+    occupe: (c, p) => distance(oeil, p) < Math.min(distance(oeil, c.position), ECART_PIETONS_M) || occupeParUnAutre(c, p),
   });
-  type Voisin = typeof voisins[number];
-  function occupeParUnAutre(v: Voisin, p: Point) {
-    return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74
-      && !(v.horaire?.enFile && autre.horaire?.enFile && autre.horaire.evenement === v.horaire.evenement));
+  /** Où se tient qui a sa place, ou devant son adresse ; `undefined` : nulle part que l'on voie. */
+  function tenir(place: PlaceTenue | undefined): Posture | undefined {
+    if (!place?.devant) return place && postureDe(place);
+    return devant(place.devant.adresse, place.devant.rang);
   }
-  /** Ceux qui vont la même tournée que `v` en ce moment, dans l'ordre du relevé : le premier mène. */
-  const file = (v: Voisin): Voisin[] => !v.horaire?.enFile ? [v]
-    : voisins.filter((autre) => autre.horaire?.enFile && autre.horaire.evenement === v.horaire!.evenement);
-  function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
-    return (p.solM !== undefined || p.assise !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
-  }
-  function rejoindreEtape(v: Voisin, arret: number) {
-    v.arret = arret;
-    const { x, z, cap, assise, solM } = v.etapes[arret];
-    Object.assign(v.position, { x, z, cap, assise, solM });
-  }
-  function placer(v: Voisin, arret: number) {
-    rejoindreEtape(v, arret);
-    v.place = true;
-    v.orientation = v.position.cap;
-    v.chemin = [];
-    v.bloque = 0;
-  }
-  const vie = new AbortController();
-  const chargeur = new GLTFLoader();
-  type Chargement = { promesse?: Promise<GLTF>; delaiMs: number; repriseMs: number };
-  const charges = new Map<string, Chargement>();
-  const scene = new Group();
-  monde.add(scene);
-  let interactionsSuspendues = false;
-  function charger(v: Voisin) {
-    const { modele } = v;
-    const charge: Chargement = charges.get(modele.id) ?? { delaiMs: 0, repriseMs: 0 };
+
+  const charges = new Map<string, { promesse?: Promise<GLTF>; delaiMs: number; repriseMs: number }>();
+  function charger(c: Corps) {
+    const { modele } = c, charge = charges.get(modele.id) ?? { delaiMs: 0, repriseMs: 0 };
     if (!charge.promesse) {
       if (performance.now() < charge.repriseMs) return;
       charge.promesse = chargeur.loadAsync(cheminDuModele(base, modele));
@@ -672,48 +214,116 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         console.error('Chargement du modèle ' + modele.id, erreur);
       });
     }
-    v.charge = true;
-    void charge.promesse.then((glb) => {
-      if (vie.signal.aborted) return;
-      v.acteur = incarner(modele, glb, v.fiche, v.portees, options);
-      v.acteur.corps.visible = false;
-      v.acteur.corps.rotation.y = v.orientation;
-      scene.add(v.acteur.corps);
-    }, () => {
-      if (!vie.signal.aborted) v.charge = false;
-    }).catch((erreur: unknown) => {
-      if (!vie.signal.aborted) console.error('Création de ' + v.fiche.id, erreur);
+    void charge.promesse.then((glb) => { c.glb = glb; }, () => undefined);
+  }
+  /** Donne son corps au premier qui attend le sien. */
+  function incarnerLeSuivant() {
+    for (const c of corps.values()) {
+      if (c.acteur) continue;
+      if (!c.glb) { charger(c); continue; }
+      c.acteur = incarner(c.modele, c.glb, c.fiche, c.portees, cat, cachent);
+      c.acteur.corps.visible = false;
+      scene.add(c.acteur.corps);
+      return;
+    }
+  }
+
+  function retirer(id: string) {
+    corps.get(id)?.acteur?.demonter();
+    corps.delete(id);
+  }
+  /** Met `c` où le veut son heure, tout de suite ; `false` : il n'est nulle part où l'on puisse le voir. */
+  function placer(c: Corps, seuil?: Point): boolean {
+    const { passant } = c, { ou } = passant.moment!, but = tenir(passant.place), chef = 'derriere' in ou ? corps.get(ou.derriere) : undefined;
+    const ici = seuil ?? but ?? (chef && 'derriere' in ou ? chef.trace.derriere(chef.position, (ou.rang + 1) * ECART_DE_LA_FILE_M) : 'de' in ou ? passant.ici : undefined);
+    if (!ici) return false;
+    c.position = { cap: 0, ...ici };
+    allure.partir(c, but);
+    if (but) c.route = [];
+    else if (c.route.length) c.position.cap = Math.atan2(c.route[0].x - ici.x, c.route[0].z - ici.z);
+    c.orientation = c.position.cap;
+    return true;
+  }
+  /** Donne corps à `passant`, là où nul ne le voit paraître : chez lui, au coin d'une rue, ou à la porte d'où il sort. */
+  function naitre(passant: Passant, saut: boolean) {
+    const { liens, moment } = passant;
+    if (partis.get(liens.id) === moment) return;
+    const { ou } = moment!, c: Corps = { passant, ...figureDe(liens), moment: moment!, position: { x: 0, z: 0, cap: 0 }, orientation: 0, route: [], attente: 0, bloque: 0, trace: suivreLaTrace(options) };
+    if (!placer(c)) return;
+    if (!saut && vu(c.position)) {
+      const seuil = 'de' in ou && 'local' in ou.de ? point(ou.de) : undefined;
+      if (!seuil || !placer(c, seuil)) return;
+    }
+    if (distance(c.position, oeil) < ECART_PIETONS_M || (!c.route.length && arrete(c) && occupeParUnAutre(c, c.position))) return;
+    corps.set(liens.id, c);
+  }
+
+  /** Retient les pas de l'habitant `id`, si une file le suit. */
+  function noterSesPas(id: string) {
+    const c = corps.get(id), suite = files.get(id);
+    if (c && suite) c.trace.noter(c.position, suite * ECART_DE_LA_FILE_M);
+  }
+  /** Relève qui est à portée : les plus proches ont un corps, les autres le rendent dès que cela ne se voit pas. */
+  function relever(minute: number, portee: number, saut: boolean) {
+    if (saut) partis.clear();
+    const notes = suivi.aLHeure(minute, oeil, portee).map((p) => {
+      const c = saut ? undefined : corps.get(p.liens.id);
+      return { p, note: distance(c?.position ?? p.ici!, oeil) * (p.place?.local ? POIDS_DEDANS : 1) * (c ? POIDS_PRESENT : 1) };
     });
+    for (const c of corps.values()) {
+      const { passant, position, route } = c, d = distance(position, oeil), enRetard = !saut && !passant.absent && route.length > 0 && d <= portee && !notes.some(({ p }) => p === passant);
+      if (enRetard) notes.push({ p: passant, note: d * POIDS_PRESENT });
+    }
+    const retenus = new Set(notes.sort((a, b) => a.note - b.note).slice(0, CORPS).map(({ p }) => p));
+    for (const [id, c] of corps) {
+      if (c === interlocuteur) continue;
+      if (!retenus.has(c.passant)) { if (saut || c.passant.absent || !vu(c.position)) retirer(id); } else if (saut && !placer(c)) retirer(id);
+    }
+    files.clear();
+    const suivants = [...retenus].filter(({ moment }) => 'derriere' in moment!.ou);
+    for (const { moment } of suivants) {
+      const { derriere, rang } = moment!.ou as Extract<Ou, { derriere: string }>;
+      files.set(derriere, Math.max(files.get(derriere) ?? 0, rang + 1));
+    }
+    for (const p of retenus) if (!corps.has(p.liens.id) && !suivants.includes(p)) naitre(p, saut);
+    for (const id of files.keys()) noterSesPas(id);
+    for (const p of suivants) if (!corps.has(p.liens.id)) naitre(p, saut);
   }
 
   const invitation = document.createElement('div');
   Object.assign(invitation.style, { position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', zIndex: '2', whiteSpace: 'nowrap' });
   invitation.className = 'en-scene gs-commandes';
   racine.append(invitation);
-  const tenues = new Set(population.map((h) => h.service));
-  const sansTenancier = options.sOffre ? options.adresses.filter((a) => a.service !== undefined && !tenues.has(a.service)) : [];
-  let proche: Voisin | undefined, devant: AdresseDeVille | undefined, interlocuteur: Voisin | undefined, enParole = false;
-  /** L'adresse que nul ne tient et devant laquelle se tient le visiteur, la plus proche de `oeil`. */
-  const adresseDevant = (oeil: Point) => sansTenancier.filter(({ arrivee: a }) => distance(a, oeil) < DEVANT_L_ADRESSE_M && Math.abs(camera.position.y - sol(a.x, a.z) - 1.55) < 1.3)
+  let proche: Corps | undefined, abordee: AdresseDeVille | undefined, interlocuteur: Corps | undefined, enParole = false;
+  /** L'adresse que nul ne tient et devant laquelle se tient le visiteur, la plus proche. */
+  const adresseDevant = () => ceQueTiennent(suivi.gens()).sansTenancier.filter(({ arrivee: a }) => distance(a, oeil) < DEVANT_L_ADRESSE_M && Math.abs(camera.position.y - sol(a.x, a.z) - 1.55) < 1.3)
     .sort((a, b) => distance(a.arrivee, oeil) - distance(b.arrivee, oeil))[0];
-  /** Propose de parler à `v`, sinon de s'arrêter à l'adresse `a` si elle s'offre. */
-  function proposer(v?: Voisin, a?: AdresseDeVille) {
-    if (proche === v && devant === a) return;
-    const offerte = !v && !!a && options.sOffre!(a);
-    proche = v;
-    devant = a;
-    invitation.innerHTML = v ? outilDeScene({ nom: 'Parler à ' + v.fiche.nom, touche: 'T', attrs: 'data-parler' }) : offerte ? outilDeScene({ nom: a.nom, touche: 'T', attrs: 'data-approcher' }) : '';
+  /** Propose de parler à `c`, sinon de s'arrêter à l'adresse `a` si elle s'offre. */
+  function proposer(c?: Corps, a?: AdresseDeVille) {
+    if (proche === c && abordee === a) return;
+    const offerte = !c && !!a && options.sOffre!(a);
+    proche = c;
+    abordee = a;
+    invitation.innerHTML = c ? outilDeScene({ nom: 'Parler à ' + c.fiche.nom, touche: 'T', attrs: 'data-parler' }) : offerte ? outilDeScene({ nom: a.nom, touche: 'T', attrs: 'data-approcher' }) : '';
   }
   /** Garde devant le visiteur l'habitant à qui il parle, et n'en propose pas d'autre. */
-  function tenir(parole: Parole | null) {
+  function tenirLaParole(parole: Parole | null) {
     enParole = !!parole;
-    interlocuteur = parole?.avec === undefined ? undefined : voisins.find((v) => v.fiche.id === parole.avec);
+    interlocuteur = parole?.avec === undefined ? undefined : corps.get(parole.avec);
     if (enParole) proposer();
   }
+  /** L'adresse dont `c`, à son ouvrage, rend le service. */
+  function serviceRendu({ passant: { liens, moment } }: Corps): AdresseDeVille | undefined {
+    const ou = moment?.ou, id = ou && !('hors' in ou || 'derriere' in ou || 'de' in ou) && !('usage' in ou && ou.usage !== 'travailler' && ou.usage !== 'debout') ? adresseDe(ou) : undefined;
+    const adresse = id !== undefined && ceQueTiennent(suivi.gens()).tenues.get(liens.id)?.has(id) ? adresses.get(id) : undefined;
+    return adresse?.service === undefined ? undefined : adresse;
+  }
+  /** Ce que dit `fiche` à cette heure : à un événement où elle prend part, ce qu'elle y dit. */
+  const repliquesDe = ({ evenements: parts = [], repliques }: Habitant) => parts.find((part) => part.repliques && seTient(evenements.find((e) => e.id === part.id)!, options.minute()))?.repliques ?? repliques;
   function parler() {
     if (interactionsSuspendues || enParole || !invitation.firstElementChild || !invitation.getClientRects().length) return;
     if (document.pointerLockElement) document.exitPointerLock();
-    options.aborder(proche && { ...proche.fiche, repliques: proche.horaire?.repliques ?? proche.fiche.repliques }, proche ? proche.adresse : devant);
+    options.aborder(proche && { ...proche.fiche, repliques: repliquesDe(proche.fiche) }, proche ? serviceRendu(proche) : abordee);
   }
   invitation.onclick = parler;
   invitation.onpointerdown = invitation.onpointerup = (e) => e.stopPropagation();
@@ -726,200 +336,65 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     parler();
   }, { capture: true, signal: vie.signal });
 
-  let curseur = 0;
-  function avancerUneRecherche() {
-    for (let i = 0; i < voisins.length; i++) {
-      const v = voisins[curseur];
-      curseur = (curseur + 1) % voisins.length;
-      if (!v.recherche) continue;
-      const debut = performance.now();
-      let suite = v.recherche.next();
-      while (!suite.done && performance.now() - debut < RECHERCHE_PAR_IMAGE_MS) suite = v.recherche.next();
-      if (suite.done) {
-        v.chemin = suite.value;
-        if (!v.chemin.length) v.attente = 5;
-        v.recherche = undefined;
-      }
-      break;
-    }
+  const rue = entendreLesAppels(racine, camera);
+  /** Fait avancer `c` de `dt` secondes, et rend la longueur (m) de son pas. */
+  function bouger(c: Corps, dt: number): number {
+    const { passant: { liens, moment, place } } = c;
+    if (c === interlocuteur) return 0;
+    if (moment && c.moment !== moment) allure.partir(c, tenir(place));
+    const { ou } = c.moment, chef = 'derriere' in ou ? corps.get(ou.derriere) : undefined;
+    const pas = chef && 'derriere' in ou ? allure.suivre(c, chef, ou.rang, dt) : allure.marcher(c, dt);
+    noterSesPas(liens.id);
+    return pas;
   }
-  function actualiserLesHoraires(minute: number, dt: number, oeil: Point, portee: number) {
-    let prochain: Voisin | undefined, prioritaire = false;
-    for (const v of voisins) {
-      if (v === interlocuteur) continue;
-      const { emploi } = v.fiche;
-      const horaire = emploi && options.auPoste?.(emploi, v.rang) === false ? undefined : horaireDeVilleActif(v.horaires, minute);
-      if (v.horaire !== horaire) {
-        if (v.horaire) v.attente = 0;
-        v.horaire = horaire;
-        v.recherche = undefined;
-        v.adresse = undefined;
-        v.etapes = [];
-        v.chemin = [];
-        v.bloque = v.reprise = 0;
-        v.trace.oublier();
-        if (!horaire) v.place = false;
-      }
-      if (!horaire || v.etapes.length) continue;
-      v.reprise = Math.max(0, v.reprise - dt);
-      if (v.reprise || prioritaire) continue;
-      const ici = v.place ? distance(v.position, oeil) <= portee : horaire.tournee.some((p) => distance(p, oeil) <= portee);
-      if (!prochain || ici) {
-        prochain = v;
-        prioritaire = ici;
-      }
-    }
-    if (!prochain?.horaire) return;
-    const v = prochain, horaire = prochain.horaire, [chef] = file(v);
-    if (chef !== v) {
-      v.etapes = chef.etapes;
-      v.reprise = v.etapes.length ? 0 : 1;
-      return;
-    }
-    const etapes = v.arrets(horaire, (p) => posteLibre(v, p, oeil));
-    if (!etapes || (!v.place && occupeParUnAutre(v, etapes[v.i % etapes.length]))) {
-      v.reprise = 5;
-      return;
-    }
-    v.etapes = etapes;
-    v.adresse = horaire.tournee.map((p) => p.adresse && adresses.get(p.adresse))
-      .find((a): a is AdresseDeVille => !!a && !!v.fiche.service && a.service === v.fiche.service);
-    if (!v.place) placer(v, v.i % etapes.length);
-    else {
-      v.arret = etapes.findIndex((p) => distance(v.position, p) < 0.001);
-      if (v.arret >= 0) rejoindreEtape(v, v.arret);
-    }
-  }
-  /** Met `v` dans les pas de qui mène sa file : à sa place dès qu'il y en a une, sinon en marche vers elle ; rend ce qu'il avance. */
-  function suivreLaFile(v: Voisin, chef: Voisin, rang: number, dt: number, oeil: Point): number {
-    const but = chef.place ? chef.trace.derriere(chef.position, rang * ECART_DE_LA_FILE_M) : undefined, { position } = v;
-    if (!but) return 0;
-    if (!v.place) {
-      if (!posteLibre(v, but, oeil)) return 0;
-      Object.assign(position, but, { cap: Math.atan2(chef.position.x - but.x, chef.position.z - but.z), assise: undefined, solM: undefined });
-      v.place = true;
-      v.orientation = position.cap;
-      return 0;
-    }
-    const d = distance(position, but);
-    if (d > RATTRAPAGE_M || (d && !passe(position, but))) {
-      if (!v.recherche && !v.chemin.length && !v.attente) v.recherche = options.chemin(position, but);
-      return 0;
-    }
-    v.recherche = undefined;
-    v.chemin = [];
-    const montant = Math.min(d, dt * 1.6 * VITESSE_M_S);
-    const suivant = { x: position.x + (but.x - position.x) * montant / (d || 1), z: position.z + (but.z - position.z) * montant / (d || 1) };
-    if (montant < 0.002 || distance(oeil, suivant) < Math.min(distance(oeil, position), ECART_PIETONS_M)) return 0;
-    Object.assign(position, suivant, { cap: Math.atan2(but.x - position.x, but.z - position.z) });
-    return montant;
-  }
-  const buste = new Vector3(), rue = entendreLesAppels(racine, camera);
+  /** N'a-t-il plus rien à faire dehors : il est au bout de son chemin, à la porte où il entre, ou nulle part où le voir ? */
+  const estRendu = ({ passant: { place }, moment: { ou }, route }: Corps) => !route.length && !('derriere' in ou) && ('de' in ou ? 'local' in ou.vers : !place || (!!place.devant && !tenir(place)));
+
   function avancer(delta: number) {
     if (vie.signal.aborted) return false;
-    const dt = Math.min(0.1, delta);
-    const oeil = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
-    const portee = Math.min(300, Math.max(75, 6 * camera.position.y));
-    actualiserLesHoraires(options.minute(), dt, oeil, portee);
-    let candidat: Voisin | undefined, rayon = 3.5, modifier = false;
-    const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
-    if (!interactionsSuspendues) camera.updateMatrixWorld();
-    for (const v of voisins) {
-      const { fiche, position, etapes } = v;
-      const [chef, ...suite] = v.horaire && etapes.length ? file(v) : [v], enSuite = chef !== v;
-      let pas = enSuite && v !== interlocuteur ? suivreLaFile(v, chef, 1 + suite.indexOf(v), dt, oeil) : 0;
-      if (!v.place || !v.horaire) {
-        if (v.acteur?.corps.visible) {
-          v.acteur.corps.visible = false;
-          modifier = true;
-        }
-        continue;
-      }
-      v.attente = Math.max(0, v.attente - dt);
-      const enParole = v === interlocuteur;
-      if (!enParole && !enSuite && etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
-        v.but = (v.arret + 1) % etapes.length;
-        v.recherche = options.chemin(position, etapes[v.but]);
-      }
-      const d = distance(position, oeil);
-      const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - solSous(position) - 1.55) < 1.3;
-      const cible = enParole ? undefined : v.chemin[0];
-      if (cible) {
-        const dx = cible.x - position.x, dz = cible.z - position.z;
-        const longueur = Math.hypot(dx, dz);
-        position.cap = Math.atan2(dx, dz);
-        const montant = Math.min(longueur, dt * VITESSE_M_S * Math.max(0, Math.cos(position.cap - v.orientation)));
-        const suivant = { x: position.x + dx * montant / (longueur || 1), z: position.z + dz * montant / (longueur || 1) };
-        const occupe = (p: Point) => (aPortee && distance(oeil, p) < Math.min(d, ECART_PIETONS_M)) ||
-          occupeParUnAutre(v, p);
-        if (!passe(position, suivant) || occupe(suivant)) {
-          v.bloque += dt;
-          if (v.bloque > 0.55) {
-            for (const cote of [1, -1]) {
-              const ecart = { x: position.x + Math.cos(position.cap) * cote, z: position.z - Math.sin(position.cap) * cote };
-              if (!occupe(ecart) && passe(position, ecart) && passe(ecart, cible)) {
-                v.chemin.unshift(ecart);
-                v.bloque = 0;
-                break;
-              }
-            }
-            if (v.bloque > 2) { v.chemin = []; v.attente = 1; v.bloque = 0; }
-          }
-        } else {
-          v.bloque = 0;
-          pas = montant;
-          if (pas > 0) {
-            position.assise = undefined;
-            if (position.solM !== undefined) position.solM = sol(suivant.x, suivant.z, position.solM);
-          }
-          Object.assign(position, suivant);
-          if (longueur - montant < 0.001) {
-            v.chemin.shift();
-            if (!v.chemin.length && !enSuite) {
-              rejoindreEtape(v, v.but);
-              v.attente = 8;
-            }
-          }
-        }
-      }
-      if (suite.length && !enSuite) v.trace.noter(position, suite.length * ECART_DE_LA_FILE_M);
-      const cap = aPortee && etapes.length && !cible && !pas && v.horaire.tournee[v.arret]?.place === undefined
-        ? Math.atan2(oeil.x - position.x, oeil.z - position.z) : position.cap;
-      const angle = cap - v.orientation;
-      v.orientation += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 8));
-      const actuel = distance(position, oeil);
-      if (actuel > portee) {
-        if (v.acteur?.corps.visible) {
-          v.acteur.corps.visible = false;
-          modifier = true;
-        }
-        continue;
-      }
-      if (!v.charge) charger(v);
-      if (!v.acteur) continue;
-      const { corps } = v.acteur;
-      corps.visible = true;
-      modifier = true;
-      corps.rotation.y = v.orientation;
-      corps.position.set(position.x - origine.x, solSous(position) + altitude(position.x, position.z)
-        + (position.assise ? v.acteur.monteeM(position.assise.hautM) : 0), position.z - origine.z);
-      if (aPortee && etapes.length) {
-        const hauteurBusteM = (fiche.hauteur ?? v.modele.hauteur) * 0.77;
-        buste.copy(corps.position);
-        buste.y += hauteurBusteM;
-        buste.project(camera);
-        if (actuel < rayon && buste.z >= -1 && buste.z <= 1 && Math.abs(buste.x) <= 0.96 && Math.abs(buste.y) <= 0.96
-          && options.vueDegagee({ ...oeil, solM: position.solM }, position, Math.min(hauteurBusteM, camera.position.y - sol(oeil.x, oeil.z, position.solM)))) {
-          candidat = v;
-          rayon = actuel;
-        }
-      }
-      if (fiche.appel && !interactionsSuspendues) crieurs.push({ id: fiche.id, appel: fiche.appel, tete: corps.position.clone().setY(corps.position.y + (fiche.hauteur ?? v.modele.hauteur) + 0.2), distance: actuel });
-      v.acteur.jouer(dt, pas, position.assise);
+    const dt = Math.min(0.1, delta), minute = options.minute(), saut = derniere === undefined || minute < derniere || minute - derniere > SAUT_MIN;
+    oeil = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
+    camera.updateMatrixWorld();
+    regard = regardDe(camera);
+    derniere = minute;
+    avantReleve -= dt;
+    if (saut || avantReleve <= 0) {
+      relever(minute, Math.min(300, Math.max(75, 6 * camera.position.y)), saut);
+      avantReleve = RELEVE_S;
     }
-    avancerUneRecherche();
+    let candidat: Corps | undefined, rayon = 3.5, modifier = false;
+    const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
+    for (const [id, c] of corps) {
+      const pas = bouger(c, dt), { fiche, position, modele } = c;
+      if (estRendu(c) && c !== interlocuteur) {
+        partis.set(id, c.passant.moment);
+        retirer(id);
+        modifier = true;
+        continue;
+      }
+      const d = distance(position, oeil), couche = position.couche !== undefined, aPortee = !interactionsSuspendues && !couche && d < 3.5 && Math.abs(camera.position.y - solSous(position) - 1.55) < 1.3;
+      const cap = aPortee && !c.route.length && !position.assise && c.passant.place?.lacet === undefined ? Math.atan2(oeil.x - position.x, oeil.z - position.z) : position.cap, angle = cap - c.orientation;
+      c.orientation += couche || position.assise ? angle : Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 8));
+      if (!c.acteur) continue;
+      const { corps: figure } = c.acteur, hauteurM = fiche.hauteur ?? modele.hauteur, hauteurBusteM = hauteurM * 0.77;
+      figure.visible = modifier = true;
+      c.acteur.poser(position.x - origine.x, solSous(position) + altitude(position.x, position.z), position.z - origine.z, c.orientation, position);
+      if (aPortee && d < rayon) {
+        buste.copy(figure.position).y += hauteurBusteM;
+        buste.project(camera);
+        if (buste.z >= -1 && buste.z <= 1 && Math.abs(buste.x) <= 0.96 && Math.abs(buste.y) <= 0.96
+          && options.vueDegagee({ ...oeil, solM: position.solM }, position, Math.min(hauteurBusteM, camera.position.y - sol(oeil.x, oeil.z, position.solM)))) {
+          candidat = c;
+          rayon = d;
+        }
+      }
+      if (fiche.appel && !couche && !interactionsSuspendues) crieurs.push({ id, appel: fiche.appel, tete: figure.position.clone().setY(figure.position.y + hauteurM + 0.2), distance: d });
+      c.acteur.jouer(dt, pas, position.assise);
+    }
+    allure.chercher([...corps.values()]);
+    incarnerLeSuivant();
     rue.avancer(dt, crieurs);
-    if (!enParole) proposer(candidat, interactionsSuspendues || candidat ? undefined : adresseDevant(oeil));
+    if (!enParole) proposer(candidat, interactionsSuspendues || candidat ? undefined : adresseDevant());
     return modifier;
   }
   function suspendre(suspendu: boolean) {
@@ -933,27 +408,31 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     invitation.remove();
     rue.demonter();
     scene.removeFromParent();
-    for (const v of voisins) {
-      v.acteur?.demonter();
-      v.acteur = undefined;
-    }
+    for (const id of [...corps.keys()]) retirer(id);
     for (const { promesse } of charges.values()) void promesse?.then(liberer, () => undefined);
     charges.clear();
   }
   signal.addEventListener('abort', demonter, { once: true });
-  const occupe = (zone: (position: Point) => boolean) => voisins.some((v) => v.place && zone(v.position));
+  const occupe = (zone: (position: Point) => boolean) => [...corps.values()].some((c) => zone(c.position));
   function passageLibre(de: { x: number; y: number }, vers: { x: number; y: number }, solM: number) {
     const r2 = ECART_PIETONS_M ** 2;
-    for (const v of voisins) {
-      if (!v.place || !v.horaire || !v.acteur?.corps.visible || Math.abs(solSous(v.position) - solM) >= 1.3) continue;
-      const { x, z } = v.position;
-      const depart2 = (de.x - x) ** 2 + (de.y - z) ** 2;
+    for (const { position, acteur } of corps.values()) {
+      if (!acteur?.corps.visible || position.couche !== undefined || Math.abs(solSous(position) - solM) >= 1.3) continue;
+      const { x, z } = position, depart2 = (de.x - x) ** 2 + (de.y - z) ** 2;
       if (carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < Math.min(r2, depart2)) return false;
       if (depart2 < r2 && (vers.x - x) ** 2 + (vers.y - z) ** 2 <= depart2) return false;
     }
     return true;
   }
-  const presences = (): Presence[] => voisins.map(({ fiche, horaires, horaire, place, position: { x, z } }) => ({ fiche, horaires, ici: horaire && place ? { x, z } : null }));
-  const aLHeure = () => [...evenements.values()].map((e) => ({ ...e, enCours: seTient(e, options.minute()) }));
-  return { avancer, suspendre, tenir, demonter, occupe, passageLibre, presences, evenements: aLHeure };
+  function presence(id: string): Presence | undefined {
+    const passant = suivi.passants.get(id), ici = corps.get(id)?.position ?? (passant?.absent ? undefined : passant?.ici);
+    return passant && { fiche: figureDe(passant.liens).fiche, liens: passant.liens, journee: libelleDe('journeesTypes', passant.liens.journees[passant.liens.equipe], cat), habitudes: habitudesDe(passant.liens, adresseDe), ici: ici ? { x: ici.x, z: ici.z } : null };
+  }
+  return {
+    avancer, suspendre, tenir: tenirLaParole, demonter, occupe, passageLibre,
+    /** Ceux qui ont une fiche et sont de la ville. */
+    presences: (): Presence[] => [...fichesParId.keys()].flatMap((id) => presence(id) ?? []),
+    presence,
+    evenements: () => evenements.map((e) => ({ ...e, enCours: seTient(e, options.minute()) })),
+  };
 }

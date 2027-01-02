@@ -3,21 +3,39 @@ import { estPostureDebout, POSTURE_PAR_DEFAUT, POSTURES_DEBOUT } from '../../src
 import type { AdresseDeVille, Catalogue, EvenementDeVille, gardeRobeDuModele, Habitant, Modele, Population } from '../immersion/immersion';
 import { dossierDuReleve, lire } from './immersion';
 
-type Releve = Population & { empreinte: number };
+/** Le relevé du dépôt ; `vies` et `quartiers`, ceux du peuplement de la ville, si elle en a un. */
+type Releve = Population & { empreinte: number; peuplement?: { vies: { id: string; label: string; famille?: string }[]; quartiers: { id: string; label: string }[] } };
 type Tenue = Awaited<ReturnType<typeof gardeRobeDuModele>>;
-const heure = (m: number) => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+type Emploi = NonNullable<Habitant['emploi']>;
+type Lieu = NonNullable<EvenementDeVille['tournee']>[number];
+/** Ce qu'un menu propose, par groupe : des valeurs et leur libellé. */
+type Choix = ReadonlyMap<string, readonly (readonly [valeur: string, libelle: string])[]>;
 
-/** La `fiche` d'un habitant de `population`, et les places où il se tient ; `auxHeures` donne à un horaire de la fiche les heures de l'événement qu'il nomme. */
-function formulaire(fiche: Habitant, { habitants, places }: Population, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, auxHeures: (horaire: unknown) => unknown, trace: OperationsDuTrace) {
-  const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, lireLesPlacesDeVille, pieceRacine } = trace;
-  const connues = lireLesPlacesDeVille(places, adresses), horaires = (fiche.horaires as unknown[]).flatMap((h) => lireLesHorairesDeVille(fiche.id, [auxHeures(h)], adresses, connues));
+const SORTIES: Record<keyof NonNullable<Habitant['habitudes']>, string> = { taverne: 'Taverne', temple: 'Temple', marche: 'Marché', promenade: 'Promenade', jeu: 'Jeu' };
+const sorties = Object.keys(SORTIES) as (keyof typeof SORTIES)[];
+const ATTRIBUE = 'Attribué par la ville';
+
+/** Un lieu, écrit en une valeur de menu : `adresse/pont`, `place/etal`. */
+const enValeur = (lieu: Lieu) => Object.entries(lieu)[0].join('/');
+const enLieu = (valeur: string) => { const i = valeur.indexOf('/'); return { [valeur.slice(0, i)]: valeur.slice(i + 1) } as unknown as Lieu; };
+const ouvrageDe = (emploi?: Emploi) => (emploi && 'ou' in emploi ? emploi.ou : emploi && 'tournee' in emploi ? emploi.tournee : []);
+/** Les lieux que dit la fiche de `h`, sous ce qu'il y fait ; `evenements`, le nom de chaque événement. */
+const lieuxDe = ({ logis, emploi, habitudes, evenements: parts }: Habitant, evenements: ReadonlyMap<string, string>): [string, readonly Lieu[]][] => [
+  ['Logis', logis ? [logis] : []], ['Ouvrage', ouvrageDe(emploi)], ...sorties.map((s): [string, readonly Lieu[]] => [SORTIES[s], habitudes?.[s] ?? []]),
+  ...(parts ?? []).map(({ id, tournee }): [string, readonly Lieu[]] => ['Événement « ' + evenements.get(id) + ' »', tournee ?? []]),
+];
+const seTientA = (lieux: readonly Lieu[], id: string) => lieux.some((lieu) => 'place' in lieu && lieu.place === id);
+
+/** La `fiche` d'un habitant de `releve`, ses liens et les places où il se tient ; `evenements`, le nom de chaque événement de la ville. */
+function formulaire(fiche: Habitant, { habitants, places, peuplement }: Releve, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, evenements: ReadonlyMap<string, string>, trace: OperationsDuTrace) {
+  const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesPlacesDeVille, pieceRacine } = trace;
+  const connues = lireLesPlacesDeVille(places, adresses);
   const label = (id: string) => libelleDe('gardeRobe', id, cat);
   const formes = modele.formesDeTete?.filter(estFormeDeTete) ?? [];
-  const nommees = ({ horaires }: Habitant) => (horaires as { tournee?: { place?: string }[] }[]).map(({ tournee }) => new Set(tournee?.flatMap((etape) => etape.place ?? [])));
-  const siennes = [...new Set(nommees(fiche).flatMap((tenues) => [...tenues]))].map((id) => ({
-    place: connues.get(id)!, heures: horaires.filter((_, i) => nommees(fiche)[i].has(id)).map(({ debut, fin }) => heure(debut) + ' – ' + heure(fin)),
-    autres: habitants.filter((h) => h.id !== fiche.id && nommees(h).some((tenues) => tenues.has(id))).map((h) => h.nom),
-  }));
+  const siennes = [...connues.values()].flatMap((place) => {
+    const usages = lieuxDe(fiche, evenements).filter(([, lieux]) => seTientA(lieux, place.id)).map(([usage]) => usage);
+    return usages.length ? [{ place, usages, autres: habitants.filter((h) => h.id !== fiche.id && lieuxDe(h, evenements).some(([, lieux]) => seTientA(lieux, place.id))).map((h) => h.nom) }] : [];
+  });
   const axes = { x: 'X (m)', z: 'Z (m)', lacet: 'Lacet (°)' } as const;
   const portees = (fiche.pieces ?? []).map((id) => fiche.variantesPieces?.[id]?.id ?? id);
   const pieces = new Set([...portees, ...tenue.pieces]);
@@ -53,9 +71,46 @@ function formulaire(fiche: Habitant, { habitants, places }: Population, modele: 
       return entree;
     };
   }
+  function groupeDeChamps() {
+    const groupe = document.createElement('div');
+    groupe.className = 'ae-acces';
+    panneau.append(groupe);
+    return groupe;
+  }
+  /** Un menu de `choix` réglé sur `valeur`, gardée même s'il ne la propose pas ; `vide` nomme ce que vaut l'absence de choix. */
+  function menu(parent: HTMLElement, nom: string, cle: string, choix: Choix, valeur: string, vide?: string) {
+    const controle = champ(parent, nom, document.createElement('select'));
+    controle.dataset[cle] = '';
+    if (vide !== undefined) controle.add(new Option(vide, ''));
+    for (const [titre, options] of choix) {
+      const groupe = document.createElement('optgroup');
+      groupe.label = titre;
+      groupe.append(...options.map(([v, libelle]) => new Option(libelle, v)));
+      controle.append(...(titre ? [groupe] : groupe.children));
+    }
+    controle.value = valeur;
+    if (controle.value !== valeur || controle.selectedIndex < 0) controle.add(new Option(valeur ? valeur + ' (hors des listes)' : 'À choisir', valeur, false, true));
+    return controle;
+  }
+  /** Des menus de `choix`, un par valeur et un vide de plus, qui s'ajoute au suivant dès qu'on le règle. */
+  function suite(parent: HTMLElement, nom: string, cle: string, choix: Choix, valeurs: readonly string[], vide: string) {
+    const menus: HTMLSelectElement[] = [];
+    function ajouter(valeur: string) {
+      const rang = menus.length, controle = menu(parent, rang ? nom + ' (' + (rang + 1) + ')' : nom, cle, choix, valeur, rang ? 'Aucun autre' : vide);
+      if (rang) menus[rang - 1].closest('label')!.after(controle.closest('label')!);
+      menus.push(controle);
+      controle.onchange = () => { if (menus[menus.length - 1].value) ajouter(''); };
+    }
+    for (const valeur of [...valeurs, '']) ajouter(valeur);
+    return () => [...new Set(menus.flatMap((m) => m.value || []))];
+  }
   const nom = champ(panneau, 'Nom', document.createElement('input'));
   nom.type = 'text';
   nom.dataset.nomHabitant = '';
+  const metier = champ(panneau, 'Métier affiché', document.createElement('input'));
+  metier.type = 'text';
+  metier.dataset.metierHabitant = '';
+  metier.value = fiche.metier;
   nom.value = fiche.nom;
   const posture = champ(panneau, 'Posture debout', document.createElement('select'));
   posture.dataset.posture = '';
@@ -73,6 +128,27 @@ function formulaire(fiche: Habitant, { habitants, places }: Population, modele: 
   coiffures.dataset.coiffure = '';
   coiffures.add(new Option('Par défaut', ''));
   for (const id of tenue.coiffures) coiffures.add(new Option(label(id), id, false, id === fiche.coiffure?.id));
+  titre('Liens');
+  const liens = groupeDeChamps(), listeDe = (entrees: readonly { id: string; label: string }[]): Choix => new Map([['', entrees.map(({ id, label }) => [id, label] as const)]]);
+  const vies = new Map<string, (readonly [string, string])[]>();
+  for (const { id, label, famille = 'Sans métier' } of peuplement?.vies ?? []) vies.set(famille, [...vies.get(famille) ?? [], [id, label]]);
+  const vie = peuplement && menu(liens, 'Métier ou situation', 'vie', vies, fiche.vie ?? '');
+  const quartier = peuplement && menu(liens, 'Quartier', 'quartier', listeDe(peuplement.quartiers), fiche.quartier ?? '');
+  const lieux: Choix = new Map([
+    ['Adresses', [...adresses.values()].map((a) => [enValeur({ adresse: a.id }), a.nom] as const)],
+    ['Places', [...connues.values()].map(({ id, adresse }) => [enValeur({ place: id }), adresse === undefined ? id : adresses.get(adresse)!.nom + ' · ' + id] as const)],
+  ]);
+  const logis = menu(liens, 'Logis', 'logis', lieux, fiche.logis ? enValeur(fiche.logis) : '', ATTRIBUE);
+  const { emploi } = fiche;
+  const genre = menu(liens, 'Ouvrage', 'emploi', new Map([['', [['ou', 'Tient un lieu'], ['tournee', 'Va d’un lieu à l’autre'], ['hors', 'Travaille hors de la ville']]]]),
+    emploi ? (['hors', 'tournee', 'ou'] as const).find((g) => g in emploi) ?? '' : '', ATTRIBUE);
+  const lieuxDOuvrage = groupeDeChamps(), ouvrage = suite(lieuxDOuvrage, 'Lieu d’ouvrage', 'ouvrage', lieux, ouvrageDe(emploi).map(enValeur), 'À choisir');
+  const accorderLOuvrage = () => { lieuxDOuvrage.hidden = genre.value !== 'ou' && genre.value !== 'tournee'; };
+  genre.onchange = accorderLOuvrage;
+  accorderLOuvrage();
+  const journees = suite(groupeDeChamps(), 'Journée type', 'journee', listeDe(cat['journees-types.json'] ?? []), fiche.journees ?? [], ATTRIBUE);
+  titre('Sorties');
+  const habitudes = sorties.map((s) => [s, suite(groupeDeChamps(), SORTIES[s], s, lieux, (fiche.habitudes?.[s] ?? []).map(enValeur), ATTRIBUE)] as const);
   titre('Vêtements');
   for (const id of pieces) {
     const casePiece = champ(panneau, label(id), document.createElement('input'));
@@ -90,8 +166,8 @@ function formulaire(fiche: Habitant, { habitants, places }: Population, modele: 
       entree.max = '1';
     }
   }
-  for (const { place, heures, autres } of siennes) {
-    const position = dimensions('Place · ' + heures.join(', ') + (autres.length ? ' · aussi à ' + autres.join(', ') : ''));
+  for (const { place, usages, autres } of siennes) {
+    const position = dimensions('Place · ' + usages.join(', ') + (autres.length ? ' · aussi à ' + autres.join(', ') : ''));
     for (const [axe, libelle] of Object.entries(axes)) {
       position(libelle, place[axe as keyof typeof axes]).dataset.place = place.id + '/' + axe;
     }
@@ -105,6 +181,7 @@ function formulaire(fiche: Habitant, { habitants, places }: Population, modele: 
   function saisir() {
     const habitant = structuredClone(fiche);
     habitant.nom = nom.value.trim();
+    habitant.metier = metier.value.trim();
     if (!estPostureDebout(posture.value)) throw new Error('Choisissez une posture debout.');
     if (posture.value !== initiale) {
       if (posture.value === POSTURE_PAR_DEFAUT) delete habitant.posture;
@@ -114,7 +191,26 @@ function formulaire(fiche: Habitant, { habitants, places }: Population, modele: 
     if (appel.value.trim()) habitant.appel = appel.value.trim();
     else delete habitant.appel;
     if (!habitant.nom) throw new Error('Renseignez le nom.');
+    if (!habitant.metier) throw new Error('Renseignez le métier affiché.');
     if (!habitant.repliques.length) throw new Error('Renseignez au moins une réplique.');
+    if (vie && quartier) {
+      if (!vie.value || !quartier.value) throw new Error('Choisissez un métier ou une situation, et un quartier.');
+      Object.assign(habitant, { vie: vie.value, quartier: quartier.value });
+    }
+    if (logis.value) habitant.logis = enLieu(logis.value);
+    else delete habitant.logis;
+    if (!genre.value) delete habitant.emploi;
+    else if (genre.value === 'hors') habitant.emploi = { hors: true };
+    else {
+      const tenus = ouvrage().map(enLieu);
+      if (!tenus.length) throw new Error('Choisissez au moins un lieu d’ouvrage.');
+      habitant.emploi = { ...(emploi && 'armes' in emploi && { armes: emploi.armes }), ...(genre.value === 'ou' ? { ou: tenus } : { tournee: tenus }) };
+    }
+    const choisies = journees(), allees = habitudes.flatMap(([s, lire]) => { const la = lire(); return la.length ? [[s, la.map(enLieu)] as const] : []; });
+    if (choisies.length) habitant.journees = choisies;
+    else delete habitant.journees;
+    if (allees.length) habitant.habitudes = Object.fromEntries(allees);
+    else delete habitant.habitudes;
     const coiffure = coiffures.value;
     if (coiffure) habitant.coiffure = { id: coiffure } as Habitant['coiffure'];
     else delete habitant.coiffure;
@@ -180,12 +276,13 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       message.textContent = 'Aucun habitant dans ce relevé.';
       return;
     }
-    const [{ auxHeuresDe, gardeRobeDuModele, lireAuReleve, lireLesEvenements, modelesDesHabitants, verifierHabitant }, catalogue, lieux] = await Promise.all([
+    const [{ gardeRobeDuModele, lireAuReleve, lireLesEvenements, modelesDesHabitants, verifierHabitant }, catalogue, lieux] = await Promise.all([
       import('../immersion/immersion'),
       lire<{ modeles: Modele[] }>(dossier + '/habitants/index.json'), lire<AdresseDeVille[]>(base + '/adresses.json'),
     ]);
     const bruts = await lireAuReleve<EvenementDeVille[]>(dossier + '/evenements.json');
-    const adresses = new Map(lieux.map((a) => [a.id, a])), evenements = lireLesEvenements(bruts ?? [], adresses, trace.lireLesPlacesDeVille(releve.places, adresses));
+    const adresses = new Map(lieux.map((a) => [a.id, a])), places = trace.lireLesPlacesDeVille(releve.places, adresses);
+    const evenements = new Map(lireLesEvenements(bruts ?? [], releve.habitants, (lieu) => ('adresse' in lieu ? adresses.has(lieu.adresse) : !('place' in lieu) || places.has(lieu.place))).map((e) => [e.id, e.nom]));
     const modeles = modelesDesHabitants(releve.habitants, catalogue, cat);
     const tenues = new Map<string, Tenue>();
     let courant: Releve = releve;
@@ -201,7 +298,7 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       const { modele } = verifierHabitant(h, modeles, cat);
       const tenue = tenues.get(modele.id) ?? await gardeRobeDuModele(dossier, modele, cat);
       tenues.set(modele.id, tenue);
-      const { panneau, saisir, enregistrer } = formulaire(h, courant, modele, tenue, cat, adresses, (horaire) => auxHeuresDe(h.id, horaire, evenements), trace);
+      const { panneau, saisir, enregistrer } = formulaire(h, courant, modele, tenue, cat, adresses, evenements, trace);
       fiche.replaceChildren(panneau);
       message.textContent = '';
       enregistrer.onclick = () => void tenter(async () => {

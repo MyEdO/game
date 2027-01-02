@@ -60,11 +60,11 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, signal, true) : undefined;
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) {
-      if (!servi.dessins?.length) return { batiment: lireLeReleve(servi), dessins: undefined };
+      if (!servi.dessins?.length) return { batiment: lireLeReleve(servi), dessins: undefined, empreinte: servi.empreinte };
       const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
-      return { batiment: lireLeReleve(servi), dessins: { fichiers: servi.dessins, siennesDe } };
+      return { batiment: lireLeReleve(servi), dessins: { fichiers: servi.dessins, siennesDe }, empreinte: servi.empreinte };
     }
-    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), signal), dessins: undefined };
+    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), signal), dessins: undefined, empreinte: undefined };
   }
   const rez = (scene3d.emprises ?? []).map((e) => contourAuNiveau(e, 0, mpc));
 
@@ -99,7 +99,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     for (const _ of preparerLesPosesDesDecors(sceneDuVolume, cat, scene3d.emprises)) await respirer();
     return decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc), { depart, respirer, signal });
   }
-  const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
+  const [{ batiment, dessins, empreinte }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     lireLesDecors(),
@@ -134,7 +134,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   return {
     lieu: {
       porteesM: reglages.leger ? PORTEES_LEGERES_M : PORTEES_M, scene3d, cat, saison, mpc, plateau, lire, releve, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
-      panorama, altitude, eau, origine, altitudeA, enScene, enReleve,
+      empreinte, panorama, altitude, eau, origine, altitudeA, enScene, enReleve,
     },
     apports: { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux, aretes, decors, decorsServis },
   };

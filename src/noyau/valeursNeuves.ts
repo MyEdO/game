@@ -203,6 +203,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
     case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
+    case 'changerUnHabitant': return { op: 'changerUnHabitant', habitant: 'habitant', fin: 'depart' };
     case 'etapes': return { op: 'etapes', n: 1 };
     case 'echangerDuRavitaillement': return { op: 'echangerDuRavitaillement', n: 1 };
     case 'detruireDesStructures': return { op: 'detruireDesStructures', n: 1, sortes: [sorteSemee(cat) ?? ''] };

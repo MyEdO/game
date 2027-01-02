@@ -506,7 +506,7 @@ describe('desservir', () => {
   const entree = (x: number, z: number, nx: number, nz: number) => ({ id: 'entree', emprise: 'maison', cote: 0, x, z, nx, nz, largeur: 1.56, hauteur: 2.35, gondADroite: true as const });
   const monter = (l: number, p: number, porte: ReturnType<typeof entree>) => {
     const corps = [niveau(0, 'maison', rectangle(0, 0, l, p)), niveau(1, 'maison', rectangle(0, 0, l, p))], base: Batiment = { id: 'maison', emprises: ['maison'] };
-    const { passages, manque } = desservir({ base, corps, balcons: [], portes: [porte], emprise: 'maison', vitres: [], aveugles: [], souches: [], tournante: false });
+    const { passages, manque } = desservir({ base, corps, balcons: [], portes: [porte], emprise: 'maison', vitres: [], aveugles: [], souches: [], tournante: false, serree: false });
     return { manque, plan: planDuBatiment({ ...base, passages }, corps, [porte]) };
   };
 

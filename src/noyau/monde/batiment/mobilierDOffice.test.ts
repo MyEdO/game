@@ -74,6 +74,27 @@ describe('mobilierDOffice', () => {
     expect(auRez.filter(({ prop }) => prop === 'enclume').every(sienne)).toBe(true);
     expect(auRez.some((m) => !sienne(m))).toBe(true);
   });
+  it('couche, attable et fait travailler chaque logement, et laisse vide la cage qu’ils partagent', () => {
+    const { bati, maisons } = meubler([
+      logis('immeuble', 0, { genre: 'taudis', floors: 3, h: 9.6 }, [12, 9]), logis('modeste', 14, { genre: 'artisan' }), logis('boutique', 25, { metier: 'negociant' }), logis('soupe', 36, { genre: 'quais', metier: 'traiteur', floors: 1, h: 3.4 }, [10, 9]),
+    ]);
+    const usages = (prop: string) => entreeDe('props', prop, cat)!.places?.map(({ usage }) => usage) ?? [], [{ pieces }] = bati.batiments;
+    expect(maisons.map((m) => [m.emprise, m.manques()])).toEqual([['immeuble', []], ['modeste', []], ['boutique', []], ['soupe', []]]);
+    const dans = (p: NonNullable<typeof pieces>[number]) => maisons[0].meubles().filter((m) => m.niveau === p.niveau && dansLeContour({ x: m.x, y: m.z }, p.contour.map(({ x, z }) => ({ x, y: z }))));
+    expect(pieces!.filter((p) => p.commune).flatMap(dans)).toEqual([]);
+    for (const local of new Set(pieces!.flatMap((p) => p.local?.id ?? []))) {
+      expect(pieces!.filter((p) => p.local?.id === local).flatMap(dans).filter(({ prop }) => usages(prop).includes('asseoir')).length).toBeGreaterThan(1);
+    }
+    expect(pieces!.some((p) => p.commune)).toBe(true);
+  });
+  it('dit ce qui manque à une maison dont on ôte les lits, le poste, ou dont on mure les lits', () => {
+    const { maisons: [m] } = meubler([logis('forge', 0, { metier: 'forgeron' })]), sans = (usage: string) => m.meubles().filter(({ prop }) => !entreeDe('props', prop, cat)!.places?.some((p) => p.usage === usage));
+    expect(m.manques(sans('dormir'))).toEqual(['lit']);
+    expect(m.manques(sans('travailler'))).toEqual(['poste']);
+    const lit = m.meubles().find(({ prop }) => entreeDe('props', prop, cat)!.places?.some((p) => p.usage === 'dormir'))!, autour = [-1.9, -0.95, 0, 0.95, 1.9].flatMap((u) => [-1.9, -0.95, 0.95, 1.9].flatMap((v) => [[u, v], [v, u]]));
+    expect(m.manques([lit])).toEqual(['poste']);
+    expect(m.manques([lit, ...autour.map(([u, v]) => ({ ...lit, prop: 'caisse', x: lit.x + u, z: lit.z + v }))])).toEqual(['lit', 'poste']);
+  });
   it('laisse à elle-même la maison qu’un bâtiment décrit', () => {
     const piece = { id: 'salle', label: 'Salle', niveau: 0, contour: [{ x: 0.3, z: 0.3 }, { x: 8.7, z: 0.3 }, { x: 8.7, z: 7.7 }, { x: 0.3, z: 7.7 }] };
     expect(meubler([logis('a', 0), logis('b', 12)], [{ id: 'a', emprises: ['a'], pieces: [piece] }]).maisons.map(({ emprise }) => emprise)).toEqual(['b']);

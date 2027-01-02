@@ -10,6 +10,7 @@ import {
   jourImperial,
   libelleDuStatut,
   MINUTES_PER_DAY,
+  ecartsDesHabitants,
   tientSonPoste,
   toDate,
   type EmploiEnArmes,
@@ -134,5 +135,8 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
   });
 }
 
-/** Ce que les rues d'une ville demandent à la partie `etat` : l'habitant en armes y tient-il encore son poste. MyEdO/game#7672 */
-export const presenceAuPoste = (etat: () => Jeu) => (emploi: EmploiEnArmes, rang: number): boolean => tientSonPoste(etat(), emploi, rang);
+/** Ce que les rues d'une ville demandent à la partie `etat` : l'habitant en armes y tient-il encore son poste, et ce qui a changé à chacun. MyEdO/game#7672, MyEdO/game#8169 */
+export const ruesDeLaPartie = (etat: () => Jeu) => ({
+  auPoste: (emploi: EmploiEnArmes, rang: number): boolean => tientSonPoste(etat(), emploi, rang),
+  ecarts: () => ecartsDesHabitants(etat()),
+});

@@ -1,10 +1,11 @@
 // Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé en `releve/bati.bin` à côté de
 // chacune, et les vues de ses morceaux (`dessinsServis.ts`) sous `releve/dessins/` au nom de leur contenu, tous compressés : la
-// page les lit au lieu de calculer la ville. Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
+// page les lit au lieu de calculer la ville. Une ville à peuplement (`src/scenes/peuplements/`) y dépose aussi ses gens, `releve/gens.bin`
+// (`src/noyau/monde/ville/publication.ts`, #8166). Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
 // ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
 // Usage : node scripts/web/releves-du-bati.mjs dist/<page> [projets/<projet>], sans projet pour toutes les villes
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -42,13 +43,28 @@ const relever = (morceaux) => avecLePaquet('src/noyau/monde/bati/releve.ts', CAC
   return ranges.map((range) => tableTotale(PARTS, (part) => `${range}.${part}`))
 })
 
+/** Les gens de la ville `document` du projet `source`, leurs fiches, leurs adresses et les hommes en armes de sa carte lus chez lui ; rien sans peuplement. */
+function gensDe({ source, document, geometrie }, { scene, bati, catalogue }, { publierLesGens, nombreDHommes, POSTES_DU_LIEU }) {
+  const lire = (chemin) => JSON.parse(readFileSync(chemin, 'utf8')), peuplement = join(DEPOT, 'src/scenes/peuplements', `${document}.json`)
+  if (!existsSync(peuplement)) return
+  const places = readdirSync(source).filter((nom) => nom.endsWith('-projet.json')).flatMap((nom) => lire(join(source, nom)).worldMap?.places ?? [])
+  const { sansToit, sansAtelier, ...gens } = publierLesGens({
+    scene, bati, cat: catalogue, secteurs: lire(geometrie).secteurs, peuplement: lire(peuplement), fiches: lire(join(source, 'releve/habitants.json')), adresses: lire(join(source, 'adresses.json')),
+    effectifs: places.flatMap(({ id: lieu, effectif }) => POSTES_DU_LIEU.flatMap((poste) => { const count = nombreDHommes(effectif, poste); return count ? [{ lieu, poste, count }] : [] })),
+  })
+  console.log(`${document} : ${gens.gens.length} habitants, ${gens.locaux.length} locaux ; sans toit : ${sansToit.join(', ') || 'personne'} ; sans atelier : ${sansAtelier.join(', ') || 'personne'}`)
+  return gens
+}
+
 /** Dépose sous `sortie` le relevé du bâti de chacune des `villes` à relevé (`villesDImmersion`). */
 async function deposerLesRelevesDuBati(sortie, villes) {
-  const { preparerVilleDuCommun, decorsDuBati, empreinteDuBati, morceauxDuBati } = await chargerAssets([
+  const { preparerVilleDuCommun, decorsDuBati, empreinteDuBati, lireLeReleve, morceauxDuBati, ...desGens } = await chargerAssets([
     "export { preparerVilleDuCommun } from '/src/hote/partieDuCommun.ts';",
-    "export { decorsDuBati, empreinteDuBati, morceauxDuBati } from '/src/noyau/index.ts';",
+    "export { decorsDuBati, empreinteDuBati, lireLeReleve, morceauxDuBati, publierLesGens } from '/src/noyau/index.ts';",
+    "export { nombreDHommes, POSTES_DU_LIEU } from '/src/engine/effectifs.ts';",
   ])
-  for (const { source, base, geometrie } of villes) {
+  for (const ville of villes) {
+    const { source, base, geometrie } = ville
     if (!source) continue
     const { scene, catalogue } = preparerVilleDuCommun(JSON.parse(readFileSync(geometrie, 'utf8'))).ouvrir().etat()
     const decors = decorsDuBati(scene, catalogue), morceaux = await relever(morceauxDuBati(scene, decors))
@@ -61,7 +77,10 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       return nom
     }
     const noms = morceaux.map((parts) => tableTotale(VUES_DU_BATI, (vue) => deposer(parts[vue])))
-    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
+    const empreinte = empreinteDuBati(scene, decors), ecrits = morceaux.map((m) => readFileSync(m.releve, 'utf8'))
+    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinte},"dessins":${JSON.stringify(noms)},"morceaux":[${ecrits.join(',')}]}`, { level: 9 }))
+    const gens = gensDe(ville, { scene, bati: lireLeReleve({ morceaux: ecrits.map((m) => JSON.parse(m)) }), catalogue }, desGens)
+    if (gens) writeFileSync(join(releve, 'gens.bin'), gzipSync(JSON.stringify({ empreinte, ...gens }), { level: 9 }))
   }
 }
 

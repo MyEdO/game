@@ -1,30 +1,33 @@
-/** La journée d'Ubersreik, telle que ses données la donnent : ses événements, qui y prend part, et personne à deux endroits. MyEdO/game#7266, MyEdO/game#7259 */
+/** La journée d'Ubersreik, telle que ses données la donnent : ses événements, qui y prend part, et la relève du Guet. MyEdO/game#7266, MyEdO/game#7259 */
 import { describe, expect, it } from 'vitest';
-import { journeeDe, lireLesEvenements, lireLesMoments, type EvenementDeVille, type Moment } from '../../../hotes/immersion/evenements';
-import type { AdresseDeVille, Presence } from '../../../hotes/immersion/immersion';
+import { lireLesEvenements, type EvenementDeVille } from '../../../hotes/immersion/evenements';
+import type { AdresseDeVille, Habitant } from '../../../hotes/immersion/immersion';
 import { DETOUR } from '../../../hotes/immersion/immersion/foule';
 import { choisieAuGuide, CLES } from '../../../hotes/pions/ficheDeVille';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
-import { horaireDeVilleActif, lireLesPlacesDeVille, type PlaceDeVille } from '../../../src/noyau';
+import { journeeDeLaVille, lireLesPlacesDeVille, tenuA, type HabitantDeVille, type PlaceDeVille, type RefDeTenue } from '../../../src/noyau';
 import { espaceDeLaScene } from '../../../src/noyau/monde/espaceDeLaScene';
 import { RAYON_DE_L_OEIL_M } from '../../../src/noyau/monde/relief';
 import { reperesDuReleve } from '../../../src/noyau/monde/reperesDuReleve';
 import document from '../../../src/scenes/villes/ubersreik.json';
 import adressesBrutes from '../adresses.json';
 import evenements from '../releve/evenements.json';
-import habitants from '../releve/habitants.json';
+import fiches from '../releve/habitants.json';
 import placesBrutes from '../releve/places.json';
 import projet from '../ubersreik-projet.json';
 
-const adresses = adressesBrutes as unknown as AdresseDeVille[], parId = new Map(adresses.map((a) => [a.id, a])), places = lireLesPlacesDeVille(placesBrutes as PlaceDeVille[], parId);
-/** La journée de chacun, l'événement `deplace` tenu à d'autres heures. */
+const habitants = fiches as unknown as Habitant[], adresses = adressesBrutes as unknown as AdresseDeVille[], parId = new Map(adresses.map((a) => [a.id, a])), places = lireLesPlacesDeVille(placesBrutes as PlaceDeVille[], parId), cat = catalogueDuProcessus();
+const point = (ref: RefDeTenue) => ('adresse' in ref ? parId.get(ref.adresse)?.arrivee : 'place' in ref ? places.get(ref.place) : undefined);
+/** La ville et la journée de ses fiches, chacune logée à part, l'événement `deplace` tenu à d'autres heures. */
 function journees(deplace: Partial<EvenementDeVille> = {}) {
-  const tenus = lireLesEvenements(evenements.map((e) => (e.id === deplace.id ? { ...e, ...deplace } : e)), parId, places);
-  return { tenus, parHabitant: new Map(habitants.map((h) => [h.id, journeeDe(h.id, lireLesMoments(h.id, h.horaires, parId, places, tenus))])) };
+  const tenus = lireLesEvenements((evenements as EvenementDeVille[]).map((e) => (e.id === deplace.id ? { ...e, ...deplace } : e)), habitants, (ref) => !!point(ref));
+  const gens = habitants.map((h): HabitantDeVille => ({ ...h, logis: { local: h.id }, menage: h.id, journees: h.journees ?? ['jour'], equipe: 0, habitudes: h.habitudes ?? {} }));
+  return { tenus: new Map(tenus.map((e) => [e.id, e])), parHabitant: journeeDeLaVille({ gens, locaux: new Map(), point, evenements: tenus, cat }, 0) };
 }
+/** Où `tenus` met un habitant à la `minute` du jour, le jour de la ville commençant à 5 h. */
+const ouA = (tenus: ReturnType<typeof journees>['parHabitant'], id: string, minute: number) => tenuA(tenus.get(id)!, minute < 300 ? minute + 1440 : minute)?.ou;
 const THEATRE = parId.get('theatre-des-varietes')!;
-const auTheatre = (m: Moment | undefined) => !!m?.tournee.some((p) => Math.abs(p.x - 832) < 14 && Math.abs(p.z - 776) < 12);
 const ACTEURS = ['theo-lafossette', 'rudi-du-mootland', 'capitaine-de-theatre', 'lena-stein'], SALLE = habitants.filter((h) => h.id.startsWith('public-des-varietes')).map((h) => h.id);
 
 interface Case { x: number; y: number }
@@ -36,48 +39,45 @@ interface VilleBrute {
 const RUES = 12;
 
 describe('La journée d’Ubersreik', () => {
-  it.each([[{}, 1080, 1380], [{ debut: 1200, fin: 60 }, 1200, 60]])('Les Pirates de la Teufel, tenus à %o : la scène, la salle, les mots et l’affiche du guide suivent la même heure', (deplace, debut, fin) => {
+  it.each([[{}, 1080, 1380], [{ debut: 1200, fin: 60 }, 1200, 60]])('Les Pirates de la Teufel, tenus à %o : la scène, la salle et l’affiche du guide suivent la même heure', (deplace, debut, fin) => {
     const { tenus, parHabitant } = journees({ id: 'pirates-de-la-teufel', ...deplace });
-    const a = (id: string, minute: number) => horaireDeVilleActif(parHabitant.get(id)!, minute) as Moment | undefined;
-    const presents = (ids: string[], minute: number) => ids.filter((id) => auTheatre(a(id, minute))).length;
+    const auTheatre = (id: string, minute: number) => {
+      const ou = ouA(parHabitant, id, minute), p = ou && 'place' in ou && places.get(ou.place);
+      return !!p && Math.abs(p.x - 832) < 14 && Math.abs(p.z - 776) < 12;
+    };
     expect(SALLE.length).toBeGreaterThan(10);
-    for (const [minute, combien] of [[debut - 1, 0], [debut, 1], [(debut + 100) % 1440, 1], [(fin + 1439) % 1440, 1], [fin, 0]] as const) {
-      expect([presents(ACTEURS, minute), presents(SALLE, minute)], `à la minute ${minute}`).toEqual([ACTEURS.length * combien, SALLE.length * combien]);
+    for (const id of [...ACTEURS, ...SALLE]) {
+      expect([(debut + 20) % 1440, (debut + 100) % 1440, (fin + 1439) % 1440].map((m) => auTheatre(id, m)), id).toEqual([true, true, true]);
+      expect(auTheatre(id, (fin + 30) % 1440), id).toBe(false);
     }
-    expect([a('lena-stein', debut)?.repliques, a('guichetier-des-varietes', debut)?.repliques?.length, a('guichetier-des-varietes', 700)?.repliques]).toEqual([['Je joue. On parlera après le rideau.'], 1, undefined]);
-    const ville = { adresses, habitants: [] as Presence[], evenements: [...tenus.values()].map((e) => ({ ...e, enCours: false })), panoramas: [], carnet: null, nommer: () => undefined, ici: null };
+    const ville = { adresses, habitants: [], inconnus: [], evenements: [...tenus.values()].map((e) => ({ ...e, enCours: false })), panoramas: [], carnet: null, nommer: () => undefined, ici: null };
     expect(choisieAuGuide(ville, CLES.adresse(THEATRE.id))!.fiche.dits.slice(-1)).toEqual([`Les Pirates de la Teufel, au Théâtre des Variétés, tous les jours de ${debut / 60} h à ${fin / 60} h.`]);
   });
 
   it('les gens du grenier montent le grain, et les fidèles quittent leur journée pour les vêpres', () => {
-    const { tenus, parHabitant } = journees();
-    for (const [id, combien] of [['montee-du-grain', 7], ['vepres-de-sigmar', 5]] as const) {
-      const e = tenus.get(id)!, y = [...parHabitant.values()].filter((j) => (horaireDeVilleActif(j, e.debut) as Moment | undefined)?.evenement === id);
-      expect(y.length, id).toBe(combien);
-      expect(y.every((j) => (horaireDeVilleActif(j, e.fin) as Moment | undefined)?.evenement !== id)).toBe(true);
-    }
+    const { tenus } = journees();
+    for (const [id, combien] of [['montee-du-grain', 7], ['vepres-de-sigmar', 5]] as const) expect(tenus.get(id)!.gens.size, id).toBe(combien);
   });
 
-  it('le Guet se relève à ses trois portes et tient ses deux rondes, sans personne à deux endroits', () => {
-    const { tenus, parHabitant } = journees(), fait = (id: string, minute: number) => horaireDeVilleActif(parHabitant.get(id)!, minute) as Moment | undefined;
-    const ou = (id: string, minute: number) => JSON.stringify(fait(id, minute)?.tournee);
+  it('le Guet se relève à ses trois portes, et ses deux rondes vont en file derrière une seule personne', () => {
+    const { tenus, parHabitant } = journees();
     for (const [jour, nuit] of [['kaspar', 'guet-de-nuit-nord'], ['guet-est', 'guet-de-nuit-est'], ['guet-sud', 'guet-de-nuit-sud']]) {
-      const porte = ou(jour, 720), poste = ou(nuit, 1079);
-      for (let minute = 0; minute < 1440; minute += 10) expect([jour, nuit].filter((id) => ou(id, minute) === porte).length, `${jour} ou ${nuit} à la minute ${minute}`).toBe(1);
-      expect([ou(nuit, 1080), ou(jour, 1080), ou(nuit, 360)], 'relevé, chacun rentre au poste d’où vient l’autre').toEqual([porte, poste, poste]);
+      const aLaPorte = (id: string, minute: number) => { const ou = ouA(parHabitant, id, minute); return !!ou && !('local' in ou); };
+      expect([aLaPorte(jour, 600), aLaPorte(nuit, 600), aLaPorte(jour, 1400), aLaPorte(nuit, 1400)], `${jour} et ${nuit}`).toEqual([true, false, false, true]);
     }
     for (const [id, combien] of [['ronde-du-matin', 4], ['ronde-de-nuit', 3], ['serpent-des-gamins', 4]] as const) {
-      const e = tenus.get(id)!, file = [...parHabitant.values()].map((j) => horaireDeVilleActif(j, e.debut) as Moment | undefined).filter((m) => m?.evenement === id);
-      expect(file.map((m) => m!.enFile), id).toEqual(Array(combien).fill(true));
-      expect(new Set(file.map((m) => JSON.stringify(m!.tournee))).size).toBe(1);
+      const { debut, gens } = tenus.get(id)!, tete = [...gens.keys()].sort()[0];
+      const rangs = [...gens.keys()].flatMap((h) => { const ou = ouA(parHabitant, h, (debut + 60) % 1440); return ou && 'derriere' in ou ? [[ou.derriere, ou.rang]] : []; });
+      expect(rangs.sort((a, b) => Number(a[1]) - Number(b[1])), id).toEqual(Array.from({ length: combien - 1 }, (_, rang) => [tete, rang]));
     }
   });
 
   it('chaque homme en armes d’Ubersreik porte le poste que compte son lieu', () => {
     const effectif = new Map(projet.worldMap.places.map((p) => [p.id, (p as { effectif?: Record<string, { count: number }[]> }).effectif]));
     const parPoste = new Map<string, number>();
-    for (const { emploi } of habitants as { emploi?: { lieu: string; poste: string; chef?: true } }[]) {
-      if (emploi && !emploi.chef) parPoste.set(`${emploi.lieu}/${emploi.poste}`, (parPoste.get(`${emploi.lieu}/${emploi.poste}`) ?? 0) + 1);
+    for (const { emploi } of habitants) {
+      const armes = emploi && 'armes' in emploi ? emploi.armes : undefined;
+      if (armes && !armes.chef) parPoste.set(`${armes.lieu}/${armes.poste}`, (parPoste.get(`${armes.lieu}/${armes.poste}`) ?? 0) + 1);
     }
     for (const [cle, n] of parPoste) {
       const [lieu, poste] = cle.split('/');
@@ -86,8 +86,8 @@ describe('La journée d’Ubersreik', () => {
   });
 
   it('la ronde du matin et le jeu des gamins ont leur chemin sur la place, d’étape en étape', () => {
-    const tournees = evenements.filter((e) => e.id === 'ronde-du-matin' || e.id === 'serpent-des-gamins').map((e) => (e as unknown as { tournee: string[] }).tournee.map((id) => parId.get(id)!.arrivee));
-    const cat = catalogueDuProcessus(), brute = structuredClone(document) as VilleBrute, { enScene } = reperesDuReleve(brute.scene);
+    const tournees = evenements.filter((e) => e.id === 'ronde-du-matin' || e.id === 'serpent-des-gamins').map((e) => (e as EvenementDeVille).tournee!.map((ref) => point(ref)!));
+    const brute = structuredClone(document) as VilleBrute, { enScene } = reperesDuReleve(brute.scene);
     const enVille = ({ x, z }: { x: number; z: number }) => ({ ...enScene({ x, y: z }), z: 0 }), points = tournees.flat().map(enVille);
     const [x0, x1, y0, y1] = [Math.min(...points.map((p) => p.x)) - RUES, Math.max(...points.map((p) => p.x)) + RUES, Math.min(...points.map((p) => p.y)) - RUES, Math.max(...points.map((p) => p.y)) + RUES];
     for (const secteur of brute.secteurs) {

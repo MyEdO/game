@@ -205,6 +205,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   rangeeDeTable: 'Rangée d’une table lue par une valeur',
   payerEnObjets: 'Payer en objets (groupe)',
   apporterDuFret: 'Apporter du fret à un lieu',
+  changerUnHabitant: 'Changer la vie d’un habitant d’une ville',
   echangerDuRavitaillement: 'Importer ou vendre du ravitaillement au lieu du groupe',
   detruireDesStructures: 'Détruire des structures au lieu du groupe',
   ravitaillementEnPlus: 'Ravitaillement en plus d’une structure au lieu du groupe',

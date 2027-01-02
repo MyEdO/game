@@ -1,0 +1,1257 @@
+[
+  {
+    "id": "jour",
+    "type": "journees-types",
+    "label": "Journée d’ouvrage",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; l’ouvrage va du matin au soir, la semaine finit au temple et à la taverne.",
+    "moments": [
+      {
+        "debut": 330,
+        "fin": 390,
+        "role": "logis"
+      },
+      {
+        "debut": 390,
+        "fin": 720,
+        "role": "emploi"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 1080,
+        "role": "emploi"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1290,
+        "role": "logis"
+      },
+      {
+        "debut": 1290,
+        "fin": 330,
+        "role": "dormir"
+      },
+      {
+        "debut": 1140,
+        "fin": 1290,
+        "role": "taverne",
+        "jours": [
+          "marktag",
+          "angestag"
+        ]
+      },
+      {
+        "debut": 390,
+        "fin": 540,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 660,
+        "fin": 720,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 780,
+        "fin": 840,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 840,
+        "fin": 1020,
+        "role": "promenade",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 1020,
+        "fin": 1080,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 1080,
+        "fin": 1260,
+        "role": "taverne",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aube",
+    "type": "journees-types",
+    "label": "Ouvrage de l’aube",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; le pain se fait avant le jour.",
+    "moments": [
+      {
+        "debut": 180,
+        "fin": 630,
+        "role": "emploi"
+      },
+      {
+        "debut": 630,
+        "fin": 690,
+        "role": "repas"
+      },
+      {
+        "debut": 690,
+        "fin": 840,
+        "role": "logis"
+      },
+      {
+        "debut": 840,
+        "fin": 930,
+        "role": "marche"
+      },
+      {
+        "debut": 930,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1170,
+        "role": "logis"
+      },
+      {
+        "debut": 1170,
+        "fin": 180,
+        "role": "dormir"
+      },
+      {
+        "debut": 840,
+        "fin": 960,
+        "role": "promenade",
+        "jours": [
+          "backertag",
+          "angestag"
+        ]
+      },
+      {
+        "debut": 720,
+        "fin": 810,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "midi-et-soir",
+    "type": "journees-types",
+    "label": "Ouvrage de midi et du soir",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; une table sert à midi, puis du soir à la nuit.",
+    "moments": [
+      {
+        "debut": 540,
+        "fin": 600,
+        "role": "logis"
+      },
+      {
+        "debut": 600,
+        "fin": 660,
+        "role": "repas"
+      },
+      {
+        "debut": 660,
+        "fin": 870,
+        "role": "emploi"
+      },
+      {
+        "debut": 870,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 990,
+        "role": "marche"
+      },
+      {
+        "debut": 990,
+        "fin": 1020,
+        "role": "logis"
+      },
+      {
+        "debut": 1020,
+        "fin": 30,
+        "role": "emploi"
+      },
+      {
+        "debut": 30,
+        "fin": 60,
+        "role": "logis"
+      },
+      {
+        "debut": 60,
+        "fin": 540,
+        "role": "dormir"
+      },
+      {
+        "debut": 900,
+        "fin": 990,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "soir",
+    "type": "journees-types",
+    "label": "Ouvrage du soir",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; l’ouvrage commence quand les autres finissent.",
+    "moments": [
+      {
+        "debut": 510,
+        "fin": 720,
+        "role": "logis"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 960,
+        "role": "repas"
+      },
+      {
+        "debut": 960,
+        "fin": 1410,
+        "role": "emploi"
+      },
+      {
+        "debut": 1410,
+        "fin": 30,
+        "role": "logis"
+      },
+      {
+        "debut": 30,
+        "fin": 510,
+        "role": "dormir"
+      },
+      {
+        "debut": 780,
+        "fin": 900,
+        "role": "promenade",
+        "jours": [
+          "marktag",
+          "bezahltag"
+        ]
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nuit",
+    "type": "journees-types",
+    "label": "Ouvrage de nuit",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; l’ouvrage se fait la nuit, le sommeil le matin.",
+    "moments": [
+      {
+        "debut": 270,
+        "fin": 330,
+        "role": "repas"
+      },
+      {
+        "debut": 330,
+        "fin": 360,
+        "role": "logis"
+      },
+      {
+        "debut": 360,
+        "fin": 840,
+        "role": "dormir"
+      },
+      {
+        "debut": 840,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 960,
+        "role": "repas"
+      },
+      {
+        "debut": 960,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1260,
+        "fin": 270,
+        "role": "emploi"
+      },
+      {
+        "debut": 1020,
+        "fin": 1200,
+        "role": "taverne",
+        "jours": [
+          "marktag",
+          "angestag"
+        ]
+      },
+      {
+        "debut": 960,
+        "fin": 1080,
+        "role": "promenade",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "releve-du-matin",
+    "type": "journees-types",
+    "label": "Relève du matin",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; trois équipes se relaient à 5 h, 13 h et 21 h.",
+    "moments": [
+      {
+        "debut": 300,
+        "fin": 780,
+        "role": "emploi"
+      },
+      {
+        "debut": 780,
+        "fin": 840,
+        "role": "repas"
+      },
+      {
+        "debut": 840,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1200,
+        "role": "logis"
+      },
+      {
+        "debut": 1200,
+        "fin": 240,
+        "role": "dormir"
+      },
+      {
+        "debut": 240,
+        "fin": 300,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 1050,
+        "role": "taverne",
+        "jours": [
+          "marktag"
+        ]
+      },
+      {
+        "debut": 900,
+        "fin": 990,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "releve-du-soir",
+    "type": "journees-types",
+    "label": "Relève du soir",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; trois équipes se relaient à 5 h, 13 h et 21 h.",
+    "moments": [
+      {
+        "debut": 420,
+        "fin": 720,
+        "role": "logis"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 1260,
+        "role": "emploi"
+      },
+      {
+        "debut": 1260,
+        "fin": 1320,
+        "role": "repas"
+      },
+      {
+        "debut": 1320,
+        "fin": 1350,
+        "role": "logis"
+      },
+      {
+        "debut": 1350,
+        "fin": 420,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "promenade",
+        "jours": [
+          "marktag"
+        ]
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "releve-de-nuit",
+    "type": "journees-types",
+    "label": "Relève de nuit",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; trois équipes se relaient à 5 h, 13 h et 21 h.",
+    "moments": [
+      {
+        "debut": 1260,
+        "fin": 300,
+        "role": "emploi"
+      },
+      {
+        "debut": 300,
+        "fin": 360,
+        "role": "repas"
+      },
+      {
+        "debut": 360,
+        "fin": 840,
+        "role": "dormir"
+      },
+      {
+        "debut": 840,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 960,
+        "role": "repas"
+      },
+      {
+        "debut": 960,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1020,
+        "fin": 1170,
+        "role": "taverne",
+        "jours": [
+          "angestag"
+        ]
+      },
+      {
+        "debut": 960,
+        "fin": 1080,
+        "role": "promenade",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crepuscule-et-aube",
+    "type": "journees-types",
+    "label": "Ouvrage du crépuscule et de l’aube",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; les lanternes s’allument au soir et s’éteignent au matin.",
+    "moments": [
+      {
+        "debut": 300,
+        "fin": 390,
+        "role": "emploi"
+      },
+      {
+        "debut": 390,
+        "fin": 450,
+        "role": "repas"
+      },
+      {
+        "debut": 450,
+        "fin": 720,
+        "role": "logis"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 840,
+        "role": "logis"
+      },
+      {
+        "debut": 840,
+        "fin": 960,
+        "role": "promenade"
+      },
+      {
+        "debut": 960,
+        "fin": 1050,
+        "role": "logis"
+      },
+      {
+        "debut": 1050,
+        "fin": 1200,
+        "role": "emploi"
+      },
+      {
+        "debut": 1200,
+        "fin": 1260,
+        "role": "repas"
+      },
+      {
+        "debut": 1260,
+        "fin": 1290,
+        "role": "logis"
+      },
+      {
+        "debut": 1290,
+        "fin": 270,
+        "role": "dormir"
+      },
+      {
+        "debut": 270,
+        "fin": 300,
+        "role": "logis"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "domestique",
+    "type": "journees-types",
+    "label": "Journée de domestique",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; le service dure autant que la journée des maîtres, et l’on y mange.",
+    "moments": [
+      {
+        "debut": 300,
+        "fin": 330,
+        "role": "logis"
+      },
+      {
+        "debut": 330,
+        "fin": 720,
+        "role": "emploi"
+      },
+      {
+        "debut": 720,
+        "fin": 750,
+        "role": "repasALEmploi"
+      },
+      {
+        "debut": 750,
+        "fin": 1110,
+        "role": "emploi"
+      },
+      {
+        "debut": 1110,
+        "fin": 1140,
+        "role": "repasALEmploi"
+      },
+      {
+        "debut": 1140,
+        "fin": 1260,
+        "role": "emploi"
+      },
+      {
+        "debut": 1260,
+        "fin": 1290,
+        "role": "logis"
+      },
+      {
+        "debut": 1290,
+        "fin": 300,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "marche",
+        "jours": [
+          "marktag"
+        ]
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 840,
+        "fin": 1020,
+        "role": "promenade",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "apprenti",
+    "type": "journees-types",
+    "label": "Journée d’apprenti",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il ouvre l’atelier avant le maître et joue ses soirs de liberté.",
+    "moments": [
+      {
+        "debut": 300,
+        "fin": 360,
+        "role": "logis"
+      },
+      {
+        "debut": 360,
+        "fin": 720,
+        "role": "emploi"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 1080,
+        "role": "emploi"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1260,
+        "fin": 300,
+        "role": "dormir"
+      },
+      {
+        "debut": 1140,
+        "fin": 1230,
+        "role": "jeu",
+        "jours": [
+          "marktag",
+          "angestag"
+        ]
+      },
+      {
+        "debut": 360,
+        "fin": 540,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 660,
+        "fin": 720,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 780,
+        "fin": 840,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 840,
+        "fin": 1020,
+        "role": "jeu",
+        "jours": [
+          "festag"
+        ]
+      },
+      {
+        "debut": 1020,
+        "fin": 1080,
+        "role": "logis",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enfant",
+    "type": "journees-types",
+    "label": "Journée d’enfant",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; le jeu occupe le matin et l’après-midi.",
+    "moments": [
+      {
+        "debut": 420,
+        "fin": 480,
+        "role": "repas"
+      },
+      {
+        "debut": 480,
+        "fin": 720,
+        "role": "jeu"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 840,
+        "role": "logis"
+      },
+      {
+        "debut": 840,
+        "fin": 1050,
+        "role": "jeu"
+      },
+      {
+        "debut": 1050,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1200,
+        "role": "logis"
+      },
+      {
+        "debut": 1200,
+        "fin": 420,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tient-la-maison",
+    "type": "journees-types",
+    "label": "Tient la maison",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; le marché le matin, le voisinage l’après-midi.",
+    "moments": [
+      {
+        "debut": 330,
+        "fin": 540,
+        "role": "logis"
+      },
+      {
+        "debut": 540,
+        "fin": 630,
+        "role": "marche"
+      },
+      {
+        "debut": 630,
+        "fin": 720,
+        "role": "logis"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 990,
+        "role": "promenade"
+      },
+      {
+        "debut": 990,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1290,
+        "role": "logis"
+      },
+      {
+        "debut": 1290,
+        "fin": 330,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ancien",
+    "type": "journees-types",
+    "label": "Journée d’ancien",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il marche le matin, prie et boit l’après-midi.",
+    "moments": [
+      {
+        "debut": 390,
+        "fin": 420,
+        "role": "logis"
+      },
+      {
+        "debut": 420,
+        "fin": 480,
+        "role": "repas"
+      },
+      {
+        "debut": 480,
+        "fin": 540,
+        "role": "logis"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "promenade"
+      },
+      {
+        "debut": 660,
+        "fin": 720,
+        "role": "logis"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 900,
+        "role": "logis"
+      },
+      {
+        "debut": 900,
+        "fin": 960,
+        "role": "temple"
+      },
+      {
+        "debut": 960,
+        "fin": 1080,
+        "role": "taverne"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1260,
+        "fin": 390,
+        "role": "dormir"
+      }
+    ]
+  },
+  {
+    "id": "rentier",
+    "type": "journees-types",
+    "label": "Journée de rentier",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il se lève tard et veille tard.",
+    "moments": [
+      {
+        "debut": 540,
+        "fin": 600,
+        "role": "repas"
+      },
+      {
+        "debut": 600,
+        "fin": 840,
+        "role": "logis"
+      },
+      {
+        "debut": 840,
+        "fin": 990,
+        "role": "promenade"
+      },
+      {
+        "debut": 990,
+        "fin": 1110,
+        "role": "logis"
+      },
+      {
+        "debut": 1110,
+        "fin": 1170,
+        "role": "repas"
+      },
+      {
+        "debut": 1170,
+        "fin": 1200,
+        "role": "logis"
+      },
+      {
+        "debut": 1200,
+        "fin": 30,
+        "role": "taverne"
+      },
+      {
+        "debut": 30,
+        "fin": 90,
+        "role": "logis"
+      },
+      {
+        "debut": 90,
+        "fin": 540,
+        "role": "dormir"
+      },
+      {
+        "debut": 630,
+        "fin": 720,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cherche-du-travail",
+    "type": "journees-types",
+    "label": "Cherche du travail",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il se présente à l’embauche du matin.",
+    "moments": [
+      {
+        "debut": 330,
+        "fin": 360,
+        "role": "logis"
+      },
+      {
+        "debut": 360,
+        "fin": 480,
+        "role": "emploi"
+      },
+      {
+        "debut": 480,
+        "fin": 720,
+        "role": "promenade"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 960,
+        "role": "promenade"
+      },
+      {
+        "debut": 960,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1260,
+        "fin": 330,
+        "role": "dormir"
+      },
+      {
+        "debut": 1140,
+        "fin": 1230,
+        "role": "taverne",
+        "jours": [
+          "marktag",
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mendiant",
+    "type": "journees-types",
+    "label": "Journée de mendiant",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il tient son coin tant que la rue passe.",
+    "moments": [
+      {
+        "debut": 360,
+        "fin": 420,
+        "role": "repas"
+      },
+      {
+        "debut": 420,
+        "fin": 720,
+        "role": "emploi"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 1140,
+        "role": "emploi"
+      },
+      {
+        "debut": 1140,
+        "fin": 1200,
+        "role": "repas"
+      },
+      {
+        "debut": 1200,
+        "fin": 1230,
+        "role": "logis"
+      },
+      {
+        "debut": 1230,
+        "fin": 360,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sans-logis",
+    "type": "journees-types",
+    "label": "Journée de sans-logis",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il marche le jour et revient à son coin la nuit.",
+    "moments": [
+      {
+        "debut": 360,
+        "fin": 420,
+        "role": "repas"
+      },
+      {
+        "debut": 420,
+        "fin": 660,
+        "role": "promenade"
+      },
+      {
+        "debut": 660,
+        "fin": 720,
+        "role": "marche"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 1020,
+        "role": "promenade"
+      },
+      {
+        "debut": 1020,
+        "fin": 1080,
+        "role": "logis"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1260,
+        "role": "logis"
+      },
+      {
+        "debut": 1260,
+        "fin": 360,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voyageur",
+    "type": "journees-types",
+    "label": "Journée de voyageur",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; il voit la ville le jour et passe la soirée à son auberge.",
+    "moments": [
+      {
+        "debut": 420,
+        "fin": 480,
+        "role": "repas"
+      },
+      {
+        "debut": 480,
+        "fin": 720,
+        "role": "promenade"
+      },
+      {
+        "debut": 720,
+        "fin": 780,
+        "role": "repas"
+      },
+      {
+        "debut": 780,
+        "fin": 900,
+        "role": "marche"
+      },
+      {
+        "debut": 900,
+        "fin": 1080,
+        "role": "promenade"
+      },
+      {
+        "debut": 1080,
+        "fin": 1140,
+        "role": "repas"
+      },
+      {
+        "debut": 1140,
+        "fin": 1320,
+        "role": "taverne"
+      },
+      {
+        "debut": 1320,
+        "fin": 420,
+        "role": "dormir"
+      },
+      {
+        "debut": 540,
+        "fin": 660,
+        "role": "temple",
+        "jours": [
+          "festag"
+        ]
+      }
+    ]
+  }
+]

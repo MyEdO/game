@@ -535,8 +535,17 @@ export { apercuDuPreview, apercuSurLaCible, consigneDuCiblage, couvertDeLApercu 
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
-export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
-export { lireLesPlacesDeVille, type Assise, type PlaceDeVille, type PlacesDeVille } from './monde/placesDeVille';
+export { lireLesPlacesDeVille, type Assise, type PlaceDeVille, type PlacesDeVille } from './monde/ville/placesDeVille';
+export type { Emploi, HabitantDeVille, LocalDeVille, MomentTenu, Ou, PointDeVille, RefDeTenue, UsageDePlace } from './monde/ville/gens';
+export { figurantDe, metierDit, type Figurant } from './monde/ville/figurants';
+export type { LiensDeFiche } from './monde/ville/peupler';
+export { type GensServis, type LocalServi, publierLesGens } from './monde/ville/publication';
+export { MINUTE_DE_BASCULE } from '../data/schemas/grammaire/journee-type';
+export { ouvrirLaVille, type PlaceTenue, type VilleOuverte } from './monde/ville/villeServie';
+export { aLaPart } from './monde/ville/rues';
+export { journeeDeLaVille, tenuA, type EvenementTenu, type VilleHabitee } from './monde/ville/presences';
+export { type EcartsDHabitants, journeeChangee, villeA, type VillePeuplee } from './monde/ville/changements';
+export { ecartsDesHabitants } from './habitantsDeVille';
 export {
   capDuGroupe,
   casesDuGroupe,
@@ -744,6 +753,7 @@ export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
 export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { type Logement, logementsDe } from './monde/batiment/logements';
 export { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
 export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
