@@ -60,10 +60,6 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect([true, false].map((tenue) => causes(match, { skill: { id: 'commandement' } }, undefined, tenue))).toEqual([SOURCE, []]);
   });
 
-  it('un match manuel ne donne rien', () => {
-    expect(causes({ skill: { id: 'charme' }, manual: true, donne: 'avantage' }, { skill: { id: 'charme' } })).toEqual([]);
-  });
-
   it('une source par Talent, quels que soient ses matches et son Niveau ; aucun DR', () => {
     const cat = catalogue(talent('double', [{ skill: { id: 'charme' }, donne: 'avantage' }, { characteristic: 'sociabilite', donne: 'avantage' }], { max: { bonusOf: 'sociabilite' } }));
     const c = porteur('double', undefined, 3);

@@ -13,6 +13,7 @@ import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testValue } from '../../engine/skills';
 import { combineAuPlusHaut } from '../../engine/combatFeatures/dispatch';
+import { testSansOpposition } from '../../engine/talentsPossedes';
 import { secondeLecture } from '../testCombine';
 import type { SujetContextualise, TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
@@ -439,7 +440,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
 /** Joue le Test opposé du nœud `node` entre les `heros` et l'adversaire `ne`, son id et ses faces de naissance ; ses dés sociaux qui manquent
  *  à `des` tombent d'abord au monde (`ouvrirLeDeSocial`) : le jet de l'adversaire, un seul, est figé
  *  (`rollFrozenOpposedAttacker`) sous ses `modificateurs` et ce que lui impose le héros qui le gêne le plus ; les bonus de DR dont la Condition est
- *  vraie s'ajoutent à celui des héros (`drAccordesALOpposition`). Une bande au Test que chacun fait (`ouvrirLaBandeDeChacun`), sinon une étape
+ *  vraie s'ajoutent à celui des héros (`drAccordesALOpposition`) ; un Talent peut en dispenser le héros (`testSansOpposition`). Une bande au Test que chacun fait (`ouvrirLaBandeDeChacun`), sinon une étape
  *  dont l'applier `testOppose` joue la branche du verdict au DR net, porteuse de la suite (`differeLaSuite`). LDB 12 l.160-166 ; LDB 08 l.38-46 ; MSRC 52 l.19-29 */
 export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros: readonly Combatant[], porteur: PorteurDuFlow | undefined, ne: { id: string; faces: FacesDeNaissance }, des: DesDuTestSocial = {}): void {
   const cat = get().catalogue;
@@ -480,11 +481,13 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const simple = combineAuPlusHaut(hero, contexte, cat);
   const sujet = combined && simple && testValue(hero, { ...combined, contexte }, undefined, cat) > testValue(hero, { ...decision.sujet, contexte }, undefined, cat) ? { ...decision.sujet, skill: combined.skill, characteristic: combined.characteristic } : decision.sujet;
   const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: sien.mods }, cat) : undefined;
+  const situation = testEnSituation(node.test, sujet, siennes, rival);
+  const sansOpposition = testSansOpposition(hero, { ...situation, contexte }, whenHolds, cat);
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: combined ? libelleDuTeste(designeGaranti(sujet, label), cat) : skillLabel, ...(second ? { second } : {}),
-    actor: hero, ligne: { test: testEnSituation(node.test, sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...surSonJet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    actor: hero, ligne: { test: situation, whenHolds, ciel: cielSubiPar(get(), hero.id), ...surSonJet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
-    meta: { ...metaDeBranche(node, label, porteur), opposed, ...(node.test.subi ? { subi: true } : {}) },
+    meta: { ...metaDeBranche(node, label, porteur), ...(sansOpposition ? {} : { opposed }), ...(node.test.subi ? { subi: true } : {}) },
   }, cat);
   if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }

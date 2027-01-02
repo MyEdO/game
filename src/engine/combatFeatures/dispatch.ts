@@ -100,10 +100,14 @@ export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogu
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
 
-/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite, contre 1 Momentum ; 0 sans la capacité. CRB 021 l.728 */
+/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite ; 0 sans la capacité. LDB 10 l.677 ; CRB 021 l.728 */
 export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
   return featuresOf(c, cat).reduce((ni, { def }) => Math.max(ni, def.incantationLibre?.niMax ?? 0), 0);
 }
+
+/** Le Momentum que dépense cette incantation de `c`. CRB 021 l.728 */
+export const momentumDIncantationLibre = (c: Combatant, cat: Catalogue): number =>
+  Math.max(0, ...featuresOf(c, cat).map(({ def }) => def.incantationLibre?.momentum ?? 0));
 
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
 export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -150,11 +154,6 @@ export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: W
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
 export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.slayer);
-}
-
-/** Blessures de plus que rend à `c` chaque Test qui en guérit. CRB 021 l.534 */
-export function guerisonEnPlus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def.guerisonEnPlus ?? 0) * ctx.level, 0);
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
@@ -613,10 +612,11 @@ export function gainAjusteParLesTalents(c: Combatant, brass: number, gain: GainD
   const ajustements = featuresOf(c, cat).flatMap(({ def: { revenus }, ctx }) => {
     if (!revenus || (revenus.par && gain.parTalent !== ctx.source.id)) return [];
     if (revenus.parcoursAvec && !(gain.carriere && parcoursDonne(gain.carriere, revenus.parcoursAvec.id, cat))) return [];
-    return revenus[gain.reussi ? 'reussite' : 'echec'] ?? [];
+    const { couronnes = 0, couronnesParNiveau = 0, facteur } = revenus[gain.reussi ? 'reussite' : 'echec'] ?? {};
+    return { facteur, couronnes: couronnes + couronnesParNiveau * ctx.level };
   });
   const multiplie = ajustements.reduce((n, { facteur = 1 }) => n * facteur, brass);
-  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes = 0 }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
+  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
 }
 
 type OuvragesDUnTalent = Pick<NonNullable<CombatFeature['concoction']>, 'metiers' | 'groupes'>;
@@ -647,6 +647,12 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.417-438, l.862-880 */
 export const multiplicateurDAuditoire = (c: Combatant, par: string, cat: Catalogue): number =>
   Math.max(1, ...featuresOf(c, cat).flatMap(({ def: { auditoire }, ctx }) => (auditoire?.par.id === par ? [auditoire.fois[ctx.level - 1] ?? Infinity] : [])));
+
+/** Ce que multiplie de la Sociabilité de `c` la cause qu'il défend devant l'auditoire de son Talent ; 1 sans. LDB 10 l.457 */
+export const sociabiliteDeSaCause = (c: Combatant, par: string, cat: Catalogue): number => {
+  const siennes = featuresOf(c, cat);
+  return siennes.some(({ def }) => def.auditoire?.par.id === par) ? Math.max(1, ...siennes.map(({ def }) => def.sociabiliteDeSaCause ?? 1)) : 1;
+};
 
 /** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
 export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>

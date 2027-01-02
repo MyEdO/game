@@ -34,14 +34,19 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.792 ; MDG 39 l.54 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.526, l.663, l.777, l.792, l.954 ; MDG 39 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
   dispense: 'la dispense du Test',
   sansOpposition: 'un Test que nul n’oppose',
   drParNiveau: '+1 DR par Niveau',
+  sansMalus: 'un Test sans ses pénalités',
+  sansMalusDuTemps: 'un Test sans les pénalités du temps qu’il fait',
 });
+
+/** Les pénalités que lève une ligne sans Compétence ni Caractéristique : tout Test de sa situation. LDB 10 l.663, l.777 */
+const LEVE_LES_MALUS: readonly (string | undefined)[] = ['sansMalus', 'sansMalusDuTemps'];
 
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
@@ -61,25 +66,11 @@ const circonstanceDuTestSchema = enumNomme({
   porteeLointaine: 'à Portée Longue ou Extrême',
 } satisfies Record<CirconstanceDuTest, string>);
 
-/** Ce qu'une ligne « Tests » lit du Test, hors de ce qu'il teste : une ligne narrative (`manual`) n'en porte aucun. MyEdO/game#6817 */
-const CIRCONSTANCES_LUES = ['contexte', 'menace', 'when', 'circonstance', 'arme', 'contre', 'etat', 'groupeDeLInstance', 'sensDeLInstance', 'menaceDeLInstance'] as const;
-
-/** Ce que testent les Tests que porte `noeud`, à toute profondeur : l'id de leur Compétence ou leur Caractéristique. */
-function testesPar(noeud: unknown): string[] {
-  if (Array.isArray(noeud)) return noeud.flatMap(testesPar);
-  if (typeof noeud !== 'object' || noeud === null) return [];
-  const { test } = noeud as { test?: { skill?: { id?: string }; characteristic?: string } | null };
-  const teste = test?.skill?.id ?? test?.characteristic;
-  return [...(teste ? [teste] : []), ...Object.values(noeud).flatMap(testesPar)];
-}
-
 /** LDB 10 l.635-643 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis' }).optional(),
-  /** Le contexte du Test est narratif, ou aucun Test du jeu ne le joue. */
-  manual: z.boolean().optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis', 'condition.allieAuContact': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis', 'condition.interlocuteur': 'admis' }).optional(),
   circonstance: circonstanceDuTestSchema.optional(),
   /** LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
   arme: armeDuTestSchema.optional(),
@@ -102,12 +93,9 @@ const testMatchSchema = nommerChamps(z.strictObject({
   jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
   const { skill } = v;
-  controlerLeTestVise(v, ctx, v.menaceDeLInstance);
+  controlerLeTestVise(v, ctx, v.menaceDeLInstance || LEVE_LES_MALUS.includes(v.donne));
   if (v.menace !== undefined && v.menaceDeLInstance) {
     ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
-  }
-  for (const champ of v.manual ? CIRCONSTANCES_LUES : []) {
-    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Une ligne « Manuel » ne se lit pas : « ${champ} » n’y jouerait jamais.` });
   }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
@@ -127,7 +115,6 @@ const testMatchSchema = nommerChamps(z.strictObject({
   characteristic: { label: 'Caractéristique' },
   specFromInstance: { label: 'Spécialisation de l’instance' },
   when: { label: 'Condition' },
-  manual: { label: 'Manuel' },
   circonstance: { label: 'Circonstance' },
   arme: { label: 'Arme employée' },
   contre: { label: 'Opposé à', hint: 'La Compétence du Test auquel celui-ci s’oppose' },
@@ -277,15 +264,6 @@ const doc = document(
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
-      type AJouer = { test?: { matches: { manual?: boolean; skill?: { id: string }; characteristic?: string }[] } | null; effects?: unknown; passive?: unknown };
-      const base = v as AJouer;
-      for (const { test, effects = base.effects, passive = base.passive } of [base, ...((v as { variants?: AJouer[] }).variants ?? [])]) {
-        const testes = testesPar([effects, passive]);
-        for (const m of test?.matches ?? []) {
-          const teste = m.skill?.id ?? m.characteristic;
-          if (m.manual && teste && testes.includes(teste)) ctx.addIssue({ code: 'custom', path: ['test'], message: `« ${teste} » : un effet du Talent jette ce Test, sa ligne « Tests » nomme son contexte au lieu de « Manuel » (#6817).` });
-        }
-      }
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {
         if (porteLaCondition(e.flow, 'elanEnJeu') && !DECLENCHEURS_DE_L_ELAN_EN_JEU.includes(e.trigger)) {

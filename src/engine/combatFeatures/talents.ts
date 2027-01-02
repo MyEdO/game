@@ -45,7 +45,11 @@ export function talentFormule(
   }, 0);
 }
 
-/** Les DR que les Talents de `c` donnent au Test opposé de Force `q`, chacun à son nom. CRB 021 l.644 */
+/** Ce que les Talents de `c` ajoutent par `champ`, par niveau. LDB 10 l.390, l.800 ; CRB 021 l.534 */
+export const enPlusParNiveau = (c: Combatant, champ: 'guerisonEnPlus' | 'souffleEnPlus' | 'degatsAuxObjets', cat: Catalogue): number =>
+  featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def[champ] ?? 0) * ctx.level, 0);
+
+/** Les DR que les Talents de `c` donnent au Test opposé de Force `q`, chacun à son nom. LDB 10 l.603 ; CRB 021 l.644 */
 export function drDeForceOpposee(c: Combatant, q: SujetDeLaLigneTests, cat: Catalogue): LigneDeDR[] {
   if (q.contexte !== 'oppose' || q.skill || q.characteristic !== 'force') return [];
   return featuresOf(c, cat).flatMap(({ def, ctx: { source, level, spec } }) => (def.forceOpposee && source.kind === 'talent'

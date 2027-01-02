@@ -187,6 +187,23 @@ export const contexteDeTestSchema = enumNomme({
   plaidoirie: 'pour plaider une cause',
   plaidoirieEnPublic: 'pour plaider une cause devant une foule',
   deguisement: 'en se faisant passer pour un autre',
+  jeuDeDes: 'à un jeu de dés',
+  attrait: 'pour influencer qui l’on attire',
+  baratin: 'pour baratiner',
+  terrainDifficile: 'pour traverser un terrain',
+  contorsion: 'en se contorsionnant',
+  soulever: 'pour soulever un poids',
+  escroquerie: 'pour détourner l’argent d’un employeur',
+  feinte: 'pour feinter',
+  accent: 'où l’accent importe',
+  vueDeTous: 'à la vue de tous',
+  lecturePressee: 'quand la vitesse de lecture importe',
+  lectureLabiale: 'pour lire sur les lèvres',
+  fete: 'lors d’une fête',
+  monnaies: 'sur des pièces de monnaie',
+  solSacre: 'sur un sol sacré',
+  batirUnAbri: 'pour bâtir un abri',
+  memoire: 'pour se souvenir',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 80 l.11-23 ; HEPG 51 l.197-208 */

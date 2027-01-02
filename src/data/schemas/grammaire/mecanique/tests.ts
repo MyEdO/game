@@ -279,8 +279,8 @@ export const META_DU_TEST_VISE = {
 export type TestVise = z.output<z.ZodObject<typeof champsDuTestVise>>;
 /** Un Test visé nomme sa Compétence, sa Caractéristique ou sa menace, celle de l'instance comprise (`menaceDeLInstance`),
  *  et `sauf` exclut une spécialisation nommée. */
-export function controlerLeTestVise({ skill, characteristic, menace, sauf }: TestVise, ctx: z.RefinementCtx, menaceDeLInstance?: true): void {
-  if (skill === undefined && characteristic === undefined && menace === undefined && !menaceDeLInstance)
+export function controlerLeTestVise({ skill, characteristic, menace, sauf }: TestVise, ctx: z.RefinementCtx, designeAutrement?: boolean): void {
+  if (skill === undefined && characteristic === undefined && menace === undefined && !designeAutrement)
     ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
   if (sauf && skill?.spec === undefined)
     ctx.addIssue({ code: 'custom', path: ['sauf'], message: 'Choisir la spécialisation à exclure.' });
