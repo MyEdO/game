@@ -183,10 +183,10 @@
 .pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
 .pion.en-retrait { z-index: var(--rang-retrait) !important; }
 .pions > .pion.en-retrait > :is(.figurant, .figurine) { filter: brightness(.84) saturate(.85); }
-.pion.en-retrait:not(.en-jeu) .corps, .pion.en-retrait > .figurant { opacity: .84; }
+.pion.en-retrait:not(.en-jeu) .corps, .pion.en-retrait > .figurant { opacity: .42; }
 @media (prefers-reduced-motion: no-preference) {
   .pions > .pion.en-jeu:not(.couche) > .figurant { transition: opacity .2s, filter .25s, rotate .2s; }
-  .pion.en-retrait:not(.couche) > .figurant { rotate: calc(var(--cote-retrait) * 13deg); }
+  .pion.en-retrait:not(.couche) > .figurant { rotate: calc(var(--cote-retrait) * 8deg); }
 }
 .pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }

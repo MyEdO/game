@@ -93,8 +93,8 @@ const { values, positionals } = parseArgs({
   },
 })
 if (values.liste && !positionals.length && Object.keys(values).length === 1) {
-  const { catalogueDesBandes } = await import('./bataille-de-malepierre.ts')
-  for (const [bande, recrues] of Object.entries(catalogueDesBandes())) console.log(`${bande}:${recrues.join(',')}`)
+  const { catalogueDesBandes, catalogueDesMenaces } = await import('./bataille-de-malepierre.ts')
+  for (const [id, recrues] of Object.entries({ ...catalogueDesBandes(), ...catalogueDesMenaces() })) console.log(`${id}:${recrues.join(',')}`)
 } else if (!values.liste && positionals.length === 2 && (values.film === undefined ? !values.rapproche && !values['cadence-fixe'] : values.essais === undefined)) {
   const [groupe, ennemis] = positionals
   const rang = values.rang === undefined ? undefined : Number(values.rang)

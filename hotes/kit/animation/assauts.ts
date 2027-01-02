@@ -21,8 +21,8 @@ const PIEDS_SERRES = { fond: [0.24], pres: [-0.26, 0, 8] } as const;
 const RECUEILLI = { fond: [0.34], pres: [-0.452], bassin: [-0.2, 0.16], penche: 2, hoche: 6, torse: -1.6, arme: [200, 0.76, 84], libre: [96, 0.8], quitte: 1, surLeFut: [26, 1] } as const;
 const A_LA_POINTE = { ...UN_PAS_EN_AVANT, pres: [-0.572, 0, 46], bassin: [0.36, 0.2], penche: 6, hoche: -4, torse: 2, arme: [90, 1.12, 66], quitte: 1, surLeFut: [-20, 1] } as const;
 interface Assaut { porte: readonly Pas[]; recoit: readonly Pas[] }
-/** Il mord : l'arme écartée derrière lui, bien planté. */
-const MORD = { fond: [0.62], pres: [-0.44, 0, 14], bassin: [0.3, 0.22], torse: 0.4, arme: [176, 0.74, 212], libre: [150, 0.8] } as const;
+/** Il frappe de la tête, l'arme retenue derrière lui. */
+const ARME_RETENUE = { fond: [0.62], pres: [-0.44, 0, 14], bassin: [0.3, 0.22], torse: 0.4, arme: [176, 0.74, 212], libre: [150, 0.8] } as const;
 /** Un coup de haut en bas à bien plus petit que soi : il s'incline à peine, sa cible reste en vue. */
 export const DE_HAUT = { fond: [0.62], pres: [-0.42, 0, 14], bassin: [0.2, 0.15], penche: 14, hoche: 14, arme: [122, 1, 98] } as const;
 /** Avant de l'abattre, il bande tout le corps en arrière, et son arme avec lui. */
@@ -72,9 +72,22 @@ export const ASSAUTS = {
     porte: [[-560, 0, 'garde'], [-210, -15, 'baisse', 'doux', { pres: [-0.54], fond: [0.3], bassin: [-0.28, 0.3], penche: 18, hoche: -4, torse: -1.4, arme: [206, 0.8, 232], libre: [120, 0.6] }], [-150, -15, 'baisse', 'doux', { pres: [-0.54, 0, 10], fond: [0.3], bassin: [-0.26, 0.34], penche: 24, hoche: -8, torse: -0.8, arme: [206, 0.8, 232], libre: [120, 0.6] }], [-70, -8, 'epaulee', 'vole', { fond: [0.44, 0.1, -10], pres: [-0.6, 0, 62], penche: 36, hoche: -30, torse: 1.5, bassin: [0.36, 0.24], arme: [184, 0.92, 224] }], [0, 18, 'epaulee', 'jete', { fond: [0.36], pres: [-0.86, 0, 60], penche: 45, hoche: -52, torse: 4.4, bassin: [0.86, 0.3], arme: [160, 0.96, 206] }], [55, 18.6, 'epaulee', 'jete', { fond: [0.345], pres: [-0.86, 0, 60], penche: 48, hoche: -56, torse: 4.6, bassin: [0.89, 0.37], arme: [160, 0.96, 206] }], [185, 17.2, 'epaulee', 'doux', { fond: [0.379], pres: [-0.83, 0, 58], penche: 30, hoche: -14, torse: 1.4, bassin: [0.62, 0.28], arme: [164, 0.9, 196] }], [400, 16, 'epaulee', 'sec', { fond: [0.408], pres: [-0.56, 0, 44], penche: 18, hoche: -8, torse: 1, bassin: [0.12, 0.1], arme: [146, 0.8, 138] }], [660, 6, 'garde', 'jete', { ...PIEDS_SERRES, bassin: [0, 0.1] }], [940, 0, 'garde']],
     recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [230, -18, 'projete', 'vole'], [430, -28, 'cede', 'vole'], [700, -28, 'genou'], [1240, 0, 'garde']],
   },
+  cornes: {
+    porte: [
+      [-560, 0, 'garde'],
+      [-340, -3, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [-0.22, 0.24], penche: 12, hoche: 28 }],
+      [-190, -3, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [-0.24, 0.34], penche: 28, hoche: 40 }],
+      [0, 5, 'fente', 'sec', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, penche: 49, hoche: 32 }],
+      [105, 5, 'fente', 'jete', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, penche: 46, hoche: 24 }],
+      [245, 5, 'fente', 'jete', { ...ARME_RETENUE, ...UN_PAS_EN_AVANT, bassin: [0.36, 0.18], penche: 27, hoche: -12 }],
+      [465, 2, 'baisse', 'doux', { ...ARME_RETENUE, bassin: [0.08, 0.16], penche: 16, hoche: -4 }],
+      [780, 0, 'garde'],
+    ],
+    recoit: [[-160, 0, 'garde'], [35, 0, 'plie', 'jete'], [230, -8, 'recule', 'jete'], [780, 0, 'garde']],
+  },
   /** Une morsure : la tête se rejette en arrière, plonge gueule ouverte, et secoue ce qu'elle tient. */
   gueule: {
-    porte: [[-560, 0, 'garde'], [-330, -2, 'recule', 'doux', { ...MORD, bassin: [-0.26, 0.1], penche: -16, hoche: -22, pres: [-0.46] }], [-190, -2, 'recule', 'doux', { ...MORD, bassin: [-0.3, 0.12], penche: -20, hoche: -26, pres: [-0.46] }], [-80, 3, 'fente', 'doux', { ...MORD, penche: 16, hoche: -24 }], [0, 5, 'fente', 'sec', { ...MORD, penche: 40, hoche: 4 }], [90, 5, 'fente', 'jete', { ...MORD, penche: 44, hoche: 20 }], [190, 5, 'fente', 'doux', { ...MORD, penche: 38, hoche: -6 }], [290, 5, 'fente', 'doux', { ...MORD, penche: 42, hoche: 14 }], [760, 0, 'garde']],
+    porte: [[-560, 0, 'garde'], [-330, -2, 'recule', 'doux', { ...ARME_RETENUE, bassin: [-0.26, 0.1], penche: -16, hoche: -22, pres: [-0.46] }], [-190, -2, 'recule', 'doux', { ...ARME_RETENUE, bassin: [-0.3, 0.12], penche: -20, hoche: -26, pres: [-0.46] }], [-80, 3, 'fente', 'doux', { ...ARME_RETENUE, penche: 16, hoche: -24 }], [0, 5, 'fente', 'sec', { ...ARME_RETENUE, penche: 40, hoche: 4 }], [90, 5, 'fente', 'jete', { ...ARME_RETENUE, penche: 44, hoche: 20 }], [190, 5, 'fente', 'doux', { ...ARME_RETENUE, penche: 38, hoche: -6 }], [290, 5, 'fente', 'doux', { ...ARME_RETENUE, penche: 42, hoche: 14 }], [760, 0, 'garde']],
     recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [340, -4, 'plie'], [780, 0, 'garde']],
   },
 } as const satisfies Record<string, Assaut>;

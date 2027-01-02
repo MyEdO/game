@@ -7,6 +7,7 @@ import { suivre, type Repere } from './temps';
 import { composee, parLaMatrice, type Matrice, type Point } from './trace';
 
 export const aUneGueule = (corps: Corps) => !corps.bras && corps.pieces.some((q) => q.nom === 'machoire');
+export const estQuadrupede = (corps: Corps) => !corps.jambes && corps.pieces.some((q) => q.nom === 'patte-arriere') && corps.pieces.some((q) => q.nom === 'patte-avant') && corps.pieces.some((q) => q.nom === 'tete');
 
 /** Une bête ramassée, dressée, projetée ou couchée : son élan, l'inclinaison du tronc et du cou, ses pattes repliées et sa gueule. */
 function appui([t, , nom, , q]: Temps): Repere {
@@ -54,8 +55,7 @@ function appuisDeLaBete(jeu: readonly Temps[], ms: number, quadrupede: boolean):
 
 /** L'attaque passe par les mêmes temps que la morsure du studio. Le corps reste sur ses appuis jusqu'au bond. */
 export function allureDeLaBete(corps: Corps, ms: number, jeu: readonly Temps[], mord?: number | null): Allure {
-  const quadrupede = !corps.jambes && corps.pieces.some((q) => q.nom === 'patte-arriere') && corps.pieces.some((q) => q.nom === 'patte-avant') && corps.pieces.some((q) => q.nom === 'tete');
-  const [elan, penche, hoche, plie, ouvre, retardDesHanches] = appuisDeLaBete(jeu, ms, quadrupede);
+  const [elan, penche, hoche, plie, ouvre, retardDesHanches] = appuisDeLaBete(jeu, ms, estQuadrupede(corps));
   const [gueule, bond] = mord == null ? [ouvre, 0] : suivre(ms - mord, [[-500, 0, 0], [-190, 0.8, 0], [-80, 1, 0.28], [0, 0, 0.12], [110, 0.05, 0], [290, 0.2, 0], [650, 0, 0]]);
   const taille = Math.min(42, hauteurDesPattes(corps)), aTerre = adoucie((plie - 0.45) / 0.55);
   const bascule = corps.jambes || !corps.pieces.some((q) => q.nom === 'tete') ? aTerre * 1.36 : 0.18 * aTerre;

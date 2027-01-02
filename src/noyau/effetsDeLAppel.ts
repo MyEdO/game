@@ -57,13 +57,13 @@ export type Effet =
    * (`null` en mêlée) vole jusqu'à la cible en `dureeS` secondes, sa cloche haute de `hauteurM` mètres à mi-vol (la
    * vitesse et la cloche de son rendu sur la distance des deux combattants, bornée par un vol le plus court), puis la
    * phase `arrivee` de son `issue` joue sur la cible : l'impact d'une touche ou d'un critique, le manque, ou la parade
-   * de l'arme qui a paré. Le rendu d'une arme est celui de sa fiche (dont `siege-engines.json › rendu`), à défaut celui
+   * de l'arme qui a paré. Le `geste` conserve alors l'attaque de tête masquée par le manque ou la parade. Le rendu d'une arme est celui de sa fiche (dont `siege-engines.json › rendu`), à défaut celui
    * de sa forme (`Weapon.shape` : `apparences.json › rendu`), à défaut celui de la manœuvre de sa sorte d'attaque
    * naturelle (`Weapon.attackKind` : `maneuvers.json › rendu`), à défaut celui de son Groupe (`weaponGroups.json ›
    * rendu`) ; celui d'un sort, celui de son Domaine (`domains.json › rendu`), teint de sa `couleur` ; une Prière a le
    * sien.
    */
-  | { quoi: 'coup'; de: string | null; vers: string; issue: IssueDuCoup; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
+  | { quoi: 'coup'; de: string | null; vers: string; issue: IssueDuCoup; geste?: 'encorne' | 'machoires'; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
   /**
    * Une `incantation` (un sort sans projectile : bénédiction, soin, sort sur soi, où `vers` vaut `de`) joue son
    * `depart` au lanceur, puis son `arrivee` sur sa cible ; `de` et `depart` valent `null` quand le lanceur est hors de
@@ -353,7 +353,9 @@ const trajet = (r: RenduDef, distanceM: number): TrajetRendu | null =>
  *  paré. */
 function coup(rendu: RenduDef, couleur: string, issue: IssueDuCoup, de: string, vers: string, distanceM: number, parade: RenduDef | null, flottants: Flottant[]): EffetEmis {
   const arrivee = parade ? phase(parade.paradeVisuel, parade.paradeSon) : arriveeDe(rendu, issue === 'manque');
-  return { quoi: 'coup', de, vers, issue, couleur, depart: depart(rendu), trajet: trajet(rendu, distanceM), arrivee, flottants };
+  const geste = rendu.impactVisuel;
+  const naturel = (issue === 'pare' || issue === 'manque') && (geste === 'encorne' || geste === 'machoires');
+  return { quoi: 'coup', de, vers, issue, ...(naturel ? { geste } : {}), couleur, depart: depart(rendu), trajet: trajet(rendu, distanceM), arrivee, flottants };
 }
 
 /** L'incantation réussie du rendu `rendu`, teinte de `couleur`, de `de` sur `vers`. */

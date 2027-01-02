@@ -16,6 +16,7 @@ import {
   jambesJouees,
   phaseDe,
   type Allure,
+  type BrasPose,
   type JambePosee,
   type Main,
   type Doigts,
@@ -159,6 +160,20 @@ function axeEnMain(corps: Corps, [x, y]: Point, tenue: Main): Matrice {
 function matriceDeLArme(corps: Corps, [x, y]: Point, main: Point, tenue: Main): Matrice {
   const a = corps.arme!.angle, s = Math.sin(a), c = Math.cos(a);
   return composee(axeEnMain(corps, main, tenue), [c, -s, s, c, -x * c - y * s, x * s - y * c]);
+}
+
+/** Le bouclier de profil repose sur l'avant-bras, entre poing et coude. */
+function poseDuBouclier({ main, coude }: BrasPose, penche: number): Matrice {
+  const angle = -0.6 * penche, c = Math.cos(angle), s = Math.sin(angle);
+  return [0.74 * c, 0.74 * s, -s, c, main[0] * 0.7 + coude[0] * 0.3, main[1] * 0.7 + coude[1] * 0.3];
+}
+
+/** La partie haute du bouclier tournée vers le coup. */
+export function bouclierEnScene(donne: Corps, place: Place, allure: Allure): Point | null {
+  const corps = vuA(donne, allure), ecu = allure.vue === 'profil' && corps.pieces.find((piece) => piece.nom === 'bouclier');
+  if (!ecu) return null;
+  const bras = brasPoses(corps, allure)![0], bouclier = composee(matriceDuBuste(corps, allure), poseDuBouclier(bras, allure.penche ?? 0));
+  return enScene(place, allure, hauteurDuCorps(corps, allure), parLaMatrice(bouclier, 0.38 * ecu.boite[2], -0.16 * ecu.boite[3]));
 }
 
 /** Le fléau pend au bout du manche, jusqu’à ce que sa boule rencontre le sol. */
@@ -606,8 +621,8 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   const lEpauliereDuBras = (nom: string, i: Cote, pinceau: Pinceau) => { for (const q of la(nom)) auBuste(() => { const [ex, ey] = bras?.[i].epaule ?? q.pivot, monte = bras ? borne((ey - bras[i].coude[1]) / 12) * (i ? -0.5 : 0.4) : 0; ctx.translate(ex, ey); ctx.rotate(monte); ctx.translate(-q.pivot[0], -q.pivot[1]); for (const t of q.traces) pinceau.trace(t); }); };
   /** Son bouclier, au bras du fond, vu de biais et d'aplomb, tenu devant lui. */
   const leBouclierDeCote = () => { for (const q of la('bouclier')) auBuste(() => {
-    const [x0, y0, l, h] = q.boite, { coude, main } = bras![0];
-    ctx.translate(main[0] * 0.7 + coude[0] * 0.3, main[1] * 0.7 + coude[1] * 0.3); ctx.rotate(-0.6 * penche); ctx.scale(0.74, 1); ctx.translate(-x0 - l / 2, -y0 - h / 2);
+    const [x0, y0, l, h] = q.boite;
+    ctx.transform(...poseDuBouclier(bras![0], penche)); ctx.translate(-x0 - l / 2, -y0 - h / 2);
     for (const t of q.traces) clair.trace(t);
   }); };
   /** De trois quarts, dessiné tel quel : le bras libre au fond, l'arme du côté de qui regarde. Cet ordre ne change jamais. */

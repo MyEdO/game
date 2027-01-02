@@ -83,11 +83,13 @@ function effacerLeSocle(el: HTMLElement, ms: number): void {
 }
 
 /** Le témoin se penche du côté libre, derrière les acteurs ; son socle reste à son pied. */
-function laisserVoir(temoins: Iterable<HTMLElement>, acteurs: HTMLElement[]): void {
+function laisserVoir(temoins: Iterable<HTMLElement>, acteurs: HTMLElement[], duree?: number): void {
   if (!acteurs.length) return;
   const { milieu: [x] } = milieuDe(acteurs), rang = Math.min(...acteurs.map((q) => Number(q.style.zIndex))) - 1;
   for (const q of temoins) {
-    q.style.setProperty('--cote-retrait', piedDe(q)[0] <= x ? '-1' : '1');
+    const cote = piedDe(q)[0] <= x ? -1 : 1;
+    if (duree && acteurs.length > 1 && !q.matches('.en-vedette, .actif, .cible, .en-marche')) baisserLaGarde(q, duree, cote);
+    q.style.setProperty('--cote-retrait', String(cote));
     q.style.setProperty('--rang-retrait', String(Math.min(Number(q.style.zIndex), rang)));
   }
 }
@@ -100,7 +102,7 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
   if (!pions.length) return;
   const acteurs = [...(pions[0].parentElement?.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette') ?? [])];
   if (devantQui && !acteurs.includes(devantQui)) acteurs.push(devantQui);
-  laisserVoir(pions, acteurs);
+  laisserVoir(new Set(pions), acteurs, ms);
   for (const acteur of acteurs) {
     const [x, y] = piedEnRoute(acteur);
     if (pions.some((q) => {
@@ -110,7 +112,6 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
     })) effacerLeSocle(acteur, ms);
   }
   for (const q of new Set(pions)) if (!q.matches('.en-vedette')) {
-    if (acteurs.length > 1 && !q.matches('.actif, .cible, .en-marche, .dit')) baisserLaGarde(q, ms);
     q.classList.add('en-retrait');
     retraits.set(q, Math.max(fin, retraits.get(q) ?? 0));
   }

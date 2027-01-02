@@ -283,7 +283,7 @@ function eclater([x, y]: Point, couleur: string, ms: number, graine: number, s: 
 /** La main ou la bouche du canon au lâcher, du repère de la figurine à celui du plateau. */
 function lacher(de: HTMLElement, trajet: Trajet | null, [x, y]: Point, part: number, reussie = true): Point | undefined {
   const [px, py] = piedDe(de), s = echelleDe(de);
-  const vise: Point = trajet?.projectile === 'balle' ? [(x - px) / s, (y - py) / s] : [x - px, y - py - (trajet?.projectile === 'fleche' ? 4 * clocheDe(trajet, 0) : 0)];
+  const vise: Point = trajet?.projectile === 'balle' || trajet?.projectile === 'trait-magique' ? [(x - px) / s, (y - py) / s] : [x - px, y - py - (trajet?.projectile === 'fleche' ? 4 * clocheDe(trajet, 0) : 0)];
   const main = tirer(de, trajet?.projectile ?? null, vise, part, vitesseDuCombat(), reussie);
   return main ? [px + main[0] * s, py + main[1] * s] : undefined;
 }
@@ -388,18 +388,23 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
     if (!e.trajet && estJoue(de)) {
       const gisant = vers.matches('.couche') ? surLeGisant(vers) : null;
       const flanc = touche ? (!gisant && s > 1.25 * echelleDe(de) ? LE_FLANC * s / echelleDe(de) : 0) : undefined;
-      const deHaut = echelleDe(de) > 1.25 * s, main = frapper(de, vers, corpsDe(de, vers, [px, py]), (gisant ? cible[1] - gisant[1] : coeur * s * (deHaut ? SUR_LA_TETE : 1)) / echelleDe(de), t0 + vol, graine, vitesseDuCombat(), { flanc, manque: e.issue === 'manque', pare: e.issue === 'pare', echelleCible: s / echelleDe(de), encore: !!suivant && Math.sign(ecartDe(de, suivant)[0]) === Math.sign(ecartDe(de, vers)[0]), mord: e.arrivee?.visuel === 'machoires', deHaut, ecrase: deHaut && e.issue === 'critique' });
-      auFer = !!main && flanc !== undefined && e.arrivee?.visuel !== 'machoires';
-      const griffe = e.issue === 'manque' && e.arrivee?.visuel === 'sillage' && griffeAuChoc(de);
+      const geste = e.geste ?? e.arrivee?.visuel, deTete = geste === 'machoires' || geste === 'encorne';
+      const deHaut = echelleDe(de) > 1.25 * s, main = frapper(de, vers, corpsDe(de, vers, [px, py]), (gisant ? cible[1] - gisant[1] : coeur * s * (deHaut ? SUR_LA_TETE : 1)) / echelleDe(de), t0 + vol, graine, vitesseDuCombat(), { flanc, manque: e.issue === 'manque', pare: e.issue === 'pare', echelleCible: s / echelleDe(de), encore: !!suivant && Math.sign(ecartDe(de, suivant)[0]) === Math.sign(ecartDe(de, vers)[0]), mord: geste === 'machoires', encorne: geste === 'encorne', deHaut, ecrase: deHaut && e.issue === 'critique' });
+      auFer = !!main && flanc !== undefined && !deTete;
+      const griffe = !deTete && e.issue === 'manque' && e.arrivee?.visuel === 'sillage' && griffeAuChoc(de);
       if (griffe) {
         contact = [px + griffe[0] * echelleDe(de), py + griffe[1] * echelleDe(de)];
         sillageDeGriffe = true;
       } else if (gisant && !auFer) contact = gisant;
-      else if (main) { if (e.arrivee?.visuel !== 'machoires' && !aCote(de, vers) && Number(de.style.zIndex) < Number(vers.style.zIndex)) peindre(armePardevant(de, () => piedEnRoute(de), echelleDe(de), devant, [cible[0] - 22 * s, cible[1] - hautDe(vers) - 3, 44 * s, 11]), impact - PASSE_DEVANT_MS); const [x, y] = [px + main[0] * echelleDe(de), py + main[1] * echelleDe(de)]; contact = [x, y]; }
+      else if (main) { if (!deTete && !aCote(de, vers) && Number(de.style.zIndex) < Number(vers.style.zIndex)) peindre(armePardevant(de, () => piedEnRoute(de), echelleDe(de), devant, [cible[0] - 22 * s, cible[1] - hautDe(vers) - 3, 44 * s, 11]), impact - PASSE_DEVANT_MS); const [x, y] = [px + main[0] * echelleDe(de), py + main[1] * echelleDe(de)]; contact = [x, y]; }
     } else if (!e.trajet) plusTard(t0, () => fendre(de.querySelector('.figurine')!, sens, CONTACT_MS, vitesseDuCombat()));
   }
   if (e.issue !== 'pare') reception();
-  const croise = e.issue === 'pare' && de ? ouIlPare(vers, impact) : null; if (croise) contact = [(contact[0] + cible[0] + croise[0] * s) / 2, (contact[1] + cible[1] + croise[1] * s) / 2]; else if (!auFer && !sillageDeGriffe && de && !e.trajet && s > 1.25 * echelleDe(de)) contact = [cible[0] + Math.max(-LE_FLANC * s, Math.min(LE_FLANC * s, contact[0] - cible[0])), contact[1]];
+  const croise = e.issue === 'pare' && de ? ouIlPare(vers, impact) : null;
+  if (croise) {
+    contact = [cible[0] + croise[0] * s, cible[1] + croise[1] * s];
+    auFer = true;
+  } else if (!auFer && !sillageDeGriffe && de && !e.trajet && s > 1.25 * echelleDe(de)) contact = [cible[0] + Math.max(-LE_FLANC * s, Math.min(LE_FLANC * s, contact[0] - cible[0])), contact[1]];
   /** Un coup sans auteur en suit un autre : on laisse voir ce que celui-ci a fait. */ plusTard(t0 - prepareDe(e, JOUES) + (de ? 0 : 170), () => { const ms = (vol + prepareDe(e, JOUES) + (de ? 1500 : 700)) / vitesseDuCombat(); tenirLaScene($('.pions'), [de, vers], ms, differer); seRetirer(quiCachent($('.pions'), de, vers, contact), ms, differer); });
   plusTard(t0 - prepareDe(e, JOUES), () => { if (de) tues.set(de, performance.now()); vers.classList.add('cible'); if (de && !e.trajet && vers.matches('.couche')) surplomber(de, vers, (vol + prepareDe(e, JOUES) + 500) / vitesseDuCombat()); });
   if (de && !e.trajet && aCote(de, vers)) plusTard(impact - PASSE_DEVANT_MS, () => surplomber(de, vers, devant / vitesseDuCombat()));
@@ -409,9 +414,9 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   if (lourd || (touche && vers.matches('.couche'))) peindre(VISUELS.poussiere(...cible, { couleur: TERRE_BATTUE, echelle: k * (lourd && e.issue === 'critique' ? 1.9 : e.trajet ? 0.95 : 1.35), graine: graine + 2, sens: 1 }), lourd ? impact : impact + ECLAIR_MS, AU_SOL);
   if (!resteAuSol(vers, aTerre) && (lourd || (touche && vers.matches('.couche')) || (de && e.issue === 'critique'))) plusTard(impact + ECLAIR_MS + ARRET_MS[e.issue] + ((lourd || !de) && vers.matches('.couche') ? 100 : 0), () => soulever(vers, 420 / vitesseDuCombat(), vers.matches('.couche') ? (lourd ? 26 : 17) : lourd ? 14 : elance ? 4 : 2, Math.sign(sens[0]) * (vers.matches('.couche') ? (e.trajet ? 13 : 3) : lourd ? 52 : elance ? 30 : e.trajet ? 9 : 17)));
   if (e.arrivee?.visuel) {
-    const crocs = mord && de && estJoue(de);
-    const taille = sillageDeGriffe && de ? 0.36 * aLaMesure(echelleDe(de)) : crocs ? force * Math.min(k, aLaMesure(echelleDe(de))) : auFer && de ? Math.min(k * force, 0.55 * aLaMesure(echelleDe(de))) : k * force;
-    visuel(crocs ? 'entaille' : e.arrivee.visuel, [contact[0], contact[1] + (sillageDeGriffe ? 2 * CORPS * taille : auFer || crocs ? CORPS * taille : COEUR * s * force)], e.couleur, taille, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, lourd || crocs ? BREF : 1);
+    const deTete = (mord || e.arrivee.visuel === 'encorne') && de && estJoue(de);
+    const taille = e.trajet?.projectile === 'trait-magique' && e.arrivee.visuel === 'eclat-magique' ? k * 0.36 : sillageDeGriffe && de ? 0.36 * aLaMesure(echelleDe(de)) : deTete ? force * Math.min(k, aLaMesure(echelleDe(de))) : auFer && de ? Math.min(k * force, 0.55 * aLaMesure(echelleDe(de))) : k * force;
+    visuel(deTete ? 'entaille' : e.arrivee.visuel, [contact[0], contact[1] + (sillageDeGriffe ? 2 * CORPS * taille : auFer || deTete || e.arrivee.visuel === 'eclat-magique' ? CORPS * taille : COEUR * s * force)], e.couleur, taille, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, lourd || deTete ? BREF : 1);
   }
   sonner(e.arrivee?.son, impact);
   plusTard(impact, () => {

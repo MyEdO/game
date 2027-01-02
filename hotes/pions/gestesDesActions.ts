@@ -5,7 +5,7 @@
 import { RUGIT_MS } from '../kit/animation/assauts';
 import { haranguer, mainLibre, repondre, rompre, rouler, rugir, soigner } from './figurants';
 import { echelleDe, piedDe } from './mesuresDesPions';
-import { CRENEAU_MS, rompt, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
+import { ROULADE_MS, rompt, roule, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
 import { type Dessin } from '../kit/encre';
 
 /** Ce que met un cri à secouer qui l'entend, la vue venue jusqu'à lui. */
@@ -31,9 +31,9 @@ function linge(de: HTMLElement): Dessin {
 export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, reponse: ReponseAuCri | null, t0: number, vitesse: number): Dessin | null {
   const cote = cible ? piedDe(cible)[0] - piedDe(de)[0] : 0;
   if (soigne(e)) soigner(de, cible ? cote : null, t0, vitesse);
-  if (e.entite.kind === 'action' && e.entite.id === 'roulade') {
-    rouler(de, t0, vitesse, CRENEAU_MS);
-    de.animate?.([{ zIndex: 3000 }, { zIndex: 3000 }], { delay: t0 / vitesse, duration: CRENEAU_MS / vitesse });
+  if (roule(e)) {
+    rouler(de, t0, vitesse, ROULADE_MS);
+    de.animate?.([{ zIndex: 3000 }, { zIndex: 3000 }], { delay: t0 / vitesse, duration: ROULADE_MS / vitesse });
   }
   if (rompt(e)) rompre(de, cote, t0, vitesse);
   if (e.rendu?.visuel === 'harangue') haranguer(de, t0, vitesse);

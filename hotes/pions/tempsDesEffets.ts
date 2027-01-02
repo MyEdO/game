@@ -27,7 +27,7 @@ export type Trajet = NonNullable<DuCoup['trajet']>;
 export interface Joues { joue(id: string): boolean; empreinte(id: string): number; rampe(id: string): boolean; sElance(id: string): boolean; avantLeTir(id: string): number; loin(id: string, de: string | DuDeplacement['cases'][number], pris: readonly string[]): number }
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
-export const CRENEAU_MS = 720;
+export const CRENEAU_MS = 720, ROULADE_MS = 1080;
 /** L'arrivée d'un coup sans trajet : le contact, au plus fort de la fente. */
 export const CONTACT_MS = 300;
 /** L'arrêt sur image au contact, selon l'issue du coup : aucun sans touche. */
@@ -70,6 +70,7 @@ export const DEJA_A_TERRE_MS = 300;
 export const rugitSurEux = (e: Effet): e is DuGeste => e.quoi === 'geste' && e.entite.kind === 'action' && e.rendu?.visuel === 'fureur';
 /** L'action de qui soigne, et celle de qui rompt le combat. */
 export const soigne = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.mode === 'soins';
+export const roule = (e: Effet): boolean => e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'roulade';
 export const rompt = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'rompreLEngagement';
 /** Le geste ou le coup que suit le flottant de rang `i`, sur qui il porte, et son rang parmi ceux qui s'y disent déjà ; `null` pour un flottant seul. */
 export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGeste | DuCoup; rang: number; n: number } | null {
@@ -147,7 +148,7 @@ export function creneauDe(e: Effet, libre: boolean, joues: Joues): number {
   if (e.quoi === 'coup' || e.quoi === 'zone') return prepareDe(e, joues) + CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet, e.quoi === 'zone' ? e.nappe?.visuel : e.arrivee?.visuel) : e.quoi === 'coup' ? contactDe(e, joues) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] - (e.trajet ? TRAIT_PLUS_TOT_MS : PLUS_TOT_MS[e.issue]) + (e.flottants.some(({ genre }) => genre === 'horsDeCombat') ? TOMBE_DIT_MS : 0) : 0);
   /** L'arme sortie, il s'en sert. */
   if (changeDArmes(e) && joues.joue(e.de)) return CHANGE_MS + 120;
-  if (e.quoi === 'incantation' || e.quoi === 'geste') return prepareDe(e, joues) + CRENEAU_MS;
+  if (e.quoi === 'incantation' || e.quoi === 'geste') return prepareDe(e, joues) + (roule(e) ? ROULADE_MS : CRENEAU_MS);
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
 

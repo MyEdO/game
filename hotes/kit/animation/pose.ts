@@ -402,9 +402,11 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, retardDesHanc
       return entre(appui, jambe ? balancier : -balancier - (loin ? 0.07 : 0) + 0.32 * Math.max(0, Math.cos(f + 0.6)), m);
     }
     if (/^patte-(avant|arriere)/.test(nom) && !/-bas/.test(nom)) {
-      const pas = -0.62 * Math.sin(f) * m + (nom === 'patte-avant' ? griffe : 0);
+      const arriere = /arriere/.test(nom);
+      const foulee = sansCou || corps.jambes ? -0.62 * Math.sin(f) : -0.86 * Math.sin(f) + (arriere ? 0.11 : -0.11);
+      const pas = foulee * m + (nom === 'patte-avant' ? griffe : 0);
       if (sansCou) return pas + (/arriere/.test(nom) ? -0.55 : -0.88) * couche;
-      return pas + (/arriere/.test(nom) ? 1.17 * pli + 0.96 * elan + detente * (loin ? 0.62 : 1) : -1.36 * pli - 0.54 * elan - detente * (loin ? 0.6 : 0.24));
+      return pas + (arriere ? 1.17 * pli + 0.96 * elan + detente * (loin ? 0.62 : 1) : -1.36 * pli - 0.54 * elan - detente * (loin ? 0.6 : 0.24));
     }
     if (/^(patte-.*-bas|tibia-)/.test(nom)) return 0.7 * Math.max(0, Math.cos(f + 0.35)) * m + 0.44 * pli + (/arriere/.test(nom) ? -0.65 : 0.42) * detente;
     if (nom === 'buste') return 0.98 * Math.max(0, elan);

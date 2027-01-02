@@ -86,7 +86,7 @@ Quand les deux bandes restent au niveau le plus bas, le banc coupe les étages s
 Pour un combat sur plusieurs niveaux, il dégage les appuis et le chemin en conservant les cases empruntées.
 Pour contrôler une disparition dans le brouillard, revoir la scène dans la campagne.
 
-Changer de bandes pour éprouver les mêmes gestes sur d’autres silhouettes. Voici trois prises
+Changer de bandes pour éprouver les mêmes gestes sur d’autres silhouettes. Le deuxième camp accepte aussi les menaces de la carte, avec leur équipement de départ. Voici quatre prises
 reproductibles avec `npm run malepierre:bataille --`, à compléter par `--film` et `--rapproche`.
 
 | Geste à examiner | Groupe | Adversaires | Paramètres |
@@ -94,6 +94,7 @@ reproductibles avec `npm run malepierre:bataille --`, à compléter par `--film`
 | Sceau brisé et chute sur le pont | `soeurs-de-sigmar:matriarche-des-soeurs-de-sigmar,nonne-de-sigmar` | `culte-des-possedes:sorcier-du-chaos,possede` | `--rang 1 --graine 2` |
 | Fléchette et déplacement du squig | `bande-de-mordheim:arquebusier-de-rue,bretteur` | `peaux-vertes:chamane-orc-sauvage,squig` | `--rang 4 --graine 1` |
 | Comète, roulade et tir | `mercenaires-de-marienburg:duelliste-des-canaux,arquebusier-a-gages` | `repurgateurs:pretre-guerrier-de-sigmar,chien-de-chasse` | `--rang 3 --graine 5` |
+| Massue puis cornes parées | `bande-de-mordheim:bretteur,arquebusier-de-rue` | `gladiateurs-mutes:minotaure,gladiateur` | `--rang 2 --graine 2` |
 
 Retenir la graine d’une rencontre où le geste recherché se produit. Remplacer `--essais 3` par
 `--film dist/essai.webm` pour enregistrer ce combat sans son avec Chromium.
