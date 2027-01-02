@@ -2,13 +2,14 @@ import { entreeDePiste } from '../engine/journal';
 import { estUnHeros } from '../engine/relations';
 import type { Combatant, Destinee } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
-import { siegeDuHeros } from './sieges';
-import type { Jeu } from './etat';
+import { refusDeRattacherUnParticipant, siegeDuHeros } from './sieges';
+import type { Jeu, NetState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { idDeRosterDuMembre } from './persistance/roster';
 import {
   inscrireLeNouveauParticipant,
   participantDuSiege,
+  siegeDuParticipant,
   type IdParticipantDeCampagne,
 } from './participantsDeCampagne';
 
@@ -161,4 +162,20 @@ export function premierJeuDuGroupe(
     return premierJeu.heros;
   });
   return { ...etat, party };
+}
+
+/** Le réseau où le participant `id` s'assied au siège `siege` : il y retrouve les héros du groupe qu'il a joués (`joueurDe`),
+ *  hors de ceux que l'hôte a remis à un autre joueur. CRB 021 l.203 ; MyEdO/game#6355 */
+export function rattacherLeParticipant(
+  s: Pick<Jeu, 'net' | 'participantsDeCampagne' | 'party' | 'succession'>, id: IdParticipantDeCampagne, siege: number,
+): NetState {
+  const { net } = s;
+  if (net.mode !== 'hote' || refusDeRattacherUnParticipant(s, id, siege) || participantDuSiege(s, siege) === id) return net;
+  const participantParSiege = Object.fromEntries(Object.entries(net.participantParSiege).filter(([, participant]) => participant !== id));
+  const quittes = [0, siegeDuParticipant(net, id)];
+  const siens = s.party.filter((h) => joueurDe(s.succession, h.id) === id && quittes.includes(siegeDuHeros(net, h)));
+  return {
+    ...net, participantParSiege: { ...participantParSiege, [siege]: id },
+    ownership: { ...net.ownership, ...Object.fromEntries(siens.map((h) => [h.id, siege])) },
+  };
 }

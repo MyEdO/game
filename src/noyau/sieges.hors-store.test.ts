@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { initialNet, type EtatDeJeu, type NetState } from './etat';
 import {
   attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, emplacementsDuGroupe, fermerLeSiege, poserLeSiegeMJ, rangDAjout,
-  rattacherLeParticipant, refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
+  refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
   offreDuRoleDeMJ, siegesDeLaTable, siegesOfferts, worldSeat,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
@@ -23,6 +23,7 @@ import { inscrireLeNouveauParticipant, participantDuSiege } from './participants
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { etatInitialDuJeu } from './etatInitial';
+import { rattacherLeParticipant } from './succession';
 
 /** L'hôte d'une room à deux invités, aucun héros attribué. */
 const hoteADeuxInvites = (): NetState => ({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });
