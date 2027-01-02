@@ -33,7 +33,7 @@ export function devantLesLieux({ libre, stationnement, passe, arriveeLibre }: Ma
       }
     }
     if (porte || etal) return;
-    for (let k = 1, r = 0; (r = DE_M + DISPERSION_M * Math.sqrt(k)) <= AU_LARGE_M; k += 0.5) {
+    for (let k = 1, r: number; (r = DE_M + DISPERSION_M * Math.sqrt(k)) <= AU_LARGE_M; k += 0.5) {
       const a = angle + 2 * k * ANGLE_D_OR, point = { x: origine.x + Math.sin(a) * r, z: origine.z - Math.cos(a) * r };
       if (!libre(point.x, point.z) || pris.some((p) => distance(p, point) <= ECART_M) || !passe(origine, point)) continue;
       pris.push(point);
