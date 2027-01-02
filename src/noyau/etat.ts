@@ -1407,6 +1407,8 @@ export interface EtatDeJeu {
   /** Le dernier Marchandage fait à chaque établissement d'un lieu : son jour, et la variation de prix qu'il donne à l'achat et à
    *  la vente (`variationConsignee`). CRB 028 l.182 */
   marchandagesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Record<string, { jour: number; achat: number; vente: number }>>;
+  /** Ce que les parties de taverne du jour ont laissé à chaque habitué, en sous de cuivre, par lieu et profil (`bourseDeLAdversaire`). */
+  boursesDesHabitues: Record<string, { jour: number; sous: number }>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1526,6 +1528,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tresors: {},
     recherchesDuMilieu: {},
     marchandagesDesLieux: {},
+    boursesDesHabitues: {},
     etatsPosesDesLieux: {},
     jungle: {},
     worldMapOpen: false,

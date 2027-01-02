@@ -229,7 +229,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
       const bourseAvant = bourseBrass(h);
       opsAuxDes(h, r.ops, { auteurId: null, idNeuf: idsDeTest }, desDuTest);
       const marque =
-        h.wounds.current !== pvAvant || (h.conditions ?? []).length > 0 || bourseBrass(h) !== bourseAvant;
+        h.wounds.current !== pvAvant || h.conditions.length > 0 || bourseBrass(h) !== bourseAvant;
       expect(marque, r.label).toBe(r.ops.length > 0);
     }
     retablirLaPartie('mendier-amende-sous');
@@ -259,7 +259,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     applyOps(riche, gardes.ops, { auteurId: null, idNeuf: idsDeTest });
     expect(bourseBrass(riche), '100 − 30 d’amende').toBe(70);
     expect(gardes.ops.map((o) => o.op), 'la branche AMENDE exclut l’État de l’autre branche').toEqual(['money']);
-    expect(riche.conditions ?? []).toEqual([]);
+    expect(riche.conditions).toEqual([]);
 
     const pauvre = bourseNue(45, 5);
     applyOps(pauvre, gardes.ops, { auteurId: null, idNeuf: idsDeTest });

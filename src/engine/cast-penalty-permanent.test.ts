@@ -20,20 +20,20 @@ const banMutation = (skill?: 'langue' | 'focalisation' | 'priere'): Mutation => 
 
 describe('castPenalty passif — interdiction PERMANENTE (MDG 34 l.56)', () => {
   it('0 excédent : sans la capacité, rien n’est bloqué', () => {
-    const c = { mutations: [] } as unknown as Combatant;
+    const c = { conditions: [], skills: [], mutations: [] } as unknown as Combatant;
     expect(castBlockedBy(c, 'langue')).toBeNull();
     expect(castBlockedBy(c, 'focalisation')).toBeNull();
   });
 
   it('cas nominal : Langue (Magick) ET Focalisation bloquées, jamais purgées (aucun `rounds`/`untilTime`)', () => {
-    const c = { mutations: [banMutation('langue'), banMutation('focalisation')] } as unknown as Combatant;
+    const c = { conditions: [], skills: [], mutations: [banMutation('langue'), banMutation('focalisation')] } as unknown as Combatant;
     expect(castBlockedBy(c, 'langue')).toBe('Interdiction (test)');
     expect(castBlockedBy(c, 'focalisation')).toBe('Interdiction (test)');
     expect(castBlockedBy(c, 'priere')).toBeNull(); // seules Langue/Focalisation sont visées (MDG 34 l.56)
   });
 
   it('scope : ne touche PAS la Prière (portée du RAW = « Langue (Magick) et Focalisation » seules)', () => {
-    const c = { mutations: [banMutation('langue')] } as unknown as Combatant;
+    const c = { conditions: [], skills: [], mutations: [banMutation('langue')] } as unknown as Combatant;
     expect(castPenaltyMod(c, 'priere')).toBe(0);
     expect(castBlockedBy(c, 'priere')).toBeNull();
   });

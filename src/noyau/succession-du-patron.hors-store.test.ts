@@ -39,7 +39,7 @@ const patrons = (s: Pick<EtatDeJeu, 'party' | 'compagnies' | 'detenus'>) => MEMB
 describe('la succession d’un patron mort', () => {
   it('sous la déclaration, le meilleur Homme de main vivant succède, Inconscient compris, l’ordre départageant, à son siège ; une mort écrite en place suffit', () => {
     const banc = bande(SOCIABILITE);
-    banc.setState((s) => ecrireActeur(s, 'c', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'inconscient', value: 1 }] })));
+    banc.setState((s) => ecrireActeur(s, 'c', (h) => ({ ...h, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] })));
     tuerEnPlace(banc, ['e', 'a']);
     const s = banc.getState();
     expect(patrons(s)).toEqual(['c', undefined, 'c', 'c']);

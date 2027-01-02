@@ -57,7 +57,7 @@ function swim(h: Combatant, f: number): Combatant {
 
 /** Héros Inconscient, à `fate` Points de Destin : ne peut PAS nager → noyade DÉTERMINISTE (chemin sans jet dans `beginShipwreck`). */
 function knockedOut(h: Combatant, fate = 0): Combatant {
-  const c = { ...h, fate, conditions: [...(h.conditions ?? [])] };
+  const c = { ...h, fate, conditions: [...h.conditions] };
   poserLEtat(c as never, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
   return c;
 }

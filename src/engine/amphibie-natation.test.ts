@@ -10,7 +10,7 @@ import { skillDRBonus } from './drDuPorteur.testkit';
  */
 const mk = (traits: { id: string }[], ag: number): Combatant => (blessuresSurLeProfil({
   id: 'c', name: 'Bête', camp: 'ennemis',
-  characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 0, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+  conditions: [], characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 0, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   movement: 6, wounds: blessuresDeBase(20), weapons: [], skills: [], talents: [], traits,
 }) as unknown as Combatant);
 

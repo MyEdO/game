@@ -7,7 +7,7 @@ import { contrecoupsDuSort, coutDuPasDeSurincantation, focusSkillFor, lignesDuTe
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();
-const avec = (spec: string) => ({ skills: [{ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 }] }) as Combatant;
+const avec = (spec: string) => ({ conditions: [], skills: [{ id: 'focalisation', spec, characteristic: 'force-mentale', advances: 10 }] }) as unknown as Combatant;
 const DOMAINES = collectionDuCatalogue('domains', cat).filter((d) => d.dark || d.composant?.prixAuNi);
 const sort = (domaine: string) => collectionDuCatalogue('spells', cat).find((s) => s.famille === 'arcane' && s.domain?.id === domaine && !s.isRitual);
 

@@ -69,7 +69,7 @@ const cat = catalogueDeNavigation();
 
 const hull = (E: number): Combatant => (blessuresSurLeProfil({
   id: 'coque', name: 'Coque', camp: 'ennemis',
-  characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
+  conditions: [], characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   movement: 0, wounds: blessuresDeBase(50), weapons: [], skills: [], talents: [],
 }) as unknown as Combatant);
 
@@ -188,8 +188,8 @@ describe('Phares & clochers (MDG 64 l.29-47)', () => {
   it('bonus d’Orientation : phare = premier chiffre de Savoir (Océans) (MDG 64 l.31) ; clocher = +2 DR forfaitaires (MDG 64 l.47)', () => {
     const nav = {
       ...hull(30), id: 'nav',
-      characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 30, 'force-mentale': 0, sociabilite: 0 },
-      conditions: [], skills: [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 6 }],
+      conditions: [], characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 30, 'force-mentale': 0, sociabilite: 0 },
+      skills: [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 6 }],
     } as unknown as Combatant;
     expect(savoirOceansBonus(nav, cat)).toBe(3); // Int 30 + 6 avances = 36 → +3
     expect(lighthouseOrientationDR(nav, false, cat)).toBe(3);

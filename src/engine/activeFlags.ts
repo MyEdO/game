@@ -25,7 +25,7 @@ export function hasActiveFlag(c: { readonly activeEffects?: readonly ActiveEffec
 
 /** Les États de `c` qui agissent : aucun quand un effet les lui fait tous ignorer. Ce qu'un État donne, chiffre, blocage ou
  *  effet, se lit ici. TT 11 l.310 */
-export const etatsQuiAgissent = (c: Combatant): NonNullable<Combatant['conditions']> => (hasActiveFlag(c, 'sansEffetDEtat') ? [] : c.conditions ?? []);
+export const etatsQuiAgissent = (c: Combatant): NonNullable<Combatant['conditions']> => (hasActiveFlag(c, 'sansEffetDEtat') ? [] : c.conditions);
 
 /** Consomme UNE instance du drapeau (retire l'effet porteur) ; retourne son label, ou null. */
 export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null {

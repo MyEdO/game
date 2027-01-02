@@ -93,7 +93,7 @@ describe('mutateurs de loadout (purs)', () => {
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, hands: 1, ...p } as ItemInstance);
   const hero = (items: ItemInstance[]): Combatant =>
-    ({ id: 'h', label: 'H', camp: 'groupe', items, loadouts: [], activeLoadoutId: undefined } as unknown as Combatant);
+    ({ conditions: [], skills: [], id: 'h', label: 'H', camp: 'groupe', items, loadouts: [], activeLoadoutId: undefined } as unknown as Combatant);
 
   it('loadoutCreate ajoute un loadout vide et le rend actif', () => {
     const c = hero([w('e', 'Epee')]);
@@ -164,7 +164,7 @@ describe('isOffHandEligible (LDB 14 l.136 — main secondaire)', () => {
 
 describe('activeLoadout', () => {
   const base = (over: Partial<Combatant>): Combatant =>
-    ({ id: 'h', label: 'H', camp: 'groupe', items: [], ...over } as unknown as Combatant);
+    ({ conditions: [], skills: [], id: 'h', label: 'H', camp: 'groupe', items: [], ...over } as unknown as Combatant);
 
   it('aucun loadout → null (chemin legacy)', () => {
     expect(activeLoadout(base({}))).toBeNull();
@@ -275,7 +275,7 @@ describe('ensureDefaultLoadout', () => {
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, damage: { plusBF: true, flat: 4 }, ...p } as ItemInstance);
   const hero = (items: ItemInstance[]): Combatant =>
-    ({ id: 'h', label: 'H', camp: 'groupe', items } as unknown as Combatant);
+    ({ conditions: [], skills: [], id: 'h', label: 'H', camp: 'groupe', items } as unknown as Combatant);
 
   it('crée « Set I » = meilleure arme de mêlée en main, bouclier en secondaire', () => {
     const c = hero([
@@ -343,7 +343,7 @@ describe('ensureDefaultLoadout', () => {
 describe('items — recomputeLoadout / encombrement', () => {
   it('recomputeLoadout dérive armes ET armure actives des objets ÉQUIPÉS', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 }, conditions: [],
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       items: [
         item({ label: 'Hache', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true }),
         item({ label: 'Plastron', kind: 'armor', pa: 2, locs: ['corps'], equipped: true }),
@@ -357,29 +357,29 @@ describe('items — recomputeLoadout / encombrement', () => {
     expect(c.armour.tete).toBe(0); // l'armure NON équipée ne compte pas
   });
   it('recomputeLoadout propage la TEINTE d’un objet légendaire au Weapon actif (rendu recoloré)', () => {
-    const c = { items: [item({ uid: 'lame', label: 'Lame du Crépuscule', kind: 'melee', damage: { plusBF: true, flat: 5 }, equipped: true, teinte: 'aethyrique' })] } as unknown as Combatant;
+    const c = { conditions: [], skills: [], items: [item({ uid: 'lame', label: 'Lame du Crépuscule', kind: 'melee', damage: { plusBF: true, flat: 5 }, equipped: true, teinte: 'aethyrique' })] } as unknown as Combatant;
     recomputeLoadout(c, CAT);
     expect(c.weapons.find((w) => w.uid === 'lame')?.teinte).toBe('aethyrique');
     expect(c.weapons.find((w) => w.builtinId === 'mains-nues')?.teinte).toBeUndefined();
   });
   it("totalEncumbrance somme l'encombrement de tous les objets portés", () => {
-    const c = { items: [item({ enc: 2 }), item({ enc: 3 }), item({ enc: 0 })] } as unknown as Combatant;
+    const c = { skills: [], items: [item({ enc: 2 }), item({ enc: 3 }), item({ enc: 0 })] } as unknown as Combatant;
     expect(totalEncumbrance(c, CAT)).toBe(5);
   });
   it('totalEncumbrance : la monnaie personnelle (Bourse) ajoute 1 Enc / 200 PIÈCES (LDB 61 l.29) — le NOMBRE de pièces, pas leur valeur en sous', () => {
-    const bourse200 = { items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 200 } })] } as unknown as Combatant;
+    const bourse200 = { skills: [], items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 200 } })] } as unknown as Combatant;
     expect(totalEncumbrance(bourse200, CAT)).toBe(1);
-    const bourse199 = { items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 199 } })] } as unknown as Combatant;
+    const bourse199 = { skills: [], items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 199 } })] } as unknown as Combatant;
     expect(totalEncumbrance(bourse199, CAT)).toBe(0);
-    const bourse400 = { items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 400 } })] } as unknown as Combatant;
+    const bourse400 = { skills: [], items: [item({ enc: 0, money: { gold: 0, silver: 0, brass: 400 } })] } as unknown as Combatant;
     expect(totalEncumbrance(bourse400, CAT)).toBe(2);
     // mêlées de pièces réparties sur les 3 dénominations : le compte total de pièces prime, pas la valeur.
-    const mixed = { items: [item({ enc: 0, money: { gold: 100, silver: 150, brass: 150 } })] } as unknown as Combatant; // 400 pièces
+    const mixed = { skills: [], items: [item({ enc: 0, money: { gold: 100, silver: 150, brass: 150 } })] } as unknown as Combatant; // 400 pièces
     expect(totalEncumbrance(mixed, CAT)).toBe(2);
   });
   it('amputation de main : arme à deux mains exclue de la dotation ; Merveille PORTÉE la rétablit (LDB 18 l.261 / 73)', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }], prosthesis: [{ id: 'merveille-d-ingenierie', cancels: 'all' }] }],
       items: [item({ label: 'Espadon', kind: 'melee', damage: { plusBF: true, flat: 5 }, subType: 'deux-mains', equipped: true })],
     } as unknown as Combatant;
@@ -392,7 +392,7 @@ describe('items — recomputeLoadout / encombrement', () => {
 
   it('amputation de main : loadout Arc (2 mains) exclu → Mains nues ; loadout Arbalète de poing (1 main) utilisable', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] }],
       items: [
         item({ uid: 'arc', label: 'Arc long', kind: 'distance', subType: 'Arc', hands: 2, equipped: true }),
@@ -409,7 +409,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
   it('amputation de la main SECONDAIRE (brasG) : le bouclier (slot secondaire) tombe ; l’arme directrice reste (LDB 18)', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasG', ops: [{ op: 'maxWeaponHands', hands: 1 }] }],
       items: [
         item({ uid: 'ep', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true }),
@@ -424,7 +424,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
   it('amputation de la main DIRECTRICE (brasD) : arme directrice conservée (−20, adaptation) ; la 2e arme (slot secondaire) tombe', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] }],
       items: [
         item({ uid: 'ep', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true }),
@@ -439,7 +439,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
   it('amputation des DEUX mains : Mains nues seulement', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [
         { label: 'Main', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
         { label: 'Main', location: 'brasG', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
@@ -453,7 +453,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
   it('auto-prune : un slot pointant vers une arme DÉTRUITE (Incident de Tir / usure) est vidé', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       items: [item({ uid: 'ep', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true, destroyed: true })],
       loadouts: [{ id: 'l1', name: 'X', main: 'ep' }],
       activeLoadoutId: 'l1',
@@ -464,7 +464,7 @@ describe('items — recomputeLoadout / encombrement', () => {
   });
   it('Merveille d’ingénierie (cancels all) sur la main secondaire amputée : le bouclier reste utilisable (LDB 73)', () => {
     const c = {
-      characteristics: { force: 30, endurance: 30 },
+      conditions: [], skills: [], characteristics: { force: 30, endurance: 30 },
       traumas: [{ label: 'Main', location: 'brasG', ops: [{ op: 'maxWeaponHands', hands: 1 }], prosthesis: [{ id: 'merveille-d-ingenierie', cancels: 'all' }] }],
       items: [
         item({ uid: 'ep', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true }),
@@ -478,18 +478,18 @@ describe('items — recomputeLoadout / encombrement', () => {
     expect(c.weapons.map((w) => w.trappingId)).toContain('bouclier'); // prothèse « tout » → main rétablie, bouclier de nouveau tenu
   });
   it('prothèse PORTÉE = Enc 0 ; possédée mais non portée = son Enc (LDB 73)', () => {
-    const worn = { items: [item({ label: 'Fausse jambe', subType: 'protheses', enc: 2, equipped: true })] } as unknown as Combatant;
+    const worn = { skills: [], items: [item({ label: 'Fausse jambe', subType: 'protheses', enc: 2, equipped: true })] } as unknown as Combatant;
     expect(totalEncumbrance(worn, CAT)).toBe(0);
-    const carried = { items: [item({ label: 'Fausse jambe', subType: 'protheses', enc: 2, equipped: false })] } as unknown as Combatant;
+    const carried = { skills: [], items: [item({ label: 'Fausse jambe', subType: 'protheses', enc: 2, equipped: false })] } as unknown as Combatant;
     expect(totalEncumbrance(carried, CAT)).toBe(2);
   });
   it("maxEncumbrance = Bonus de Force + Bonus d'Endurance (LDB)", () => {
-    expect(maxEncumbrance({ characteristics: { force: 35, endurance: 42 } } as unknown as Combatant, CAT)).toBe(3 + 4);
+    expect(maxEncumbrance({ conditions: [], skills: [], characteristics: { force: 35, endurance: 42 } } as unknown as Combatant, CAT)).toBe(3 + 4);
   });
 
   it('totalEncumbrance : une armure ÉQUIPÉE (portée) compte −1 ; arme tenue et armure rangée non (LDB Enc. l.22)', () => {
     const c = {
-      items: [
+      skills: [], items: [
         item({ label: 'Armure de cuir', kind: 'armor', enc: 1, equipped: true }), // portée → 0
         item({ label: 'Cotte de mailles', kind: 'armor', enc: 2, equipped: true }), // portée → 1
         item({ label: 'Plastron rangé', kind: 'armor', enc: 2, equipped: false }), // rangé → 2
@@ -519,7 +519,7 @@ describe('isWearable — objet PORTABLE sur le corps (#640, LDB 61 l.21 / LDB 73
 });
 
 describe('totalEncumbrance — qualités d’artisanat (LDB 60 l.18/62)', () => {
-  const enc = (items: ItemInstance[]) => totalEncumbrance({ items } as unknown as Combatant, CAT);
+  const enc = (items: ItemInstance[]) => totalEncumbrance({ skills: [], items } as unknown as Combatant, CAT);
   it('Léger réduit l’Enc de 1 (plancher 0)', () => {
     expect(enc([item({ kind: 'misc', enc: 2, qualities: [{ id: 'leger' }] })])).toBe(1);
     expect(enc([item({ kind: 'misc', enc: 1, qualities: [{ id: 'leger' }] })])).toBe(0);
@@ -536,7 +536,7 @@ describe('totalEncumbrance — qualités d’artisanat (LDB 60 l.18/62)', () => 
 
 describe('Dégâts d’armure (LDB 63 l.19-21)', () => {
   const heroWith = (items: ItemInstance[]): Combatant =>
-    ({ characteristics: { force: 30, endurance: 30 }, conditions: [], items, armour: emptyArmour() }) as unknown as Combatant;
+    ({ conditions: [], skills: [], characteristics: { force: 30, endurance: 30 }, items, armour: emptyArmour() }) as unknown as Combatant;
 
   it('recomputeLoadout dérive la PA NETTE des dégâts de l’Emplacement (plancher 0)', () => {
     const c = heroWith([item({ kind: 'armor', pa: 3, locs: ['corps'], equipped: true, usure: { corps: 1 } })]);
@@ -562,12 +562,12 @@ describe('Dégâts d’armure (LDB 63 l.19-21)', () => {
     expect(c.armour.corps).toBe(2);
   });
   it('damageArmour (ennemi sans items : armure plate) : décrément direct', () => {
-    const enemy = { armour: { ...emptyArmour(), tete: 2 } } as unknown as Combatant;
+    const enemy = { skills: [], armour: { ...emptyArmour(), tete: 2 } } as unknown as Combatant;
     expect(damageArmour(enemy, 'tete', CAT)).toMatchObject({ genre: 'objet', objet: { armure: 'tete' }, valeur: -1, issue: 'usee' });
     expect(enemy.armour.tete).toBe(1);
   });
   it('damageArmour : pas d’armure utilisable → false', () => {
-    expect(damageArmour({ armour: emptyArmour() } as unknown as Combatant, 'corps', CAT)).toBeNull();
+    expect(damageArmour({ skills: [], armour: emptyArmour() } as unknown as Combatant, 'corps', CAT)).toBeNull();
   });
 });
 
@@ -634,7 +634,7 @@ describe('endommagerLEquipementPorte — toutes les Armures et Armes portées su
   it('statbloc sans objet : l’armure plate perd 1 PA à chaque Localisation qui en a ; les attaques naturelles sont épargnées', () => {
     const griffe = buildWeapon({ label: 'Griffes', natural: true, damage: { plusBF: true, flat: 3 }, uid: 'griffes' });
     const lame = buildWeapon({ label: 'Lame', damage: { plusBF: true, flat: 4 }, uid: 'lame' });
-    const c = { items: [], weapons: [griffe, lame], armour: { ...emptyArmour(), tete: 2, corps: 1 } } as unknown as Combatant;
+    const c = { skills: [], items: [], weapons: [griffe, lame], armour: { ...emptyArmour(), tete: 2, corps: 1 } } as unknown as Combatant;
     expect(issues(endommagerLEquipementPorte(c, CAT).faits)).toEqual([['lame', 'usee'], ['tete', 'usee'], ['corps', 'usee']]);
     expect(c.armour).toMatchObject({ tete: 1, corps: 0, brasG: 0 });
     expect(griffe.damageTaken).toBeUndefined();
@@ -764,7 +764,7 @@ describe('lacherLArme — idempotent sur les Mains nues', () => {
   it('tientUneArme([Mains nues]) est faux, et deux lâchers rendent [Mains nues]', () => {
     expect(tientUneArme([unarmedWeapon(undefined, CAT)])).toBe(false);
     const epee = { uid: 'sb-1', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-    const c = { id: 'e', camp: 'ennemis', items: [], weapons: [epee] } as unknown as Combatant;
+    const c = { id: 'e', camp: 'ennemis', items: [], conditions: [], skills: [], weapons: [epee] } as unknown as Combatant;
     lacherLArme(c, epee, CAT);
     lacherLArme(c, epee, CAT);
     expect(c.weapons.map((w) => w.label)).toEqual(['Mains nues']);
@@ -791,7 +791,7 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
 });
 
 describe('un contenant quitte le sac (LDB 64 l.5)', () => {
-  const garni = (): Combatant => ({ id: 'h', weapons: [], armour: emptyArmour(), items: [item({ uid: 'malle', enc: 4 }), item({ uid: 'corde', enc: 1, inside: 'malle' }), item({ uid: 'gourde', enc: 1 })] }) as unknown as Combatant;
+  const garni = (): Combatant => ({ id: 'h', conditions: [], skills: [], weapons: [], armour: emptyArmour(), items: [item({ uid: 'malle', enc: 4 }), item({ uid: 'corde', enc: 1, inside: 'malle' }), item({ uid: 'gourde', enc: 1 })] }) as unknown as Combatant;
 
   it('seul, son contenu reste, sorti et pesant', () => {
     const c = garni();
@@ -809,7 +809,7 @@ describe('un contenant quitte le sac (LDB 64 l.5)', () => {
 describe('Ithilmar : Encombrement 1 au moins hors du port (HEPG 09 l.74)', () => {
   it('le heaume en ithilmar compte 1 transporté, 0 porté', () => {
     const heaume = itemFromTrappingById('heaume-en-ithilmar', idsDeTest)!;
-    expect(totalEncumbrance({ items: [heaume] } as unknown as Combatant)).toBe(1);
-    expect(totalEncumbrance({ items: [{ ...heaume, equipped: true }] } as unknown as Combatant)).toBe(0);
+    expect(totalEncumbrance({ skills: [], items: [heaume] } as unknown as Combatant)).toBe(1);
+    expect(totalEncumbrance({ skills: [], items: [{ ...heaume, equipped: true }] } as unknown as Combatant)).toBe(0);
   });
 });

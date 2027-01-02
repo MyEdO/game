@@ -194,7 +194,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.74-76
 
   it('le Sort du catalogue : Souffle opposé au Bonus d’Endurance et au DR, PA ignorés, Poison (LDB 51 l.17)', () => {
     incanter(combat('groupe', [victime('t1', 'ennemis', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90), victime('hors', 'ennemis', 11)]), 'flot-de-corruption', relu('t1'), 4);
-    expect([perdues('t1'), (relu('t1').conditions ?? []).some((e) => e.id === 'empoisonne')]).toEqual([6 + 4 + 4 - 9, true]);
+    expect([perdues('t1'), relu('t1').conditions.some((e) => e.id === 'empoisonne')]).toEqual([6 + 4 + 4 - 9, true]);
   });
 
   it.each(['flot-de-test', 'flot-de-corruption'])('%s, Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', (id) => {

@@ -43,7 +43,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 3) });
     const r = applyExposureFailure(c, 3, d10(makeRNG(1)), 'chaleur', 0, cat, perteSansCritique(cat));
     expect(r.wounds).toBeGreaterThanOrEqual(1);
-    expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(false);
+    expect(c.conditions.some((x) => x.id === 'inconscient')).toBe(false);
   });
 
   it.each(['chaleur', 'froid'] as const)('%s, 3e échec : le BE se déduit du 1d10, au moins 1 Blessure (LDB 18 l.328, l.332)', (kind) => {
@@ -65,7 +65,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
     expect(r.log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation')).toEqual([
       { sorte: 'fait', fait: { genre: 'privation', cible: c.id, camp: 'groupe', besoin: 'froid', valeur: 1, aggrave: true }, nom: nomDe(c) },
     ]);
-    expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(true);
+    expect(c.conditions.some((x) => x.id === 'inconscient')).toBe(true);
   });
 });
 

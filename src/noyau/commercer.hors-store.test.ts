@@ -463,6 +463,24 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 480, c1: -480, c2: 0, or: 0 });
   });
 
+  it('un marchand de scène prend les prises que sa caisse paie, la trop chère sautée ; à sec, aucune (LDB 59 l.54)', () => {
+    const { B } = ouvrir();
+    donner('b1', objet(PRISE_CHERE, 'chere'), objet(PRISE, 'butin-2'));
+    g().ouvrirLaBoutique(ECHOPPE, B);
+    const cle = garanti(g().merchant, ECHOPPE, 'échoppe ouverte').entityId;
+    g().fenetreFermer('marchand');
+    const aLaCaisse = (sous: number) => banc.setState((s) => ({ merchantStocks: { ...s.merchantStocks, [cle]: { ...s.merchantStocks[cle], caisse: sous } } }));
+    const prises = () => acheteurDesPrises(g(), B, X)?.lots.map((l) => l.uid).sort();
+    aLaCaisse(1e6);
+    expect(prises()).toEqual(['butin', 'butin-2', 'chere']);
+    aLaCaisse(480);
+    expect(prises()).toEqual(['butin', 'butin-2']);
+    aLaCaisse(479);
+    expect(prises()).toHaveLength(1);
+    aLaCaisse(0);
+    expect(prises()).toBeUndefined();
+  });
+
   it('une acheteuse à contrepartie passe avant un marchand de scène qui la précède au lieu ; sans elle, le marchand de scène', () => {
     const { B, C } = ouvrir();
     const ETAL_DE_SCENE = etablissementDeTest('etal-de-scene');

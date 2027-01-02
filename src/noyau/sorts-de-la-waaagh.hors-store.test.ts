@@ -64,7 +64,7 @@ function apres(sort: (typeof SORTS)[number], { cible, autres, ...reste }: Ouvert
   return { ...monde, vues, lanceur: monde.acteur('lanceur'), visee: monde.acteur('cible') };
 }
 const pion = (id: string, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(60), ...champs });
-const aTerre = (c: Combatant) => (c.conditions ?? []).some((e) => e.id === 'a-terre');
+const aTerre = (c: Combatant) => c.conditions.some((e) => e.id === 'a-terre');
 poserLesSorts(...SORTS);
 
 describe('Une alliée envoûtée est menée par le siège du lanceur (TT 11 l.136)', () => {

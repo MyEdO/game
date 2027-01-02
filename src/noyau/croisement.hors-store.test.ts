@@ -286,7 +286,7 @@ describe('la bande rentrée d’une bataille (MyEdO/game#7875)', () => {
     const rapport = rapportDeLaRencontre(etat(o), 'defaite');
     const party = rapport.party.map((h) => ({ ...h, conditions: [{ id: 'brise', value: 2 }, { id: 'extenue', value: 1 }] as never }));
     expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], party })).issue).toBe('appliquee');
-    const siens = effectifDeLaCompagnie(etat(o), g).map((h) => (h.conditions ?? []).map((c) => c.id));
+    const siens = effectifDeLaCompagnie(etat(o), g).map((h) => h.conditions.map((c) => c.id));
     expect([siens.length, siens.flat().includes('brise' as never), siens.every((c) => c.includes('extenue' as never))]).toEqual([2, false, true]);
   }, 60_000);
 });

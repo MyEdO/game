@@ -49,7 +49,7 @@ import { meleeReachRank } from './engagement';
 
 /** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 104 l.52 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
-  (c.conditions ?? []).flatMap((x): [string, EffectSource[]][] => {
+  c.conditions.flatMap((x): [string, EffectSource[]][] => {
     const sorts = (x.pionsLies ?? []).flatMap((p) => (p.source?.lancer ? [p.source] : []));
     return sorts.length ? [[x.id, sorts]] : [];
   });
@@ -68,7 +68,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     armes: c.weapons.map(weaponIdentity),
     ...(c.items ? { objets: c.items } : {}),
-    conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
+    conditions: Object.fromEntries(c.conditions.map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25

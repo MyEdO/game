@@ -144,7 +144,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
   switch (champ) {
     case 'ambitions': return { quoi: champ, nom, ambitions: ambitionsDuPorteur(s, { heros: c.id }).filter((a) => !a.accomplie).map((a) => ({ sorte: a.sorte.id, titre: dataLabel(a.ambition.titre) })) };
     case 'sante': return {
-      quoi: champ, nom, blessures: c.wounds.current, max: c.wounds.max, etats: (c.conditions ?? []).map((e) => e.id), critiques: c.criticalWounds ?? 0, maladies: (c.diseases ?? []).map((m) => m.id),
+      quoi: champ, nom, blessures: c.wounds.current, max: c.wounds.max, etats: c.conditions.map((e) => e.id), critiques: c.criticalWounds ?? 0, maladies: (c.diseases ?? []).map((m) => m.id),
     };
     case 'attributPhysique': {
       const valeurs = caracteristiquesEffectives(c, cat);

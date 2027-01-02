@@ -193,7 +193,7 @@ export function pecheDuTirage(caster: Combatant, { severity, peche }: Pick<Pendi
   return severity === 'colere' ? peche ?? caster.sinPoints ?? 0 : 0;
 }
 
-export type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; toutesMajeures?: true; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean; sansRemede?: true; domaineDesImparfaites?: string }
+export type OptionsDeLImparfaite = { componentDowngrade?: boolean; toutesMajeures?: true; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean; sansRemede?: true; domaineDesImparfaites?: string }
   & Pick<PendingMiscastStep, 'dr' | 'grimoire' | 'inscription' | 'corruptionParTirage' | 'epargneDeCorruption' | 'composantJusqua' | 'sujets' | 'sortSubi' | 'peche'>;
 
 /** Ceux de `sujets` autres que `caster`. */

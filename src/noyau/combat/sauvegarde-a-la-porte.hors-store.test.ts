@@ -365,11 +365,11 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     const fort = { ...CHARS, 'capacite-de-combat': 90 };
     const faible = tableTotale(CHAR_KEYS, () => 1); // aucune défense possible : le contrat porte sur la CHAÎNE, pas sur le jet
     const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, characteristics: fort, size: 'enorme', weapons: [griffe] } as never);
-    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: faible, aiControlled: true } as never);
-    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: faible, aiControlled: true, traits: [demon] } as never);
-    const h3 = mk('groupe', 'h3', { pos: { x: 6, y: 5 }, characteristics: faible, aiControlled: true, traits: [demon] } as never);
-    const h4 = mk('groupe', 'h4', { pos: { x: 5, y: 4 }, characteristics: faible, aiControlled: true, traits: [demon] } as never);
+    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, conditions: [], characteristics: fort, size: 'enorme', weapons: [griffe] } as never);
+    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, conditions: [], characteristics: faible, aiControlled: true } as never);
+    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, conditions: [], characteristics: faible, aiControlled: true, traits: [demon] } as never);
+    const h3 = mk('groupe', 'h3', { pos: { x: 6, y: 5 }, conditions: [], characteristics: faible, aiControlled: true, traits: [demon] } as never);
+    const h4 = mk('groupe', 'h4', { pos: { x: 5, y: 4 }, conditions: [], characteristics: faible, aiControlled: true, traits: [demon] } as never);
     setBattle([ogre, h1, h2, h3, h4]);
     seedBattleRng(4); // graine où les deux enchaînements TOUCHENT (le contrat porte sur la chaîne, pas sur le jet)
     // Le balayage part de la touche sur h1 (`res.cleave`, LDB 85 l.362) : h2 puis h3 enchaînent.
@@ -402,9 +402,9 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
   it('ATTAQUE GRATUITE : l’Action n’est pas consommée quand la cible a une sauvegarde', () => {
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     // Frappeur sûr de sa touche / démon sans défense : le contrat porte sur l'Action, pas sur le jet.
-    const frappeur = mk('neutre', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
+    const frappeur = mk('neutre', 'frappeur', { pos: { x: 0, y: 0 }, conditions: [], weapons: [epee], characteristics: { ...CHARS, 'capacite-de-combat': 90 } } as never);
     const nul = tableTotale(CHAR_KEYS, () => 1);
-    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul, traits: [{ id: 'demoniaque', value: 8 }] } as never);
+    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul, traits: [{ id: 'demoniaque', value: 8 }] } as never);
     setBattle([frappeur, demon]);
     const { vu, unsub } = suitLAction(demon.id);
     try {
@@ -497,12 +497,12 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
   it('BALAYAGE : un maillon qui part en DÉVIATION (sans sauvegarde) ne casse ni ne rejoue la chaîne', () => {
     const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     const demon = { id: 'demoniaque', value: 8 };
-    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
-    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), aiControlled: true } as never);
-    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true, traits: [demon] } as never);
+    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, conditions: [], characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
+    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, conditions: [], characteristics: nul(), aiControlled: true } as never);
+    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, conditions: [], characteristics: nul(), aiControlled: true, traits: [demon] } as never);
     // h3 n'a AUCUNE sauvegarde : son maillon suspend par la DÉVIATION (1 PB → dépassement, armure déviable).
-    const h3 = mk('groupe', 'h3', blessuresSurLeProfil({ pos: { x: 6, y: 5 }, characteristics: nul(), aiControlled: true, wounds: blessuresDeBase(30, 1), armour: blindee }) as never);
-    const h4 = mk('groupe', 'h4', { pos: { x: 5, y: 4 }, characteristics: nul(), aiControlled: true, traits: [demon] } as never);
+    const h3 = mk('groupe', 'h3', blessuresSurLeProfil({ conditions: [], skills: [], pos: { x: 6, y: 5 }, characteristics: nul(), aiControlled: true, wounds: blessuresDeBase(30, 1), armour: blindee }) as never);
+    const h4 = mk('groupe', 'h4', { pos: { x: 5, y: 4 }, conditions: [], characteristics: nul(), aiControlled: true, traits: [demon] } as never);
     // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée de la chaîne.
     const temoin = mk('groupe', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([ogre, h1, h2, h3, h4, temoin]);
@@ -541,8 +541,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   it('(i) FRAPPE MORTELLE : l’enchaînement n’est armé qu’APRÈS le dé — il doit VOIR la mort', () => {
     reglerLaPartie('combat-frappe-mortelle', true);
     const heros = mk('groupe', 'hardi', { pos: { x: 0, y: 0 }, weapons: [epee] } as never);
-    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque } as never);
-    const sbire = mk('ennemis', 'sbire', { pos: { x: 2, y: 0 }, characteristics: nul() } as never);
+    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul(), traits: demoniaque } as never);
+    const sbire = mk('ennemis', 'sbire', { pos: { x: 2, y: 0 }, conditions: [], characteristics: nul() } as never);
     setBattle([heros, demon, sbire]);
     mettreLeMJ(banc);
     // Un coup qui TUE (40 PB perdus sur 30) : la Frappe Mortelle (LDB 14 l.9) n'enchaîne qu'en tuant.
@@ -560,7 +560,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     // Attaque caudale (LDB 85 l.47) : la manœuvre POSE À Terre sur une cible plus petite, en DONNÉE.
     const monte = (): { heros: Combatant; demon: Combatant } => {
       const heros = mk('groupe', 'colosse', { pos: { x: 0, y: 0 }, weapons: [epee], size: 'enorme', traits: [{ id: 'attaque-caudale', value: 9 }] } as never);
-      const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), size: 'moyenne', traits: demoniaque } as never);
+      const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul(), size: 'moyenne', traits: demoniaque } as never);
       setBattle([heros, demon]);
       mettreLeMJ(banc);
       banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: demon.id, location: 'corps', freeManeuverId: 'caudale', result: touche() } as never) });
@@ -585,7 +585,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
 
   it('(iii) MANIEMENT DE DEUX ARMES : la 2ᵉ frappe s’ouvre à la reprise, avec la valeur du Critique', () => {
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
+    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
     setBattle([heros, demon]);
     mettreLeMJ(banc);
     const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
@@ -609,7 +609,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
 
   it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.763-769 ; #1595 C7)', () => {
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
+    const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ conditions: [], skills: [], pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
     mettreLeMJ(banc);
@@ -631,7 +631,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
+    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ conditions: [], skills: [], pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
     setBattle([heros, cible, voisin]);
     const premiere = {
@@ -671,9 +671,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   }
 
   it('(iv) à la validation de la défense, le maillon de balayage PARQUÉ reprend après le dé, sans balayage neuf', () => {
-    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
-    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), traits: [{ id: 'protection', value: 6 }] } as never);
-    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
+    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, conditions: [], characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
+    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, conditions: [], characteristics: nul(), traits: [{ id: 'protection', value: 6 }] } as never);
+    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, conditions: [], characteristics: nul(), aiControlled: true } as never);
     setBattle([ogre, h1, h2]);
     seedBattleRng(4);
     banc.setState(defensePosee({ attackerId: ogre.id, defenderId: h1.id, weapon: griffe, location: null, atk: ATTAQUE_REUSSIE, mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE, enchainement: { mode: 'chaine', hitIds: [h1.id], n: 0, bcc: 2, fm: false } } } }, PARADE_RATEE));
@@ -691,9 +691,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     // main directrice pose `res.cleave` (plus grand, LDB 85 l.362). C'est le SITE D'ORIGINE qui tranche :
     // la validation de l'attaque n'a jamais balayé sur cette branche — la queue partagée ne doit pas le faire à sa place.
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
-    const e1 = mk('ennemis', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
+    const e1 = mk('ennemis', 'e1', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul() } as never);
     // De sa Taille : le Piétinement gratuit du tour ne l'atteint pas (LDB 85 l.387).
-    const e2 = mk('ennemis', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul(), size: 'enorme' } as never);
+    const e2 = mk('ennemis', 'e2', { pos: { x: 0, y: 1 }, conditions: [], characteristics: nul(), size: 'enorme' } as never);
     // L'œil du groupe (`regardsDuGroupe`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
     const temoin = mk('groupe', 'temoin', { pos: { x: 15, y: 5 } });
     setBattle([heros, e1, e2, temoin]);
@@ -714,11 +714,11 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     // enchaînement compris.
     const monte = (voisine: boolean): { ogre: Combatant; h1: Combatant; h2: Combatant } => {
       const ogre = mk('ennemis', 'ogre', {
-        pos: { x: 5, y: 5 }, size: 'enorme', characteristics: { ...CHARS, 'capacite-de-combat': 90 },
+        pos: { x: 5, y: 5 }, size: 'enorme', conditions: [], characteristics: { ...CHARS, 'capacite-de-combat': 90 },
         weapons: [griffe], advantage: elanFixe(3), traits: [{ id: 'attaque-caudale', value: 9 }], pendingFreeAttacks: ['caudale'],
       } as never);
-      const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), aiControlled: true } as never);
-      const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
+      const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, conditions: [], characteristics: nul(), aiControlled: true } as never);
+      const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, conditions: [], characteristics: nul(), aiControlled: true } as never);
       setBattle(voisine ? [ogre, h1, h2] : [ogre, h1]);
       seedBattleRng(4);
       aiCreatureFreeAttacks(banc.getState, ogre);
@@ -739,9 +739,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   });
 
   it('(vii) La MALADRESSE du défenseur est due même sur un maillon de balayage repris (LDB 14 l.19)', () => {
-    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
-    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, characteristics: nul(), weapons: [epee], traits: [{ id: 'protection', value: 6 }] } as never);
-    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, characteristics: nul(), aiControlled: true } as never);
+    const ogre = mk('ennemis', 'ogre', { pos: { x: 5, y: 5 }, conditions: [], characteristics: { ...CHARS, 'capacite-de-combat': 90 }, size: 'enorme', weapons: [griffe] } as never);
+    const h1 = mk('groupe', 'h1', { pos: { x: 5, y: 6 }, conditions: [], characteristics: nul(), weapons: [epee], traits: [{ id: 'protection', value: 6 }] } as never);
+    const h2 = mk('groupe', 'h2', { pos: { x: 4, y: 5 }, conditions: [], characteristics: nul(), aiControlled: true } as never);
     setBattle([ogre, h1, h2]);
     seedBattleRng(4);
     // Parade RATÉE sur un DOUBLE (66) : « tout Test de combat qui est un échec et dont le résultat du jet
@@ -763,8 +763,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   // restitution (LDB 85 l.43) traverse l'étape de sauvegarde.
   const maillonSurDemon = (): Combatant => {
     const heros = mk('groupe', 'furieux', { pos: { x: 0, y: 0 }, weapons: [epee], psychState: [{ type: 'frenesie' }] } as never);
-    const e1 = mk('ennemis', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
-    const demon = mk('ennemis', 'demon', { pos: { x: 0, y: 1 }, characteristics: nul(), traits: demoniaque } as never);
+    const e1 = mk('ennemis', 'e1', { pos: { x: 1, y: 0 }, conditions: [], characteristics: nul() } as never);
+    const demon = mk('ennemis', 'demon', { pos: { x: 0, y: 1 }, conditions: [], characteristics: nul(), traits: demoniaque } as never);
     setBattle([heros, e1, demon]);
     banc.setState({ pendingCleave: null, pendingDualStrike: null });
     banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: e1.id, location: 'corps', result: { ...touche(), cleave: true } } as never) });
@@ -813,7 +813,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     const tireur = mk('groupe', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arcTireur], talents: [{ talentId: 'tir-rapide', times: 1 }] } as never);
     // Indice 10 : la sauvegarde ne passe qu'à 10 — le dé, POSÉ D'OFFICE (aucun siège ne tient le démon
     // pendant la pause de début de Round), rate, et la reprise applique le coup.
-    const demon = mk('ennemis', 'demon', { pos: { x: 3, y: 0 }, characteristics: nul(), traits: [{ id: 'protection', value: 10 }] } as never);
+    const demon = mk('ennemis', 'demon', { pos: { x: 3, y: 0 }, conditions: [], characteristics: nul(), traits: [{ id: 'protection', value: 10 }] } as never);
     setBattle([tireur, demon]);
     seedBattleRng(2);
     // Pause de début de Round : le tireur n'est PAS actif (l'interruption est hors de l'ordre, LDB 11 l.97-103).

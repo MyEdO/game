@@ -133,7 +133,6 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     ...(opts?.corruptionParTirage ? { corruptionParTirage: opts.corruptionParTirage } : {}),
     ...(opts?.epargneDeCorruption ? { epargneDeCorruption: opts.epargneDeCorruption } : {}),
     ...(sujets ? { sujets } : {}),
-    ...(opts?.suppressReveal ? { suppressReveal: true } : {}),
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
     ...(opts?.peche !== undefined ? { peche: opts.peche } : {}),
@@ -246,9 +245,8 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // Le jet de CETTE étape ; ceux des étapes de relance ont été comptés par l'applier. LDB 49 l.5
   absorber(corruptionDuTirage(get, set, caster, ctx));
   // « Un jet = une modale » : le héros voit la conséquence (Colère/Imparfaite) INLINE dans la séquence
-  // partagée (étape d'affichage). `suppressReveal` est un paramètre d'appel qu'AUCUN appelant ne pose
-  // aujourd'hui (Focalisation interrompue comprise) — cf. #942, ticket de suite.
-  const affichee = agitEnHeros(get(), caster) && !ctx.suppressReveal;
+  // partagée (étape d'affichage).
+  const affichee = agitEnHeros(get(), caster);
   if (affichee) {
     const colere = severity === 'colere';
     const title = tr(severity === 'mineure' || severity === 'majeure' ? 'step.incantationImparfaite' : LIBELLE_DE_GRAVITE[severity]);
@@ -257,7 +255,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     // FOLD : l'Imparfaite/Colère est une ÉTAPE de la cascade d'incantation ACTIVE (parité avec le
     // Critique d'attaque, appendu via pushReveal) — plus une cascade SÉPARÉE. L'append vise la
     // cascade `purpose:'combat'` en cours (jet d'incantation), ou démarre « Conséquences » si aucune
-    // (Focalisation interrompue suppressReveal / contextes hors-cast) — la MÊME séquence que l'étape
+    // (contextes hors-cast) — la MÊME séquence que l'étape
     // à table qu'elle dénoue et que le Test imbriqué qui la suit. Le mint de révélation
     // (`revealToStep`) monte l'étape ; l'en-tête de la RANGÉE est plus court que le titre de la
     // charge, et son icône dit la sévérité — d'où les deux surcharges.

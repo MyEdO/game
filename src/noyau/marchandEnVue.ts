@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { coursDuProchain } from './coursDesBiens';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
-import type { Money } from '../engine/money';
+import { fromBrass, type Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items/arme';
 import { modeleSu } from '../engine/items/connaissance';
 import { itemLabel } from '../engine/items/don';
@@ -66,13 +66,13 @@ export interface PossessionAVendre { uid: string; objet: string | null; nom: str
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
 
-/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente. */
+/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente, ce que tient sa caisse (`null` : sans limite). */
 export interface MarchandEnVue {
   marchand: string;
   bourse: Money;
   etal: FamilleEnVue[];
   panier: { lignes: LigneDuPanierEnVue[]; total: Money; payer: GesteFermable };
-  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; vendre: GesteFermable };
+  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; caisse: Money | null; vendre: GesteFermable };
 }
 
 /** Le choix `axe` de l'échoppe à la valeur `valeur`. */
@@ -193,6 +193,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       })),
       cours: coursDuProchain(s, m, resolveTrapping),
       total: vente.total,
+      caisse: m.caisse === undefined ? null : fromBrass(m.caisse),
       vendre: { geste: choix('vendre', true), refus: vente.refus },
     },
   };

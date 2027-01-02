@@ -30,7 +30,7 @@ import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresDeBase } from './combattantDeTest.testkit';
 
-const C = (o: Partial<Combatant>): Combatant => o as unknown as Combatant;
+const C = (o: Partial<Combatant>): Combatant => ({ conditions: [], skills: [], ...o }) as unknown as Combatant;
 
 /** Observateur nu : ni Taille effrayante, ni Indice de statbloc — seuls ses Traits psy parlent. */
 const obs = (o: Partial<Combatant>): Combatant => C({ id: 'obs', camp: 'groupe', size: 'moyenne', ...o });

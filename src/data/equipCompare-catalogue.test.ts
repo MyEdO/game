@@ -9,7 +9,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 
 const hero = (p: { weapons?: Partial<Weapon>[]; items?: Partial<ItemInstance>[] }): Combatant =>
-  ({ id: 'h', name: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] } as unknown as Combatant);
+  ({ id: 'h', name: 'H', conditions: [], skills: [], weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] } as unknown as Combatant);
 const it_ = (p: Partial<ItemInstance>): ItemInstance =>
   ({ uid: p.uid ?? 'n', label: 'X', kind: 'melee', qualities: [], enc: 0, equipped: false, ...p } as ItemInstance);
 

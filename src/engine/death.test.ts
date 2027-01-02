@@ -209,7 +209,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
 describe("OBJET INERTE (affût d'artillerie) — ni À Terre ni Inconscient à 0 PB", () => {
   const engin = (over: Partial<Combatant> = {}): Combatant =>
     mk(blessuresSurLeProfil({ inert: true, bodyShape: 'engin', wounds: blessuresDeBase(0),
-      characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, ...over }) as unknown as Partial<Combatant>);
+      conditions: [], skills: [], characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, ...over }) as unknown as Partial<Combatant>);
   it("inert allié (camp: 'groupe') à 0 PB : applyZeroWounds ne pose PAS À Terre", () => {
     const e = engin({ camp: 'groupe' });
     applyZeroWounds(e, null, []);

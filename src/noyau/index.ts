@@ -1027,6 +1027,7 @@ export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue,
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
+export { refusDeLaCaisse } from './caisseDuMarchand';
 export { coutDeReparation, estUneRarete, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses, type MotifDePartage } from './bourseFlow';

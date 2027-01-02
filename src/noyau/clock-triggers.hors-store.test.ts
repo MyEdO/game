@@ -82,7 +82,7 @@ const desespere = (): Combatant => {
   return h;
 };
 
-const extenue = (c: Combatant): number => (c.conditions ?? []).find((x) => x.id === 'extenue')?.value ?? 0;
+const extenue = (c: Combatant): number => c.conditions.find((x) => x.id === 'extenue')?.value ?? 0;
 // TÉMOIN sans le Trait : l'entretien a d'autres pourvoyeurs d'Exténué (privation de sommeil #340) —
 // seul l'ÉCART entre le désespéré et le témoin mesure l'émission `onWake`.
 const ecart = (): number => extenue(get().party[0]) - extenue(get().party[1]);

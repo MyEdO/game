@@ -68,6 +68,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, regle, type Catalogue } from '.
 import type { Jeu } from './etat';
 import type { IdDEntiteDeScene, IdDeHeros, IdDeJeuDeTaverne, IdDeProfilStandard } from './designations';
 import { bourseOf } from '../engine/bourse';
+import { bourseDeLAdversaire, mouvoirLaBourseAdverse, type BourseAdverse } from './bourseDeLAdversaire';
 import {
   monoStep,
   bandStep,
@@ -310,6 +311,8 @@ export interface TavernPayload {
   opponentName: PlayerText;
   opponentId?: string;
   stakeBrass: number;
+  /** Ce que le vis-à-vis a sur lui à l'ouverture, sans objet d'un héros ni d'un jeu d'équipe. */
+  bourseAdverse?: BourseAdverse;
   /** Scores de la manche close et, à DR égal, ce que le départage a lu de chaque camp (lus par le dénouement d'une
    *  partie à manche unique). */
   last?: { dr: Record<CampDeTaverne, number>; departage?: { mien: number; sien: number } };
@@ -431,15 +434,18 @@ export function tavernParams(jeu: TavernGame, joueurs = 0): SequenceParams {
  * NOMBRE de joueurs est une grandeur de TABLE (la source décrit un cercle sans en fixer l'effectif) :
  * il est fourni par l'appelant, éditable à la modale, jamais figé au code.
  */
-function potSeats(challenger: Combatant, opponentHero: Combatant | undefined, opponentName: PlayerText, joueurs: number): TavernSeat[] {
+function potSeats(challenger: Combatant, opponentHero: Combatant | undefined, opponentName: PlayerText, joueurs: number, bourse: number | undefined): TavernSeat[] {
   const seats: TavernSeat[] = [{ id: challenger.id, label: nomDe(challenger), hero: true }];
   if (opponentHero) seats.push({ id: opponentHero.id, label: nomDe(opponentHero), hero: true });
-  else seats.push({ id: 'habitue-1', label: opponentName, hero: false });
+  else seats.push({ id: VIS_A_VIS, label: opponentName, hero: false, ...(bourse === undefined ? {} : { bourse }) });
   for (let i = seats.length; i < Math.max(2, joueurs); i++) {
     seats.push({ id: `habitue-${i}`, label: t('tavern.potHabitue', { rang: i }), hero: false });
   }
   return seats;
 }
+
+/** Le siège du vis-à-vis qui n'est pas un héros. */
+const VIS_A_VIS = 'habitue-1';
 
 /** La plus petite mise d'une partie : un sou au jeu dont la mise fait la règle (le pot, l'égalité qui se remise), sinon
  *  aucune. NADJ 55 l.7, NADJ 68 l.7 ; TAV 24 l.7 */
@@ -451,9 +457,15 @@ export interface ReglageDePartie {
   gameId: IdDeJeuDeTaverne; opponent: TavernOpponent; stakeBrass?: number; allyProfil?: IdDeProfilStandard; tablePlayers?: number;
 }
 
-/** Partie prête à jouer : ses acteurs résolus et sa mise plafonnée à la bourse des héros qui la jouent. */
+/** La bourse du vis-à-vis `opp` de fiche `fiche` (`bourseDeLAdversaire`), qui tient la mise que propose la salle ou le PNJ. */
+function bourseDuVisAVis(s: Jeu, opp: TavernOpponent, fiche: Combatant, cat: Catalogue): BourseAdverse | undefined {
+  const offerte = opp.nature === 'pnj' ? s.scene?.entities.find((e) => e.id === opp.id)?.tavernGame?.stakeBrass : undefined;
+  return bourseDeLAdversaire(s, fiche, opp.nature === 'profil' ? opp.id : undefined, offerte ?? s.tavernGames?.jeu?.stakeBrass ?? 0, cat);
+}
+
+/** Partie prête à jouer : ses acteurs résolus, la bourse du vis-à-vis qui n'est pas un héros, et sa mise plafonnée à la bourse de chacun. */
 interface PartiePrete {
-  game: TavernGame; challenger: Combatant; opponentActor: Combatant; allie: Combatant | undefined; stakeBrass: number;
+  game: TavernGame; challenger: Combatant; opponentActor: Combatant; allie: Combatant | undefined; stakeBrass: number; bourseAdverse: BourseAdverse | undefined;
 }
 
 /** Pourquoi le vis-à-vis de nature `nature` n'est pas offert pour `gameId` au challenger : un jeu d'ÉQUIPE
@@ -499,11 +511,12 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (opts.allyProfil !== undefined && !allie) return { refus: { motif: 'coequipierSansProfil', jeu: { id: game.id }, profil: { id: opts.allyProfil } } };
   // TAV 24 l.7 ; « on ne mise que ce qu'on a » (arbitrage en tête du bloc AL-ZAHR).
   const miseurs = [challenger, ...(opp.nature === 'heros' ? [opponentActor] : [])];
-  const stakeBrass = Math.min(Math.max(0, Math.floor(opts.stakeBrass ?? 0)), ...miseurs.map((h) => toBrass(bourseOf(h))));
-  if (stakeBrass < miseMinimale(game)) {
-    return { refus: { motif: 'potSansMise', qui: nomDe(miseurs.find((h) => toBrass(bourseOf(h)) <= 0) ?? challenger) } };
-  }
-  return { game, challenger, opponentActor, allie, stakeBrass };
+  const bourseAdverse = opp.nature === 'heros' || game.team ? undefined : bourseDuVisAVis(s, opp, opponentActor, cat);
+  const voulue = Math.max(0, Math.floor(opts.stakeBrass ?? 0));
+  const aSec = miseurs.find((h) => toBrass(bourseOf(h)) <= 0) ?? (bourseAdverse && bourseAdverse.sous <= 0 ? opponentActor : undefined);
+  const stakeBrass = Math.min(voulue, ...miseurs.map((h) => toBrass(bourseOf(h))), bourseAdverse?.sous ?? voulue);
+  if (stakeBrass < miseMinimale(game) || (voulue > 0 && aSec === opponentActor && bourseAdverse)) return { refus: { motif: 'potSansMise', qui: nomDe(aSec ?? challenger) } };
+  return { game, challenger, opponentActor, allie, stakeBrass, bourseAdverse };
 }
 
 /** Pourquoi la partie réglée par `opts`, que défie `heroId`, ne s'ouvre pas, ou `null` — verdict UNIQUE de `jouerALaTaverne`
@@ -523,14 +536,14 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
   const cat = s.catalogue;
   const p = preparerLaPartie(s, heroId, opts, cat);
   if ('refus' in p) { refuserGeste(get, set, p.refus); return; }
-  const { game, challenger, opponentActor, allie, stakeBrass } = p;
+  const { game, challenger, opponentActor, allie, stakeBrass, bourseAdverse } = p;
   const opp = opts.opponent;
   const opponentValue = tavernGameValue(opponentActor, game, cat);
   const opponentName = nomDe(opponentActor);
   // L'habitué n'a aucun banc (`tavernActor`) : ses lectures passent par `opponentValue`.
   const opponentId = opp.nature === 'profil' ? undefined : opponentActor.id;
 
-  const seats = miseMinimale(game) ? potSeats(challenger, opp.nature === 'heros' ? opponentActor : undefined, opponentName, game.pot ? opts.tablePlayers ?? 2 : 2) : [];
+  const seats = miseMinimale(game) ? potSeats(challenger, opp.nature === 'heros' ? opponentActor : undefined, opponentName, game.pot ? opts.tablePlayers ?? 2 : 2, bourseAdverse?.sous) : [];
   // LES SIÈGES À FICHE : le challenger, son vis-à-vis, et les héros d'un jeu d'équipe.
   const specials = Object.fromEntries(
     [challenger, opponentActor, ...(game.team ? equipiers(get) : [])]
@@ -543,7 +556,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     parametres: tavernParams(game, seats.length),
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
-      ...(opponentId ? { opponentId } : {}), stakeBrass,
+      ...(opponentId ? { opponentId } : {}), stakeBrass, ...(bourseAdverse ? { bourseAdverse } : {}),
       ...(game.combined && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game, cat) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
@@ -1260,6 +1273,8 @@ export interface TavernSeat {
   id: string;
   label: PlayerText;
   hero: boolean;
+  /** Ce qu'a sur lui le vis-à-vis à l'ouverture ; absent des figurants qui complètent la table, et sans limite. */
+  bourse?: number;
 }
 
 /** Id de la table des plages d'un jeu de MISE — une par entrée qui en déclare : le catalogue est
@@ -1298,9 +1313,9 @@ function potDecl(game: TavernGame): CascadeTableDecl {
 }
 
 /** Ce qui RESTE à un joueur : sa bourse, corrigée des mouvements déjà engagés dans la partie (les
- *  bourses ne bougent qu'au dénouement). Un habitué joue la sienne, hors partie. */
+ *  bourses ne bougent qu'au dénouement). Un figurant joue la sienne, hors partie. */
 function potSolvable(get: Get, net: Record<string, number>, seat: TavernSeat, montant: number): boolean {
-  if (!seat.hero) return true;
+  if (!seat.hero) return seat.bourse === undefined || seat.bourse + (net[seat.id] ?? 0) >= montant;
   const hero = actorIn(get(), seat.id);
   return !!hero && toBrass(bourseOf(hero)) + (net[seat.id] ?? 0) >= montant;
 }
@@ -1405,9 +1420,9 @@ function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: stri
   return false;
 }
 
-/** Mouvement d'argent d'un joueur (signé, sous) — seuls les héros ont une bourse à mouvoir. */
+/** Mouvement d'argent d'un joueur (signé, sous) — seuls les héros et le vis-à-vis ont une bourse à mouvoir. */
 function potMouvement(net: Record<string, number>, seat: TavernSeat, delta: number): Record<string, number> {
-  return seat.hero ? { ...net, [seat.id]: (net[seat.id] ?? 0) + delta } : net;
+  return seat.hero || seat.bourse !== undefined ? { ...net, [seat.id]: (net[seat.id] ?? 0) + delta } : net;
 }
 
 /** Le prochain joueur ENCORE EN JEU, dans l'ordre du tour (« dans le sens des aiguilles d'une
@@ -2587,7 +2602,7 @@ function tavernNetBrass(get: Get, p: TavernPayload, winner: TavernGameResult['wi
   if (winner === 'egalite') return {};
   const gain = winner === 'joueur' ? miseEngagee(p) : -miseEngagee(p);
   const heros = p.opponentId && actorIn(get(), p.opponentId) ? p.opponentId : undefined;
-  return { [p.challengerId]: gain, ...(heros ? { [heros]: -gain } : {}) };
+  return { [p.challengerId]: gain, ...(heros ? { [heros]: -gain } : {}), ...(p.bourseAdverse ? { [VIS_A_VIS]: -gain } : {}) };
 }
 
 /**
@@ -2611,7 +2626,9 @@ function finalizeTavernGame(
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
   if (gagne) remettreLeDon(get, set, { type: 'giveTrapping', objet: lot }, challenger.id, source.libelle);
-  for (const [heroId, montant] of Object.entries(fin.verse)) {
+  const { [VIS_A_VIS]: adverse, ...desHeros } = fin.verse;
+  if (adverse && p.bourseAdverse) mouvoirLaBourseAdverse(get, set, p.bourseAdverse, adverse);
+  for (const [heroId, montant] of Object.entries(desHeros)) {
     if (montant > 0) creditBourse(get, set, heroId, fromBrass(montant));
     else if (montant >= 0 || !payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' })) continue;
     get().ecrireAuJournal(faitsDuMouvement(get(), { [heroId]: fromBrass(Math.abs(montant)) }, montant > 0 ? 1 : -1, source));
@@ -2633,6 +2650,12 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
     return fiche ? [{ id, nom: nomDe(fiche) }] : [];
   });
   const heros = s.party.filter((h) => !h.dead && !h.outOfRencontre);
+  /** Ce que peut miser chaque vis-à-vis que tient une bourse, en sous de cuivre, par id. */
+  const plafonds = new Map(([...offres.map((o) => ({ nature: 'pnj' as const, id: o.id })), ...profils.map((p) => ({ nature: 'profil' as const, id: p.id }))]).flatMap((opp) => {
+    const fiche = opp.nature === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s)) : pnjAuProfil(opp.id, HABITUE, cat);
+    const sous = fiche && bourseDuVisAVis(s, opp, fiche, cat)?.sous;
+    return sous === undefined ? [] : [[opp.id, sous] as const];
+  }));
   const tables = collectionDuCatalogue('tavernGames', cat).filter(({ id }) => !salle.jeu || id === salle.jeu.id).flatMap(({ id }) => findTavernGameById(id, cat) ?? []).map((game) => {
     const miseMin = miseMinimale(game);
     const propositions = offres.filter((o) => o.gameId === game.id && !game.team);
@@ -2644,7 +2667,7 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
       ];
       const bourse = toBrass(bourseOf(h));
       const mise = Math.min(Math.max(miseMin, bourse), Math.max(miseMin, propositions[0]?.stakeBrass ?? salle.jeu?.stakeBrass ?? 0));
-      const options = adversaires.map(({ nom, valeur }) => ({ nom, valeur, refus: refusDeJouer(s, h.id, {
+      const options = adversaires.map(({ nom, valeur }) => ({ nom, valeur, plafond: Math.min(bourse, plafonds.get(valeur.id) ?? bourse), refus: refusDeJouer(s, h.id, {
         gameId: game.id, opponent: valeur, stakeBrass: mise, ...(game.team ? { allyProfil: profils[0]?.id } : {}),
       }, cat) }));
       return { id: h.id, nom: nomDe(h), score: tavernGameValue(h, game, cat), bourse, argent: formatMoney(bourseOf(h)), mise, options };

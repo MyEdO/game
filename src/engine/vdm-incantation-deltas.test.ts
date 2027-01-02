@@ -60,7 +60,7 @@ describe('Surincantation révisée — `VDM 10 l.194-215`', () => {
 });
 
 describe('Focalisation Critique — `VDM 10 l.145`', () => {
-  const caster = (fm: number): Combatant => ({ characteristics: { 'force-mentale': fm } } as unknown as Combatant);
+  const caster = (fm: number): Combatant => ({ conditions: [], skills: [], characteristics: { 'force-mentale': fm } } as unknown as Combatant);
 
   it('option OFF : le sort devient lançable au NI, quel que soit le DR déjà accumulé (LDB 46 l.139)', () => {
     expect(focusCriticalDR(caster(30), 1, 8, OFF)).toBe(8);

@@ -10,7 +10,7 @@ import { faitsDe } from './faits';
 import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 
-const C = (o: Partial<Combatant>): Combatant => ({ id: 'c', label: 'C', camp: 'groupe', ...o }) as unknown as Combatant;
+const C = (o: Partial<Combatant>): Combatant => ({ conditions: [], skills: [], id: 'c', label: 'C', camp: 'groupe', ...o }) as unknown as Combatant;
 
 /** Les ids des afflictions de `c` qu'éclipse un effet dominant (`psychologiesEclipsees`). */
 const eclipsees = (c: Combatant): string[] => faitsDe(psychologiesEclipsees(c)).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [f.id] : []));

@@ -40,9 +40,9 @@ const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
 const target = (armour: number): Combatant =>
   ({
     bodyShape: 'humanoide',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+    conditions: [], skills: [], characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: { tete: armour, brasG: armour, brasD: armour, corps: armour, jambeG: armour, jambeD: armour },
-  } as Combatant);
+  } as unknown as Combatant);
 
 describe('woundsFromHit — Inoffensive (LDB 62 l.325)', () => {
   it('PA doublés : 2 PA (arme normale) vs 4 PA effectifs (arme Inoffensive), BE identique', () => {
