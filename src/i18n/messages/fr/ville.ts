@@ -51,6 +51,7 @@ export const ville = {
   'lieu.sOffrir': 'Une compagnie qui manque de monde peut vous engager et vous payer.',
   'interlude.faveur': 'Acquitter une Faveur',
   'interlude.carriere': 'Changer de carrière',
+  'interlude.carriereAuNiveau': '{carriere}, niveau {n} : {niveau}',
   'interlude.genre.investir': 'Investir',
   'interlude.genre.planque': 'Planquer',
   'interlude.genre.mecenat': 'Mécénat',

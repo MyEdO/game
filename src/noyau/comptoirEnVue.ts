@@ -17,7 +17,7 @@ import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
 import { hydratePoste } from '../engine/items/postes';
-import { mountProfileForCreature } from '../engine/mountTravel';
+import { mountProfileForCreature } from '../engine/profilsDeMonture';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { profilDArme } from '../engine/weaponStats';
 import { testValue } from '../engine/skills';

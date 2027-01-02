@@ -490,6 +490,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
    *  visée à ce Niveau, absent pour celle d'origine. #7492 */
   changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
+  /** Change de Carrière à l'interlude par l'Activité facultative qui le porte, à son prix. LDB 23 l.106 */
+  changerDeCarriereParActivite: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, la visée armée d'un Tir rapide), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).

@@ -6,7 +6,7 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../src/engine/items/gabarit';
 import { fromBrass } from '../../src/engine/money';
-import { mountProfileForCreature } from '../../src/engine/mountTravel';
+import { mountProfileForCreature } from '../../src/engine/profilsDeMonture';
 import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';

@@ -82,6 +82,12 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
     expect(carrierUsedEnc(mc)).toBe(6);
   });
 
+  it('ce que la bête porte d’autre prend sa place (LDB 61 l.17)', () => {
+    const mule = { ...beastPossession('m1', 'nel', 'mule', [lot('vin-eau-de-vie', 6)]), items: [item('selle', { enc: 5 })] };
+    const mc = partyCarriers(slice({ party: [hero('nel')], possessions: [mule] })).find((c) => c.id === 'm1')!;
+    expect([carrierUsedEnc(mc), carrierFreeEnc(mc)]).toEqual([11, 3]);
+  });
+
   it('un véhicule terrestre possédé expose chargement comme capacité', () => {
     const h = hero('nel');
     const cart = vehiclePossession('v1', 'nel', 'charrette'); // vehicles.json chargement 25

@@ -42,6 +42,9 @@ import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { inventionsPlanifiees } from './verdictsDInterlude/inventions';
 import { opsDeReussite } from './verdictsDInterlude/cibles';
+import { interludeEnVue } from './interludeEnVue';
+import { porterAuNiveau } from './monde/planDuNiveau';
+import { sourceDeLaGraine } from './rollSeam';
 import { refusDeCommande } from './verdictsDInterlude/commande';
 import { refusDEntrainement } from './verdictsDInterlude/apprentissage';
 import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
@@ -451,5 +454,52 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id, { ouvrage: AUTRE });
     const cumuls = [2, -5].map((sl) => { pratiquer(banc.getState, lui(banc).id, ARTISANAT.id); jouer(banc, sl); return ouvrageDe(lui(banc))!.fait; });
     expect(cumuls).toEqual([2, 0]);
+  });
+});
+
+describe('le changement de carrière par l’Activité du livre de base (LDB 23 l.102-106)', () => {
+  /** Un soldat 4e au Niveau 3, tout achevé (`acheve`) ou rien. */
+  const soldat = (acheve: boolean): Combatant => {
+    const h = porterAuNiveau(heros('soldat'), acheve ? 4 : 1, idsDeTest, sourceDeLaGraine, catalogueDuBanc());
+    return { ...h, careerLevel: 3, xp: 100 };
+  };
+  const offres = (banc: Banc) => interludeEnVue(banc.getState())!.heros[0].activites.find((a) => a.id === 'carriere')?.gestes ?? [];
+  const vers = (banc: Banc, carriere: string, niveau: number) => offres(banc).find((g) => g.geste.args[1] === carriere && g.geste.args[2] === niveau);
+  /** Les Niveaux offerts d'une autre Classe, le prix, puis ce que le geste laisse au héros. */
+  const jouer = (acheve: boolean, regles = {}) => {
+    const banc = bancDe(soldat(acheve), regles);
+    ouvrir(banc);
+    const avant = restantes(banc);
+    const niveaux = offres(banc).filter((g) => g.geste.args[1] === 'erudit').map((g) => g.geste.args[2]);
+    const offre = vers(banc, 'erudit', 3)!;
+    banc.actions.changerDeCarriereParActivite(...offre.geste.args as Parameters<Banc['actions']['changerDeCarriereParActivite']>);
+    return { niveaux, prix: offre.cout, pris: avant - restantes(banc), h: lui(banc) };
+  };
+
+  it.each([[true, 0], [false, 100]])('Niveau achevé : %s, elle coûte %i PX et une Activité, autre Classe ou non, jusqu’au Niveau qu’il tient', (acheve, px) => {
+    expect(jouer(acheve)).toMatchObject({ niveaux: [1, 2, 3], prix: { px }, pris: 1, h: { career: 'erudit', careerLevel: 3, xp: 100 - px } });
+  });
+
+  it('au-delà de son Niveau, sous la règle du saut', () => {
+    expect(jouer(true, { 'progression-saut-de-niveau': true }).niveaux).toEqual([1, 2, 3, 4]);
+  });
+
+  it('sans elle, le changement garde son prix et ne prend pas d’Activité', () => {
+    const banc = bancDe({ ...soldat(true), xp: 200 });
+    ouvrir(banc);
+    const avant = restantes(banc);
+    banc.actions.changerDeCarriere(lui(banc).id, 'erudit', 1);
+    expect([lui(banc).career, lui(banc).xp, avant - restantes(banc)]).toEqual(['erudit', 0, 0]);
+  });
+
+  it('hors de l’interlude, le geste se refuse ; sous l’avancement reconnu en jeu, ou au 5e, rien ne s’offre', () => {
+    const banc = bancDe(soldat(true));
+    banc.actions.changerDeCarriereParActivite(lui(banc).id, 'erudit', 1);
+    expect([lui(banc).career, banc.getState().refus?.raison.motif]).toEqual(['soldat', 'changementALIntermede']);
+    const reconnu = bancDe(soldat(true), { 'avancement-reconnu-en-jeu': true });
+    ouvrir(reconnu);
+    const au5e = bancDe(heros('soldat-5e', '5e'));
+    ouvrir(au5e);
+    expect([offres(reconnu), offres(au5e)]).toEqual([[], []]);
   });
 });

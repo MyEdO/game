@@ -232,8 +232,9 @@ export interface CompositionDActivite {
   article?: IdDArticle;
   /** La Faveur à acquitter. LDB 23 l.145-149 */
   faveur?: string;
-  /** La Carrière et le Niveau où entre le héros, à l'entrée `alternatif` s'il est donné. CRB 048 l.45, l.72 */
-  carriere?: { career: string; level: number; alternatif?: string };
+  /** La Carrière et le Niveau où entre le héros, à l'entrée `alternatif` s'il est donné, au prix de l'Activité facultative
+   *  (`parActivite`). LDB 23 l.106 ; CRB 048 l.45, l.72 */
+  carriere?: { career: string; level: number; alternatif?: string; parActivite?: true };
   dieu?: IdDeDieu;
   benediction?: IdDeSort;
   /** La clé du nœud de l'établissement que vise l'Activité (`etablissementsAViser`). */

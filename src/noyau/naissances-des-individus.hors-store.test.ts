@@ -17,7 +17,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { livrerLUnite } from './commerceDesUnites';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { mountProfileById } from '../engine/mountTravel';
+import { mountProfileById } from '../engine/profilsDeMonture';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';

@@ -195,7 +195,7 @@ export const memeClasse = (hero: Combatant, careerId: string, cat: Catalogue): b
  *  l'appelant), même Classe, entrée visée (`alternatif` : son id, absent pour le niveau d'origine) existante et ouverte, carrière
  *  prolongée à son rang, Talent que son parcours devrait donner, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ;
  *  CRB 021 l.171 ; #7492 */
-export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): CareerChangeContext {
+export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string, parActivite = false): CareerChangeContext {
   const cible = niveauVise(newCareer, newLevel, alternatif, cat);
   return {
     completed,
@@ -209,14 +209,15 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau', cat),
     especeFermee: especeFermee(hero, newCareer, cat),
     factionFermee: factionFermee(hero, newCareer, cat),
+    parActivite,
   };
 }
 
 /** Refus de changer de Carrière vers l'entrée visée (`contexteDeChangement`) : combat, cible fermée (`validateCareerChange`),
  *  puis PX — la raison que rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
-  s: EtatDeLaDepense, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
+  s: EtatDeLaDepense, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string, parActivite = false,
 ): RaisonDuRefus | null {
-  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif));
+  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif, parActivite));
   return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });
 }

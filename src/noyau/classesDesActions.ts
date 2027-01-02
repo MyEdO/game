@@ -105,7 +105,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
   acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', quitterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', apprendreLeProdige: 'invité', entrainerLaMainSecondaire: 'invité',
   fixerLAmbition: 'invité', declarerLEtape: 'invité',
-  changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité', tirerLaDestinee: 'invité', tirerSurLaFiche: 'invité',
+  changerDeCarriere: 'invité', changerDeCarriereParActivite: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité', tirerLaDestinee: 'invité', tirerSurLaFiche: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
   equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeSort: 'invité', poserLePrisme: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité', poserLeRangement: 'invité',

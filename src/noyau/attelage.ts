@@ -14,13 +14,13 @@ import type { RaisonDuRefus } from '../engine/journal';
 import {
   attelageCharge,
   availableAllures,
-  mountProfileById,
   mouvementDeLAttelage,
   profilDeRoute,
   vitesseDeLAttelage,
   type Allure,
   type BeteDeTrait,
 } from '../engine/mountTravel';
+import { mountProfileById } from '../engine/profilsDeMonture';
 import { etatAZeroTenu, reparationsDeLaCoque } from '../engine/shipBuild';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionRideable, type Possession } from '../engine/possession';
 import { hasSkillAdvance, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';

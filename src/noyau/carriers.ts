@@ -74,7 +74,7 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
-function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue, discreteEnc = 0): CargoCarrier {
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue, discreteEnc: number): CargoCarrier {
   return { ...porteurLocalise(s, { nature: 'possession', possession: p }), label: possessionLabel(p, cat), capacity, discreteEnc, cargo: p.cargo ?? [] };
 }
 
@@ -85,14 +85,14 @@ export function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'posse
     (p.nature === 'vehicule' || p.nature === 'bete') && !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-son-proprietaire');
 }
 
-/** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
+/** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat), chacun sous ce qu'il porte hors du vrac. LDB 61 l.17 */
 function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
     const cap = possessionCapacity(p, cat);
     if (cap == null) continue;
-    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(s, p, cap, cat));
+    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(s, p, cap, cat, possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat)));
   }
   return { vehicles, beasts };
 }

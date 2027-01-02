@@ -207,6 +207,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/money.ts', 'Argent, monnaie'],
   ['src/engine/bourse.ts', 'Argent, monnaie'],
   ['src/engine/mountTravel.ts', 'Voyage monté'],
+  ['src/engine/profilsDeMonture.ts', 'Profil de route et de port d’une monture'],
   ['src/engine/movement.ts', 'Mouvement, terrain'],
   ['src/engine/nage.ts', 'Nage : tenir à flot, se noyer'],
   ['src/engine/names.ts', 'Génération de noms'],

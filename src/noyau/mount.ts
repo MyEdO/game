@@ -14,6 +14,7 @@ import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { hasSkillAdvance, possesses, testValue } from '../engine/skills';
 import { sujetDansLEau } from '../engine/nage';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { chargeEnSelle } from '../engine/mountTravel';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
@@ -437,7 +438,8 @@ export function corpsQuiForce(battle: BattleState | null | undefined, c: Combata
 /** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.177),
  *  sinon le sien. Celui que lisent la Course et la Charge (LDB 15 l.18-31). */
 export function mouvementDeMarche(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return effectiveMovement(mountOf(battle, c) ?? c, cat);
+  const monture = mountOf(battle, c);
+  return monture ? effectiveMovement(monture, cat, chargeEnSelle(monture, c, cat)) : effectiveMovement(c, cat);
 }
 
 /** Combien de fois sa Marche le corps `geom` parcourt-il de son Mouvement du tour ? 1, ou la Course de la table, Foulée

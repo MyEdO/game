@@ -115,8 +115,8 @@ export function handlersDInterlude(): Pick<EffectHandlerMap, EffetDInterlude['ty
       (_e, { h, composition }, { get, set }) => avancerLaFaveur(get, set, h.id, garanti(composition.faveur, h.id, 'Faveur à acquitter'))),
     changerDeCarriere: effet<Variante<'changerDeCarriere'>>('changerDeCarriere', 'scenario/opera', () => ({ type: 'changerDeCarriere', porte: 'carriere' }),
       (_e, { h, composition }, { get, set }) => {
-        const { career, level, alternatif } = garanti(composition.carriere, h.id, 'Carrière composée');
-        entrerDansLaCarriere(get, set, h.id, career, level, alternatif);
+        const { career, level, alternatif, parActivite } = garanti(composition.carriere, h.id, 'Carrière composée');
+        entrerDansLaCarriere(get, set, h.id, career, level, alternatif, parActivite);
       }),
   };
 }
