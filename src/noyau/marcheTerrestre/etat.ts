@@ -6,7 +6,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import { t } from '../../i18n';
 import { jetDeLOpposant, type IssueConclue } from '../negoceDeCargaison';
 import { garanti } from '../../lib/garanti';
-import { PA_PER_CO } from '../../engine/money';
+import { auSou } from '../../engine/money';
 import { type LandMarketProfile, rollMerchantSkill, partialSurchargePct, type RumeurDePrix, type QualiteSecreteDuVin } from '../../engine/landCargo';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -23,9 +23,11 @@ import { LAND_BUY_BARGAIN_KIND, LAND_SELL_BARGAIN_KIND } from './genres';
 /** Une offre d'achat générée à l'étape (MSRC 40 l.33-39) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, MSRC 40 l.89-100). `wine` : cargaison à
  *  qualité incertaine. `id` désigne l'offre dans toute la halle : sa cargaison, précédée de son statut sous le manteau ;
- *  `statut` et `nature` : ceux d'une offre de contrebande. Salzenmund 71 l.71-81 */
+ *  `statut` et `nature` : ceux d'une offre de contrebande ; `stockDe` : l'offre dont elle remplace la marchandise et dont
+ *  elle partage la quantité. Salzenmund 71 l.71-81 ; AA 22 l.88 */
 export interface LandOffer {
   id: string;
+  stockDe?: string;
   cargoId: string;
   statut?: string;
   nature?: string;
@@ -77,7 +79,7 @@ export const statutDeContrebande = (id: string, cat: Catalogue) =>
 /** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, majoré pour un lot `partiel`
  *  (MSRC 40 l.126), puis `pct`, l'effet du Marchandage (MSRC 40 l.122). */
 export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: boolean, pct: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(0, Math.round(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100) * PA_PER_CO)) / PA_PER_CO;
+  return auSou(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100));
 }
 
 /** L'enjeu du Marchandage à la halle, au genre `kind` : celui du commerce, ou celui de la contrebande, `illicite`, à ses

@@ -217,6 +217,18 @@ describe('setTime — UNE entrée, choix STRICT `phase` ⊕ `heure` ⊕ `dans` (
   });
 });
 
+describe('l’id que pose ou solde un Effet n’est jamais vide', () => {
+  it.each([
+    [{ type: 'setFlag', flag: '' }, { type: 'setFlag', flag: 'porte-ouverte' }],
+    [{ type: 'setObjective', id: '', titre: 'Livrer', desc: 'Livrer.' }, { type: 'setObjective', id: 'livrer', titre: 'Livrer', desc: 'Livrer.' }],
+    [{ type: 'clearObjective', id: '' }, { type: 'clearObjective' }],
+    [{ type: 'revelerLesObjectifs', id: '' }, { type: 'revelerLesObjectifs' }],
+  ])('%j est refusé, %j admis', (vide, nomme) => {
+    expect(parserSousCatalogue(effectSchema, vide, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(effectSchema, nomme, catalogueDuProcessus()).success).toBe(true);
+  });
+});
+
 describe('ouvrirLEtablissement — `difficulty` est celle du Test de Ragot', () => {
   it.each([['rumeurs', []], ['repos', ['difficulty']], ['boutique', ['difficulty']]] as const)('à l’écran « %s »', (ecran, fautes) => {
     const lu = parserSousCatalogue(effectSchema, { type: 'ouvrirLEtablissement', ecran, difficulty: 'facile' }, catalogueDuProcessus());

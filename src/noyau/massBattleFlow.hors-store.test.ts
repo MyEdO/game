@@ -1,6 +1,6 @@
 import { resolution } from '../engine/resolution.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees } from './banc.testkit';
 import { armyMight, armyStartMight, fermetureDuRoundSuivant, massBattleTrackHit } from './chocDeBataille';
@@ -19,7 +19,7 @@ import * as resolutions from '../engine/resolutionDActivite';
 import { secondReadOf } from './jetDeLEtape';
 import type { CascadeRoll } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
-import { auFait, catalogueDeBataille, effet, scene, sceneId } from './batailleDeMasse.testkit';
+import { auFait, catalogueDeBataille, effet, scene, sceneId, source } from './batailleDeMasse.testkit';
 import {
   A,
   aguerri,
@@ -43,7 +43,7 @@ import {
   start,
 } from './batailleRangee.testkit';
 
-beforeEach(rouvrirLeBanc);
+beforeEach(() => rouvrirLeBanc());
 
 describe('amorcerLaBataille / état', () => {
   it('interlude ouvert : la prépa reste DANS l\'interlude (« Interlude c\'est interlude ») — écran interlude, phase prep', () => {
@@ -366,6 +366,26 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     jeter(haut);
     expect(mbState().modificateurAllie).toBe(modBefore); // aucun gain
     expect(mbState().activitiesDone).toContain('infiltration');
+  });
+
+  it('le Test de la préparation dit son Activité à la ligne « Tests » d’un Talent (LDB 10 l.747 ; ADE II 28)', () => {
+    const livre = livreDe(catalogueDeBataille);
+    const talent = { id: 'talent-du-banc', type: 'talents', label: 'Talent', source, max: 1, test: { matches: [{ skill: { id: 'discretion' }, donne: 'drParNiveau', when: { kind: 'testDActivite', activite: { id: 'infiltration' } } }] } };
+    const catalogue = catalogueDeTest({ ...livre, 'talents.json': [...(livre['talents.json'] ?? []), talent] } as LivreDeTest);
+    const dr = (id: string, prealable: string, talents: Combatant['talents']) => {
+      rouvrirLeBanc(catalogue);
+      start({}, partyWithWarLore().map((h) => ({ ...h, talents })));
+      prep(prealable);
+      jeterAuDR(2);
+      prep(id);
+      const e = etape()!;
+      expect([e.meta?.activite, e.teste]).toEqual([id, { skill: { id: 'discretion' } }]);
+      banc.getState().jetLancer('cascade', e.id);
+      banc.getState().jetImposerLeResultat('cascade', 1, e.id);
+      return (etape()!.result as CascadeRoll).sl;
+    };
+    const apport = (id: string, prealable: string) => dr(id, prealable, [{ talentId: 'talent-du-banc', times: 1 }]) - dr(id, prealable, []);
+    expect([apport('infiltration', 'planification'), apport('sabotage', 'reperage')]).toEqual([1, 0]);
   });
 });
 

@@ -322,6 +322,23 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
   return { plan, compte, fenetre: null };
 }
 
+/** Le déroulé au jet (`deroulerLesCritiques`), passé les fenêtres sans Déviation offerte, et les Blessures critiques qu'il
+ *  laisse à tirer. PUR. LDB 63 l.30 */
+function deroulerAuJet(s: Jeu, p: PlanDesCritiques, cat: Catalogue): ReturnType<typeof deroulerLesCritiques> & { aTirer: CompteDuCoup['compte'] } {
+  let d = deroulerLesCritiques(s, p, cat);
+  for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
+  return { ...d, aTirer: { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') } };
+}
+
+/** Le compte du coup `res` au jet, après les Déviations de l'automate (`deroulerAuJet`) ; celui de la touche quand sa
+ *  nouvelle Localisation reste à tirer, ou qu'elle tue d'office. PUR. LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 16 l.113 */
+export function compteAuJet(s: Jeu & Partial<CatalogueDeLaPartie>, res: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant): CompteDuCoup {
+  const cat = catalogueDu(s);
+  if (localisationATirer(res) || (res.hit && res.autoKill)) return compteDuCoup(res, arme, attaquant, cible, 0, cat);
+  const { compte, aTirer } = deroulerAuJet(s, { attacker: attaquant, target: cible, coup: { mode: 'melee', weapon: arme, res }, decides: [] }, cat);
+  return { ...compte, compte: aTirer };
+}
+
 /** L'Atout Taille du coup de `auteur` entame l'armure de `cible` à `lieu`, d'un PA et de ceux que ses capacités ajoutent
  *  (`degatsDArmureEnPlus`) : le fait de la dernière pièce entamée. LDB 62 l.305 ; DPG 21 l.71 */
 export function entamerLArmure(res: AttackResult, arme: Weapon, auteur: Combatant, cible: Combatant, lieu: HitLocation, cat: Catalogue): FaitDObjet | null {
@@ -370,9 +387,7 @@ export function faitsAuJet(
     attacker: attaquant, target: cible, coup: { mode: 'melee', weapon: arme, res },
     decides: [],
   };
-  let d = deroulerLesCritiques(s, p, cat);
-  for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
-  const aTirer = { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') };
+  const { aTirer, ...d } = deroulerAuJet(s, p, cat);
   const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat, frappeEnRetour);
   if (!res.hit) return avantages;
   const { compte, lieu, coupCritique } = d.compte;

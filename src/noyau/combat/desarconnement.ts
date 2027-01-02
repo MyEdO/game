@@ -29,6 +29,7 @@ import { resolveRecoverTest } from './recover';
 import { routeTriggeredTest } from './testsSubis';
 import { runCombatFlow } from './triggeredTest';
 import { COND } from '../../engine/etatsNommes';
+import { tailleCourante } from '../../engine/size';
 
 const FICHE = 'tomber-d-une-monture';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };
@@ -77,7 +78,7 @@ export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: Co
   const { battle, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
   if (!monture) return;
-  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : enLAir(battle, monture) ? regle('hauteur-de-vol', cat) : hauteurDeSelle(monture.size, cat), SOURCE, issue);
+  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : enLAir(battle, monture) ? regle('hauteur-de-vol', cat) : hauteurDeSelle(tailleCourante(monture), cat), SOURCE, issue);
   if (origine === 'cavalier') laisserLaMonture(get, set, monture);
 }
 

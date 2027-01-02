@@ -271,14 +271,14 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
-  if (step.target == null || step.evaluation === 'seuil' || !step.actorId) return [];
+  if (step.target == null || step.evaluation === 'seuil' || !step.actorId || step.meta?.opposeEnAttente) return [];
   const { result, meta } = step;
   const { attackerId, test, aT } = (estJete(result) && meta?.opposed?.issueDuFige && meta.opposed) || {};
   return [
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
       verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
-      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
+      ...(meta?.issueTue === true ? { tue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
     }] : []),
   ];
 }
@@ -368,7 +368,6 @@ export function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, 
   // une étape de trajet sans acteur a pour auteur la compagnie qui marche. #5876
   const voyageurs = voyageursDuMeta(step.meta);
   const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source, targetId: step.meta?.opposed?.attackerId } : voyageurs === 'groupe' ? {} : { actorId: voyageurs.compagnie };
-  for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
   if (rowSurface === 'pv') noterAuProcesVerbal(get, set, step, traces.map(({ entree }) => entree));
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
@@ -390,6 +389,7 @@ export function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, 
   let bornes: BornesDuFragment | null;
   let quittee: boolean;
   try {
+    for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
     const differesAvant = comptePorteursDeSuite(get());
     const issues = step.committed ? [] : issuesDeLEtape(get, step);
     const elan = step.committed ? [] : elanDeLEtape(get, step);
@@ -558,13 +558,15 @@ export function enValidation(p: PendingCascade): boolean {
 export const slotLibre = (get: Get): boolean => !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
 
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
- *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`) ni celui que vise l'une d'elles (`choiceTargetId`),
+ *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
+ *  ni celle qu'elle fait attendre (`opposeEnAttente`), ni celui que vise l'une d'elles (`choiceTargetId`),
  *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
  *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre ; un membre du bord revient à l'équipage (`rendreALEquipage`). #5166 #2333 #5350 */
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
-  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
-  etapes.push(...s.deferredUpkeepQueue);
+  const enFile = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
+  enFile.push(...s.deferredUpkeepQueue);
+  const etapes = enFile.flatMap((st) => (st.meta?.opposeEnAttente ? [st, st.meta.opposeEnAttente.etape] : [st]));
   const portes = new Set([...ciblesDesLancements(s), ...etapes.flatMap((st) => [...porteursDeLEtape(st), ...(st.meta?.choiceTargetId ? [st.meta.choiceTargetId] : [])])]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;

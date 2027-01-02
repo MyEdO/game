@@ -31,6 +31,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import type { IdDeCompagnie } from './designations';
 import { hasCondition } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { installerLeReserviste, noteDuJour, serviceDuLieu } from './lieuDeLaReserve';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -88,6 +89,7 @@ import {
   sousLesDes,
 } from './reserveAuLieu.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { premierTour } from './tourDeCampagne/reglage';
 
 poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
@@ -933,5 +935,31 @@ describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 58
     expect(notesDe(banc), 'le jour impayé').toEqual([['fauche', 'pitance', 0, true]]);
     expect(reserveDuHeros(banc.getState(), 'fauche')!.membre.lieu, 'il a quitté la ville').toBeNull();
     expect(campsDe(banc), 'il campe à l’aube').toHaveLength(1);
+  });
+});
+
+describe('la toilette à l’aube de l’entretien, LDB 46 l.68 ; VDM 10 l.238', () => {
+  /** Un héros dont l'Exténué tient tant qu'il ne s'est pas lavé. */
+  const souille = (id: string): Combatant => {
+    const h = hero(id);
+    applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: 1, unlockBy: 'toilette', pionDistinct: true, deverrouillerSeulement: true }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE });
+    return h;
+  };
+  const unJour = (banc: Banc) => { banc.getState().avancerLeTemps(MINUTES_PER_DAY); draineCascade(banc.getState); };
+
+  it('le membre logé se lave et se délasse la même nuit, celui qui campe loin de l’eau reste Exténué', () => {
+    const banc = bancAuLieu([hero('temoin')], [souille('loge')]);
+    banc.getState().installerLeMembre('loge', a('logis'));
+    compagnieDeLIA(banc, [souille('campeur')]);
+    unJour(banc);
+    expect(['loge', 'campeur'].map((id) => extenue(herosDe(banc, id)))).toEqual([0, 1]);
+  });
+
+  it.each([['loin de l’eau', [], 1], ['au bord de l’eau', ['riviere'], 0]] as const)('le groupe d’un tour de campagne qui dort %s', (_, milieux, tient) => {
+    const banc = bancAuLieu([souille('chef')], []);
+    banc.setState({ lastNightDay: 0, tourDeCampagne: premierTour(0, 1), scene: { ...arena({ id: 'bivouac', label: 'Bivouac' }), milieux: [...milieux] } });
+    unJour(banc);
+    unJour(banc);
+    expect(extenue(banc.getState().party[0])).toBe(tient);
   });
 });

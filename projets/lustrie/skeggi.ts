@@ -1,18 +1,15 @@
 /** LE CONTENU DE SKEGGI ET PAHUAX (MyEdO/game#7005, MyEdO/game#7011) : la partie de campagne d'un héros sous le cœur 5e,
  *  au tour d'une semaine, sur la carte de son paquet (`skeggi-projet.json`) ; ses compagnies, leurs profils et la levée
  *  des navires de chaque semaine (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partieDeCampagne`). */
+import { composerLeJeu } from '../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, idDeLieuSchema, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import { CARACTERES_DE_SKEGGI } from './caracteres';
+import composition from './composition.json';
 import { prets } from './herosPrets';
-import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
 import { TEXTES_COURTS } from './textes';
-
-/** Le paquet : la Playa, la Palissade, la tour d'Eriksson, le Naufragé et Pahuax, leurs compagnies de départ, la scène de
- *  rencontre de chaque lieu et les plateaux de ses routes. MyEdO/game#7011 */
-const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.json');
 
 const surLeHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 
@@ -30,10 +27,10 @@ const PLAN_DU_MARIN = {
   equipement: { 1: [{ id: 'arme-simple' }, { id: 'ration' }, { id: 'ration' }, { id: 'ration' }], 2: [{ id: 'plastron-de-cuir' }] },
 } as const;
 
-/** Le livre de Skeggi : ses peuples (`PEUPLES_DE_SKEGGI`), le plan de ses marins (`PLAN_DU_MARIN`), et le service du thrall, qui se bat pour son sterk ou endure,
+/** Le livre de Skeggi : ce que son paquet écrit (`composition.json` : ses peuples sous le cœur 5e, que ses débuts et ses héros prêts demandent et que le livre de base laisse à leurs suppléments, CRB 116 l.7, MyEdO/game#7827 ; le Skink lettré, Lustria 54 l.89 ; Lustria 56 l.23-33 ; Lustria 57 l.41), le plan de ses marins (`PLAN_DU_MARIN`), et le service du thrall, qui se bat pour son sterk ou endure,
  *  et gagne de quoi se racheter. Valeur d'adaptation MyEdO/game#7658 */
 const LIVRE_DE_SKEGGI = {
-  'especesCrb.json': PEUPLES_DE_SKEGGI,
+  ...composition.livre,
   'plans-de-carriere.json': [PLAN_DU_MARIN],
   'activities.json': [{
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
@@ -110,6 +107,12 @@ const PROFILS_DES_EQUIPAGES: Profils = {
   'equipage-de-conquete': { ...profil({ conquerir: 1, defendre: 0.5 }, marins(10, 3), undefined, [], { portee: 340, jours: 32, rapportMin: 1 / 2 }), vehicules: ['knarr'] },
 };
 
+/** L'armée de Luthor Harkon, un Chevalier mort-vivant et treize squelettes à bord du premier navire de sa flotte (Lustria 29 l.19-21) : elle garde le quai jusqu'à ce que sa politique la mène à une cité
+ *  (Lustria 29 l.33-37), attaque jusqu'à trois hommes contre deux, et n'emporte ni vivres ni Bandages. Valeur d'adaptation MyEdO/game#8124 */
+const PROFILS_DE_HARKON: Profils = {
+  'armee-de-harkon': { ...profil({ defendre: 1 }, [...creatures(1, 'chevalier-mort-vivant-revenant'), ...creatures(13, 'squelette')], [], [], { portee: 500, jours: 8, rapportMin: 2 / 3 }), vehicules: ['knarr'] },
+};
+
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; le négociant de la Playa, seul à son comptoir, à 40 couronnes d'or de plus, la plus haute Value d'une prise
  *  (Lustria 85 l.7, l.17) ; le sterk de la tour, seul à la sienne ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
@@ -134,33 +137,39 @@ const PROFILS: Profils = {
   ...PROFILS_DES_ORCS,
   ...PROFILS_DES_ELFES_NOIRS,
   ...PROFILS_DES_EQUIPAGES,
+  ...PROFILS_DE_HARKON,
 };
+
+/** La politique de Harkon en est à l'un des crans `valeurs`. */
+const auCran = (...valeurs: string[]) => ({ kind: 'any' as const, of: valeurs.map((value) => ({ kind: 'etat' as const, etat: 'politique-de-harkon', value })) });
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
  *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
  *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
  *  au Naufragé, les autres à la Playa) ; le négociant de la Playa relevé à son lieu, au plafond d'une compagnie, la
- *  bande du sterk au plafond de deux, la bande
+ *  bande du sterk relevée toutes les quatre semaines, au plafond de deux, la bande
  *  et le sterk de la tour posés au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Naufragé, au plafond d'un, sorti des rangs du sterk, que la bande
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
  *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9) ;
  *  une bande d'Elfes noirs à leur anse toutes les dix semaines, au plafond d'une (Lustria 39 l.13) ;
- *  un équipage de marins de Skeggi à la Playa toutes les deux semaines, au plafond de deux, un de pirates à Port Reaver toutes les quatre, au plafond d'un (Lustria 23 l.7) ;
+ *  un équipage de marins de Skeggi à la Playa toutes les deux semaines, un de pirates à Port Reaver toutes les quatre, au plafond d'un chacun (Lustria 23 l.7) ;
+ *  l'armée de Luthor Harkon, le mois où il la rassemble (Lustria 29 l.37), au plafond d'une ;
  *  la garnison de la Dodvakt, perdue, relevée à la Palissade toutes les quatre semaines (Lustria 18 l.13).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
- *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8024 */
+ *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8024, MyEdO/game#8124 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'negociant-de-la-playa', label: 'Le négociant de la Playa', rythme: { semaines: 1 }, plafond: 1 },
-  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'La bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'La bande du sterk', rythme: { semaines: 4 }, plafond: 2 },
   'dodvakt': { profil: 'garnison-de-la-dodvakt', label: 'La garnison de la Dodvakt', rythme: { semaines: 4 }, plafond: 1 },
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'orcs-sauvages-de-lustrie': { profil: 'bande-d-orcs-sauvages', label: 'La bande d’Orcs sauvages', rythme: { semaines: 8 }, plafond: 1 },
   'elfes-noirs-de-karond-kar': { profil: 'corsaires-de-karond-kar', label: 'Les corsaires de Karond Kar', rythme: { semaines: 10 }, plafond: 1 },
-  'marins-de-skeggi': { profil: 'marins-marchands', label: 'Les marins de Skeggi', rythme: { semaines: 2 }, plafond: 2 },
+  'marins-de-skeggi': { profil: 'marins-marchands', label: 'Les marins de Skeggi', rythme: { semaines: 2 }, plafond: 1 },
   'pirates-de-port-reaver': { profil: 'equipage-de-pirates', label: 'Les pirates de Port Reaver', rythme: { semaines: 4 }, plafond: 1 },
+  'harkon': { profil: 'armee-de-harkon', label: 'L’armée de Luthor Harkon', rythme: { semaines: 1 }, plafond: 1, when: auCran('lever') },
   'deserteurs': {
     profil: 'deserteur', label: 'Le déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
@@ -192,8 +201,9 @@ const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', fac
  *  est connu et enrôle quand sa garnison n'est plus de quatre ; la bande du sterk convoite le butin de Pahuax (Lustria 85 l.7), prend des
  *  rues à ses rangs pleins, le sterk compris (Lustria 18 l.13), et se refait sinon ; le négociant fait livrer la commande du mois ; les Skinks
  *  sortent chercher les pilleurs (Lustria 85 l.27) et rentrent quand ils perdent des leurs ; les Orcs sauvages sortent à cinq au moins ; les Elfes noirs pillent une
- *  cité-temple, ou des passants quand la cité est déjà sur ses gardes (Lustria 39 l.49), et se refont sous cinq. Une menace passe avant tout. Valeur
- *  d'adaptation MyEdO/game#8011, MyEdO/game#8019 */
+ *  cité-temple, ou des passants quand la cité est déjà sur ses gardes (Lustria 39 l.49), et se refont sous cinq. Une menace passe avant tout. Luthor Harkon monte d'un cran
+ *  par mois (Lustria 29 l.37) : il relève des morts jusqu'au quatrième mois, cherche des objets de pouvoir, rassemble son armée, la mène à Axlotl, puis, la cité prise, à Santa
+ *  Magritta ; l'armée perdue, tout recommence. Valeur d'adaptation MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8124 */
 const POLITIQUES = {
   dodvakt: [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
@@ -229,13 +239,22 @@ const POLITIQUES = {
     { valeur: 'prendre', urgent: true, when: PILLAGE_CONNU, buts: { 'corsaires-de-karond-kar': { chasser: 1, detrousser: 0.8, defendre: 0.2 } } },
     { valeur: 'piller' },
   ],
+  harkon: [
+    { valeur: 'regner', urgent: true, when: { kind: 'all', of: [auCran('marcher', 'regner'), { kind: 'tenant', lieu: { lieu: { id: 'axlotl' } }, tenant: { faction: { id: 'harkon' } } }, vivants('harkon', 1)] }, conduite: { but: 'conquerir', lieu: { id: 'santa-magritta' } } },
+    { valeur: 'marcher', when: { kind: 'all', of: [auCran('lever', 'marcher', 'regner'), vivants('harkon', 1)] }, conduite: { but: 'conquerir', lieu: { id: 'axlotl' } } },
+    { valeur: 'lever', when: auCran('chercher', 'lever') },
+    { valeur: 'chercher', when: { kind: 'any', of: [auCran('chercher'), { kind: 'all', of: [auCran('rassembler'), { kind: 'time', window: { mois: ['nachgeheim', 'erntezeit', 'brauzeit', 'kaldezeit', 'ulriczeit', 'vorhexen', 'nachhexen', 'jahrdrung'] } }] }] } },
+    { valeur: 'rassembler' },
+  ],
 } as ReglageDuTour['politiques'];
 
 const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
-/** Le groupe à terre se réveille `jours` jours plus tard au lieu `lieu`, dans la scène `scene`, soigné et nourri par celui qui lui parle, `personne`.
+/** Le groupe à terre se réveille `jours` jours plus tard au lieu `lieu`, dans la scène `scene`, soigné et nourri par celui qui lui parle, `personne`, sa promesse de défendre une ville finie.
  *  Valeurs d'adaptation MyEdO/game#7967 */
 const seReveiller = (jours: number, lieu: string, scene: string, personne: string, drapeau: string) => ({
   kind: 'sequence', etapes: [
+    { kind: 'si', condition: { kind: 'factionDuGroupe', faction: { id: 'volontaires-contre-harkon' } }, alors: { kind: 'sequence', etapes: [pourTous({ op: 'changerDeFaction', faction: null }), ...['tenir-axlotl', 'tenir-santa-magritta'].map((id) => ({ kind: 'effet', effet: { type: 'clearObjective', id } })), ...['promis_a_axlotl', 'promis_a_santa_magritta'].map((flag) => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: false } }))] } },
+    { kind: 'effet', effet: { type: 'setFlag', flag: 'pris_dans_les_algues', value: false } },
     pourTous({ op: 'nourrir' }, { op: 'cureDisease', count: 9 }, { op: 'removeCondition', id: { id: 'hemorragique' }, all: true }, { op: 'heal', amount: 1 }),
     pourTous({ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }),
     { kind: 'effet', effet: { type: 'transition', scene: { id: scene } } },
@@ -249,6 +268,11 @@ const SECOURUS_AU_LOIN = [
   { lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'], flow: seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage') },
   { lieux: ['swamp-town', 'la-concession', 'temple-du-fleuve'], flow: seReveiller(2, 'swamp-town', 'la-brasserie-commune', 'anneliese', 'secouru_a_swamp_town') },
   { lieux: ['port-reaver'], flow: seReveiller(2, 'port-reaver', 'la-quille-en-l-air', 'oda', 'secouru_a_port_reaver') },
+  { lieux: ['santa-magritta'], flow: seReveiller(2, 'santa-magritta', 'l-auberge-du-phare', 'berenguela', 'secouru_a_santa_magritta') },
+  { lieux: ['tlaxtlan'], flow: seReveiller(5, 'santa-magritta', 'l-auberge-du-phare', 'berenguela', 'secouru_a_santa_magritta') },
+  { lieux: ['les-sargasses', 'nouvelle-bechafen'], flow: seReveiller(2, 'nouvelle-bechafen', 'l-auberge-gravesend', 'diogo', 'secouru_a_bechafen') },
+  { lieux: ['axlotl', 'quetza'], flow: seReveiller(5, 'nouvelle-bechafen', 'l-auberge-gravesend', 'diogo', 'secouru_a_bechafen') },
+  { lieux: ['la-pointe-de-la-lustrie'], flow: seReveiller(2, 'la-pointe-de-la-lustrie', 'la-maison-des-etrangers', 'maud', 'secouru_a_la_pointe') },
 ];
 /** Au-delà de la ville, la rameuse ramène le groupe au Naufragé, les gens du sud le relèvent au port le plus proche ; en ville, on le porte chez Ása.
  *  Valeur d'adaptation MyEdO/game#7967, MyEdO/game#7026 */
@@ -334,13 +358,31 @@ const TAVERNE_DE_COLONIE: NonNullable<ContenuDUnJeu['composition']['modification
   },
 };
 
+/** Un groupe sans troupe traite aussi : on ne le chasse pas moins qu'un autre. MyEdO/game#8116 */
+const TREVE_SANS_TROUPE: NonNullable<ContenuDUnJeu['composition']['modifications']>['accords'] = { treve: { troupes: undefined } };
+
+/** Ce que son paquet demande de changer (`composition.json`) : l'emplacement de Langue de l'Interprète offre celles que le livre de base propose, et le saurien, qu'il apprend en Lustrie.
+ *  Lustria 82 l.196-198 ; MyEdO/game#8116 */
+const CE_QUE_LE_PAQUET_CHANGE = composition.modifications as unknown as NonNullable<ContenuDUnJeu['composition']['modifications']>;
+
+/** La composition du jeu, sous laquelle sa partie se joue et son paquet se juge. */
+const COMPOSITION = { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true, 'colere-des-cites': true, 'expedition-suivie': 10, 'creation-ogre-jouable': true, 'creation-skink-jouable': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { ...CE_QUE_LE_PAQUET_CHANGE, effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, accords: TREVE_SANS_TROUPE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } } satisfies ContenuDUnJeu<typeof LIVRE_DE_SKEGGI>['composition'];
+
+/** Le catalogue de Lustrie : celui du jeu, sous sa composition. */
+export const CATALOGUE = composerLeJeu(COMPOSITION);
+
+/** Le paquet : la Playa, la Palissade, la tour d'Eriksson, le Naufragé et Pahuax, leurs compagnies de départ, la scène de
+ *  rencontre de chaque lieu et les plateaux de ses routes, jugés sous sa composition. MyEdO/game#7011 */
+const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.json', CATALOGUE);
+
 /** Un groupe de quatre, le héros du joueur et ceux qui s'engagent auprès de lui en route, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie que mène le jeu (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), ses textes courts (`TEXTES_COURTS`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 048 l.9 ;
  *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`,
  *  NADJ 54 l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
- *  MyEdO/game#7827), des compagnons qui ont un caractère (`caractere-des-compagnons`, MyEdO/game#7915) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  MyEdO/game#7827), des compagnons qui ont un caractère (`caractere-des-compagnons`, MyEdO/game#7915), l'Ogre et le Skink à la création (`creation-ogre-jouable`,
+ *  `creation-skink-jouable`, MyEdO/game#8116) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
@@ -348,7 +390,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true, 'nouveau-monde-prix': 50, 'mort-heroique': true, 'colere-des-cites': true, 'expedition-suivie': 10 }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, lieuxServices: TAVERNE_DE_COLONIE, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: COMPOSITION,
   tailleDuGroupe: 4,
   rejeu: true,
   campagnes: [paquet],

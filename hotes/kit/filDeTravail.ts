@@ -4,17 +4,20 @@
 export const filsDeFront = (auPlus: number): number => Math.min(auPlus, Math.max(1, navigator.hardwareConcurrency - 1));
 
 interface Demande<D> { rang: number; demande: D }
-type Reponse<R> = { rang: number } & ({ rendu: R } | { refus: string });
+type Reponse<R> = { illisible: true } | ({ rang: number } & ({ rendu: R } | { refus: string }));
 
 /** Ce que rend `fil`, tenu par `tenirLeFil`, à une demande ; `panne` se dit d'un fil qui tombe, `signal` le ferme, et `cedes` passe sans copie. */
 export function interroger<D, R>(fil: Worker, panne: string, signal?: AbortSignal, cedes: (demande: D) => ArrayBuffer[] = () => []): (demande: D) => Promise<R> {
   const attentes = new Map<number, { rendre: (rendu: R) => void; refuser: (raison: unknown) => void }>();
   let demandes = 0;
+  let erreur: Error | undefined;
   const toutRefuser = (raison: unknown) => {
     for (const { refuser } of attentes.values()) refuser(raison);
     attentes.clear();
   };
+  const illisible = () => toutRefuser(new Error(panne));
   fil.onmessage = ({ data }: MessageEvent<Reponse<R>>) => {
+    if ('illisible' in data) return illisible();
     const attente = attentes.get(data.rang);
     attentes.delete(data.rang);
     if ('rendu' in data) attente?.rendre(data.rendu);
@@ -22,14 +25,22 @@ export function interroger<D, R>(fil: Worker, panne: string, signal?: AbortSigna
   };
   fil.onerror = (e) => {
     e.preventDefault();
-    toutRefuser(new Error(e.message || panne));
+    erreur = new Error(e.message || panne);
+    toutRefuser(erreur);
   };
+  fil.onmessageerror = illisible;
   signal?.addEventListener('abort', () => { fil.terminate(); toutRefuser(signal.reason); }, { once: true });
   return (demande) => new Promise<R>((rendre, refuser) => {
     signal?.throwIfAborted();
+    if (erreur) throw erreur;
     const rang = demandes++;
     attentes.set(rang, { rendre, refuser });
-    fil.postMessage({ rang, demande } satisfies Demande<D>, cedes(demande));
+    try {
+      fil.postMessage({ rang, demande } satisfies Demande<D>, cedes(demande));
+    } catch (raison) {
+      attentes.delete(rang);
+      refuser(raison);
+    }
   });
 }
 
@@ -41,12 +52,15 @@ export function aTourDeRole<D, R>(fils: readonly ((demande: D) => Promise<R>)[])
 
 /** Fait de ce fil celui qui rend `traiter` de chaque demande ; `tampons`, ce qui y passe sans copie. */
 export function tenirLeFil<D, R>(traiter: (demande: D) => Promise<R>, tampons: (rendu: R) => ArrayBuffer[]): void {
-  const fil = globalThis as { addEventListener?: (type: 'message', ecouteur: (message: MessageEvent<Demande<D>>) => void) => void };
+  const fil = globalThis as { addEventListener?: (type: 'message' | 'messageerror', ecouteur: (message: MessageEvent<Demande<D>>) => void) => void };
   const repondre = (reponse: Reponse<R>, transfer: ArrayBuffer[] = []) => postMessage(reponse, { transfer });
-  fil.addEventListener?.('message', ({ data: { rang, demande } }) => {
-    traiter(demande).then(
-      (rendu) => repondre({ rang, rendu }, tampons(rendu)),
-      (raison: unknown) => repondre({ rang, refus: raison instanceof Error ? raison.message : String(raison) }),
-    );
+  fil.addEventListener?.('messageerror', () => repondre({ illisible: true }));
+  fil.addEventListener?.('message', async ({ data: { rang, demande } }) => {
+    try {
+      const rendu = await traiter(demande);
+      repondre({ rang, rendu }, tampons(rendu));
+    } catch (raison) {
+      repondre({ rang, refus: raison instanceof Error ? raison.message : String(raison) });
+    }
   });
 }

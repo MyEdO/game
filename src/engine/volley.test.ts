@@ -29,7 +29,7 @@ describe('resolveVolley — la bordée RÉUTILISE le pipeline de tir (MDG 73 l.7
     ]);
     const crew = [gunner('a')];
     const mesures = [a, b, a].map((cat) => {
-      const [tir] = resolveVolley(ship(), [piece], 5, true, crew, {}, cat);
+      const [tir] = resolveVolley(ship(), [piece], 5, true, crew, undefined, cat);
       return [tir.reload, tir.weapon.crewedTohitPenalty ?? 0];
     });
     expect(mesures).toEqual([[4, -10], [2, 0], [4, -10]]);

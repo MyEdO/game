@@ -55,7 +55,7 @@ import { effectivelyHostile } from './relations';
 import { amputationCombatPenalty } from './evolutionDesTraumas';
 import { passiveMods } from './trauma';
 import { porteHorsDeSaTaille } from './wearPenalty';
-import { possessionASaTaille, sizeGap, effectiveSize } from './size';
+import { possessionASaTaille, sizeGap, tailleCourante } from './size';
 import { porteeDeTir } from './items/munitions';
 import { isUnarmed } from './items/arme';
 import { isOffHandEligible } from './items/maniement';
@@ -324,7 +324,7 @@ export function ligneDeLocalisationVisee(
   attacker: Combatant, target: Combatant | null, weapon: Weapon, lieu: string | undefined, solde: number | undefined, cat: Catalogue,
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && weapon.type === 'melee' && estNavire(target, cat) && !defenseurImmobile(target, cat))) return null;
-  if (target && !isVehicle(target) && (sizeGap(target.size, attacker.size, cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
+  if (target && !isVehicle(target) && (sizeGap(tailleCourante(target), tailleCourante(attacker), cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
   if (lieu && target && isVehicle(target) && hullNavalTraits(target, cat).some(({ id }) => entreeDe('navalTraits', id, cat)?.viseeLevee?.id === lieu)) return null;
   const l = ligneDeRegle('viser-une-localisation', lieu ? 'localisation' : 'vehicule-en-marche', {
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
@@ -410,7 +410,7 @@ export function attackModifiers(
   }
   // Le plus petit, mêlée ET tir (LDB 85 l.366), sauf le tir sur une coque dont la Taille est déclarée (EW 19 l.118).
   // Une Nuée ignore TOUTES les règles de Taille (l.253).
-  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
+  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(tailleCourante(attacker), tailleCourante(target), cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat));
   if (getTestPolicy(cat).inversion === 'avantage') verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
   verser(out, ...lignesDuService(weapon, cat));
@@ -439,11 +439,11 @@ export function attackModifiers(
 /** La ligne de Taille de la cible d'un tir : celle de sa catégorie quand la fiche en vigueur la chiffre, sinon celle de
  *  sa Taille Monstrueuse ou comparée à celle du tireur. LDB 14 l.116-129 ; CRB 036 l.157 ; CRB 115 l.206-216 */
 function ligneDeTailleAuTir(attacker: Combatant, target: Combatant, cat: Catalogue): LigneDeModificateur | null {
-  const taille = effectiveSize(target.size);
+  const taille = tailleCourante(target);
   const absolue = ligneDeRegle('taille-cible-au-tir', taille, undefined, cat);
   if (absolue) return montantDe(absolue) ? absolue : null;
   if (taille === 'monstrueuse') return ligneDeRegle('taille-cible-au-tir', 'monstrueux', undefined, cat);
-  const ecart = sizeGap(target.size, attacker.size, cat);
+  const ecart = sizeGap(tailleCourante(target), tailleCourante(attacker), cat);
   return ecart > 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-grand', undefined, cat)
     : ecart < 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-petit', undefined, cat) : null;
 }

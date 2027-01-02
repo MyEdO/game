@@ -26,6 +26,7 @@ import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import type { FaitDuTour } from '../engine/journal';
+import type { Status } from '../engine/money';
 import type { WorldMap } from './worldMap';
 import type { OrdreDeCampagne } from './tourDeCampagne/etat';
 import { forcesHostiles } from './tourDeCampagne/forces';
@@ -74,11 +75,11 @@ function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert
   const { jeuOuvert = JOUEES, cadence = 'manuel', coeur, party = [] } = options;
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
   const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: { ...carteDuTour, params: { ...carteDuTour.params, perilDie: 0 } }, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
-  const jets: { competence: string; porteur: string | null }[] = [];
+  const jets: { competence: string; porteur: string | null; vsStatus?: Status }[] = [];
   const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
     if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible, origine);
-    jets.push({ competence, porteur: jet.porteur });
+    jets.push({ competence, porteur: jet.porteur, ...(jet.vsStatus ? { vsStatus: jet.vsStatus } : {}) });
     const de = des[competence];
     return { roll: de === 'cible' ? cible.valeur : de, dr: 0, solde: 0 };
   });
@@ -112,6 +113,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       const etat = o.partie.etat();
       expect(etat.pendingCascade, 'les Tests de l’IA joués d’office, cadence manuelle').toBeNull();
       expect(jets.map((j) => j.competence), 'l’initiatrice jette Intimidation, puis l’autre Calme').toEqual(['intimidation', 'calme']);
+      expect(jets.map((j) => j.vsStatus !== undefined), 'l’Intimidation se jette face au Statut d’en face, le Calme non (LDB 08 l.77 ; LDB 10 l.822)').toEqual([true, false]);
       expect(etat.tourDeCampagne, 'aucune rencontre ; le tour clos après le bras de fer').toMatchObject({ numero: 2, rencontres: [] });
       expect(genre(o, 'rencontre'), 'aucune rencontre au journal').toEqual([]);
       const [fait] = genre(o, 'bras-de-fer');

@@ -207,6 +207,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** Le Savoir du lieu : la Compétence nue du Test se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
   duLieu?: z.output<typeof flowTestDeSceneSchema>['duLieu'];
+  /** La seconde Compétence que lit le même dé. LDB 12 l.202-208 */
+  combined?: z.output<typeof testDeSceneSchema>['combined'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Le dé que le Test vaut, sans jet ni relance, quand sa Condition est vraie. SWC 05 l.125 */
@@ -245,7 +247,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
- *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
+ *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec`, ou, combiné, `premiereSeule` / `secondeSeule` ;
  *  - `choix`    : DÉCISION du joueur (≠ `test` aléatoire, ≠ `si` état) → le `flow` de l'une de ses `options`,
  *    nommées par id, son coût payé. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
@@ -544,7 +546,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some(pred); }
     case 'sequence': return flow.etapes.some((s) => flowPorteUneOp(s, pred));
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
-    case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
+    case 'test': return branchesDuTest(flow).some(([, branche]) => flowPorteUneOp(branche, pred));
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
     case 'repartition': return !!flow.effects && flowPorteUneOp(flow.effects, pred);
     case 'pourChaque':
@@ -567,6 +569,11 @@ export const flowOffreUnChoixDOp = <E = EffectOp>(flow: Flow<E>): boolean => flo
  * combat, dont le point d'application ANNONCE ses dés (`applyLeafOps`).
  */
 export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat?: Catalogue): boolean => flowPorteUneOp(flow, (o) => opDemandeUnDe(o, cat));
+
+/** Les branches d'un nœud `test`, chacune sous sa clé : ses deux issues, puis celles d'un Test combiné dont une seule lecture
+ *  réussit. LDB 12 l.206 */
+export const branchesDuTest = <F>(noeud: { reussite: F; echec: F; premiereSeule?: F; secondeSeule?: F }) =>
+  (['reussite', 'echec', 'premiereSeule', 'secondeSeule'] as const).flatMap((cle) => { const branche = noeud[cle]; return branche === undefined ? [] : [[cle, branche] as const]; });
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
@@ -670,7 +677,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       if (suite !== 'sinon' && !walkFlow(flow.alors, visit, [...chemin, 'alors'])) return false;
       return suite === 'alors' || !flow.sinon || walkFlow(flow.sinon, visit, [...chemin, 'sinon']);
     case 'test':
-      return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
+      return branchesDuTest(flow).every(([cle, branche]) => walkFlow(branche, visit, [...chemin, cle]));
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
     case 'repartition': return !flow.effects || walkFlow(flow.effects, visit, [...chemin, 'effects']);

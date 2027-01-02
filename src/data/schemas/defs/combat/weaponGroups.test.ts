@@ -60,7 +60,7 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
     ['combat', { ...ARMURE, combat: 'melee' }, 'weapon'],
     ['poudre', { ...ARMURE, poudre: true }, 'weapon, ammo'],
   ])('`%s` hors de son `kind` est refusé', (cle, entree, porteurs) => {
-    expect(refus(avec(entree))).toContain(`« ${cle} » n’appartient qu’au(x) cas kind « ${porteurs} »`);
+    expect(refus(avec(entree))).toContain(`« ${cle} » n’appartient qu’au cas kind « ${porteurs} »`);
   });
 
   it('une `couche` ou un `seuil` déjà porté par un autre Groupe d’armure est refusé', () => {
@@ -94,7 +94,7 @@ describe('weaponGroups.json — un Groupe d’arme manié aussi par la Spéciali
   });
 
   it('`manieAussi` hors d’un Groupe d’arme est refusé', () => {
-    expect(refus(avec({ ...ARMURE, manieAussi: { base: {} } }))).toContain('« manieAussi » n’appartient qu’au(x) cas kind « weapon »');
+    expect(refus(avec({ ...ARMURE, manieAussi: { base: {} } }))).toContain('« manieAussi » n’appartient qu’au cas kind « weapon »');
   });
 });
 

@@ -140,7 +140,7 @@ export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: Dessi
     outils: [
       ...(z['compendium.historique'] ?? []).flatMap((b) => geste(b)),
       { nom: MOTS.index, touche: 'I', attrs: `data-a="index" aria-pressed="${auIndex}"` },
-      ...(modifier ? [{ ...geste(modifier)[0], nom: MOTS.atelier, touche: 'A' }] : []), ...geste(gesteDeLAtelier('creer')),
+      ...(modifier ? [{ ...geste(modifier)[0], nom: MOTS.atelier, touche: 'A' }] : []), ...geste(gesteDeLAtelier('creer')), ...geste(gesteDeLAtelier('dupliquer')),
       ...geste(gesteDeLaPage('epingler') ?? (teteEpinglee ? undefined : gesteDeLaPage('detacher'))), ...geste(gesteDeLaPage('fermer'), 'Échap'),
     ],
   };

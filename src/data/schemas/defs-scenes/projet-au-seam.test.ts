@@ -212,26 +212,26 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
 
   it('une couche AMPUTÉE est refusée, le LIEU nommant la scène et l’étage, le message la longueur et l’attendu', () => {
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(15) }]))).toEqual([
-      'scène « scene-1 » › couches « 0 » › cases :: `tiles` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
+      'scène « scene-1 » › couches « 0 » › cases :: `tiles` porte 15 entrées pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
   });
 
   it('une couche TROP LONGUE est refusée de la même façon, et l’étage fautif est celui qui est nommé', () => {
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, { z: 1, tiles: pleine(17, 'vide') }]))).toEqual([
-      'scène « scene-1 » › couches « 1 » › cases :: `tiles` porte 17 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
+      'scène « scene-1 » › couches « 1 » › cases :: `tiles` porte 17 entrées pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
   });
 
   it('`height` amputé est refusé en NOMMANT `height` — même index, même trou silencieux (`heightAt` replierait à 0 m)', () => {
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(16), height: Array.from({ length: 15 }, () => 0) }]))).toEqual([
-      'scène « scene-1 » › couches « 0 » › hauteurs :: `height` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
+      'scène « scene-1 » › couches « 0 » › hauteurs :: `height` porte 15 entrées pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
   });
 
   it('un étage pose ses planchers à leur cote : un plancher d’une couche haute sans hauteur au-dessus du sol est refusé, ses cases nommées (MyEdO/game#6515)', () => {
     const etage = (cote: number) => ({ z: 1, tiles: ['sol', ...pleine(15, 'vide')], height: [cote, ...Array<number>(15).fill(0)] });
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(16) }, etage(0)]))).toEqual([
-      'scène « scene-1 » › couches « 1 » › hauteurs :: la couche 1 pose 1 plancher(s) sans cote au-dessus du sol, dont (0, 0) : un étage porte la hauteur de son plancher',
+      'scène « scene-1 » › couches « 1 » › hauteurs :: la couche 1 pose 1 plancher sans cote au-dessus du sol, dont (0, 0) : un étage porte la hauteur de son plancher',
     ]);
     expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16) }, etage(3)]), catalogueDuProcessus()).success).toBe(true);
   });
@@ -246,7 +246,7 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
     for (const { dimensions, layers } of doc.scenes) expect(layers.map((c) => c.tiles.length)).toEqual(layers.map(() => dimensions.w * dimensions.h));
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     doc.scenes[1].layers[0].tiles.pop();
-    expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › couches « 0 » › cases :: `tiles` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16']);
+    expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › couches « 0 » › cases :: `tiles` porte 15 entrées pour une grille 4×4 — il en faut EXACTEMENT 16']);
   });
 });
 

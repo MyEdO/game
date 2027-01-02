@@ -18,7 +18,7 @@ import { racinesDeFlow } from '../../engine/marcheDuFlux';
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { termeRecopie, type VocabulaireDuTag } from '../dialogueLibelle';
 import type { EffectHandler } from '../effets/contratDesEffets';
@@ -168,7 +168,7 @@ function validerLEmpreinte({ p, vue, echelleDuPas, dedans, signaler }: SceneVali
   const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id && x.id !== bord?.id) };
   const barrees = tuiles.filter((t) => dedans(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z, undefined, p.cat));
   if (barrees.length)
-    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case(s) non marchable(s) (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
+    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case${pluriel(barrees.length)} non marchable${pluriel(barrees.length)} (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
 }
 
 export function validerLesRencontres(v: SceneValidee): void {

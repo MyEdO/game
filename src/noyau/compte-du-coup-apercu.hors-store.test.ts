@@ -153,7 +153,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
 
 /** Chaque producteur fait naître le verdict sur la cible que le compte lit. AA 45 l.5, l.31 ; LDB 18 l.53, l.55. */
 describe('le verdict de relance naît sur la cible au compte', () => {
-  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' })); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })); });
 
   for (const current of [0, 3]) it('applyHit, né au jet (rederivePassiveAttack), coup non critique, cible à ' + current + ' Blessure : le compte relit le verdict de naissance', () => {
     const { H, cible, res } = auJet({ seed: 5, roll: 37, current });

@@ -641,7 +641,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "État Brisé — {indice} rang(s), +1 par DR d’échec. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice} : la réussite n’exempte que de la Terreur."
+        "effet": "État Brisé — {indice} {indice:rang|rangs}, +1 par DR d’échec. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice} : la réussite n’exempte que de la Terreur."
       }
     ],
     "stakeForm": "descripteur",
@@ -701,7 +701,7 @@
           {
             "genre": "echec",
             "titre": "Échec",
-            "effet": "État Brisé — {indice} rang(s), +1 par DR d’échec au-delà du premier. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice}."
+            "effet": "État Brisé — {indice} {indice:rang|rangs}, +1 par DR d’échec au-delà du premier. Dans les deux cas la créature cause ensuite la Peur, d’Indice {indice}."
           }
         ],
         "stakeForm": "descripteur",

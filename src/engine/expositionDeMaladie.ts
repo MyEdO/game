@@ -4,7 +4,25 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { contractionSansObjet, diseaseHasCapability, maladieDeclaree, type Disease, type PorteurDeMaladies } from './disease';
 import type { RaisonSansObjet } from './ops/sansObjet';
-import type { Combatant, DiseaseExposure, TransmetteurDeMaladie } from './types';
+import type { Combatant } from './types';
+
+/** UNE exposition à une maladie (op `exposeDisease`) — consommée par le bilan de fin de combat
+ *  (Test de Contraction, LDB 20 l.25/51). Les modulateurs viennent de la SOURCE de l'exposition :
+ *  Contagieux (Type), EDO 82 l.59-61 → `difficultyShift: -2` (« 2 niveaux plus difficile »,
+ *  sens `easeDifficulty` : négatif = plus difficile) + `instant` (« incubation “Instantanée” »). */
+export interface DiseaseExposure {
+  /** id de la maladie (`maladies.json`). */
+  disease: string;
+  /** Crans de difficulté du Test de Contraction (sens `easeDifficulty` : négatif = plus difficile). */
+  difficultyShift?: number;
+  /** Si contractée, l'incubation devient « Instantanée » (symptômes immédiats). */
+  instant?: boolean;
+  /** La créature qui expose. MSRC 10 l.127 */
+  transmetteur?: TransmetteurDeMaladie;
+}
+
+/** Ce qu'une maladie garde de la créature qui l'a transmise : ses Groupes et ses Traits (ids). MSRC 10 l.127 */
+export interface TransmetteurDeMaladie { groupes: string[]; traits: string[] }
 
 /** Les minutes de vie commune qui valent un Test de Contraction à qui côtoie le porteur de `dz` : l'heure d'un symptôme
  *  contagieux, la règle `maladie-contact-heures` d'une maladie qui passe par contact ; `undefined` : elle ne se transmet pas

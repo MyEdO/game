@@ -29,7 +29,7 @@ import { pushCombatStep } from './effets/journal';
 import { runFlow } from './effets/effets';
 import { releveDeRound } from './triggeredEffects';
 import { faitsDuLieu } from './faitsDuLieu';
-import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
 import { itemFromTrappingRef } from '../engine/items/gabarit';
@@ -328,6 +328,9 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
 
 /** La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande, puis joué. */
 function imposerLIssue(issue: boolean): void {
+  // L'adversaire que son siège tient jette d'abord, à sa fenêtre.
+  const enTete = get().pendingCascade;
+  if (enTete?.participants[enTete.cursor]?.kind === 'adverseDuTestOppose') avanceEtapeCascade(get);
   const p = get().pendingCascade;
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
   if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);

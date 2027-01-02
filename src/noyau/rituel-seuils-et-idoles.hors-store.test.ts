@@ -57,7 +57,7 @@ describe('La créature d’un Rituel et ce qui le précède (VDM 12 l.205-278, l
     banc.actions.focaliserLeSort(id, BETE);
     expect(cles(banc)).toEqual([['griffon-0', 'NI 76', undefined], ['manticore-1', expect.stringMatching(/^NI \d+$/), 'paiementEnObjetsRefuse'], ['renoncer', undefined, undefined]]);
     jouer(banc, 'griffon-0');
-    expect([etape(banc)?.label, objets(banc, 'pieces-de-creature')]).toEqual(['Lier une bête monstrueuse : 0 DR focalisés pour un NI de 76', []]);
+    expect([etape(banc)?.label, objets(banc, 'pieces-de-creature')]).toEqual(['Lier une bête monstrueuse : 0 DR focalisé pour un NI de 76', []]);
   });
 
 });
@@ -111,7 +111,7 @@ describe('Les Faux croisées (VDM 12 l.205-223)', () => {
     jouer(banc, 'zombie-0');
     expect(testEtendu(banc.getState())).toMatchObject({ drCible: 20, teste: { skill: { id: 'art', spec: 'gravure' } } });
     graver(banc);
-    expect(etape(banc)?.label).toBe('Les Faux croisées : 0 DR focalisés pour un NI de 30');
+    expect(etape(banc)?.label).toBe('Les Faux croisées : 0 DR focalisé pour un NI de 30');
   });
 
   it('la tombe close se grave sans qu’on voie ce qui y dort ; le Rituel aboutit sans ligne de vue', () => {

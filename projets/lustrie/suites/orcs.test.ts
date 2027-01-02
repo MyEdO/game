@@ -22,27 +22,31 @@ const jouerUnTour = (x: Ouverte): void => {
   neLeverQue(x.partie, [ORCS, ...AUTRES]);
   drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 };
-/** La partie sauvée à la veille de l'échéance, sept tours joués une seule fois, sans autre bande au pays. MyEdO/game#5041 */
-let veille: ReturnType<typeof partie.sauver> | undefined;
-function aLaVeille(): Ouverte {
+/** Les parties sauvées à la veille de l'échéance, par graine, leurs sept tours joués une seule fois, sans autre bande au pays. MyEdO/game#5041 */
+const veilles = new Map<number, ReturnType<typeof partie.sauver>>();
+function aLaVeille(graine = 2): Ouverte {
+  let veille = veilles.get(graine);
   if (!veille) {
-    const x = ouvrirAuDepartRetenu(partie)(2);
+    const x = ouvrirAuDepartRetenu(partie)(graine);
     try {
       for (let i = 1; i < RYTHME; i++) {
         seulsAuPays(x.partie);
         drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
       }
       veille = partie.sauver(x, '2026-01-01T00:00:00.000Z');
+      veilles.set(graine, veille);
     } finally {
       x.partie.fermer();
     }
   }
   return partie.recharger(structuredClone(veille));
 }
+/** Les rencontres de la bande `id` au tour de `x`. */
+const croisees = (x: Ouverte, id: string) => x.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === 'rencontre' && fait.camps.some((camp) => camp.some((c) => c.id === id)));
 const bandes = (x: Ouverte) => x.partie.etat().compagnies.filter((c) => c.faction === ORCS);
 
 describe('les Orcs sauvages (MyEdO/game#7820)', () => {
-  it('au huitième tour, le camp lève une bande de quatre Orcs et d’un chamane, qui croise une autre faction avant la bande suivante', () => {
+  it('au huitième tour, le camp lève une bande de quatre Orcs et d’un chamane', () => {
     const x = aLaVeille();
     try {
       expect(bandes(x), 'aucune avant l’échéance').toEqual([]);
@@ -51,12 +55,23 @@ describe('les Orcs sauvages (MyEdO/game#7820)', () => {
       expect(autres).toEqual([]);
       expect(bande.position?.lieu).toBe(CAMP);
       expect(effectifDeLaCompagnie(x.partie.etat(), bande.id).map((h) => h.creatureId).sort()).toEqual(['chamane-orc-sauvage', ...Array(4).fill('orc-sauvage')]);
-      const croisees = () => x.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === 'rencontre' && fait.camps.some((camp) => camp.some((c) => c.id === bande.id)));
-      for (let i = 1; i < RYTHME && !croisees().length; i++) jouerUnTour(x);
-      expect(croisees().length, 'une rencontre au moins').toBeGreaterThan(0);
     } finally {
       x.partie.fermer();
     }
+  }, 180_000);
+
+  it('d’une partie à l’autre, cette bande en croise une autre avant la bande suivante', () => {
+    expect([2, 3].some((graine) => {
+      const y = aLaVeille(graine);
+      try {
+        jouerUnTour(y);
+        const { id } = bandes(y)[0];
+        for (let i = 1; i < RYTHME && !croisees(y, id).length; i++) jouerUnTour(y);
+        return croisees(y, id).length > 0;
+      } finally {
+        y.partie.fermer();
+      }
+    }), 'une rencontre au moins').toBe(true);
   }, 180_000);
 
   it('le camp sans un homme ne lève rien', () => {

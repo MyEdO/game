@@ -61,7 +61,7 @@ const CAT_4E = catalogueDuBanc();
 const objet = (cat: Catalogue) => (id: string | null | undefined) => entreeDe('trappings', id, cat);
 
 /** La Taille d'un Halfling, celle de son Talent sous `cat`. LDB 10 l.935-939 ; CRB 115 l.212 */
-const tailleDuHalfling = (cat: Catalogue): SizeCategory => tailleDuHeros([{ talentId: 'petit' }], undefined, cat);
+const tailleDuHalfling = (cat: Catalogue): SizeCategory => tailleDuHeros({}, [{ talentId: 'petit' }], undefined, cat);
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;

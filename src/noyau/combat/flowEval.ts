@@ -29,11 +29,12 @@ import type { faitsDuLieu } from '../faitsDuLieu';
  *  d'arène, issue/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
  *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`) ; `victime` = l'autre combattant de l'événement. Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `lieu` : le monde et le lieu des acteurs
- *  (`faitsDuLieu`), que lisent les Conditions de campagne, du lieu et de l'arène, dérivés à la première qui les lit. */
+ *  (`faitsDuLieu`), que lisent les Conditions de campagne, du lieu et de l'arène, dérivés à la première qui les lit ; son heure
+ *  vaut pour un `ctx` qui n'en dit pas. */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, lieu?: ReturnType<typeof faitsDuLieu>): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
-    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, touches: ctx.ciblesDuSort?.length, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
+    flags: {}, gameTime: ctx.now ?? lieu?.voyage.gameTime ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, touches: ctx.ciblesDuSort?.length, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, typesDesDegats: ctx.typesDesDegats, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,

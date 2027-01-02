@@ -33,6 +33,8 @@ import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { estDotationDObjet } from '../data/schemas/catalogue/objets';
+import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { tireLaCoque } from '../engine/shipCritical';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import { payerLePrixDuJour } from './journeeEnSelle';
@@ -61,15 +63,30 @@ function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
 function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
   const { possessions, gameTime, catalogue } = s;
-  const dotees = lot.heros.flatMap((id) => {
+  const dotes = lot.heros.flatMap((id) => {
     const hero = membreParId(s, id);
     if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
     const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
-    return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
+    return [{ id, refs, possessions: possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
-    }), gameTime, catalogue);
+    }), gameTime, catalogue) }];
   });
-  return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
+  return { poser: (get, set) => {
+    for (const d of dotes) chargerSesBetes(get, set, d.id, d.refs, d.possessions.map((p) => ajouterLaPossession(get, set, p)));
+  } };
+}
+
+/** Passe du sac du héros `heroId` à la bête que nomme sa `place`, l'une des possessions neuves `uids`, chaque objet des dotations
+ *  `refs` rangé sur une bête : la première de ce nom sans objet de dotation. LDB 08 l.1099 */
+function chargerSesBetes(get: Get, set: Set, heroId: string, refs: readonly TrappingRef[], uids: readonly string[]): void {
+  for (const { id, spec, place } of refs.filter(estDotationDObjet)) {
+    if (!place || !('type' in place)) continue;
+    const { possessions, catalogue } = get();
+    const bete = possessions.find((p) => uids.includes(p.uid) && p.nature === 'bete' && idDuCatalogue(p) === place.id && !p.items.some((i) => i.trappingId === id));
+    const sac = membreParId(get(), heroId)?.items ?? [];
+    const objet = sac.find((i) => i.trappingId === id && i.spec === spec);
+    if (bete && objet) set(patchDuTransfert(get(), [{ de: heroId, vers: bete.uid, lot: lotDeLObjet(sac, objet.uid) }], catalogue, undefined).patch);
+  }
 }
 
 /** La possession `p` née sous `uid` : un engin y reçoit son exemplaire (`hydratePoste`). MyEdO/game#7464 */

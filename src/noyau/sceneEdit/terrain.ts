@@ -8,6 +8,7 @@ import { empriseDuPinceau } from '../sceneEditLecture';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Pt } from './toitures';
+import { pluriel } from '../../i18n';
 
 /** Rectangle inclusif englobant deux cases (drag de zone/bâtiment/remplissage). */
 export function rectFrom(a: Pt, b: Pt): RectDeCases {
@@ -107,7 +108,7 @@ export function putLayer(scene: Scene, z: number, tiles: Terrain[], height?: num
   );
   if (court)
     throw new Error(
-      `putLayer : couche z=${z}, \`${court[0]}\` porte ${court[1]} entrée(s) pour une grille `
+      `putLayer : couche z=${z}, \`${court[0]}\` porte ${court[1]} entrée${pluriel(Number(court[1]))} pour une grille `
       + `${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
     );
   const layer = { z, tiles, ...(height ? { height } : {}) };

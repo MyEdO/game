@@ -22,7 +22,7 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { estDistrait } from '../engine/effetsActifs';
 import { meleeReachTiles } from '../engine/engagement';
 import { effectiveMovement } from '../engine/encumbrance';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
 import { munitionQuiManque } from '../engine/items/munitions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -235,7 +235,7 @@ function valeurDuSoin(x: Plateau, patient: Combatant, soin: SoinPret): number {
   if (etat?.retireParSoins) {
     return chance * opValue({ op: 'removeCondition', id: { id: etat.id }, value: pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus) }, moi, patient, x.ops);
   }
-  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat); });
+  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat, { parSonTest: true }); });
   if (soin.mode !== 'blessures') return 0;
   const rendues = Math.max(0, cappedHealAmount(patient, healWoundsDelta(soin.intBonus, dr, true, soin.test), cat));
   return chance * (rendues + (rendues > 0 && patient.wounds.current <= 0 ? HORIZON_DE_BENEFICE * bestAttackEV(patient, x.foe, cat) : 0));
@@ -491,7 +491,7 @@ const viser: ValeurDuGeste = (x) => {
 // ── Les modes, les postures et l'équipement ───────────────────────────────────────────────────────────────────
 
 /** L'adversaire de Taille supérieure, que ni le Battement ni le Désarmement n'atteint. CRB 021 l.63, l.195 */
-const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.size, x.cat) > 0;
+const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(tailleCourante(c), tailleCourante(x.moi), x.cat) > 0;
 
 /** L'effet du coup porté au mode sur `cible`, en échange des Dégâts de la touche. CRB 021 l.63, l.191, l.195, l.592 ;
  *  LDB 62 l.270-272 */

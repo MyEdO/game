@@ -9,6 +9,7 @@ import {
   changementVers,
   composantsOfferts,
   conditionsDuNiveau,
+  gesteDeDetermination,
   libelleDeLaCondition,
   codexLookupById,
   DESIGNATIONS,
@@ -334,9 +335,16 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
   ];
 }
 
+/** Hors combat, le geste qui retire l'État `etatPorte` de `heros` par sa Détermination (`gesteDeDetermination`), s'il le peut ; en combat, sa
+ *  barre l'offre. LDB 17 l.61 */
+function retraitDeLEtat(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: string, etatPorte: string): Element[] {
+  const g = etat.battle ? null : gesteDeDetermination(etat, heros, 'retirerUnEtat', etatPorte);
+  return g && !g.refus ? [boutonDeGeste('determination', t('ecran.aCout', { nom: t('valeur.retirerUnEtat'), prix: t('ecran.fiche.unPointDeDetermination') }), g.geste, null)] : [];
+}
+
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, son retrait au volet (`retraitDeLEtat`), chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
  *  (`FicheDuPorteur.aventure`), ses Marques arcaniques dont aucun geste offert n'ouvre déjà le volet, puis chacune de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
  *  puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
@@ -361,7 +369,7 @@ export function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fiche
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(du && f.pret ? [puceDuPret(f.pret)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
-      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
+      ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat, { gestes: du ? retraitDeLEtat(etat, f.id, f.etats[i].id) : [] })) : p)),
       ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
       ...(f.pieces ?? []).map((p, i) => puce(`piece/${i}`, p.libelle, nombre(p.nombre), p.horsService ? t('ecran.piece.horsService') : null, p.horsService ? 'alerte' : 'neutre')),
       ...f.gardes.map((g, i) => {

@@ -350,7 +350,8 @@ const copie = (v: unknown): unknown =>
  * version, et qui ne partage aucune collection avec la bibliothèque. Les entrées du livre de la composition s'ajoutent à
  * la bibliothèque (`avecLeLivre`) ; chaque entrée à variantes d'une liste de racine, et un document de racine à variantes,
  * y est EFFECTIF (`entreeEffective`) sous les règles et le cœur de la composition, puis chaque entrée modifiée reçoit sa
- * modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
+ * modification (`remplacerLesChamps`) et perd ses `variants`, et l'adresse au livre d'une prose que la modification
+ * remplace ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition, dire?: DireLaVO): Catalogue {
@@ -370,8 +371,9 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
     const origine = aDesVariantes(entree) ? sousLeRegime(entree, () => undefined) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
-      const modifiee: { variants?: unknown } = remplacerLesChamps(effective as Champs, patch);
+      const modifiee: { variants?: unknown; descRef?: unknown } = remplacerLesChamps(effective as Champs, patch);
       delete modifiee.variants;
+      if (typeof patch.desc === 'string') delete modifiee.descRef;
       if (aDesVariantes(entree)) origineParEntreeEffective.set(modifiee, remplacerLesChamps(origine as Champs, patch));
       return modifiee;
     }

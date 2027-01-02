@@ -353,11 +353,9 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   // NB : Affamé porte un nœud Flow `test` (Lot 4a) → routé cadence-aware. Testé sur une VRAIE bataille
   // dans le describe « Affamé — Test de trigger routé » ci-dessous.
 
-  it('l’enveloppe engagée mesure la Mort subite avec le catalogue du combat', () => {
-    const mode = { ...livreDe(cat), ...AUX_ARMES_DE_TEST, regles: { 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' } } as const;
-    const avecMortSubite = catalogueDeTest(mode);
-    const sansMortSubite = catalogueDeTest({ ...mode, regles: { ...mode.regles, 'combat-mort-subite': 'off' } });
-    banc.recomposer(avecMortSubite);
+  it('l’enveloppe engagée mesure la Mort subite avec le catalogue du combat (LDB 18 l.46 ; AA 45 l.43)', () => {
+    const [auLivreDeBase, auxArmes] = (['ldb', 'aa'] as const).map((blessures) => catalogueDeTest({ ...livreDe(cat), ...AUX_ARMES_DE_TEST, regles: { 'combat-aa-blessures': blessures } }));
+    banc.recomposer(auxArmes);
     const { battle, H, E } = ouvrirLeCombatDeTest();
     poserLesBlessures(E, { ...E.wounds, current: 0 });
     engage(H, E);
@@ -365,7 +363,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       () => ({ ...banc.getState(), battle, catalogue }), H,
       { trigger: 'onWoundLoss', on: 'engages', flow: EMPTY_FLOW }, 'onWoundLoss', {},
     ) as { cibles: Combatant[] }).cibles.map((c) => c.id);
-    expect([cibles(sansMortSubite), cibles(avecMortSubite), cibles(sansMortSubite)]).toEqual([[E.id], [], [E.id]]);
+    expect([cibles(auLivreDeBase), cibles(auxArmes), cibles(auLivreDeBase)]).toEqual([[E.id], [], [E.id]]);
   });
 
   it('TRAIT Vampirique : Morsure infligeant N PB → l’attaquant draine N PB (Vol de vie, gaté par attackKind)', () => {

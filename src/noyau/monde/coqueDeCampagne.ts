@@ -1,15 +1,16 @@
 import { postesDeLaCoque, type CombatantEnVoie } from '../../engine/vehicle';
-import { fichePossedee } from '../../engine/navalTraits';
+import { cargaisonExposeeDe, fichePossedee } from '../../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { QuantitesDeVivres } from '../../engine/provisions';
-import type { CampaignVessel } from '../etat';
+import type { CampaignVessel, Jeu } from '../etat';
+import { possessionEnJeu } from './combatants';
 import type { SceneEntity } from './scene';
 import { hydratePoste } from '../../engine/items/postes';
 import { nacelleInstable, uidsDesPieces } from '../../engine/piecesDuBord';
 import type { Possession } from '../../engine/possession';
 import { projeterLesEtats } from '../../engine/conditions';
-import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
+import { occupantsExposes, synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../../engine/types';
 import { etatDeLaJauge, jaugesTenues, type JaugesPortees } from '../../engine/jauges';
 import { poserLesBlessures } from '../../engine/characteristics';
@@ -44,6 +45,15 @@ export function estLeNavireDeCampagne(
   vessel: Pick<CampaignVessel, 'uid'> | null | undefined,
 ): boolean {
   return vessel?.uid !== undefined && coque?.navireDeCampagneUid === vessel.uid;
+}
+
+/** Ceux qu'un coup à l'Équipage de `coque` peut frapper : les marins exposés d'`equipage` et, quand la coque porte une cargaison
+ *  connue, la coque elle-même autant de fois que ses Traits navals en donnent par marin (`cargaisonExposeeDe`). Aucun sans marin
+ *  exposé. MDG 68 l.20 ; MSRC 29 l.27 */
+export function exposesALEquipage(s: Pick<Jeu, 'vessel' | 'possessions'>, coque: Combatant, equipage: Combatant[], cat: Catalogue): Combatant[] {
+  const marins = occupantsExposes(equipage, cat);
+  const { cargo } = (estLeNavireDeCampagne(coque, s.vessel) ? s.vessel : possessionEnJeu(s, coque.id)) ?? {};
+  return [...marins, ...(cargo?.length ? Array.from({ length: marins.length * (cargaisonExposeeDe(coque, cat)?.parMarin ?? 0) }, () => coque) : [])];
 }
 
 /** Une possession qui a une coque : un véhicule, ou un bateau. */

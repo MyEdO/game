@@ -111,6 +111,8 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     .refine((o) => o.difficulty !== undefined || o.repos !== undefined, { message: 'La guérison de la journée change sa Difficulté ou son repos.' }), { op: { label: "opération" }, difficulty: { label: "Difficulté du Test de récupération" }, repos: { label: "journée de repos" } }),
   /** LDB 18 l.309 */
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
+  /** Ce que retire de se laver et de se changer (`faireLaToilette`). LDB 46 l.68 ; CRB 042 l.47 ; PDTC 27 l.69 */
+  toilette: nommerChamps(z.strictObject({ op: z.literal('toilette') }), { op: { label: "opération" } }),
   /** LDB 18 l.340 ; TAV 16 l.89 */
   nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
 
@@ -652,14 +654,19 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   /** Les effets que l'objet `origine` a posés au porteur finissent tous ensemble, `heures` après l'échéance du premier posé.
    *  ZI 47 l.195 */
   prolongerLEffet: nommerChamps(z.strictObject({ op: z.literal('prolongerLEffet'), origine: ref(idDe('trapping', undefined, { nue: true })), heures: formulaSchema }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, heures: { label: "heures ajoutées", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
-  /** Le champ Chance du porteur ne remonte pas au-dessus de `plafond`, jusqu'à l'événement `jusqua`. CRB 070 l.206 ; CRB 065 l.67 */
+  /** Le porteur ne regagne pas plus de `plafond` points de Chance à la fois, jusqu'à l'événement `jusqua` ; à `rendTout`, sa trahison
+   *  les lui rend tous. CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
   regainDeFortune: nommerChamps(z.strictObject({
     op: z.literal('regainDeFortune'),
-    plafond: z.number().int().min(0),
+    plafond: z.number().int().min(0).optional(),
     jusqua: enumNomme({ intermedeOuTrahison: 'au prochain intermède, ou à l’attaque d’un allié', prochainRegain: 'au prochain regain' }),
-  }), { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" } }),
-  /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance. CRB 070 l.203 */
-  fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice') }), { op: { label: "opération" } }),
+    rendTout: z.literal(true).optional(),
+  }).refine((o) => (o.plafond === undefined) === (o.rendTout === true), { path: ['plafond'], message: 'Un regain se plafonne (« plafond ») ou se rend entier à la trahison (« rendTout »), l’un des deux.' })
+    .refine((o) => !o.rendTout || o.jusqua === 'intermedeOuTrahison', { path: ['rendTout'], message: 'Seule la trahison rend toute la Chance (« jusqua » à « intermedeOuTrahison »).' }),
+  { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" }, rendTout: { label: "la trahison rend tous les points" } }),
+  /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance ; à `points`, il gagne
+   *  ces points au-delà de son maximum, eux seuls corrompent, et ceux qui restent alors sont perdus. CRB 070 l.203 ; LDB 46 l.75 */
+  fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice'), points: formulaSchema.optional() }), { op: { label: "opération" }, points: { label: "Points de Chance accordés", hint: "Eux seuls corrompent ; vide : tout Point de Chance dépensé", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
    *  au sort (`auHasard`), à jamais ou pendant `durationDays`. CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 */
   oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), durationDays: formulaSchema.optional() })

@@ -165,6 +165,7 @@ function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
     puce('base', t('ecran.marche.prix'), base, t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) })),
     ...pucesDeContrebande(l),
     ...(devis ? [puce('mise', t('ecran.commerce.mise'), formatMoney(devis.estimation))] : []),
+    ...(devis?.taxePct ? [puce('taxe', t('ecran.marche.taxe'), t('codex.fiche.pourcentage', { pct: devis.taxePct }))] : []),
     choix('voies', t('ecran.commerce.leLot'), voies),
   ], t(NOTE_DU_LOT[cle])) };
 }

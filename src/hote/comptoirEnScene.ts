@@ -66,7 +66,13 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metierDAcheteurSchema } from '../data/schemas/grammaire/offreDuMarchand';
-import { accorder, enTete, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
+import {
+  enTete,
+  listeEt,
+  nomEtNombre,
+  t,
+  type MsgKey,
+} from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
@@ -491,7 +497,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
       ...(plein ? [marchander(s, m, 'vente', [], null, cat)] : choisi ? [marchander(s, m, 'vente', [choix('ajouterALaVente', choisi.p.uid)], humanizeRefus(choisi.p.refus, cat), cat)] : []),
       { touche: 'T', nom: t('ecran.comptoir.troquer'), precision: t('ecran.comptoir.sansArgent'), regard: { mode: 'troquer', onglet: null, choisi: null }, refus: null },
       { touche: 'L', nom: t('ecran.comptoir.toutAuLot'), refus: libres.length ? null : t('ecran.comptoir.rienDeTrop'),
-        precision: accorder(t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) })),
+        precision: t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) }),
         jeu: { suite: libres.flatMap((b) => b.p.uids.map((uid) => choix('ajouterALaVente', uid))) } },
     ],
     annonce: apres && [prixConvenu(m, 'vente') ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),

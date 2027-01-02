@@ -17,7 +17,7 @@ import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
-import { faitsAuJet } from './combat/deroulementDesCritiques';
+import { faitsAuJet, compteAuJet } from './combat/deroulementDesCritiques';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
 import { coupAApplique, coupAuJet } from '../engine/toucheResolue';
@@ -142,7 +142,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const refusDeLaRiposte: RaisonDuRefus | null = portees != null && plafond != null ? { motif: 'ripostesPortees', n: portees, plafond } : null;
   const grapple = pd.suite.mode === 'pilotee' ? pd.suite.pa.grapple : pd.suite.coup.grapple;
   const auJet = res && coupAApplique(res, grapple, cible);
-  const coup = auJet ? coupAuJet(cible, auJet, pd.weapon, attaquant, cat) : null;
+  const coup = auJet ? coupAuJet(cible, auJet, pd.weapon, attaquant, cat, compteAuJet(s, auJet, pd.weapon, attaquant, cible)) : null;
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
   const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, cible, grapple, differe, frappeEnRetourDue(s, attaquant, cible, { weapon: pd.weapon, res, suite: { riposte: pd.riposte, reaction: pd.shieldReaction } })) : [];
   const ligne = res || pd.renonce ? null : ligneDu(pd.mode);

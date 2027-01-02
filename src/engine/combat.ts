@@ -82,6 +82,7 @@ import {
   stepSize,
   forceOpposedOutcome,
   type IssuesSelonLaTaille,
+  tailleCourante,
 } from './size';
 import { paIgnoresParLaTouche, type JetPourToucher } from './items/armure';
 import { activeLoadout, armeTenueDe } from './items/lots';
@@ -344,7 +345,7 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
  *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 49 l.81 */
 export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
-  const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
+  const [a, d] = [attaquant, defenseur].map((c) => stepSize(tailleCourante(c), passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
   const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
   return issues.attaquant === 'normal' && issues.defenseur === 'normal' ? undefined : issues;
 }
@@ -775,7 +776,7 @@ export function sansEchecDeLArme<L extends RollBreakdown>(w: Weapon | undefined,
  *  MDG 68 l.51 */
 export function partDeTailleDuCoup(attacker: Combatant, defender: Combatant, weapon: Weapon, coup: { sb: number; size: Combatant['size']; gratuite: boolean | undefined }, cat: Catalogue): PartDeTaille {
   if (attacker.swarm || defender.swarm || hullHitAdjust(coup.size, weapon, defender, cat)) return SANS_PART_DE_TAILLE;
-  return partDeTaille(coup.size, defender.size, { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
+  return partDeTaille(coup.size, tailleCourante(defender), { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
 }
 
 /** Un passif de `defender`, ou d'une zone qui le couvre, fait-il un Coup critique du coup que lui porte `attacker` au jet `roll`
@@ -820,17 +821,17 @@ export function applyHit(
   const isCritical = (critical || empale || auPalier || critiqueSubi(attacker, defender, atkBd.roll, cat) || !!weapon.critiqueChoisi) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 45 l.37 ; DPG 21 l.203
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
-  const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
+  const dmgSize = dmgProxy?.size ?? tailleCourante(attacker); // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
   // MDG 68 l.41, l.49, l.51, l.53-72.
   const hullAdj = hullHitAdjust(dmgSize, weapon, defender, cat);
   const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // AA 77 l.7
-  const beMult = structureEnduranceMult(weapon, defender, attacker.size, cat);
+  const beMult = structureEnduranceMult(weapon, defender, tailleCourante(attacker), cat);
   const siege = siegeMultiplier(weapon, defender, cat);
   const mitigation = mitigationDuCoup(weapon, defender, loc, attacker, cat);
   const touche: ToucheDuCoup = {
     genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation,
-    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
+    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: tailleCourante(attacker) } } : {}),
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
     ...(immunite ? { immunite } : {}),

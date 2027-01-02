@@ -18,6 +18,7 @@ export const demonter = (im: Immersion) => {
   im.vie.abort();
   im.quartiers?.arreter();
   im.habitants?.demonter();
+  im.bestiaire?.demonter();
   im.rendu.setAnimationLoop(null);
   im.survol?.pilote.demonter();
   im.averses?.demonter();
@@ -110,6 +111,11 @@ export const image = (im: Immersion, maintenant: number) => {
   if (!im.survol && im.navettes?.avancer(dt)) refaireLesOmbres(im);
   const mouvement = im.oeil?.avancer(dt), rotation = im.battants?.avancer(dt);
   im.habitants?.avancer(dt);
+  if (im.bestiaire) {
+    im.bestiaire.avancer(dt);
+    refaireLesOmbres(im);
+    im.aDessiner = true;
+  }
   if (!im.regardVu.equals(im.camera.matrix)) {
     im.regardVu.copy(im.camera.matrix);
     if (im.cadence.noter(ecart)) { im.rendu.setPixelRatio(finesseDe(im)); im.aDessiner = true; }

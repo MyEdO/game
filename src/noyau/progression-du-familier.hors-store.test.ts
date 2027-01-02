@@ -38,7 +38,7 @@ import { hasCondition } from '../engine/conditions';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { applySurprise } from './combat/protection';
 import { imposerLesD100 } from './battleRng.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -428,6 +428,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     b.setState({ battle: { ...g().battle!, combatants: [combattant(g, UID), garde] } });
     imposerLesD100(99, 1, 99);
     applySurprise(g, b.setState, 'ennemis');
+    expect(avanceEtapeCascade(g), 'sa Discrétion se jette à sa fenêtre quand on peut le repérer').toBe(talent ? 'discretionDeLEmbuscade' : undefined);
     expect(hasCondition(combattant(g, garde.id), 'surpris', cat)).toBe(surpris);
   });
 });

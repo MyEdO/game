@@ -10,6 +10,7 @@ import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
+import { pluriel } from '../i18n';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -552,7 +553,7 @@ describe('Bras de fer (NADJ 57 l.7)', () => {
     get().jetRegler('cascade', 'abandon', true);
     const res = get().tavernGames!.result!;
     expect([res.resultat.dr.joueur, res.resultat.dr.adversaire]).toEqual([cum.joueur, cum.adversaire]);
-    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne. ${cum.joueur} DR cumulés contre ${cum.adversaire} en 2 manches`);
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne. ${cum.joueur} DR cumulé${pluriel(cum.joueur)} contre ${cum.adversaire} en 2 manches`);
   });
 
   it('ABANDON avant toute manche jouée : le détail se réduit à l’abandon, et le journal dit le MÊME texte et l’issue', () => {

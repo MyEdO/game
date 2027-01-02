@@ -6,8 +6,9 @@ import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit
 import { carryOverState, entreeEnRencontre } from './persistence';
 import { ouvrirLeCritique, cloreLeCritique, porteUnPionDuCritique } from './suiviDesCritiques';
 import { tickDurations } from './conditions';
-import { pionsRetirables, releaseConditionLocks, echoirPionsLies, aUnVerrouLevePar, retirerLEtat } from './poseDesEtats';
+import { pionsRetirables, releaseConditionLocks, echoirPionsLies, retirerLEtat } from './poseDesEtats';
 import { stacks } from './pionsDEtat';
+import { aUnVerrouLevePar } from './verrousDEtat';
 
 const cat = catalogueDesCritiquesHauts('5e');
 
@@ -42,7 +43,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1, pionDistinct: true, unlockBy: 'surgery' } as const;
     for (const critiqueId of ['a', 'b']) applyOps(c, [h], { ...ctx(), critiqueId });
-    releaseConditionLocks(c, 'surgery', cat, 'b');
+    releaseConditionLocks(c, 'surgery', cat, { critiqueId: 'b' });
     expect(stacks(c, 'hemorragique', cat)).toBe(1);
     expect(porteUnPionDuCritique(c, 'b')).toBe(false);
     expect(porteUnPionDuCritique(c, 'a')).toBe(true);
@@ -52,7 +53,7 @@ describe('Pions de critique (CRB 038 l.111-117+132)', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1, pionDistinct: true, unlockBy: 'surgery' } as const;
     for (const critiqueId of ['a', 'b']) applyOps(c, [h], { ...ctx(), critiqueId });
-    releaseConditionLocks(c, 'surgery', cat, null);
+    releaseConditionLocks(c, 'surgery', cat, { critiqueId: null });
     expect(stacks(c, 'hemorragique', cat)).toBe(2);
     releaseConditionLocks(c, 'surgery', cat);
     expect(stacks(c, 'hemorragique', cat)).toBe(1);

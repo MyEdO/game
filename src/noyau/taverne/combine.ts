@@ -13,7 +13,7 @@ import { type SequenceCombinedRules } from '../../engine/sequenceVocab';
 import { actorIn } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { garderLesFichesDesPnj } from '../combatPlacement';
-import { t, pluriel } from '../../i18n';
+import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../../engine/journal';
 import { CAMP_OPPONENT, CAMP_PLAYER, CAMPS_DE_TAVERNE, idAdverse, tavernActor, type TavernCombinedState, type TavernPayload, tavernSides } from './partie';
@@ -97,7 +97,7 @@ export function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, 
     const etape = choiceStep({
       id: `${TAVERN_ERASE_KIND}-${seq.manche}-${camp}`,
       kind: TAVERN_ERASE_KIND,
-      label: t('tavern.cerevisEffaceChoix', { who: nomDe(acteur), marques, s: pluriel(marques) }),
+      label: t('tavern.cerevisEffaceChoix', { who: nomDe(acteur), marques }),
       icon: 'navigation/des',
       actorId: acteur.id,
       options: [

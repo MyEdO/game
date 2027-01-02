@@ -127,7 +127,7 @@ const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e
 const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
   const c = lu(b, id);
   jouerLesFinsDEffet(b.getState, b.setState, c, removeActiveEffects(c, (e) => e.sourceSpellId === sortId, [], cat(b)));
-  draineCascade(b.getState, 40, (e) => (e.target != null ? test : undefined));
+  draineCascade(b.getState, 40, (e) => (e.target != null && e.kind !== 'adverseDuTestOppose' ? test : undefined));
 };
 
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */

@@ -2,22 +2,11 @@ import type { Combatant, ItemInstance } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
-import { encDeLObjet } from '../qualities/dispatch';
-import { containerFillEnc } from './contenants';
+import { canStow, containerFillEnc } from './contenants';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import { objetsDeLInventaire, equipConflicts } from './armesDuPorteur';
 import { trappingDuCatalogue } from './naissance';
 import { auPort, estPorte } from './gabarit';
-
-/** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
- *  `it` n'est ni le contenant lui-même ni un contenant (pas d'imbrication) ; le Contenu restant suffit. PUR. */
-export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, containerUid: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const container = (c.items ?? []).find((i) => i.uid === containerUid);
-  const capacity = container?.container?.capacity;
-  if (capacity == null || container?.horsDuMonde) return false;
-  if (it.uid === containerUid || it.container) return false; // pas d'auto-rangement ni d'imbrication de sacs
-  return containerFillEnc(c, containerUid, cat) + encDeLObjet(it, cat) <= capacity;
-}
 
 /** Ce que l'auteur fait d'un objet de l'inventaire d'un personnage de scène : porter ou ôter l'objet posé, le retirer,
  *  ajouter un objet du catalogue. #3684 */

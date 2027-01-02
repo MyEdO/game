@@ -1,12 +1,12 @@
 /** Les phrases des ops : les Tests. */
 import { effetDeContrecoup, humanizeFlow, sujetInverse } from '../flux';
-import { deElide, listeEt, pluriel, t } from '../../../../i18n';
+import { deElide, listeEt, t } from '../../../../i18n';
 import { refLabel, specLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema, porteeDAssautSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
 import { stateItal } from '../noms';
 import { contreLaCible, echeance, pendant, usageDit } from '../portees';
-import { deFormule, estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, metresParDR, plural } from '../nombres';
+import { deFormule, estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, metresParDR } from '../nombres';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
 import { CHAR_LABELS, libelleDeDifficulte, montantAffiche } from '../../../../engine/types';
@@ -31,7 +31,7 @@ export const MOTS_DES_TESTS = {
           : t(o.entreDeuxAventures ? 'op.periode.intermede' : 'op.periode.aventure'),
       });
     }
-    const prix = o.coutEnChance === undefined ? '' : t('codex.op.jetonDInversion.chance', { n: o.coutEnChance, s: pluriel(o.coutEnChance) });
+    const prix = o.coutEnChance === undefined ? '' : t('codex.op.jetonDInversion.chance', { n: o.coutEnChance });
     if (o.durationHours !== undefined || o.durationRounds !== undefined) return t(o.illimite ? 'codex.op.jetonDInversion.pendant.illimite' : 'codex.op.jetonDInversion.pendant', { quoi, contexte, duree: pendant(o, cat) }) + prix;
     if (o.comptePour !== undefined) return t('codex.op.deCompte', { de: String(o.comptePour).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
     return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte }) + prix + (o.cessible ? t('codex.op.jetonDInversion.cessible') : '');
@@ -64,7 +64,7 @@ export const MOTS_DES_TESTS = {
     if (o.unite === 'cran') {
       const { n } = gainOuPerte(o.amount, cat);
       const noms = o.skills?.map((s) => refLabel('skills', s, undefined, cat)).join(t('codex.ou'));
-      return t(perte ? 'codex.op.modificateurDeTest.crans.subit' : 'codex.op.modificateurDeTest.crans.gagne', { n, s: plural(o.amount, '', 's'), tests: noms ? t('codex.op.modificateurDeTest.crans.tests', { noms }) : '' })
+      return t(perte ? 'codex.op.modificateurDeTest.crans.subit' : 'codex.op.modificateurDeTest.crans.gagne', { n, compte: Number(o.amount), tests: noms ? t('codex.op.modificateurDeTest.crans.tests', { noms }) : '' })
         + (o.jusqua ? t('codex.op.modificateurDeTest.crans.jusqua', { difficulte: libelleDeValeur(difficultySchema, o.jusqua) }) : '');
     }
     const main = o.weaponHand ? t(`codex.op.modificateurDeTest.main.${o.weaponHand}`) : '';

@@ -197,7 +197,7 @@ export function refusDeCharge(
       if (entree[cle] === undefined) ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : ${nom} exige « ${cle} ».` });
     for (const cle of toutes)
       if (!charge.includes(cle) && entree[cle] !== undefined)
-        ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : « ${cle} » n’appartient qu’au(x) cas ${champ} « ${porteurs(cle)} » — refusée sur ${nom}.` });
+        ctx.addIssue({ code: 'custom', path: [cle], message: `${type} : « ${cle} » n’appartient qu’au cas ${champ} « ${porteurs(cle)} » — refusée sur ${nom}.` });
   };
 }
 
