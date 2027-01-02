@@ -240,7 +240,7 @@ describe.each(COEURS)('Semer la dissension au cœur %s (LDB 23 l.238-246 ; CRB 0
 
 describe('Méthode Alcatani (AA 85 l.32-42)', () => {
   const COUDE = 'coude-a-coude';
-  const rang = (n: number): Combatant['talents'] => [{ talentId: COUDE, times: n }];
+  const rang = (n: number): Combatant['talents'] => [{ id: COUDE, times: n }];
   const niveaux = (banc: Banc) => banc.getState().party.map((h) => niveauDuTalent(h, COUDE, banc.getState().catalogue));
   function enseigner(party: Combatant[], reussi: boolean, dr: number): Banc {
     const banc = auBourg(party, '4e');
@@ -273,7 +273,7 @@ describe('Méthode Alcatani (AA 85 l.32-42)', () => {
   });
 
   it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.423)', () => {
-    expect(niveaux(enseigner(quatre([...rang(2)!, { talentId: 'exaltant', times: 1 }]), true, 1))).toEqual([2, 1, 2, 2]);
+    expect(niveaux(enseigner(quatre([...rang(2)!, { id: 'exaltant', times: 1 }]), true, 1))).toEqual([2, 1, 2, 2]);
   });
 
   it('le rang prêté se perd à la fin de l’aventure', () => {
@@ -327,7 +327,7 @@ describe('Coude-à-coude au cœur 4e : les Avantages gardés au contact du rang 
     ['perte qu’aucun ennemi ne cause', null, { x: 1, y: 0 }, 0],
     ['perte que cause un allié', 'b', { x: 1, y: 0 }, 0],
   ] as const)('%s', (_cas, auteur, pos, garde) => {
-    const rang2: Combatant['talents'] = [{ talentId: 'coude-a-coude', times: 2 }];
+    const rang2: Combatant['talents'] = [{ id: 'coude-a-coude', times: 2 }];
     const banc = auBourg([heros('a', '4e', 'soldat', rang2), heros('b', '4e', 'soldat', rang2)], '4e');
     const [a, b] = banc.getState().party;
     const combattants = [{ ...a, pos: { x: 0, y: 0 }, advantage: elanFixe(5) }, { ...b, pos: { ...pos } }, { ...b, id: 'e', camp: 'ennemis', pos: { x: 0, y: 1 }, talents: [] }] as Combatant[];

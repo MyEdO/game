@@ -129,7 +129,7 @@ describe('C1-d — chaque Round de la Peur qui tient dit son cumul, celui qui la
 describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.182 ; CRB 076 l.113)', () => {
   const soignant = (): Combatant => combattantDeTest({
     camp: 'groupe', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
-    skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }],
+    skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }],
   });
   /** Ouvre l'infirmerie de `doc` sur `patient` sous `cat`. */
   function infirmerie(cat: Catalogue, patient: Combatant): void {

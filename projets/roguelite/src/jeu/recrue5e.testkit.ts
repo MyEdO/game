@@ -32,8 +32,8 @@ export const JEU_4E = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4
 function optionsDuHeros4e(carriere: string, graine: number) {
   const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, JEU_4E);
   return {
-    idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
-    ...(identite.sortsMineurs ? { sortsChoisis: [...identite.sortsMineurs] } : {}),
+    idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine,
+    careerTalent: identite.careerTalent, sortsChoisis: identite.sortsChoisis,
   };
 }
 
@@ -52,7 +52,7 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
   const c = h.c;
   c.careerLevel = 2;
   c.careerSlotChoices = {};
-  c.talents = [{ talentId: 'detection-d-artefact', times: 1 }];
+  c.talents = [{ id: 'detection-d-artefact', times: 1 }];
   c.charAdvances = Object.fromEntries(progression(c, JEU_4E).caracs.map((k) => [k.id, 10]));
   const explicites = [
     { id: 'evaluation' }, { id: 'intuition' }, { id: 'perception' }, { id: 'marchandage' },

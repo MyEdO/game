@@ -213,13 +213,13 @@ describe('ce que fait chaque technique', () => {
   it('Voie du Soleil : le joueur partage ses DR entre niveaux et Rounds ; les niveaux prêtés s’éteignent, l’acquis reste', () => {
     const partager = (acquis: number, plus: number) => {
       const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
-      if (acquis) H.talents = [{ talentId: 'seigneur-de-guerre', times: acquis }];
+      if (acquis) H.talents = [{ id: 'seigneur-de-guerre', times: acquis }];
       combattre([H, E], [E]);
       tenter(H, 'voie-du-soleil', 35);
       for (let i = 0; i < plus; i++) jouerLEtape(50, 'monter');
       finir(50, 'garder');
       const h = reluDans(g, H);
-      const niveau = () => effectiveTalents(h, g().catalogue).filter((t) => t.talentId === 'seigneur-de-guerre').reduce((n, t) => n + t.times, 0);
+      const niveau = () => effectiveTalents(h, g().catalogue).filter((t) => t.id === 'seigneur-de-guerre').reduce((n, t) => n + t.times, 0);
       const [pretes, rounds] = [niveau(), Math.max(...duree(H))];
       for (let i = 0; i < rounds; i++) tickDurations(h, g().catalogue);
       return [pretes, rounds, niveau()];
@@ -316,7 +316,7 @@ it('une école liée à une autre arme joue le même système (fixture)', () => 
 });
 
 it('le Talent ouvre neuf techniques à 100 PX par technique connue : la cinquième coûte 400 PX', () => {
-  const h = { ...herosDeScenario(idsDeTest, 'soldat'), xp: 1000, talents: [{ talentId: 'danse-de-l-epee', times: 1 }] } as Combatant;
+  const h = { ...herosDeScenario(idsDeTest, 'soldat'), xp: 1000, talents: [{ id: 'danse-de-l-epee', times: 1 }] } as Combatant;
   banc.setState({ battle: null, party: [h], journal: [] });
   const heros = () => g().party[0]!;
   const prix = ['voie-de-la-pluie', 'voie-du-givre', 'voie-du-soleil', 'coup-final-du-maitre'].map((id) => {
@@ -330,7 +330,7 @@ it('le Talent ouvre neuf techniques à 100 PX par technique connue : la cinquiè
 it.each([['à l’aube', true, 'lever', 1, 1], ['au couchant', true, 'coucher', 1, -1], ['à 0 DR', true, 'lever', 0, 0], ['Test manqué', false, 'lever', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
   ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), desFixes: true });
   const H = de('H', 'groupe', 5, 5);
-  H.talents = [{ talentId: 'danse-de-l-epee', times: 1 }];
+  H.talents = [{ id: 'danse-de-l-epee', times: 1 }];
   banc.setState({ party: [H], screen: 'interlude' });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);

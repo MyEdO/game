@@ -27,7 +27,7 @@ const livre = (combat: Combat, coeur: Coeur = '5e'): Catalogue => catalogueAvec(
   'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, combat }],
 }, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'porteur', camp: 'groupe', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
+  id: 'porteur', camp: 'groupe', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ id: TALENT, times }] : [], ...over,
 });
 
 describe('corruptionThreshold : une formule par niveau', () => {

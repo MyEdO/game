@@ -51,8 +51,8 @@ export function adversairesEngages({ active, battle }: { active: Combatant; batt
   return battle.combatants.filter((c) => membres.some((m) => isEngagedWith(m, c, cat)));
 }
 
-function unitesEngagees(a: UniteDeCombat, b: UniteDeCombat): boolean {
-  return a.membres.some((c) => b.membres.some((autre) => isEngagedWith(c, autre)));
+function unitesEngagees(a: UniteDeCombat, b: UniteDeCombat, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return a.membres.some((c) => b.membres.some((autre) => isEngagedWith(c, autre, cat)));
 }
 
 interface Surnombre {
@@ -80,8 +80,8 @@ function surnombreDuDuel(unites: readonly UniteDeCombat[], attaquant: UniteDeCom
   const defenseurs = [cible];
   for (const unite of unites) {
     if (unite === attaquant || unite === cible) continue;
-    if (campOf(unite.representant) === campOf(attaquant.representant) && unitesEngagees(cible, unite)) assaillants.push(unite);
-    if (campOf(unite.representant) === campOf(cible.representant) && unitesEngagees(attaquant, unite)) defenseurs.push(unite);
+    if (campOf(unite.representant) === campOf(attaquant.representant) && unitesEngagees(cible, unite, cat)) assaillants.push(unite);
+    if (campOf(unite.representant) === campOf(cible.representant) && unitesEngagees(attaquant, unite, cat)) defenseurs.push(unite);
   }
   const cranDeLaCible = cranDeLUnite(cible, cat);
   const attaquants = assaillants.reduce((effectif, unite) => effectif
@@ -101,7 +101,7 @@ function encerclee(scene: Scene | null, unites: readonly UniteDeCombat[], cible:
   const seuil = regleActive('encercle-seuil', cat);
   const seuilClos = regleActive('encercle-seuil-espace-clos', cat);
   if (seuil === undefined || seuilClos === undefined) return false;
-  const engagees = unites.filter((u) => u !== cible && (u === attaquante || unitesEngagees(cible, u))).length;
+  const engagees = unites.filter((u) => u !== cible && (u === attaquante || unitesEngagees(cible, u, cat))).length;
   const pos = cible.representant.pos;
   return engagees >= (scene && pos && estUnEspaceClos(scene, pos, cat) ? seuilClos : seuil);
 }
@@ -135,7 +135,7 @@ export function surnombreSubi(combattants: readonly Combatant[], cible: Combatan
   if (!defensive || assiseFerme(cible, cat)) return null;
   let surnombre: Surnombre | null = null;
   for (const adversaire of unites) {
-    if (!unitesEngagees(defensive, adversaire)) continue;
+    if (!unitesEngagees(defensive, adversaire, cat)) continue;
     const courant = surnombreDuDuel(unites, adversaire, defensive, cat);
     if (courant && (!surnombre || courant.attaquants > surnombre.attaquants)) surnombre = courant;
   }

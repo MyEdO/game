@@ -210,7 +210,7 @@ export function accosterLeTrajet(get: Get, set: Set, to: MapPlace, jours: Travel
 /** La barre du jour : le Test de Navigation de la coque et le groupe qui le jette, l'équipage apte. MSRC 27 l.7 */
 export function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDuTest } {
   const { party, travelPlan, catalogue } = get();
-  const membres = equipageApte(party);
+  const membres = equipageApte(party, catalogue);
   const test = { skill: riverNavSkill(travelPlan?.vehicle, catalogue) };
   const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent === 'autres'
     ? membreAuTest(membres.filter((h) => peutTenter(h, test, catalogue)), test, 'meilleur', catalogue) : undefined;

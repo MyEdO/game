@@ -28,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 function casterParty() {
-  const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
+  const [priest, ally] = groupeDeScenario(idsDeTest, ['pretre', 'soldat']);
   // Garantit que le Prêtre peut tenter la Prière (Compétence avancée ≥ 1 avance, LDB 09).
   const priere = priest.skills.find((s) => s.id === 'priere');
   if (priere) priere.advances = Math.max(priere.advances, 5);

@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +15,6 @@ import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { stakeAtTableRow } from './tableDEtape';
-import { combatStakeRef } from '../data';
 import { ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
@@ -244,7 +245,7 @@ describe('#1262 lot 5a — AFFICHAGES adossés aux situations de combat', () => 
     expect(st.table!.result!.roll).toBe(42);
     // L'enjeu du mint est la référence de règle descendue à la ligne tirée (`stakeAtTableRow`), au champ près.
     const decl = st.table!;
-    expect(st.stake).toEqual(stakeAtTableRow(combatStakeRef('structure-critique'), { passe: PASSE, ...decl, result: undefined } as never, decl.result!));
+    expect(st.stake).toEqual(stakeAtTableRow(combatStakeRef('structure-critique', undefined, catalogueDuProcessus()), { passe: PASSE, ...decl, result: undefined } as never, decl.result!));
     expect(st.stake, 'l’enjeu descend à la LIGNE jouée, pas au `kind`').toMatchObject({ key: { entryId: expect.stringMatching(/./) } });
   });
 });

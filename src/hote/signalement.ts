@@ -11,6 +11,8 @@ import { empreinteDe, jetonsProgrammes, messageDe, saveDuDepart, type AppelReten
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe } from './partie';
 import type { ErreurDePage, LigneDeConsole, Pression } from '../lib/tracesDePage';
 import { estObjet } from '../lib/objet.mjs';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const FORMAT = 'signalement/2';
 
@@ -90,8 +92,8 @@ export interface PartieRefaite extends PartieAuGroupe { erreur: unknown; ecart: 
 
 /** Refait la partie retenue sur le jeu `jeu` qui l'avait ouverte. Un jeton programmé avant son départ, qu'aucune
  *  sauvegarde ne porte, se reprend par la cadence de la partie (`Partie.reprendreLaCadence`). */
-export function refaireLaPartie({ depart, premierJeton, pilotage, net, appels }: PartieRetenue, jeu: JeuOuvert<Livre>): PartieRefaite {
-  const o = rouvrirLaSauvegarde(saveDuDepart(depart, jeu.campagnes ?? []), jeu, () => {}, 0, pilotage);
+export function refaireLaPartie({ depart, premierJeton, pilotage, net, appels }: PartieRetenue, jeu: JeuOuvert<Livre>, cat: Catalogue = catalogueDuProcessus()): PartieRefaite {
+  const o = rouvrirLaSauvegarde(saveDuDepart(depart, jeu.campagnes ?? []), jeu, () => {}, 0, pilotage, cat);
   o.partie.etat().poserLeReseau(net);
   const jetons: Jeton[] = [];
   let erreur: unknown = null;

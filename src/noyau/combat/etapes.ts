@@ -150,7 +150,7 @@ export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[],
     const c = inBattleId(battle, id);
     if (!c || id === activeCombatant(battle)?.id) continue;
     gacherLaVisee(battle, c, 'action', get().catalogue);
-    const coque = coqueDuSansTour(battle, id);
+    const coque = coqueDuSansTour(battle, id, get().catalogue);
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...applyOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source }));
   }
@@ -270,9 +270,9 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
   const invoque = (c: Readonly<Combatant>): boolean => c.summon?.spellId === spellId && (casterId === undefined || c.summon.byId === casterId);
   const retirerSesPoses = (): void => {
     lignes.push(...retirerLesInvocationsEnScene(get, set, invoque));
-    const duSort = (z: BattleZone): boolean => isFromSpell(z, spellId, casterId), siennes = zonesEnJeu(get()).filter(duSort);
+    const duSort = (z: BattleZone): boolean => isFromSpell(z, spellId, casterId), siennes = zonesEnJeu(get(), get().catalogue).filter(duSort);
     lignes.push(...siennes.map((z) => entreeDeZone(z, 'dissipee')));
-    if (siennes.length) lignes.push(...changerLesZones(get, set, zonesEnJeu(get()).filter((z) => !duSort(z))));
+    if (siennes.length) lignes.push(...changerLesZones(get, set, zonesEnJeu(get(), get().catalogue).filter((z) => !duSort(z))));
     const { sceneInstances } = get(), quittees = Object.entries(sceneInstances).filter(([, m]) => m.zonesPosees?.some(duSort));
     if (quittees.length) set({ sceneInstances: { ...sceneInstances, ...Object.fromEntries(quittees.map(([id, m]) => [id, { ...m, zonesPosees: m.zonesPosees?.filter((z) => !duSort(z)) }])) } });
     accorderLesSols(get, set, siennes);
@@ -296,7 +296,7 @@ export function jetNaturelDeFocalisation(
   s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue, jete = true, rituel?: RituelEnCours,
 ): { sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; mods: ModLine[]; extraMod: number; sources: LigneDeSource[] } {
   const ctx = castContextMods(s, lanceur, lanceur, spell, { skipWard: true, kind: 'focalisation', rituel }, cat);
-  const vents = ventsAnnonces(s.battle?.windsOfMagic, lanceur, spell, jete);
+  const vents = ventsAnnonces(s.battle?.windsOfMagic, lanceur, spell, jete, cat);
   const env: MagieDuTest = { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr };
   return {
     sea: seaMagicContext(s, lanceur), env, mods: vents ? [...ctx.mods, vents] : ctx.mods, extraMod: ctx.total + (vents?.value ?? 0),

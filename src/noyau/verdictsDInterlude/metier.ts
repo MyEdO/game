@@ -82,7 +82,7 @@ export function metierDeLOuvrage(
   if (sansAtelier) return { refus: { motif: 'sansAtelier', qui: nomDe(h), metier: outille(sansAtelier.test.skill) } };
   const sansOutils = meilleure(appris);
   if (sansOutils) return { refus: { motif: 'sansOutils', qui: nomDe(h), metier: outille(sansOutils.test.skill) } };
-  if (outilsDe) return { refus: refusNePeutTenter(h, garanti(testsDeLActivite(def)[0], def.id, 'Test de l’ouvrage')) };
+  if (outilsDe) return { refus: refusNePeutTenter(h, garanti(testsDeLActivite(def)[0], def.id, 'Test de l’ouvrage'), cat) };
   return { refus: ouvrage !== undefined && admis && connus.length
     ? { motif: 'metierHorsDeLOuvrage', qui: nomDe(h), objet: { id: ouvrage }, metiers: [...new Set(admis.map((v) => v.metier))].map((spec) => ({ id: 'metier', spec })) }
     : parTalent !== undefined && sus.length ? { motif: 'ouvrageHorsDuTalent', qui: nomDe(h), talent: { id: parTalent } }

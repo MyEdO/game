@@ -169,10 +169,10 @@ describe('les vies du duché', () => {
 
   it('le noble de sang fonde son domaine à Grunwächt, terre tenue ; un autre y est refusé (ADE3 17 l.49)', () => {
     const banc = ouvrir('noble');
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: h.talents.filter((t) => t.talentId !== 'noblesse') })) }));
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: h.talents.filter((t) => t.id !== 'noblesse') })) }));
     interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
     expect(refusDeBatir(banc.getState(), 'entreprise-domaine', [lui(banc).id])).toEqual({ motif: 'prerequisNonRempli' });
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: [...h.talents, { talentId: 'noblesse', times: 1 }] })) }));
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: [...h.talents, { id: 'noblesse', times: 1 }] })) }));
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);

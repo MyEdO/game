@@ -62,7 +62,7 @@ function consommateursReels(): Map<Feuille, string[]> {
 }
 
 describe('garde — une feuille de boucle a un CONSOMMATEUR (#1318 V6)', () => {
-  it('chaque feuille est lue par au moins un consommateur de production — SANS exception', { timeout: 60_000 }, () => {
+  it('chaque feuille est lue par au moins un consommateur de production — SANS exception', () => {
     const consumers = consommateursReels();
     expect(consumers.size, 'le balayage n’a pas couvert tout le vocabulaire').toBe(FEUILLES.length);
     const mesure = FEUILLES.map((r) => `${r} : ${(consumers.get(r) ?? []).length}`);

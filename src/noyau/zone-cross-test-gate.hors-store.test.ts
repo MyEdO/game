@@ -109,7 +109,7 @@ describe('#500 — BattleZone.onCross à Test : Forêt d’épines (LDB 48 l.745
   });
 
   it('héros manuel avec le Talent Magie des Arcanes (Vie) : EXEMPTÉ — aucun jet, aucun État', () => {
-    const { hero } = setup([{ talentId: 'magie-des-arcanes', spec: 'vie', times: 1 }]);
+    const { hero } = setup([{ id: 'magie-des-arcanes', spec: 'vie', times: 1 }]);
     applyZoneCrossings(banc.getState, banc.setState, hero, { x: 5, y: 10 }, [{ x: 5, y: 10 }, { x: 6, y: 10 }]);
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(hero, COND.empetre)).toBe(false);

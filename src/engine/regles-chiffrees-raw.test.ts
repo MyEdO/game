@@ -6,7 +6,7 @@ import { rangeesEnVigueur, testDeRegle, type RangeeEnVigueur } from './reglesChi
 import { composer, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Difficulty, SensDuJeton } from './types';
-import { findTraitById, findQualityById, findTalentById, findSpellById } from '../data';
+import { findQualityById, findTalentById, findSpellById } from '../data';
 
 
 /**
@@ -491,8 +491,8 @@ function opDe(entree: unknown, op: string): Record<string, unknown> | undefined 
 
 describe('valeurs chiffrées des entités — la donnée porte le nombre du livre', () => {
   it('Nuée : +40 au tir contre elle (LDB 85 l.253) ; Parasité : −10 en mêlée (LDB 85 l.257)', () => {
-    expect(findTraitById('nuee')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'distance', amount: 40 });
-    expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
+    expect(entreeDe('traits', 'nuee', catalogueDuProcessus())?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'distance', amount: 40 });
+    expect(entreeDe('traits', 'parasite', catalogueDuProcessus())?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
   it('Salve : −10 par tir suivant (AA 79 l.36) ; Arme d’équipe : −10 par Défaut redoublé (MDG 58 l.25)', () => {
     expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });

@@ -52,6 +52,6 @@ export const scenario: TestScenario = {
     'Un équipage de corsaires elfes noirs entier sur les ponts d’un navire corbeau, chaque marin né d’un profil et d’un gabarit : capitaine, second, '
     + 'corsaires, matelots, rameurs, vigie, dompteur et sorcière, leurs options, leurs armes et leurs sorts, au combat contre le groupe.',
   partyNote: 'Groupe d’arène, à la proue du navire',
-  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-equipage-corsaire',
 };

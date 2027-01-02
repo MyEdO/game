@@ -24,6 +24,7 @@ import * as p from './piecesDeScene';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, plancheDeScene, sectionDeLaPlanche } from './plancheDeScene';
 import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { installerLesSurvols } from './survols';
+import { TEINTES_DES_VENTS } from './visuelsDesDomaines';
 
 /** La carte d'une pièce, sous l'`appel` qui la pose ; `primitive`, le nom de la fonction qu'elle montre ; `large`, sa largeur en pixels. */
 const piece = (primitive: string, appel: string, dessin: string, large?: number): string => carteDeLaPlanche({
@@ -119,11 +120,12 @@ const pieces = (d: DessinsDeLHote): string => {
  *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', perforation: '#c8b48a', sillage: '#d8d8e0', choc: '#c8a080',
-  foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', 'poing-de-la-waaagh': '#3f8a1e', ronces: '#5fd35f',
-  suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', harangue: '#e8c45a', effroi: '#8a70c0', deroute: '#c060c0',
+  halo: '#ffe08a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', perforation: '#c8b48a', sillage: '#d8d8e0', choc: '#c8a080',
+  ...TEINTES_DES_VENTS, 'poing-de-la-waaagh': '#3f8a1e',
+  bourbier: '#6b8e23', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', harangue: '#e8c45a', effroi: '#8a70c0', deroute: '#c060c0',
   griffures: '#b04030', machoires: '#a8281e', balayage: '#7f9a4a', encorne: '#d8c8a0', fouet: '#8a4a9a', claquement: '#d0607a', givre: '#a8dcff',
   petrification: '#b0aca0', secousse: '#9c8462', regain: '#6fce8e', dissipation: '#9b7bff',
+  'tresse-des-vents': '#b8f5eb', 'mains-spectrales': '#6fae6f', 'yeux-dans-la-brume': '#4a4658', 'lame-d-eau': '#3fa0bf', 'vortex-noir': '#5a1a6a',
   'poussiere-de-course': '#c8b48a', 'elan-de-charge': '#d08a3a', glissade: '#9c8462',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f', eclair: '#5fb8ff', rayon: '#fff6d0',

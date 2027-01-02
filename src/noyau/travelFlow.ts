@@ -279,7 +279,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Dégâts des Problèmes de véhicule (`subirLeProbleme`). EDOC 044 l.72
   const fiche = entreeDe('vehicles', mode, catalogue);
   const enPassager = embarqueEnPassager(route, mode, catalogue);
-  const coque = devis.possede ? coqueDuVehicule(devis.possede, catalogue) : !enPassager && fiche && vehicleCombatant(fiche);
+  const coque = devis.possede ? coqueDuVehicule(devis.possede, catalogue) : !enPassager && fiche && vehicleCombatant(fiche, undefined, undefined, catalogue);
   const vehicle = coque && { ...coque, camp: 'groupe' as const };
   laisserLesVehiculesCasses(get, set);
   const attelage = devis.possede ? [] : naitreLAttelageLoue(mode, catalogue);
@@ -299,7 +299,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(kmDeLaRoute(get().worldMap, route), routeEnMer(route, get().catalogue)),
     moyen: allure ? { mode, allure } : { mode },
   })]);
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), catalogue);
   if (meneur) emettreLeDeplacement(get, set, meneur);
   if (enPassager) {
 

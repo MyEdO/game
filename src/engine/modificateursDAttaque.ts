@@ -100,7 +100,7 @@ import { sujetDansLEau } from './nage';
 
 /** Reprend un jet de combat (attaque ou défense) avant ses modificateurs de DR pour une nouvelle résolution. */
 export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBreakdown, 'modsDR'>, cat: Catalogue): TestResult {
-  return bumpSL(hydrateTR(d), -sommeDesDRComptes(d, d.modsDR), getTestPolicy(cat));
+  return bumpSL(hydrateTR(d, cat), -sommeDesDRComptes(d, d.modsDR), getTestPolicy(cat), cat);
 }
 
 /** Détail d'AFFICHAGE d'un jet de combat. La valeur nue voyage AVEC lui (`nue`, lue sur le
@@ -108,7 +108,7 @@ export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBr
  *  reprendrait `base` — la valeur TESTÉE — et rouvrirait le départage mixte (`LDB 12 l.160`). */
 export const bd = (label: string, base: number, t: TestResult, c: AttackComposition, cat: Catalogue, mode?: DefenseMode): RollBreakdown => {
   // La Difficulté est celle qu'a posée qui a jeté, avec les modificateurs de sa cible.
-  const compte = bumpSL(t, sommeDesDRComptes(t, c.modsDR), getTestPolicy(cat));
+  const compte = bumpSL(t, sommeDesDRComptes(t, c.modsDR), getTestPolicy(cat), cat);
   return {
     label,
     ...(mode ? { mode } : {}),

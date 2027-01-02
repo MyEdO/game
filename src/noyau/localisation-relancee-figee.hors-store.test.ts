@@ -72,7 +72,7 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     H.fortune = 2;
     E.pos = { x: 11, y: 10 };
     poserLesBlessures(E, blessuresDeBase(30, 0, E));
-    E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
+    E.talents = [{ id: 'chanceux', times: 1 }] as never; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);

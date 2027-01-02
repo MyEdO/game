@@ -2,11 +2,11 @@
  * La prose d'une rangée de table se lit à sa fiche de Codex : le tirage, les rangées à poser et la garde de deux jets la
  * désignent, l'écran la dit. MyEdO/game#6769 ; MSRC 61 l.181
  */
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { combatStakeRef } from '../data';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { plageNaturelle } from '../engine/dice';
@@ -23,7 +23,7 @@ import { proseDe } from './proseDeRangee';
 
 const cat = catalogueDuProcessus();
 const proseDuJet = (de: number) => findEffectTableById(table, cat).entries.find((r) => de >= r.min && de <= r.max)!.desc;
-const etape = () => ({ id: 't', kind: cleDeFixture('note'), label: fixtureText('Tirage'), actorId: 'h1', table: { tableId: table }, stake: combatStakeRef('structure-critique') } as const);
+const etape = () => ({ id: 't', kind: cleDeFixture('note'), label: fixtureText('Tirage'), actorId: 'h1', table: { tableId: table }, stake: combatStakeRef('structure-critique', undefined, catalogueDuProcessus()) } as const);
 
 let banc: Banc;
 /** Une table tirable dont la prose de chaque rangée vit à sa fiche seule, et que son dé nu atteint toutes. */

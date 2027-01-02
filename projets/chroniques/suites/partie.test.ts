@@ -29,7 +29,7 @@ describe('la partie du projet chroniques sur sa carte', () => {
     const s = o.partie.etat();
     const guerriers = s.compagnies.filter((c) => c.pilotage).flatMap((c) => effectifDeLaCompagnie(s, c.id)).filter((h) => h.career === 'guerrier-de-tzeentch');
     expect(guerriers.length).toBeGreaterThan(0);
-    expect(guerriers.filter((h) => !h.talents.some((t) => t.talentId === 'corruption-choisie')).map((h) => h.id)).toEqual([]);
+    expect(guerriers.filter((h) => !h.talents.some((t) => t.id === 'corruption-choisie')).map((h) => h.id)).toEqual([]);
   });
 
   it('le tour passe la durée du réglage ; la partie sauvée puis rechargée garde son état et sa carte', () => {

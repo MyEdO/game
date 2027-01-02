@@ -7,6 +7,8 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { ErreurDeGeste, nouvellesEntrees, ouvrirLeLancement, type EntreesDeLEntete, type JeuOuvert, type PartieOuverte } from './partie';
 import type { EntreesDeLaPartie } from '../noyau/index';
 import { lancementDuScenario, type TestScenario } from '../scenes/test-scenarios/_shared';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le scénario de test `id` du catalogue `catalogue`, ou l'erreur de validation qui le refuse. */
 export function scenarioDeTest(catalogue: readonly TestScenario[], id: string): TestScenario {
@@ -22,9 +24,9 @@ export interface Entete extends EntreesDeLEntete {
 
 /** L'en-tête d'une partie neuve sur un scénario du catalogue `catalogue`, ou l'erreur de validation qui le refuse
  *  (`nouvellesEntrees`). */
-export function nouvelEntete(catalogue: readonly TestScenario[], scenario: string, options: Parameters<typeof nouvellesEntrees>[0]): Entete {
+export function nouvelEntete(catalogue: readonly TestScenario[], scenario: string, options: Parameters<typeof nouvellesEntrees>[0], cat: Catalogue = catalogueDuProcessus()): Entete {
   scenarioDeTest(catalogue, scenario);
-  return { scenario, ...nouvellesEntrees(options) };
+  return { scenario, ...nouvellesEntrees(options, cat) };
 }
 
 /** Ouvre la partie de l'en-tête sur ce que le jeu `jeu` déclare : son scénario, pris au

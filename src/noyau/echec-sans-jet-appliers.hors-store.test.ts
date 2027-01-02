@@ -3,6 +3,7 @@
  * sans jet : il lit l'issue (`success`, `sl`), jamais le dé (LDB 09 l.30 ; #2588 Q1). Les étapes naissent
  * des monteurs de production (`rollStep`, `monoStep`, `bandStep`) ou de leur producteur réel.
  */
+import { combatStakeRef, type GenreDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
 import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { testDeclare } from '../engine/resolutionDActivite';
@@ -24,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { entreeDeRefus } from '../engine/journal';
 import { hasCondition } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { type CombatStakeId, combatStakeRef, symptoms } from '../data';
+import { symptoms } from '../data';
 import { t } from '../i18n';
 import { bandStep } from './bandes';
 import { monoStep } from './rollSeam';
@@ -63,9 +64,9 @@ const appliquer = (step: CascadeStep, hero?: Combatant) =>
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
-const ragotSansJet = (kind: Extract<GenreDEtape, CombatStakeId>, hero: Combatant, label: PlayerText, meta: NonNullable<CascadeStep['meta']>): CascadeStep =>
+const ragotSansJet = (kind: Extract<GenreDEtape, GenreDEnjeu<'combat'>>, hero: Combatant, label: PlayerText, meta: NonNullable<CascadeStep['meta']>): CascadeStep =>
   monoStep({
-    id: kind, kind, label, actor: hero, difficulty: 'intermediaire', stake: combatStakeRef(kind),
+    id: kind, kind, label, actor: hero, difficulty: 'intermediaire', stake: combatStakeRef(kind, undefined, catalogueDuProcessus()),
     ligne: { test: { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, refus: refusRagot(hero) },
     meta,
   })!;
@@ -237,7 +238,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   it('étape MONO sans jet : le porteur subit l’effet de son Test raté, à DR 0', () => {
     const hero = banc.getState().party[0];
     const step = monoStep({
-      id: 'mono-sans-jet', kind: cleDeFixture('mono-sans-jet'), label: t('mf.rechercheActive'), actor: hero, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot'),
+      id: 'mono-sans-jet', kind: cleDeFixture('mono-sans-jet'), label: t('mf.rechercheActive'), actor: hero, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot', undefined, catalogueDuProcessus()),
       ligne: { test: { skill: { id: 'ragot' } }, refus: refusRagot(hero) },
     })!;
     startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [step] });

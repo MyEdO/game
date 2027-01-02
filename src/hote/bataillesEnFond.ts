@@ -10,6 +10,8 @@ import { jusquAuBout } from '../lib/jusquAuBout';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { bataillesAuLoin, jouerAuLoin, type BatailleAuLoin, type RencontreJouee } from './tour';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Rapport = RencontreJouee['rapport'];
 
@@ -29,8 +31,8 @@ export interface FilDeFond {
 
 /** Les batailles que jouerait le tour de la sauvegarde `save` de `campagne`, les bandes du joueur tenant leur position, celle qui se fonde entrée
  *  dans la campagne telle quelle ; aucune si le tour ne se résout pas. */
-function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame): BatailleAuLoin[] {
-  const joueur = ouvrirLaPartieJoueur(campagne, { reprise: save });
+function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame, cat: Catalogue = catalogueDuProcessus()): BatailleAuLoin[] {
+  const joueur = ouvrirLaPartieJoueur(campagne, { reprise: save }, undefined, undefined, cat);
   try {
     if (joueur.avancement() !== 'enCampagne') joueur.commencer(() => {});
     joueur.ouvrirLeLieu(null);
@@ -45,8 +47,8 @@ function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame): BatailleAu
 }
 
 /** Répond à la demande `demande` de la campagne `campagne`, dans un fil de fond. */
-export const repondreEnFond = (campagne: PartieDeCampagne, demande: DemandeEnFond): ReponseDuFond => ('bataille' in demande
-  ? { rapport: jusquAuBout(jouerAuLoin(campagne.contenu, demande.bataille)) } : { batailles: bataillesAVenir(campagne, demande.devancer) });
+export const repondreEnFond = (campagne: PartieDeCampagne, demande: DemandeEnFond, cat: Catalogue = catalogueDuProcessus()): ReponseDuFond => ('bataille' in demande
+  ? { rapport: jusquAuBout(jouerAuLoin(campagne.contenu, demande.bataille, cat)) } : { batailles: bataillesAVenir(campagne, demande.devancer, cat) });
 
 /** Une demande, qui l'attend, et le nombre de ses combattants : la plus longue part la première. */
 interface Travail { cle: string; demande: DemandeEnFond; taille: number; finir(reponse: ReponseDuFond | null): void }

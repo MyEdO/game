@@ -281,7 +281,7 @@ function supervise(cwd, precharge) {
     console.log(JSON.stringify({ status: r.status, erreur: r.error?.code ?? null }));
   `
   const r = spawnSync(process.execPath, [...(precharge ? ['--import', PRELOAD] : []), '--input-type=module', '--eval', code], {
-    cwd, env, encoding: 'utf8', maxBuffer: 10485760, timeout: 120000,
+    cwd, env, encoding: 'utf8', maxBuffer: 10485760, timeout: 60000,
   })
   assert.equal(r.status, 0, r.stderr)
   return { ...JSON.parse(r.stdout.trim().split('\n').pop()), stderr: r.stderr, interdit: existsSync(join(cwd, 'interdit')) }

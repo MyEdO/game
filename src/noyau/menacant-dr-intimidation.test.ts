@@ -25,7 +25,7 @@ describe('Menaçant : +Niveaux de DR aux Tests d’Intimidation (LDB 10 l.783)',
   it('donnée RÉELLE — Caledair porte Menaçant ×3 et gagne +3 DR d’Intimidation', () => {
     expect(caledair).toBeTruthy();
     const talents = talentsFromBook(caledair!.talents);
-    expect(talents.find((t) => t.talentId === 'menacant')?.times).toBe(3);
+    expect(talents.find((t) => t.id === 'menacant')?.times).toBe(3);
     const c = withTalents(talents);
     expect(talentTestSLBonus(c, { skill: { id: 'intimidation' } })).toBe(3);
     expect(talentTestSLBonus(c, { skill: { id: 'charme' } })).toBe(0);

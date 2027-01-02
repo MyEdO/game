@@ -1,10 +1,9 @@
 /** Le texte que l'éditeur enregistre et l'essai d'une scène. */
-import type { FabriqueDId } from '../../engine/fabriqueDId';
+import type { Combatant } from '../../engine/types';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../documentDeProjet';
 import { refusDeLaPorteDuProjet, type GesteDePorte } from '../persistance/refusDeLaPorte';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
 import { idDeLaSceneEditee, projetEdite, type SessionDEdition } from './session';
 
@@ -37,12 +36,12 @@ export function texteAEnregistrer(s: SessionDEdition) {
 }
 
 /** L'essai de la scène éditée de la session `s` : son projet édité, passé par la porte, et ce qui construit son
- *  lancement, la scène éditée à l'entrée, joué par le groupe vitrine (`groupeVitrine`), à l'ouverture de la partie ;
- *  ou le refus de la porte. */
+ *  lancement, la scène éditée à l'entrée, joué par le groupe que l'hôte remet, à l'ouverture de la partie ; ou le refus de
+ *  la porte. */
 export function essaiDeLaScene(s: SessionDEdition) {
   const doc = documentEdite(s);
-  return aLaPorte('test', (): ((idNeuf: FabriqueDId) => LancementDeScenario) => {
+  return aLaPorte('test', (): ((groupe: Combatant[]) => LancementDeScenario) => {
     const projet = parseProject(doc, s.catalogue);
-    return (idNeuf) => lancementDuProjet(projet, groupeVitrine(idNeuf, s.catalogue), idDeLaSceneEditee(s), null);
+    return (groupe) => lancementDuProjet(projet, groupe, idDeLaSceneEditee(s), null);
   });
 }

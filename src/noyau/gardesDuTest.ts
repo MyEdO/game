@@ -91,11 +91,11 @@ function manqueePar(etape: CascadeStep, porteur: string, cat: Catalogue): Cascad
   if (pc) return avecLIncantation({ ...etape, meta }, { ...pc, ...overcastReset(), critChoice: undefined, result: { ...lancementSansTest(), cast: false } });
   if (!etape.participants) {
     const test = etape as CascadeTestStep;
-    return { ...test, meta, decidee: MANQUE, result: deciderLEtape(jetDeLEtape(test), test, MANQUE) };
+    return { ...test, meta, decidee: MANQUE, result: deciderLEtape(jetDeLEtape(test, cat), test, MANQUE, cat) };
   }
   const autres = etape.participants.filter((r) => r.id !== porteur);
   if (enPlusieursRounds(etape) && autres.length) return { ...etape, participants: autres };
-  const participants = etape.participants.map((r): BatchParticipant => (r.id === porteur ? { ...r, decidee: MANQUE, result: deciderLEtape(jetDeLaRangee(r), r, MANQUE) } : r));
+  const participants = etape.participants.map((r): BatchParticipant => (r.id === porteur ? { ...r, decidee: MANQUE, result: deciderLEtape(jetDeLaRangee(r, cat), r, MANQUE, cat) } : r));
   const bande = { ...etape, participants, ...(autres.length ? {} : { meta }) };
   return etape.aggregate === 'none' ? bande : { ...bande, result: aggregateBatchStep(bande, cat) };
 }

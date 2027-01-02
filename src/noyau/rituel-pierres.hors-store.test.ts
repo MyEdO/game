@@ -74,7 +74,7 @@ describe('Créer une pierre de pouvoir (VDM 12 l.175-187, VDM 13 l.5-13)', () =>
 
   it.each([[0, 'conditionDeLancement'], [1, 'conditionDeLancement'], [2, undefined]])('hors Activité, avec %i apprentis : %s', (n, attendu) => {
     const { banc, id } = enScene(n);
-    heros(banc).talents = [...heros(banc).talents, { talentId: 'seconde-vue', times: 1 }];
+    heros(banc).talents = [...heros(banc).talents, { id: 'seconde-vue', times: 1 }];
     expect(motif(banc, id)).toBe(attendu);
   });
 
@@ -120,7 +120,7 @@ describe('Créer une pierre de pouvoir (VDM 12 l.175-187, VDM 13 l.5-13)', () =>
 
   it('un lanceur qui n’a plus le Talent d’un Domaine du Rituel appris ne l’accomplit plus (VDM 12 l.23)', () => {
     const { banc, id } = enScene(2);
-    heros(banc).talents = heros(banc).talents.map((x) => (x.talentId === 'magie-des-arcanes' ? { ...x, spec: 'dhar' } : x));
+    heros(banc).talents = heros(banc).talents.map((x) => (x.id === 'magie-des-arcanes' ? { ...x, spec: 'dhar' } : x));
     expect(motif(banc, id)).toBe('rituelHorsDomaine');
     const { catalogue, forgerUnId } = banc.getState();
     applyOps(heros(banc), [{ op: 'sortOuvert', spell: { id: PIERRE }, duree: { scale: 'rounds', left: 3 } } as never], { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Sort ouvert' });
@@ -269,7 +269,7 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 12 l.2
   const OGHAM = 'graver-une-pierre-d-ogham';
   const graveur = () => {
     const ouvert = lanceurDe(OGHAM, [['art', 'gravure']], ['bloc-de-granite']);
-    heros(ouvert.banc).talents.push({ talentId: 'lire-ecrire', times: 1 });
+    heros(ouvert.banc).talents.push({ id: 'lire-ecrire', times: 1 });
     ouvert.banc.actions.focaliserLeSort(ouvert.id, OGHAM);
     return ouvert.banc;
   };
@@ -303,7 +303,7 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 12 l.2
   it('exige Lire/Écrire et le bloc de granite', () => {
     const { banc } = lanceurDe(OGHAM, [['art', 'gravure']], []);
     expect(refus(banc, OGHAM)).toBe('conditionDeLancement');
-    heros(banc).talents.push({ talentId: 'lire-ecrire', times: 1 });
+    heros(banc).talents.push({ id: 'lire-ecrire', times: 1 });
     expect(refus(banc, OGHAM)).toBe('paiementEnObjetsRefuse');
   });
 });
@@ -366,17 +366,17 @@ describe('Une pierre de pouvoir est une Qualité (VDM 77 l.22-29)', () => {
   it.each(PIERRES)('%s : qui a la Seconde Vue l’identifie sans Test (VDM 77 l.26)', (p) => {
     const { banc } = tenant(p);
     pierre(banc, p).identified = false;
-    heros(banc).talents = heros(banc).talents.filter((x) => x.talentId !== 'seconde-vue');
+    heros(banc).talents = heros(banc).talents.filter((x) => x.id !== 'seconde-vue');
     banc.actions.evaluerLObjet(pierre(banc, p).uid, 'detection');
     expect(pierre(banc, p).identified).toBe(false);
-    heros(banc).talents.push({ talentId: 'seconde-vue', times: 1 });
+    heros(banc).talents.push({ id: 'seconde-vue', times: 1 });
     banc.actions.evaluerLObjet(pierre(banc, p).uid, 'detection');
     expect([pierre(banc, p).identified, etape(banc)]).toEqual([undefined, undefined]);
   });
 
   it.each(PIERRES)('%s : habitée, elle rend Empreint qui la tient, et lui seul (VDM 77 l.28)', (p, _d, talent) => {
     const { banc } = tenant(p, true);
-    const empreint = () => effectiveTalents(heros(banc), banc.getState().catalogue).some((x) => x.talentId === talent);
+    const empreint = () => effectiveTalents(heros(banc), banc.getState().catalogue).some((x) => x.id === talent);
     expect(empreint()).toBe(true);
     banc.actions.equiperLObjet(pierre(banc, p).uid, false);
     expect(empreint()).toBe(false);

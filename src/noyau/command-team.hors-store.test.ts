@@ -2,7 +2,6 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { hasCommandTeam } from '../engine/combatFeatures/dispatch';
-import { setRule } from '../engine/policy';
 import { voiceCommandRangeM, teamCommandTargets, canAidTeam } from './monde/commandTeam';
 import { applyShipPostes } from './monde/shipPostes';
 import { attackEnv } from './combat/environnement';
@@ -12,7 +11,7 @@ import { applyOps } from '../engine/ops';
 import { seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { Scene } from './monde/scene';
@@ -40,7 +39,7 @@ const mkCommander = (id: string, pos: { x: number; y: number }, over: Partial<Re
     id, label: id, camp: 'groupe', characteristics: CHARS(over),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }],
-    talents: withTalent ? [{ talentId: 'commandant-d-equipe', times: 1 }] : [],
+    talents: withTalent ? [{ id: 'commandant-d-equipe', times: 1 }] : [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
@@ -227,17 +226,17 @@ describe('(E) combat-portee-voix-m — la règle éditable pilote la portée', (
 
   it('défaut 50 m : un chef à 60 m est hors de portée ; porter la règle à 100 m l’offre', () => {
     const { commander, all } = setup({ x: 37, y: 6 }); // 30 cases → 60 m
-    expect(voiceCommandRangeM()).toBe(50);
-    expect(teamCommandTargets(null, commander, all)).toHaveLength(0);
-    setRule('combat-portee-voix-m', 100);
-    expect(voiceCommandRangeM()).toBe(100);
-    expect(teamCommandTargets(null, commander, all).map((c) => c.id)).toContain('chief');
+    const defaut = catalogueDuBanc();
+    expect(voiceCommandRangeM(defaut)).toBe(50);
+    expect(teamCommandTargets(null, commander, all, defaut)).toHaveLength(0);
+    const portee = catalogueDuBanc({ 'combat-portee-voix-m': 100 });
+    expect(voiceCommandRangeM(portee)).toBe(100);
+    expect(teamCommandTargets(null, commander, all, portee).map((c) => c.id)).toContain('chief');
   });
 
   it('réduire la règle à 4 m retire un chef qui était offert à 10 m', () => {
     const { commander, all } = setup({ x: 12, y: 6 }); // 5 cases → 10 m
-    expect(teamCommandTargets(null, commander, all).map((c) => c.id)).toContain('chief');
-    setRule('combat-portee-voix-m', 4);
-    expect(teamCommandTargets(null, commander, all)).toHaveLength(0);
+    expect(teamCommandTargets(null, commander, all, catalogueDuBanc()).map((c) => c.id)).toContain('chief');
+    expect(teamCommandTargets(null, commander, all, catalogueDuBanc({ 'combat-portee-voix-m': 4 }))).toHaveLength(0);
   });
 });

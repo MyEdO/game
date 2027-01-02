@@ -123,6 +123,7 @@ import {
   voletDuTerme,
 } from './enTeteDeLaFiche';
 import { achatPresente, enRang, presentationDuSort } from './presentation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Les sections du statbloc, dans l'ordre où il les montre (l'Atelier des PNJ, #3678), et la clé du catalogue de
  *  leur bandeau. */
@@ -302,7 +303,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
       ...sortsAApprendre(false),
     ],
     prieres: [
-      ...(f.foi ? [...rangeesDeLaFoi(f.foi).map(({ element: e, fiche }) => {
+      ...(f.foi ? [...rangeesDeLaFoi(f.foi, cat).map(({ element: e, fiche }) => {
         if (e.type !== 'puce') return e;
         const r = fiche ? renvoyable(fiche.category, fiche.id, e.libelle, cat) : f.foi!.culte;
         return ouvrir(terme(e, r, cat), () => voletDuTerme(e.id, r, ICONE_DE_REGLE, cat));
@@ -336,13 +337,13 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
 type RangeeDeLaFoi = { element: Ligne | Puce; fiche?: { category: string; id: string } };
 
 /** Les éléments de la foi `foi` (`rangeesDeLaFoi`). */
-export const elementsDeLaFoi = (foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] => rangeesDeLaFoi(foi).map((r) => r.element);
+export const elementsDeLaFoi = (foi: NonNullable<FicheDuPorteur['foi']>, cat: Catalogue = catalogueDuProcessus()): (Ligne | Puce)[] => rangeesDeLaFoi(foi, cat).map((r) => r.element);
 
 /** La foi `foi` d'un porteur : son culte, ses Points de Péché et ce qu'ils risquent, chaque commandement et son prix, chaque acte
  *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.75-85, l.95 */
-function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[] {
+function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>, cat: Catalogue = catalogueDuProcessus()): RangeeDeLaFoi[] {
   const { peche, penitenceRouverteLe } = foi;
-  const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe));
+  const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe, cat));
   const groupe = (id: string, titre: string, puces: Puce[]): RangeeDeLaFoi[] => (puces.length ? [ligne(`groupe/${id}`, titre), ...puces] : []).map((element) => ({ element }));
   return [
     { element: puce('foi/culte', t('ecran.fiche.culte'), foi.culte.libelle) },

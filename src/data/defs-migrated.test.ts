@@ -6,11 +6,13 @@
  * la SEULE couverture exhaustive de la résolution par id des deux catalogues.
  * Cf. `AGENTS.md` § Pour TOUT agent (« Toute LOGIQUE est keyée par id STABLE »).
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { traits, qualities, findTraitById, findQualityById } from './index';
+import { traits, qualities, findQualityById } from './index';
 
 const ENGINE = join(fileURLToPath(new URL('../engine', import.meta.url)));
 
@@ -20,7 +22,7 @@ describe('Traits et Qualités : mécanique en DONNÉE, résolution PAR ID', () =
     expect(existsSync(join(ENGINE, 'qualities/_registry.generated.ts'))).toBe(false);
   });
   it('chaque Trait de traits.json résout PAR ID (registre dérivé de la donnée)', () => {
-    for (const t of traits) expect(findTraitById(t.id), t.id).toBeTruthy();
+    for (const t of traits) expect(entreeDe('traits', t.id, catalogueDuProcessus()), t.id).toBeTruthy();
   });
   it('chaque Qualité de qualities.json résout PAR ID', () => {
     for (const q of qualities) expect(findQualityById(q.id), q.id).toBeTruthy();

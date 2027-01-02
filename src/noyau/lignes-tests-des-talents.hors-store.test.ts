@@ -34,7 +34,7 @@ afterEach(() => setDesFixes(false));
 
 /** Le DR du Calme que `ouvrir` demande au porteur du Talent visant `vise`, au dé `de`, moins celui de son jumeau sans Talent. */
 function drDuTalent(vise: ContexteDeTest, de: number, ouvrir: (banc: ReturnType<typeof ouvrirLeBanc>) => void): number {
-  const dr = (talents: { talentId: string; times: number }[]) => {
+  const dr = (talents: { id: string; times: number }[]) => {
     const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', characteristics: { 'force-mentale': 50 }, talents } as never);
     const banc = ouvrirLeBanc({ catalogue: CAT, desFixes: true, etat: { party: [h] } });
     ouvrir(banc);
@@ -43,7 +43,7 @@ function drDuTalent(vise: ContexteDeTest, de: number, ouvrir: (banc: ReturnType<
     banc.getState().jetImposerLeResultat('cascade', de, id);
     return (etapeCourante(banc.getState).result as CascadeRoll).sl;
   };
-  return dr([{ talentId: talentDe(vise), times: NIVEAUX }]) - dr([]);
+  return dr([{ id: talentDe(vise), times: NIVEAUX }]) - dr([]);
 }
 const parLeFlux = (contexte?: ContexteDeTest) => (banc: ReturnType<typeof ouvrirLeBanc>) => runFlow(banc.getState, banc.setState, noeud(contexte), 'Test', { heroId: 'h' });
 

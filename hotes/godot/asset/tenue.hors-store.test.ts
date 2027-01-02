@@ -56,14 +56,14 @@ function copieLocale(dossier: string, id: string): string {
 
 describe('la tenue d’une portée (#4338)', () => {
   let modeles: Awaited<ReturnType<typeof poserLesModelesCommites>>;
-  beforeAll(async () => { modeles = await poserLesModelesCommites({ ids: ['humanoide', ...TENUE, 'humanoide--rigide--baton'] }); }, 180_000);
+  beforeAll(async () => { modeles = await poserLesModelesCommites({ ids: ['humanoide', ...TENUE, 'humanoide--rigide--baton'] }); });
   afterAll(() => modeles?.retirer());
 
   it('rend les éléments de la composition dans l’ordre de ses lignes : tête, coiffure, pièces, objet tenu, objets rangés', async () => {
     const { manifestes, osDesRigides } = await listage(modeles.dossier, async () => ({ fichiersDuModele, verdictsDuDossier }));
     expect(tenueDeLaPortee(porteeDeComposition(COMPOSITION), 'humanoide', manifestes, osDesRigides)).toEqual(TENUE);
     expect(() => porteeDuPreset('inconnu')).toThrow(/« inconnu » n’en est aucun/);
-  }, 180_000);
+  });
 
   it('substitue une pièce locale à sa place, ajoute à la fin celle que la portée ne monte pas, refuse un id en double ou hors du nom du GLB', async () => {
     const { dossier } = modeles;
@@ -74,7 +74,7 @@ describe('la tenue d’une portée (#4338)', () => {
     expect(await tenueDesGlb({ manifeste: join(dossier, 'humanoide.manifeste.json'), portee: porteeDeComposition(COMPOSITION), locales })).toEqual([...attendus, baton]);
     expect(() => lireLocales([`humanoide--rigide--baton=${baton}`, `humanoide--rigide--baton=${baton}`])).toThrow(/une fois par id/);
     expect(() => lireLocales([`humanoide--rigide--epee=${baton}`])).toThrow(/attendu humanoide--rigide--epee\.glb à côté/);
-  }, 180_000);
+  });
 
   it('donne à chaque GLB monté la palette de la teinte de sa ligne, vide sans teinte', async () => {
     const { dossier } = modeles;
@@ -85,7 +85,7 @@ describe('la tenue d’une portée (#4338)', () => {
     const elements = await tenueDesGlb({ manifeste, portee });
     const { palettes } = await montageDesElements({ base: join(dossier, 'humanoide.glb'), manifeste, elements, portee: teintee });
     expect(palettes).toEqual(TENUE.map((id) => (id === 'humanoide--rigide--grande_hache' ? findTeinteById(teinte)?.palette : {})));
-  }, 180_000);
+  });
 
   it('refuse une paire --local sans GLB', () => {
     expect(() => lireLocales(['humanoide--rigide--epee'])).toThrow(/attendu <id>=<glb>/);

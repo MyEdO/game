@@ -39,7 +39,7 @@ const ESCALADE = { skill: { id: 'escalade' as const } };
 const CAUSE = 'talents/aux-unites';
 
 const heros = (talentId = 'aux-unites'): Combatant => combattantDeTest({
-  id: 'h', label: 'H', camp: 'groupe', talents: [{ talentId, times: 1 }],
+  id: 'h', label: 'H', camp: 'groupe', talents: [{ id: talentId, times: 1 }],
   characteristics: { force: 63, intelligence: 40 }, skills: [{ id: 'guerison', advances: 23, characteristic: 'intelligence' }],
   items: [{ uid: 'b', label: 'Bandage de test', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }],
 });

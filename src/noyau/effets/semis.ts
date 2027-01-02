@@ -97,7 +97,7 @@ export function ciblesDuSouffle(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extrac
   // le groupe dès que `pp.z` n'est pas 0 (bombe posée à l'étage, #opera). En combat, le centre
   // reste tel qu'authoré (les combattants réels portent chacun leur propre étage).
   const center = s.battle ? e.center : { ...e.center, z: pp.z };
-  return combatantsWithinRadius(s.scene, center, 0, e.radius, pool, (c) => !c.dead && !bordQuiSepare(pool, undefined, c, catalogueDu(s)));
+  return combatantsWithinRadius(s.scene, center, 0, e.radius, pool, (c) => !c.dead && !bordQuiSepare(pool, undefined, c, catalogueDu(s)), undefined, catalogueDu(s));
 }
 
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
@@ -115,6 +115,6 @@ export function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.spell.id, cat);
   if (!spell) return { refus: { motif: 'sortAbsent', id: e.spell.id } };
-  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: dataLabel(spell.label) }) };
+  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: dataLabel(spell.label) }, cat) };
   return { caster, spell, target };
 }

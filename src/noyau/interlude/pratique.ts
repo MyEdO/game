@@ -100,8 +100,7 @@ export function reprendreLaPratique(get: Get, set: Set, { heroId, composition, p
 
 /** Joue le Flow de l'Activité que compose `c`, que son verdict a ouverte : l'entrée d'offre se prend par le cœur de l'offre, au prix
  *  de la composition ou à celui de son tuteur `tuteur`, qu'un détenu doit en Faveur, portée par le héros qui la pratique ; puis
- *  elle se décompte de son budget, sauf à se dépenser à part (`depenseAPart`). LDB 23 l.5, l.195 ; DSLF 094 l.9-11 ;
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+ *  elle se décompte de son budget, sauf à se dépenser à part (`depenseAPart`). LDB 23 l.5, l.195 ; DSLF 094 l.9-11 */
 export function conclureLaPratique(get: Get, set: Set, heroId: string, c: CompositionDActivite, tuteur?: PrixSansTirage): void {
   const cat = get().catalogue;
   const pratiquee = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, cat), c.activite, 'Activité composée'));
@@ -150,7 +149,7 @@ export function conclureLaPratique(get: Get, set: Set, heroId: string, c: Compos
       ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       periode: periodeDuFlow(get(), heroId, entree.id),
       ...(voies ? { voies } : {}),
-    }),
+    }, cat),
     nom: undefined, libelle: entree.label, clotures: [],
     preneur: { heroId, activite: entree.id, composition: structuredClone(c), ...(entree.armeAuChoix ? { objet: { uid: garanti(c.cibles.itemUid, entree.id, 'arme choisie') } } : {}) },
   }, 0);

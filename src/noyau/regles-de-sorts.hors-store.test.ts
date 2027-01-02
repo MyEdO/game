@@ -84,7 +84,7 @@ describe('Tempête de flammes', () => {
 describe('Déchirer l’Aethyr', () => {
   const ouvrir = (option: number, de?: number, spec = 'nurgle') => {
     const combat = auCombat({ id: 'c', x: 8 }, { id: 'm', x: 9, plus: { traits: [{ id: 'mort-vivant' }] } as Partial<Combatant> });
-    combat.qui('l').talents!.push({ talentId: 'magie-du-chaos', spec, times: 1 });
+    combat.qui('l').talents!.push({ id: 'magie-du-chaos', spec, times: 1 });
     incanter(combat, 'dechirer-l-aethyr', 'l', undefined, de);
     if (option) combat.banc.getState().jetRegler('cascade', 'surincantationOption', option, idDeLIncantation(combat.banc.getState()));
     if (de === undefined) poser(combat, 5);
@@ -300,7 +300,7 @@ describe('Transformation de Kadon', () => {
     expect((['capacite-de-combat', 'initiative', 'sociabilite', 'intelligence', 'force-mentale'] as const).map((k) => effectiveChar(l, k, CAT)))
       .toEqual([char['capacite-de-combat'], char.initiative, char.sociabilite, 40, 30]);
     expect([skillBaseValue(l, { skill: { id: 'perception' } }, CAT), skillBaseValue(l, { skill: { id: 'priere' } }, CAT)]).toEqual([85, char.sociabilite]);
-    expect(effectiveTalents(l, CAT).map((x) => x.talentId)).toEqual(['vision-nocturne']);
+    expect(effectiveTalents(l, CAT).map((x) => x.id)).toEqual(['vision-nocturne']);
     expect(l.talents!.length, 'les siens lui reviennent').toBeGreaterThan(0);
   });
 });
@@ -392,7 +392,7 @@ describe('Bête indomptée', () => {
     const combat = subir(10);
     const peur = () => fearSourceFor(combat.qui('l'), { genre: 'combattant', c: combat.qui('c') } as never, undefined, CAT)?.indice;
     expect(peur()).toBe(1);
-    combat.qui('l').talents!.push({ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 });
+    combat.qui('l').talents!.push({ id: 'magie-des-arcanes', spec: 'bete', times: 1 });
     expect(peur()).toBeUndefined();
   });
   it('l’animal jette le cavalier qui rate Chevaucher', () => {

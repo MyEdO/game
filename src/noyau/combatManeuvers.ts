@@ -290,13 +290,13 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   if (def.ciblage === 'zone') {
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonusDe(attacker, 'endurance', undefined, cat), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
-    const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable);
+    const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable, undefined, cat);
     const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat));
     const center = foes.find((c) => c.id === chosenTarget?.id && aPortee(c)) ?? foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
     if (!center) return { affected: [], center: null };
     // LDB 85 l.318, l.443 ; CRB 115 l.41, l.374
     const blast = porteeEnCases(measureMeters(def.blast, def.rayonDeLaCible ? center : attacker, cat) ?? 0, echelle);
-    const autour = combatantsWithinRadius(scene, center.pos!, center.altitude, blast, battle.combatants, inPlay);
+    const autour = combatantsWithinRadius(scene, center.pos!, center.altitude, blast, battle.combatants, inPlay, undefined, cat);
     const entre = def.trajet ? trajetDuSouffle(attacker.pos!, center.pos!, echelle) : [];
     return { affected: [...autour, ...occupants(scene, battle.combatants, { centre: { ...center.pos!, altitude: center.altitude }, cases: entre }, cat).filter((c) => inPlay(c) && !autour.includes(c))], center, blast };
   }
@@ -306,7 +306,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
     const affected = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat),
-      (_ancre, c) => distanceDeCombat(scene, attacker, c, cat));
+      (_ancre, c) => distanceDeCombat(scene, attacker, c, cat), cat);
     return { affected, center: null, radius };
   }
   if (def.ciblage === 'surLeTrajet') {
@@ -443,7 +443,7 @@ export function resolveManeuver(
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
       const zone: BattleZone = { label: dataLabel(garanti(entreeDe('breathTypes', def.fumee?.id, cat), def.id, 'Type de la fumée').label), source: { kind: 'manoeuvre', id: def.id }, tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(projectile ? {} : { indemne: attacker.id }), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee', get().gameTime));
-      set({ battle: { ...get().battle!, zones: sansLesVapeursChassees([...(get().battle!.zones ?? []), zone]) } });
+      set({ battle: { ...get().battle!, zones: sansLesVapeursChassees([...(get().battle!.zones ?? []), zone], cat) } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat))));
@@ -560,7 +560,7 @@ function esquiver(attacker: Combatant, def: ManeuverDef, tgt: Combatant): void {
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
 export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const competence = defenseDuVehicule(defender, cat) ? undefined : feinteDe(attacker, cat);
-  return competence && spendableAdvantage(battle, attacker) > 0 && spendableAdvantage(battle, defender) <= 0 ? competence : undefined;
+  return competence && spendableAdvantage(battle, attacker, cat) > 0 && spendableAdvantage(battle, defender, cat) <= 0 ? competence : undefined;
 }
 
 /** La feinte que l'IA attaquante prend (`feinteOfferte`) : quand la Compétence de la feinte vaut moins que la meilleure
@@ -625,7 +625,7 @@ export const TABLES = {
       }
       // L'attaquant l'emporte : l'opposition de l'étape (`oppositionDeLEtape`) donne la MARGE NETTE (RAW Regard :
       // +1 DR/Avantage variable), puis on applique les effets.
-      const opp = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la défense de manœuvre');
+      const opp = garanti(oppositionDeLEtape(step, step.result, get().catalogue), step.id, 'opposition de la défense de manœuvre');
       const net = opp.netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       const issues = { attaquant: issueDeTest(opp.attacker, { gagne: true, net }, get().catalogue), cible: issueDeTest(opp.defender, { gagne: false, net: -net }, get().catalogue) };
       emitCoupDeManoeuvre(attacker, def, hero, true);

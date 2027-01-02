@@ -32,6 +32,7 @@ import { attendreUnAbsent } from './retraitDuJeu';
 import type { PendingCascade } from './pendings/cascade';
 import { bandesDesJoueurs } from './sieges';
 import { resetFields } from './stateFields';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
@@ -42,7 +43,7 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
-  if (horsDAction(get().party) && attendreUnAbsent(get)) return get().partyWiped;
+  if (horsDAction(get().party, get().catalogue) && attendreUnAbsent(get)) return get().partyWiped;
   if (!groupeNonViable(get)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
     laisserPartirLesSortants(get, set);
     return false;
@@ -72,9 +73,9 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
  *  LDB 06 l.482 */
 export function laisserPartirLesSortants(get: Get, set: Set): void {
   if (rencontreEngagee(get()) || get().pendingCascade) return;
-  if ((horsDAction(get().party) && attendreUnAbsent(get)) || groupeNonViable(get)) return;
+  if ((horsDAction(get().party, get().catalogue) && attendreUnAbsent(get)) || groupeNonViable(get)) return;
   const restants = get().party.filter((h) => !h.retraite);
-  emporterLesSortants(get, set, !restants.length || !horsDAction(restants));
+  emporterLesSortants(get, set, !restants.length || !horsDAction(restants, get().catalogue));
 }
 
 /** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action (là où le temps se mène sans héros debout, tous perdus, `perduSansReveil`), un damné n'étant plus du groupe, aucune compagnie n'emploie un vivant
@@ -84,7 +85,7 @@ export function laisserPartirLesSortants(get: Get, set: Set): void {
 function groupeNonViable(get: Get): boolean {
   const s = get();
   if (bandesDesJoueurs(s).length > 1 || s.compagnies.some(bandeSortie)) return false;
-  const aucunEnJeu = horsDAction(s.party) && (!tempsSansHerosDebout(s) || s.party.every((h) => perduSansReveil(h, s.catalogue)));
+  const aucunEnJeu = horsDAction(s.party, s.catalogue) && (!tempsSansHerosDebout(s) || s.party.every((h) => perduSansReveil(h, s.catalogue)));
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
   return siens && aucunEnJeu && !employeurDuGroupe(s) && !(s.tourDeCampagne && detenusDuGroupe(s).some((d) => !d.heros.dead));
 }
@@ -105,7 +106,7 @@ const perduSansReveil = (h: Combatant, cat: Catalogue): boolean =>
   !!h.dead || !!h.damned || (h.wounds.current <= 0 && isOutOfAction(h, cat) && refusDeRecuperation(h, cat) === 'prive');
 
 /** Aucun des `heros` n'est encore en action, un damné n'étant plus du groupe. */
-const horsDAction = (heros: readonly Combatant[]): boolean => heros.every((h) => h.damned || isOutOfAction(h));
+const horsDAction = (heros: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean => heros.every((h) => h.damned || isOutOfAction(h, cat));
 
 /**
  * LE PILOTE IMMÉDIAT ALLÉ AU BOUT A-T-IL ÉTÉ INTERROMPU ? (`runCascadeImmediate`, `piloterDepuisLeCurseur`) — pendant de

@@ -130,7 +130,7 @@ function refLessProducers(): string[] {
 }
 
 describe('Chaque ModLine porte la fiche de ce qui la donne (#1078)', () => {
-  it('aucun producteur sans `ref`', { timeout: 60_000 }, () => {
+  it('aucun producteur sans `ref`', () => {
     expect(refLessProducers(), 'ModLine sans `ref` : donne-lui son entrée RULE_REF (ou son id d’entité)').toEqual([]);
   });
 

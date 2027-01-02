@@ -154,7 +154,7 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
  *  ZI 44 l.53 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
-  const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c) : undefined;
+  const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c, jeu.catalogue) : undefined;
   if (!bouclier || !c.weapons.includes(bouclier)) return;
   const chute: Applique = [];
   const fait = lacherLaTenue(c, bouclier, jeu.forgerUnId, crochetDuSol(get, set).onLacher, chute, jeu.catalogue);
@@ -223,7 +223,7 @@ export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' |
 /** Ramasse hors combat l'objet `key` posé au sol du décor `entityId` : le héros `heroId` le reçoit ; sans lui, le meneur, ou
  *  le premier du groupe qui le peut (`receveurDuLot`). */
 export function ramasserHorsCombat(get: Get, set: Set, entityId: string, key: string, heroId?: string): void {
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), get().catalogue);
   const receveurId = heroId ?? (meneur && receveurDuLot(get(), [meneur, ...get().party], get().objetsAuSol[entityId] ?? [])?.id);
   const refus = refusDeRamasserHorsCombat(get(), entityId, key, receveurId);
   if (refus) return void refuserGeste(get, set, refus);

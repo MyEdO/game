@@ -138,7 +138,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     } finally {
       (relue ?? r).partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('un équipage qui n’a plus le navire de son profil, ou l’a laissé à un autre port, est oublié à la clôture du tour ; qui l’a à quai, ou l’attend à terre, non (MyEdO/game#8024)', () => {
     const jeuDesEquipages = { ...jeuDeLOubli(99), profilsDeCompagnie: { equipage: { ...SEDENTAIRES, vehicules: ['cogue'] } } } as JeuOuvert;
@@ -206,7 +206,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     } finally {
       r.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la date se pose et se retire : la compagnie qui tient de nouveau repart de zéro ; la save refuse une date à venir', () => {
     const o = lancerLOubli(carte(), 2);
@@ -231,7 +231,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('une compagnie hors de la carte et une compagnie vide sont oubliées : hors de la carte, son fait est sans lieu ; vide, sans membre', () => {
     const o = lancerLOubli(carte(), 2);
@@ -249,7 +249,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('sans délai au réglage, aucune date ni aucun oubli ; un délai nul ou non entier est refusé', () => {
     const o = lancerLOubli(carte());
@@ -277,7 +277,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 
   it('la compagnie qui tient un étal est celle de sa contrepartie, pour chaque étal et chaque sorte de tenant', () => {
     const o = lancerLOubli(carte(), 2);
@@ -329,7 +329,7 @@ describe('l’oubli d’une compagnie qui détient un grief (MyEdO/game#7022)', 
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 });
 
 describe('l’oubli d’une compagnie en expédition (MyEdO/game#7022)', () => {
@@ -358,5 +358,5 @@ describe('l’oubli d’une compagnie en expédition (MyEdO/game#7022)', () => {
     } finally {
       o.partie.fermer();
     }
-  }, 120_000);
+  });
 });

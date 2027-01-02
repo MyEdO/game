@@ -35,7 +35,7 @@ import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { fichiersDeLaSuite } from '../guards/lib/suiteVitest.mjs'
 import { lancerTests } from './run.mjs'
 import { prendreVerrou } from './verrou.mjs'
-import { verrouGestesLourds } from './verrouGestesLourds.mjs'
+import { annoncerLeTenant, verrouGestesLourds } from './verrouGestesLourds.mjs'
 import { bancDeCloture, deriver, forger, lancerVitest, lienDe, moduleVitest } from './perimetre.testkit.mjs'
 
 test('clôture non confirmée : stoppe tous les lancements et conserve les rapports sans apprendre, même code zéro ou arrêt absent', async (t) => {
@@ -222,7 +222,7 @@ test('principal : annonce le propriétaire du verrou pendant son attente', async
   const journal = []
   t.mock.method(console, 'error', (texte) => { journal.push(texte) })
   let instant = 0
-  const code = await principal([], racine, { env: {}, verrou: { chemin, libelle: 'banc', horloge: () => instant++, attente: { echeanceMs: 3, pasMs: 1 } } })
+  const code = await principal([], racine, { env: {}, verrou: { chemin, libelle: 'banc', horloge: () => instant++, attente: { echeanceMs: 3, pasMs: 1, annoncer: annoncerLeTenant } } })
   assert.equal(code, CODE_DIFFERE)
   assert.ok(journal.some((texte) => texte.startsWith('[verrou] PID ' + tenant.pid + ' · ') && texte.includes(tenant.commande) && texte.includes(tenant.cwd) && texte.includes(tenant.date)))
 })
@@ -272,7 +272,7 @@ test('#4621 --liste borne l’attente malgré un changement de génération viva
       env: {},
       verrou: {
         chemin, libelle: 'banc',
-        attente: { echeanceMs: 30, pasMs: 10 },
+        attente: { echeanceMs: 30, pasMs: 10, annoncer: annoncerLeTenant },
         horloge: () => instant,
         dormir: async (ms) => {
           instant += ms

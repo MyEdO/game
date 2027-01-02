@@ -25,7 +25,7 @@ const LIVRE: Omit<LivreDeTest, 'regles'> = {
 };
 const CAT_5E = catalogueAvec(LIVRE, { regles: {}, coeur: '5e' });
 const CAT_4E = catalogueAvec(LIVRE, { regles: {} });
-const maitrise = (times: number) => [{ talentId: ID_MAITRISE, times }];
+const maitrise = (times: number) => [{ id: ID_MAITRISE, times }];
 const MAITRISE = maitrise(1);
 
 let numero = 0;

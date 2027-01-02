@@ -28,7 +28,7 @@ const talent = (id: string, matches: Match[], reste: Partial<Talent> = {}): Tale
   ({ id, type: 'talents', label: id, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: { matches }, ...reste });
 const COMPOSITION = { regles: {}, coeur: '5e' as const };
 const catalogue = (...talents: Talent[]): Catalogue => catalogueAvec({ 'talents.json': talents }, COMPOSITION);
-const porteur = (id: string, spec?: string, times = 1): Combatant => combattantDeTest({ camp: 'groupe', talents: [{ talentId: id, times, ...(spec ? { spec } : {}) }] });
+const porteur = (id: string, spec?: string, times = 1): Combatant => combattantDeTest({ camp: 'groupe', talents: [{ id: id, times, ...(spec ? { spec } : {}) }] });
 
 /** Les causes des sources d'Avantage du porteur du seul Talent `match`, à la spécialisation `spec`, au Test `sujet`. */
 const causes = (match: Match, sujet: SujetDAvantage, spec?: string, tenue = false): string[] =>

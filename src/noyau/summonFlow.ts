@@ -102,6 +102,7 @@ import { isInanimate } from '../engine/structures';
 import { corpsInterditAuSort } from '../engine/fortune';
 import { cleDuCorpsReleve } from './monde/usable';
 import { decorVise } from './monde/decorVise';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -307,13 +308,13 @@ function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocatio
 }
 
 /** La zone que le Sort `sort` de `caster` tient dans la scène. LDB 50 l.55 */
-export const zoneDuSort = (s: Pick<Jeu, 'battle' | 'scene'>, caster: Pick<Combatant, 'id'>, sort: string): BattleZone | undefined => zonesEnJeu(s).find((z) => isFromSpell(z, sort, caster.id));
+export const zoneDuSort = (s: Pick<Jeu, 'battle' | 'scene'>, caster: Pick<Combatant, 'id'>, sort: string, cat: Catalogue = catalogueDuProcessus()): BattleZone | undefined => zonesEnJeu(s, cat).find((z) => isFromSpell(z, sort, caster.id));
 
 /** Fait durer jusqu'à `jusqua` au moins la zone du Sort `sort` de `caster`, et rend son milieu ; absente, elle se pose d'abord sur `centre`,
  *  à la taille que son Sort lui donne : l'Activité qui accomplit le Rituel l'a tracée. VDM 12 l.266, l.272, VDM 13 l.5-13 ; valeur maison, #6925 */
 export function tenirLaZone(get: Get, set: SetFn, caster: Combatant, sort: string, centre: Pt, jusqua: number | undefined): Pt | undefined {
   const cat = get().catalogue;
-  if (!zoneDuSort(get(), caster, sort)) {
+  if (!zoneDuSort(get(), caster, sort, cat)) {
     const pose = garanti(entreeDe('spells', sort, cat), sort, 'Sort de la zone');
     const aire = formeDeLaZdE(pose, caster, { zone: 0, range: 0 }, echelleDe(get().scene), cat);
     const lignes: EntreeDuJournal[] = [];
@@ -322,8 +323,8 @@ export function tenirLaZone(get: Get, set: SetFn, caster: Combatant, sort: strin
     }
     get().ecrireAuJournal(lignes);
   }
-  const zone = zoneDuSort(get(), caster, sort);
-  if (zone && jusqua !== undefined) ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z === zone && z.duration.scale === 'clock' && z.duration.until < jusqua ? { ...z, duration: { ...z.duration, until: jusqua } } : z)));
+  const zone = zoneDuSort(get(), caster, sort, cat);
+  if (zone && jusqua !== undefined) ecrireLesZones(get, set, zonesEnJeu(get(), cat).map((z) => (z === zone && z.duration.scale === 'clock' && z.duration.until < jusqua ? { ...z, duration: { ...z.duration, until: jusqua } } : z)));
   return zone && milieuDeLaZone(zone);
 }
 
@@ -512,9 +513,9 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
-    if (summon.engage && visee && !isOutOfAction(visee, cat)) prises.push(...engage(c, visee));
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) prises.push(...engage(c, visee, cat));
     if (!proie) continue;
-    prises.push(...engage(c, proie), ...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
+    prises.push(...engage(c, proie, cat), ...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
   }
   if (venus.length) set({ battle: { ...battle } });
   return [...dire(), ...prises];
@@ -633,7 +634,7 @@ function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summ
   const nes = dejaNes?.ids.every((id, i) => id === idDeLEnnemi(rencontre, i)) ? dejaNes : naitreDAbord(get, set, caster, summon, opts, (i) => idDeLEnnemi(rencontre, i), dejaDit);
   if (!nes) return null;
   const { venus, dire } = convoquer(get, set, caster, summon, opts, {
-    scene, centre: opts.centre ?? partyPos, vise: !!opts.centre, presents: { combatants: [{ ...('porteur' in summon ? party[0] : caster), pos: partyPos }], zones: zonesEnJeu({ scene }) },
+    scene, centre: opts.centre ?? partyPos, vise: !!opts.centre, presents: { combatants: [{ ...('porteur' in summon ? party[0] : caster), pos: partyPos }], zones: zonesEnJeu({ scene }, get().catalogue) },
     round: 1,
   }, nes);
   if (!venus.length) return dire();

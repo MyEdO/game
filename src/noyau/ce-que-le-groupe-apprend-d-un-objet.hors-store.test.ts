@@ -292,7 +292,7 @@ describe('la recherche sur un artefact, Recherche Complexe (ACE 93 l.29-42)', ()
 /** Le banc du marché : Alma, et Bruno qui porte `itemsDeB`. */
 function marche(itemsDeA: ItemInstance[], itemsDeB: ItemInstance[] = []): { banc: Banc; a: Combatant } {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
-  const a = { ...alma(itemsDeA), talents: [{ talentId: 'detection-d-artefact', times: 1 }] };
+  const a = { ...alma(itemsDeA), talents: [{ id: 'detection-d-artefact', times: 1 }] };
   const b = combattantDeTest({ id: 'b', label: 'Bruno', camp: 'groupe', items: itemsDeB });
   banc.setState({ party: [a, b], battle: null });
   return { banc, a };

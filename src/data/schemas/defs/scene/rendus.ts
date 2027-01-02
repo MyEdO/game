@@ -57,6 +57,11 @@ export const visuelDEffetSchema = enumNomme({
   secousse: 'Secousse',
   regain: 'Regain',
   dissipation: 'Dissipation',
+  'tresse-des-vents': 'Tresse des Vents',
+  'mains-spectrales': 'Mains spectrales',
+  'yeux-dans-la-brume': 'Yeux dans la brume',
+  'lame-d-eau': 'Lame d’eau',
+  'vortex-noir': 'Vortex noir',
 });
 export type VisuelDEffet = z.infer<typeof visuelDEffetSchema>;
 

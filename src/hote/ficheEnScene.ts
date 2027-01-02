@@ -103,7 +103,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: Ongle
 /** La fiche en scène du personnage `c` qu'aucune partie ne porte, ouverte à sa chose `objet` : ses zones, sans Compendium où aller, ni
  *  carrière à suivre, ni réserves de Points toutes vides, et ce que la scène y ajoute. */
 export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): { zones: ZonesDeLaFiche; scene: FicheEnScene } {
-  const etat = { ...etatInitialDuJeu(), catalogue: cat, pnjsHeberges: [{ fiche: c, sceneId: '' }] } as Partie;
+  const etat = { ...etatInitialDuJeu(undefined, cat), catalogue: cat, pnjsHeberges: [{ fiche: c, sceneId: '' }] } as Partie;
   const ouverte = { porteur: c.id, ...(objet === undefined ? {} : { objet }) };
   const zones = zonesDeLaFiche(etat, ouverte), scene = garanti(ficheEnScene(etat, ouverte), c.id, 'porteur de la fiche');
   const [porteur] = zones['fiche.porteur'], reserves = porteur.elements.filter((x) => x.id.startsWith('reserve/'));

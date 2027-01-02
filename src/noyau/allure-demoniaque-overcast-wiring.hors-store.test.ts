@@ -32,7 +32,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
 
   it('2 pas alloués (modale, réglage `incantation.surincantationDuree`) → 3 octrois sur le Tableau ET durée ×3, « à la fois » (EDOC 103 l.15)', () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
-    W.talents = [...(W.talents ?? []), { talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    W.talents = [...(W.talents ?? []), { id: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     W.spells = ['allure-demoniaque'];
     W.characteristics.sociabilite = 40; // Bonus 4 → durée de base non nulle, la prolongation ×3 est mesurable
     banc.setState({ party: [W] });
@@ -65,7 +65,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
 
   const setup = () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
-    W.talents = [...(W.talents ?? []), { talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    W.talents = [...(W.talents ?? []), { id: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     W.spells = ['allure-demoniaque'];
     W.characteristics.sociabilite = 40;
     banc.setState({ party: [W] });
@@ -117,7 +117,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 100 l.20, EDOC 103 l.15', () =
 
   function lancerAllure() {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
-    h.talents = [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }];
+    h.talents = [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }];
     h.spells = [SORT];
     h.characteristics.intelligence = 90;
     h.characteristics.sociabilite = 40;

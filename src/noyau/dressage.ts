@@ -1,4 +1,5 @@
-import { dataLabel, derivedStake } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActivityDef } from '../engine/equipageDEtape';
@@ -61,8 +62,7 @@ export function disciplinesLibres(bete: BetePossedee, cat: Catalogue, propre?: s
  *  (`dresserLaBete.voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
  *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.128 ; LDB 85 l.100-118 ;
  *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
-export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'flow'>) {
-  const cat = catalogueDuProcessus();
+export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'flow'>, cat: Catalogue = catalogueDuProcessus()) {
   const voiesParGroupe = effetDeLActivite(def, 'dresserLaBete')?.voiesParGroupe;
   return animauxDuHeros(s, h).flatMap((bete) => {
     const spec = specialisationDeLaBete(bete, cat);
@@ -74,15 +74,15 @@ export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<Activi
   });
 }
 
-function disciplineDisponible(s: EtatDesBetes, h: Combatant, { animalUid, disciplineId }: CibleDeDressage) {
+function disciplineDisponible(s: EtatDesBetes, h: Combatant, { animalUid, disciplineId }: CibleDeDressage, cat: Catalogue = catalogueDuProcessus()) {
   const bete = s.possessions.find((p): p is BetePossedee => p.uid === animalUid && p.nature === 'bete' && !p.destroyed && p.ownerId === h.id);
-  const discipline = disciplinesDeDressage().find((d) => d.id === disciplineId);
-  return bete && discipline && sApprend(discipline, new Set(profilDeLaBete(bete).traits.map((t) => t.id))) ? { bete, discipline } : undefined;
+  const discipline = disciplinesDeDressage(cat).find((d) => d.id === disciplineId);
+  return bete && discipline && sApprend(discipline, new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id))) ? { bete, discipline } : undefined;
 }
 
 function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string, valeur?: number): EntreeDuJournal {
   get().apprendreLeTrait(bete.uid, disciplineId, valeur);
-  return entreeDeDonnee({ category: 'traits', id: disciplineId }, { nature: 'disciplineApprise', animal: dataLabel(possessionLabel(bete)) });
+  return entreeDeDonnee({ category: 'traits', id: disciplineId }, { nature: 'disciplineApprise', animal: dataLabel(possessionLabel(bete, get().catalogue)) });
 }
 
 /** L'harmonie de la bête `uid` avec `avec` recommence après la semaine d'Activité de `jours` jours, encore due (jours
@@ -95,7 +95,7 @@ export function devoirLaSemaine(set: Set, uid: string, avec: string, jours: numb
  *  CRB 048 l.49 ; CRB 115 l.338 ; ADE3 69 l.13. `duree` : les jours de l'Activité qui l'apprend, dus avant l'harmonie
  *  dont la discipline est le prérequis (`harmoniserLesBetes`). ADE3 70 l.7 */
 export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage, purpose: Parameters<typeof pushDie>[2], duree = 0): EntreeDuJournal[] {
-  const choix = disciplineDisponible(get(), heros, cible);
+  const choix = disciplineDisponible(get(), heros, cible, get().catalogue);
   if (!choix) return [];
   const { bete, discipline } = choix;
   const cat = get().catalogue;
@@ -107,9 +107,9 @@ export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: 
   if (!bonus) return [accorderLaDiscipline(get, bete, discipline.id)];
   pushDie(set, {
     id: 'bonus-de-dressage', kind: 'bonusDeDressage', actorId: heros.id,
-    label: stepDetail(dataLabel(discipline.label), dataLabel(possessionLabel(bete))),
+    label: stepDetail(dataLabel(discipline.label), dataLabel(possessionLabel(bete, cat))),
     spec: Object.values(bonus)[0],
-    stake: derivedStake({ kind: 'trait', id: discipline.id }),
+    stake: derivedStake({ kind: 'trait', id: discipline.id }, cat),
     meta: { apprentissageDeDressage: cible },
   }, purpose);
   return [];
@@ -119,7 +119,7 @@ export const appliquerLeBonusDeDressage: CascadeApplier = (get, _set, step, hero
   const cible = step.meta?.apprentissageDeDressage;
   const valeur = step.de?.result?.total;
   if (!heros || heros.dead || !cible || valeur === undefined) return;
-  const choix = disciplineDisponible(get(), heros, cible);
+  const choix = disciplineDisponible(get(), heros, cible, get().catalogue);
   if (!choix?.discipline.bonusDeCaracteristiqueAppris) return;
   return { applique: [accorderLaDiscipline(get, choix.bete, choix.discipline.id, valeur)] };
 };

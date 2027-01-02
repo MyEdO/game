@@ -46,6 +46,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
 import type { Surmenage } from './surmenage';
+import { catalogueDu } from './catalogueDu';
 
 /** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. */
 export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication';
@@ -261,6 +262,6 @@ export function contrecoupALier<M extends { duration?: object; autour?: { radius
 export function cadrerLeContrecoup(m: Pick<MiscastResult, 'duration' | 'autour'>, caster: Combatant, ctx: OpsCtx): { ctx: OpsCtx; metres: number } {
   return {
     ctx: m.duration ? { ...ctx, ...dureeDuCtx(m.duration, caster, ctx) } : ctx,
-    metres: m.autour ? resolveFormula(m.autour.radiusM, caster, undefined, undefined, undefined, undefined, undefined, undefined, ctx.catalogue) : 0,
+    metres: m.autour ? resolveFormula(m.autour.radiusM, caster, undefined, undefined, undefined, undefined, undefined, undefined, catalogueDu(ctx)) : 0,
   };
 }

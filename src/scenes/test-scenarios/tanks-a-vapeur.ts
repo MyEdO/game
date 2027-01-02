@@ -26,7 +26,7 @@ const POSTES: readonly { role: RoleDeScenario; station: Station; competence: [id
 ];
 
 function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  return groupeDeScenario(idNeuf, ...POSTES.map((p) => p.role)).map((h, i) => {
+  return groupeDeScenario(idNeuf, POSTES.map((p) => p.role), cat).map((h, i) => {
     const { station, competence: [id, spec] } = POSTES[i];
     renforcerCompetence(h, id, 30, spec, cat);
     renforcerCompetence(h, 'calme', 30, undefined, cat);

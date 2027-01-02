@@ -56,7 +56,7 @@ const g = () => banc.getState();
 const mage = (): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1, careerTalent: { id: 'magie-mineure' } }, g().catalogue);
   return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [COURANTS.id, VOIE.id, HUMEUR.id, BENIE.id, VOILES.id],
-    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
 };
 /** Le mage au port, puis en mer par la route de fixture ; `vent` d'ouest, cap à l'est. */
 const embarquer = (vent = 'legere-brise', vehicleId = 'cogue') => {
@@ -110,7 +110,7 @@ describe('Cible « navire »', () => {
 
   it('en voyage, Mer d’huile tombe sur la coque qui porte le groupe (MDG 11 l.70)', () => {
     embarquer('brise-fraiche');
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, focus: { spell: 'mer-d-huile', dr: 10 }, spells: ['mer-d-huile'], talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] })) } as never));
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, focus: { spell: 'mer-d-huile', dr: 10 }, spells: ['mer-d-huile'], talents: [{ id: 'magie-des-arcanes', spec: 'cieux', times: 1 }] })) } as never));
     expect([lancer('mer-d-huile'), !!ventSurLaCoque(g(), coque())?.encalmine]).toEqual([null, true]);
   });
 

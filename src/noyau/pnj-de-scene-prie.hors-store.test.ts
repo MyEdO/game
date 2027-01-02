@@ -69,7 +69,7 @@ function scene(): Scene {
 }
 
 function monte(net: Partial<NetState> = {}): void {
-  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), battle: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
+  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, ['soldat'])[0])], scene: scene(), battle: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
 }
 
 const s = (): Jeu => banc.getState();
@@ -243,7 +243,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
 
 describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', () => {
   it('+2 DR : la Cible de plus va au second héros blessé, du camp de la cible principale (LDB 41 l.21-27)', () => {
-    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
+    const [soldat, chasseur] = groupeDeScenario(idsDeTest, ['soldat', 'chasseur']).map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
     banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
     applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: PRETRESSE.id } }, spell: { id: BENEDICTION.id }, target: { kind: 'groupe', rang: 1 } }]);
@@ -259,7 +259,7 @@ describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
   it('la réponse de dialogue fait prier la sœur : le Test part seul et le geste se clôt', () => {
     const net: NetState = { ...initialNet(), mode: 'local' };
     const partie = creerPartie({
-      ...etatInitialDuJeu(), screen: 'campaign', party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], scene: scene(), net,
+      ...etatInitialDuJeu(), screen: 'campaign', party: [blesse(groupeDeScenario(idsDeTest, ['soldat'])[0])], scene: scene(), net,
       dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'prier', label: 'Implorer la sœur', flow }] }] }, nodeId: 'n1', session: 1 },
     }, ENTREES);
     imposerLesD100(44);

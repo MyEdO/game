@@ -36,7 +36,7 @@ describe('Frénésie du héros — attaque de CC GRATUITE chaque Round (LDB 21 l
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
-    H.talents = [...(H.talents ?? []), { talentId: 'frenesie', times: 1 }]; // octroie l'attaque d'arme libre (donnée)
+    H.talents = [...(H.talents ?? []), { id: 'frenesie', times: 1 }]; // octroie l'attaque d'arme libre (donnée)
     return { H, E };
   }
 

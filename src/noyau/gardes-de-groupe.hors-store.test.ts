@@ -41,7 +41,7 @@ const get = () => banc.getState();
 const dernier = () => get().refus?.raison;
 
 const heros = (n: number): Combatant[] =>
-  groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));
+  groupeDeScenario(idsDeTest, ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur']).slice(0, n).map((h) => ensureBourse(h, idsDeTest));
 /** L'engagement du prétiré de test, posé au registre par `poserLesPretires`. */
 const engagement = { pretire: PRETIRE_DE_TEST.id };
 

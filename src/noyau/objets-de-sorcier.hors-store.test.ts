@@ -77,7 +77,7 @@ const CAT = catalogueDeLaRobe(catalogueDuBanc());
 const CAT5 = catalogueDeLaRobe(catalogueDuJeu5e());
 
 const sorcier = (id: string, domaines: readonly string[], items: ItemInstance[] = []): Combatant => combattantDeTest({
-  id, label: id, camp: 'groupe', items, talents: domaines.map((spec) => ({ talentId: ARCANES, spec, times: 1 })),
+  id, label: id, camp: 'groupe', items, talents: domaines.map((spec) => ({ id: ARCANES, spec, times: 1 })),
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'],
 });
 const robe = (spec?: string, equipped = true, cat = CAT, id = ROBE): ItemInstance => ({ ...garanti(itemFromTrappingRef({ id: id as never, ...(spec ? { spec } : {}) }, idsDeTest, undefined, undefined, cat), id, 'objet'), equipped, uid: 'robe' });

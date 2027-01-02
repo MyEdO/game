@@ -34,11 +34,11 @@ export const contexteDuTravail = (travail: CiblesDActivite['armures'][number]): 
 export function refusDuTravail(s: EtatDInterlude, h: Combatant, travail: CiblesDActivite['armures'][number] | undefined): RaisonDuRefus | null {
   const reparation = travail && reparationParUnHeros(travail.item, catalogueDu(s), travail.pour);
   if (!reparation) return null;
-  return peutTenter(h, { skill: reparation.metier, ...contexteDuTravail(travail) }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
+  return peutTenter(h, { skill: reparation.metier, ...contexteDuTravail(travail) }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier }, catalogueDu(s));
 }
 
 export function refusDeDressage(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
-  const animaux = ciblesDeDressage(s, h, def);
+  const animaux = ciblesDeDressage(s, h, def, catalogueDu(s));
   if (!animaux.length) return { motif: 'aucunAnimalADresser', qui: nomDe(h) };
   if (opts.animalUid === undefined && !choisie) return null;
   const animal = animaux.find((x) => x.bete.uid === opts.animalUid);

@@ -320,7 +320,7 @@ export function faitsPrevusDeLaRangee(s: Jeu & Partial<CatalogueDeLaPartie>, ban
 export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
   const corps = inBattleId(s.battle, hero.id) ?? hero;
-  if (n > 0 && zonesEnJeu(s).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos: corps.pos ?? hero.pos, altitude: corps.altitude }, s.scene, cat))) {
+  if (n > 0 && zonesEnJeu(s, cat).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos: corps.pos ?? hero.pos, altitude: corps.altitude }, s.scene, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
@@ -373,7 +373,7 @@ export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depens
  *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
 export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
   let faits: ReturnType<typeof debiterLaChance> = [];
-  commettre(() => { faits = debiterLaChance(actor, acteursEnJeu(get()), points); });
+  commettre(() => { faits = debiterLaChance(actor, acteursEnJeu(get()), points, get().catalogue); });
   for (const { porteur, fait } of faits) {
     journaliser(get, set, [entreeDeFait(porteur, fait)], 'information', { actorId: porteur.id });
     corrompreParLaChance(get, set, actor, fait);

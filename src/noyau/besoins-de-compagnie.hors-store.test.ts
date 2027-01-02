@@ -188,7 +188,7 @@ describe('le tour de l’IA', () => {
       const engages = effectifDeLaCompagnie(s, id).filter((h) => h.gages).length;
       expect([engages, afficheDe(s, id, A, { carriere: metierDeLEngage() }) ? 1 : 0].reduce((a, b) => a + b, 0)).toBe(1);
     });
-  }, 60_000);
+  });
 
   it('le propose d’abord au groupe qui s’est dit prêt, et l’attend un tour', () => {
     apresUnTour(true, (o, id) => {
@@ -196,5 +196,5 @@ describe('le tour de l’IA', () => {
       expect([afficheDe(s, id, A, { carriere: metierDeLEngage() })?.propose, compagnieParId(s, id)?.position?.lieu, effectifDeLaCompagnie(s, id)]).toEqual([s.compagnieDuGroupe, A, [expect.objectContaining({ id: 'v1' })]]);
       expect(affichesLues(s).map((a) => [a.compagnie, a.titulaire, a.refus])).toEqual([[id, 'g1', null]]);
     });
-  }, 60_000);
+  });
 });

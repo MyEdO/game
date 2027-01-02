@@ -17,11 +17,11 @@ const horsFoyer = (fichiers: Pick<CorpusFile, 'rel' | 'text'>[]) =>
   scanMarcheursDeFlow(fichiers.filter((f) => sAppliqueA(f, MARCHE))).map(marcheurLabel);
 
 describe('marcheurs-de-flow-guard — un seul marcheur de Flow (#1874)', () => {
-  it('`src/` de production : aucun marcheur de Flow hors du foyer', { timeout: 60_000 }, () => {
+  it('`src/` de production : aucun marcheur de Flow hors du foyer', () => {
     expect(horsFoyer(corpus()), 'étendre l’hôte d’`executerFlow` au lieu d’écrire un marcheur parallèle').toEqual([]);
   });
 
-  it('contrat positif : le foyer porte la marche d’exécution et le parcours', { timeout: 60_000 }, () => {
+  it('contrat positif : le foyer porte la marche d’exécution et le parcours', () => {
     const auFoyer = scanMarcheursDeFlow(corpus().filter((f) => f.rel === FOYER)).map((s) => s.fn);
     expect(auFoyer.sort()).toEqual(['executerFlow', 'walkFlow']);
   });

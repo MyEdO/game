@@ -5,7 +5,6 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { findTraitById } from './index';
 
 describe('créature blaireau (bête du Moot montable)', () => {
   it('existe au bestiaire', () => {
@@ -59,7 +58,7 @@ describe('créature blaireau (bête du Moot montable)', () => {
   it('ses traits résolvent tous à des ids réels de traits.json', () => {
     const c = entreeDe('creatures', 'blaireau', catalogueDuProcessus())!;
     for (const t of c.traits) {
-      expect(findTraitById(t.id), `trait fantôme "${t.id}"`).toBeDefined();
+      expect(entreeDe('traits', t.id, catalogueDuProcessus()), `trait fantôme "${t.id}"`).toBeDefined();
     }
   });
 });

@@ -32,6 +32,7 @@ import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { etapeDuDeBancaire } from './banque';
 import { INTERLUDE_PURPOSE } from './budget';
 import type { InterludeState } from './etat';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Joue l'Événement `ev` pour chacun des héros `heros` : tel quel pour les libres, tel que la geôle le laisse pour les
  *  détenus (`rangeeEnGeole`). DSLF 093 l.5 */
@@ -107,11 +108,11 @@ export function denouementDuTirage(s: Jeu) {
 const SOURCE_DU_COUP_DU_SORT = () => ({ libelle: t('bourse.source.coupDuSort') });
 
 /** Les entrées des pertes du dénouement `d` : les faits d'argent, puis les Activités ôtées. LDB 22 l.36 */
-export function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): EntreeDuJournal[] {
+export function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const heros = (heroId: string) => garanti(herosDeLInterlude(s).find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
     ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct }, SOURCE_DU_COUP_DU_SORT())),
-    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
+    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m, cat) }))),
   ];
 }
 
@@ -150,7 +151,7 @@ export function finishInterludeDraw(get: Get, set: Set): Applique {
   set({ interlude: itl });
   const d = denouementDuTirage(get());
   const lines = sortie;
-  lines.push(...entreesDesPertes(get(), d));
+  lines.push(...entreesDesPertes(get(), d, get().catalogue));
   for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass), { motif: 'interlude', source: SOURCE_DU_COUP_DU_SORT() });
   const perHero = { ...itl.perHero };
   const etatDuBudget = { interlude: itl };

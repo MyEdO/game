@@ -118,7 +118,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     const terrains = poolDeSpecs(entreeDe('talents', 'bon-marcheur', CAT)!, CAT);
     expect(lancer('traversee-rapide').map((o) => o.id)).toEqual(terrains.map((id) => `terrain/${id}`));
     jouer('traversee-rapide', 'l', 'terrain/marecages');
-    expect(qui('l').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'grimpeur', enPlus: 1 }, { talentId: 'bon-marcheur', spec: 'marecages', enPlus: 1 }]);
+    expect(qui('l').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ id: 'grimpeur', enPlus: 1 }, { id: 'bon-marcheur', spec: 'marecages', enPlus: 1 }]);
   });
 
   it('Dévotion de la Vierge Guerrière : l’ennemi de Sans peur', () => {
@@ -126,7 +126,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     const spec = poolDeSpecs(entreeDe('talents', 'sans-peur', CAT)!, CAT)[0];
     lancer('devotion-de-la-vierge-guerriere');
     jouer('devotion-de-la-vierge-guerriere', 'c', `ennemi/${spec}`);
-    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
+    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ id: 'sans-peur', spec, enPlus: 1 }]);
   });
 
   it('Dévotion de la Vierge Guerrière : un individu rencontré, nommé sur la fiche', () => {
@@ -136,7 +136,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(optionsAdmises(choix.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).find((o) => o.id === 'individu/chef')?.label).toContain('Gorthag');
     jouer('devotion-de-la-vierge-guerriere', 'c', 'individu/chef');
     const spec = ciblePsy.individu('chef');
-    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
+    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ id: 'sans-peur', spec, enPlus: 1 }]);
     expect(sansPeurVs(qui('c'), sourceCombattant(combattantDeTest({ id: 'chef' })), CAT)).toBe(true);
     expect(ficheDuPorteur(banc.getState(), 'c')?.talents.map((x) => x.libelle)).toEqual(['Sans peur (Gorthag)']);
   });

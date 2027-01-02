@@ -75,7 +75,7 @@ const ecarter = (uid: string, ownerId: string, cases: number) => {
 const lu = (id: string) => porteurParId(g(), id)!;
 const octrois = (id: string) => (lu(id).passifsProjetes ?? []).flatMap(({ op, de }) => (op.op === 'grantTalent' ? [`${de}:${op.talent.id}`] : []));
 const RESILIENCE = ['robuste', 'perseverant'];
-const talents = (id: string) => effectiveTalents(lu(id), cat()).map((t) => t.talentId);
+const talents = (id: string) => effectiveTalents(lu(id), cat()).map((t) => t.id);
 const DE_LA_BETE = RESILIENCE.map((t) => `pos-a:${t}`);
 
 describe('en scène', () => {
@@ -225,7 +225,7 @@ describe('Talent déjà acquis, plusieurs familiers', () => {
     banc.setState(touchActors(g()));
   };
 
-  it.each([[[], 1], [[{ talentId: 'grimpeur', times: 1 }], 2], [[{ talentId: 'grimpeur', times: 2 }], 3]] as [Combatant['talents'], number][])(
+  it.each([[[], 1], [[{ id: 'grimpeur', times: 1 }], 2], [[{ id: 'grimpeur', times: 2 }], 3]] as [Combatant['talents'], number][])(
     'Grimpeur acquis %j : %i DR, deux familiers comptant une fois', (acquis, dr) => {
       const maitre = heros('Maître', 1, acquis);
       poser(maitre, familier(maitre.id), familier(maitre.id, { uid: 'pos-b' }));
@@ -234,10 +234,10 @@ describe('Talent déjà acquis, plusieurs familiers', () => {
       auraDe('grimpeur', 'pos-a', 'pos-b');
       expect(octrois(maitre.id).filter((o) => o.endsWith(':grimpeur'))).toHaveLength(2);
       expect(talentTestSLBonus(lu(maitre.id), ESCALADE, undefined, cat())).toBe(dr);
-      expect(effectiveTalents(lu(maitre.id), cat()).filter((t) => t.talentId === 'grimpeur')).toEqual([{ talentId: 'grimpeur', times: acquis[0]?.times ?? 1 }]);
+      expect(effectiveTalents(lu(maitre.id), cat()).filter((t) => t.id === 'grimpeur')).toEqual([{ id: 'grimpeur', times: acquis[0]?.times ?? 1 }]);
     });
 
-  it.each([[[], 1], [[{ talentId: 'robuste', times: 2 }], 2]] as [Combatant['talents'], number][])('Robuste acquis %j : les Dégâts réduits de %i', (acquis, attendu) => {
+  it.each([[[], 1], [[{ id: 'robuste', times: 2 }], 2]] as [Combatant['talents'], number][])('Robuste acquis %j : les Dégâts réduits de %i', (acquis, attendu) => {
     const maitre = heros('Maître', 1, acquis);
     poser(maitre);
     expect(talentDamageReduction(lu(maitre.id), cat())).toBe(acquis[0]?.times ?? 0);

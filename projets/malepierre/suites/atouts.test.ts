@@ -37,7 +37,7 @@ let ennemi: string;
 const lu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 /** Les Talents `talents` à `id`, et rien d'autre ; la bataille relue. */
 const doter = (id: string, ...talents: string[]): void => {
-  lu(id).talents = talents.map((talentId) => ({ talentId, times: 1 }) as Combatant['talents'][number]);
+  lu(id).talents = talents.map((talentId) => ({ id: talentId, times: 1 }) as Combatant['talents'][number]);
   recomputeLoadout(lu(id), CATALOGUE);
   relire();
 };

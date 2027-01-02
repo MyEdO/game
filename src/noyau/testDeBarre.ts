@@ -79,7 +79,7 @@ function avecLaBarre(get: Get, etape: CascadeStep, step: CascadeStep): CascadeSt
   const { trait } = garanti(testDeBarreDe(garanti(coqueParId(get(), String(step.meta?.hullId)), step.id, 'coque barrée'), cat), step.id, 'Test de barre');
   const ligne: LigneDeDR = { label: trait.label, famille: 'jet', dr, ref: { category: 'navalTraits', id: trait.id } };
   const ajouter = (jet: Pick<BatchParticipant | CascadeTestStep, 'modsDR' | 'result'>) =>
-    ({ modsDR: [...(jet.modsDR ?? []), ligne], result: bumpSL(garanti(estJete(jet.result) ? jet.result : undefined, etape.id, 'jet de Navigation'), dr, getTestPolicy(cat)) });
+    ({ modsDR: [...(jet.modsDR ?? []), ligne], result: bumpSL(garanti(estJete(jet.result) ? jet.result : undefined, etape.id, 'jet de Navigation'), dr, getTestPolicy(cat), cat) });
   if (jugee.participants) {
     const barreur = rangeeDuBarreur(jugee.participants, cat);
     const bande = { ...jugee, participants: jugee.participants.map((r) => (r === barreur ? { ...r, ...ajouter(r) } : r)) };

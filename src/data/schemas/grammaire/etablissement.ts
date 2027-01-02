@@ -1,5 +1,5 @@
 /**
- * LES NIVEAUX D'UNE SORTE D'ÉTABLISSEMENT (MyEdO/game#5479, `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : ce que
+ * LES NIVEAUX D'UNE SORTE D'ÉTABLISSEMENT (MyEdO/game#5479) : ce que
  * déclare une sorte de `lieux-services.json` qui se développe, le niveau k au rang k − 1. L'établissement de la carte
  * porte le niveau atteint (`PlaceService.niveau`) ; `placeServices` (`src/noyau/worldMap.ts`) en compose les apports.
  */
@@ -168,7 +168,7 @@ export type AmenagementsDuNiveau = z.output<typeof amenagementsDuNiveauSchema>;
  *  des siens (`src/noyau/adhesions.ts`), les places qu'il ouvre à ses marques qui en occupent (`MarqueDeSorte.occupe`),
  *  les sortes de Contact qu'il présente aux siens et la pire gravité dont son avocat les défend (Condition `soutien`), les
  *  gens qu'il emploie (`personnel`), les choix qu'il ouvre (`amenagements`), et sa provenance, `source` ou `maison`. Un crédit exige un coût littéral qu'il ne
- *  dépasse pas. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ; ADE3 06 l.24 ; DSLF 066 l.31-35 */
+ *  dépasse pas. ADE3 06 l.24 ; DSLF 066 l.31-35 */
 const niveauDEtablissementSchema = nommerChamps(z.strictObject({
   price: prixSchema,
   prerequis: conditionCondCtxSchema.optional(),

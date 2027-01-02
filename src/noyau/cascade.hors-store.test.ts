@@ -1,7 +1,8 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { combatStakeRef } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { createHero } from '../engine/character';
@@ -107,7 +108,7 @@ describe('Cascade séquentielle influençable', () => {
     // Une étape insérée passe par un mint de la porte (`insert` n'accepte aucun littéral) : valeur
     // FOURNIE (40) à Intermédiaire (+0) — base 40, cible 40, comme le montage à la main d'avant.
     function step1Insert(actor: Combatant, id: string): BuiltCascadeStep {
-      return monoStep({ id, kind: cleDeFixture('tally'), actor, label: fixtureText(id), rollLabel: 'Résistance', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 40, valeurEtrangere: true }, teste: TESTE_DE_TEST })!;
+      return monoStep({ id, kind: cleDeFixture('tally'), actor, label: fixtureText(id), rollLabel: 'Résistance', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus()), ligne: { valeur: 40, valeurEtrangere: true }, teste: TESTE_DE_TEST })!;
     }
     // Abri FORCÉ raté (dé 99) → insère 2 étapes d'Exposition.
     const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: cleDeFixture('abri'), actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }};

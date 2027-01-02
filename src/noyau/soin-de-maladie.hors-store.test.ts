@@ -23,7 +23,7 @@ const patient = (): Combatant => garanti(g().party.find((h) => h.id === 'p'), 'p
 
 /** L'infirmerie ouverte sur un patient qui porte `maladie`, un soigneur auprès de lui, chirurgien s'il est demandé. */
 function infirmerie(maladie: string, chirurgien: boolean): void {
-  const doc = combattantDeTest({ id: 'doc', label: 'Doc', camp: 'groupe', characteristics: { intelligence: 40 }, skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' }], talents: chirurgien ? [{ talentId: 'chirurgie', times: 1 }] : [] });
+  const doc = combattantDeTest({ id: 'doc', label: 'Doc', camp: 'groupe', characteristics: { intelligence: 40 }, skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' }], talents: chirurgien ? [{ id: 'chirurgie', times: 1 }] : [] });
   const p = combattantDeTest({ id: 'p', label: 'Patient', camp: 'groupe', diseases: [maladieDeclareeDeTest(maladie, g().catalogue)] });
   banc.setState({ mode: 'exploration', battle: null, party: [doc, p], medic: { patientId: 'p' }, journal: [], refus: null });
 }

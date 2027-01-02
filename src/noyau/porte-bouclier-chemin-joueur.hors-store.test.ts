@@ -37,7 +37,7 @@ function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: strin
   seedBattleRng(seed);
   const hero = combattantDeTest({
     id: 'd1', label: 'Héros', camp: 'groupe', important: true, characteristics: chars, wounds: blessuresDeBase(30),
-    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }, ...(foi ? [{ talentId: 'beni', spec: foi.dieu, times: 1 }] : [])], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ id: 'porte-bouclier', times: 1 }, ...(foi ? [{ id: 'beni', spec: foi.dieu, times: 1 }] : [])], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, resilience: 2, criticalWounds: 0, traumas: [],
   });
   const orque = combattantDeTest({

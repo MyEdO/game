@@ -80,7 +80,7 @@ function lancer({ vehicule = 'dirigeable-moyen', altitude = 60, savoir = true, x
       coque(xAmie, 'groupe', [PILOTE_AMI, GUERRIER_AMI], { ...(vol ? { navireDeCampagne: true } : {}), ...(postes ? { postes } : {}) }), marin(pilote, xAmie, 'groupe'), marin([], xAmie, 'groupe'),
     ] as never,
   }]);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   recomputeLoadout(g().party[0]);
   g().lancerLaScene(scene);
   if (vol) {

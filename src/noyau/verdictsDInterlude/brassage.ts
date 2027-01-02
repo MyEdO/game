@@ -150,7 +150,7 @@ export function voiesDuBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDe
       ({ ...voieALAtelier(s, h, { skill: spec === undefined ? { id } : { id, spec } }), ...(brassage ? { difficulty: voie.difficulties[brassage.instabilite] } : {}) })),
     surLeDR: [
       ...(brassage?.dr && potion !== undefined ? [{ label: t('ligne.potionBrassee'), dr: brassage.dr, famille: 'jet' as const, ref: { category: 'trappings' as const, id: potion } }] : []),
-      ...(h.talents.some((x) => x.talentId === talent.id) ? [{ label: refLabel('talents', talent, undefined, cat), dr, famille: 'jet' as const, ref: { category: 'talents' as const, id: talent.id } }] : []),
+      ...(h.talents.some((x) => x.id === talent.id) ? [{ label: refLabel('talents', talent, undefined, cat), dr, famille: 'jet' as const, ref: { category: 'talents' as const, id: talent.id } }] : []),
       ...duLaboratoire,
     ],
   };

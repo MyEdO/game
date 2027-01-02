@@ -9,13 +9,13 @@
 import { resolution } from '../engine/resolution.testkit';
 import { texteDeLEnjeu } from './schemas/catalogue/enjeux';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
+import { resolveStake, stakeRef } from './schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
 import { ACTIVITIES } from './index';
 import { rangeesDesSites } from './schemas/catalogue/sites';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { activityStakeRef, regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies } from './index';
+import { regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies } from './index';
 
 /** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 21 l.102-115 */
 const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r.creationDArtefact.produitFini.id as string, r.id] as const] : [])));
@@ -44,7 +44,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
     };
     const morts: string[] = [];
     for (const a of ACTIVITIES.filter((x) => x.stake)) {
-      const r = resolveStake(activityStakeRef(a.id), catalogueDuProcessus());
+      const r = resolveStake(stakeRef('activite', a.id, undefined, catalogueDuProcessus()), catalogueDuProcessus());
       expect(r.text, `${a.id} : enjeu vide`).not.toBe('');
       const rule = r.rule!;
       if (!(FOYERS[rule.category] ?? []).some((x) => x.id === rule.id)) morts.push(`${a.id} → ${rule.category}:${rule.id}`);
@@ -72,8 +72,8 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {
     expect(!!texteDeLEnjeu({ dataset: 'activite', kind: 'recuperer' }, catalogueDuProcessus())).toBe(false); // Activité SANS Test (EDOC 053 l.50)
     expect(!!texteDeLEnjeu({ dataset: 'activite', kind: 'revenus' }, catalogueDuProcessus())).toBe(true);
-    expect(() => activityStakeRef('recuperer')).toThrow(/aucune entrée d'enjeu/);
-    expect(() => activityStakeRef('id-qui-n-existe-pas')).toThrow(/aucune entrée d'enjeu/);
+    expect(() => stakeRef('activite', 'recuperer', undefined, catalogueDuProcessus())).toThrow(/aucune entrée d'enjeu/);
+    expect(() => stakeRef('activite', 'id-qui-n-existe-pas', undefined, catalogueDuProcessus())).toThrow(/aucune entrée d'enjeu/);
   });
 
   it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
@@ -94,7 +94,7 @@ it('le catalogue fournit des issues ordonnées, le lecteur texte conserve chacun
     if (!a.stake || a.stakeForm !== 'descripteur') continue;
     expect(Array.isArray(a.stake), a.id).toBe(true);
     if (typeof a.stake === 'string') continue;
-    expect(resolveStake(activityStakeRef(a.id), catalogueDuProcessus()).text, a.id).toBe(
+    expect(resolveStake(stakeRef('activite', a.id, undefined, catalogueDuProcessus()), catalogueDuProcessus()).text, a.id).toBe(
       a.stake.map(({ titre, effet }) => titre ? titre + ' : ' + effet : effet).join('\n'));
   }
 });

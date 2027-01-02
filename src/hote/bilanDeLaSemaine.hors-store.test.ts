@@ -80,7 +80,10 @@ describe('le bilan de la semaine', () => {
     const { bande, ailleurs } = bilan([], () => ['Karl', 'Odo', 'mira'].flatMap((nom) => [
       { genre: 'prisonniers', sort: 'pris', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom }, { genre: 'prisonniers', sort: 'rancon', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom, montant: 20 },
     ]));
-    expect(ailleurs.map((x) => x.nom)).toEqual([expect.stringMatching(/prisonniers : 2 hommes/), expect.stringMatching(/rançon demandée pour 2 hommes : 3 pistoles 4 sous/)]);
+    expect(ailleurs).toEqual([
+      { icone: 'objet/menottes', nom: 'La tour de l’Horloge', valeur: 'prisonniers : 2 hommes' },
+      { icone: 'objet/menottes', nom: 'La tour de l’Horloge', valeur: 'rançon demandée pour 2 hommes : 3 pistoles 4 sous' },
+    ]);
     expect(bande).toHaveLength(2);
   });
 

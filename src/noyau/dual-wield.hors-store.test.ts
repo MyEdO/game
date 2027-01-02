@@ -175,7 +175,7 @@ const hitRes = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(ov
 });
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.769). */
-const DEUX_ARMES: Partial<Combatant> = { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] };
+const DEUX_ARMES: Partial<Combatant> = { talents: [{ id: 'maniement-de-deux-armes', times: 1 }] };
 
 describe('chaînage de l’Action « des deux armes »', () => {
   it('main touche → pendingDualStrike ouvert + −10 défense posé ; frapperDeLaSecondeArme → 2ᵉ frappe pré-résolue ; confirm → fermé', () => {
@@ -247,14 +247,14 @@ describe('Avantage : +1 UNIQUE et seulement si les DEUX frappes touchent (LDB 10
 
 describe('bornage : jamais sur une attaque gratuite / enchaînée (LDB 10 l.763-769 « pour votre Action »)', () => {
   it('attaque d’enchaînement (cleave) avec le talent : pas de pendingDualStrike', () => {
-    setupBattle({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] as any });
+    setupBattle({ talents: [{ id: 'maniement-de-deux-armes', times: 1 }] as any });
     // Une attaque de balayage (cleave) n'a JAMAIS dualMode (le toggle est masqué si pa.cleave).
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f1', location: 'corps', result: hitRes(), cleave: true } as any) });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingDualStrike).toBeNull();
   });
   it('attaque normale (sans dualMode) avec le talent : pas de pendingDualStrike', () => {
-    setupBattle({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] as any });
+    setupBattle({ talents: [{ id: 'maniement-de-deux-armes', times: 1 }] as any });
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f1', location: 'corps', result: hitRes() } as any) });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingDualStrike).toBeNull();
@@ -547,7 +547,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
    *  la fixture le dit ; c'est le tour du porteur. */
   function arene(porteur: Combatant, main: ItemInstance, secondaire: ItemInstance, cibles: Combatant[], seed: number, munitions: ItemInstance[] = []) {
     seedBattleRng(seed);
-    porteur.talents = [{ talentId: 'maniement-de-deux-armes', times: 1 }] as Combatant['talents'];
+    porteur.talents = [{ id: 'maniement-de-deux-armes', times: 1 }] as Combatant['talents'];
     porteur.characteristics = { ...CHARS(95), 'capacite-de-tir': 95 } as Combatant['characteristics'];
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     poserLInventaire(porteur, [main, secondaire, ...munitions]);
@@ -653,7 +653,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
       poserLesBlessures(h, blessuresDeBase(40));
       arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
       const e = vivant('e');
-      e.talents = [...e.talents!, { talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
+      e.talents = [...e.talents!, { id: 'assaut-feroce', times: 1 }] as Combatant['talents'];
       poserLElan(e, 3);
       jouerLeTour('e');
       for (let i = 0; i < 5 && defenseEnCours(g()); i++) {
@@ -675,7 +675,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
       const e = ennemiAuTalent();
       e.size = 'grande';
       arene(e, objet('arme-simple', 'e1'), objet('dague', 'd2'), cibles, 2);
-      vivant('e').talents = [{ talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
+      vivant('e').talents = [{ id: 'assaut-feroce', times: 1 }] as Combatant['talents'];
       poserLElan(vivant('e'), 9);
       jouerLeTour('e');
       for (let i = 0; i < 12 && defenseEnCours(g()); i++) {

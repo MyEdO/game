@@ -231,7 +231,7 @@ export function agressifEnvers(
 }
 
 const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
-  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.id, spec: x.spec }));
 
 /** L'op `peurInspiree` vise-t-elle `self` : par sa créature ou par ses Groupes, quiconque quand elle n'en nomme pas, et hors du
  *  porteur du Talent qu'elle excepte ? ZI 49 l.71 ; LDB 43 l.129 ; VDM 69 l.37 */
@@ -602,7 +602,7 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
  *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). Rend le fait du
  *  point dépensé, `null` sans point à dépenser. */
 export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
-  const depense = varierLaReserve(c, 'determination', -1);
+  const depense = varierLaReserve(c, 'determination', -1, cat);
   if (!depense) return null;
   removeActiveEffects(c, (e) => estLEffet(e, EFFET_IMMUNITE_PSY), a, cat);
   const rounds = 2;

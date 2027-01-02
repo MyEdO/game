@@ -36,9 +36,9 @@ describe('grantTalent : des niveaux par DR', () => {
   const talent = { id: 'bon-marcheur', spec: 'regions-boisees' };
   const PAR_DR = { op: 'grantTalent', talent, enPlus: 1, parDR: { every: 2, formule: 1, de: 'option' } } as const satisfies GameOp;
   const pose = (drDOption: number, possede = 1) => {
-    const c = combattantDeTest({ id: 'c', talents: possede ? [{ talentId: talent.id, spec: talent.spec, times: possede }] : [] });
+    const c = combattantDeTest({ id: 'c', talents: possede ? [{ id: talent.id, spec: talent.spec, times: possede }] : [] });
     const entrees = applyOps(c, [PAR_DR], { idNeuf: idsDeTest, caster: c, auteurId: 'c', drDOption, sourceSpellId: 'traversee-rapide', lancement: 'x', defaultDurationRounds: 3 });
-    return [effectiveTalents(c).find((t) => t.talentId === talent.id)?.times, entrees.length];
+    return [effectiveTalents(c).find((t) => t.id === talent.id)?.times, entrees.length];
   };
   it('chaque tranche s’ajoute au niveau de base, sans plafond', () => {
     expect([pose(0), pose(1), pose(4), pose(14)]).toEqual([[2, 1], [2, 1], [4, 1], [9, 1]]);

@@ -63,7 +63,7 @@ export const scenario: TestScenario = {
     + 'un double raté cale la torpille, la perd ou la coince dans son tube, que l’équipage désamorce.',
   partyNote: 'Groupe d’arène à bord ; l’équipage nain sert les tubes et la tourelle',
   construire: (idNeuf, cat) => ({
-    party: groupeVitrineDeScenario(idNeuf),
+    party: groupeVitrineDeScenario(idNeuf, cat),
     scene: chasseAuNautilus('test-nautilus', 'Le Nautilus et sa torpille', 'Un Nautilus et une cogue en eau profonde (échelle MER 10 m/case).',
       'La cogue pirate est à 150 mètres, droit devant. Plonge : au prochain Round, ses canons ne t’atteignent plus et tes tubes lance-torpilles tirent encore. Vise-la, ordonne la bordée.', 'groupe')(cat),
   }),

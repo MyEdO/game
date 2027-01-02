@@ -34,6 +34,8 @@ import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
 import { contourDeLaPart, type PartDeZone } from './monde/zones';
 import { surFichesFigees } from '../engine/fichesFigees';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Évalue le survol de `target` par le héros `active` selon le MODE de ciblage courant
@@ -80,7 +82,7 @@ export function preemptShooterIds(get: () => JeuAvecCatalogue): string[] {
 /** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler selon le mode
  *  courant — `candidates` du mode s'il en fournit (soin/surincantation/cleave/dual), sinon ceux dont
  *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. */
-export function validTargets(get: () => Jeu): Combatant[] {
+export function validTargets(get: () => Jeu, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const battle = get().battle;
   if (!battle || battle.over) return [];
   const active = cursorActor(get);
@@ -89,7 +91,7 @@ export function validTargets(get: () => Jeu): Combatant[] {
   const cands = surFichesFigees(battle.combatants, () => (mode.candidates
     ? mode.candidates(get, active)
     : battle.combatants.filter((c) => c.id !== active.id && c.pos && hoverTargeting(get, active, c).kind === 'ok')));
-  return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
+  return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a, cat) - distanceDeCombat(get().scene, active, b, cat));
 }
 
 // ── Le sol d'une scène au déplacement libre, au tour du joueur (MyEdO/game#7456) ──
@@ -177,7 +179,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   const { battle, scene } = get(), actif = cursorActor(get);
   if (!monTour || !battle || scene?.deplacement !== 'libre' || !actif?.pos) return null;
   const cat = catalogueDu(get()), echelle = echelleDe(scene), mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat);
-  const mobile = battle.action === 'teleportation' ? teleporteDe(get()) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
+  const mobile = battle.action === 'teleportation' ? teleporteDe(get(), cat) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
   const depart = mobile.pos!, env = tourDeCourse(battle) ? enCourant(moveEnv(scene, battle, corps, cat)) : moveEnv(scene, battle, corps, cat), enElan = enCourant(env), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
   const enLigneDroite = battle.action === 'teleportation' || env.traverse?.airs === 'vol';
   const portees = porteesDuTour(get, monTour), enDeca = porteeEnCases(EN_DECA_M, echelle);
@@ -229,7 +231,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
       const cout = plan.path.slice(1).reduce((s, p, i) => s + distanceEntre(echelle, plan.path[i], p), 0);
       return { genre: 'chemin', couru: plan.path, reste: [], allure: plan.kind === 'charge' ? 'charge' : 'marche', cout, arret: plan.dest };
     }
-    const geom = combatGeomOf(battle!, cible), place = { p: cible.pos, rayonM: moveEnv(scene, battle!, geom, cat).rayonM! };
+    const geom = combatGeomOf(battle!, cible, cat), place = { p: cible.pos, rayonM: moveEnv(scene, battle!, geom, cat).rayonM! };
     const abords = [chemins, auLoin].map((c) => abordsDuCorps(scene!, place, rayonM, c, cat)).find((a) => a.length);
     return abords ? cheminVers(abords.reduce((a, b) => (b.cout < a.cout ? b : a)).p) : null;
   }

@@ -227,7 +227,7 @@ describe('optionsDuLancement', () => {
   it('joint les options d’un Talent porté aux sorts de son Domaine, une fois, et pas ailleurs', () => {
     const cles = (c: ReturnType<typeof lanceur>, domaine: string) =>
       optionsDuLancement(c, donnee({ domain: { id: domaine } }), avecPacte).flatMap((g) => g.options.map((o) => o.cle));
-    const porteur = lanceur({ talents: [{ talentId: 'pacte', spec: 'x', times: 1 }, { talentId: 'pacte', spec: 'y', times: 1 }] });
+    const porteur = lanceur({ talents: [{ id: 'pacte', spec: 'x', times: 1 }, { id: 'pacte', spec: 'y', times: 1 }] });
     expect(cles(porteur, 'feu')).toEqual(['talents:pacte:a']);
     expect(cles(porteur, 'ombres')).toEqual([]);
     expect(cles(lanceur(), 'feu')).toEqual([]);

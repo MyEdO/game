@@ -16,7 +16,6 @@ import { seLargue } from '../../../engine/weaponGroup';
 import { structureImmune } from '../../../engine/structures';
 import { doctrineDe, pickDoctrine } from '../aiDoctrine';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
-import { findTrappingById } from '../../../data';
 import { isActionLocked } from '../../../engine/conditions';
 import { isOutOfAction } from '../../../engine/poseDesEtats';
 import { isEngagedWith, meleeReachTiles } from '../../../engine/engagement';
@@ -50,6 +49,8 @@ import {
 } from './lecture';
 import type { Candidate } from './candidats';
 import { frenzyPick } from './valeurs';
+import { catalogueDu } from '../../../engine/catalogueDu';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 
 /** Le tour de l'entrée `input`, et ceux qu'il y perçoit. */
 export function situationDe(input: EnemyTurnInput): Situation {
@@ -61,15 +62,15 @@ export function situationDe(input: EnemyTurnInput): Situation {
   const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, input.heroes, cat), cat);
   const tour: Tour = {
     input, cat, enemy, scene, voile, flying, facing, envDeMarche, squad, adversaires, combattants, Weff, retreatBelow, meleeDeStructure,
-    resolveTrapping: input.resolveTrapping ?? findTrappingById,
+    resolveTrapping: input.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat)),
     movement: input.holdsFormation ? 0 : input.movement,
     spells: input.spells ?? [], // absent (tests purs / fixtures sans sort) → aucun candidat de sort
-    corps: attackGeomOfList([...combattants], enemy, null),
+    corps: attackGeomOfList([...combattants], enemy, null, cat),
     los: input.losMemo ?? makeLosMemo(scene, voile, cat),
     memo: input.memoDeLaDecision ?? nouveauMemoDeLaDecision(),
     structuresDeMelee: meleeDeStructure?.cibles ?? input.structures ?? [],
   };
-  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(tour, h) || h.id === input.cibleImposee?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(tour, h) || h.id === input.cibleImposee?.id || isEngagedWith(enemy, h, catalogueDu(input)))) : adversaires;
   return { ...tour, heroes, menaceEnJeu: Weff.threat * Math.max(0, ...heroes.map((h) => threatOf(tour, h))) };
 }
 export function arsenalDe(ia: Situation): Arsenal {
@@ -77,7 +78,7 @@ export function arsenalDe(ia: Situation): Arsenal {
   const pos = enemy.pos!;
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
-  const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, input.catalogue);
+  const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, catalogueDu(input));
   // #537 : `banRanged` (duel judiciaire, NADJ 21 l.131) ne vise QUE les armes, jamais les sorts offensifs.
   const armesPourvues = enemy.weapons.filter((w) => w.type === 'distance' && munitionQuiManque(ia.resolveTrapping, enemy, w, cat) === undefined);
   const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && armesPourvues.length > 0;
@@ -98,7 +99,7 @@ export function arsenalDe(ia: Situation): Arsenal {
 function porteeDesSortsOffensifs(ia: Tour): number | null {
   let portee = 0;
   for (const sp of ia.spells) {
-    if (sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, ia.input.catalogue)) continue;
+    if (sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, catalogueDu(ia.input))) continue;
     if (sp.range == null) return null;
     portee = Math.max(portee, sp.range);
   }
@@ -120,7 +121,7 @@ function assautsDesStructures(ia: Arsenal): AssautDeStructure[] {
     const parLaPiece = armeServie && enPortee([armeServie]);
     const poussee = meleeDeStructure?.poussee;
     const vers = !parLaPiece && armeServie && poussee && input.movement > 0
-      ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee, cat) : null;
+      ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible, cat), armeServie, poussee, cat) : null;
     // Sa pièce avant son arme : au contact, le chef frappe avec elle ; hors de portée, il la pousse d'abord. MyEdO/game#7632
     const attaque = parLaPiece ?? (vers ? undefined : enPortee(armes));
     return {
@@ -166,7 +167,7 @@ function cheminsDe(ia: Viviers): (k: string) => readonly Pt[] {
 }
 function marcheDe(ia: Viviers): Marche {
   const { input, enemy, pos, movement } = ia;
-  const portee = movement > 0 && input.zonePosee ? input.zonePosee : (ia.flying ? flyReachable : reachable)(ia.scene, pos, movement, ia.envDeMarche, input.catalogue);
+  const portee = movement > 0 && input.zonePosee ? input.zonePosee : (ia.flying ? flyReachable : reachable)(ia.scene, pos, movement, ia.envDeMarche, catalogueDu(input));
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
   const { deplacementRetenu, portes = [] } = input;
   const portesOuvertes = portes.filter(({ dedans }) => !dedans);
@@ -179,11 +180,11 @@ function marcheDe(ia: Viviers): Marche {
     perils: zones.filter((z) => malDuPassage(ia, z) > 0),
     reach: deplacementRetenu || portesOuvertes.length || zones.length
       ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !emporte(k) && !mortelPour(ia, malVers(k)))) : portee,
-    isShooterOrCaster: !(ia.tirsRetenus.length && !ia.shootPool.length && ia.hasMeleeWeapon) && gardeSaDistance(enemy, ia.spells, input.banRanged, input.catalogue),
+    isShooterOrCaster: !(ia.tirsRetenus.length && !ia.shootPool.length && ia.hasMeleeWeapon) && gardeSaDistance(enemy, ia.spells, input.banRanged, catalogueDu(input)),
     bestial: traitCapability(enemy, 'bestial', ia.cat),
     placesDesSiens: new Set<unknown>(ia.squad.flatMap((c) => c.pos ?? [])),
     heroThreatWeapons: ia.heroes.map((h) => ({
-      h, monture: sourcesDeMonture(ia.combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
+      h, monture: sourcesDeMonture(ia.combattants, h, catalogueDu(input)), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
     })),
   };
 }

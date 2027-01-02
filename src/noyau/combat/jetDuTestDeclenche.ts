@@ -126,12 +126,12 @@ export const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionC
  *  effet durable ou le geste à cumul dont la fin se joue, un Critique de coque, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
-export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
-  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+export const brancheDuWalkerDeCombat = (branch: Flow, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch, cat) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** La seconde lecture du `jet` d'un Test combiné opposé, contre le jet adverse `fige` de la première. LDB 09 l.190 ; LDB 12 l.160 */
 export function secondeOpposee({ base }: CascadeSecondRead, jet: CascadeRoll, fige: OpposedRowFreeze, cat: Catalogue) {
-  const o = resoudreOppositionDeCascade(hydrateTR({ ...garanti(jet.secondeLecture, 'second', 'seconde lecture du jet'), base }, cat), fige, base);
+  const o = resoudreOppositionDeCascade(hydrateTR({ ...garanti(jet.secondeLecture, 'second', 'seconde lecture du jet'), base }, cat), fige, base, cat);
   return { gagne: opposedBranchSuccess(o, fige.defenderMustWin), defender: o.defender, net: o.defender.sl - o.attacker.sl };
 }
 
@@ -142,7 +142,7 @@ export function issueDeLEtape(step: CascadeStep, jet: NonNullable<CascadeStep['r
   const fige = stepOpposedFreeze(step);
   if (fige && estJete(jet)) {
     const { base, second } = rangee ?? step;
-    const o = resoudreOppositionDeCascade(hydrateTR({ ...jet, base }), fige, base);
+    const o = resoudreOppositionDeCascade(hydrateTR({ ...jet, base }, cat), fige, base, cat);
     const net = o.defender.sl - o.attacker.sl;
     const autre = second && secondeOpposee(second, jet, fige, cat);
     return autre ? issueDeTest(jet.secondeLecture?.success ? autre.defender : o.defender, { gagne: jet.success && autre.gagne, net: Math.min(net, autre.net) }, cat) : issueDeTest(o.defender, { gagne: jet.success, net }, cat);
@@ -182,8 +182,8 @@ export function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficult
 }
 
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
-export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
-  return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet), reussi: jet.success };
+export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
+  return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet, cat), reussi: jet.success };
 }
 
 /** Les bonus de DR que le jeteur ajoute à son Test (`FlowTest.bonusSL`), ceux dont la Condition tient sous `cc`. TOS 29 */
@@ -255,9 +255,9 @@ export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, c
 }
 
 /** Le jet `t` sans fenêtre, aux dés que son d100 fait lancer à ses lignes `surLeDR` (`LigneDeDR.auDe`). EDO 21 l.25 */
-export function jetAuxDesDeSesLignes(t: TestResult, surLeDR: readonly LigneDeDR[]): TestResult {
+export function jetAuxDesDeSesLignes(t: TestResult, surLeDR: readonly LigneDeDR[], cat: Catalogue = catalogueDuProcessus()): TestResult {
   const dr = drAuDe(t, avecLesDesTombes(surLeDR, t.roll, (de) => rollDice(de, battleRng())));
-  return dr ? bumpSL(t, dr) : t;
+  return dr ? bumpSL(t, dr, undefined, cat) : t;
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 export type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;

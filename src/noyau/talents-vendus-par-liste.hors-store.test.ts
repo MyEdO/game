@@ -44,10 +44,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 const cat = () => banc.getState().catalogue;
 const heros = () => banc.getState().party[0]!;
-const connait = (id: string) => heros().talents.some((t) => t.talentId === id);
+const connait = (id: string) => heros().talents.some((t) => t.id === id);
 
 function soldat(progression: '4e' | '5e', over: Partial<Combatant> = {}): Combatant {
-  return { ...herosDeScenario(idsDeTest, 'soldat'), xp: 1000, talents: [{ talentId: 'danseur', times: 1 }], ...(progression === '5e' ? { progression } : {}), ...over } as Combatant;
+  return { ...herosDeScenario(idsDeTest, 'soldat'), xp: 1000, talents: [{ id: 'danseur', times: 1 }], ...(progression === '5e' ? { progression } : {}), ...over } as Combatant;
 }
 const poserLeHeros = (h: Combatant) => banc.setState({ battle: null, party: [h], journal: [] });
 /** Achète `id` ; les PX dépensés, et le motif du refus. */

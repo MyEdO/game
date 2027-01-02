@@ -82,6 +82,6 @@ export const scenario: TestScenario = {
     'manœuvre pour aligner sa bordée puis fait feu. Reddition à mi-coque. Le combat naval person-scale (abordage) ' +
     'reste le scénario « Combat naval ».',
   partyNote: 'Groupe d’arène embarqué (passagers du Grimm) ; l’équipage abstrait sert les pièces',
-  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'duel',
 };

@@ -9,7 +9,7 @@ import { auditoireGagne, foisLeRevenu, INTEGRITE, integriteDe, potDeVinNegocie }
 import { findTableEntry } from './tables';
 
 const cat = catalogueDuProcessus(), CAT_5E = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
-const portant = (talentId?: string, times = 1) => combattantDeTest({ characteristics: { sociabilite: 40 }, ...(talentId ? { talents: [{ talentId, times }] } : {}) });
+const portant = (talentId?: string, times = 1) => combattantDeTest({ characteristics: { sociabilite: 40 }, ...(talentId ? { talents: [{ id: talentId, times }] } : {}) });
 
 describe('persuader', () => {
   it('l’intégrité au d10, et ce qu’elle multiplie du revenu à chaque gravité (DSLF 096 l.13-18)', () => {

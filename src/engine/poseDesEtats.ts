@@ -373,7 +373,7 @@ const exceptionsDesTraits = memoParIdentite((cat: Catalogue) => {
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 83 l.151 */
 export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => traitsAgissants(c)
   .flatMap((x) => exceptionsDesTraits(cat).get(x.id) ?? [])
-  .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
+  .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.id === x.talent.id));
 
 /** Les pions de l'État `id` de `c` qui lui infligent leurs Dégâts : aucun sous l'Immunité à leur Type
  *  (`degatsDeLEtatIgnores`) ; les seuls marqués `blesse` sous une exception (`exceptionDeLEtat`), les seuls `magique` quand

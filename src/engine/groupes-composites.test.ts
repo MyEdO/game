@@ -79,7 +79,7 @@ describe('Cavalerie, dérivée de la monture (AA 21 l.154 ; Q13 A)', () => {
   });
 
   it('Sans Peur (Cavalerie) vaut contre un cavalier, pas contre un fantassin', () => {
-    const brave = mk({ id: 'b', talents: [{ talentId: SANS_PEUR, spec: 'cavalerie', times: 1 }] });
+    const brave = mk({ id: 'b', talents: [{ id: SANS_PEUR, spec: 'cavalerie', times: 1 }] });
     sousLeCatalogue(() => {
       expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f', mountId: 'cheval' })))).toBe(true);
       expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f' })))).toBe(false);
@@ -89,7 +89,7 @@ describe('Cavalerie, dérivée de la monture (AA 21 l.154 ; Q13 A)', () => {
 
 describe('Taille supérieure à Grande, dérivée de la Taille courante (VDM 82 l.76, VDM 83 l.71)', () => {
   it('Sans Peur (Taille Grande ou plus petite) vaut jusqu’à Grande, et cesse au-delà', () => {
-    const brave = mk({ id: 'b', talents: [{ talentId: SANS_PEUR, spec: 'grande-ou-plus-petite', times: 1 }] });
+    const brave = mk({ id: 'b', talents: [{ id: SANS_PEUR, spec: 'grande-ou-plus-petite', times: 1 }] });
     sousLeCatalogue(() => {
       const vaut = (size: SizeCategory | undefined) => sansPeurVs(brave, sourceCombattant(mk({ id: 'f', size })));
       expect([undefined, 'minuscule', 'moyenne', 'grande', 'enorme', 'monstrueuse'].map((s) => vaut(s as SizeCategory | undefined)))
@@ -113,7 +113,7 @@ describe('Sans Peur (Ennemi) : l’Ennemi est un Groupe de `groups.json` hors de
   it('Sans Peur d’un composite vaut contre le membre d’un Groupe inclus', () => {
     sousLeCatalogue(() => {
       for (const c of composites) {
-        const brave = mk({ id: 'b', talents: [{ talentId: SANS_PEUR, spec: c.id, times: 1 }] });
+        const brave = mk({ id: 'b', talents: [{ id: SANS_PEUR, spec: c.id, times: 1 }] });
         expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f', groups: [c.inclut![0]] }))), c.id).toBe(true);
         expect(sansPeurVs(brave, sourceCombattant(mk({ id: 'f', groups: ['ordinaire'] }))), c.id).toBe(false);
       }

@@ -131,7 +131,7 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
   const out = new Map<string, string>();
   const testType = entreeDe('crewTestTypes', testTypeId, cat);
   if (!testType) return out;
-  const apte = equipageApte(crew);
+  const apte = equipageApte(crew, cat);
   const free = new Set<string>();
   for (const c of apte) { if (c.shipRole) out.set(c.id, c.shipRole); else free.add(c.id); } // épinglés respectés (dont 'repos')
   const parDefaut = roleParDefaut(cat)?.id;
@@ -164,7 +164,7 @@ function roleDePropulsion(roleId: string | undefined, cat: Catalogue): boolean {
  *  dont le poste de Progression (`shipDefaultRoles`) est un rôle de propulsion, plus les `manieurs` du
  *  jour (MDG 60 l.12-14, MDG 61 l.72). PUR. */
 export function equipageImplique(party: readonly Combatant[], manieurs: readonly string[], navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const apte = equipageApte(party);
+  const apte = equipageApte(party, cat);
   const postes = shipDefaultRoles(apte, 'progression', navigation, cat);
   return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id), cat));
 }
@@ -491,10 +491,10 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
     const crew = hull.crewIds
       .map((id) => combatants.find((c) => c.id === id))
       .filter((c): c is Combatant => !!c && !tireLaCoque(c, cat));
-    if (isOutOfAction(hull)) {
+    if (isOutOfAction(hull, cat)) {
       // Naufrage : l'équipage encore en état sombre avec le navire (sort de la rencontre).
-      for (const c of exposedCrew(crew).filter((m) => !isOutOfAction(m))) sortirDeLaRencontre(c, 'naufrage', null, lines, cat);
-    } else if (crew.length && crew.every((c) => isOutOfAction(c))) {
+      for (const c of exposedCrew(crew).filter((m) => !isOutOfAction(m, cat))) sortirDeLaRencontre(c, 'naufrage', null, lines, cat);
+    } else if (crew.length && crew.every((c) => isOutOfAction(c, cat))) {
       // Plus personne à bord : la coque, sans équipage pour la défendre ni la manœuvrer, quitte le combat.
       sortirDeLaRencontre(hull, 'prise', null, lines, cat);
     }
@@ -516,8 +516,8 @@ export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleStat
 
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage, ref = r?.ref;
-    if (!ref || !r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
-    if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c) || tireLaCoque(c, cat); })) continue;
+    if (!ref || !r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull, cat) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
+    if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c, cat) || tireLaCoque(c, cat); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
       const c = spawnEnemy({ ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);

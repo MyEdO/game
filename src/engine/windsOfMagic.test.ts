@@ -50,7 +50,7 @@ describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.186-192)'
   it('hasSecondeVue : le Talent dont la donnée voit les Vents (`voitLesVents`), possédé au moins une fois', () => {
     const talent = (id: string, plus: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: { book: 'livre-de-base', page: 1 }, ...plus });
     const voyants = catalogueDeTest({ 'talents.json': [talent('voyant-de-test', { combat: { voitLesVents: true } }), talent('aveugle-de-test', {})] as never });
-    const porteur = (talentId: string, times: number) => combattantDeTest({ talents: [{ talentId, times }] });
+    const porteur = (talentId: string, times: number) => combattantDeTest({ talents: [{ id: talentId, times }] });
     expect(hasSecondeVue(porteur('voyant-de-test', 1), voyants)).toBe(true);
     expect(hasSecondeVue(porteur('aveugle-de-test', 1), voyants)).toBe(false);
     expect(hasSecondeVue(porteur('voyant-de-test', 0), voyants)).toBe(false);

@@ -45,7 +45,7 @@ export function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
 
 /** Le butin que `h` a dans son sac et qui se pose au sol (`amovibles`, `refusDePoser`), ses Rations et ses Bandages laissés. PUR. */
 export const butinDuSac = (s: EnJeu, h: Combatant): ItemInstance[] =>
-  amovibles(s, h).filter((i) => !isRation(i) && i.trappingId !== BANDAGES && !refusDePoser(s, i.uid));
+  amovibles(s, h).filter((i) => !isRation(i, catalogueDu(s)) && i.trappingId !== BANDAGES && !refusDePoser(s, i.uid));
 
 /** Les dons qui ramènent chacun de `membres` à sa limite sans qu'aucun ne dépasse la sienne : de ce que `cede` rend de lui, l'objet le
  *  plus léger qui y suffit, sinon le plus lourd, à qui garde le plus de place et le `recoit`. PUR. LDB 61 l.5 */

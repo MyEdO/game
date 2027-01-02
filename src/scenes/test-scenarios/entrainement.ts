@@ -55,17 +55,17 @@ const TIREUR: FicheDeHeros = {
 
 /** Tireur humain : arbalète (Recharge 1 → modale de rechargement) + carreaux + LANTERNE portée (halo). */
 function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const h = heroDeFiche(TIREUR, idNeuf);
-  const arb = itemFromTrappingById('arbalete', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // Recharge 1 + Empaleuse
-  const carreaux = itemFromTrappingById('carreau', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  const lant = itemFromTrappingById('lanterne', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
+  const h = heroDeFiche(TIREUR, idNeuf, cat);
+  const arb = itemFromTrappingById('arbalete', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!; // Recharge 1 + Empaleuse
+  const carreaux = itemFromTrappingById('carreau', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
+  const lant = itemFromTrappingById('lanterne', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!;
   lant.equipped = true; // PORTÉE → halo de lumière qui le suit (gate : un objet rangé n'éclaire pas)
   poserLInventaire(h, [arb, carreaux, lant]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
-  recomputeLoadout(h);
+  recomputeLoadout(h, cat);
   // Tir rapide (LDB 10) : interruption à distance pendant la pause de début de Round (badge de la frise d'Initiative).
-  if (!h.talents.some((t) => t.talentId === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' }, cat);
+  if (!h.talents.some((t) => t.id === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' }, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
@@ -75,20 +75,20 @@ const BRETTEUR = 'Bretteur (entraînement)';
 
 /** Bretteur : deux armes de mêlée 1 main (Arme simple à FORME changeable + Dague) + talent dédié. */
 function bretteur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
-  const h = herosDeScenario(idNeuf, 'soldat');
+  const h = herosDeScenario(idNeuf, 'soldat', cat);
   h.label = BRETTEUR;
-  if (!h.talents.some((t) => t.talentId === 'maniement-de-deux-armes')) {
+  if (!h.talents.some((t) => t.id === 'maniement-de-deux-armes')) {
     acquerirTalent(h, { id: 'maniement-de-deux-armes' }, cat);
   }
-  const main = itemFromTrappingById('arme-simple', idNeuf, undefined, contexteDeNaissanceDObjet(h)); // formChoices (épée→hache/masse/…), forme résolue au catalogue
-  const off = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h));
+  const main = itemFromTrappingById('arme-simple', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat); // formChoices (épée→hache/masse/…), forme résolue au catalogue
+  const off = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   poserLInventaire(h, [...(h.items ?? []), main, off].filter(Boolean) as ItemInstance[]);
   if (main && off) {
     const id = loadoutCreate(h);
-    loadoutSetSlot(h, id, 'main', main.uid);
-    loadoutSetSlot(h, id, 'secondaire', off.uid);
+    loadoutSetSlot(h, id, 'main', main.uid, cat);
+    loadoutSetSlot(h, id, 'secondaire', off.uid, cat);
   }
-  recomputeLoadout(h);
+  recomputeLoadout(h, cat);
   return h;
 }
 
@@ -179,8 +179,8 @@ export const scenario: TestScenario = {
     'libre, +20 vs plus petit), Explosion en zone (Sorcière).',
   partyNote: 'Tireur (arbalète + lanterne) · Bretteur (deux armes, forme changeable) · Tueur nain (vision nocturne) · Sorcière (Lumière/Explosion)',
   construire: (idNeuf, cat) => {
-    const sorciere = herosDeScenario(idNeuf, 'sorcier');
+    const sorciere = herosDeScenario(idNeuf, 'sorcier', cat);
     sorciere.spells = ['lumiere', 'explosion', 'bouclier-magique', ...(sorciere.spells ?? [])];
-    return { party: [tireur(idNeuf, cat), bretteur(idNeuf, cat), herosDeScenario(idNeuf, 'tueur'), sorciere], scene: construireScene(cat) };
+    return { party: [tireur(idNeuf, cat), bretteur(idNeuf, cat), herosDeScenario(idNeuf, 'tueur', cat), sorciere], scene: construireScene(cat) };
   },
 };

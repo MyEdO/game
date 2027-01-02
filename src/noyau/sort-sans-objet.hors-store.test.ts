@@ -16,7 +16,7 @@ import { incantationEnCours } from './etapeDIncantation';
 
 /** Un banc hors combat : un Prêtre capable de prier et son allié, la fiche de l'allié ajustée par `allie`. */
 function auTemple(allie: (h: Combatant) => void = () => {}): { banc: Banc; pretre: Combatant; cible: Combatant } {
-  const [pretre, cible] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
+  const [pretre, cible] = groupeDeScenario(idsDeTest, ['pretre', 'soldat']);
   const priere = pretre.skills.find((s) => s.id === 'priere');
   if (priere) priere.advances = Math.max(priere.advances, 5);
   else pretre.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 });

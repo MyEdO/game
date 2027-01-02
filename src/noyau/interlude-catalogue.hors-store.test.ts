@@ -60,7 +60,7 @@ function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [
   if (fiche.psychTraits) h.psychTraits = fiche.psychTraits;
   h.skills.push(...(fiche.competences ?? []));
   if (fiche.magie) {
-    h.talents.push({ talentId: fiche.magie.talent, spec: fiche.magie.spec, times: 1 } as never);
+    h.talents.push({ id: fiche.magie.talent, spec: fiche.magie.spec, times: 1 } as never);
     h.spells = fiche.magie.sorts;
   }
   const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }), favors: favors(h.id) } });

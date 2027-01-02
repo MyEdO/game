@@ -466,7 +466,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'sept rations pour deux, quatre jours').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(4) })]), 'quatre rations suffisent').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 12 l.106').toEqual({ jours: 4, vivres: 3 });
-    expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.137').toEqual({ jours: 4, vivres: null });
+    expect(vus([hero({ items: sac(2), talents: [{ id: 'brouet', times: 1 }] })]), 'LDB 10 l.137').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: [] })], { inns: true }), 'une route à auberges').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: [] }), hero({ id: 'h2', activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }] })]), 'Lustria 88 l.68').toEqual({ jours: 4, vivres: null });
   });
@@ -476,6 +476,6 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
   });
 
   it('Brouet (LDB 10 l.137) : 3 nuits à demi-ration = 2 rations', () => {
-    expect(nuitsConsommees(hero({ items: dixRations(), talents: [{ talentId: 'brouet', times: 1 }] }))).toBe(2);
+    expect(nuitsConsommees(hero({ items: dixRations(), talents: [{ id: 'brouet', times: 1 }] }))).toBe(2);
   });
 });

@@ -60,7 +60,7 @@ const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: o
   id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
 }));
-const avec = (...ids: string[]) => ({ talents: ids.map((talentId) => ({ talentId, times: 1 })) });
+const avec = (...ids: string[]) => ({ talents: ids.map((talentId) => ({ id: talentId, times: 1 })) });
 const contre = (...ids: string[]) => ({ engagedWith: ids });
 
 interface Champ { banc: Banc; cat: Catalogue; b: () => NonNullable<ReturnType<Banc['getState']>['battle']>; ici: (id: string) => Combatant }

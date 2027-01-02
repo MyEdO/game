@@ -505,7 +505,7 @@ describe('Mal de mer — #460 (MDG 75 l.10-21, câblage jamais branché, cycle d
       ] },
     }] }));
     const [porteur, ...autres] = get().party;
-    const party = [{ ...porteur, talents: [...porteur.talents, { talentId: 'marin-du-banc', times: 1 }] }, ...autres];
+    const party = [{ ...porteur, talents: [...porteur.talents, { id: 'marin-du-banc', times: 1 }] }, ...autres];
     const dit = [{ sorte: 'sansObjet', nom: porteur.label, raison: { motif: 'dispenseDuTest', talent: 'marin-du-banc' } }];
     const jour = (vent: 'vent-modere' | 'vent-violent') => {
       set({ net: mjAuSiege1(get().net), party, pendingCascade: null, journal: [] });

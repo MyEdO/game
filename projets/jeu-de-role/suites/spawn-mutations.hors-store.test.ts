@@ -33,7 +33,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     expect(c.weapons).toContainEqual(expect.objectContaining({
       uid: morsure?.uid, label: weaponFromTrait({ id: 'morsure', value: 5 }, undefined, undefined, catalogueDuProcessus())!.label,
     }));
-    expect(c.talents).toContainEqual({ talentId: 'sens-aiguise', spec: 'odorat', times: 1 });
+    expect(c.talents).toContainEqual({ id: 'sens-aiguise', spec: 'odorat', times: 1 });
     expect(effectiveChar(c, 'intelligence')).toBe(20);
   });
   it('Terenz, Crétin : Int 30 − 40, jusqu’à un minimum de 10 (EDO 82 l.21 ; arbitrage #1853 du 2026-10-04)', () => {

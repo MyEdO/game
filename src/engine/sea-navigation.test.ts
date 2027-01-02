@@ -56,8 +56,15 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
   poursuite: { ...temoin.poursuite, distanceUnitM: 10, drDeltas: [delta(4, null, 1), delta(0, 3, 0), delta(-3, -1, -1), delta(null, -4, -2)],
     lowMPenalty: [3, 2, 1].map((m) => ({ m, dr: m - 4, source })) },
 };
+const bande = (mode: 'plus2' | 'plus1' | 'normal' | 'minus1' | 'half', min: number | null, max: number | null) => ({ id: mode, mode, min, max, desc: 'Progression', source });
+/** MDG 61 l.32-39 */
+const progression: NonNullable<LivreDeTest['naval-progression.json']> = {
+  id: 'progression-de-navire', type: 'naval-progression', label: 'Progression du témoin',
+  entries: [bande('plus2', 4, null), bande('plus1', 1, 3), bande('normal', -2, 0), bande('minus1', -4, -3), bande('half', null, -5)],
+};
 const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'naval-progression.json': progression,
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
     type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },

@@ -31,7 +31,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const triton = (): Combatant => {
   const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
   t.label = 'Triton';
-  t.talents = (t.talents ?? []).filter((x) => x.talentId !== 'assaut-feroce');
+  t.talents = (t.talents ?? []).filter((x) => x.id !== 'assaut-feroce');
   return t;
 };
 const trident = (t: Combatant): Weapon => t.weapons!.find((w) => w.trappingId === 'trident-de-triton')!;

@@ -1,5 +1,36 @@
 # Ce que le juge des gestes refuse
 
+## Pour une bataille filmée
+
+Confier le film à un juge indépendant avec les deux compositions, les rangs, la graine et le zoom.
+Lire une première fois à vitesse normale. Reprendre ensuite les actions litigieuses image par image,
+en gardant un plan large pour distinguer la mise en scène du mouvement propre de la figurine.
+
+Noter sur 10 les modèles et leur cohérence, les gestes et appuis, les impacts, la magie et la
+lisibilité de la caméra. Pour chaque famille, citer un instant et ce que voit le joueur. Écrire
+« non observé » quand le film ne permet pas de trancher. Un sort connu peut ne jamais partir.
+Conserver le défaut le plus gênant et son minutage, corriger, puis rejouer à paramètres constants.
+Comparer le même geste avant et après en vérifiant que le reste de la mêlée reste lisible.
+Retrouver l'action dans le journal, car une même graine ne garantit pas la même seconde du film.
+Vérifier que le bilan, les rangs, les sorts et l'équipement n'ont pas changé entre les prises.
+En cas d'escalade apparente, relever la couche des cases du chemin et la hauteur du sol.
+Revoir aussi le retour du corps sur ses appuis et les figurines placées entre l'arme et sa cible.
+Pour une revue légère, réutiliser les films et ne refaire que les prises touchées, une à la fois.
+Distinguer la vue spectateur et la vue du groupe. Pour chaque prise, préciser la méthode de lecture
+et les passages revus au ralenti. Si le premier examen se fait sur des planches, indiquer le pas
+entre les images et réserver le jugement du rythme à une lecture continue.
+Pour vérifier la reproductibilité, filmer deux exécutions indépendantes avec `--cadence-fixe`,
+le même navigateur, le même zoom et les mêmes effectifs. Vérifier les horodatages du flux décodé
+et comparer les débuts de chaque geste par pion dans `chronologie.changements`. Une classe peut
+changer sur la même image qu’une autre. Relever les décalages en images et les gestes absents.
+À 25 images/s, l’image n commence à (n − 1) × 40 ms dans le film. Examiner les deux prises
+autour de chaque écart. Conserver la moins bonne si le défaut reste visible sur l’une des deux.
+Un décodage intégral à vitesse réelle vérifie la cadence. Si le juge ne reçoit que des images,
+lui donner des suites jointives à la cadence source et distinguer ce qu’il a vu du rythme ressenti en lecture native.
+Quand une note minimale est demandée par critère, conserver chaque note. Une moyenne peut masquer
+un défaut. Pour un geste absent, joindre une autre prise du même rang où il apparaît.
+Pour produire les prises, suivre « Simuler et filmer deux bandes » dans `ajouter-un-effet`.
+
 ## D'abord les trois temps
 
 Tout geste se note d'abord sur trois temps, et celui qui en manque un repart au travail, si beau que soit son dessin (fiche `user-doctrine-animations-jugees-avant-de-montrer`) :

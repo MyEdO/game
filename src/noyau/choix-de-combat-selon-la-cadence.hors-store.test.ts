@@ -62,7 +62,7 @@ const CAS: readonly Cas[] = [
   { nom: 'l’Action ou le Mouvement', kind: 'choixDAgir', heros: gate({ mouvementOuAction: true }), jouer: ({ banc, h }) => { resolveActGates(banc.getState, banc.setState, h); } },
   { nom: 'l’Action ou le Mouvement, le Test d’agir réussi', kind: 'choixDAgir', heros: gate({ testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }),
     jouer: ({ banc, h }) => { imposerLesD100(1); resolveActGates(banc.getState, banc.setState, h); } },
-  { nom: 'la fin de la Frénésie', kind: 'choixDeclenche', heros: { talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }], psychState: [{ type: 'frenesie' }] }, jouer: finirLeRound },
+  { nom: 'la fin de la Frénésie', kind: 'choixDeclenche', heros: { talents: [{ id: 'controle-de-la-frenesie', times: 1 }], psychState: [{ type: 'frenesie' }] }, jouer: finirLeRound },
   { nom: 'la prolongation d’un Sort', kind: 'sortProlongeChoix',
     heros: { activeEffects: [{ label: 'Ailes de l’aigle', sourceSpellId: 'ailes-de-l-aigle', awaitingExtension: true, duration: { scale: 'rounds', left: 0 } }] } as never, jouer: finirLeRound },
 ];

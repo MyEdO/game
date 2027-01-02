@@ -42,7 +42,7 @@ function monter(careerLevel: number, spells: string[], over: SurchargeDeCombatta
     id: HEROS, label: HEROS, camp: 'groupe', species: 'nains', career: etude, careerLevel, xp: 5000, spells,
     charAdvances: tableTotale(CHAR_KEYS, () => points),
     skills: livre['skills.json'].map((s) => ({ id: s.id, characteristic: s.characteristic, advances: points })),
-    talents: [...livre['careerLevels.json'].map((n) => ({ talentId: talentDe(n.id), times: 1 })), { talentId: 'magie-mineure', times: 1 }], ...over,
+    talents: [...livre['careerLevels.json'].map((n) => ({ id: talentDe(n.id), times: 1 })), { id: 'magie-mineure', times: 1 }], ...over,
   });
   return ouvrirLeBanc({ catalogue: CAT, graine: 3, etat: { party: [heros] } });
 }

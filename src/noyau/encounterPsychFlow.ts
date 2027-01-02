@@ -57,12 +57,13 @@ import { estDuBord } from './registresDuBord';
 import { idDEtiquetteDObjet } from '../lib/entityId';
 import { accueilDuGroupe } from './accueil';
 import { campDe } from './camps';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, placeDuHeros, reserveDuHeros, reserveSoumiseALEntretien } from './compagnies';
 import type { Jeu } from './etat';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { estDeLAccueil, type AccueilDuGroupe } from './monde/accueil';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { horsDeLaScene } from '../engine/persistence';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -76,7 +77,7 @@ import { openSequence } from './rollSeam';
 import { rollStep } from './jetMonte';
 import { surfaceRow } from './surfaceDesJets';
 import { stepDetail, stepPsych, stepSansPeur } from './libellesDeJet';
-import { porteurParId } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -213,13 +214,18 @@ function calmeDu(s: ReturnType<Get>, hero: Combatant, sources: readonly SourceEn
   }];
 }
 
-/** Ouvre la séquence des Tests de Calme `dues` qui restent à jouer (`aJouer`) ; `false` sans aucun. */
-function ouvrirLesCalmes(get: Get, set: Set, dues: readonly PsychDue[]): boolean {
+/** Ouvre la séquence des Tests de Calme `dues` qui restent à jouer (`aJouer`), ceux d'une rencontre ou de l'entretien ; `false`
+ *  sans aucun. */
+function ouvrirLesCalmes(get: Get, set: Set, dues: readonly PsychDue[], purpose: 'test' | 'upkeep' = 'test'): boolean {
   const steps = psychBands(get, get().catalogue)(aJouer(get, set, dues));
   if (!steps.length) return false;
-  openSequence(get, set, { title: t('fenetre.sangFroid'), icon: 'drapeau/peur', purpose: 'test', steps });
+  openSequence(get, set, { title: t('fenetre.sangFroid'), icon: 'drapeau/peur', purpose, steps });
   return true;
 }
+
+/** `hero` que la source `source` confronte à neuf : un Test déjà joué contre elle ne clôt rien. ADE II 08 l.168 */
+const confronteANeuf = (hero: Combatant, source: SourceEnVue, cat: Catalogue): Combatant =>
+  ({ ...hero, psychState: hero.psychState?.filter((p) => !p.cible || isAfflictionActive(p, cat) || !vise(p.cible, source, 'percu', hero, cat)) });
 
 /** Le héros `heroId` affronte, hors combat, les Groupes de l'objet `objet` dont il vient d'user : la Cible de son Vice. Chaque
  *  usage est une confrontation neuve, que ne clôt pas un Test déjà joué dans la scène.
@@ -230,10 +236,24 @@ export function affronterLObjetUtilise(get: Get, set: Set, heroId: string, objet
   const fiche = objetDuNarratif(s.campaignNarratif, s.catalogue)(objet);
   if (s.battle || !hero || !fiche?.groupes?.length) return;
   const source: SourceEnVue = { genre: 'etiquette', id: idDEtiquetteDObjet(heroId, objet), label: fiche.label, groups: fiche.groupes };
-  const psychState = hero.psychState?.filter((p) => !p.cible || isAfflictionActive(p, s.catalogue) || !vise(p.cible, source, 'percu', hero, s.catalogue));
-  const confronte = { ...hero, psychState };
+  const confronte = confronteANeuf(hero, source, s.catalogue);
   set({ party: s.party.map((h) => h === hero ? confronte : h) });
   ouvrirLesCalmes(get, set, calmeDu(get(), confronte, [source]));
+}
+
+/** Chaque héros en réserve affronte d'office la Cible dont il est en manque (`psychology.manque`) : le besoin l'y mène de
+ *  lui-même. ADE II 08 l.168 ; MyEdO/game#8136 */
+export function affronterLesManques(get: Get, set: Set): void {
+  const s = get(), cat = s.catalogue;
+  if (s.battle) return;
+  const manques = new Set<string>(collectionDuCatalogue('psychologies', cat).flatMap((p) => p.manque ?? []));
+  const dus = reserveSoumiseALEntretien(s).filter(({ heros }) => !heros.dead).flatMap(({ heros }) => {
+    const groupes = new Set(heros.activeEffects?.flatMap((e) => (e.groupe && e.effectId && manques.has(e.effectId) ? [e.groupe] : [])));
+    return [...groupes].map((id) => ({ heros: heros.id, source: { genre: 'etiquette', id, label: garanti(entreeDe('groups', id, cat), id, 'Groupe du manque').label, groups: [id] } satisfies SourceEnVue }));
+  });
+  if (!dus.length) return;
+  set(ecrireActeur(s, dus.map((d) => d.heros), (h) => dus.filter((d) => d.heros === h.id).reduce((c, d) => confronteANeuf(c, d.source, cat), h)));
+  ouvrirLesCalmes(get, set, dus.flatMap((d) => calmeDu(get(), porteurParId(get(), d.heros)!, [d.source])), 'upkeep');
 }
 
 /** Les Tests de Calme que doivent les personnages `npcs` de la scène `sceneId` pour leurs Traits d'accueil
@@ -336,9 +356,9 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
 }
 
 /** Ce que fait au visiteur un personnage du lieu, son Calme `contenu` ou non : il le toise et se tait, ou l'insulte ; rien
- *  d'un héros. LDB 21 l.9, l.21, l.50 */
+ *  d'un héros, engagé ou en réserve. LDB 21 l.9, l.21, l.50 */
 function gesteDAccueil(get: Get, porteur: Combatant, ep: PsychBandDecl, contenu: boolean): Applique {
-  if (duGroupe(get, porteur)) return [];
+  if (placeDuHeros(get(), porteur.id)) return [];
   const visiteur = garanti(get().party.find((h) => h.id === ep.sourceId), ep.sourceId, 'visiteur visé');
   return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: contenu ? 'toiser' : 'insulter', cible: { id: visiteur.id, nom: nomDe(visiteur) } })];
 }
@@ -359,6 +379,11 @@ export const TABLES = {
         const hero = porteurParId(get(), part.id);
         if (!hero || !part.result) { part.outcome = []; continue; }
         for (const l of denouerLaRangee(part, resolvePsychRow(get, set, hero, ep, part.result, !!part.immune, !!part.meta?.sansPeur))) get().ecrireAuJournal(l.entree);
+        if (reserveDuHeros(get(), hero.id)) {
+          const sortis: Applique = [];
+          set(ecrireActeur(get(), [hero.id], (h) => horsDeLaScene(h, sortis, get().catalogue)));
+          get().ecrireAuJournal(sortis);
+        }
       }
       set(touchActors(get()));
       return {};

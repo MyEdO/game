@@ -165,7 +165,7 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.761-769)', () => {
     expect(paire([])).toBeUndefined();
   });
   it('sans la rune, une arme seule n’offre pas les deux frappes', () => {
-    const banc = duel([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] });
+    const banc = duel([grave('epee')], { talents: [{ id: 'maniement-de-deux-armes', times: 1 }] });
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'epee', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
     expect(fenetreDAttaque(banc.getState())!.deuxArmes).toBeNull();
   });
@@ -200,7 +200,7 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.761-769)', () => {
       expect(coups([grave('dague', [FUREUR], 'epee')])).toMatchObject({ offres: 1, opposees: [true, false] });
     });
     it('sans la rune, le Talent n’offre rien à une arme seule', () => {
-      expect(coups([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] })).toMatchObject({ vus: [['epee', 'main', undefined]], offres: 0 });
+      expect(coups([grave('epee')], { talents: [{ id: 'maniement-de-deux-armes', times: 1 }] })).toMatchObject({ vus: [['epee', 'main', undefined]], offres: 0 });
     });
     it('la vraie paire passe avant', () => {
       expect(coups([grave('epee', [FUREUR]), grave('dague')])).toMatchObject({ vus: [['epee', 'main', undefined], ['dague', 'secondaire', -2]], offres: 1 });

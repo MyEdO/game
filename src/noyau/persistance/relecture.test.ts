@@ -70,6 +70,12 @@ describe('une sauvegarde d’un autre format', () => {
     ].map((texte) => sauvegardeAuFormatCourant(texte, null)))).toEqual([null, null, null]);
   });
 
+  it('un Talent possédé ou accordé par un effet passe de `talentId` à `id`, celui que désigne un geste garde le sien (MyEdO/game#1610)', async () => {
+    const porteur = (champ: string) => ({ talents: [{ [champ]: 'beni', spec: 'sigmar', times: 1 }], activeEffects: [{ grantedTalent: { [champ]: 'sans-peur' } }], choix: { talentId: 'affable' } });
+    const relue = await sauvegardeAuFormatCourant(ancienne((s) => ({ ...s, porteur: porteur('talentId') })), null);
+    expect(JSON.parse(relue!)).toEqual({ ...save(), version: FORMAT_SAVE, porteur: porteur('id') });
+  });
+
   it('porte un contenu de projet au format du jeu qui la lit, s’il va avec lui', async () => {
     const avec = (donnees: unknown) => ancienne((s) => ({ ...s, data: { ...s.data, contenuDuProjet: { format: 'ancien', donnees } } }));
     const format = FORMAT_DES_CONTENUS_DE_PROJET.ubersreik;

@@ -36,5 +36,5 @@ export const scenario: TestScenario = {
   title: 'La porte close',
   tests: 'Ouverture d’une porte FERMÉE en exploration (`actionnerLaPorte`), puis le passage du groupe : la porte s’ouvre au geste, le pas la franchit.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construire(cat) }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construire(cat) }),
 };

@@ -65,7 +65,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
     installerLesFixtures();
     const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
     const pretre = combattantDeTest({
-      camp: 'groupe', talents: [{ talentId: TALENT_D_INVOCATION, times: 1 }],
+      camp: 'groupe', talents: [{ id: TALENT_D_INVOCATION, times: 1 }],
       skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }], spells: [MIRACLE.id],
       items: [], loadouts: [{ id: 'lo' }], activeLoadoutId: 'lo',
     });

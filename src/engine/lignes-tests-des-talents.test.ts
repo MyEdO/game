@@ -90,7 +90,7 @@ const CAS: Cas[] = [
 
 describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
   const porteur = (talentId: string, over: Partial<Combatant> = {}, spec?: string, times = 2): Combatant =>
-    combattantDeTest({ id: 'h', label: 'H', talents: [{ talentId, times, ...(spec ? { spec } : {}) }], ...over } as never);
+    combattantDeTest({ id: 'h', label: 'H', talents: [{ id: talentId, times, ...(spec ? { spec } : {}) }], ...over } as never);
 
   it.each(CAS)('%s', (talent, dedans, dehors, over, spec) => {
     const h = porteur(talent, over, spec);

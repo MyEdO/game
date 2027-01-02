@@ -441,6 +441,6 @@ describe('CLI godot:valider : le câblage de la porte', () => {
     expect(r.error).toBeUndefined();
     expect(r.status, r.stderr + r.stdout).toBe(statut);
     if (imprime) expect(r.stdout + r.stderr).toContain(imprime);
-  }, 65000);
+  });
 });
 

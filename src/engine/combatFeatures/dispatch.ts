@@ -59,7 +59,7 @@ export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProc
  *  Arcanes — Métal, Bêtes…), ou le Domaine qu'il fixe (`combat.domain`), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
 export function arcaneDomainOf(c: PorteurDeTalents, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.talentId, cat) === 'arcane') return entreeDe('talents', t.talentId, cat)?.combat?.domain?.id ?? t.spec;
+  for (const t of effectiveTalents(c, cat)) if (t.spec && castingKindOf(t.id, cat) === 'arcane') return entreeDe('talents', t.id, cat)?.combat?.domain?.id ?? t.spec;
   return undefined;
 }
 
@@ -76,7 +76,7 @@ export function arcaneDomainIdOf(c: Combatant, cat: Catalogue = catalogueDuProce
  *  (Allure démoniaque : sélection de la colonne du Tableau des aspects démoniaques). Sans Talent Magie du
  *  Chaos → undefined (un Sort d'Arcanes du Chaos est réservé aux porteurs du Talent, EDOC 103 l.3-5). */
 export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'chaos') return t.spec;
+  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.id, cat) === 'chaos') return t.spec;
   return undefined;
 }
 
@@ -302,11 +302,11 @@ export function apportsDePoursuite(
   c: Combatant, course: { role: RoleDansLaPoursuite; mouvementPar: string; surTerrain: (milieux: readonly string[]) => boolean }, cat: Catalogue,
 ): { drs: LigneDeDR[]; mouvement: number } {
   const apports = effectiveTalents(c, cat).flatMap((t) => {
-    const def = entreeDe('talents', t.talentId, cat);
+    const def = entreeDe('talents', t.id, cat);
     const apport = def?.combat?.poursuite;
     if (!apport || (apport.role && apport.role !== course.role) || (apport.mouvementPar && apport.mouvementPar.id !== course.mouvementPar)) return [];
     if (apport.surSonTerrain && !(t.spec && course.surTerrain(entreeDe('terrainsDElection', t.spec, cat)?.milieux ?? []))) return [];
-    return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
+    return [{ ...apport, ref: { category: 'talents' as const, id: t.id } }];
   });
   return {
     drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: libelleDeLaCible(ref, cat), dr, famille: 'jet' as const, ref }] : [])),

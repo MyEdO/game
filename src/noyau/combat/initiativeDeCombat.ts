@@ -163,7 +163,7 @@ function bandeDAgilite(get: Get, groupes: readonly string[][], rang: number, ren
  *  pour `b`, `0` pour une égalité parfaite. Qui n'a pas pu jeter perd. LDB 12 l.160 ; CRB 033 l.29 */
 function comparerLesRangees(a: BatchParticipant, b: BatchParticipant, cat: Catalogue): number {
   if (!estJete(a.result) || !estJete(b.result)) return Number(!estJete(a.result)) - Number(!estJete(b.result));
-  const { winner } = resolveOpposed(asTest(a.result, a.base), asTest(b.result, b.base), getTestPolicy(cat), null);
+  const { winner } = resolveOpposed(asTest(a.result, a.base, cat), asTest(b.result, b.base, cat), getTestPolicy(cat), null);
   return winner === 'egalite' ? 0 : winner === 'attaquant' ? -1 : 1;
 }
 

@@ -57,7 +57,7 @@ describe('la race, la carrière et le signe se présentent', () => {
 });
 
 describe('un sort ou une Prière à apprendre', () => {
-  const lanceur = (talentId: string, spec: string) => combattantDeTest({ talents: [{ talentId, spec, times: 1 }] });
+  const lanceur = (talentId: string, spec: string) => combattantDeTest({ talents: [{ id: talentId, spec, times: 1 }] });
   const apprendre = (id: string, h: ReturnType<typeof lanceur>) => presentationDuSort(sortPresente(entreeDe('spells', id, cat)!, h, cat), cat);
   const de = (e: ReturnType<typeof apprendre>, id: string) => e.elements.find((x) => x.id === id);
   it('dit son nom, sa portée, sa cible, sa durée et son effet, devant la gravure de qui l’accorde', () => {

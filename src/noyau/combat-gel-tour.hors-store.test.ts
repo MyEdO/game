@@ -163,7 +163,7 @@ function setupRiposte() {
   seedBattleRng(3);
   const hero = mk('h', 'groupe', { x: 4, y: 0 }, [sword]); // hors contact : il approche PUIS charge
   const enemy = mk('e', 'ennemis', { x: 0, y: 0 }, [sword]);
-  enemy.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
+  enemy.talents = [{ id: 'frappe-reactive', times: 1 }] as never;
   enemy.characteristics.initiative = 99; // Test d'Initiative de la riposte quasi-garanti
   const battle: BattleState = {
     combatants: [hero, enemy], order: [hero.id, enemy.id], baseOrder: [hero.id, enemy.id],

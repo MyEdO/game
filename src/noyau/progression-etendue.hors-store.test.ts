@@ -56,7 +56,7 @@ describe('Peur de combat — le cumul appliqué à la rangée (LDB 21 l.25)', ()
       E.size = 'moyenne';
       E.groups = ['ogre'];
       H.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('ogre'), indice }];
-      H.talents = [...(H.talents ?? []), { talentId: 'sans-peur', spec: 'ogre', times: 1 }];
+      H.talents = [...(H.talents ?? []), { id: 'sans-peur', spec: 'ogre', times: 1 }];
     } else {
       E.size = 'grande';
       H.psychState = [{ type: 'peur', sourceId: E.id, indice, calmeDR, lastTestRound: b.round - 2 }];

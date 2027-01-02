@@ -149,7 +149,7 @@ export const libelleDeLAttaqueFigee = (pd: Pick<DefenseDue, 'suite' | 'weapon'>)
 /** Le jet d'attaque figé tel qu'il se lit avant la réponse de la Défense. */
 export function lectureDeLAttaqueFigee(pd: Pick<DefenseDue, 'atk' | 'atkCompo'>, cat: Catalogue) {
   const modsDR = pd.atkCompo?.modsDR;
-  return { jet: bumpSL(pd.atk, sommeDesDRComptes(pd.atk, modsDR), getTestPolicy(cat)), modsDR };
+  return { jet: bumpSL(pd.atk, sommeDesDRComptes(pd.atk, modsDR), getTestPolicy(cat), cat), modsDR };
 }
 
 /** La graphie du seuil d'un dé (#1508). */
@@ -209,7 +209,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   const c = r?.target ?? annonce?.target ?? null;
   const drComptes = r?.drComptes ?? (modsDR ? sommeDesModificateursDR(modsDR) : annonce?.drComptes) ?? 0;
   const seuilDuDe = c === null ? null : seuilDeReussite({ target: c, drComptes }, getTestPolicy(cat), cat);
-  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat)).success);
+  const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, cibleBrute({ ...r, target: c }), undefined, getTestPolicy(cat), cat).success);
   const dr = r ? r.sl ?? 0 : null;
   return {
     genre: 'test', id, qui: qui ?? null, test, reference, ...(sort ? { sort } : {}),
@@ -256,7 +256,7 @@ function surLeDR(
     ...lignesAuDe(x.modsDR ?? [], r?.roll),
     ...(r?.drSiRate ? x.drSiRate ?? [] : []),
     ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const, ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }]),
-    ...(r?.drDeReussite && verdictNaturel(r) && sommeDesModificateursDR(reussite) === r.drDeReussite ? reussite : []),
+    ...(r?.drDeReussite && verdictNaturel(r, undefined, cat) && sommeDesModificateursDR(reussite) === r.drDeReussite ? reussite : []),
   ];
 }
 
@@ -395,9 +395,9 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
     ...ligne(opp.attackerId, opposedAttackerLabel(opp, cat) ?? '', opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test), modsDR: opp.modsDR }, cat) };
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
-  const test = naturel && hydrateTR({ ...naturel, base });
+  const test = naturel && hydrateTR({ ...naturel, base }, cat);
   const autre = step.second && r?.secondeLecture;
-  const contre = (jet: TestResult, valeur: number | undefined): OppositionEnVue => oppositionEnVue(resoudreOppositionDeCascade(jet, fige, valeur));
+  const contre = (jet: TestResult, valeur: number | undefined): OppositionEnVue => oppositionEnVue(resoudreOppositionDeCascade(jet, fige, valeur, cat));
   const premiere = revele && test && !jetDeReponse.forcee ? contre(test, base) : null;
   // Deux lectures départagées n'ont pas de vainqueur commun. LDB 12 l.206
   const opposition = premiere && autre && contre(hydrateTR({ ...autre, base: step.second?.base }, cat), step.second?.base).gagnante !== premiere.gagnante ? null : premiere;
@@ -410,7 +410,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
 }
 
 function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | undefined, cat: Catalogue): CascadeRoll | null {
-  return r && oppose ? { ...r, success: verdictNaturel(forcee ? { ...r, forcee: true } : r, getTestPolicy(cat)) } : r;
+  return r && oppose ? { ...r, success: verdictNaturel(forcee ? { ...r, forcee: true } : r, getTestPolicy(cat), cat) } : r;
 }
 
 /** L'étape `step` telle qu'elle s'annonce avant son dé : sans les Vents Tourbillonnants que son porteur n'a pas perçus.
@@ -419,7 +419,7 @@ function etapeAnnoncee(s: Jeu, step: CascadeStep, cat: Catalogue): CascadeStep {
   const vents = step.mods?.find((m) => m.ref?.category === 'ventsTourbillonnants');
   const lanceur = porteurParId(s, step.actorId ?? '');
   const sort = entreeDe('spells', step.meta?.sort, cat);
-  if (!vents || step.result || step.target == null || (lanceur && sort && ventsAnnonces(s.battle?.windsOfMagic, lanceur, sort, false))) return step;
+  if (!vents || step.result || step.target == null || (lanceur && sort && ventsAnnonces(s.battle?.windsOfMagic, lanceur, sort, false, cat))) return step;
   const cible = avecModificateur(cibleDe({ ...step, target: step.target }), -vents.value);
   return { ...step, mods: step.mods!.filter((m) => m !== vents), ...cibleMesuree(clampTarget(cible, getTestPolicy(cat), cat)) };
 }
@@ -640,11 +640,11 @@ function jetsLus(s: Jeu & Partial<CatalogueDeLaPartie>): JetLuEnVue[] {
 }
 
 /** La charge du Test jeté `jet`, d'issue `r` (#4848), avant ce que le groupe en voit (`testJeteEnVue`). */
-export function chargeDuJet(jet: JetDeTest, r: TestResult, origine: OrigineDuJet): TestJete {
+export function chargeDuJet(jet: JetDeTest, r: TestResult, origine: OrigineDuJet, cat: Catalogue = catalogueDuProcessus()): TestJete {
   return {
     porteur: jet.porteur,
     reference: referenceDuSujet(jet.teste)!,
-    issue: { roll: r.roll, cible: seuilDeReussite(r), dr: r.sl, reussi: r.success },
+    issue: { roll: r.roll, cible: seuilDeReussite(r, undefined, cat), dr: r.sl, reussi: r.success },
     ...origine,
   };
 }

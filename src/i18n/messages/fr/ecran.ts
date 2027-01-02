@@ -242,6 +242,7 @@ export const ecran = {
   'ecran.bilan.prisA': 'à vous, repris à {ancien}',
   'ecran.bilan.tenant': 'pris par {tenant}',
   'ecran.bilan.lieuPerdu': 'perdu, pris par {tenant}',
+  'ecran.bilan.repli': 'repaire perdu, camp à {camp}',
   'ecran.bilan.fouilleDAutrui': 'Fouille : {lieu}',
   'ecran.bilan.fouille': 'fouillé : {rangee}',
   'ecran.bilan.fouilleEtMise': '{rangee}, {n} × {objet}',

@@ -76,7 +76,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR) : undefined, plafond(o), 'sansHausse' in o && o.sansHausse ? t('codex.op.modificateurDeMouvement.sansHausse.badge') : undefined].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR, cat) : undefined, plafond(o), 'sansHausse' in o && o.sansHausse ? t('codex.op.modificateurDeMouvement.sansHausse.badge') : undefined].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       if (o.subi) return textRow(o, cat);
@@ -157,7 +157,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       const duree = dureePropre(o, cat);
       const badge = [
         duree ?? (o.perRound ? t('codex.ligne.parRound') : undefined),
-        n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined,
+        n == null && o.valueParDR ? humanizePerSL(o.valueParDR, cat) : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
@@ -166,12 +166,12 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
       const n = resolvedCount(o.value, o.valueParDR, ctx); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
-      const badge = n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined;
+      const badge = n == null && o.valueParDR ? humanizePerSL(o.valueParDR, cat) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'giveTrapping': {
       if (!o.objet) return textRow(o, cat);
-      const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
+      const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat), cat);
       const { compte, echelle } = quantiteRemise(o, cat);
       return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }

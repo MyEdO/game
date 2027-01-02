@@ -41,7 +41,7 @@ test('--etats-gabarit évalue chaque état de `etatsDuGabarit` sous ses facteurs
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
-}, 120_000);
+});
 
 for (const [nom, options, motif] of [
   ['--tenue refuse --preset, qu’elle implique', ['--tenue', 'gladiateur', '--preset', 'gladiateur'], /--tenue : implique --preset, à ne pas donner/],
@@ -79,7 +79,7 @@ test('--porte joue le corps neutre puis chaque silhouette déclarée seule à 1,
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
-}, 120_000);
+});
 
 test('--temoin refuse --etats-gabarit', () => {
   const resultat = spawnSync(process.execPath, [script, 'base.glb', '--manifeste', 'manifeste.json', '--temoin', 'temoin.json', '--etats-gabarit'], { cwd: racine, encoding: 'utf8', windowsHide: true });
@@ -107,7 +107,7 @@ test('--porte avec --json écrit le rapport de chaque passe, que --porte avec --
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
-}, 120_000);
+});
 
 test('--temoin ne liste que les écarts absents du rapport témoin, sort en 1 seulement s’il y en a, et --json écrit le rapport complet', () => {
   const dossier = mkdtempSync(join(tmpdir(), 'evaluer-temoin-'));
@@ -142,7 +142,7 @@ test('--temoin ne liste que les écarts absents du rapport témoin, sort en 1 se
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
-}, 120_000);
+});
 
 test('avec --base, refuse un élément sans manifeste d’élément voisin : sa couche ferait défaut à la traversée', () => {
   const dossier = mkdtempSync(join(tmpdir(), 'evaluer-sans-manifeste-'));
@@ -170,4 +170,4 @@ test('avec --base, lit la couche du manifeste voisin, `couvre` absent d’un acc
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
-}, 120_000);
+});

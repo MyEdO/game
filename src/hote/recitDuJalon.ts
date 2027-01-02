@@ -9,7 +9,6 @@ import {
   ventDuDomaine,
   type CompteDeFlux,
   type EffetDeBataille,
-  catalogueDu,
   entreeDe,
   uniteDeScore,
   travelModeLabels,
@@ -25,6 +24,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { avecSigne } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs/enums';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le mot des phrases qui tutoient deux camps, le groupe et son adversaire ; tout autre se nomme. */
 export const motDuCamp = ({ camp, nom }: CampDesigne): 'groupe' | 'ennemis' | 'nomme' => (camp === 'groupe' ? camp : camp === 'ennemis' && nom === undefined ? camp : 'nomme');
@@ -34,7 +34,7 @@ const avecLesCamps = (issue: string, camps: readonly IssueDUnCamp[] = []): strin
   ? t('journal.jalon.combat.camps', { issue, camps: camps.filter((c) => c.camp !== 'groupe').map((c) => t(`journal.jalon.combat.camp.${c.issue}`, { camp: nomDuCamp(c) })).join(', ') }) : issue);
 
 /** La phrase du jalon de flux `j`. */
-export function texteDuJalon(j: JalonDeFlux): string {
+export function texteDuJalon(j: JalonDeFlux, cat: Catalogue = catalogueDuProcessus()): string {
   switch (j.flux) {
     case 'combat':
       switch (j.moment) {
@@ -59,7 +59,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
           const m = j.moyen;
           const params = { vers: j.vers.nom, distance: libelleDeDistance(j.distance) };
           if ('mode' in m) {
-            const mode = travelModeLabels()[m.mode].toLowerCase();
+            const mode = travelModeLabels(cat)[m.mode].toLowerCase();
             return m.allure
               ? t('journal.jalon.voyage.depart.allure', { ...params, mode, allure: allureLabel(m.allure).toLowerCase() })
               : t('journal.jalon.voyage.depart', { ...params, mode });
@@ -93,12 +93,12 @@ export function texteDuJalon(j: JalonDeFlux): string {
           : t('journal.jalon.poursuite.ouverture', { ...params, camp: t(j.role === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing') });
       }
       return 'enMer' in j ? t(`journal.jalon.poursuite.mer.${j.issue}`) : t(`journal.jalon.poursuite.${j.issue}.${j.role}`);
-    case 'prisme': return t('journal.jalon.prisme.pose', { de: ventDuDomaine(j.de.id, catalogueDuProcessus()) ?? j.de.id, vers: ventDuDomaine(j.vers.id, catalogueDuProcessus()) ?? j.vers.id });
+    case 'prisme': return t('journal.jalon.prisme.pose', { de: ventDuDomaine(j.de.id, cat) ?? j.de.id, vers: ventDuDomaine(j.vers.id, cat) ?? j.vers.id });
     case 'sequence': return t('journal.jalon.sequence.borne', { tours: j.tours });
     case 'jeuDeTaverne':
       switch (j.moment) {
         case 'potVide': return t('journal.jalon.jeuDeTaverne.potVide');
-        case 'cloture': return texteDeLaClotureDeTaverne(j);
+        case 'cloture': return texteDeLaClotureDeTaverne(j, cat);
         case 'arret':
           switch (j.cause) {
             case 'sousLaTable': case 'effondrement': return t(`journal.jalon.jeuDeTaverne.arret.${j.cause}`, { nom: j.joueur.nom });
@@ -130,7 +130,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
 
 /** La phrase de la partie de taverne close `j` : le jeu, ses camps, l'issue, et le score dans la forme jouée (`partie`)
  *  ou l'abandon du joueur. NADJ 54 l.11 */
-function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>): string {
+function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>, cat: Catalogue = catalogueDuProcessus()): string {
   const { joueur: mien, adversaire: sien } = j.resultat.dr;
   const { rounds } = j.resultat;
   const who = j.joueur.nom;
@@ -144,7 +144,7 @@ function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne
     case 'torchon': score = t('tavern.torchonFinal', { mien, sien, lancers: rounds }); break;
     case 'equipe': score = t('tavern.equipeFinal', { mien, sien, tours: rounds }); break;
     case 'camps': case 'volee': {
-      const unite = 'auxPoints' in p ? t('tavern.unitePoint', { n: mien }) : uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
+      const unite = 'auxPoints' in p ? t('tavern.unitePoint', { n: mien }) : uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, cat), j.jeu.id, 'jeu de taverne'), mien);
       score = p.forme === 'camps'
         ? t('tavern.sideFinal', { mien, sien, tours: rounds, unite })
         : t('tavern.volleyFinal', { mien, sien, manches: rounds, unite });
@@ -175,4 +175,4 @@ export function texteDeLEffetDeBataille(e: EffetDeBataille): string {
 }
 
 /** La sanction du lanceur que déclare le jeu de taverne `jeu`, lue dans son entrée déclarée. NADJ 64 l.7 */
-export const sanctionDuJeu = (jeu: Extract<CompteDeFlux, { quoi: 'sanction' }>['jeu']) => garanti(entreeDe('tavernGames', jeu.id, catalogueDu({}))?.throwerPenalty, jeu.id, 'sanction du jeu');
+export const sanctionDuJeu = (jeu: Extract<CompteDeFlux, { quoi: 'sanction' }>['jeu'], cat: Catalogue = catalogueDuProcessus()) => garanti(entreeDe('tavernGames', jeu.id, cat)?.throwerPenalty, jeu.id, 'sanction du jeu');

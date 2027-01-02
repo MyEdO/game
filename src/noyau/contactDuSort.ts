@@ -156,7 +156,7 @@ function oppositionDue(get: Get, pc: LancerRetenu, lanceur: Combatant, cibles: r
   const test: TestDesigne = opposed.skill ? { skill: structuredClone(opposed.skill) } : { characteristic: garanti(opposed.characteristic, spell.id, 'opposition au Sort') }; // #2097
   const opposants = cibles
     .filter((c) => !isOutOfAction(c, cat) && peutLancerLeTest(c, test))
-    .filter((c) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(c, { caster: lanceur, now }, faitsDuLieu(get))));
+    .filter((c) => !opposed.garde || evalCondition(opposed.garde, combatConditionCtx(c, { caster: lanceur, now }, faitsDuLieu(get)), cat));
   if (!opposants.length) return undefined;
   const { skill } = castInfo(spell);
   return (index) => ({
@@ -284,7 +284,7 @@ export const TABLES = {
       const lanceur = garanti(actorIn(get(), lancerRetenu.casterId), step.id, 'lanceur du Sort de Contact');
       const cible = garanti(actorIn(get(), cibleDuSort), step.id, 'cible du Sort de Contact');
       const cibleJette = step.actorId === cible.id;
-      const jete = { roll: step.result.roll, success: verdictNaturel(step.result, getTestPolicy(cat)) };
+      const jete = { roll: step.result.roll, success: verdictNaturel(step.result, getTestPolicy(cat), cat) };
       const [jetDuLanceur, testeDuLanceur] = cibleJette && opposed ? [opposed.aT, opposed.test] : [jete, step.teste];
       const contact = { touche: cibleJette ? !step.result.success : step.result.success, jet: jetDuLanceur.roll };
       jouerLeLancer(get, set, { ...lancerRetenu, contacts: { ...lancerRetenu.contacts, [cible.id]: contact } });

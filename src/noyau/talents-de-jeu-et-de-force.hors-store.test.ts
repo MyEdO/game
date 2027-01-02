@@ -38,7 +38,7 @@ const CAT = catalogueAvec({
 const heros = (id: string, talents: readonly (readonly [string, number])[]) => combattantDeTest({
   id, label: id, camp: 'groupe', progression: '5e', characteristics: { intelligence: 50, force: 50 },
   skills: [{ id: 'pari', characteristic: 'intelligence', advances: 10 }, { id: 'recherche', characteristic: 'intelligence', advances: 10 }],
-  talents: talents.map(([talentId, times]) => ({ talentId, times })),
+  talents: talents.map(([talentId, times]) => ({ id: talentId, times })),
 } as never);
 let banc: Banc;
 const get = () => banc.getState();

@@ -1,7 +1,7 @@
 // Le TRAVAILLEUR de la garde de chargement (#3058, `scripts/guards/chargement-en-premier.mjs`) :
 // `node chargementDUnModule.mjs <racine> <module relatif>…`. Chaque module se charge EN PREMIER par le module runner
-// de Vite, celui de `runnerImport` (`scripts/hote-texte.mjs`), avec le greffon `proseSource()` des hôtes
-// (`scripts/entree-d-hote.mjs`) : un ModuleRunner neuf par module, donc un graphe de modules neuf ; le serveur, et
+// de Vite, avec le greffon `proseSource()` des hôtes (`scripts/entree-d-hote.mjs`) :
+// un ModuleRunner neuf par module, donc un graphe de modules neuf ; le serveur, et
 // avec lui le cache des transformations, est partagé par le lot. Les piles se ramènent au source par l'intercepteur
 // de Vite (`sourcemapInterceptor: 'prepareStackTrace'`), à la demande : celui de Node (`'node'`, le défaut) scrute le
 // code de chaque module évalué, à chaque graphe neuf (#5037).

@@ -18,15 +18,15 @@ export const CAT = catalogueDeTest({
   ],
   'structures.json': [
     structureDeTest('porte', 'porte'), structureDeTest('solide-porte-en-bois', 'porte'),
-    structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('mur-en-bois', 'mur'),
+    structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('mur-en-bois', 'mur'), structureDeTest('mur-en-pierres-seches', 'mur'),
     { ...structureDeTest('cloture-en-clayonnage', 'mur'), occulte: false },
   ],
   'structureAppearance.json': ['mur', 'auberge-relais-imperiale'].map((id) => ({
     id, type: 'structureAppearance', label: id, kit: 'colombage', face: '#665544', post: '#554433',
   })),
-  'creatures.json': [...LIVRE_DU_PERSONNAGE['creatures.json'], {
-    ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id: 'brute', label: 'Brute de la scène de test',
-  }],
+  'creatures.json': [...LIVRE_DU_PERSONNAGE['creatures.json'], ...['brute', 'gobelin'].map((id) => ({
+    ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id, label: `${id} de la scène de test`,
+  }))],
   'species.json': [{
     id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,

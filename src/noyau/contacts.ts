@@ -1,5 +1,5 @@
 /**
- * LES CONTACTS DU GROUPE (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les ops des
+ * LES CONTACTS DU GROUPE (MyEdO/game#7420) : les ops des
  * Contacts (famille `contacts`) sur ceux de chaque héros (`Combatant.contacts`, `engine/contacts.ts`),
  * et ce que coûte d'en établir un. DSLF 050 ; DSLF 052 ; DSLF 053
  */

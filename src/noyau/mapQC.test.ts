@@ -187,5 +187,5 @@ describe('reachableCells — mêmes cases que le parcours en largeur (#1416)', (
     }
     // Un échantillon où tout départ serait isolé ne prouverait rien (« {départ} = {départ} »).
     expect(nonVides, `${nom} : aucun départ n'atteint quoi que ce soit`).toBeGreaterThan(0);
-  }, 60000);
+  });
 });

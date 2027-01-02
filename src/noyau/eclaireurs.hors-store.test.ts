@@ -76,7 +76,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     expect(refus(D)).toBe('eclaireurEnRoute');
     tour(5, 5);
     expect([membresDebout(etat(), g).map((h) => h.id), bande(g).eclaireur, enLice(etat(), bande(g))]).toEqual([['meneur', 'second'], undefined, true]);
-  }, 60_000);
+  });
 
   it('réussi : la bande du lieu, son effectif et ses carrières', () => {
     const g = groupe();
@@ -89,7 +89,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     expect(auPlan(x)).toMatchObject({ effectif: 4, membres: [], ou: { lieu: D } });
     expect(auPlan(x)!.composition).toHaveLength(4);
     expect(dits()).toMatchObject([{ genre: 'eclaireur', heros: { id: 'second' }, vues: [{ bande: { id: x }, effectif: 4 }] }]);
-  }, 60_000);
+  });
 
   it.each([[1, 2], [10, 6]])('raté, d10 à %i : %i hommes au lieu de quatre, sous la même forme, rien au récit ne le dit ; le vrai ne part chez aucun invité', (d10, faux) => {
     const g = groupe();
@@ -103,7 +103,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     const { data } = fenetreDeLaBande(etat(), g);
     const recue = data.compagnies!.find((c) => c.id === x)!;
     expect([recue.position, recue.reserve, recue.effectif, data.compagnies!.find((c) => c.id === g)!.aVu![x].effectif]).toEqual([null, [], undefined, faux]);
-  }, 60_000);
+  });
 
   it('Échec Stupéfiant : pris par la bande du lieu, il est son captif', () => {
     const g = groupe();
@@ -112,7 +112,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     tour(5, 96);
     expect(etat().detenus.flatMap((d) => ('captif' in d ? [[d.heros.id, d.compagnie, d.captif?.gardien, d.lieu.lieu]] : []))).toEqual([['second', g, x, D]]);
     expect(bande(g).aVu?.[x]).toBeUndefined();
-  }, 60_000);
+  });
 
   it('Échec Stupéfiant : il sème ses poursuivants, ou nul ne le poursuit : bredouille', () => {
     const g = groupe();
@@ -125,7 +125,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     const branche = jeuBranche()!;
     rentrerLesEclaireurs(branche.get, branche.set);
     expect([etat().detenus, bande(g).aVu?.[x]]).toEqual([[], undefined]);
-  }, 60_000);
+  });
 
   it('le récit d’une autre bande ne dit rien de l’éclaireur', () => {
     groupe();
@@ -136,7 +136,7 @@ describe('partir en éclaireur (MyEdO/game#7875)', () => {
     const lignes = etat().journal.filter((e) => e.sorte === 'tour' && e.fait.genre === 'eclaireur');
     expect(lignes).toHaveLength(1);
     expect(lignes[0].ailleurs).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe('l’IA (MyEdO/game#7875)', () => {
@@ -155,5 +155,5 @@ describe('l’IA (MyEdO/game#7875)', () => {
     expect(partis(['h1', 'h2'])).toBe(false);
     ouverte!.partie.fermer();
     expect(partis(['h1', 'h2', 'h3'], VOILE)).toBe(false);
-  }, 90_000);
+  });
 });

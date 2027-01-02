@@ -22,7 +22,8 @@ import {
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { ACTION_GATES, type ActionCtx } from './gestesOfferts';
-import { ACTIONS, type ActionDef } from '../data/index';
+import { ACTIONS } from '../data/index';
+import type { ActionDef } from './gestesOfferts';
 import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';

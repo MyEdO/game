@@ -21,7 +21,7 @@ export const MOTS_DE_LA_FICHE = {
   gainResource: (o) => `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : o.jusquAuDebutDuProchainTour ? t('codex.op.gainDeRessource.auProchainTour') : o.finDeRencontre ? t('codex.op.gainDeRessource.finDeRencontre') : ''}` + auDebutDeLAventure(o),
   statusMod: (o, cat) => {
     const duree = o.durationDays == null && o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
-    if (o.aComposer) return t('codex.op.statut.auChoix', { n: [o.amount !== 0 && humanizeFormula(o.amount, cat), o.parDR && humanizePerSL(o.parDR)].filter(Boolean).join(', '), duree });
+    if (o.aComposer) return t('codex.op.statut.auChoix', { n: [o.amount !== 0 && humanizeFormula(o.amount, cat), o.parDR && humanizePerSL(o.parDR, cat)].filter(Boolean).join(', '), duree });
     const points = typeof o.amount === 'number' && o.amount < 0 ? t('codex.op.statut.perd', { n: -o.amount, duree }) : t('codex.op.statut.gagne', { n: formuleSignee(o.amount, cat), duree });
     const plancher = o.plancher && t('codex.op.statut.plancher', { statut: libelleDuStatut(o.plancher), duree });
     const fait = !plancher ? points : o.amount === 0 ? plancher : `${points}, ${plancher}`;
@@ -78,7 +78,7 @@ export const MOTS_DE_LA_FICHE = {
   crewTestMod: (o) => t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) }),
   moveScale: (o, cat) => `${o.subi ? o.num === 0 ? t('codex.op.echelleDeMouvement.subi.aucun') : t('codex.op.echelleDeMouvement.subi', { num: o.num, den: o.den }) : o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`,
   moveMod: (o, cat) => {
-    const echelle = o.parDR ? ` (${humanizePerSL(o.parDR)})` : '';
+    const echelle = o.parDR ? ` (${humanizePerSL(o.parDR, cat)})` : '';
     const borne = 'max' in o ? plafond(o) : undefined;
     const mod = typeof o.mod !== 'number' ? t('codex.op.modificateurDeMouvement.gagne', { mod: humanizeFormula(o.mod, cat) })
       : t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: avecSigne(o.mod) });

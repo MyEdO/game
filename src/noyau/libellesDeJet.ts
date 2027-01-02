@@ -53,7 +53,7 @@ export function entreeDOppositionFigee(
 ): EntreeDuJournal {
   return {
     sorte: 'opposition',
-    attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT),
+    attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT, cat),
     defenseur: { ...defenseur, ...(opp.bonusSL ? { drAccorde: opp.bonusSL } : {}) },
     vainqueur, ...(opp.auMJ ? { auMJ: opp.auMJ } : {}),
   };

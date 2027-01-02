@@ -21,7 +21,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function priestParty(sin: number) {
-  const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
+  const [priest, ally] = groupeDeScenario(idsDeTest, ['pretre', 'soldat']);
   const priere = priest.skills.find((s) => s.id === 'priere');
   if (priere) priere.advances = Math.max(priere.advances, 5);
   else priest.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 });

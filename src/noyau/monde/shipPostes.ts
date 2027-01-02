@@ -108,7 +108,7 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  et corps d'une autre altitude (LDB 85 l.437) ; sous la surface, elle passe sous eux là où il y a de l'eau (`eauxDeLaPlongee`). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 29 l.149 ; MDG 59-70. */
-export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
+export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>, cat: Catalogue = catalogueDuProcessus()): (carte: CarteDeCases) => TranslationDeFormation[] | null {
   // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.177 ; VDM 27 l.65
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
@@ -119,19 +119,19 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
   const parId = new Set(mobiles.map((m) => m.id));
   const altitude = mobiles[0]?.altitude ?? 0;
   const autre = (c: Combatant) => !parId.has(c.id);
-  const prises = casesTenues(combatants, altitude, autre);
-  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, altitude, autre, catalogueDuProcessus()) : [];
-  const eaux = eauxDeLaPlongee(mobiles.find((m) => isVehicle(m))?.creatureId, catalogueDuProcessus());
-  const eauSous = (s: Scene, x: number, y: number) => eaux.has(tileAt(s, x, y, 0));
+  const prises = casesTenues(combatants, altitude, autre, cat);
+  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, altitude, autre, cat) : [];
+  const eaux = eauxDeLaPlongee(mobiles.find((m) => isVehicle(m))?.creatureId, cat);
+  const eauSous = (s: Scene, x: number, y: number) => eaux.has(tileAt(s, x, y, 0, cat));
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
-    return dansLaZoneJouable(scene, x, y) && (altitude < 0 ? eauSous(scene, x, y) : altitude > 0 || !estAbsent(tileAt(scene, x, y, z)));
+    return dansLaZoneJouable(scene, x, y) && (altitude < 0 ? eauSous(scene, x, y) : altitude > 0 || !estAbsent(tileAt(scene, x, y, z, cat), cat));
   };
   return (carte) => {
-    if (mobiles.some((mobile) => porteParLaScene(mobile))) return null; // `placeCombatant` ne les déplace pas
+    if (mobiles.some((mobile) => porteParLaScene(mobile, cat))) return null; // `placeCombatant` ne les déplace pas
     const arriveeDe = (mobile: (typeof mobiles)[number]) => {
-      const cases = footprintTiles(mobile.pos, footprintN(mobile)).map(carte);
+      const cases = footprintTiles(mobile.pos, footprintN(mobile, cat)).map(carte);
       return pointDeCase(Math.min(...cases.map((c) => c.x)), Math.min(...cases.map((c) => c.y)), mobile.pos.z ?? 0);
     };
     const translation = mobiles.map((mobile) => {
@@ -139,24 +139,24 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
       return { mobile, depart: { ...mobile.pos }, arrivee: arriveeDe(monture ?? mobile) };
     });
     const tientLibre = (libre: Scene, mobile: Combatant, arrivee: Pt) => {
-      const mpt = sceneMetresPerTile(libre), rayonM = rayonDuCorps(mobile, mpt);
+      const mpt = sceneMetresPerTile(libre), rayonM = rayonDuCorps(mobile, mpt, cat);
       return altitude !== 0
-        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && (altitude > 0 || footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => eauSous(libre, Math.floor(x), Math.floor(y)))) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
-        : espaceDeLaScene(libre).pour(rayonM).tient(arrivee, autres);
+        ? dansLaZoneJouable(libre, arrivee.x, arrivee.y) && (altitude > 0 || footprintTiles(arrivee, footprintN(mobile, cat)).every(({ x, y }) => eauSous(libre, Math.floor(x), Math.floor(y)))) && autres.every(({ p, rayonM: r }) => distanceEntre(echelleDe(libre), arrivee, p) * mpt >= rayonM + r - EN_DECA_M)
+        : espaceDeLaScene(libre, cat).pour(rayonM).tient(arrivee, autres);
     };
     return translation.every(({ mobile, arrivee }) => scene?.deplacement === 'libre'
       ? tientLibre(scene, mobile, arrivee)
-      : footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
+      : footprintTiles(arrivee, footprintN(mobile, cat)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
     ) ? translation : null;
   };
 }
 
 /** Porte la formation des combattants `ids` par `carte` dans `scene` (`planifierTranslationFormation`), ou rend null
  *  si une arrivée est interdite. */
-export function translaterFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>, carte: CarteDeCases): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] | null {
-  const translation = planifierTranslationFormation(combatants, scene, ids)(carte);
+export function translaterFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>, carte: CarteDeCases, cat: Catalogue = catalogueDuProcessus()): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] | null {
+  const translation = planifierTranslationFormation(combatants, scene, ids, cat)(carte);
   return translation?.map(({ mobile, depart, arrivee }) => {
-    placeCombatant(mobile, scene, arrivee, undefined, { combatants });
+    placeCombatant(mobile, scene, arrivee, cat, { combatants });
     return { mobile, depart };
   }) ?? null;
 }
@@ -393,11 +393,11 @@ const CREW_FORMATION_STEPS = [2, 6, 3, 5, 4] as const;
 export function crewFormationSlots(
   hull: Pick<Combatant, 'pos' | 'footprint' | 'size'>,
   poste: Pick<ShipPoste, 'side'>,
-  opts?: { heading?: Dir8 },
+  opts?: { heading?: Dir8 }, cat: Catalogue = catalogueDuProcessus()
 ): Pt[] {
   if (!hull.pos) return [];
   const heading = poste.side ? arcDir8(poste.side, opts?.heading ?? 'N') : opts?.heading ?? 'N';
-  const n = footprintN(hull);
+  const n = footprintN(hull, cat);
   const px = hull.pos.x, py = hull.pos.y;
   const byStep = new Map<number, Pt[]>();
   for (let y = py - 1; y <= py + n; y++) {
@@ -426,11 +426,11 @@ export function assignCrewFormation(
   poste: Pick<ShipPoste, 'side' | 'crewIds'>,
   scene: Scene,
   occupied: (p: Pt) => boolean,
-  opts?: { heading?: Dir8 },
+  opts?: { heading?: Dir8 }, cat: Catalogue = catalogueDuProcessus()
 ): Pt[] {
   const crewIds = poste.crewIds ?? [];
-  const free = crewFormationSlots(hull, poste, opts).filter((p) => isWalkable(scene, p.x, p.y) && !occupied(p));
-  return crewIds.map((_, i) => free[i] ?? findFreeTile(scene));
+  const free = crewFormationSlots(hull, poste, opts, cat).filter((p) => isWalkable(scene, p.x, p.y, undefined, undefined, cat) && !occupied(p));
+  return crewIds.map((_, i) => free[i] ?? findFreeTile(scene, cat));
 }
 
 /** Jusqu'où se cherche la place d'une bête devant la proue, en cases. */
@@ -454,11 +454,11 @@ function poserDevantLaProue(combatants: Combatant[], scene: Scene, hull: Combata
   return betes.flatMap((bete) => {
     const cote = coteEntier(bete, cat), terrains = requiredTerrains(bete, cat), swim = terrains.length ? new Set(terrains) : undefined;
     const gene = (c: Combatant): boolean => c.id !== hull.id && !aPlacer.has(c) && !isPassengerInBattle(c, combatants, mer, cat);
-    const blocked = casesTenues(combatants, hull.altitude, gene);
+    const blocked = casesTenues(combatants, hull.altitude, gene, cat);
     const corps = libre ? corpsEnPlace(scene, combatants, hull.altitude, (c) => c.id === hull.id || gene(c), cat) : [];
     const horsDesPonts = (c: Pt): boolean => !flottaison.has(`${c.x},${c.y},${z}`) && tileAt(scene, c.x, c.y, z, cat) !== terrainDeCoque(cat);
     const auxSiens = (p: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && (!swim || swim.has(tileAt(scene, c.x, c.y, z, cat)))) && footFits(scene, p.x, p.y, z, { blocked, foot: cote, ...(swim ? { swim } : {}) }, cat);
-    const aLEau = (_: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && dansLaZoneJouable(scene, c.x, c.y) && !estAbsent(tileAt(scene, c.x, c.y, z, cat)) && !blocked.has(tileKey(c.x, c.y, z)));
+    const aLEau = (_: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && dansLaZoneJouable(scene, c.x, c.y) && !estAbsent(tileAt(scene, c.x, c.y, z, cat), cat) && !blocked.has(tileKey(c.x, c.y, z)));
     const enEspace = (p: Pt): boolean => espaceDeLaScene(scene, cat).pour(rayonDuCorps(bete, sceneMetresPerTile(scene), cat)).tient({ ...p, z }, corps);
     const chercher = (tient: (p: Pt, cases: readonly Pt[]) => boolean): Pt | undefined => {
       let place: { p: Pt; rang: number[] } | undefined;
@@ -510,13 +510,13 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
       const crew = (poste.crewIds ?? [])
         .map((id) => combatants.find((c) => c.id === id))
         .filter((c): c is Combatant => !!c);
-      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y && !vehiculeDeBord(combatants, c));
+      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y && !vehiculeDeBord(combatants, c, cat));
       if (!unplaced.length) continue;
       const occupied = (p: Pt) => combatants.some((c) => c !== hull && !unplaced.includes(c) && c.pos && c.pos.x === p.x && c.pos.y === p.y);
-      const slots = assignCrewFormation(hull, { side: poste.side, crewIds: unplaced.map((c) => c.id) }, scene, occupied, { heading: facingOf?.(hull) });
+      const slots = assignCrewFormation(hull, { side: poste.side, crewIds: unplaced.map((c) => c.id) }, scene, occupied, { heading: facingOf?.(hull) }, cat);
       unplaced.forEach((c, i) => {
         const p = slots[i];
-        if (p) placerLeCouple({ combatants }, scene, c, { x: p.x, y: p.y, ...(c.pos!.z !== undefined ? { z: c.pos!.z } : {}) });
+        if (p) placerLeCouple({ combatants }, scene, c, { x: p.x, y: p.y, ...(c.pos!.z !== undefined ? { z: c.pos!.z } : {}) }, cat);
       });
     }
   }
@@ -564,7 +564,7 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
   if (wasChef) {
-    const enEtat = (poste.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id && !isOutOfAction(c)) ?? []);
+    const enEtat = (poste.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id && !isOutOfAction(c, cat)) ?? []);
     const next = enEtat.find((c) => saitServir(c, poste, cat)) ?? enEtat[0];
     if (next) {
       poste.crewIds = [next.id, ...(poste.crewIds ?? []).filter((id) => id !== next.id)]; // promu en TÊTE
@@ -586,7 +586,7 @@ export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
 export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
-  const chef = isPosteManned(poste, combatants) ? combatants.find((c) => c.id === poste.crewIds?.[0]) : undefined;
+  const chef = isPosteManned(poste, combatants, cat) ? combatants.find((c) => c.id === poste.crewIds?.[0]) : undefined;
   if (chef && !saitServir(chef, poste, cat) && saitServir(actor, poste, cat)) {
     const piece = chef.weapons.find((w) => w.uid === poste.item.uid);
     if (piece) lacherLArme(chef, piece, cat);
@@ -603,11 +603,11 @@ export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: Shi
 /** Un poste est-il ACTUELLEMENT servi ? = sa tête d'équipage (`crewIds[0]`) est un combattant encore en action
  *  qui SERT bien CE poste (`mannedPoste`). Sinon (équipage vide, chef hors d'état, ou tête d'équipage qui ne
  *  sert pas) → NON servi, donc servable. KIND-AGNOSTIQUE. PUR. */
-export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolean {
+export function isPosteManned(poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const chefId = poste.crewIds?.[0];
   if (!chefId) return false;
   const chef = combatants.find((c) => c.id === chefId);
-  return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
+  return !!chef && !isOutOfAction(chef, cat) && chef.mannedPoste?.item.uid === poste.item.uid;
 }
 
 /** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
@@ -646,9 +646,9 @@ export function servantsALeurPiece<B extends { combatants: Combatant[] }>(batail
  *  IA d'un engin crewé — bélier, batterie de siège — ne charge ni ne s'approche seul, c'est le poste qui le
  *  déplace). `undefined` si `id` ne figure dans le `crewIds` d'AUCUN poste dont la coque est encore active.
  *  KIND-AGNOSTIQUE. Aucun flag miroir sur le `Combatant` : cherche directement dans `crewIds`. PUR. */
-export function crewPosteOf(id: string, combatants: readonly Combatant[]): { hull: Combatant; poste: ShipPoste } | undefined {
+export function crewPosteOf(id: string, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste } | undefined {
   for (const hull of combatants) {
-    if (isOutOfAction(hull)) continue;
+    if (isOutOfAction(hull, cat)) continue;
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
@@ -663,7 +663,7 @@ export function couvertContreLeTir(scene: Scene, regard: (sansStructure: boolean
   const { blocked, cover } = regard(exposee);
   if (exposee) return blocked ? 'none' : cover;
   const terrain = blocked ? 'none' : couvertDuTir(scene, cover, corpsDuTireur, corps, cat);
-  const servi = crewPosteOf(cible.id, combattants);
+  const servi = crewPosteOf(cible.id, combattants, cat);
   const abord = vehiculeDeBord(combattants, cible, cat);
   const navire = cible.pos && provenanceDesNavires(scene, cat).cases.get(tileKey(cible.pos.x, cible.pos.y, cible.pos.z ?? 0));
   const coque = isInanimate(cible) ? undefined : servi?.hull ?? abord ?? (navire === undefined ? undefined : inBattleId({ combatants: combattants }, navire));
@@ -680,12 +680,12 @@ export function couvertContreLeCoup(scene: Scene, attaquant: Combatant, corpsDeL
 
 /** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
  *  celui de la coque. MDG 72 l.32, l.48 */
-export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string): Combatant | undefined =>
-  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull ?? shipOfCrew(battle.combatants, id));
+export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined =>
+  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants, cat)?.hull ?? shipOfCrew(battle.combatants, id));
 
 /** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
-export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
-  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+export function objetsUtilisables(c: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants, cat)?.poste.item;
   return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
@@ -793,12 +793,12 @@ export function pieceADesamorcer(
  *  coque (`tireLaCoque`). KIND-AGNOSTIQUE (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
 export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
-  if (!actor.pos || isOutOfAction(actor) || tireLaCoque(actor, cat)) return [];
+  if (!actor.pos || isOutOfAction(actor, cat) || tireLaCoque(actor, cat)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   const corps = vehiculeDeBord(combatants, actor, cat) ?? actor;
-  const tenueParLAdversaire = (poste: ShipPoste): boolean => isPosteManned(poste, combatants) && combatants.some((c) => c.id === poste.crewIds?.[0] && effectivelyHostile(c, actor));
+  const tenueParLAdversaire = (poste: ShipPoste): boolean => isPosteManned(poste, combatants, cat) && combatants.some((c) => c.id === poste.crewIds?.[0] && effectivelyHostile(c, actor));
   for (const hull of combatants) {
-    if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull)) continue;
+    if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull, cat)) continue;
     if (estUnAeronef(hull.creatureId, cat) && !hull.crewIds?.includes(actor.id)) continue;
     const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
     for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord) && !tenueParLAdversaire(poste)) out.push({ hull, poste });
@@ -816,8 +816,8 @@ export function serveTargetPoste(scene: Scene | null, actor: Combatant, hull: Co
 }
 
 /** Les pièces dont `chef` est le premier servant, au contact de leur affût. DPG 29 l.40 */
-export function piecesDuChef(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): { hull: Combatant; poste: ShipPoste }[] {
-  return combatants.flatMap((hull) => (hull.postes ?? []).filter((p) => p.crewIds?.[0] === chef.id && (p === chef.mannedPoste || auContact(scene, chef, hull))).map((poste) => ({ hull, poste })));
+export function piecesDuChef(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
+  return combatants.flatMap((hull) => (hull.postes ?? []).filter((p) => p.crewIds?.[0] === chef.id && (p === chef.mannedPoste || auContact(scene, chef, hull, cat))).map((poste) => ({ hull, poste })));
 }
 
 /** `chef`, premier servant de la pièce `uid`, admis (`passe`), laisse celle qu'il tient pour elle, sans Action ; rend le poste

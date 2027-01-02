@@ -5,7 +5,7 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { creatures, trappings, vehicles, findTraitById } from './index';
+import { creatures, trappings, vehicles } from './index';
 import monturesJson from './montures.json';
 import { enTexte } from '../lib/enTexte';
 
@@ -42,11 +42,11 @@ describe('creatures achetables (T0-b, #611)', () => {
   it('traits et optionnels résolvent tous à des ids réels de traits.json', () => {
     for (const c of ACHETABLES) {
       for (const t of c.traits) {
-        expect(findTraitById(t.id), `trait fantôme "${t.id}" sur ${c.id}`).toBeDefined();
+        expect(entreeDe('traits', t.id, catalogueDuProcessus()), `trait fantôme "${t.id}" sur ${c.id}`).toBeDefined();
       }
       for (const o of c.optionals) {
         if ('id' in o) {
-          expect(findTraitById(o.id), `optionnel fantôme "${o.id}" sur ${c.id}`).toBeDefined();
+          expect(entreeDe('traits', o.id, catalogueDuProcessus()), `optionnel fantôme "${o.id}" sur ${c.id}`).toBeDefined();
         }
       }
     }

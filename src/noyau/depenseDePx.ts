@@ -99,7 +99,7 @@ export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
 /** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, la Colère des dieux qu'ils attirent (`colereAuRachat`) et
  *  le refus de ses PX. CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
 export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; colere?: true; refus: RaisonDuRefus | null }[] =>
-  (hero.camp === 'groupe' ? hero.talents : []).flatMap(({ talentId, spec }) => {
+  (hero.camp === 'groupe' ? hero.talents : []).flatMap(({ id: talentId, spec }) => {
     const { rachat: cout, colereAuRachat: colere } = entreeDe('talents', talentId, cat) ?? {};
     return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, ...(colere ? { colere } : {}), refus: refusDePx(hero, cout) }];
   });

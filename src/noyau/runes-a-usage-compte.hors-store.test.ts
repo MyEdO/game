@@ -49,7 +49,7 @@ const SANCTUAIRE = 'rune-de-sanctuaire';
 const FORGE = 'rune-de-forge';
 const EMBROCHEMENT = 'rune-maitresse-d-embrochement';
 const EPOUVANTE = 'rune-maitresse-d-epouvante';
-const RESISTANCE: TalentInstance = { talentId: 'resistance-a-la-magie', times: 1 };
+const RESISTANCE: TalentInstance = { id: 'resistance-a-la-magie', times: 1 };
 
 /** L'objet `id` du catalogue, gravé des `runes`, porté. */
 const grave = (id: string, ...runes: string[]): ItemInstance => {
@@ -102,7 +102,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
   }
 
   it('le Talent donne la Force Mentale, Défi à la magie son DR ; sans lui ni la règle maison, pas de Contre-sort', () => {
-    const banc = contrer(nain([], [RESISTANCE, { talentId: 'defi-a-la-magie', times: 2 }]), 1);
+    const banc = contrer(nain([], [RESISTANCE, { id: 'defi-a-la-magie', times: 2 }]), 1);
     expect(options(banc)).toEqual(['solo', 'soutenu', 'passer']);
     const rangee = declarer(banc, 'solo', 21);
     expect(rangee).toMatchObject({ teste: { characteristic: 'force-mentale' }, base: 40 });
@@ -160,7 +160,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     const ouvrirAuCoeur = () => ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: {}, coeur }) });
     const jet = (h: Combatant, ...allies: Combatant[]) => { const r = declarer(contrer(h, 1, ouvrirAuCoeur(), allies), 'solo', 73, true).result; return estJete(r) && r.roll; };
     it('Défi à la magie, et Valaya à l’allié nain de l’aura (DPG 21 l.145 ; DPG 34 l.361)', () => {
-      expect([jet(nain([])), jet(nain([], [RESISTANCE, { talentId: 'defi-a-la-magie', times: 1 }])), jet(nain([]), porteur()), jet(nain([]), porteur(VALAYA))]).toEqual([73, 37, 73, 37]);
+      expect([jet(nain([])), jet(nain([], [RESISTANCE, { id: 'defi-a-la-magie', times: 1 }])), jet(nain([]), porteur()), jet(nain([]), porteur(VALAYA))]).toEqual([73, 37, 73, 37]);
     });
     it('Équilibre : au lieu du Sort ennemi, sa propre Résistance à la Magie (DPG 34 l.237)', () => {
       const [naturel, inverse] = [14, 41];

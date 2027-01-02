@@ -2,6 +2,8 @@
  * Le DR du porteur d'un jet, compté une fois à chaque porte de son dé (jeté, forcé, choisi, inversé, relancé) et dans ses
  * chances, son Talent à Condition compris. LDB 10 l.19 ; LDB 12 l.42 ; LDB 17 l.68 ; CRB 024 l.50-63
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -26,7 +28,6 @@ import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { candidatsDuTest } from './jetDeGroupe';
 import { monoStep, openSequence, rejeter } from './rollSeam';
-import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
@@ -217,7 +218,7 @@ const TALENTS = [
 const TEMOIN: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST.composition), '5e': catalogueAvec({ 'talents.json': TALENTS }, JEU_DE_TEST_5E.composition),
 };
-const possede = (id: string, times = 1): Partial<Combatant> => ({ talents: [{ talentId: id, times }] });
+const possede = (id: string, times = 1): Partial<Combatant> => ({ talents: [{ id: id, times }] });
 
 describe('le DR d’un Talent à Condition juge le dé 5e et entre dans ses chances (CRB 024 l.61)', () => {
   const CHEVAUCHER = { porteur: 'h', teste: { skill: { id: 'chevaucher' } } } as const;
@@ -299,7 +300,7 @@ describe('l’annonce de la cascade nomme chaque DR du porteur, celui que son d�
     const h = heros(over);
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     const etape = monoStep({
-      id: 'mur', kind: 'fouilleDuSite', actor: h, label: dataLabel('H'), rollLabel: dataLabel('H'), difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+      id: 'mur', kind: 'fouilleDuSite', actor: h, label: dataLabel('H'), rollLabel: dataLabel('H'), difficulty: 'intermediaire', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
       ligne: { test: { skill: { id: 'escalade' } } },
     }, JEU['5e'])!;
     openSequence(banc.getState, banc.setState, { title: dataLabel('H'), purpose: 'test', steps: [etape] });

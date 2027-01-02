@@ -286,7 +286,7 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.135 ; VDM 10 l.
 describe('Sort lu au grimoire (LDB 46 l.135 ; LDB 47 l.21 ; VDM 76 l.26)', () => {
   function lectrice(): Combatant {
     const w = sorciere();
-    w.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }];
+    w.talents = [{ id: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }];
     w.spells = (w.spells ?? []).filter((s) => s !== GRAND.id);
     poserLInventaire(w, [...(w.items ?? []), { uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [GRAND.id, DE_ZONE.id, SUR_SOI.id], qualities: [], enc: 1, equipped: false } as ItemInstance]);
     poserLInventaire(w, [...w.items ?? [], { uid: 'epee', label: 'Épée de test', kind: 'melee', hands: 1, qualities: [], enc: 1, equipped: true } as ItemInstance]);

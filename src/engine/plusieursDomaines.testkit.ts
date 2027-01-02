@@ -50,7 +50,7 @@ export function catalogueAPlusieursDomaines(fond: Catalogue, regles: Record<stri
   });
 }
 
-export const arcanes = (...domaines: string[]): Combatant['talents'] => domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
+export const arcanes = (...domaines: string[]): Combatant['talents'] => domaines.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 }));
 export const focalisation = (spec: string, advances: number): Combatant['skills'][number] => ({ id: 'focalisation', spec, characteristic: 'force-mentale', advances });
 
 /** Un mage haut elfe `w` des Domaines A (Focalisation à 60) et B (à 50), Langue (Magick) à 80. */

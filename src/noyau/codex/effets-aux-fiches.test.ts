@@ -51,4 +51,4 @@ it('chaque Flow d’une entrée du Codex est lu par une fiche', () => {
   }
   expect(nombre, 'des Flows tracés').toBeGreaterThan(1000);
   expect([...tus]).toEqual([]);
-}, 60_000);
+});

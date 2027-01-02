@@ -3,7 +3,7 @@
  * `TIME_COST.search`, `engine/timeCost.ts`), au prix `price`, sous l'accès réservé `when`/`refus` (`champsDAcces`). L'action
  * authorée d'une entité de scène (`actionAuthoreeSchema`, `defs-scenes/scene.ts`), l'offre d'un établissement de la carte
  * (`placeServiceSchema.offres`, `defs-scenes/worldmap.ts`) et celle d'un type d'établissement du catalogue
- * (`lieux-services.json`, `defs/lieux/lieux-services.ts`) ont cette forme. `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+ * (`lieux-services.json`, `defs/lieux/lieux-services.ts`) ont cette forme.
  */
 import { porteUneCibleADesigner } from './cibleDesignee';
 import { z } from 'zod';
@@ -18,8 +18,7 @@ import { effetDurableSchema, enumNomme } from './valeurs/enums';
 import { formuleSansTirageSchema } from './valeurs/formules';
 import { walkFlow } from '../../../engine/flowCore';
 
-/** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris).
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+/** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris). */
 const tempsDeLOffreSchema = nommerChamps(z.strictObject({ minutes: formuleSansTirageSchema }), { minutes: { label: 'minutes' } });
 
 /** Le temps d'une entrée d'offre d'interlude (`defs/regles/activities.ts`) : les Activités qu'elle coûte, une formule lue avant

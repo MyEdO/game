@@ -194,6 +194,9 @@ export function applyCast(
   }
   if (missile) toucherAuProjectile(l);
   else toucherSansProjectile(l);
+  if (l.battle && !l.res.cast && !(missile ? l.frappees.length : l.ancre)) {
+    bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: l.ancre?.id ?? caster.id, result: l.res, kind: 'spell', projectile: missile, spell: l.spell.id, ...domaineDe(l.spell), defense: 'aucune' });
+  }
   subirLesContrecoups(l, test);
   jouerLEchec(l);
   if (!conclureLInscriptionLancee(l, test)) agirSurLeLanceur(l);
@@ -319,7 +322,7 @@ function ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose }: {
   const affects = pose ? undefined : filtreHorsPoseDuSort(spell);
   if (!affects) return ciblesDuLancer;
   const drPour = (c: Combatant): number => spellSLFor(sousLaResistance(jete, [c], spell, cat).res.sl, c, undefined, cat, auDomaineDuLancement(caster, spell, cat));
-  return ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirectDeLaZone(get, spell, caster, ciblesDuLancer[0]), issue: issueDeMarge(drPour(c)) }, faitsDuLieu(get))));
+  return ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirectDeLaZone(get, spell, caster, ciblesDuLancer[0]), issue: issueDeMarge(drPour(c)) }, faitsDuLieu(get)), cat));
 }
 
 /** Une cible est-elle au-delà de la Portée que `sort` a sans ses options ? */
@@ -368,7 +371,7 @@ function employerLesComposants({ get, set, cat, caster, spell, res, isSort, comp
 type TestDuLancement = ReturnType<typeof jugerLeTest>;
 function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, reserveServie, contrecoups, targets, lignes }: Lancement, composant: boolean) {
   const imposee = spell.lecture && 'sansTest' in spell.lecture ? spell.lecture.imparfaite : undefined;
-  const reussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
+  const reussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat), cat).success;
   const absorbee = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', cat) : undefined;
   if (absorbee) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbee }));
   // LDB 46 l.28, l.88, l.135 ; SHP 06 l.23

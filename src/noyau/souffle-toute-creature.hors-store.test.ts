@@ -155,7 +155,7 @@ describe.each(COEURS)('Souffle, cœur %s', (coeur) => {
     expect([gain(0), gain(1), gain(2), gain(5)]).toEqual([0, 0, 2, 4]);
   });
   it('l’IA ne focalise pas un Sort qui ne vaut rien, et focalise celui qui vaut', () => {
-    const mage = (): Combatant => pion('bete', 'ennemis', 5, { spells: [ARDU.id] as never, weapons: [], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }, { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 60 }] as never });
+    const mage = (): Combatant => pion('bete', 'ennemis', 5, { spells: [ARDU.id] as never, weapons: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }, { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 60 }] as never });
     const choix = (...autres: Combatant[]) => { const banc = combat(coeur, [mage(), ...autres]); return chooseEnemyAction(buildAiInput(relu(banc, 'bete'), banc.getState)).kind; };
     expect(choix(pion('a', 'groupe', 15), pion('b', 'groupe', 16))).toBe('focalisation');
     expect(choix(pion('cible', 'groupe', 15), pion('ami', 'ennemis', 16))).not.toBe('focalisation');

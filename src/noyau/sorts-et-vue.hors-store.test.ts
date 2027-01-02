@@ -94,7 +94,7 @@ describe('la Condition `regarde`', () => {
   });
   it('un Talent exempte qui regarde', () => {
     const sauf: Condition = { kind: 'all', of: [VERS, { kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'vision-nocturne' } } }] };
-    expect([touche(sauf, 'O'), touche(sauf, 'O', dehors(), { talents: [{ talentId: 'vision-nocturne', times: 1 }] as never })]).toEqual([true, false]);
+    expect([touche(sauf, 'O'), touche(sauf, 'O', dehors(), { talents: [{ id: 'vision-nocturne', times: 1 }] as never })]).toEqual([true, false]);
   });
   it('ne regarde pas vers un lanceur invisible, ni vers un point dans son dos', () => {
     const banc = enCombat({ facing: { cible: 'O' } }, [corps('mage', 5), corps('cible', 8, {}, 'ennemis')]);

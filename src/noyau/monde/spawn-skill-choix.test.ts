@@ -113,7 +113,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
 describe('désignation au spawn du Talent au choix (#1621)', () => {
   const humain = entreeDe('creatures', 'humain', cat)!;
   const talentDe = (fiche: typeof humain, uid: string, extras?: SpawnExtras) =>
-    creatureToCombatant(fiche, uid, sourceDeLaGraine, undefined, extras, cat).talents.filter((x) => x.talentId === fiche.talents[0].id);
+    creatureToCombatant(fiche, uid, sourceDeLaGraine, undefined, extras, cat).talents.filter((x) => x.id === fiche.talents[0].id);
   const uids = Array.from({ length: 40 }, (_, i) => `t-${i}`);
 
   it('un choix borné reste dans ses ids, au rang imprimé, et la même apparition le relit', () => {
@@ -127,7 +127,7 @@ describe('désignation au spawn du Talent au choix (#1621)', () => {
   it('un Talent que vise une Compétence se désigne au métier que son porteur exerce', () => {
     const fiche = { ...humain, skills: [{ id: 'metier', choix: true as const, value: 60 }], talents: [{ id: 'maitre-artisan', choix: true as const }] };
     const metiers = uids.map((u) => creatureToCombatant(fiche, u, sourceDeLaGraine, undefined, undefined, cat))
-      .map((c) => [c.skills.find((s) => s.id === 'metier')!.spec, c.talents.find((x) => x.talentId === 'maitre-artisan')!.spec]);
+      .map((c) => [c.skills.find((s) => s.id === 'metier')!.spec, c.talents.find((x) => x.id === 'maitre-artisan')!.spec]);
     const offerts = poolDeSpecs(entreeDe('talents', 'maitre-artisan', cat)!, cat);
     expect(metiers.filter(([metier, artisan]) => offerts.includes(metier!) && metier !== artisan)).toEqual([]);
     expect(new Set(metiers.map(([m]) => m)).size).toBeGreaterThan(1);
@@ -142,7 +142,7 @@ describe('désignation au spawn du Talent au choix (#1621)', () => {
     const nus = collectionDuCatalogue('creatures', cat).flatMap((cr) => {
       const imprimes = new Map(cr.talents.map((x) => [x.id, x]));
       return creatureToCombatant(cr, `${cr.id}-nu`, sourceDeLaGraine, undefined, undefined, cat).talents
-        .filter((x) => x.spec === undefined && imprimes.get(x.talentId)?.choix !== undefined && !groupeDuChoix(imprimes.get(x.talentId)!)).map((x) => `${cr.id} : ${x.talentId}`);
+        .filter((x) => x.spec === undefined && imprimes.get(x.id)?.choix !== undefined && !groupeDuChoix(imprimes.get(x.id)!)).map((x) => `${cr.id} : ${x.id}`);
     });
     expect(nus).toEqual([]);
   });

@@ -144,7 +144,7 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       fermerLaPartie(r);
     }
-  }, 180_000);
+  });
 
   it('la rencontre de la compagnie où r1 sert attend, dans sa partie dérivée, le geste de r1 à son tour ; en plein combat, le fichier se rejoue', () => {
     const r = partieDe(RENCONTRE, { cadence: 'manuel' });
@@ -158,7 +158,7 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       fermerLaPartie(r);
     }
-  }, 180_000);
+  });
 
   it('en cadence `auto`, la même rencontre va à son issue, qui la rend au tour', () => {
     const r = partieDe(RENCONTRE);
@@ -172,7 +172,7 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       fermerLaPartie(r);
     }
-  }, 180_000);
+  });
 
   it('la rencontre de deux compagnies de l’IA se joue aux dés du monde, sans ligne au fichier', () => {
     const r = partieDe(RENCONTRE, { accompagne: false });
@@ -186,7 +186,7 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       fermerLaPartie(r);
     }
-  }, 180_000);
+  });
 
   it('une campagne se joue un tour, la rencontre de ses compagnies aux dés du monde, et son fichier se rejoue', () => {
     const r = rejouer(CATALOGUE, CONTENU.campagnes, CONTENU, nouvelEnteteDuFichier(CATALOGUE, CONTENU.campagnes, { campagne: CAMPAGNE.id, graine: 7230 }), []);
@@ -199,7 +199,7 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     } finally {
       fermerLaPartie(r);
     }
-  }, 180_000);
+  });
 
   it('la vue de l’outil nomme la visite, ce qui la retient, puis le geste qui la rend', () => {
     const tb = table(undefined, SCENARIOS, JEU);
@@ -214,5 +214,5 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
     const quittee = tb.jouer(verbe('entrerAuSite'), verbe('quitterLeSite'));
     expect(quittee.texte).toContain(`visite du tour, Ruines : \`jouer {"gestes":[{"verbe":"${RENDRE_LA_VISITE}"}]}\``);
     expect(tb.jouer(verbe(RENDRE_LA_VISITE)).texte).not.toContain('visite du tour');
-  }, 180_000);
+  });
 });

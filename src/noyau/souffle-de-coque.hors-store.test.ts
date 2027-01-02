@@ -118,7 +118,7 @@ describe('le prêtre dont la grenade prendrait un membre de l’équipage (LDB 4
   /** `r`, au pont, un Nain ; le tireur, prêtre de `dieu` ou d'aucun. */
   const nainAuPont = (dieu?: string) => () => {
     lu('r').groups = ['nain'];
-    heros().talents = (dieu ? [{ talentId: 'beni', spec: dieu, times: 1 }] : []) as Combatant['talents'];
+    heros().talents = (dieu ? [{ id: 'beni', spec: dieu, times: 1 }] : []) as Combatant['talents'];
   };
 
   it.each([[AU_PONT, 2], [AU_BALLON, 0]])('averti que son dieu protège qui s’y tient, il persiste : au d100 %i, %i Péchés', (jet, peche) => {

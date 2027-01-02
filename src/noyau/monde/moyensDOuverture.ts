@@ -8,6 +8,7 @@ import { passifsRecus } from '../../engine/suspension';
 import type { Combatant } from '../../engine/types';
 import type { MsgKey } from '../../i18n';
 import { verrousMis, verrouTenteKey, type PorteurDeVerrous, type Scene, type Verrou } from './scene';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Les moyens d'ouvrir un verrou, chacun son libellé. */
 export const MOYENS_D_OUVERTURE = {
@@ -36,9 +37,9 @@ const graveursDeLaSerrure = (c: Combatant): (string | undefined)[] | null => {
 };
 
 /** Les rangs des verrous mis de `p` dont l'un des `porteurs` tient une clé qui vaut là où il est. DPG 34 l.301 */
-export function rangsDesCles(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, porteurs: readonly Combatant[]): number[] {
+export function rangsDesCles(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, porteurs: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): number[] {
   const libres = porteurs.filter((h) => !graveursDeLaSerrure(h));
-  return verrousMis(scene, p).flatMap(({ rang, verrou: { cle } }) => (cle && unitesDuTrapping(libres, cle.id) > 0 ? [rang] : []));
+  return verrousMis(scene, p).flatMap(({ rang, verrou: { cle } }) => (cle && unitesDuTrapping(libres, cle.id, cat) > 0 ? [rang] : []));
 }
 
 /** Les rangs des verrous mis de `p` que l'un des `porteurs` ouvre à volonté : une corde exceptée, tous, s'il a gravé chaque rune
@@ -51,7 +52,7 @@ export const rangsDuGraveur = (scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous,
 export function moyensDOuverture(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, porteurs: readonly Combatant[], enCombat: boolean, cat: Catalogue): MoyenDOuverture[] {
   if (!verrousMis(scene, p).length) return [];
   const debout = porteurs.filter((h) => !h.dead);
-  const aVolonte: MoyenDOuverture[] = [...(rangsDesCles(scene, p, debout).length ? ['cle' as const] : []), ...(rangsDuGraveur(scene, p, debout).length ? ['graveur' as const] : [])];
+  const aVolonte: MoyenDOuverture[] = [...(rangsDesCles(scene, p, debout, cat).length ? ['cle' as const] : []), ...(rangsDuGraveur(scene, p, debout).length ? ['graveur' as const] : [])];
   const serrure = aCrocheter(scene, p, cat)?.test;
   const specialiste = serrure && debout.some((h) => peutTenter(h, { skill: serrure.skill }, cat));
   const adroit = serrure?.ou && !specialiste && debout.some((h) => !testInterdit(h, serrure.skill, cat)) && !scene.flags?.[verrouTenteKey(p.cle)];

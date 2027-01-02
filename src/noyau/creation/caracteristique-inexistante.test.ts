@@ -79,7 +79,7 @@ describe('ni Talent, ni fiche importée ne la font exister (MyEdO/game#5912)', (
     const tireur = collectionDuCatalogue('talents', cat).find((x) => x.passive?.some((o) => o.op === 'charMod' && o.characteristic === CT));
     if (!tireur) throw new Error('aucun Talent n’augmente la CT');
     const hero = buildHero(brouillonAuxJets(brouillon(), 'presentation', cat), idsDeTest, undefined, cat);
-    hero.talents = [...hero.talents, { talentId: tireur.id, times: 1 }];
+    hero.talents = [...hero.talents, { id: tireur.id, times: 1 }];
     expect(effectiveChar(hero, CT, cat)).toBe(0);
   });
 

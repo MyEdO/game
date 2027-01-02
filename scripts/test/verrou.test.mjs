@@ -577,7 +577,7 @@ test(`#2279 N0 — ${PROCESSUS} processus se disputent le verrou : aucune sectio
     fsReel.writeFileSync(path.join(dossier, 'compteur'), '0')
     const prises = await Promise.all(Array.from({ length: PROCESSUS }, () => new Promise((fini) => {
       const enfant = spawn(process.execPath, ['--input-type=module', '-e', preneur(dossier)], { stdio: ['ignore', 'pipe', 'inherit'] })
-      const borne = setTimeout(() => enfant.kill(), 120000)
+      const borne = setTimeout(() => enfant.kill(), 60_000)
       let sortie = ''
       enfant.stdout.on('data', (d) => { sortie += d })
       enfant.on('close', () => { clearTimeout(borne); fini(Number(sortie)) })
@@ -804,7 +804,7 @@ test('#5573 — deux preneurs en file et un repreneur, en vrais processus : ordr
   const dossier = fsReel.mkdtempSync(path.join(os.tmpdir(), 'verrou-file-'))
   const lancer = (role) => {
     const enfant = spawn(process.execPath, ['--input-type=module', '-e', preneurEnFile(dossier, role)], { stdio: ['ignore', 'ignore', 'inherit'] })
-    const borne = setTimeout(() => enfant.kill(), 90_000)
+    const borne = setTimeout(() => enfant.kill(), 60_000)
     return new Promise((fini) => enfant.on('close', (code) => { clearTimeout(borne); fini(code) }))
   }
   try {

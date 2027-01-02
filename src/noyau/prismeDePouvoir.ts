@@ -56,7 +56,7 @@ function refractionIci(s: Jeu, hero: Combatant, usage: UsageDuPrisme, cat: Catal
 export function refusDeRefracter(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, usage: UsageDuPrisme): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { skill } = usage.test;
-  if (skill && !peutTenter(hero, { skill }, cat)) return refusNePeutTenter(hero, { skill });
+  if (skill && !peutTenter(hero, { skill }, cat)) return refusNePeutTenter(hero, { skill }, cat);
   return refractionIci(s, hero, usage, cat) ? null : { motif: 'aucunVentARefracter', qui: nomDe(hero) };
 }
 

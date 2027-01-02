@@ -122,7 +122,7 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
   const lanceur = etape?.kind === FOCALISATION_KIND ? actorIn(get(), etape.actorId ?? '') : undefined;
   if (!pc || !etape || !lanceur) return;
   const { canal: _canal, ...meta } = etape.meta ?? {};
-  const choix = canauxOuverts(lanceur, { id: garanti(meta.sort, etape.id, 'Sort focalisé') }).includes(domaine) ? { canal: domaine } : { domaine };
+  const choix = canauxOuverts(lanceur, { id: garanti(meta.sort, etape.id, 'Sort focalisé') }, get().catalogue).includes(domaine) ? { canal: domaine } : { domaine };
   const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, lanceur, get().catalogue), { id: etape.id, rituel: etape.meta?.rituel });
   if (refaite) poserLaCourante(get, set, refaite);
 }

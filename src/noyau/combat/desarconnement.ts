@@ -53,7 +53,7 @@ export function subirEnSelle(get: Get, set: Set, c: Combatant, etat: string, sou
     for (const cause of chute?.causes ?? []) {
       if (cause.subiPar !== subiPar || cause.etat.id !== etat) continue;
       if (cause.montureAuTrait && !hasTraitKey(monture, cause.montureAuTrait.id)) continue;
-      if (cause.saufPartage && hasCondition(autre, etat)) continue;
+      if (cause.saufPartage && hasCondition(autre, etat, cat)) continue;
       if (!cause.test) return desarconner(get, set, cavalier, subiPar, enChutant);
       const test = { ...testDeRegle(FICHE, cause.test, cat), skill: chevaucher(monture, cat) };
       routeTriggeredTest(get, set, cavalier, cavalier, testFlow<Effect>(test, EMPTY_FLOW, op('desarconner')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
@@ -87,7 +87,7 @@ function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatan
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   const lien: Applique = [];
-  dismount(battle, scene, cavalier, lien);
+  dismount(battle, scene, cavalier, lien, cat);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
   if (!monture.dead && (enLAir(battle, monture) || !isOutOfAction(monture, cat))) rentrerDansLOrdre(battle, monture.id, cat);
@@ -128,7 +128,7 @@ export function prendreLaSelle(get: Get, set: Set, sauteur: Combatant, porteur: 
 export function monterSur(get: Get, set: Set, c: Combatant, monture: Combatant): Applique {
   const { battle, catalogue: cat } = get();
   const lien: Applique = [];
-  mountUp(c, monture, lien);
+  mountUp(c, monture, lien, cat);
   if (battle && sansTourPropre(battle.combatants, monture, cat)) sortirDeLOrdre(get, set, battle, new Set([monture.id]));
   bus.emit(EVT.SCENE_DIRTY);
   return lien;
@@ -138,7 +138,7 @@ export function monterSur(get: Get, set: Set, c: Combatant, monture: Combatant):
  *  `monture-sans-cavalier-s-eloigne` */
 function laisserLaMonture(get: Get, set: Set, monture: Combatant): void {
   const { catalogue: cat } = get();
-  if (!regleActive('monture-sans-cavalier-s-eloigne', cat) || isOutOfAction(monture, cat) || hasCondition(monture, COND.aTerre) || hasCondition(monture, COND.empetre)) return;
+  if (!regleActive('monture-sans-cavalier-s-eloigne', cat) || isOutOfAction(monture, cat) || hasCondition(monture, COND.aTerre, cat) || hasCondition(monture, COND.empetre, cat)) return;
   routeTriggeredTest(get, set, monture, monture, testFlow<Effect>(testDeRegle(FICHE, 'remarquer-la-chute', cat), EMPTY_FLOW, op('quitterLaRencontre')), { idNeuf: get().forgerUnId, auteurId: null, source: SOURCE });
 }
 
@@ -165,7 +165,7 @@ export function defaireLesCouples(get: Get, set: Set): boolean {
     if (monture.outOfRencontre && !monture.dead) {
       if (cavalier.outOfRencontre) continue;
       const lien: Applique = [];
-      dismount(battle, scene, cavalier, lien);
+      dismount(battle, scene, cavalier, lien, cat);
       enfilerAuJournal(get, set, lien, cavalier.id);
       bus.emit(EVT.SCENE_DIRTY);
     } else if (isOutOfAction(monture, cat)) desarconner(get, set, cavalier, 'monture');

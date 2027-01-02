@@ -35,11 +35,11 @@ const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 const BELIER: Weapon = { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 'Bélier', label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10, bare: false }, reach: 'Moyenne', qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre' } as never;
 const POSTE = { item: { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 'Bélier', kind: 'melee', damage: { plusBF: true, flat: 10 }, qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre' }, crewIds: ['a1'] } as unknown as ShipPoste;
 
-function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean; monte?: boolean; chef?: boolean }): void {
+function setup(o: { talents?: { id: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean; monte?: boolean; chef?: boolean }): void {
   seedBattleRng(7);
   const defender = combattantDeTest({
     id: 'd1', label: 'Défenseur', camp: o.pnj ? 'ennemis' : 'groupe', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
-    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ id: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, criticalWounds: 0, traumas: [],
   });
   const attacker = combattantDeTest({
@@ -202,7 +202,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 86 l.79)', () 
 
   it('B9 — Renversement : l’Avantage pris ne paie pas les Dégâts du bouclier, la prise les exclut (AA 86 l.93)', () => {
     for (const pnj of [false, true]) {
-      setup({ reserve: 1, pnj, talents: ['porte-bouclier', 'renversement'].map((talentId) => ({ talentId, times: 1 })) });
+      setup({ reserve: 1, pnj, talents: ['porte-bouclier', 'renversement'].map((talentId) => ({ id: talentId, times: 1 })) });
       const [siens, adverses] = pnj ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
       G().battle!.advantagePools![adverses] = 3;
       if (pnj) applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });

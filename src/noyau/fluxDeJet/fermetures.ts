@@ -130,7 +130,7 @@ export function actorInfluenceView(
   const forcerLaReussite = depenseOfferteDe('resilience', 'je-ne-faillirai-pas', cat);
   const reserve = forcerLaReussite?.reserve;
   return {
-    peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
+    peutPactiser: !!entreeOfferteDe('regles', 'sombre-pacte', cat) && !!actor && estUnHeros(actor) && recoitLaCorruption(actor, cat),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor && reserve ? valeurDeLaReserve(actor, reserve) : 0),
     ...(actor && reserve ? { reserveDuForcage: champVarie(actor, reserve) as ReserveDuForcage } : {}),

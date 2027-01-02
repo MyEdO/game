@@ -21,6 +21,7 @@ import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 import { sortesAPoser } from './pieges';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /** Ce qui ferme chaque verbe du cycle du flux `flux` sur le slot `pid` (`null` : ouvert) ; sans `pid`, un flux à
  *  plusieurs jets se juge en fenêtre. */
@@ -42,7 +43,7 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
 
 
 /** Les fermetures des gestes qu'une fenêtre juge elle-même, par l'identité de chacun (`cleDuGeste`). */
-type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;
+type FermeturesPropres = (s: JeuLu) => Partial<Record<string, FermetureDuJet | null>> | null;
 
 /** Ce qui ferme maintenant les gestes qu'une fenêtre juge elle-même, par sa clé, chacun par son identité
  *  (`cleDuGeste`) : « tout résoudre » sur la cascade (`fermetureDeToutResoudre`), qui ne s'offre pas sur sa dernière étape, la Détermination et le soin d'un Round hors de leur offre
@@ -56,7 +57,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   },
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
-    poserLeCombattant: combattantsAPlacer(s).length ? null : 'nonOffert',
+    poserLeCombattant: combattantsAPlacer(s, catalogueDu(s)).length ? null : 'nonOffert',
     poserUnPiege: sortesAPoser(s).length ? null : 'nonOffert',
   }),
 } satisfies Partial<Record<CleDeRegistre, FermeturesPropres>>;

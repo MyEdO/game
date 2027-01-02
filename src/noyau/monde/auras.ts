@@ -54,7 +54,7 @@ const caseDeLObjet = (uid: string, combatants: readonly Combatant[], poses: read
   (combatants.find((c) => c.items?.some((it) => it.uid === uid)) ?? poses.find(({ objet }) => objet.uid === uid))?.pos;
 
 const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeM }: AuraPortee, cat: Catalogue): number =>
-  (rangeM !== undefined ? valeurSansTirage(rangeM, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
+  (rangeM !== undefined ? valeurSansTirage(rangeM, c, cat) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
 /** Un passif d'aura au Niveau `n` de son Talent : son montant multiplié. DPG 21 l.117 */
 const auNiveau = (op: OpPassive, n: number): OpPassive =>
@@ -70,7 +70,7 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
   const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, de: c.id, rangeM: PORTEE_D_UN_ACTEUR(c, aura, cat) });
   const auras = [
     ...traitAuras(c, cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
-    ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
+    ...effectiveTalents(c, cat).flatMap(({ id: talentId, times }) => {
       const aura = entreeDe('talents', talentId, cat)?.aura;
       return aura ? [de({ ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, { category: 'talents', id: talentId })] : [];
     }),

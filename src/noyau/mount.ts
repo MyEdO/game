@@ -180,21 +180,21 @@ export const dmgProxyDuCoup = (combatants: Combatant[] | undefined, attacker: Co
 };
 /** Le corps qui porte `c` parmi `combatants`, dont il partage la case et l'empreinte : sa monture, ou le véhicule sans
  *  ponts où il tient une station (`vehiculeDeBord`), sinon le sien. LDB 14 l.177 ; #7491 */
-export const corpsQuiPorte = (combatants: readonly Combatant[], c: Combatant): Combatant =>
-  (c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined) ?? vehiculeDeBord(combatants, c) ?? c;
+export const corpsQuiPorte = (combatants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant =>
+  (c.mountId ? combatants.find((x) => x.id === c.mountId) : undefined) ?? vehiculeDeBord(combatants, c, cat) ?? c;
 
 /** Le corps qu'un recul, une traction ou une poussée de `c` déplace : celui qui le porte (`corpsQuiPorte`) ; aucun quand
  *  la scène tient ce corps (`porteParLaScene`). LDB 14 l.177 ; #7491 */
-export function corpsQuiRecule(combatants: readonly Combatant[], c: Combatant): Combatant | undefined {
-  const corps = corpsQuiPorte(combatants, c);
-  return corps !== c && porteParLaScene(corps) ? undefined : corps;
+export function corpsQuiRecule(combatants: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const corps = corpsQuiPorte(combatants, c, cat);
+  return corps !== c && porteParLaScene(corps, cat) ? undefined : corps;
 }
 
 /** Géométrie de COMBAT d'un combattant, à partir d'une liste brute de combattants (utilisable hors
  *  `BattleState` complet, ex. `firedWeapon`). */
-export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combatant => {
-  const corps = corpsQuiPorte(combatants, c);
-  return corps !== c ? corps : meleeWarMachineHullOf(c, combatants) ?? c;
+export const combatGeomOfList = (combatants: Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant => {
+  const corps = corpsQuiPorte(combatants, c, cat);
+  return corps !== c ? corps : meleeWarMachineHullOf(c, combatants, cat) ?? c;
 };
 
 /** Géométrie de COMBAT d'un combattant : le corps qui le porte (`corpsQuiPorte`), la COQUE de la pièce de mêlée qu'il sert s'il est chef d'un engin de siège de mêlée servi
@@ -203,7 +203,7 @@ export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combata
  *  (l'arme employée par l'attaquant est hors-sujet pour la géométrie de SA cible) et aux usages hors attaque
  *  (mouvement, Peur, distance de combat générique). Côté ATTAQUANT d'une attaque → `attackGeomOf`
  *  (PAR-arme, #BUG-A) : une arme personnelle ne doit JAMAIS hériter de l'allonge de la coque servie. */
-export const combatGeomOf = (battle: BattleState, c: Combatant): Combatant => combatGeomOfList(battle.combatants, c);
+export const combatGeomOf = (battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant => combatGeomOfList(battle.combatants, c, cat);
 
 /** Géométrie D'ATTAQUE d'un combattant pour UNE arme donnée (#BUG-A, suite #210) : le corps qui le porte
  *  (`corpsQuiPorte`), quelle que soit l'arme tenue, la COQUE de la pièce de mêlée servie
@@ -211,17 +211,17 @@ export const combatGeomOf = (battle: BattleState, c: Combatant): Combatant => co
  *  bénéficie JAMAIS de l'allonge de l'engin qu'il sert, et réciproquement. SOURCE UNIQUE pour un site
  *  d'ATTAQUE (aperçu/plan/résolution/tir/choix d'arme) : `combatGeomOf` (par-acteur) reste réservé au
  *  DÉFENSEUR/cible et aux usages hors attaque. */
-export const attackGeomOfList = (combatants: Combatant[], c: Combatant, weapon: Weapon | null | undefined): Combatant => {
-  const corps = corpsQuiPorte(combatants, c);
+export const attackGeomOfList = (combatants: Combatant[], c: Combatant, weapon: Weapon | null | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant => {
+  const corps = corpsQuiPorte(combatants, c, cat);
   if (corps !== c) return corps;
   if (weapon?.uid && weapon.uid === c.mannedPoste?.item.uid) {
-    const hull = meleeWarMachineHullOf(c, combatants);
+    const hull = meleeWarMachineHullOf(c, combatants, cat);
     if (hull) return hull;
   }
   return c;
 };
-export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon | null | undefined): Combatant =>
-  attackGeomOfList(battle.combatants, c, weapon);
+export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon | null | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant =>
+  attackGeomOfList(battle.combatants, c, weapon, cat);
 
 /** Arme de MÊLÉE de `attacker` la plus UTILE contre `target` — chaque candidate évaluée avec SA PROPRE
  *  géométrie (`attackGeomOfList`, #BUG-A) et parmi celles À PORTÉE, celle qui peut effectivement BLESSER
@@ -230,12 +230,12 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
  *  future immunité d'arme/cible. Repli sur la 1ʳᵉ candidate à portée (même immunisée) si aucune n'est utile
  *  — mieux vaut un choix cohérent qu'aucun. `undefined` si aucune arme de mêlée n'atteint la cible. */
 export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  const tGeom = combatGeomOfList(combatants, target);
-  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
+  const tGeom = combatGeomOfList(combatants, target, cat);
+  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w, cat), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
   return inRange.find((w) => !structureImmune(w, target, cat)) ?? inRange[0];
 }
-export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
-  return meleeWeaponInRangeList(scene, battle.combatants, attacker, target);
+export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  return meleeWeaponInRangeList(scene, battle.combatants, attacker, target, undefined, cat);
 }
 
 /** Armes PERSONNELLES d'un combattant — HORS l'arme dérivée du poste qu'il sert (`mannedPoste`), si un
@@ -268,7 +268,7 @@ export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };
  *  Un `weaponUid` fourni et INTROUVABLE n'est jamais un choix par défaut : c'est un appelant qui
  *  désigne une arme que le combattant ne TIENT pas. Le fait se crie (DEV) au lieu de se traduire en
  *  arme différente — la re-dérivation d'un jet déjà résolu en dépendait. */
-export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[] | undefined, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
+export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[] | undefined, attacker: Combatant, target: Combatant, weaponUid?: string, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const chosen = weaponUid ? attacker.weapons.find((w) => w.uid === weaponUid) : undefined;
   if (chosen) return chosen;
   if (weaponUid) {
@@ -283,12 +283,12 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
     }
   }
   const personal = personalWeaponsOf(attacker);
-  const parDefaut = (auContact: boolean) => (auContact ? undefined : personal.find((w) => w.type === 'distance' && weaponLoaded(attacker, w))) ?? assertAttackWeapon(personal, auContact);
-  if (!combatants) return parDefaut(distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
-  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => { const { uid } = armeTenueDe(w, personal); return !uid || !armeTientUnPion(combatants, uid); })) ?? parDefaut(false);
+  const parDefaut = (auContact: boolean) => (auContact ? undefined : personal.find((w) => w.type === 'distance' && weaponLoaded(attacker, w))) ?? assertAttackWeapon(personal, auContact, cat);
+  if (!combatants) return parDefaut(distanceDeContact(scene, attacker, target, cat) <= meleeReachTiles(personal, echelleDe(scene)));
+  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => { const { uid } = armeTenueDe(w, personal); return !uid || !armeTientUnPion(combatants, uid); }), cat) ?? parDefaut(false);
 }
-export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
-  return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid);
+export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid, cat);
 }
 
 /** Cavalier émérite (AA 86 l.25) : Taille EFFECTIVE de `self` face à la Peur/Terreur causée par la TAILLE
@@ -296,8 +296,8 @@ export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attac
  *  fois monté »). `undefined` (→ l'appelant retombe sur la Taille de `self`) s'il n'a pas le Talent ou n'est pas
  *  monté. Passé à `fearSourceFor(self, foe, ⇐)` : seul le versant Taille est concerné, jamais un
  *  `causesPeur`/`causesTerreur` de statbloc (un démon fait toujours peur, RAW). */
-export function riderFearSize(battle: BattleState, self: Combatant): SizeCategory | undefined {
-  if (!fearSizeAsMount(self)) return undefined;
+export function riderFearSize(battle: BattleState, self: Combatant, cat: Catalogue = catalogueDuProcessus()): SizeCategory | undefined {
+  if (!fearSizeAsMount(self, cat)) return undefined;
   const monture = mountOf(battle, self);
   return monture && tailleCourante(monture);
 }
@@ -347,9 +347,9 @@ export function desengagerLeCouple(battle: Pick<BattleState, 'combatants'>, c: C
 }
 
 /** Distance de Chebyshev entre une case et l'empreinte d'un combattant (0 = sur l'empreinte). */
-function tileToFootprint(c: Combatant, x: number, y: number): number {
+function tileToFootprint(c: Combatant, x: number, y: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (!c.pos) return Infinity;
-  const n = footprintN(c);
+  const n = footprintN(c, cat);
   const dx = x < c.pos.x ? c.pos.x - x : x > c.pos.x + n - 1 ? x - (c.pos.x + n - 1) : 0;
   const dy = y < c.pos.y ? c.pos.y - y : y > c.pos.y + n - 1 ? y - (c.pos.y + n - 1) : 0;
   return Math.max(dx, dy);
@@ -357,11 +357,11 @@ function tileToFootprint(c: Combatant, x: number, y: number): number {
 
 /** `rider` (à pied, libre) peut-il enfourcher `mount` ? Monture vivante, SANS cavalier, qui l'accepte (`accepteUnCavalier`),
  *  au contact (`auContact`, arête, plafond et hauteur compris) ou sur son empreinte, et `rider` n'est pas déjà monté. */
-export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant): boolean {
+export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (rider.id === mount.id || rider.mountId || mount.riderId) return false;
-  if (isOutOfAction(rider) || isOutOfAction(mount) || !rider.pos || !mount.pos) return false;
-  if (!accepteUnCavalier(mount, rider)) return false;
-  return auContact(scene, rider, mount);
+  if (isOutOfAction(rider, cat) || isOutOfAction(mount, cat) || !rider.pos || !mount.pos) return false;
+  if (!accepteUnCavalier(mount, rider, cat)) return false;
+  return auContact(scene, rider, mount, cat);
 }
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position), hors de
@@ -376,27 +376,27 @@ export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Ca
 }
 
 /** AA 70 l.46 ; #4135. */
-export function harnacher(rider: Combatant, mount: Combatant): void {
+export function harnacher(rider: Combatant, mount: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const bardes = (rider.items ?? []).filter((it) => itemCapability(it, 'armureDeMonture'));
   if (!bardes.length) return;
   poserLInventaire(rider, (rider.items ?? []).filter((it) => !bardes.includes(it)));
   const items = [...mount.items ?? []];
-  for (const it of bardes) items.push({ ...it, equipped: !equipConflicts({ items }, it).length });
+  for (const it of bardes) items.push({ ...it, equipped: !equipConflicts({ items }, it, cat).length });
   poserLInventaire(mount, items);
-  recomputeLoadout(rider);
-  recomputeLoadout(mount);
+  recomputeLoadout(rider, cat);
+  recomputeLoadout(mount, cat);
 }
 
 /** Case libre la plus proche pour reposer À PIED (1×1) un cavalier ou un occupant autour du corps qui le portait, sur l'ÉTAGE
  *  de ce corps (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
  *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas, d'abord là où aucune falaise ne l'en sépare (`gradeBetween`). Au déplacement libre, `placesEnCercles`. */
-export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
+export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant, cat: Catalogue = catalogueDuProcessus()): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
-  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, rider.altitude, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, rider.altitude, (c) => c.id !== rider.id, cat), cat)[0];
   const z = p.z ?? 0;
-  const n = footprintN(mount);
-  const tenues = casesTenues(battle.combatants, rider.altitude, (c) => c.id !== rider.id && c.id !== mount.id);
+  const n = footprintN(mount, cat);
+  const tenues = casesTenues(battle.combatants, rider.altitude, (c) => c.id !== rider.id && c.id !== mount.id, cat);
   const pied = heightAt(scene, p.x, p.y, z);
   /** Au-delà de toute distance de la fenêtre balayée. */
   const FALAISE = 100;
@@ -404,8 +404,8 @@ export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combat
   let bestD = Infinity;
   for (let y = p.y - 3; y <= p.y + n + 2; y++)
     for (let x = p.x - 3; x <= p.x + n + 2; x++) {
-      if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || tenues.has(tileKey(x, y, z))) continue;
-      const ecart = tileToFootprint(mount, x, y);
+      if (occupiesTile(p, footprintN(mount, cat), x, y) || !isWalkable(scene, x, y, z, undefined, cat) || tenues.has(tileKey(x, y, z))) continue;
+      const ecart = tileToFootprint(mount, x, y, cat);
       const d = ecart > 0 && gradeBetween(pied, heightAt(scene, x, y, z)) === 'cliff' ? FALAISE + ecart : ecart;
       if (d > 0 && d < bestD) { bestD = d; best = { x, y, ...(z ? { z } : {}) }; }
     }
@@ -414,17 +414,17 @@ export function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combat
 
 /** Le cavalier descend : on défait l'appairage et il prend la case libre la plus proche (à pied), au sol quand la monture
  *  vole ; le lien défait, émis dans `a`. */
-export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a: Applique): boolean {
+export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const mount = mountOf(battle, rider);
   const partage = partenaireDElan(rider);
   rider.mountId = undefined;
   if (mount) {
     mount.riderId = undefined;
     if (enLAir(battle, mount)) delete rider.altitude;
-    if (battle.advantagePools && groupAdvantage()) mirrorPools(battle.advantagePools, battle.combatants);
+    if (battle.advantagePools && groupAdvantage(cat)) mirrorPools(battle.advantagePools, battle.combatants);
     else if (partage) quitterLaReserve(mount);
-    const free = nearestFreeFoot(battle, scene, mount, rider);
-    if (free) placeCombatant(rider, scene, free, undefined, battle);
+    const free = nearestFreeFoot(battle, scene, mount, rider, cat);
+    if (free) placeCombatant(rider, scene, free, cat, battle);
     a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: -1 }));
   }
   return true;
@@ -729,7 +729,7 @@ export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle
   const monture = mountOf(battle, tireur);
   const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
   const cap = monture && capEnCombat(etat, monture.id);
-  const de = monture && corpsDe(monture), a = corpsDe(corpsQuiPorte(battle.combatants, cible));
+  const de = monture && corpsDe(monture), a = corpsDe(corpsQuiPorte(battle.combatants, cible, cat));
   if (!cotes || !cap || !de || !a || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
   const vers = directionDesCorps(etat.scene, de, a, cat);
   return cotes.every((c) => isFlankOrRear(c === 'avant' ? cap : rotateDir8(cap, arme.hand === 'secondaire' ? -2 : 2), vers));
@@ -765,15 +765,15 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
 }
 
 /** La monture `p`, une possession en jeu ou aucune, est à `rider` et l'accepte (`accepteUnCavalier`). AA 70 l.21 ; #4804 */
-const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
-  p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
+const accepteSonMaitre = (p: Possession | undefined, rider: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p, cat), rider, cat));
 
 /** Le Test que `c` passe pour sauter sur `corps`, véhicule ou monture (règle `sauter-en-marche`) : aucun à l'arrêt ; à la même
  *  allure quand le corps qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 047 l.19-21 */
 export function sautVers(combatants: readonly Combatant[], c: Combatant, corps: Combatant, cat: Catalogue): TestDe<'sauter-en-marche'> | undefined {
   if (!seDeplace(corps)) return undefined;
   const bande = (v: Combatant) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v.conduite?.allure ?? 0)).length;
-  return bande(corpsQuiPorte(combatants, c)) === bande(corps) ? 'meme-allure' : 'allure-differente';
+  return bande(corpsQuiPorte(combatants, c, cat)) === bande(corps) ? 'meme-allure' : 'allure-differente';
 }
 
 /** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 043 l.47, EDOC 047 l.21 */
@@ -785,13 +785,13 @@ export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant
 }
 
 /** `m` se laisse monter : une monture (`mountable`), ou qu'un effet rend telle par un Trait octroyé de capacité `monture`. HEPG 46 l.99 */
-const seMonte = (m: Combatant): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability({ traits: [e.grantedTrait] }, 'monture'));
+const seMonte = (m: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability({ traits: [e.grantedTrait] }, 'monture', cat));
 
 /** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
  *  libre et de son camp, ou montée par quiconque. EDOC 047 l.19 */
 const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: Combatant, cat: Catalogue): boolean =>
   seDeplace(m) && !isVehicle(m) && m.id !== c.mountId && !c.riderId && !isOutOfAction(c, cat) && !isOutOfAction(m, cat) && !!c.pos && !!m.pos
-  && (!!m.riderId || (seMonte(m) && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);
+  && (!!m.riderId || (seMonte(m, cat) && campOf(m) === campOf(c))) && accepteUnCavalier(m, c, cat) && auContact(scene, corpsQuiPorte(battle.combatants, c, cat), m, cat);
 
 /** Montures que `rider` peut enfourcher, de la plus proche à la plus lointaine : les LIBRES, à pied, et celles en marche qu'il
  *  peut rejoindre d'un saut (`peutYSauter`) ; les libres :
@@ -799,17 +799,17 @@ const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: 
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
  *  SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de CHAQUE monture en naît, et le dispatcher y retrouve
  *  celle qu'on a désignée. */
-export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
-  const cat = catalogueDuProcessus(), aBord = !!vehiculeDeBord(battle.combatants, rider);
-  const libre = (m: Combatant) => !aBord && seMonte(m) && campOf(m) === campOf(rider) && canMount(scene, rider, m);
+export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const aBord = !!vehiculeDeBord(battle.combatants, rider, cat);
+  const libre = (m: Combatant) => !aBord && seMonte(m, cat) && campOf(m) === campOf(rider) && canMount(scene, rider, m, cat);
   return battle.combatants
-    .filter((m) => (libre(m) || peutYSauter(battle, scene, rider, m, cat)) && (!!m.riderId || accepteSonMaitre(possessionEnJeu(s, m.id), rider)))
+    .filter((m) => (libre(m) || peutYSauter(battle, scene, rider, m, cat)) && (!!m.riderId || accepteSonMaitre(possessionEnJeu(s, m.id), rider, cat)))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }
 
 /** La PLUS PROCHE des montures enfourchables sans Test (`mountablesNear`, à l'arrêt). */
-export function mountableNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant | undefined {
-  return mountablesNear(s, battle, scene, rider).find((m) => !seDeplace(m));
+export function mountableNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  return mountablesNear(s, battle, scene, rider, cat).find((m) => !seDeplace(m));
 }

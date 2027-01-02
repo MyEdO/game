@@ -120,7 +120,7 @@ describe('un seul écran de progression', () => {
   it('ferme le Talent Métal si l’Alchimiste humain possède déjà le Domaine du Feu. LDB 46 l.180', () => {
     const { e, h } = salle4e('alchimiste', 2, 900);
     h.c.careerLevel = 2;
-    h.c.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    h.c.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
     const offres = J.offresDeCarriere(e, h).talents;
     const i = offres.findIndex((t) => t.ref.id === 'magie-des-arcanes' && t.ref.spec === 'metal');
     const talent = offres[i];

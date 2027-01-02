@@ -37,7 +37,7 @@ const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const tireur = (id: string, camp: Combatant['camp'], y: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, camp, label: id, pos: { x: camp === 'groupe' ? 1 : 7, y }, wounds: blessuresDeBase(90), ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }),
-  characteristics: { 'capacite-de-tir': 60, endurance: 40, agilite: 30, initiative: 30 }, weapons: [pistolet()], talents: [{ talentId: TALENT, times: 1 }], ...over,
+  characteristics: { 'capacite-de-tir': 60, endurance: 40, agilite: 30, initiative: 30 }, weapons: [pistolet()], talents: [{ id: TALENT, times: 1 }], ...over,
 });
 
 /** La pause du début du Round 2 des `combatants`, dans leur ordre d'Initiative. */

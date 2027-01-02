@@ -165,16 +165,16 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
 }
 
 /** Ce que la faction du groupe décide seule de la condition `cond` sous `ctx`, tout le reste pouvant changer ; `undefined` : elle n'en décide pas. */
-function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undefined {
-  if (cond.kind === 'factionDuGroupe') return evalCondition(cond, ctx);
-  if (cond.kind === 'not') { const v = verdictDeLaFaction(cond.of, ctx); return v === undefined ? undefined : !v; }
+function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean | undefined {
+  if (cond.kind === 'factionDuGroupe') return evalCondition(cond, ctx, cat);
+  if (cond.kind === 'not') { const v = verdictDeLaFaction(cond.of, ctx, cat); return v === undefined ? undefined : !v; }
   if (cond.kind !== 'all' && cond.kind !== 'any') return undefined;
-  const verdicts = cond.of.map((c) => verdictDeLaFaction(c, ctx)), decisif = cond.kind === 'any';
+  const verdicts = cond.of.map((c) => verdictDeLaFaction(c, ctx, cat)), decisif = cond.kind === 'any';
   return verdicts.includes(decisif) ? decisif : verdicts.includes(undefined) ? undefined : !decisif;
 }
 
 /** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
-export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
+export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean => when !== undefined && verdictDeLaFaction(when, ctx, cat) === false;
 
 /** La condition `cond` demande-t-elle une faction au groupe ? Une faction qu'elle écarte n'en demande aucune. */
 const demandeUneFaction = (cond: Condition): boolean =>
@@ -738,7 +738,7 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'sequence': pile.unshift(...noeud.etapes); continue;
       case 'effet': pas = hote.feuille(noeud, reste); break;
       case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
-      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(avecLeContexteDEtat(noeud), reste); break;
+      case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(avecLeContexteDEtat(noeud, cat), reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
       case 'repartition': pas = hote.avantDecision?.(noeud, reste) ?? hote.repartition(noeud, reste); break;
       case 'pourChaque':

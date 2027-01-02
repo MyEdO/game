@@ -203,7 +203,7 @@ describe('le canal d’un effet, au choix (EDOC 104 l.25)', () => {
 describe('les chiffres d’un lieu (EDOC 101 l.13)', () => {
   it('un 9 dans le lieu : une Mineure et le Talent d’un Round, quel que soit le Vent', () => {
     expect(incanter(29, SORT_C.id, mage(), { lieu: DE.phenomene }).tirages).toEqual([['mineure', null]]);
-    expect(g().party[0].activeEffects).toEqual([expect.objectContaining({ grantedTalent: { talentId: 'empreint-de-magie' }, duration: { scale: 'rounds', left: 1 } })]);
+    expect(g().party[0].activeEffects).toEqual([expect.objectContaining({ grantedTalent: { id: 'empreint-de-magie' }, duration: { scale: 'rounds', left: 1 } })]);
     expect(incanter(29, SORT_C.id).tirages).toEqual([]);
   });
 });
@@ -213,7 +213,7 @@ describe('au cœur 5e (TOS 27 l.11-13)', () => {
   const corruption = () => g().party[0].corruption ?? 0;
 
   it('28 : une Majeure et 1 Point de Corruption, même avec Diction instinctive', () => {
-    for (const talents of [[], [{ talentId: 'diction-instinctive', times: 1 }]]) {
+    for (const talents of [[], [{ id: 'diction-instinctive', times: 1 }]]) {
       expect(incanter(28, SORT_A.id, mage({ talents })).tirages).toEqual([['majeure', null]]);
       expect(corruption()).toBe(1);
     }
@@ -223,7 +223,7 @@ describe('au cœur 5e (TOS 27 l.11-13)', () => {
     expect(incanter(99, SORT_A.id).tirages).toEqual([['majeure', null]]);
     const faible = (talents: Combatant['talents']) => mage({ talents, characteristics: { 'force-mentale': 10, intelligence: 20 } as never });
     expect(incanter(88, SORT_A.id, faible([])).tirages).toEqual([['majeure', null], ['majeure', null]]);
-    expect(incanter(88, SORT_A.id, faible([{ talentId: 'diction-instinctive', times: 1 }])).tirages).toEqual([['mineure', null], ['majeure', null]]);
+    expect(incanter(88, SORT_A.id, faible([{ id: 'diction-instinctive', times: 1 }])).tirages).toEqual([['mineure', null], ['majeure', null]]);
   });
 
   it('un Sort du Domaine B ne le court qu’à la Focalisation', () => {

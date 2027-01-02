@@ -1,12 +1,11 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, plancherPresent } from './monde/scene';
 import { surfaceDAtterrissage, escaladeDuPas, metresDEscalade, type Atterrissage } from './monde/escalade';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import { flancRelie, type Pt } from './monde/path';
 import type { ChuteVolontaire } from './pendings/incantation';
-import { rule } from '../engine/policy';
 import { climbMovementCost } from '../engine/movement';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
@@ -150,9 +149,10 @@ export function mouvementDeLaChute(
   p: { metres: number; suspendu?: number; allege?: number },
   suspendre: boolean,
   echelle: Echelle,
+  cat: Catalogue,
 ): number {
   const allege = p.allege !== undefined ? mouvementDeLAllege(p.allege, echelle) : 0;
-  const descente = suspendre && p.suspendu !== undefined && rule('fenetre-suspension') === 'descente-facile'
+  const descente = suspendre && p.suspendu !== undefined && regle('fenetre-suspension', cat) === 'descente-facile'
     ? climbMovementCost(p.metres - p.suspendu, echelle)
     : 0;
   return 1 + allege + descente;

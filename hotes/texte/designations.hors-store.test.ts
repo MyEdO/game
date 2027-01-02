@@ -27,31 +27,31 @@ function passeLeControle(t: ReturnType<typeof Table>, geste: GesteDeLAgent): voi
 }
 
 describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
-  it('ce que le clic désigne, en combat un combattant : `cliquerLaCase`', { timeout: 120_000 }, () => {
+  it('ce que le clic désigne, en combat un combattant : `cliquerLaCase`', () => {
     const t = partie('dome', verbe('fenetreValider', 'debutDuRound'));
     const valides = refuseLId(t, verbe('cliquerLaCase', { x: 7, y: 5 }, 'nobody'), /entite : "nobody" n’est pas un id de combattant ou d’entité de scène \(valides : .*enemy-enc-dome-1/);
     passeLeControle(t, verbe('cliquerLaCase', { x: 7, y: 5 }, valides.find((id) => id.startsWith('enemy'))!));
   });
-  it('membre : `creerLaPanoplie`', { timeout: 120_000 }, () => {
+  it('membre : `creerLaPanoplie`', () => {
     const t = partie('revisit');
     const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /membreId : "nobody" n’est pas un id de membre \(valides : /);
     const r = t.jouer(verbe('creerLaPanoplie', heros));
     expect(r.erreur, r.texte).toBeNull();
   });
-  it('point d’intérêt du lieu : le choix `ecranDuLieu.entrer`, aucun hors d’un lieu', { timeout: 120_000 }, () => {
+  it('point d’intérêt du lieu : le choix `ecranDuLieu.entrer`, aucun hors d’un lieu', () => {
     refuseLId(partie('revisit'), verbe('fenetreChoisir', 'ecranDuLieu', 'entrer', 'test-revisit-couloir'), /valeur : "test-revisit-couloir" n’est pas un id de point d’intérêt du lieu \(valides : aucun ici\)/);
   });
-  it('entité de scène : `cliquerLaCase`', { timeout: 120_000 }, () => {
+  it('entité de scène : `cliquerLaCase`', () => {
     const t = partie('revisit');
     const [entite] = refuseLId(t, verbe('cliquerLaCase', { x: 0, y: 0 }, 'nobody'), /entite : "nobody" n’est pas un id de combattant ou d’entité de scène \(valides : /);
     passeLeControle(t, verbe('cliquerLaCase', { x: 0, y: 0 }, entite));
   });
-  it('porte : `actionnerLaPorte`', { timeout: 120_000 }, () => {
+  it('porte : `actionnerLaPorte`', () => {
     const t = partie('fenetre-ecuries');
     const [porte] = refuseLId(t, verbe('actionnerLaPorte', 'nobody'), /porte : "nobody" n’est pas un id de porte \(valides : /);
     passeLeControle(t, verbe('actionnerLaPorte', porte));
   });
-  it('indice : `epinglerLIndice`, et chaque indice affiché de `marquerLesIndices`', { timeout: 120_000 }, () => {
+  it('indice : `epinglerLIndice`, et chaque indice affiché de `marquerLesIndices`', () => {
     const t = partie('enquete-carnet', ENTRER);
     refuseLId(t, verbe('epinglerLIndice', 'ind-rumeur-forgeron', true), /indiceId : "ind-rumeur-forgeron" n’est pas un id d’indice \(valides : aucun ici\)/);
     expect(t.jouer(verbe('cliquerLaCase', { x: 7, y: 6 })).erreur).toBeNull();
@@ -59,32 +59,32 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
     refuseLId(t, verbe('marquerLesIndices', [{ id: 'nobody', étapes: 1, statut: 'refute', stadeCourant: 's1' }]), /affiches\[0\]\.id : "nobody" n’est pas un id d’indice/);
     passeLeControle(t, verbe('epinglerLIndice', indice, true));
   });
-  it('pré-tiré : `recruterLeHeros`, le noyau bâtit le héros de la donnée', { timeout: 120_000 }, () => {
+  it('pré-tiré : `recruterLeHeros`, le noyau bâtit le héros de la donnée', () => {
     const t = partie('revisit');
     const [pretire] = refuseLId(t, verbe('recruterLeHeros', { pretire: 'nobody' }), /heros\.pretire : "nobody" n’est pas un id de pré-tiré \(valides : /);
     passeLeControle(t, verbe('recruterLeHeros', { pretire }));
   });
-  it('objet : `equiperLObjet`, son porteur lu dans l’état', { timeout: 120_000 }, () => {
+  it('objet : `equiperLObjet`, son porteur lu dans l’état', () => {
     const t = partie('revisit');
     const [objet] = refuseLId(t, verbe('equiperLObjet', 'nobody', true), /uid : "nobody" n’est pas un id d’objet \(valides : /);
     passeLeControle(t, verbe('equiperLObjet', objet, true));
   });
-  it('possession : `renommerLaPossession`, aucune ici', { timeout: 120_000 }, () => {
+  it('possession : `renommerLaPossession`, aucune ici', () => {
     refuseLId(partie('revisit'), verbe('renommerLaPossession', 'nobody', 'x'), /possessionUid : "nobody" n’est pas un id de possession \(valides : aucun ici\)/);
   });
-  it('un id du catalogue : `menerLActionDeBataille`, un id que l’état du lieu ouvre : `ouvrirLaBoutique`, `ouvrirLeRepos`', { timeout: 120_000 }, () => {
+  it('un id du catalogue : `menerLActionDeBataille`, un id que l’état du lieu ouvre : `ouvrirLaBoutique`, `ouvrirLeRepos`', () => {
     const t = partie('revisit');
     const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /membreId : "nobody" n’est pas un id de membre \(valides : /);
     refuseLId(t, verbe('menerLActionDeBataille', heros, 'nulle'), /activityId : "nulle" n’est pas un id d’Activité \(valides : plein-air, /);
     refuseLId(t, verbe('ouvrirLaBoutique', 'forgeron'), /echoppeId : "forgeron" n’est pas un id d’échoppe du lieu \(valides : aucun ici\)/);
     refuseLId(t, verbe('ouvrirLeRepos', 'auberge'), /hebergementId : "auberge" n’est pas un id d’hébergement du lieu \(valides : aucun ici\)/);
   });
-  it('une rangée de jet : la séquence d’entrée en scène, `jetLancer`', { timeout: 120_000 }, () => {
+  it('une rangée de jet : la séquence d’entrée en scène, `jetLancer`', () => {
     const t = partie('revisit');
     const [rangee] = refuseLId(t, verbe('jetLancer', 'cascade', 'nobody'), /pid : "nobody" n’est pas un id de rangée \(valides : cons-entreeEnScene-0, /);
     passeLeControle(t, verbe('jetLancer', 'cascade', rangee));
   });
-  it('un id facultatif : `ouvrirLeMedecin`, le patient', { timeout: 120_000 }, () => {
+  it('un id facultatif : `ouvrirLeMedecin`, le patient', () => {
     const t = partie('revisit');
     refuseLId(t, verbe('ouvrirLeMedecin', 'nobody'), /patientId : "nobody" n’est pas un id de patient/);
   });
@@ -95,10 +95,10 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
 });
 
 describe('le verbe d’une offre désigne ce que sa case lit', () => {
-  it('un id d’attaque que l’état ne désigne pas se refuse, en nommant les ids valides', { timeout: 120_000 }, () => {
+  it('un id d’attaque que l’état ne désigne pas se refuse, en nommant les ids valides', () => {
     refuseLId(partie('dome', verbe('fenetreValider', 'debutDuRound')), verbe('armerLAttaque', 'nobody'), /armerLAttaque : attaqueId : "nobody" n’est pas un id d’attaque \(valides : .*arme/);
   });
-  it('l’id que le refus nomme passe le contrôle', { timeout: 120_000 }, () => {
+  it('l’id que le refus nomme passe le contrôle', () => {
     passeLeControle(partie('dome', verbe('fenetreValider', 'debutDuRound')), verbe('armerLAttaque', 'arme'));
   });
 });

@@ -48,7 +48,7 @@ import { estDuBord } from './registresDuBord';
 import { collecteDeLaFiche } from '../engine/fichesFigees';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
-export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
+export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'> & { vueSpectateur?: true };
 
 /** Ce qui dit les présents d'une scène : la vue du groupe, les fiches de ses PNJ et l'accueil qu'elle fait. */
 type EtatDesPresents = EntreesDeLaConnaissance & Parameters<typeof pnjDeSceneHorsRencontre>[0] & Parameters<typeof accueilDuGroupe>[0];
@@ -68,6 +68,7 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
   if (!scene) return RIEN_N_EST_CONNU;
+  if (etat.vueSpectateur) return () => 'visible';
   const vu = computeStateVisible(etat);
   if (scene.deplacement === 'libre') return (cle) => (vu.has(cle) ? 'visible' : 'explored');
   const explorees = etat.explored[scene.id];
@@ -92,7 +93,7 @@ export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissanc
 
 /** Le groupe voit-il sur `etat` un corps à la case `c` (`x`, `y`, sa couche `z`, 0 sans elle), à son altitude (0 : au sol). LDB 85 l.437 */
 export function caseEnVue(etat: EntreesDeLaConnaissance, c: PoseDeZone['centre']): boolean {
-  return computeStateVisible(etat, c.altitude).has(spaceCellKey(c.x, c.y, c.z ?? 0));
+  return etat.vueSpectateur === true || computeStateVisible(etat, c.altitude).has(spaceCellKey(c.x, c.y, c.z ?? 0));
 }
 
 /** Le corps de `c` parmi les combattants de `etat`, ancré en `ancre`, est-il sur une case vue : les faces de l'arête
@@ -103,7 +104,7 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
     const z = c.structureEdge?.z ?? 0;
     return structureFaceCells(c).some((f) => caseEnVue(etat, { x: f.x, y: f.y, z }));
   }
-  const corps = combatGeomOfList(etat.battle?.combatants ?? [], c);
+  const corps = combatGeomOfList(etat.battle?.combatants ?? [], c, catalogueDu(etat));
   const pos = ancre ?? corps.pos;
   return !!pos && pointsDuCorps(etat.scene, corps, pos, etat.catalogue ?? catalogueDuProcessus()).some((p) => caseEnVue(etat, { ...p, altitude: c.altitude }));
 }
@@ -130,10 +131,10 @@ export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): For
 }
 
 /** `c` est-il en vue du groupe où qu'il soit : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
- *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
+ *  rencontre du tour), et un navire posé par ses ponts, qui est
  *  le plateau (`coquesEnVue`) ; sinon qui est du camp du groupe (`duCampDuGroupe`). */
 export const toujoursEnVue = (etat: EntreesDeLaConnaissance, c: Combatant): boolean =>
-  etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
+  etat.vueSpectateur === true || etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
 
 /** `c` est-il en vue du groupe : il l'est où qu'il soit (`toujoursEnVue`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
@@ -156,7 +157,7 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
   if (scene?.deplacement === 'libre') return (c) => abordsDeLaPart(c, RAYON_DE_L_OEIL_M).some((p) => caseEnVue(etat, { ...p, altitude: c.altitude }));
   const cat = etat.catalogue ?? catalogueDuProcessus();
   const bordVu = (t: PartDeZone) => !!scene && discTiles(t, 1, t.z).some((v) => caseEnVue(etat, { ...v, altitude: t.altitude }) && !wallOnSight(scene, v, t, t.z ?? 0, undefined, cat));
-  const montrees = new Set(zonesEnJeu(etat).map((z) => losBlockingTiles([z], null)).filter((parts) => parts.some(bordVu)).flatMap((parts) => parts.map((t) => `${t.x},${t.y},${t.altitude ?? 0}`)));
+  const montrees = new Set(zonesEnJeu(etat, cat).map((z) => losBlockingTiles([z], null)).filter((parts) => parts.some(bordVu)).flatMap((parts) => parts.map((t) => `${t.x},${t.y},${t.altitude ?? 0}`)));
   return (c) => caseEnVue(etat, c) || montrees.has(`${c.x},${c.y},${c.altitude ?? 0}`);
 }
 

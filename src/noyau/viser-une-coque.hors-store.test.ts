@@ -75,7 +75,7 @@ const critiquesDits = () => critiquesDeNavireDe(entrees());
 
 /** Le chasseur de scénario, sa fronde en main. */
 function frondeur(idNeuf: FabriqueDId): Combatant {
-  const [h] = groupeDeScenario(idNeuf, 'chasseur');
+  const [h] = groupeDeScenario(idNeuf, ['chasseur']);
   const { uid } = h.items!.find((i) => i.trappingId === 'fronde')!;
   h.loadouts = [{ id: 'fronde', main: uid }];
   h.activeLoadoutId = 'fronde';
@@ -93,7 +93,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
     { id: 'enc', enemies: [{ vehicule: { id: vehicule }, pos: { x: 8, y: 6 }, label: 'Coque', equipage: personnagesDeScene(...OCCUPANTS) }, brigand(2), brigand(11)] as never },
   ]);
   const ouverture = creerPartie(etatInitialDuJeu(), entreesDuJeu);
-  ouverture.lancer({ party: role === SOLDAT ? groupeDeScenario(idsDeTest, SOLDAT) : [frondeur(idsDeTest)], scene, projet: null, combatDirect: 'enc' });
+  ouverture.lancer({ party: role === SOLDAT ? groupeDeScenario(idsDeTest, [SOLDAT]) : [frondeur(idsDeTest)], scene, projet: null, combatDirect: 'enc' });
   draineCascade(ouverture.etat);
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();

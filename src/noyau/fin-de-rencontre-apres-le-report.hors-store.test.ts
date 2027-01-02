@@ -299,7 +299,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const T2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'groupe');
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);
-    H.talents = [...H.talents, { talentId: 'diction-instinctive', times: 1 }];
+    H.talents = [...H.talents, { id: 'diction-instinctive', times: 1 }];
     poserLesBlessures(T!, { ...T!.wounds, current: 1 });
     poserLesBlessures(E, { ...E.wounds, current: 1 });
     const fate = T!.fate ?? 0;

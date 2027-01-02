@@ -34,7 +34,7 @@ export const MOTS_DU_COMBAT = {
     + (o.enLigne ? t('codex.op.chaine.enLigne') : '')
     + (o.dansLaPortee ? t('codex.op.chaine.dansLaPortee') : '')
     + (o.degatsParSaut ? t('codex.op.chaine.degats', { n: avecSigne(o.degatsParSaut) }) : '')
-    + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR), compte: Number(o.ciblesParDR.amount) }) : ''),
+    + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR, cat), compte: Number(o.ciblesParDR.amount) }) : ''),
   incidentDeBete: (o, cat) => t(`codex.op.incidentDeBete.${o.issue}`, { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })
     + (o.convalescence ? t('codex.op.incidentDeBete.convalescence') : ''),
   sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('effectTableRows', o.incident, undefined, cat) }),

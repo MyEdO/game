@@ -160,7 +160,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
   afterEach(() => seedBattleRng(1));
   it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));
-    const docteur = combattant({ id: 'doc', label: 'Doc', camp: 'groupe', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
+    const docteur = combattant({ id: 'doc', label: 'Doc', camp: 'groupe', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] } as Partial<Combatant>);
     const patient = combattant({ id: 'p', label: 'Patient', camp: 'groupe', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
     banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], medic: null, journal: [] });
     banc.getState().ouvrirLeMedecin('p');

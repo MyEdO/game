@@ -149,8 +149,7 @@ export const etapeDeResistanceDuCamp = (h: Combatant, day: number, cat: Catalogu
 }, cat);
 
 /** L'Exposition du groupe engagé parmi les campeurs `ids` d'une nuit réglée : ceux que la Tente ou un Test du camp abrite
- *  (`pourvus`), puis les autres. LDB 09 l.552 ; LDB 18 l.326 ; CRB 037 l.57-59 ; plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
+ *  (`pourvus`), puis les autres. LDB 09 l.552 ; LDB 18 l.326 ; CRB 037 l.57-59 */
 export function expositionDuCamp(get: Get, ids: readonly string[], pourvus: readonly string[]): BuiltCascadeStep[] {
   const { catalogue, ecrireAuJournal, party } = get();
   const nuit = expositionDeLaNuit(get);

@@ -18,19 +18,21 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { memoireDeLaCompagnie } from './partDesCles';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Les jauges de campagne que tient la compagnie `id`. PUR. */
 export const jaugesDeLaCompagnie = (s: Pick<Jeu, 'jauges' | 'compagnies' | 'compagnieDuGroupe'>, id: IdDeCompagnie): JaugesPortees =>
   (id === s.compagnieDuGroupe ? s.jauges : compagnieParId(s, id)?.memoire?.jauges ?? {});
 
 /** Les compagnies de `s`, celle `id` hors du groupe tenant `jauges`. */
-const avecLesJauges = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie, jauges: JaugesPortees): Jeu['compagnies'] =>
-  avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, memoire: { ...memoireDeLaCompagnie(s, id), jauges } }));
+const avecLesJauges = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie, jauges: JaugesPortees, cat: Catalogue = catalogueDuProcessus()): Jeu['compagnies'] =>
+  avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, memoire: { ...memoireDeLaCompagnie(s, id, cat), jauges } }));
 
 /** Les jauges de la partie et les compagnies de `s` quand `entrante` y devient celle du groupe : l'ancienne reprend celles de la partie. PUR. */
-export const jaugesALaBascule = (s: Pick<Jeu, 'jauges' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'>, entrante: IdDeCompagnie): Pick<Jeu, 'jauges' | 'compagnies'> => ({
+export const jaugesALaBascule = (s: Pick<Jeu, 'jauges' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'>, entrante: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): Pick<Jeu, 'jauges' | 'compagnies'> => ({
   jauges: jaugesDeLaCompagnie(s, entrante),
-  compagnies: Object.keys(s.jauges).length ? avecLesJauges(s, s.compagnieDuGroupe, s.jauges) : s.compagnies,
+  compagnies: Object.keys(s.jauges).length ? avecLesJauges(s, s.compagnieDuGroupe, s.jauges, cat) : s.compagnies,
 });
 
 /** Joue l'op `o` sur les jauges de la compagnie `id` ; `valeurDe` rend la valeur de sa Formule, ses dés déjà tombés. */
@@ -39,7 +41,7 @@ export function jouerLaJaugeDeCampagne(get: Get, set: Set, o: Extract<GameOp, { 
   const { label } = garanti(compagnieParId(s, id), id, 'compagnie de la jauge');
   const porteur = { id, camp: 'groupe' as const, label: dataLabel(label, id) };
   const { portees, entrees, sansObjet } = jouerLOpDeJauge(porteur, jaugesDeLaCompagnie(s, id), o, { lancer: (de) => totalDuDe(de, 0), valeurDe, source, cat: catalogueDu(s) });
-  set(id === s.compagnieDuGroupe ? { jauges: portees } : { compagnies: avecLesJauges(s, id, portees) });
+  set(id === s.compagnieDuGroupe ? { jauges: portees } : { compagnies: avecLesJauges(s, id, portees, s.catalogue) });
   return sansObjet ? [entreeDeSansObjet(nomDe(porteur), sansObjet)] : entrees;
 }
 

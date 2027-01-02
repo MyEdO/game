@@ -159,7 +159,7 @@ export const MOTS_DE_LA_SCENE = {
       return t(`codex.op.zone.vortex${auPoint ? '.auPoint' : ''}${nombre ? '.nombre' : ''}`, {
         n: nombre ?? 1, des: formatDice(deplacement.distance), test: deplacement.test ? t('codex.op.zone.vortex.test', { test: `${testSkillLabel(deplacement.test, cat) ?? t('codex.flow.unTest')}${difficulteDuJet(deplacement.test, [], cat)}` }) : '',
         petits: petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(petits.count, cat), max: petits.max, metres: petits.jusquA, degats: petits.damage }) : '',
-      }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree) }) : '') + (horde ? t('codex.op.zone.vortex.horde') : '') + (evite ? t('codex.op.zone.vortex.evite', { etats: etatsNommes(evite, cat) }) : '') + deVue + ciel;
+      }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree, cat) }) : '') + (horde ? t('codex.op.zone.vortex.horde') : '') + (evite ? t('codex.op.zone.vortex.evite', { etats: etatsNommes(evite, cat) }) : '') + deVue + ciel;
     }
     return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.longueurM : o.radiusM) ?? 2, cat), parDR: metresParDR(o.longueurParDR, cat) })
       + (o.largeurM === undefined ? '' : t('codex.op.zone.largeur', { n: humanizeFormula(o.largeurM, cat) })) + (o.hauteurM ? t('codex.op.zone.hauteur', { n: dimensionDite(o.hauteurM, cat) }) : '') + (o.dansLAxe ? t('codex.op.zone.dansLAxe') : '')

@@ -230,7 +230,7 @@ it('un Talent qui altère les armes chiffre la sévérité de ses Critiques sur 
       passive: [{ op: 'augmentWeapon', severiteDesCritiques: { bonusOf: 'sociabilite' } }],
     }],
   });
-  const c = dummy({ talents: [{ talentId: 'main-funeste-de-test', times: 1 }] });
+  const c = dummy({ talents: [{ id: 'main-funeste-de-test', times: 1 }] });
   recomputeLoadout(c, cat);
   expect(mainsNuesDe(c, cat).severiteDesCritiques).toBe(4);
 });

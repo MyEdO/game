@@ -6,6 +6,7 @@ import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import type { Dialogue, Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
  * Le combat « complet » de référence (exploration → dialogue → 5 mutants, ch.2). Son groupe couvre les
@@ -16,14 +17,14 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *    À Terre → Inconscient → mort (cascade de Traumatisme).
  *  - Prêtre (Prêtre) sait Guérison → Action Soigner / arrêt d'Hémorragie sur un allié qui tombe.
  */
-function groupe(idNeuf: FabriqueDId): Combatant[] {
-  const sigmund = herosDeScenario(idNeuf, 'soldat'); // Destin/Résilience intacts (sauvetage in extremis)
-  const grunni = herosDeScenario(idNeuf, 'tueur');
-  const anselm = herosDeScenario(idNeuf, 'pretre');
+function groupe(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const sigmund = herosDeScenario(idNeuf, 'soldat', cat); // Destin/Résilience intacts (sauvetage in extremis)
+  const grunni = herosDeScenario(idNeuf, 'tueur', cat);
+  const anselm = herosDeScenario(idNeuf, 'pretre', cat);
   if (!anselm.skills.some((s) => s.id === 'guerison')) {
     anselm.skills.push({ id: 'guerison', characteristic: 'intelligence', advances: 25 }); // sinon pas d'Action Soigner
   }
-  const klein = herosDeScenario(idNeuf, 'voleur'); // Halfling fragile
+  const klein = herosDeScenario(idNeuf, 'voleur', cat); // Halfling fragile
   klein.fate = 0;
   klein.fortune = 0;
   klein.resilience = 0;
@@ -216,6 +217,6 @@ export const scenario: TestScenario = {
     '(le Voleur, Destin 0 → cascade À Terre/Inconscient/mort), sauvetage par le Destin & Résilience (le Soldat), ' +
     "Action Soigner & arrêt d'Hémorragie (Prêtre) sur un allié qui tombe.",
   partyNote: 'Soldat (Destin) · Tueur nain · Prêtre (soigneur) · le Voleur (fragile, Destin 0)',
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
   // pas d'autoCombat : on entre en exploration, le trigger lance le dialogue puis le combat.
 };

@@ -625,7 +625,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       expect(leFait(o, 'cloture'), 'le tour reprend jusqu’à sa clôture').toHaveLength(1);
       expect(orDeLaPartie(s)).toBe(avant);
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 
   it('au tour, elle vend exactement les prises que la bourse des marchands paie : la trop chère reste chez elle (MyEdO/game#7129)', () => {
     const o = lancer();
@@ -643,7 +643,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       expect(garanti(placeDuHeros(s, 'm1'), 'm1', 'marchand').heros.items?.filter((i) => i.trappingId === PRISE), 'chez le marchand').toHaveLength(1);
       expect(orDeLaPartie(s)).toBe(avant);
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 
   it('ailleurs, elle marche à l’acheteuse au but `commercer`, puis vend au tour où elle tient à son lieu', () => {
     const o = lancer();
@@ -656,7 +656,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       resoudreLeTour(o);
       expect(prisesDe(o, vendeurs), 'vendue au tour suivant').toEqual([]);
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 
   it('devant un marchand de scène, elle garde sa prise pour l’acheteuse et y marche ; que personne ne paie à l’étal de l’acheteuse, elle vend où elle est (MyEdO/game#8005)', () => {
     const auHameau = { ...echoppe(false), id: etablissementDeTest('etal-du-hameau') };
@@ -671,7 +671,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect([compagnieParId(o.partie.etat(), vendeurs)?.position?.lieu, prisesDe(o, vendeurs).length], `solvable : ${solvable}`).toEqual([lieu, prises]);
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('à l’étal de son lieu, une Ambition la fait partir défendre le Hameau : elle vend avant de partir, par la route comme à travers sa ville, son motif celui de l’étape ; au profil qui ne pèse pas `commercer`, elle part sans vendre (MyEdO/game#7346, MyEdO/game#7402)', () => {
     for (const [profil, vendue, worldMap] of [['vendeurs', true, carteDuTour], ['gardiens', false, carteDuTour], ['vendeurs', true, villeDuTour], ['gardiens', false, villeDuTour]] as const) {
@@ -685,7 +685,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect(prisesDe(o, vendeurs), `${profil} : la prise ${vendue ? 'vendue' : 'gardée'}`).toHaveLength(vendue ? 0 : 1);
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('sur le départ d’une route sans auberge, un profil qui juge les vivres indispensables les achète à l’étal de son lieu, leur marge aux marchands ; sans ce jugement, elle part les mains vides (MyEdO/game#5602)', () => {
     for (const [profil, vendus] of [['prevoyants', 3], ['gardiens', 0]] as const) {
@@ -705,7 +705,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect(orDeLaPartie(s)).toBe(total - vendus * 6);
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('sous la réserve que son profil garde, ou sans le sou, elle travaille à son lieu pour payer ses vivres au lieu de partir, son motif gardé ; ses sacs pleins, elle part (MyEdO/game#7616)', () => {
     for (const [profil, brass, rations, verbe] of [['economes', 24_000, 0, 'travailler'], ['prevoyants', 0, 0, 'travailler'], ['prevoyants', 0, 60, 'deplacer']] as const) {
@@ -721,7 +721,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect({ verbe: ordre.verbe, motif }, `${profil}, ${brass} sous, ${rations} rations`).toEqual({ verbe, motif: { but: 'defendre', cible: { lieu: Y } } });
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('elle garde les gages de ses gens avant d’acheter ses vivres (MyEdO/game#7026)', () => {
     const o = lancer();
@@ -755,7 +755,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect(leFait(o, 'ordre')).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: voyageuse }), but: 'defendre', cible: expect.objectContaining({ id: Z }), vers: expect.objectContaining({ id: vers }) }));
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('tenue à un lieu qui ne la nourrit pas, elle va refaire ses vivres quand ses sacs ne couvrent plus un tour, son motif gardé ; un profil qui ne s’en procure pas tient sa place (MyEdO/game#7616)', () => {
     for (const [profil, rations, vers] of [['prevoyants', 0, X], ['prevoyants', 60, null], ['gardiens', 0, null]] as const) {
@@ -769,7 +769,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect({ vers: ordre.verbe === 'deplacer' ? ordre.vers.lieu : null, motif }, `${profil}, ${rations} rations`).toEqual({ vers, motif: { but: 'defendre', cible: { lieu: Y } } });
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('dans sa ville, elle ne s’équipe pas pour la traverser ; partie par elle vers la Rive, elle achète à l’étal du Bourg avant de quitter la ville (MyEdO/game#7616)', () => {
     for (const [ambition, arrivee, equipee] of [[GARDER_LE_HAMEAU, Y, false], [GARDER_LA_RIVE, Z, true]] as const) {
@@ -785,7 +785,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect(orDeLaPartie(o.partie.etat()) < total, `${ambition.id} : des vivres payés`).toBe(equipee);
       } finally { o.partie.fermer(); }
     }
-  }, 60_000);
+  });
 
   it('un lieu dont l’acheteuse ne paie pas n’est pas candidat : elle tient sans motif', () => {
     const o = lancer();
@@ -796,5 +796,5 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       expect(leFait(o, 'ordre')).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: vendeurs }), vers: null }));
       expect(leFait(o, 'ordre').find((f) => 'compagnie' in f && f.compagnie.id === vendeurs)).not.toHaveProperty('but');
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 });

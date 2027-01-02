@@ -16,7 +16,7 @@ describe('DEFAUT_DE_DIFFICULTE — le défaut d’une Difficulté s’écrit `DI
   it('aucun défaut littéral dans le corpus', () => {
     const corpus = readCorpus([...RACINES_PRESENTES, 'scripts'], { tests: true, porte: porteDeTousLesProjets });
     expect(constructionsReserveesDuCorpus(corpus, [DEFAUT_DE_DIFFICULTE])).toEqual([]);
-  }, 120_000);
+  });
 
   it('morsure : `??`, `||`, `??=`, paramètre, déstructuration, à travers parenthèses et assertion', () => {
     expect(vu([

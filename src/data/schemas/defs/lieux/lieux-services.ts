@@ -4,7 +4,7 @@
  * (`MapPlace.port`/`MapPlace.market`) et lisent ici leur libellé, icône et fond par défaut. Désigné par
  * `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par
  * `placeServices` (`src/noyau/worldMap.ts`) : id STABLE → libellé/icône d'affichage, offres, et niveaux d'une sorte qui se
- * développe (`docs/plans/2026-12-01-lieu-unique.md` § 3.3), chacun à sa provenance. Un livre de projet y ajoute ses sortes.
+ * développe, chacun à sa provenance. Un livre de projet y ajoute ses sortes.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

@@ -1,5 +1,5 @@
 /**
- * LE NIVEAU D'UN ÉTABLISSEMENT (MyEdO/game#5479, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : le niveau atteint
+ * LE NIVEAU D'UN ÉTABLISSEMENT (MyEdO/game#5479) : le niveau atteint
  * que l'établissement porte dans la carte de l'état (`PlaceService.niveau`, absent au niveau 0), sa lecture `niveauDe`,
  * l'Effet `developper`, qui le monte d'un niveau sur le prérequis du niveau suivant de sa sorte, sans rien payer : le
  * coût de ce niveau se paie par l'offre qui développe (`placeServices`) ; et l'Effet `batir`, qui pose au lieu du groupe
@@ -67,7 +67,7 @@ export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: Re
   const sorte = garanti(entreeDe('lieuxServices', service.kind.id, catalogueDu(s)), service.kind.id, 'sorte de l’établissement');
   const suivant = niveauQuiSuit(service, sorte.niveaux);
   if (!suivant) return { motif: 'etablissementAcheve', qui: dataLabel(service.label ?? sorte.label) };
-  if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return { motif: 'prerequisNonRempli' };
+  if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s), catalogueDu(s))) return { motif: 'prerequisNonRempli' };
   return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
 
@@ -175,7 +175,7 @@ export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: strin
   if (!lieuDuGroupe(s)) return { motif: 'horsDesLieux' };
   const ctx = conditionCtxDe(s);
   const juges = premier.credit && fondateurs ? { ...ctx, party: ctx.party?.filter((h) => h.id !== undefined && fondateurs.includes(h.id)) } : ctx;
-  return premier.prerequis && !evalCondition(premier.prerequis, juges) ? { motif: 'prerequisNonRempli' } : null;
+  return premier.prerequis && !evalCondition(premier.prerequis, juges, catalogueDu(s)) ? { motif: 'prerequisNonRempli' } : null;
 }
 
 /** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau `niveau` (`etablissementNeuf`), avec la

@@ -75,7 +75,7 @@ const parchemin = (spec: string, langue?: string): ItemInstance => ({ ...itemFro
 /** Un héros d'Intelligence 30 qui lit, sans Talent de lanceur, porteur de `item`. */
 function lecteur(item: ItemInstance, { lit = true, magick = 60, id = 'lecteur' } = {}): Combatant {
   return combattantDeTest({
-    id, label: id, camp: 'groupe', talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [item],
+    id, label: id, camp: 'groupe', talents: lit ? [{ id: LIT, times: 1 }] : [], items: [item],
     skills: magick ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: magick }] : [],
   });
 }

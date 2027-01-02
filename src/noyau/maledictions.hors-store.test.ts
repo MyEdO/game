@@ -323,7 +323,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     H.pos = { x: 4, y: 4 };
     battle().combatants.forEach((c, i) => { if (c.camp === 'ennemis') c.pos = { x: 30, y: 20 + i }; });
     const [nez, sansNez] = battle().combatants.filter((c) => c.camp === 'ennemis');
-    nez!.talents = [...nez!.talents, { talentId: 'sens-aiguise', spec: 'odorat', times: 1 }];
+    nez!.talents = [...nez!.talents, { id: 'sens-aiguise', spec: 'odorat', times: 1 }];
     const soc = () => testValue(acteur(H.id), { characteristic: 'sociabilite' }, undefined, cat());
     const avant = soc();
     frapper(H, E, pistolet, { netSL: 2 });
@@ -383,7 +383,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     expect(erre()).toBe('errer');
     delete E.summon;
     const sorcier = battle().combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
-    sorcier.talents = [...sorcier.talents, { talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }];
+    sorcier.talents = [...sorcier.talents, { id: 'magie-des-arcanes', spec: 'mort', times: 1 }];
     expect(erre()).toBeUndefined();
     sorcier.dead = true;
     expect(erre()).toBe('errer');
@@ -399,7 +399,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     const { H, E } = setup(objet('rubis-igne'));
     H.loadouts = [{ id: 'nu' }];
     H.activeLoadoutId = 'nu';
-    H.talents = [...H.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    H.talents = [...H.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     H.spells = ['corps-de-feu', 'almanach'];
     recomputeLoadout(H);
     return { H: acteur(H.id), E: acteur(E.id) };
@@ -503,7 +503,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     H.skills = H.skills.filter((s) => s.id !== 'evaluation');
     const refus = () => refusDEvaluation([H], { ...cible, appraiseTriedDay: 0 }, 'evaluation', 0, cat())?.motif;
     expect(refus()).toBe('evaluationARetenter');
-    H.talents = [...H.talents, { talentId: 'seconde-vue', times: 1 }];
+    H.talents = [...H.talents, { id: 'seconde-vue', times: 1 }];
     expect(refus()).toBeUndefined();
   });
 

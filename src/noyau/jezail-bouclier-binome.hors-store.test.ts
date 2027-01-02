@@ -211,7 +211,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.108
       }],
     });
     const banc = ouvrirLeBanc();
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat('enc');
     const { combatants } = banc.getState().battle!;

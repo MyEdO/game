@@ -27,15 +27,15 @@ const SERVANTS = emplacementsDuGroupe(1, 2);
 
 /** Deux servants de baliste, une archère et un arquebusier, les armes chargées. */
 function tireurs(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [soldat, tueur, chasseur, repurgateur] = groupeDeScenario(idNeuf, 'soldat', 'tueur', 'chasseur', 'repurgateur');
+  const [soldat, tueur, chasseur, repurgateur] = groupeDeScenario(idNeuf, ['soldat', 'tueur', 'chasseur', 'repurgateur'], cat);
   for (const servant of [soldat, tueur]) renforcerCompetence(servant, 'projectiles', 30, 'arbalete', cat);
   for (const [h, arme, munition, spec] of [[chasseur, 'arc-long', 'fleche', 'arc'], [repurgateur, 'arquebuse', 'balle-et-poudre', 'poudre-noire']] as const) {
     renforcerCompetence(h, 'projectiles', 30, spec, cat);
-    const [tir, coups] = [arme, munition].map((id) => itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!);
+    const [tir, coups] = [arme, munition].map((id) => itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!);
     poserLInventaire(h, [...(h.items ?? []), tir, { ...coups, qty: 12 }]);
-    recomputeLoadout(h);
-    loadoutSetSlot(h, loadoutCreate(h), 'main', tir.uid);
-    for (const w of h.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), h, w);
+    recomputeLoadout(h, cat);
+    loadoutSetSlot(h, loadoutCreate(h), 'main', tir.uid, cat);
+    for (const w of h.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), h, w, undefined, cat);
   }
   return [soldat, tueur, chasseur, repurgateur];
 }

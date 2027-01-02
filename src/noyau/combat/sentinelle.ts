@@ -27,7 +27,7 @@ export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly 
   const phares = rodeurs.flatMap((c) => (c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ caps }) =>
     (caps?.vuParLeTalent ? [{ talent: caps.vuParLeTalent.id, objet: dataLabel(itemLabel(it, cat)) }] : []))));
   return gardes.flatMap((garde) => {
-    const vu = phares.find((p) => effectiveTalents(garde, cat).some((t) => t.talentId === p.talent && (t.times ?? 1) >= 1));
+    const vu = phares.find((p) => effectiveTalents(garde, cat).some((t) => t.id === p.talent && (t.times ?? 1) >= 1));
     return vu ? [{ garde, entree: entreeDeSansObjet(nomDe(garde), { motif: 'surpriseDejouee', objet: vu.objet }) }] : [];
   });
 }
@@ -44,9 +44,9 @@ export function sentinelleQuiAlerte(
     if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[tailleCourante(rodeur)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
     const jet = jetSansPorteur(get, teste, op.value, difficulty);
-    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value);
+    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value, cat);
     const objet = dataLabel(passivePartLine(m, op.value, cat).label);
-    entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));
+    entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet, cat), o.winner, cat));
     if (!opposedBranchSuccess(o)) continue;
     entrees.push(entreeDeSansObjet(nomDe(garde), { motif: 'surpriseDejouee', objet }));
     return { alerte: true, entrees };

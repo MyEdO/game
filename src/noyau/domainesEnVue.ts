@@ -118,7 +118,7 @@ export function domainesEnVue(s: Etat) {
     const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
     const mecenat = s.mecenes[id];
     const croissance = lieu.croissance && croissanceDuLieu(lieu, cat);
-    const paliers = croissance?.paliers.filter((p) => !evalCondition(p.prerequis, auLieu)) ?? [];
+    const paliers = croissance?.paliers.filter((p) => !evalCondition(p.prerequis, auLieu, cat)) ?? [];
     return {
       id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
       garde: gardeEnVue(s, id),

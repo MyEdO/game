@@ -118,7 +118,7 @@ describe('tirages près d’une Influence corruptrice, en Sorcellerie ou non (LD
 });
 
 describe('le composant et la gravité d’une Imparfaite', () => {
-  const regime = (domaine: string, composant: boolean, cat = LDB, talents: { talentId: string }[] = [], jetMax?: number) =>
+  const regime = (domaine: string, composant: boolean, cat = LDB, talents: { id: string }[] = [], jetMax?: number) =>
     regimeDeLImparfaite({ talents: talents as never }, contrecoups(domaine, [], 'incantation', cat), composant, jetMax);
   it('au Livre de base, allège sous Dhar et non en Sorcellerie', () => {
     expect(regime('noir-temoin', true)).toEqual({ componentDowngrade: true });
@@ -127,11 +127,11 @@ describe('le composant et la gravité d’une Imparfaite', () => {
   });
   it('en 5e, sans effet sous Dhar, dont toute Imparfaite est Majeure hors Diction instinctive', () => {
     expect(regime('noir-temoin', true, CRB)).toEqual({ componentDowngrade: false, toutesMajeures: true });
-    expect(regime('noir-temoin', true, CRB, [{ talentId: 'diction-instinctive' }])).toEqual({ componentDowngrade: false });
+    expect(regime('noir-temoin', true, CRB, [{ id: 'diction-instinctive' }])).toEqual({ componentDowngrade: false });
   });
   it('le jet le plus haut que réduit le composant d’un Domaine le borne, sauf sans composant ou sans effet', () => {
     expect(regime('sorcier-temoin', true, CRB, [], 40)).toEqual({ componentDowngrade: false, composantJusqua: 40 });
     expect(regime('sorcier-temoin', false, CRB, [], 40)).toEqual({ componentDowngrade: false });
-    expect(regime('noir-temoin', true, CRB, [{ talentId: 'diction-instinctive' }], 40)).toEqual({ componentDowngrade: false });
+    expect(regime('noir-temoin', true, CRB, [{ id: 'diction-instinctive' }], 40)).toEqual({ componentDowngrade: false });
   });
 });

@@ -65,7 +65,7 @@ function objetDuPiege(c: Combatant, sorte: SorteDePiege): ItemInstance | null | 
 /** `c` peut-il poser un piège : formé, d'un camp qui en a eu le temps, debout sur le plateau, et sans en avoir déjà tenté un. PUR. */
 function peutPieger(s: EnJeu, c: Combatant): boolean {
   const pieges = s.battle?.scenario?.pieges, regle = regleDesPieges(catalogueDu(s));
-  return !!pieges && !!regle && pieges.camps.some((camp) => camp === c.camp) && sePlace(c, s.battle!.combatants)
+  return !!pieges && !!regle && pieges.camps.some((camp) => camp === c.camp) && sePlace(c, s.battle!.combatants, catalogueDu(s))
     && !pieges.poses.some((p) => p.poseur === c.id) && peutTenter(c, { skill: regle.pose }, catalogueDu(s));
 }
 
@@ -94,7 +94,7 @@ function casesAPieger(s: EnJeu, c: Combatant, sorte: SorteDePiege): Pt[] {
 }
 
 /** Les sortes de pièges que le siège peut encore poser, tous ses piégeurs confondus. PUR. */
-export const sortesAPoser = (s: EnJeu): SorteDePiege[] => [...new Set(combattantsAPlacer(s).flatMap((id) => piegesAPoser(s, id)))];
+export const sortesAPoser = (s: EnJeu): SorteDePiege[] => [...new Set(combattantsAPlacer(s, catalogueDu(s)).flatMap((id) => piegesAPoser(s, id)))];
 
 /** Un piégeur du siège au déploiement : les pièges qu'il peut poser et ses chances sur cent d'y réussir, ou ce qu'a donné celui qu'il a tenté. */
 export interface PiegeurEnVue { id: string; nom: string; sortes: { id: string; label: string; chances: number }[]; pose: { piege: string; issue: PoseDePiege['issue'] } | null }
@@ -102,7 +102,7 @@ export interface PiegeurEnVue { id: string; nom: string; sortes: { id: string; l
 /** Les piégeurs que le siège place. PUR. */
 export function piegeursEnVue(s: EnJeu): PiegeurEnVue[] {
   const cat = catalogueDu(s), regle = regleDesPieges(cat);
-  return !regle ? [] : combattantsAPlacer(s).flatMap((id) => {
+  return !regle ? [] : combattantsAPlacer(s, cat).flatMap((id) => {
     const c = garanti(inBattleId(s.battle, id), id, 'piégeur'), pose = s.battle!.scenario!.pieges?.poses.find((p) => p.poseur === id);
     const sortes = piegesAPoser(s, id).map((x) => ({ id: x.id, label: x.label, chances: enSecret(c, { skill: regle.pose }, x.difficulty, cat).cible.valeur }));
     return pose || sortes.length ? [{ id, nom: nomDe(c), sortes, pose: pose ? { piege: garanti(regle.sortes.find((x) => x.id === pose.sorte), pose.sorte, 'sorte de piège').label, issue: pose.issue } : null }] : [];

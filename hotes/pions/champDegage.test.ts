@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arreterLaVue, auBordDuChamp, glisserVers, libreDuChamp, seVoit, tenirEnVue, type Fenetre } from './champDegage';
+import { arreterLaVue, auBordDuChamp, cadreDuTir, defilementPour, glisserVers, libreDuChamp, seVoit, tenirEnVue, type Fenetre } from './champDegage';
 
 describe('la vue du champ de bataille', () => {
   const taille = { clientWidth: 400, clientHeight: 400, scrollWidth: 1600, scrollHeight: 400 };
@@ -47,11 +47,56 @@ describe('la vue du champ de bataille', () => {
     expect(ouverte.left).toBeGreaterThan(auBordDuChamp(fenetre(), lui, lui, 0.3, 0.05)!.left);
   });
 
+  it('tient le socle du lanceur et la montée du chiffre dans le même cadre jusqu’au choc', () => {
+    const f = fenetre(), de = [500, 530] as const, vers = [600, 320] as const;
+    const vue = cadreDuTir(f, de, vers, 150, false)!;
+    const { top } = defilementPour(f, vue.pieds)!;
+    expect(vers[1] - 150 - top).toBeGreaterThanOrEqual(0);
+    expect(de[1] - top).toBeLessThanOrEqual(f.libre.bas);
+    expect(cadreDuTir(f, de, vers, 150, true)).toBeNull();
+  });
+
+  it('recentre les deux socles au bord inférieur et laisse en repos un échange déjà bien cadré', () => {
+    const f = fenetre(), de = [160, 325] as const, vers = [230, 382] as const;
+    const vue = cadreDuTir(f, de, vers, 130, false)!;
+    const { top } = defilementPour(f, vue.pieds)!;
+    expect(vers[1] - top).toBeLessThan(0.82 * f.libre.bas);
+    expect(cadreDuTir(f, [160, de[1] - top], [230, vers[1] - top], 130, false)).toBeNull();
+  });
+
+  it('compte la taille du géant qui frappe et garde sa tête au-dessus de la mêlée', () => {
+    const f = fenetre(), de = [210, 230] as const, vers = [260, 265] as const;
+    const vue = cadreDuTir(f, de, vers, 130, false, 250)!;
+    const { top } = defilementPour(f, vue.pieds)!;
+    expect(de[1] - 250 - top).toBeGreaterThan(40);
+    expect(vers[1] - top).toBeLessThan(360);
+  });
+
+  it('une visée déjà en route ne redémarre pas à chaque demande du même cadre', () => {
+    const quitte = vi.fn();
+    glisserVers(champ, { left: 700, top: 0 }, 420, quitte);
+    vi.advanceTimersByTime(240);
+    glisserVers(champ, { left: 700, top: 0 }, 420, quitte);
+    vi.advanceTimersByTime(220);
+    expect(champ.scrollLeft).toBe(700);
+    expect(quitte).toHaveBeenCalledTimes(1);
+  });
+
+  it('à fort zoom, garde le tireur jusqu’au lâcher puis rejoint la cible avec son chiffre', () => {
+    const f = { ...fenetre(), k: 2 }, de = [500, 530] as const, vers = [600, 320] as const;
+    expect(cadreDuTir(f, de, vers, 150, false)).toEqual({ pieds: [de, vers], vise: true });
+    const vue = cadreDuTir(f, de, vers, 150, true)!;
+    const { top } = defilementPour(f, vue.pieds)!;
+    expect((vers[1] - 150) * f.k - top).toBeGreaterThanOrEqual(0);
+    expect(vers[1] * f.k - top).toBeLessThanOrEqual(f.libre.bas);
+  });
+
   it('qui devance un coureur ne le laisse pas sortir, sans saut s’il part déjà près du bord', () => {
     champ.scrollLeft = 100;
     const tenir = tenirEnVue(fenetre(), 0.2, [300, 250]);
     expect(tenir({ left: 100, top: 0 }, [300, 250]).left).toBe(100);
     expect(tenir({ left: 600, top: 0 }, [420, 250]).left).toBe(420 - 0.2 * 400);
-    expect(tenirEnVue(fenetre(), 0.2, [130, 250])({ left: 100, top: 0 }, [130, 250]).left).toBe(100);
+    const reprendre = tenirEnVue(fenetre(), 0.2, [130, 250]);
+    expect([0, 0.5, 1].map((u) => reprendre({ left: 100, top: 0 }, [130, 250], u).left)).toEqual([100, 75, 50]);
   });
 });

@@ -49,7 +49,7 @@ function* analyses(corpus: ReturnType<typeof readCorpus>) {
 const formes = (src: string, nom = 'fixture.ts') => scanLivresRecopies(nom, src, IDS).map((s) => s.forme);
 
 describe('listes de livres recopiées — le code ne nomme aucun livre (#1825)', () => {
-  it('aucune énumération littérale du code ne recopie le registre des livres', { timeout: 60_000 }, () => {
+  it('aucune énumération littérale du code ne recopie le registre des livres', () => {
     const offenders: string[] = [];
     const perimees = new Set(SITE_EXEMPTIONS);
     const ambigues = [];

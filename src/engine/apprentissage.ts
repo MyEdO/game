@@ -203,7 +203,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (talentEnCarriere(hero, slots, desig, t.id, spec, undefined, cat) != null) return undefined; // de carrière → Avancement
     if (refusDeLaPrise(hero, { id: t.id, spec }, cat) || secretFerme(hero, 'talent', t.id, cat)) return undefined;
-    if (modeleDe(hero).apprentissage.premierNiveauSeul && hero.talents.some((x) => x.talentId === t.id)) return undefined;
+    if (modeleDe(hero).apprentissage.premierNiveauSeul && hero.talents.some((x) => x.id === t.id)) return undefined;
     const xpCost = coutDuTalent(hero, t.id, spec, cat);
     return { id: t.id, ...(spec === undefined ? {} : { spec }), label: refLabel('talents', { id: t.id, spec }, undefined, cat), xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };
   };

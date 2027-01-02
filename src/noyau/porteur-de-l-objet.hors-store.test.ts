@@ -232,7 +232,7 @@ describe('poserLApparence : chaque refus est dit', () => {
 });
 
 describe('evaluerLObjet : chaque refus est dit', () => {
-  const detecteur = { talentId: 'detection-d-artefact', times: 1 };
+  const detecteur = { id: 'detection-d-artefact', times: 1 };
   it('la Détection déjà tentée par chaque détecteur (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');

@@ -330,7 +330,7 @@ function testDuFlowDActivite(s: Jeu & CatalogueDeLaPartie, h: Combatant, def: Ac
   const voies = voiesDuTest(s, h, def, cibles);
   if (!voies && testAComposer(def)) return undefined;
   let test: FlowTest | undefined;
-  walkFlow(flowDeLActivite(def, undefined, undefined, { periode: periodeDuFlow(s, h.id, def.id), ...(voies ? { voies } : {}) }), (n) => (n.kind === 'test' ? (test = n.test, 'stop') : undefined));
+  walkFlow(flowDeLActivite(def, undefined, undefined, { periode: periodeDuFlow(s, h.id, def.id), ...(voies ? { voies } : {}) }, s.catalogue), (n) => (n.kind === 'test' ? (test = n.test, 'stop') : undefined));
   return test;
 }
 

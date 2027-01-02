@@ -13,7 +13,7 @@ import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 const BOURG: TestScenario = {
   id: 'bourg-de-fixture', order: 1, category: 'scenarios', icon: 'navigation/campagne', title: 'Bourg', tests: 'Fixture.', partyNote: 'Soldat', money: { gold: 2, silver: 0, brass: 0 },
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat'),
+    party: groupeDeScenario(idNeuf, ['soldat']),
     scene: { ...emptyScene('bourg', 6, 6, cat), entities: [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }] },
     worldMap: carteEcrite({
       id: 'carte-de-fixture', label: 'Carte', routes: [],

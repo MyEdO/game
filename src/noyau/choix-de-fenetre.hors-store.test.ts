@@ -22,7 +22,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** Coop : l'hôte (siège 0) et un invité (siège 1), un héros chacun. */
 function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
-  const [a, b] = groupeDeScenario(idsDeTest, 'soldat', 'tueur');
+  const [a, b] = groupeDeScenario(idsDeTest, ['soldat', 'tueur']);
   banc.setState({ party: [a, b], net: { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Invité' }, ownership: { [a.id]: 0, [b.id]: 1 }, slots: [1, 1, 0, 0] } });
   return { a: a.id, b: b.id };
 }

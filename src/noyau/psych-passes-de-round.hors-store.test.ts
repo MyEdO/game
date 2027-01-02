@@ -107,7 +107,7 @@ describe('Peur : pèse dès le début du Round de rencontre, Test étendu en fin
     const { H: [h], E: [e] } = setup();
     lu(h).causesPeur = 3;
     lu(e).causesPeur = 3;
-    for (const id of [h, e]) { lu(id).talents = [...(lu(id).talents ?? []), { talentId: 'sans-peur', times: 1 }]; lu(id).characteristics['force-mentale'] = 1; }
+    for (const id of [h, e]) { lu(id).talents = [...(lu(id).talents ?? []), { id: 'sans-peur', times: 1 }]; lu(id).characteristics['force-mentale'] = 1; }
     debut(1);
     const bande = bandes()[0];
     expect([bande.psychologieDeCombat!.kind, bande.participants!.map((p) => [p.id, p.meta?.sansPeur])]).toEqual(['peur', [[h, true]]]);
@@ -285,7 +285,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
   it('Sans Peur (Feu) : la Peur de l’étiquette se teste à la rencontre, Accessible (LDB 10 l.1047)', () => {
     const h = etiquetee('feu');
     lu(h).psychTraits = effraye('feu');
-    lu(h).talents = [...(lu(h).talents ?? []), { talentId: 'sans-peur', spec: 'feu', times: 1 }];
+    lu(h).talents = [...(lu(h).talents ?? []), { id: 'sans-peur', spec: 'feu', times: 1 }];
     debut(1);
     const bande = bandes()[0];
     expect([bande.psychologieDeCombat!.kind, bande.psychologieDeCombat!.sourceId, bande.participants!.map((p) => [p.id, p.meta?.sansPeur])]).toEqual(['peur', 'scene', [[h, true]]]);

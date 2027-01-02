@@ -89,7 +89,7 @@ function casesEntreLesBords(scene: Scene, enc: EncounterDef, cat: Catalogue): Pt
   const milieu = bord.w < zone.w
     ? { ...zone, x: zone.x + Math.floor(zone.w / 4), w: Math.ceil(zone.w / 2) }
     : { ...zone, y: zone.y + Math.floor(zone.h / 4), h: Math.ceil(zone.h / 2) };
-  const debout = tientDebout(scene, depart, new Set());
+  const debout = tientDebout(scene, depart, new Set(), cat);
   return casesDuRect(milieu).filter((p) => debout(p.x, p.y));
 }
 
@@ -165,30 +165,30 @@ function plateauLePermet({ fin, objets, personne }: ScenarioDeBataille, scene: S
 }
 
 /** Les scénarios du réglage que la situation `situation` admet, que le plateau `scene` peut jouer et où défend l'une des factions `defense`. */
-const scenariosJouables = (s: Jeu & Partial<CatalogueDeLaPartie>, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[]): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
-  .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene, catalogueDu(s)));
+const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[], cat: Catalogue): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
+  .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene, cat));
 
 /** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, chacun à clé propre, et gardé
  *  tant que le lieu l'admet, même s'il change de tenant dans le tour ; `undefined` sans aucun. PUR. */
-export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene): ScenarioDeBataille | undefined {
+export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene, cat: Catalogue = catalogueDuProcessus()): ScenarioDeBataille | undefined {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour du lieu');
-  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)]);
+  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)], cat);
   return maxBy(jouables, ({ id, poids }) => Math.log(seedStream(hash32('scenario-du-lieu', graine, numero, lieu, id))()) / poids)?.item;
 }
 
 /** Ce que la bande `c` sait d'avance d'une bataille au lieu `lieu` (`scenarioDuLieu`) : son nom, sa phrase au rôle qu'elle y aurait, et le nom de
  *  celle qu'ouvre une bande qui rentre le défendre ; `null` sans scénario. PUR. */
 export interface BatailleDuLieu { label: string; annonce: string; siOnRentre: string | null }
-export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie): BatailleDuLieu | null {
+export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie, cat: Catalogue = catalogueDuProcessus()): BatailleDuLieu | null {
   const scene = sceneAuteurDuRegistre(garanti(s.worldMap && placeById(s.worldMap, lieu), lieu, 'lieu de la bataille').scene.id);
-  const scenario = scene && s.tourDeCampagne && scenarioDuLieu(s, lieu, scene);
+  const scenario = scene && s.tourDeCampagne && scenarioDuLieu(s, lieu, scene, cat);
   if (!scenario) return null;
   const tenant = tenantDe(s, { lieu });
   const { annonce, fin } = scenario;
   return {
     label: scenario.label,
     annonce: interpolate(tenantDeLaCompagnie(s, tenant, c) ? annonce.defense : annonce.attaque, fin?.genre === 'bords' ? { nombre: fin.count } : undefined),
-    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene, [factionQuiTient(s, lieu)])[0]?.label) || null,
+    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene, [factionQuiTient(s, lieu)], cat)[0]?.label) || null,
   };
 }
 
@@ -227,9 +227,9 @@ export function scenarioDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: 
   const defend = defenseur ?? auSort;
   const membres = (camp: number): string[] => r.camps[camp].flatMap((id) => membresDebout(s, id).map((h) => h.id));
   const lieux = lieuxDuPlateau(scene);
-  const jouables = scenariosJouables(s, situation, scene, r.camps[defend].map((id) => compagnieParId(s, id)?.faction)).filter((x) => (!x.reserve || membres(defend).length > 1));
+  const jouables = scenariosJouables(s, situation, scene, r.camps[defend].map((id) => compagnieParId(s, id)?.faction), cat).filter((x) => (!x.reserve || membres(defend).length > 1));
   if (!jouables.length) return null;
-  const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene) : undefined;
+  const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene, cat) : undefined;
   const scenario = duLieu && jouables.includes(duLieu) ? duLieu : tirerAuPoids(jouables, tirage);
   const { fin, objets, reserve, personne } = scenario;
   const evenement = evenementDeLaRencontre(s, r);

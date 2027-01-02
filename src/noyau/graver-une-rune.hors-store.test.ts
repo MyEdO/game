@@ -58,9 +58,9 @@ function forgeron(id: string, items: ItemInstance[]): Combatant {
   };
   return outiller(outiller(nain, 'outils', 'forgeron'), 'atelier', 'forgeron');
 }
-const connait = (h: Combatant, ...runes: string[]): Combatant => ({ ...h, talents: [...h.talents, ...runes.map((spec) => ({ talentId: [BRIS, VOL, TUEUR].includes(spec) ? MAITRESSE : ORDINAIRE, spec, times: 1 }))] });
+const connait = (h: Combatant, ...runes: string[]): Combatant => ({ ...h, talents: [...h.talents, ...runes.map((spec) => ({ id: [BRIS, VOL, TUEUR].includes(spec) ? MAITRESSE : ORDINAIRE, spec, times: 1 }))] });
 /** `h` tenant sa Rancune ancestrale contre le Groupe `groupe`. DPG 21 l.39-49 */
-const rancunier = (h: Combatant, groupe: string): Combatant => ({ ...h, talents: [...h.talents, { talentId: 'rancune-ancestrale', spec: groupe, times: 1 }] });
+const rancunier = (h: Combatant, groupe: string): Combatant => ({ ...h, talents: [...h.talents, { id: 'rancune-ancestrale', spec: groupe, times: 1 }] });
 
 function intermede(party: Combatant[], catalogue: Catalogue = cat): Banc {
   const banc = ouvrirLeBanc({ catalogue, graine: 7464, desFixes: false, etat: { party, screen: 'interlude' } });
@@ -103,7 +103,7 @@ describe('du Talent au coup porté', () => {
     const nain = { ...forgeron(A, [epee]), pos: { x: 0, y: 0 }, loadouts: [{ id: 'main', main: epee.uid }] as Combatant['loadouts'], activeLoadoutId: 'main' };
     const banc = ouvrirLeBanc({ catalogue: cat, graine: 7464, desFixes: false, etat: { party: [nain], gameTime: 5000 } });
     banc.actions.acheterLeTalent(A, { id: ORDINAIRE, spec: DECOUPE });
-    expect(lui(banc).talents).toContainEqual({ talentId: ORDINAIRE, spec: DECOUPE, times: 1 });
+    expect(lui(banc).talents).toContainEqual({ id: ORDINAIRE, spec: DECOUPE, times: 1 });
     const nue = degats(lui(banc));
     banc.setState({ screen: 'interlude' });
     banc.actions.ouvrirLInterlude(3);

@@ -20,7 +20,7 @@ const pnj = (talents: TalentInstance[], traits: TraitInstance[] = [], id = 'pnj'
   combattantDeTest({ id, talents, traits, porteurDeFiche: { ref: 'humain' } });
 const famille = (id: string) => sortDeTest(id).famille;
 const chaosSpellsOf = (id: string): readonly string[] => dieuDeTest(id).chaosSpells ?? [];
-const MINEURE: TalentInstance = { talentId: TALENT_MINEUR, times: 1 };
+const MINEURE: TalentInstance = { id: TALENT_MINEUR, times: 1 };
 
 describe('les quotas que le livre chiffre se remplissent, tirés à la graine du PNJ', () => {
   it('Magie mineure : un nombre de Sorts mineurs égal au Bonus de Force Mentale (LDB 10 l.711)', () => {
@@ -41,7 +41,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
   });
 
   it('Invocation (Sigmar) : un Miracle du culte (LDB 10 l.623)', () => {
-    const invocateur = pnj([{ talentId: 'invocation', spec: 'sigmar', times: 1 }]);
+    const invocateur = pnj([{ id: 'invocation', spec: 'sigmar', times: 1 }]);
     const sorts = sortsDuPnj(invocateur, [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(1);
     expect(dieuDeTest('sigmar').miracles).toContain(sorts[0]);
@@ -50,7 +50,7 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
   });
 
   it('Magie du Chaos (Tzeentch) prise deux fois : deux Sorts des Arcanes, des Arcanes du Chaos ou de Tzeentch (EDOC 102 l.5)', () => {
-    const sorts = sortsDuPnj(pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 2 }]), [], sourceDeLaGraine, CAT);
+    const sorts = sortsDuPnj(pnj([{ id: 'magie-du-chaos', spec: 'tzeentch', times: 2 }]), [], sourceDeLaGraine, CAT);
     expect(sorts).toHaveLength(2);
     const autresDieux = [...chaosSpellsOf('nurgle'), ...chaosSpellsOf('slaanesh')];
     for (const id of sorts) {
@@ -61,14 +61,14 @@ describe('les quotas que le livre chiffre se remplissent, tirés à la graine du
   });
 
   it('Béni : les Bénédictions déjà reçues restent, rien de plus n’est tiré', () => {
-    const c = pnj([{ talentId: 'beni', spec: 'ulric', times: 1 }]);
+    const c = pnj([{ id: 'beni', spec: 'ulric', times: 1 }]);
     c.spells = dieuDeTest('ulric').blessings;
     expect(sortsDuPnj(c, [], sourceDeLaGraine, CAT)).toEqual(dieuDeTest('ulric').blessings);
   });
 });
 
 describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur choisit (arbitrage du 2026-11-08)', () => {
-  const pyromancien = () => pnj([{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
+  const pyromancien = () => pnj([{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
   it('la liste dit le Trait de lanceur et son Domaine tels que le catalogue les nomme', () => {
     const id = 'trait-lanceur-du-catalogue-de-test';
     const cat = catalogueDeTest({
@@ -112,7 +112,7 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
 
 describe('le choix de l’auteur est borné', () => {
   it('un sort d’aucune liste ouverte est refusé, et n’est pas porté', () => {
-    const c = pnj([{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
+    const c = pnj([{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
     expect(refusDesSortsChoisis(c, ['destrier-d-ombre'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'destrier-d-ombre' } });
     expect(sortsDuPnj(c, ['destrier-d-ombre'], sourceDeLaGraine, CAT)).toEqual([]);
     expect(refusDesSortsChoisis(pnj([], [{ id: 'miracles', arg: 'taal' }]), ['feu-de-l-ame'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'feu-de-l-ame' } });
@@ -123,18 +123,18 @@ describe('le choix de l’auteur est borné', () => {
     expect(refusDesSortsChoisis(pnj([MINEURE]), ['alerte', 'bruits', 'choc'], CAT)).toBeUndefined();
     expect(refusDesSortsChoisis(pnj([MINEURE]), ['alerte', 'bruits', 'choc', 'conservation'], CAT))
       .toEqual({ motif: 'quota', sort: { id: 'conservation' }, liste: refLabel('talents', { id: TALENT_MINEUR }, undefined, CAT), n: 3 });
-    expect(refusDesSortsChoisis(pnj([{ talentId: 'invocation', spec: 'sigmar', times: 1 }]), ['comete-a-deux-queues', 'feu-de-l-ame'], CAT))
+    expect(refusDesSortsChoisis(pnj([{ id: 'invocation', spec: 'sigmar', times: 1 }]), ['comete-a-deux-queues', 'feu-de-l-ame'], CAT))
       .toEqual({ motif: 'quota', sort: { id: 'feu-de-l-ame' }, liste: refLabel('talents', { id: 'invocation', spec: 'sigmar' }, undefined, CAT), n: 1 });
   });
 
   it('un sort qu’ouvrent deux listes va d’abord à celle sans quota', () => {
-    const c = pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
+    const c = pnj([{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
     expect(refusDesSortsChoisis(c, ['arme-aethyrique', 'aspect-sublime'], CAT)).toBeUndefined();
   });
 });
 
 describe('une liste imprimée au profil fait foi', () => {
-  const imprime = () => combattantDeTest({ id: 'pnj-a-sorts', talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: [...SORTS_IMPRIMES], porteurDeFiche: { ref: CREATURE_A_SORTS } });
+  const imprime = () => combattantDeTest({ id: 'pnj-a-sorts', talents: [{ id: TALENT_MINEUR, times: 1 }], spells: [...SORTS_IMPRIMES], porteurDeFiche: { ref: CREATURE_A_SORTS } });
   it('jamais complétée', () => {
     expect(sortsDuPnj(imprime(), [], sourceDeLaGraine, CAT)).toEqual(SORTS_IMPRIMES);
   });
@@ -187,7 +187,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
   });
 
   it('un Domaine du Chaos désigne les sorts de son Dieu', () => {
-    const c = pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
+    const c = pnj([{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
     const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
     applyOps(c, [resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(chaosSpellsOf('slaanesh').filter((id) => !sortDeTest(id)?.ritual));

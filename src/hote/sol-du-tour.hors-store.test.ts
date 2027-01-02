@@ -111,7 +111,7 @@ describe('le chemin sous le curseur', () => {
 
 describe('la zone d’un sort en pose', () => {
   it('se montre au curseur dans sa forme, sans portée de marche, et le clic l’y pose', () => {
-    const sorcier: typeof scenario = { ...scenario, construire: (idNeuf, cat) => ({ ...scenario.construire(idNeuf, cat), party: groupeDeScenario(idNeuf, 'sorcier').map((h) => ({ ...h, spells: ['explosion'] })) }) };
+    const sorcier: typeof scenario = { ...scenario, construire: (idNeuf, cat) => ({ ...scenario.construire(idNeuf, cat), party: groupeDeScenario(idNeuf, ['sorcier']).map((h) => ({ ...h, spells: ['explosion'] })) }) };
     const { partie: jeu } = ouvrirLaPartie([sorcier], contenu, nouvelEntete([sorcier], sorcier.id, { graine: 1, cadence: 'manuel', desFixes: true }), () => {});
     const jouer = (type: string, ...args: unknown[]) => jeu.envoyer({ type, args } as never);
     naitreDOffice(() => jeu.etat());

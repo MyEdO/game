@@ -505,23 +505,23 @@ const zonesDuDocument = ({ effectZones, dimensions }: Pick<Scene, 'effectZones' 
   (effectZones?.length ? memoDuDocument(effectZones, [dimensions], () => sceneZonesToBattle(effectZones.filter((z) => !z.auCombat), dimensions)) : []);
 
 /** Les zones en jeu à l'ouverture d'un combat dans `scene` : les siennes (`zonesEnJeu`), et celles que son document n'y pose qu'au combat. */
-export const zonesALOuverture = (scene: SceneDeLaPartie): BattleZone[] =>
-  [...structuredClone(zonesEnJeu({ scene })), ...sceneZonesToBattle(scene.effectZones?.filter((z) => z.auCombat), scene.dimensions)];
+export const zonesALOuverture = (scene: SceneDeLaPartie, cat: Catalogue = catalogueDuProcessus()): BattleZone[] =>
+  [...structuredClone(zonesEnJeu({ scene }, cat)), ...sceneZonesToBattle(scene.effectZones?.filter((z) => z.auCombat), scene.dimensions)];
 
 /** Les zones en jeu : celles du combat, sinon celles du document de la scène et celles qu'elle garde posées. SEUL lecteur des
  *  zones. #6255 */
-export function zonesEnJeu(s: { battle?: { zones?: BattleZone[] } | null; scene?: SceneAuxZones | null }): BattleZone[] {
-  if (s.battle?.zones) return sansLesVapeursChassees(s.battle.zones);
+export function zonesEnJeu(s: { battle?: { zones?: BattleZone[] } | null; scene?: SceneAuxZones | null }, cat: Catalogue = catalogueDuProcessus()): BattleZone[] {
+  if (s.battle?.zones) return sansLesVapeursChassees(s.battle.zones, cat);
   if (!s.scene) return [];
   const duDocument = zonesDuDocument(s.scene), posees = s.scene.zonesPosees ?? [];
-  return sansLesVapeursChassees(duDocument.length ? [...duDocument, ...posees] : posees);
+  return sansLesVapeursChassees(duDocument.length ? [...duDocument, ...posees] : posees, cat);
 }
 
 /** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.21 */
-export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
+export function sansLesVapeursChassees(zones: BattleZone[], cat: Catalogue = catalogueDuProcessus()): BattleZone[] {
   const vents = zones.filter((z) => z.chasse === 'vapeurs');
   if (!vents.length) return zones;
-  const touche = (a: BattleZone, b: BattleZone): boolean => b.tiles.some((t) => casesContiennent(a.tiles, t, null, catalogueDuProcessus()));
+  const touche = (a: BattleZone, b: BattleZone): boolean => b.tiles.some((t) => casesContiennent(a.tiles, t, null, cat));
   const restent = zones.filter((z) => !z.vapeur || !vents.some((v) => touche(v, z) || touche(z, v)));
   return restent.length === zones.length ? zones : restent;
 }

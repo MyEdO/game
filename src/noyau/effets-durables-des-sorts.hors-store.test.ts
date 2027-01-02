@@ -264,7 +264,7 @@ describe('un Rituel passe la porte de l’incantation (VDM 12 l.33)', () => {
   const RITUEL = SORTS[1];
   it('déjà actif, il se refuse à son lanceur', () => {
     H.spells = [RITUEL.id];
-    H.talents = [...H.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    H.talents = [...H.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     const motif = () => refusDuRituel({ ...banc.getState(), battle: null, party: [H] }, H, RITUEL)?.motif ?? null;
     const avant = motif();
     applyOps(H, [{ op: 'testMod', amount: 10 } as GameOp], ctx({ sourceSpellId: RITUEL.id, sourceSpell: { spellId: RITUEL.id, ni: 1, casterId: H.id, label: 'R' }, source: { kind: 'sort', id: RITUEL.id } }));

@@ -3,6 +3,9 @@
  * part. Une scène comme un combat du jeu y prend ses tirs. MyEdO/game#7981
  */
 import { carreauPris, flecheTiree, laCordeSeule } from './objets';
+import { DEPIT } from './assauts';
+import { boucheDuCanon, type Place } from './acteur';
+import type { Point } from './trace';
 import { adoucie, fenetre } from '../peinture';
 import type { Corps } from './corps';
 import { epauleDeProfil, type Allure, type Main } from './pose';
@@ -22,6 +25,9 @@ const CORDE_LACHE = 9.6, CORDE_BANDEE = 4.4, CARREAU = 13;
 const A_HAUTEUR = { arme: [138, 0.66, 74] } as const;
 /** L'arbalète debout, le nez à terre et le pied dans son étrier, lui plié dessus : il la bande en se redressant. */
 const A_L_ETRIER = { etrier: 1, penche: 54, bassin: [0.04, 0.24], hoche: -14, arme: [122, 0.8, 115] } as const;
+/** Le temps d'un tir avant qu'il parte. */
+export const AVANT_LE_TIR_MS = 800;
+const CANALISE = [[-AVANT_LE_TIR_MS, 0, 'garde'], [-460, 0, 'canalise'], [-140, 0, 'canalise']] as const;
 const TIRS = {
   /** Une flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue. */
   arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [80, 0, 'lache', 'jete'], [150, 0, 'lache', 'doux', { penche: -9, libre: [-88, 0.5] }], [430, 0, 'lache', 'doux', { arme: [94, 0.97, 11], libre: [-160, 0.4], penche: -5, torse: -1 }], [560, 0, 'lache', 'vole', { arme: [98, 0.95, 11], libre: [160, 0.42], penche: -3, torse: -0.6 }], [760, 0, 'lache', 'vole', { arme: [112, 0.86, 11], libre: [146, 0.64], penche: 1, torse: 0 }], [960, 0, 'garde']],
@@ -35,14 +41,14 @@ const TIRS = {
   jet: JET,
   /** Une pierre de fronde : elle tourne au-dessus de sa tête, puis part. */
   fronde: [[-800, 0, 'garde'], [-640, 0, 'elanHaut', 'doux', { arme: [-30, 1.05, 0] }], ...FRONDE, [0, 5, 'fente', 'sec', { arme: [74, 1, 3 * 360 + 70] }], [120, 7, 'suite', 'jete', { arme: [106, 0.98, 3 * 360 + 80] }], [121, 7, 'suite'], [380, 7, 'suite'], [860, 0, 'garde']],
-  sort: [[-800, 0, 'garde'], [-460, 0, 'canalise'], [-140, 0, 'canalise'], [0, 4, 'projette', 'sec'], [340, 4, 'projette'], [860, 0, 'garde']],
+  sort: [...CANALISE, [0, 4, 'projette', 'sec'], [340, 4, 'projette'], [860, 0, 'garde']],
+  echec: [...CANALISE, [0, 0, 'canalise'], ...DEPIT.slice(1).map(([t, x, nom, rythme, pose]): Pas => [t, x, nom, rythme, pose && { ...pose, quitte: 1 }])],
   /** Une haleine, prise courbé et crachée. */
   souffle: [[-800, 0, 'garde'], [-420, -2, 'baisse'], [-160, -2, 'baisse'], [0, 3, 'rugit', 'jete'], [420, 3, 'rugit'], [900, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
 export type NomDeTir = keyof typeof TIRS;
 
-/** Le temps d'un tir avant qu'il parte, et après, jusqu'à la garde. */
-export const AVANT_LE_TIR_MS = 800;
+/** Le temps après le tir, jusqu'à la garde. */
 export const apresLeTir = (nom: NomDeTir): number => TIRS[nom][TIRS[nom].length - 1][0] + 40;
 /** Quand il bande la corde, quand son carreau est pris dans son dos, puis posé sur l'arme. */
 const BANDE = [800, 1100] as const, CARREAU_PRIS = 1480, CARREAU_POSE = 1970;
@@ -57,11 +63,25 @@ const PENTE_MAX = 0.7;
 /** L'`allure` de qui vise à `ms` du départ du tir `nom`, la cible à `pente` au-dessus de l'horizon : ses bras et ce qu'ils tiennent
  *  tournent autour de ses épaules, son buste les suit un peu. */
 export function viser(corps: Corps, allure: Allure, nom: NomDeTir, ms: number, pente: number): Allure {
-  if (!allure.mains || allure.vue !== 'profil' || nom === 'jet' || nom === 'fronde' || nom === 'souffle') return allure;
+  if (!allure.mains || allure.vue !== 'profil' || nom === 'jet' || nom === 'fronde' || nom === 'souffle' || nom === 'echec') return allure;
   const a = Math.max(-PENTE_MAX, Math.min(PENTE_MAX, pente)) * fenetre(ms, -480, -200) * (1 - fenetre(ms, 320, 700)), [c, s] = [Math.cos(-a), Math.sin(-a)];
   const [[x0, y0], [x1, y1]] = [epauleDeProfil(corps, 0), epauleDeProfil(corps, 1)], [X, Y] = [(x0 + x1) / 2, (y0 + y1) / 2];
   const leve = (m: Main, i: number): Main => (nom === 'sort' && i ? m : { ...m, ou: [X + (m.ou[0] - X) * c - (m.ou[1] - Y) * s, Y + (m.ou[0] - X) * s + (m.ou[1] - Y) * c], ...(m.angle === undefined ? {} : { angle: m.angle - a }) });
   return { ...allure, penche: (allure.penche ?? 0) - 0.25 * a, hoche: (allure.hoche ?? 0) - 0.3 * a, mains: [leve(allure.mains[0], 0), leve(allure.mains[1], 1)] };
+}
+
+/** La pente qui met la cible dans l’axe du canon, dont la bouche se déplace avec les bras et le buste. */
+export function pointerLeCanon(corps: Corps, place: Place, allure: Allure, nom: NomDeTir, [x, y]: Point): { pente: number; bouche: Point } {
+  const sens = allure.versLaGauche ? -1 : 1;
+  let bas = -PENTE_MAX, haut = PENTE_MAX;
+  for (;;) {
+    const pente = (bas + haut) / 2, vise = viser(corps, allure, nom, 0, pente), bouche = boucheDuCanon(corps, place, vise);
+    const a = (vise.mains![1].angle ?? 0) + (vise.penche ?? 0);
+    const ecart = sens * (x - bouche[0]) * Math.cos(a) + (y - bouche[1]) * Math.sin(a);
+    if (Math.abs(ecart) < 0.05 || haut - bas < 0.001) return { pente, bouche };
+    if (ecart > 0) haut = pente;
+    else bas = pente;
+  }
 }
 
 /** Ce que tiennent ses mains à `ms` du départ du tir `nom`, l'arme au poing s'il en a une : la `corde` de son arc, le carreau qu'il recharge, et l'arme

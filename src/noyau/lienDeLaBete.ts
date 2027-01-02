@@ -93,7 +93,7 @@ function poserLeNouveauNe(get: Get, set: Set, bete: Bete, { naissance: { trait, 
   if (trait === undefined) {
     return entreeDeDonnee({ category: 'creatures', id: ficheDe(bete) }, { nature: 'familierCree', animal, maitre, caracteristiques });
   }
-  apprendreLeTrait(get, set, bete.uid, trait);
+  apprendreLeTrait(get, set, bete.uid, trait, undefined, cat);
   return entreeDeDonnee({ category: 'traits', id: trait }, { nature: 'beteLiee', animal, maitre, caracteristiques });
 }
 

@@ -68,7 +68,7 @@ interface Frappe {
 
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
-  const heros = mk('groupe', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.763-769
+  const heros = mk('groupe', 'bretteur', { weapons: [arme, dague], talents: [{ id: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.763-769
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemis', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
   const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769

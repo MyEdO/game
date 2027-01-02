@@ -164,7 +164,7 @@ describe('le Charme en combat', () => {
     it('4e : gagné, Bonus de Sociabilité + DR cibles détournées jusqu’à la fin du Round, +1 Avantage ; Orateur les multiplie', () => {
       const jouer = (orateur: boolean) => {
         const { H, E } = combat(3, { sociabilite: 11, fm: [20, 20, 20] });
-        if (orateur) vif(H).talents = [{ talentId: 'orateur', times: 1 }];
+        if (orateur) vif(H).talents = [{ id: 'orateur', times: 1 }];
         const { cibles, net } = charmer(25, 1);
         const touches = Math.min(3, (1 + net) * (orateur ? 5 : 1));
         expect(detournes(H, E).sort()).toEqual(cibles.slice(0, touches).sort());

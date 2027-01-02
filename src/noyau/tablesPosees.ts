@@ -378,7 +378,7 @@ export interface TablesDuJeu {
   readonly jouerLaColereDuTest: JoueurDeLaColere;
   readonly jouerLeDeAuLieu: JoueurDuDeAuLieu;
   /** La projection hors rencontre d'une bête ou d'un serviteur possédé (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
-  readonly projeterLaBeteHorsRencontre: (p: PossessionVivante, cat?: Catalogue, ecrite?: Combatant) => Combatant;
+  readonly projeterLaBeteHorsRencontre: (p: PossessionVivante, cat: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */
   readonly apresToucheDeManoeuvre: ManeuverPostHitHook;
   /** Définitions de séquence, TOUTES (`SequenceFamilies`). */

@@ -140,7 +140,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
   const CAT = catalogueDuProcessus();
   const VDM = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, [RULE]: true } });
   const lanceur = (talentId?: string, spec?: string): Combatant =>
-    combattantDeTest({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] });
+    combattantDeTest({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ id: talentId, spec, times: 1 }] : [] });
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domain: { id } });
   type Joue = Parameters<typeof testAuLieu>[0];

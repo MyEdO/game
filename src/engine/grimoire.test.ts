@@ -66,10 +66,10 @@ describe('casterTalents — extraction des specs', () => {
 
   it('rend les spécialisations désignées et conserve une spécialisation absente', () => {
     const c = hero({ talents: [
-      { talentId: 'invocation', spec: 'sigmar', times: 1 },
-      { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 },
-      { talentId: 'beni', times: 1 },
-      { talentId: TALENT_MINEUR, times: 1 },
+      { id: 'invocation', spec: 'sigmar', times: 1 },
+      { id: 'magie-des-arcanes', spec: 'feu', times: 1 },
+      { id: 'beni', times: 1 },
+      { id: TALENT_MINEUR, times: 1 },
     ] });
     expect(casterTalents(c, CAT).map(({ kind, spec, talentId, niveau }) => ({ kind, spec, talentId, niveau }))).toEqual([
       { kind: 'invocation', spec: 'sigmar', talentId: 'invocation', niveau: 1 },
@@ -103,7 +103,7 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.307 ; LRCC 23 l.105) — MyE
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
   it('un passif `remiseEnPx` à `spells` rabat le prix, arrondi au supérieur ; sans `spells`, le prix reste (HEPG 19 l.23)', () => {
-    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
+    const c = hero({ talents: [{ id: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
     const prix = (op: { spells: true } | { talents: ['affable'] }, pct = 50) => {
       const h = structuredClone(c);
       h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
@@ -112,7 +112,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     expect([spellCost(c, sp('flechette'), CAT), prix({ spells: true }), prix({ spells: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.711), puis bandes inclusives ×50', () => {
-    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
+    const c = hero({ talents: [{ id: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0);
@@ -124,7 +124,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
   });
 
   it('Magie des Arcanes : bandes de BInt ×100 PX ; Domaine exigé pour les sorts de Domaine', () => {
-    const c = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const c = hero({ talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(spellCost(c, sp('arme-aethyrique'), CAT)).toBe(100); // Arcane commun : OK
     const feu = sp('cauteriser');
     expect(spellCost(c, feu, CAT)).toBe(100);
@@ -133,7 +133,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
   });
 
   it('Arcanes — bande INCLUSIVE : à exactement BInt connus, le suivant reste à 100 PX', () => {
-    const c = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }); // Int 42 → BInt 4
+    const c = hero({ talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] }); // Int 42 → BInt 4
     const arcanes = sorts.filter((s) => s.commun || s.domain?.id === 'feu');
     c.spells = arcanes.slice(0, 4).map((s) => s.id); // « Jusqu'à BInt ×1 » plein
     expect(spellCost(c, arcanes[4], CAT)).toBe(100);
@@ -142,7 +142,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
   });
 
   it('Invocation : 1er Miracle inclus (0 PX), puis 100 × connus ; culte exigé', () => {
-    const c = hero({ talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }] });
+    const c = hero({ talents: [{ id: 'invocation', spec: 'sigmar', times: 1 }] });
     const sigmar = dieuDeTest('sigmar').miracles.map(sp);
     expect(spellCost(c, sigmar[0], CAT)).toBe(0);
     c.spells = [sigmar[0].id];
@@ -156,18 +156,18 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
   it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.703-705)', () => {
     const tzeentch = dieuDeTest('tzeentch').chaosSpells!.map(sp);
     expect(tzeentch.length).toBeGreaterThan(1);
-    const neuf = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
+    const neuf = hero({ talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
     expect(spellCost(neuf, tzeentch[0], CAT)).toBe(0); // « vous confère immédiatement l'accès à un seul Sort »
-    const c = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: [tzeentch[1].id] });
+    const c = hero({ talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: [tzeentch[1].id] });
     expect(spellCost(c, tzeentch[0], CAT)).toBe(100); // « qui coûte à chaque fois 100 PX, vous apprenez un autre Sort »
     const nurgle = sp('flot-de-corruption');
     expect(spellCost(c, nurgle, CAT)).toBeNull(); // Domaine du Chaos d'un AUTRE dieu → inéligible
-    const wild = hero({ talents: [{ talentId: 'magie-du-chaos', times: 1 }], spells: [tzeentch[1].id] }); // joker (non spécialisé)
+    const wild = hero({ talents: [{ id: 'magie-du-chaos', times: 1 }], spells: [tzeentch[1].id] }); // joker (non spécialisé)
     expect(spellCost(wild, nurgle, CAT)).toBe(100); // tout Sort du Chaos
   });
 
   it('Magie du Chaos (Tzeentch) : Sorts d’Arcane et d’Arcanes du Chaos aussi, à 100 PX au-delà du Sort de la prise, hors Domaines des Arcanes (EDOC 102 l.5)', () => {
-    const c = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['trahison-de-tzeentch'] });
+    const c = hero({ talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['trahison-de-tzeentch'] });
     expect(spellCost(c, sp('arme-aethyrique'), CAT)).toBe(100); // Sort d'Arcane
     expect(spellCost(c, sp('aspect-sublime'), CAT)).toBe(100); // Sort d'Arcanes du Chaos
     const feu = sp('cauteriser');
@@ -175,7 +175,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
   });
 
   it('Béni (Culte) : les Bénédictions du culte à 0 PX, les autres refusées', () => {
-    const c = hero({ talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] });
+    const c = hero({ talents: [{ id: 'beni', spec: 'shallya', times: 1 }] });
     expect(spellCost(c, sp('benediction-de-guerison'), CAT)).toBe(0);
     expect(spellCost(c, sp('benediction-de-bataille'), CAT)).toBeNull(); // pas chez Shallya (LDB 41)
     const learn = learnableSpells(c, CAT);
@@ -184,7 +184,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
 
   it('déjà connu / aucun Talent → null', () => {
     expect(spellCost(hero(), sp('flechette'), CAT)).toBeNull();
-    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['flechette'] });
+    const c = hero({ talents: [{ id: TALENT_MINEUR, times: 1 }], spells: ['flechette'] });
     expect(spellCost(c, sp('flechette'), CAT)).toBeNull();
   });
 });
@@ -194,7 +194,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
 
   it('sort de son Domaine NON mémorisé + grimoire porté → lançable (NI ×2 côté flux)', () => {
     const c = hero({
-      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+      talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('arme-aethyrique'), CAT)).toBe(true);
@@ -208,7 +208,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
     const livre = livreDe(CAT);
     const cat = catalogueDeTest({ ...livre, 'spells.json': livre['spells.json']!.map((s) => (s.id === 'coeurs-ardents' ? { ...s, cn: null } : s)) });
     const c = hero({
-      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['cauteriser'],
+      talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['cauteriser'],
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     const lisibles = ['arme-aethyrique', SORT_LISTE_PAR_LE_FEU, 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii'];
@@ -220,7 +220,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
 
   it('un sort qu’un Trait octroyé rend lançable sans livre ne se lit pas au grimoire', () => {
     const c = hero({
-      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+      talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
@@ -243,7 +243,7 @@ describe('le contenu d’un grimoire (VDM 76 l.21-29 ; VDM 10 l.23, VDM 12 l.9-1
     } as never);
   };
   const livreVierge = (uid = 'g1', sortsEcrits?: string[]) => ({ uid, label: 'Grimoire de test', kind: 'misc' as const, capabilities: { isGrimoire: true as const }, qualities: [], enc: 0, equipped: false, ...(sortsEcrits ? { sortsEcrits } : {}) });
-  const duFeu = { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+  const duFeu = { talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
 
   it('n’ouvre que ce qu’il contient, tous les grimoires portés réunis ; un livre vierge ou détruit n’ouvre rien', () => {
     const c = hero({ ...duFeu, items: [livreVierge('a', ['cauteriser']), livreVierge('b', ['coeurs-ardents']), { ...livreVierge('d', ['couronne-de-flammes']), destroyed: true }, livreVierge('v')] });
@@ -314,7 +314,7 @@ describe('Miracles facultatifs d’un culte (PDTC 35 l.5)', () => {
   const OUVERT = catalogueDeTest({ ...facultatif, regles: { ...FERME.composition.regles, 'miracles-facultatifs': true } });
 
   it('la règle les ouvre au prêtre du culte, et à lui seul', () => {
-    const appris = (spec: string, cat: typeof CAT) => learnableSpells(hero({ talents: [{ talentId: 'invocation', spec, times: 1 }] }), cat).map((x) => x.spell.id);
+    const appris = (spec: string, cat: typeof CAT) => learnableSpells(hero({ talents: [{ id: 'invocation', spec, times: 1 }] }), cat).map((x) => x.spell.id);
     expect(appris('ulric', FERME)).toEqual(['frisson-du-givre']);
     expect(appris('ulric', OUVERT)).toEqual(['frisson-du-givre', 'bondissant-comme-un-cerf']);
     expect(appris('sigmar', OUVERT)).not.toContain('bondissant-comme-un-cerf');
@@ -323,8 +323,8 @@ describe('Miracles facultatifs d’un culte (PDTC 35 l.5)', () => {
 
 describe('listes propres d’un Groupe (LRCC 23 l.15, l.37) — MyEdO/game#5888', () => {
   const SKAVEN_OUVERT = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, 'magie-skaven-sorts-ordinaires': true } });
-  const mineur = (groups: string[] = []) => hero({ groups, talents: [{ talentId: TALENT_MINEUR, times: 1 }] });
-  const arcaniste = (groups: string[] = []) => hero({ groups, talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+  const mineur = (groups: string[] = []) => hero({ groups, talents: [{ id: TALENT_MINEUR, times: 1 }] });
+  const arcaniste = (groups: string[] = []) => hero({ groups, talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
   const appris = (c: Combatant, cat = CAT) => learnableSpells(c, cat).map((x) => x.spell.id);
 
   it('un non-skaven ne se voit pas offrir la Magie mineure skaven', () => {
@@ -352,17 +352,17 @@ describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LR
     expect(domainSpellsKnown(c, 'ombres', CAT)).toBe(0);
   });
   it('un Sort d’Arcane commun compte dans le Domaine de son lanceur (LDB 46 l.180, LDB 47 l.307)', () => {
-    const c = hero({ spells: ['arme-aethyrique', 'cauteriser'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const c = hero({ spells: ['arme-aethyrique', 'cauteriser'], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect([domainSpellsKnown(c, 'feu', CAT), domainSpellsKnown(c, 'ombres', CAT)]).toEqual([2, 0]);
   });
   it('se lance dans le Domaine du lanceur qui le liste', () => {
-    const feu = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const feu = hero({ talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(domaineDuLancement(feu, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe('feu');
     expect(domaineDuLancement(feu, sp('destrier-d-ombre'), CAT)).toBe('ombres');
     expect(domaineDuLancement(hero(), sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBeUndefined();
   });
   it('un Sort d’Arcane commun se lance dans le premier Domaine du lanceur (LDB 47 l.307)', () => {
-    const arcanes = (...specs: string[]) => hero({ talents: specs.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })) });
+    const arcanes = (...specs: string[]) => hero({ talents: specs.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 })) });
     expect(domaineDuLancement(arcanes('ombres'), sp('arme-aethyrique'), CAT)).toBe('ombres');
     expect(domaineDuLancement(arcanes('ombres', 'feu'), sp('arme-aethyrique'), CAT)).toBe('ombres');
     expect(domaineDuLancement(hero(), sp('arme-aethyrique'), CAT)).toBeUndefined();

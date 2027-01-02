@@ -63,7 +63,7 @@ const REUSSITE_AVANT = { op: 'issueDeSeance', issues: ['reussite'], moment: 'ava
 const SANS_MALUS = { sansMalusParSeance: true } as const;
 
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => {
-  const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 0, talents: [{ talentId: TALENT, times: 1 }], ...over });
+  const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 0, talents: [{ id: TALENT, times: 1 }], ...over });
   h.characteristics.force = 40;
   return h;
 };
@@ -159,7 +159,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
         { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, combat: SANS_MALUS }] }) });
       b.getState().ensemencerLeTirage(3);
       const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
-      reluDans(b.getState, H).talents = [{ talentId: TALENT, times: 1 }];
+      reluDans(b.getState, H).talents = [{ id: TALENT, times: 1 }];
       reluDans(b.getState, E).pos = { ...reluDans(b.getState, H).pos!, x: reluDans(b.getState, H).pos!.x + 1 };
       const order = [H.id, E.id];
       b.setState({ battle: { ...b.getState().battle!, order, baseOrder: order, turn: 0 } });
@@ -186,7 +186,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
 describe('la réussite d’office contre une menace, prise avant le jet (CRB 021 l.514)', () => {
   const AVANT: Partial<Talent> = { passive: [REUSSITE_AVANT], specs: [SPEC, 'poison'].map((id) => ({ id, label: id })) as Talent['specs'], test: { matches: [{ menaceDeLInstance: true, apresLUsage: true, donne: 'avantage' }] } };
   const cat = catAvec({}, '5e', AVANT);
-  const immunise = (over: Parameters<typeof combattantDeTest>[0] = {}) => heros({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }], ...over });
+  const immunise = (over: Parameters<typeof combattantDeTest>[0] = {}) => heros({ talents: [{ id: TALENT, spec: SPEC, times: 1 }], ...over });
   /** L'Exposition en cours menace de `SPEC`. */
   const contreLaMenace = (b: Banc) => {
     const p = b.getState().pendingCascade!;
@@ -240,7 +240,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
   }, cibleDuTest(50 as never, 'intermediaire'), battleRng());
 
   it('la levée au premier Test qui le pénalise, une fois ; jamais sur un Test sans malus', () => {
-    const p = pnj({ talents: [{ talentId: TALENT, times: 1 }] });
+    const p = pnj({ talents: [{ id: TALENT, times: 1 }] });
     const b = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });
     expect([jeter(p, 0).sources ?? [], usages(b, 1)]).toEqual([[], undefined]);
@@ -250,7 +250,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
   });
 
   it('le Test qui prend l’usage prend aussi l’effet de son prochain Test (VDM 33 l.203)', () => {
-    const p = pnj({ talents: [{ talentId: TALENT, times: 1 }], activeEffects: [{ label: 'Essai', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', characteristic: 'force', usage: 'prochain' }] }] as never });
+    const p = pnj({ talents: [{ id: TALENT, times: 1 }], activeEffects: [{ label: 'Essai', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'testMod', amount: 2, unite: 'dr', characteristic: 'force', usage: 'prochain' }] }] as never });
     const b = seul(catAvec(SANS_MALUS), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });
     jeter(p, -2);
@@ -258,7 +258,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
   });
 
   it('la réussite d’office au premier Test contre sa menace, une fois ; jamais contre une autre', () => {
-    const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
+    const p = pnj({ talents: [{ id: TALENT, spec: SPEC, times: 1 }] });
     const b = seul(catAvec({}, '5e', { passive: [REUSSITE_AVANT], specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });
     expect(jeter(p, 0, 'poison').dOffice).toBeUndefined();
@@ -268,7 +268,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
   });
 
   it('l’échec d’office n’est jamais pris', () => {
-    const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
+    const p = pnj({ talents: [{ id: TALENT, spec: SPEC, times: 1 }] });
     const b = seul(catAvec({}, '5e', { passive: [{ ...REUSSITE_AVANT, issues: ['echec'] }], specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });
     expect(issuesOffertes(p, { menace: SPEC }, b.getState().catalogue).map((o) => [o.issue, o.avantLeJet]), 'prémisse : offert').toEqual([['echec', true]]);
@@ -282,7 +282,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
     b.getState().ensemencerLeTirage(3);
     const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
     const e = reluDans(b.getState, E);
-    e.talents = [{ talentId: TALENT, times: 1 }];
+    e.talents = [{ id: TALENT, times: 1 }];
     poserLEtat(e, 'extenue', 1, b.getState().catalogue);
     e.pos = { ...reluDans(b.getState, H).pos!, x: reluDans(b.getState, H).pos!.x + 1 };
     jouerLeTourDeLIA(b, H.id, E.id);
@@ -322,7 +322,7 @@ describe('l’objet prévu (CRB 021 l.740 ; LDB 10)', () => {
   });
 
   it('au 4e : une fois par niveau et par séance, la Chance n’y ajoute rien', () => {
-    const b = seul(prevoyance('4e'), riche(100, { fortune: 3, talents: [{ talentId: TALENT, times: 2 }] }));
+    const b = seul(prevoyance('4e'), riche(100, { fortune: 3, talents: [{ id: TALENT, times: 2 }] }));
     expect([tirer(b), tirer(b), tirer(b)]).toEqual([null, null, { motif: 'objetPrevuEpuise', qui: QUI }]);
     expect(etat(b)).toEqual([76, 2, 3, { [TALENT]: 2 }]);
   });

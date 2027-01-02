@@ -133,7 +133,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surpris: CampDeLaRencont
       corps = pas;
       arrivees.unshift(pas.pos);
     }
-    arrivees.some((p) => translaterFormation(battle.combatants, scene, [amb.id, ...amb.crewIds ?? []], decalage(p.x - depart.pos.x, p.y - depart.pos.y)));
+    arrivees.some((p) => translaterFormation(battle.combatants, scene, [amb.id, ...amb.crewIds ?? []], decalage(p.x - depart.pos.x, p.y - depart.pos.y), cat));
     // Bord le plus armé DÉJÀ aligné en batterie sur la victime (l'assaillant a choisi son bord d'attaque).
     const primary = mostArmedSide(piecesQuiTirent(get, amb));
     if (primary) facing[amb.id] = headingToBear(primary, secteurDe(directionDesCorps(scene, corpsDe(amb)!, vise, cat)));
@@ -322,7 +322,7 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   const poses = [...heros, ...adverses, ...rencontre];
   projeterLesBlocs(avant, poses);
   autoFormCrews(poses, avant.scene, capALaPose(avant, poses), cat);
-  const zones = [...zonesALOuverture(avant.scene), ...bandeDeLAlea(get(), avant.scene, poses)];
+  const zones = [...zonesALOuverture(avant.scene, cat), ...bandeDeLAlea(get(), avant.scene, poses)];
   const { entite, vehicule, attelage } = placerLeVehiculeDuTrajet(avant, heros, { combatants: [...heros, ...adverses, ...machines, ...rencontre], zones });
   const scene = avecLeVehicule(avant.scene, entite), o: OuvertureDuCombat = { ...avant, scene };
   machines.push(...vehicule);
@@ -387,7 +387,7 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
     return ent?.pos ? footprintTiles(ent.pos, ent.vehicule ? 1 : coteDeLEmpreinte(ent, cat)).map((p) => tileKey(p.x, p.y, ent.z ?? 0)) : [];
   }));
   const entrants = (heros: readonly Combatant[]) => heros.filter((h) => !attend.has(h.id));
-  const engages = enc.seulMeneur ? [garanti(meneurDuMonde(get()), enc.id, 'meneur du groupe')] : party;
+  const engages = enc.seulMeneur ? [garanti(meneurDuMonde(get(), cat), enc.id, 'meneur du groupe')] : party;
   const effectifs = (liste: readonly AdversaireDuCombat[]): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
   const machinesDuCamp = (camp: CampDeLaRencontre, effectif: readonly Combatant[]) => (enc.siege && assautDuCamp({ camps: allies }, enc.siege, camp) ? machinesDe(get().possessions, effectif) : []);
   const former = (heros: readonly Combatant[], camp: CampDeLaRencontre, { revers, ...premier }: DepartDeCamp, machines: Parameters<typeof formerLesHeros>[6]): ReturnType<typeof formerLesHeros> => {
@@ -481,8 +481,8 @@ function mettreEnSelle(roster: readonly MembreEnrole[], corps: readonly Combatan
     const monture = ridesEntityId && corps[roster.findIndex(({ ent }) => ent.id === ridesEntityId.id)];
     if (!monture || !accepteUnCavalier(monture, corps[i], cat)) return;
     monture.mountable = true;
-    mountUp(corps[i], monture, []);
-    harnacher(corps[i], monture);
+    mountUp(corps[i], monture, [], cat);
+    harnacher(corps[i], monture, cat);
   });
 }
 

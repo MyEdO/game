@@ -90,7 +90,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
   it('Riposte (talent) + arme de parade RAPIDE → contre-attaque', () => {
     seedBattleRng(7);
     const { hero, enemy } = setup([]); // pas de Champion
-    enemy.talents = [{ talentId: 'riposte', times: 1 }] as never; // le défenseur a Riposte
+    enemy.talents = [{ id: 'riposte', times: 1 }] as never; // le défenseur a Riposte
     const before = hero.wounds.current;
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: rapide }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
@@ -100,7 +100,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
   it('Riposte (talent) mais arme de parade NON Rapide → pas de contre-attaque', () => {
     seedBattleRng(7);
     const { hero, enemy } = setup([]);
-    enemy.talents = [{ talentId: 'riposte', times: 1 }] as never;
+    enemy.talents = [{ id: 'riposte', times: 1 }] as never;
     const before = hero.wounds.current;
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: lente }, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;

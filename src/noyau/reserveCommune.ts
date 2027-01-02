@@ -10,6 +10,7 @@ import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chanceInterdite } from '../engine/skills';
 import { acteursEnJeu } from './monde/combatants';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La réserve que nomme l'effet `e` : le Sort qui la forme et son lanceur ; `null` pour tout autre effet. */
 function reserveDe(e: ActiveEffect): string | null {
@@ -35,12 +36,12 @@ export const refusDeLaChance = (s: Parameters<typeof acteursEnJeu>[0], c: Combat
 
 /** `points` de Chance que `c` dépense : les siens, puis ceux des mieux pourvus de sa réserve commune ; un fait par
  *  réserve entamée. LDB 48 l.157 */
-export function debiterLaChance(c: Combatant, tous: readonly Combatant[], points: number): { porteur: Combatant; fait: FaitDeReserve }[] {
+export function debiterLaChance(c: Combatant, tous: readonly Combatant[], points: number, cat: Catalogue = catalogueDuProcessus()): { porteur: Combatant; fait: FaitDeReserve }[] {
   const [moi, ...autres] = partenaires(c, tous);
   const faits: { porteur: Combatant; fait: FaitDeReserve }[] = [];
   let reste = points;
   for (const porteur of [moi, ...autres.sort((a, b) => (b.fortune ?? 0) - (a.fortune ?? 0))]) {
-    const fait = reste > 0 ? varierLaReserve(porteur, 'fortune', -Math.min(reste, porteur.fortune ?? 0)) : null;
+    const fait = reste > 0 ? varierLaReserve(porteur, 'fortune', -Math.min(reste, porteur.fortune ?? 0), cat) : null;
     if (!fait) continue;
     reste += fait.valeur;
     faits.push({ porteur, fait });

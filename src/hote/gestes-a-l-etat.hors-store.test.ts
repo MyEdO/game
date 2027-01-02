@@ -63,7 +63,7 @@ function argumentDe(etat: Jeu, verbe: string, nom: string): ArgumentDuGeste {
 
 
 describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
-  it('Début du round (dome) : promouvoir et préempter n’offrent que des héros, chacun nommé', { timeout: 120_000 }, () => {
+  it('Début du round (dome) : promouvoir et préempter n’offrent que des héros, chacun nommé', () => {
     auDebutDuRound((etat) => {
       const b = etat.battle!;
       expect(b.combatants.some((c) => c.camp !== 'groupe'), 'témoin : le dome a des ennemis').toBe(true);
@@ -78,7 +78,7 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
     });
   });
 
-  it('Victoire : dépecer se choisit parmi les vaincues à profil de récolte, nommées', { timeout: 120_000 }, () => {
+  it('Victoire : dépecer se choisit parmi les vaincues à profil de récolte, nommées', () => {
     auDebutDuRound((etat) => {
       const victoire: Jeu = {
         ...etat,
@@ -108,7 +108,7 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
   }
   const valeurs = (a: ArgumentDuGeste) => [a.saisie, a.valeurs?.map((v) => [v.valeur, v.libelle])];
 
-  it('le combat monté vise le cavalier ou sa monture, rien d’autre', { timeout: 120_000 }, () => {
+  it('le combat monté vise le cavalier ou sa monture, rien d’autre', () => {
     const { E, etat } = leDuel();
     const monture = etat.battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     const couple: Jeu = { ...etat, pendingMountTarget: { ids: [E.id, monture.id] } };
@@ -121,7 +121,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
   const gear = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' } } }, { uid: 'L1', label: 'Bouclier', effect: { type: 'giveTrapping', objet: { id: 'bouclier' } } }] as never;
   const nommees = ['choix', [['L0', 'Épée'], ['L1', 'Bouclier']]];
 
-  it('Victoire : attribuer et évaluer désignent une ligne du butin, l’évaluation porte sur la victoire', { timeout: 120_000 }, () => {
+  it('Victoire : attribuer et évaluer désignent une ligne du butin, l’évaluation porte sur la victoire', () => {
     auDebutDuRound((etat) => {
       const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: { groupe: 'victoire' } }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
       expect(lignes(argumentDe(victoire, 'fenetreChoisir@victoire#ligne', 'valeur'))).toEqual(nommees);
@@ -131,7 +131,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     });
   });
 
-  it('Butin hors combat : attribuer désigne une ligne du butin, l’évaluation porte sur le butin', { timeout: 120_000 }, () => {
+  it('Butin hors combat : attribuer désigne une ligne du butin, l’évaluation porte sur le butin', () => {
     auDebutDuRound((etat) => {
       const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear } };
       expect(lignes(argumentDe(butin, 'fenetreChoisir@butin#ligne', 'valeur'))).toEqual(nommees);
@@ -139,17 +139,17 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     });
   });
 
-  it('Butin : evaluerLObjet offre chaque ligne, fermée par le refus de l’Évaluation quand aucun mode ne l’évalue', { timeout: 120_000 }, () => {
+  it('Butin : evaluerLObjet offre chaque ligne, fermée par le refus de l’Évaluation quand aucun mode ne l’évalue', () => {
     auDebutDuRound((etat) => {
       const jour = dayIndex(etat.gameTime);
       const manquee = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
       const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear: manquee } };
-      expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.talentId === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
+      expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.id === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
       expect(argumentDe(butin, 'evaluerLObjet', 'aEvaluer').valeurs!.map((v) => [v.valeur, v.refus])).toEqual([['L0', t('refus.evaluationARetenter', { objet: 'Épée', jours: 1 })], ['L1', null]]);
     });
   });
 
-  it('Bande de Peur : la Détermination offre l’immunité au porteur de chaque rangée, fermée par son refus (LDB 17 l.59)', { timeout: 120_000 }, () => {
+  it('Bande de Peur : la Détermination offre l’immunité au porteur de chaque rangée, fermée par son refus (LDB 17 l.59)', () => {
     auDebutDuRound((etat) => {
       const [h1, h2] = etat.party;
       const sansPoint = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === h2.id ? { ...c, resolve: 0 } : c)) } };
@@ -166,7 +166,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     });
   });
 
-  it('Infirmerie : une opération restaurée garde sa Blessure Critique ; à choisir, chacune est nommée avec sa Localisation', { timeout: 120_000 }, () => {
+  it('Infirmerie : une opération restaurée garde sa Blessure Critique ; à choisir, chacune est nommée avec sa Localisation', () => {
     const historique = auDebutDuRound((etat) => {
       const traumas: Trauma[] = [
         { uid: 'trauma-1', label: 'Bras broyé', location: 'brasG', needsSurgery: true },
@@ -198,7 +198,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const [opere, ...autres] = infirmerie.party;
       const aOperer: Jeu = {
         ...infirmerie, medic: { patientId: opere.id, acte: 'chirurgie', plaie: crane.uid },
-        party: [{ ...opere, skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] }, ...autres],
+        party: [{ ...opere, skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] }, ...autres],
       };
       const plaie = argumentDe(aOperer, 'fenetreChoisir@infirmerie#plaie', 'valeur');
       expect(lignes(plaie)).toEqual(['choix', [
@@ -214,7 +214,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     }
   });
 
-  it('Conseil de bord : la paie se choisit parmi les choix ouverts, chacun nommé par son facteur', { timeout: 120_000 }, () => {
+  it('Conseil de bord : la paie se choisit parmi les choix ouverts, chacun nommé par son facteur', () => {
     auDebutDuRound((etat) => {
       const conseil = (wageBrass: number): Jeu => ({ ...etat, battle: null, pendingRoundStart: null, vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } as never, pendingCouncil: { phase: 'choix', wageBrass, today: joursParSemaine() } as never });
       for (const c of [conseil(0), conseil(1_000_000)]) {
@@ -227,7 +227,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     });
   });
 
-  it('Semaine en mer : chaque choix vise le héros de sa rangée (`pid`), saisi parmi ceux auxquels il ouvre une valeur ; l’hôte valide', { timeout: 120_000 }, () => {
+  it('Semaine en mer : chaque choix vise le héros de sa rangée (`pid`), saisi parmi ceux auxquels il ouvre une valeur ; l’hôte valide', () => {
     auDebutDuRound((etat) => {
       const [a, ...autres] = etat.party;
       const semaine: Jeu = { ...etat, battle: null, pendingRoundStart: null, party: [a, ...autres.map((h) => ({ ...h, dead: true }))], vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } as never, pendingSeaActivities: { picks: { [a.id]: { activityId: 'commerce-opportunite' } }, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } };
@@ -242,7 +242,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 });
 
 describe('qui tient la main se dit par son genre, nommé sans id', () => {
-  it('aucun sans propriétaire, tous pour `*`, le porteur nommé, `null` pour un id que l’état ne nomme pas', { timeout: 120_000 }, () => {
+  it('aucun sans propriétaire, tous pour `*`, le porteur nommé, `null` pour un id que l’état ne nomme pas', () => {
     auDebutDuRound((etat) => {
       const heros = etat.party[0];
       expect([undefined, null, '*', heros.id, 'sans-porteur'].map((id) => proprietaireDeLaFenetre(etat, id))).toEqual([
@@ -252,7 +252,7 @@ describe('qui tient la main se dit par son genre, nommé sans id', () => {
     });
   });
 
-  it('l’hôte texte le dit en mots du catalogue : « (à tous) », « (à l’hôte) », le nom du porteur', { timeout: 120_000 }, () => {
+  it('l’hôte texte le dit en mots du catalogue : « (à tous) », « (à l’hôte) », le nom du porteur', () => {
     auDebutDuRound((etat) => {
       const p = projeter(etat, 0, 0);
       const ligne = (proprietaire: NonNullable<typeof p.fenetre>['proprietaire']) => rendreLaVue({ ...p, fenetre: { ...p.fenetre!, proprietaire } }).find((l) => l.startsWith('fenêtre '));
@@ -273,7 +273,7 @@ describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi 
     return { ouvert: g.ouvert, raison: g.raison };
   };
 
-  it('attaque du duel : avant le jet, ni clôture ni dé fixé ; après, ni jet ni Localisation', { timeout: 120_000 }, () => {
+  it('attaque du duel : avant le jet, ni clôture ni dé fixé ; après, ni jet ni Localisation', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
     naitreDOffice(() => ouverture.etat());

@@ -84,7 +84,7 @@ function monte(charge: Charge, susp: Suspension | null, temoin = false): void {
   const bouclier = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), ...arme('sh', 'Bouclier', [{ id: 'protectrice', value: 2 }]) };
   if (charge === 'reaction') {
     h.weapons = [h.weapons[0], bouclier];
-    h.talents = [{ talentId: 'porte-bouclier', times: 1 }] as never;
+    h.talents = [{ id: 'porte-bouclier', times: 1 }] as never;
   }
   const [attaquant, defenseur] = ennemiDefend ? [h, e] : [e, h];
   if (susp === 'sauvegarde' && !temoin) defenseur.traits = [{ id: 'demoniaque', value: 9 }] as never;

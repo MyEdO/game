@@ -56,6 +56,6 @@ export const scenario: TestScenario = {
     'Le corps d’une caraque (#2987) : l’hôte pose son élément 3D sur son empreinte, un canon à chaque poste de ses bords, '
     + 'ses sabords compris, la pièce de chaque Amélioration montée, et l’emblème « Tête de taureau rouge » sur ses voiles.',
   partyNote: 'Groupe d’arène embarqué (passagers de la caraque)',
-  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'caraque',
 };

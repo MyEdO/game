@@ -34,6 +34,7 @@ import {
   type MapRoute,
 } from './worldMap';
 import { saisonDeLaRoute } from './meteoDeLaRoute';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
 export interface Troncon { route: MapRoute; jours: number; etapes?: number; contourne?: boolean }
@@ -125,7 +126,7 @@ function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue):
 function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
   if (!plaiesOuvertesActives(cat)) return [];
   const parTete = Math.ceil(jours / regle('voyage-jours-par-bandage', cat));
-  const compte = voyageurs.map((h) => ({ id: h.id, porte: unitesDuTrapping([h], BANDAGES) }));
+  const compte = voyageurs.map((h) => ({ id: h.id, porte: unitesDuTrapping([h], BANDAGES, cat) }));
   return [{
     sorte: 'pansement', voies: [[{ id: BANDAGES }]], duGroupe: false, requis: parTete * voyageurs.length,
     present: compte.reduce((n, c) => n + Math.min(c.porte, parTete), 0),
@@ -163,7 +164,7 @@ export function testsAuDepart(profil: ProfilDeVoyage): FlowTest[] {
 
 /** L'objet couvrant le trajet que lisent les Tests au départ de la route `route`, un par objet, et ce qu'il leur apporte.
  *  EDOC 053 l.37 */
-function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant[], route: string, profil: ProfilDeVoyage): Preparatif[] {
+function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant[], route: string, profil: ProfilDeVoyage, cat: Catalogue = catalogueDuProcessus()): Preparatif[] {
   const couvrants = new Map<string, AideDuPreparatif | null>();
   const lire = (cond: Condition | undefined, aide: AideDuPreparatif | null) => {
     if (cond) walkConditionLeaves(cond, (c) => { if (c.kind === 'hasItem' && c.objet && c.duTrajet) couvrants.set(c.objet.id, aide); });
@@ -174,7 +175,7 @@ function cartesDeLaRoute(s: Pick<Jeu, 'worldMap'>, voyageurs: readonly Combatant
     for (const { when, mod } of test.modificateurs ?? []) lire(when, typeof mod === 'number' ? { mod } : null);
   }
   const regions = lignee(s.worldMap, regionDe(s.worldMap, { route })).map((r) => r.id);
-  return [...couvrants].map(([id, aide]) => ({ ...pourTous('carte', [[{ id, sujets: [route, ...regions] }]], voyageurs, (h) => unitesDuTrapping(objetsQuiCouvrent([h], { routes: [route], regions }), id) > 0), ...(aide && { aide }) }));
+  return [...couvrants].map(([id, aide]) => ({ ...pourTous('carte', [[{ id, sujets: [route, ...regions] }]], voyageurs, (h) => unitesDuTrapping(objetsQuiCouvrent([h], { routes: [route], regions }), id, cat) > 0), ...(aide && { aide }) }));
 }
 
 /** Le même objet couvrant par une même région, demandé une fois : les sujets communs des deux demandes. */
@@ -202,7 +203,7 @@ function pourSOrienter(voyageurs: readonly Combatant[], profils: readonly Profil
   })[0];
   return collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat)).flatMap((o) => {
     const aide = aideDe(o);
-    return aide ? [{ ...pourTous('orientation', [[{ id: o.id }]], voyageurs, (h) => unitesDuTrapping([h], o.id) > 0), aide }] : [];
+    return aide ? [{ ...pourTous('orientation', [[{ id: o.id }]], voyageurs, (h) => unitesDuTrapping([h], o.id, cat) > 0), aide }] : [];
   });
 }
 
@@ -232,7 +233,7 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   return [
     ...survie,
     ...contreLeTemps(membres, saisons, nuits, cat),
-    ...reunirLesCartes(parEtapes.flatMap((troncon) => cartesDeLaRoute(s, membres, troncon.route.id, profilDe(troncon)))),
+    ...reunirLesCartes(parEtapes.flatMap((troncon) => cartesDeLaRoute(s, membres, troncon.route.id, profilDe(troncon), cat))),
     ...pourSOrienter(membres, tous, cat),
     ...pourLesActivites(membres, tous, cat),
   ];

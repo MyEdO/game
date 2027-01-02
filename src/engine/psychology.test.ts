@@ -78,7 +78,7 @@ describe('Psychologie (pur)', () => {
   });
   it('isFrenzyCapable : trait OU talent « Frénésie »', () => {
     expect(isFrenzyCapable(combattantDeTest({ traits: [{ id: 'frenesie' }], talents: [] }), cat)).toBe(true);
-    expect(isFrenzyCapable(combattantDeTest({ traits: [], talents: [{ talentId: 'frenesie', times: 1 }] }), cat)).toBe(true);
+    expect(isFrenzyCapable(combattantDeTest({ traits: [], talents: [{ id: 'frenesie', times: 1 }] }), cat)).toBe(true);
     expect(isFrenzyCapable(combattantDeTest({ traits: [{ id: 'arme', value: 7 }], talents: [] }), cat)).toBe(false);
   });
   it('targetedTrigger : Animosité (elfe) se déclenche sur un ENNEMI du groupe elfe visible', () => {
@@ -177,13 +177,13 @@ describe('Talent qui confère un Trait psy : même chemin que le Trait (LDB 10 l
   const orque = combattantDeTest({ id: 'orque', label: 'Orque', groups: ['peau-verte'] });
 
   it('Haine (Groupe) : la Haine de cette Cible, celle du Trait posé arg Groupe', () => {
-    const c = porteur([{ talentId: 'haine', spec: 'peau-verte', times: 1 }]);
+    const c = porteur([{ id: 'haine', spec: 'peau-verte', times: 1 }]);
     expect(effectivePsychTraits(c, cat)).toEqual([{ type: 'haine', cible: ciblePsy.groupe('peau-verte') }]);
     expect(effectivePsychTraits(c, cat)).toEqual(parsePsychTraits([{ id: 'haine', arg: 'peau-verte' }], cat).psychTraits);
     expect(targetedTrigger(c, [sourceCombattant(orque)], cat)).toMatchObject({ type: 'haine', sourceId: 'orque' });
   });
   it('Haine sans spécialisation : aucune Cible, aucun Test', () => {
-    const c = porteur([{ talentId: 'haine', times: 1 }]);
+    const c = porteur([{ id: 'haine', times: 1 }]);
     expect(effectivePsychTraits(c, cat).filter((p) => p.cible)).toEqual([]);
     expect(targetedTrigger(c, [sourceCombattant(orque)], cat)).toBeNull();
   });

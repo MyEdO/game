@@ -40,6 +40,7 @@ import type { Tour, Situation, Arsenal, Marche } from './etapes';
 import { targetThreat, degatsDeLaFrappe, type ContexteDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
 import type { GesteDArete, EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
 import { tracerLeClassement } from './candidats';
+import { catalogueDu } from '../../../engine/catalogueDu';
 
 /** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
  *  sont à l'auteur du geste. LDB 49 l.43 */
@@ -49,7 +50,7 @@ export const surLesCiblesDuSort = (flow: Flow): Flow => reecrireFlow(flow, (n): 
 /** Le Flow d'un geste offert réduit à ce qu'y reçoit son auteur. */
 export const auSeulAuteur = (flow: Flow): Flow => reecrireFlow(flow, (n): Flow => (n.kind === 'effet' && n.effet.on !== 'caster' ? EMPTY_FLOW : n));
 /** Le corps qui porte la cible, sa coque ou sa monture, d'où se mesure le contact, comme au geste du joueur. */
-const corpsVise = (ia: Tour, cible: Combatant): Combatant => combatGeomOfList([...ia.combattants], cible);
+const corpsVise = (ia: Tour, cible: Combatant): Combatant => combatGeomOfList([...ia.combattants], cible, ia.cat);
 // Perçu à l'une des cases du corps qu'il vise (`pointVise`), étage compris. #5864
 export const percu = (ia: Tour, h: Combatant): boolean => {
   const p = pointVise(ia.scene, pointDeVueDe(ia.enemy, ia.enemy.pos!), h, ia.los.clear, ia.cat);
@@ -126,7 +127,7 @@ export const evaluationDe = (ia: Tour, refEnemy: Combatant | null) =>
 export const valeurSurSoi = (ia: Tour, flow: Flow, refEnemy: Combatant | null, genre?: EffectSource['kind']): number =>
   valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], { ...evaluationDe(ia, refEnemy), genre });
 /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
-export const capacitesSurSoi = (ia: Tour, refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(ia.enemy, ia.input.catalogue).flatMap((def) => {
+export const capacitesSurSoi = (ia: Tour, refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(ia.enemy, catalogueDu(ia.input)).flatMap((def) => {
   if (def.activation !== 'action' || !ia.input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
   const valeur = valeurDeLaManoeuvre(def, ia.enemy, [ia.enemy], { ...evaluationDe(ia, refEnemy), arrivee: ia.input.arriveesDesManoeuvres?.[def.id] });
   return valeur > 0 ? [{ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, valeur }] : [];
@@ -163,14 +164,14 @@ const dansUneBandeDe = (ia: Arsenal, tireur: Combatant, w: Weapon, d: number, ci
 export const aPorteeDeTir = (ia: Arsenal, d: number, cible: Combatant): boolean => !ia.armesAPortee.length || ia.armesAPortee.some((w) => dansUneBandeDe(ia, ia.enemy, w, d, cible));
 export const aPorteeDe = (ia: Arsenal, w: Weapon, cible: Combatant): boolean => dansUneBandeDe(ia, ia.enemy, w, fpDist(ia, cible), cible);
 // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
-export const frappableAuContact = (ia: Arsenal, h: Combatant) => inMelee(ia, h) && (ia.frenzied || cibleDeMeleeOuverte(ia.enemy, h, ia.input.combatants ?? ia.input.heroes, ia.input.catalogue));
+export const frappableAuContact = (ia: Arsenal, h: Combatant) => inMelee(ia, h) && (ia.frenzied || cibleDeMeleeOuverte(ia.enemy, h, ia.input.combatants ?? ia.input.heroes, catalogueDu(ia.input)));
 // LDB 62 l.256 ; CRB 086 l.238
 export const meleeLibreContre = (ia: Tour, t: Combatant): boolean => ia.enemy.weapons.some((w) => w.type === 'melee' && !ia.input.attaqueRefusee?.(w, t));
 // LdV vers un point (centre de ZdE) — de l'énumération de zone.
 export const losAt = (ia: Arsenal, pt: PoseDeZone['centre']): boolean => ia.los.clear(ia.regard, pt);
 // La route de marche jusqu'à l'une des `buts` sur `terrain`, `null` si aucune n'y mène.
 const aPied = (ia: Marche, terrain: Scene, buts: readonly Pt[], env = ia.envDeMarche): Approche | null => {
-  const route = routeAvecFranchissements(terrain, buts, env, ia.input.sauts ?? [], ia.portes, ia.input.catalogue, ia.input.echelleDeMarche);
+  const route = routeAvecFranchissements(terrain, buts, env, ia.input.sauts ?? [], ia.portes, catalogueDu(ia.input), ia.input.echelleDeMarche);
   // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
   // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
   const enSort = (d: number) => (ia.scene.deplacement === 'libre' ? terrain !== ia.scene : d === 1);
@@ -186,7 +187,7 @@ const aPied = (ia: Marche, terrain: Scene, buts: readonly Pt[], env = ia.envDeMa
 const enVol = (ia: Tour, buts: readonly Pt[], ecart = (a: Pt, b: Pt) => distanceEntre(echelleDe(ia.scene), a, b)): Approche | null =>
   (buts.length ? { vers: (k) => Math.min(...buts.map((c) => ecart(tileFromKey(k), c))) } : null);
 const sansLesSiens = (ia: Marche): MoveEnv => {
-  const siennes = ia.scene.deplacement === 'libre' ? new Set<string>() : casesTenues(ia.squad, ia.enemy.altitude, () => true), autres = (cases?: Set<string>) => new Set([...cases ?? []].filter((k) => !siennes.has(k)));
+  const siennes = ia.scene.deplacement === 'libre' ? new Set<string>() : casesTenues(ia.squad, ia.enemy.altitude, () => true, ia.cat), autres = (cases?: Set<string>) => new Set([...cases ?? []].filter((k) => !siennes.has(k)));
   const autresCorps = (corps?: readonly CorpsEnPlace[]) => corps?.filter(({ p }) => !ia.placesDesSiens.has(p));
   return { ...ia.envDeMarche, blocked: autres(ia.envDeMarche.blocked), noStop: autres(ia.envDeMarche.noStop), corps: autresCorps(ia.envDeMarche.corps), corpsTraverses: autresCorps(ia.envDeMarche.corpsTraverses) };
 };
@@ -205,7 +206,7 @@ const routeAuTravers = (ia: Marche, target: Combatant): Approche | null => {
     const contact = ia.isShooterOrCaster ? [t] : places();
     approche = enVol(ia, contact, ia.isShooterOrCaster ? (a, b) => manhattan(a, b, echelleDe(ia.scene)) : undefined);
   } else if (ia.isShooterOrCaster) {
-    approche = (auxPortes !== ia.scene && !aPied(ia, ia.scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(ia.scene, t, places, autourDesPortes(ia.scene, ia.envDeMarche, ia.portesOuvertes), ia.input.catalogue);
+    approche = (auxPortes !== ia.scene && !aPied(ia, ia.scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(ia.scene, t, places, autourDesPortes(ia.scene, ia.envDeMarche, ia.portesOuvertes), catalogueDu(ia.input));
   } else approche = aPied(ia, ia.scene, places()) ?? parLesPortes() ?? (ia.squad.length ? aPied(ia, ia.scene, places(), sansLesSiens(ia)) : null);
   return approche;
 };
@@ -239,12 +240,12 @@ export const gesteVersLaPorte = (ia: Marche, { vers }: Approche, target: Combata
 /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
  *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
 const grimpable = (ia: Tour, f: Franchissement): boolean => {
-  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
+  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy, catalogueDu(ia.input))) return f.mouvement <= ia.input.movement;
   return !ia.input.sansAction || (!f.parAction && ia.input.movement > 0);
 };
 /** Les gestes d'arête (`franchissementsDeLaScene`) et les sauts ouverts que son Tour lui laisse depuis sa case. */
 export const gestesDArete = (ia: Marche): { action: GesteDArete; arrivee: Pt; mouvement: number }[] => [
-  ...franchissementsDeLaScene(ia.scene, ia.input.catalogue, ia.input.echelleDeMarche).filter((f) => cleCase(f.de) === ia.hereKey && grimpable(ia, f))
+  ...franchissementsDeLaScene(ia.scene, catalogueDu(ia.input), ia.input.echelleDeMarche).filter((f) => cleCase(f.de) === ia.hereKey && grimpable(ia, f))
     .map(({ vers, geste, arrivee, mouvement }) => ({ action: { kind: 'franchir' as const, vers, geste }, arrivee, mouvement })),
   ...(ia.movement > 0 ? ia.input.sauts ?? [] : []).filter(({ de, arrivee }) => cleCase(de) === ia.hereKey && ia.input.sautOuvert?.(arrivee))
     .map(({ arrivee, cases }) => ({ action: { kind: 'saut' as const, arrivee }, arrivee, mouvement: cases })),

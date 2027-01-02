@@ -300,7 +300,7 @@ describe('les Domaines', () => {
   });
 
   it('Vol du Destin aveugle tous ceux qu’il couvre, blesse qui n’est pas de la Bête, et change de proie', () => {
-    const b = ouvrir('4e', [mage({ skills: [{ id: 'emprise-sur-les-animaux', characteristic: 'force-mentale', advances: 20 }] } as never), pion('proie', 'ennemis', 12), pion('druide', 'ennemis', 13, { talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] } as never), pion('loin', 'ennemis', 20)]);
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'emprise-sur-les-animaux', characteristic: 'force-mentale', advances: 20 }] } as never), pion('proie', 'ennemis', 12), pion('druide', 'ennemis', 13, { talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] } as never), pion('loin', 'ennemis', 20)]);
     lancer(b, 'vol-du-destin', { centre: { x: 12, y: 5 } });
     finDuRound(b);
     const lus = () => ['proie', 'druide', 'loin'].map((id) => [60 - lu(b, id).wounds.current > 0, hasCondition(lu(b, id), 'aveugle', cat(b))]);
@@ -333,7 +333,7 @@ describe('les Domaines', () => {
 
   it.each([['4e', 'inconscient'], ['5e', 'sonne']] as const)('Cautériser marque à vie qui échoue au pire, jamais un Mage du Feu (%s)', (c, etat) => {
     const MARQUE = 'cicatrice-spectaculaire', FAIBLE = { characteristics: { 'force-mentale': 20, endurance: 20 } } as Partial<Combatant>;
-    const b = ouvrir(c, [mage(), pion('a', 'groupe', 6, FAIBLE), pion('feu', 'groupe', 4, { ...FAIBLE, talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } as never)]);
+    const b = ouvrir(c, [mage(), pion('a', 'groupe', 6, FAIBLE), pion('feu', 'groupe', 4, { ...FAIBLE, talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] } as never)]);
     for (const x of ['a', 'feu']) {
       const auteur = lu(b, 'mage');
       applyCast(b.getState, b.setState, PASSE, auteur, [lu(b, x)], effectiveSpellOf({ spellId: 'cauteriser' } as never, auteur, cat(b))!, jet(0), false, undefined, {});
@@ -350,7 +350,7 @@ describe('les Domaines', () => {
   ] as const).map((cas) => [c, ...cas] as const)))('L’Épée ardente de Rhuin embrase qui elle touche, et son porteur qui la manie avec Maladresse (%s, %s)', (c, _, attaque, defense, duFeu, attendu) => {
     const quarante = tableTotale(CHAR_KEYS, () => 40);
     const b = ouvrir(c, [
-      mage({ characteristics: quarante, items: [{ ...objet('epee'), equipped: true }], ...(duFeu ? { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } : {}) } as never),
+      mage({ characteristics: quarante, items: [{ ...objet('epee'), equipped: true }], ...(duFeu ? { talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] } : {}) } as never),
       pion('e', 'ennemis', 6, { characteristics: quarante, weapons: [{ uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] } as never), pion('loin', 'ennemis', 29),
     ]);
     lancer(b, 'l-epee-ardente-de-rhuin');

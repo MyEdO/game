@@ -111,7 +111,7 @@ describe('Incantation Critique — « Puissance totale » (`VDM 10 l.55`, folio 
         max: null, combat: { castNoMiscastOnDouble: true },
       }],
     });
-    expect(sourceDeLaCapacite(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), 'castNoMiscastOnDouble', diction)).toEqual({ kind: 'talent', id: 'diction-instinctive' });
+    expect(sourceDeLaCapacite(mk({ talents: [{ id: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), 'castNoMiscastOnDouble', diction)).toEqual({ kind: 'talent', id: 'diction-instinctive' });
     expect(sourceDeLaCapacite(mk(), 'castNoMiscastOnDouble', diction)).toBeUndefined();
   });
 });

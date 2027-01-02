@@ -71,7 +71,7 @@ export function refusDeChangerDeVol(battle: BattleState, c: Combatant, enVol: bo
   if (enLAir(battle, c) === enVol) return { motif: enVol ? 'enVol' : 'pasEnVol', qui: nomDe(c) };
   if (!enVol) return null;
   if (!peutVoler(battle, c, cat) || (battle.partiEnVol !== c.id && !casesParcourues(battle))) return { motif: 'pasEnVol', qui: nomDe(c) };
-  return refusEngage(battle.combatants, c);
+  return refusEngage(battle.combatants, c, cat);
 }
 
 /** L'état du tour une fois que `c` finit son Mouvement en l'air (`enVol`) ou se pose : il n'en a plus. LDB 85 l.433-435 ; CRB 115 l.108 */

@@ -21,6 +21,8 @@ import type { Element, Entite, Ligne, Ton } from '../elements';
 import type { Voyage } from './voyage';
 import { proseDeLaRangee } from './etape';
 import { planDeLaCarte } from './carte';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 type Recit = NonNullable<Projection['recit']>;
 
@@ -56,33 +58,33 @@ export function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
 
 /** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
  *  réparation ultérieure. Une ligne réservée à un siège ne se lit qu'à lui (`texteAuSiege`). */
-function detailsDeLaJournee(etat: Jeu, j: Recit['journees'][number]): Ligne[] {
+function detailsDeLaJournee(etat: Jeu, j: Recit['journees'][number], cat: Catalogue = catalogueDuProcessus()): Ligne[] {
   const lignes = j.lignes.flatMap((l, k) => {
-    const texte = texteAuSiege(l.entree, etat);
+    const texte = texteAuSiege(l.entree, etat, cat);
     return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
   });
-  return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
+  return [...navigationDuJour(j, undefined, cat), ...evenementsDeRoute(j.evenements), ...lignes];
 }
 
 /** La tranche de vol `tr` : son vent, ce que la propulsion y a parcouru ou son temps au sol, la tempête tenue ou fuie. EER 014 l.11-29 */
-function ligneDeLaTranche(tr: NonNullable<Recit['journees'][number]['air']>['tranches'][number], id: string): Ligne[] {
+function ligneDeLaTranche(tr: NonNullable<Recit['journees'][number]['air']>['tranches'][number], id: string, cat: Catalogue = catalogueDuProcessus()): Ligne[] {
   const duree = garanti(clockLabel(tr.minutes, { exact: true }), id, 'durée de la tranche de vol');
   const vol = tr.propulsion === undefined ? tr.km > 0 ? t('recap.air.remorque', { km: Math.round(tr.km), duree }) : t('recap.air.auSol', { duree })
     : t(tr.km < 0 ? 'recap.air.recul' : 'recap.air.vol', { propulsion: refLabel('propulsions', { id: tr.propulsion }), km: Math.round(Math.abs(tr.km)), duree });
   return [
-    ligne(`${id}/vent`, t('recap.air.vent', { heure: heureImperiale(toDate(tr.debut)), vent: texteDuVentDuFleuve(tr.vent) })),
+    ligne(`${id}/vent`, t('recap.air.vent', { heure: heureImperiale(toDate(tr.debut, cat)), vent: texteDuVentDuFleuve(tr.vent, cat) })),
     ligne(`${id}/vol`, vol, tr.km < 0 ? 'alerte' : 'neutre'),
     ...(tr.tempete ? [ligne(`${id}/tempete`, t(`recap.air.tempete.${tr.tempete}`), 'alerte')] : []),
   ];
 }
 
 /** Le dernier vent consigné, lisible aussi en cours de traversée. */
-export function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Ligne[] {
+export function navigationDuJour(j: Recit['journees'][number], meteoSeule = false, cat: Catalogue = catalogueDuProcessus()): Ligne[] {
   const { mer, fleuve, air } = j;
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
-      ligne('mer/temps', texteDeLaMeteoEnMer({ meteo: mer.meteo, ventDe: mer.windFrom, cap: mer.heading })),
+      ligne('mer/temps', texteDeLaMeteoEnMer({ meteo: mer.meteo, ventDe: mer.windFrom, cap: mer.heading }, cat)),
     );
     if (meteoSeule) return navigation;
     const p = mer.progression;
@@ -104,17 +106,17 @@ export function navigationDuJour(j: Recit['journees'][number], meteoSeule = fals
     if (mer.waterLitres !== undefined) navigation.push(ligne('mer/eau', t('ecran.voyage.eau', { litres: mer.waterLitres })));
   }
   if (fleuve) {
-    navigation.push(ligne('fleuve/vent', texteDuVentDuFleuve(fleuve.vent)),
+    navigation.push(ligne('fleuve/vent', texteDuVentDuFleuve(fleuve.vent, cat)),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
     if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
     if (fleuve.panne) navigation.push(ligne('fleuve/panne', t('recap.fleuve.panne', fleuve.panne), 'alerte'));
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
-    if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }), 'alerte'));
+    if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }, cat), 'alerte'));
   }
   if (air) {
     const premiere = meteoSeule ? Math.max(0, air.tranches.length - 1) : 0;
-    air.tranches.slice(premiere).forEach((tr, i) => navigation.push(...ligneDeLaTranche(tr, `air/${premiere + i}`)));
+    air.tranches.slice(premiere).forEach((tr, i) => navigation.push(...ligneDeLaTranche(tr, `air/${premiere + i}`, cat)));
     const { carburant, altitude } = air;
     if (carburant) navigation.push(ligne('air/carburant', t('recap.air.carburant', { cargaison: refLabel('cargoes', { id: carburant.cargaison }), brule: carburant.brule, reste: carburant.reste })));
     navigation.push(ligne('air/altitude', altitude ? t('recap.air.altitude', { altitude }) : t('recap.air.altitude.sol')));
@@ -125,7 +127,7 @@ export function navigationDuJour(j: Recit['journees'][number], meteoSeule = fals
 /** Le récit du trajet que le groupe vient de faire (`Projection.recit`) : son issue au ton de l'issue, la route faite,
  *  puis la durée du voyage arrivé, ou chaque journée en entité (sa longueur, ses heures de route, ses lignes à leur
  *  ton), et ce qui permet de repartir. */
-export function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
+export function recitDuVoyage(etat: Jeu, p: Projection, cat: Catalogue = catalogueDuProcessus()): Element[] {
   const r = p.recit;
   if (!r) return [];
   const accueil = accueilDeLArrivee(etat, r);
@@ -140,7 +142,7 @@ export function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
       return [{
         type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
         nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-        elements: detailsDeLaJournee(etat, j),
+        elements: detailsDeLaJournee(etat, j, cat),
       }];
     }),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),

@@ -28,7 +28,7 @@ it('l’Enchaînement ne montre que sa consigne et le geste qui l’arrête', ()
 });
 
 it('une issue sans titre ne se dit un échec que si elle en est un', () => {
-  const banc = ouvrirLeBanc({ etat: { party: groupeDeScenario(idsDeTest, 'soldat') } });
+  const banc = ouvrirLeBanc({ etat: { party: groupeDeScenario(idsDeTest, ['soldat']) } });
   runFlow(banc.getState, banc.setState, { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', label: 'Force' }, reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'setFlag', flag: 'rate' } } });
   const s = banc.getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;
   const zones = zonesDeLEcran(s, p, fenetre, null, null, []);

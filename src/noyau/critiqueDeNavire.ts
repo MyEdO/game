@@ -405,7 +405,7 @@ export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Com
  *  Compétence que ce moteur demande. MDG 56 l.132 ; MDG 72 l.34 ; MSRC 39 l.254 */
 function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation: string, cat: Catalogue): Combatant | undefined {
   const moteur = moteursDuNavire(coque, cat).find((m) => m.id === localisation);
-  const aptes = equipageApte(equipage);
+  const aptes = equipageApte(equipage, cat);
   const prevu = moteur && testeurPrevu({ membres: aptes, sansSoutien: true }, { skill: moteur.skill }, cat);
   return moteur && (aptes.find((c) => c.id === prevu?.id) ?? aptes[0]);
 }

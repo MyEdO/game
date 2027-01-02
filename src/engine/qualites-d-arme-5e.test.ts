@@ -113,7 +113,7 @@ describe('Pistolet (CRB 086 l.254)', () => {
 
 describe('Visée de la Tête sans pénalité : le Talent nomme ses qualités (LDB 10)', () => {
   const vise = (qualites: string[]): number => {
-    const attaquant = combattantDeTest({ id: 'a', talents: [{ talentId: FRAPPE, times: 1 }] });
+    const attaquant = combattantDeTest({ id: 'a', talents: [{ id: FRAPPE, times: 1 }] });
     const w = arme('m', qualites);
     return lignesDeRegle(attackModifiers(attaquant, cible(), w, { kind: 'melee', location: 'tete' }, CAT['5e']), 'viser-une-localisation').length;
   };

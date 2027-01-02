@@ -65,7 +65,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
 const vif = (id: string): Combatant => garanti(g().battle?.combatants.find((c) => c.id === id) ?? g().party.find((c) => c.id === id), id, 'combattant');
 
 type Fiche = Parameters<typeof combattantDeTest>[0];
-const porte = (t: { id: string }, times = 1, spec?: string) => ({ talentId: t.id, times, ...(spec ? { spec } : {}) });
+const porte = (t: { id: string }, times = 1, spec?: string) => ({ id: t.id, times, ...(spec ? { spec } : {}) });
 const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, over: object = {}): Combatant => combattantDeTest({
   id, label: id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x, y: 10 },
   characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30, sociabilite: 40, initiative: 40 },
@@ -306,7 +306,7 @@ describe('se défaire d’un Talent (CRB 021 l.35, l.81, l.348, l.746)', () => {
     expect(offre.map((o) => [o.cout, !!o.colere])).toEqual([[100, false], [100, true]]);
     const quitte = garanti(offre[0], 'offre', 'Talent à quitter');
     g().quitterLeTalent('w', { id: INSTINCT.id });
-    expect([quitte.cout, vif('w').xp, vif('w').talents.map((x) => x.talentId), vif('w').spells]).toEqual([100, 400, [FOI.id], ['comete-a-deux-queues']]);
+    expect([quitte.cout, vif('w').xp, vif('w').talents.map((x) => x.id), vif('w').spells]).toEqual([100, 400, [FOI.id], ['comete-a-deux-queues']]);
     expect(g().pendingCascade, 'aucun dieu délaissé').toBeNull();
   });
 

@@ -130,7 +130,7 @@ describe('Chaque prise joue la clause', () => {
       jeter({ banc, qui }, 'couronne-de-flammes');
       prendre(banc, 'couronne-de-flammes', ...options);
       valider(banc);
-      return [qui('l').traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(qui('l')).find((t) => t.talentId === 'seigneur-de-guerre')?.times ?? 1];
+      return [qui('l').traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(qui('l')).find((t) => t.id === 'seigneur-de-guerre')?.times ?? 1];
     };
     expect([peurEtTalent(), peurEtTalent('peur', 'peur', 'seigneur-de-guerre')]).toEqual([[[1], 1], [[3], 2]]);
   });
@@ -147,7 +147,7 @@ describe('Chaque prise joue la clause', () => {
     expect(valeurs().map((v, i) => v - avant[i])).toEqual([10, 0, 10, 0]);
     expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLines(qui('l'), 'langue', undefined, CAT)]).toEqual([0, []]);
     expect(castPenaltyLines(qui('l'), 'focalisation', undefined, CAT, 'feu')).toMatchObject([{ value: 10, ref: { category: 'spells', id: 'couronne-de-flammes' } }]);
-    qui('l').talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    qui('l').talents = [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     expect(castPenaltyMod(qui('l'), 'langue', 'carreau', CAT), 'un Sort commun se lance avec le Vent du lanceur').toBe(10);
   });
 

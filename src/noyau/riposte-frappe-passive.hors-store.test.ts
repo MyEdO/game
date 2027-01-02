@@ -46,7 +46,7 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
   seedBattleRng(5);
   const d = combattantDeTest({
     id: 'd', label: 'Défenseur', camp: 'ennemis', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
-    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
+    advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ id: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
     engagedWith: ['a'], pos: { x: 1, y: 0 }, size: 'moyenne', weapons: o.armes ?? [RAPIERE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
   });
   const a = combattantDeTest({
@@ -296,7 +296,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
   it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
     monte({ pbAttaquant: 30 });
-    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').talents = [...(cur('d').talents ?? []), { id: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
     coup(defenseGagnee(RAPIERE));
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
@@ -305,7 +305,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
   it('le mode armé survit à la Riposte et joue à l’attaque suivante (LDB 10 l.1033)', () => {
     monte({ pbAttaquant: 30 });
-    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').talents = [...(cur('d').talents ?? []), { id: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
     coup(defenseGagnee(RAPIERE));
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');
@@ -317,7 +317,7 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
   it('la même touche à 4 DR, portée par l’attaquant, désarme', () => {
     monte({ pbAttaquant: 30 });
-    cur('d').talents = [...(cur('d').talents ?? []), { talentId: 'desarmer', times: 1 }];
+    cur('d').talents = [...(cur('d').talents ?? []), { id: 'desarmer', times: 1 }];
     cur('d').modeDeTouche = 'desarmement';
     applyAttackResult(g, banc.setState, cur('d'), cur('a'), RAPIERE, toucheADR4, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
     draineEtapes(g, 20, poseSurDeNonTombe(1), () => 'laisser');

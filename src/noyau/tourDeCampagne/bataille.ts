@@ -115,6 +115,8 @@ import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
 import { aUnMembreDebout } from './presence';
 import { defendreLesLieux } from './defense';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
@@ -616,13 +618,13 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
  *  (`avecLaBande`), et chaque bande d'un autre joueur (`bandesDuRapport`) garde à sa mémoire (`Compagnie.memoire`) le journal
  *  de l'affaire (`journalDeLaBande`), ce qu'elle y a vu, ses minuteries, et les drapeaux posés pendant l'affaire ;
  *  `joue`, les héros de l'affaire, `avant`, le monde à son retour. PUR. MyEdO/game#5325 ; MyEdO/game#6358 */
-export function rendreLaBandeDeLAffaire(s: Jeu, avant: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, rapport: RapportDeRencontre, joue: (heros: string) => boolean): PatchDeFlux {
+export function rendreLaBandeDeLAffaire(s: Jeu, avant: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, rapport: RapportDeRencontre, joue: (heros: string) => boolean, cat: Catalogue = catalogueDuProcessus()): PatchDeFlux {
   const { bande } = rapport;
   const bandes = bandesDuRapport(avant, rapport);
   const { minuteries: rendues, drapeaux } = 'issues' in rapport ? rapport : { minuteries: [], drapeaux: {} };
   const minuteries = minuteriesNeuves(s.scheduledEffects.map(({ participant: _sien, ...effet }) => effet), rendues);
   const journalDe = (id: IdDeCompagnie, vues: Jeu['personnesVues']): Partial<JournalTenu> =>
-    (bandes.some((b) => b.compagnie === id) ? journalAvec(memoireDeLaCompagnie(s, id), journalDeLaBande(avant, rapport, id, vues), s) : {});
+    (bandes.some((b) => b.compagnie === id) ? journalAvec(memoireDeLaCompagnie(s, id, cat), journalDeLaBande(avant, rapport, id, vues), s) : {});
   const patch: PatchDeFlux = bande
     ? avecLaBande(s, rendus, { ...bande, ...journalDe(bande.compagnieDuGroupe, bande.personnesVues) }, (id) => id === bande.compagnieDuGroupe, joue) : rendus;
   const autres = bandes.filter((b) => b.compagnie !== bande?.compagnieDuGroupe);
@@ -633,7 +635,7 @@ export function rendreLaBandeDeLAffaire(s: Jeu, avant: Jeu, rendus: Pick<Jeu, 'p
     flags: { ...(patch.flags ?? s.flags), ...marquesDuMonde(poses) },
     ...(minuteries.length ? { scheduledEffects: [...(patch.scheduledEffects ?? s.scheduledEffects), ...minuteries].sort(parParticipant) } : {}),
     compagnies: autres.reduce((compagnies, { compagnie, siennes }) => avecLaCompagnie(compagnies, compagnie, (c) => {
-      const memoire = siennes.reduce((vecue, x) => memoireAvec(vecue, x.memoire), memoireDeLaCompagnie(s, compagnie));
+      const memoire = siennes.reduce((vecue, x) => memoireAvec(vecue, x.memoire), memoireDeLaCompagnie(s, compagnie, cat));
       return { ...c, flags: { ...c.flags, ...poses }, memoire: { ...memoire, ...journalDe(compagnie, memoire.personnesVues) } };
     }), patch.compagnies ?? s.compagnies),
   };

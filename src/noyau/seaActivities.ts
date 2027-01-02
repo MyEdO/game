@@ -132,7 +132,7 @@ export function seaActivityRefus(s: CarrierStateSlice & Partial<CatalogueDeLaPar
   if (travailDeMer(def)?.type === 'entrainerLEquipage') return refusDeLaFormation(s, hero, def);
   const skill = seaActivityTest(def)?.skill;
   if (!skill) return travelActivitySpec(hero, def, {}, cat)!.refus;
-  return peutTenter(hero, { skill }, cat) ? undefined : refusNePeutTenter(hero, { skill });
+  return peutTenter(hero, { skill }, cat) ? undefined : refusNePeutTenter(hero, { skill }, cat);
 }
 
 /** L'Activité choisie de chaque héros de la semaine (`!dead`) : un choix que l'état ouvre encore, la validation de la
@@ -626,7 +626,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, { motif: 'testDeReparationManque' });
   const skill = step.teste?.skill;
   if (skill && !peutTenter(hero, { skill, contexte: 'reparation' }, get().catalogue)) {
-    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
+    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }, get().catalogue));
   }
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat, faits, source), faits);

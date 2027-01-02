@@ -93,28 +93,28 @@ const FICHES = {
  *  Ragot (dénicher une rumeur commerciale au marché, MSRC 40 l.174) et Évaluation + Résistance à l'alcool
  *  (jauger la qualité secrète d'une cargaison de vin, MSRC 40 l.91). Les trois autres sont l'équipage de barge. */
 function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const berta = withBourseMoney(heroDeFiche(FICHES.berta, idNeuf), { gold: 0, silver: 14, brass: 0 }, idNeuf, cat);
+  const berta = withBourseMoney(heroDeFiche(FICHES.berta, idNeuf, cat), { gold: 0, silver: 14, brass: 0 }, idNeuf, cat);
   renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
   renforcerCompetence(berta, 'ragot', 55, undefined, cat);
   renforcerCompetence(berta, 'evaluation', 50, undefined, cat);
   renforcerCompetence(berta, 'resistance-a-l-alcool', 45, undefined, cat);
   // #327
   const convoi: ItemInstance = { uid: 'com-convoi', label: 'Chariot de convoi', trappingId: 'diligence', kind: 'misc', qualities: [], enc: 0, equipped: false };
-  poserLInventaire(berta, [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi]);
+  poserLInventaire(berta, [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta, cat), cat)!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta, cat), cat)!, convoi]);
   berta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
-  const gunnar = heroDeFiche(FICHES.gunnar, idNeuf);
+  const gunnar = heroDeFiche(FICHES.gunnar, idNeuf, cat);
   renforcerCompetence(gunnar, 'ramer', 50, undefined, cat);
   renforcerCompetence(gunnar, 'voile', 40, 'chaland', cat);
   // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 30 l.5
   renforcerCompetence(gunnar, 'metier', 40, 'charpentier', cat);
   gunnar.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const otto = heroDeFiche(FICHES.otto, idNeuf);
+  const otto = heroDeFiche(FICHES.otto, idNeuf, cat);
   renforcerCompetence(otto, 'intimidation', 40, undefined, cat);
   otto.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const lise = heroDeFiche(FICHES.lise, idNeuf);
+  const lise = heroDeFiche(FICHES.lise, idNeuf, cat);
   renforcerCompetence(lise, 'metier', 40, 'cartographe', cat);
   lise.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 

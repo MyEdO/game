@@ -36,7 +36,7 @@ const [COMBAT, SORTS, POUVOIR] = ['familier-de-combat', 'familier-de-sorts', 'fa
 const NIVEAUX = [1, 2, 3, 4];
 /** Le Domaine du maître, dont le familier est créé. VDM 83 l.27 */
 const FEU = { domaine: 'feu' };
-const ARCANES: TalentInstance = { talentId: 'magie-des-arcanes', spec: FEU.domaine, times: 1 };
+const ARCANES: TalentInstance = { id: 'magie-des-arcanes', spec: FEU.domaine, times: 1 };
 
 /** Un maître du Domaine du Feu au Niveau `duMaitre`, qui connaît `enseignes`, et son familier de la fiche `fiche`, né en
  *  Personnage, au Niveau `careerLevel`, à `xp` PX, qui connaît `connus` et a acquis les Talents `acquis`. */
@@ -140,7 +140,7 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
 
   it('un ajout à la carrière n’en ouvre aucun : Marque de Tzeentch et Talent Sorcier (MDG 34 l.58 ; LDB 10 l.887)', () => {
     const j = banc(POUVOIR);
-    const marque = { ...j.bete(), traits: [...j.bete().traits!, { id: 'marque-de-tzeentch' }], talents: [...j.bete().talents, { talentId: 'sorcier', times: 1 }] };
+    const marque = { ...j.bete(), traits: [...j.bete().traits!, { id: 'marque-de-tzeentch' }], talents: [...j.bete().talents, { id: 'sorcier', times: 1 }] };
     const vue = buildAdvancementView(j.g(), marque);
     const offerts = vue.talents.map((t) => t.talentId);
     expect(offerts).toContain('magie-du-chaos');
@@ -154,7 +154,7 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
     for (const r of [{ id: 'focalisation', spec: 'feu' }, { id: 'langue', spec: 'magick' }]) j.g().acheterLaCompetence(UID, r);
     j.g().acheterLeTalent(UID, { id: 'magie-des-arcanes', spec: 'feu' });
     expect(j.g().refus).toBeNull();
-    expect(j.corps().talents).toContainEqual({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    expect(j.corps().talents).toContainEqual({ id: 'magie-des-arcanes', spec: 'feu', times: 1 });
   });
 });
 
@@ -234,7 +234,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 82 l.104)'
   });
 
   it('la Magie du Chaos n’apprend aucun sort au familier de pouvoir (VDM 82 l.110)', () => {
-    const [chaos, sort] = [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }, 'trahison-de-tzeentch'];
+    const [chaos, sort] = [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }, 'trahison-de-tzeentch'];
     expect(banc(SORTS, { enseignes: [sort], acquis: [chaos] }).offres().map((o) => o.id), 'témoin').toEqual([sort]);
     const j = banc(POUVOIR, { duMaitre: 4, enseignes: [sort], acquis: [chaos] });
     expect(j.offres()).toEqual([]);

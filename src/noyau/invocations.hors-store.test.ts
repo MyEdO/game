@@ -137,7 +137,7 @@ describe('le profil que la créature tient du lanceur (VDM 27 l.230 ; VDM 51 l.2
   });
 
   it('ses acquis sont ceux du lanceur : Caractéristiques, Blessures, Compétences, Talents et Sorts, à elle seule (ADE3 56 l.65-79)', () => {
-    Object.assign(lu('lanceur'), { skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 15 }], talents: [{ talentId: 'imperturbable', times: 1 }, { talentId: 'veloce', times: 1 }], spells: ['alerte'] });
+    Object.assign(lu('lanceur'), { skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 15 }], talents: [{ id: 'imperturbable', times: 1 }, { id: 'veloce', times: 1 }], spells: ['alerte'] });
     const [c] = invoquer({ acquis: true });
     const { skills, talents, spells } = lu('lanceur');
     expect({ skills: c.skills, talents: c.talents, spells: c.spells }).toEqual({ skills, talents, spells });
@@ -574,7 +574,7 @@ describe('les capacités de la créature (VDM 57 l.199)', () => {
 describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.199)', () => {
   it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
     const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
-    Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
+    Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ id: 'tir-rapide', times: 1 }] });
     lu('cible').pos = { x: 4, y: 1 };
     banc.setState({ pendingRoundStart: { round: 1 } } as never);
     const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); return !!attaqueEnCours(g()); };

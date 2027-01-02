@@ -10,7 +10,7 @@ import { penaliteDeMainSecondaire } from '../modeDeCombat';
 import { combattantDeTest } from '../combattantDeTest.testkit';
 
 const mk = (talents: { name: string; times: number }[]): Combatant =>
-  (combattantDeTest({ id: 'c', label: 'X', camp: 'groupe', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] }));
+  (combattantDeTest({ id: 'c', label: 'X', camp: 'groupe', talents: talents.map((t) => ({ id: slugId(t.name), times: t.times })), skills: [] }));
 
 const source = { book: 'livre-de-base', page: 145 } as const;
 const talent = { type: 'talents', max: 2, source } as const;
@@ -90,7 +90,7 @@ it('résout le Talent, le Trait et la qualité de Parade sous le même catalogue
   });
   const a = livre(true);
   const b = livre(false);
-  const c: Combatant = { ...mk([]), talents: [{ talentId: idTalent, times: 2 }], traits: [{ id: idTrait }] };
+  const c: Combatant = { ...mk([]), talents: [{ id: idTalent, times: 2 }], traits: [{ id: idTrait }] };
   const arme: Weapon = {
     label: 'Lame du témoin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true },
     qualities: [{ id: idQualite }],

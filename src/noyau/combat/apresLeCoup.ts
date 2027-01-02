@@ -162,7 +162,7 @@ function jouerLaDefenseVisee(get: Get, set: SetFn, attacker: Combatant, q: Queue
   dansUnEvenement(() => {
     const lignes: EntreeDuJournal[] = [];
     suitesDeLaDefense(get, set, attacker, cible, visee.weapon, visee.res, lignes);
-    const elan = avantageDuCoup('apresCoup', visee.res, visee.weapon, attacker, cible, etatDAvantage(get().battle, attacker, cible), false, get().catalogue, frappeEnRetourDue(get(), attacker, cible, visee));
+    const elan = avantageDuCoup('apresCoup', visee.res, visee.weapon, attacker, cible, etatDAvantage(get().battle, attacker, cible, get().catalogue), false, get().catalogue, frappeEnRetourDue(get(), attacker, cible, visee));
     if (elan.renversement) queue.res = { ...queue.res, renverse: true };
     const faits = elan.faits.filter((f) => f.cible === cible.id);
     appliquerLAvantage(get, faits, [cible]);

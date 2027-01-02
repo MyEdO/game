@@ -438,7 +438,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('Détection d’artefact (LDB 10 l.334) : un échec consomme la tentative de CE détecteur, le refus se dit', () => {
     lootScene();
-    banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
+    banc.setState({ party: [looter({ talents: [{ id: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
     banc.getState().interagirAvecLEntite('coffre');
     const uid = banc.getState().pendingLoot!.gear[0].uid;
     banc.getState().evaluerLObjet(uid, 'detection');
@@ -453,7 +453,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('Détection d’artefact (LDB 10 l.334) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
     lootScene();
-    const talent = { talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
+    const talent = { talents: [{ id: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
     banc.setState({ party: [looter(talent), looter({ ...talent, id: 'b', label: 'B' } as Partial<Combatant>)] });
     banc.getState().interagirAvecLEntite('coffre');
     const uid = banc.getState().pendingLoot!.gear[0].uid;
@@ -471,7 +471,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('Détection sur un objet NON magique : « aucune aura », tentative du détecteur consommée', () => {
     lootScene();
-    banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
+    banc.setState({ party: [looter({ talents: [{ id: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
     applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Sac'));
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid, 'detection');
     jeterLEvaluation(5);

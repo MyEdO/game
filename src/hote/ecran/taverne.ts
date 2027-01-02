@@ -33,10 +33,10 @@ export function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Ele
         refus: premier ? null : humanizeRefus(h.options[0]?.refus ?? { motif: 'personneDansLaSalle' }, cat), focus: false, champs: [
           { type: 'fixe', id: id + '/heroId', nom: 'heroId', optionnel: false, valeur: h.id },
           { ...champ('partie'), type: 'saisieObjet', libelle: `${table.test} ${h.score} · ${h.argent}`, champs },
-        ] });
+        ] }, cat);
     }),
   }));
-  const bilan = salle.bilan && redigerLEntree(salle.bilan);
+  const bilan = salle.bilan && redigerLEntree(salle.bilan, cat);
   return [...(bilan ? [ligne('taverne/bilan', bilan)] : []), ...tables];
 }
 

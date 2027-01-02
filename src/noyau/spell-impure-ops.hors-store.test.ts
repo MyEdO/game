@@ -75,7 +75,7 @@ describe('résolution au lancement depuis le Flow', () => {
   });
 
   it('Vol de vie : l’op lifeSteal (on:caster) draine une fraction des Blessures infligées', () => {
-    const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [w, cible] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 5 });
     poserLesBlessures(cible, { ...cible.wounds, current: cible.wounds.max }); // ≥ 3 PB encaissables
     banc.setState({ party: [w, cible] as Combatant[] });

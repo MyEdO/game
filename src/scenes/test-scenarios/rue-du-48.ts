@@ -23,7 +23,7 @@ export const scenario: TestScenario = {
     const { scene } = scenarioDeVille(lireVille(brut, cat), 'rue-du-48').construire(idNeuf, cat);
     const entities = scene.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: SEUIL } : e));
     return {
-      party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'chasseur'),
+      party: groupeDeScenario(idNeuf, ['soldat', 'tueur', 'chasseur'], cat),
       scene: avecRencontres({ ...scene, entities }, [{
         id: 'enc-greffe',
         enemies: [

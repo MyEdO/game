@@ -4,7 +4,7 @@
  * MyEdO/game#7981
  */
 import { adoucie, borne, fenetre } from '../peinture';
-import { surLArme, type Place } from './acteur';
+import { mainAuPoint, surLArme, type Place } from './acteur';
 import { hautDuVisage, type Corps } from './corps';
 import { AU_VENTRE, aUneHampe, aUneTeteLourde, estVoute, gardeDe, GRIFFES } from './gardes';
 import {
@@ -12,6 +12,7 @@ import {
   angleSurLEpaule,
   appuisDe,
   bassinPose,
+  entre as interpoler,
   epauleDeProfil, epauleLevee,
   hauteurDuCorps,
   jambesJouees,
@@ -57,6 +58,10 @@ export interface Posture {
   tour: number;
   /** Vraie de celle qu'a prise `saisir` : ses mains sont déjà à leur place. */
   saisie?: true;
+  /** Part de la prise au choc que conservent le bras et son arme pendant le recul. */
+  gardeDuBras?: number;
+  /** Décalage de l’appui fixe par rapport au socle à cet instant, dans les axes de la scène. */
+  paume?: (ms: number) => Point;
 }
 const DEBOUT: Posture = { tour: 0, quitte: 0, barre: 0, etrier: 0, surLeFut: [0, 0], fond: [0], pres: [0], bassin: [0, 0], penche: 0, hoche: 0, torse: 0, arme: [150, 0.85, 20], libre: [172, 0.95] };
 export const POSTURES = {
@@ -124,8 +129,8 @@ export const POSTURES = {
   vise: { fond: [0.46], pres: [-0.5, 0, 16], bassin: [0.04, 0.1], penche: 2, hoche: 2, torse: 1.2, arme: [87, 1, 87], libre: [156, 0.6], barre: 1 },
   releve: { fond: [0.46], pres: [-0.5, 0, 14], bassin: [-0.14, 0.12], penche: -13, hoche: 4, torse: 0.6, arme: [58, 0.92, 30], libre: [160, 0.62], barre: 1 },
   /** Le sort qu'il rassemble, l'arme basse et la main levée ; qu'il projette, la main tendue. */
-  canalise: { fond: [0.4], pres: [-0.44], bassin: [-0.12, 0.08], penche: -12, hoche: 16, torse: 0.8, arme: [214, 0.8, 252], libre: [92, 0.62] },
-  projette: { fond: [0.76], pres: [-0.5, 0, 42], bassin: [0.36, 0.26], penche: 20, hoche: -14, torse: -1.6, arme: [226, 0.96, 240], libre: [80, 1] },
+  canalise: { fond: [0.4], pres: [-0.44], bassin: [-0.12, 0.08], penche: -12, hoche: 16, torse: 0.8, arme: [214, 0.8, 252], libre: [92, 0.62], quitte: 1 },
+  projette: { fond: [0.76], pres: [-0.5, 0, 42], bassin: [0.36, 0.26], penche: 20, hoche: -14, torse: -1.6, arme: [226, 0.96, 240], libre: [80, 1], quitte: 1 },
   /** Un genou à terre. */
   genou: { fond: [0.42], pres: [-0.6, 0, 90], bassin: [-0.04, 0.47], penche: 6, hoche: 4, torse: 0, arme: [112, 0.7, 20], libre: [134, 0.8] },
   /** Les genoux lâchent : le premier temps d'une chute. */
@@ -222,8 +227,15 @@ function aSaPlace(corps: Corps, [direction, loin, angle = 0, plusBas = 0]: Prise
 const passe = (rythme: Rythme, suivant?: Rythme) => (rythme === 'vole' || rythme === 'tombe') && (suivant === 'vole' || suivant === 'jete');
 /** Ce qui dure du choc du dernier temps où `jeu` s'est arrêté net avant `ms`, hors d'une garde qu'il retrouve : son poids, de 0 à 1, puis ce qu'il en balance, de -1 à 1. */
 function secousse(jeu: readonly Temps[], ms: number): readonly [poids: number, ressort: number] {
-  const secs = jeu.filter(([de, , nom, r, retouches], i) => de <= ms && r && r !== 'doux' && (nom !== 'garde' || retouches) && !passe(r, jeu[i + 1]?.[3]) && !retouches?.saisie), [t, , , rythme] = secs[secs.length - 1] ?? [-Infinity], force = rythme === 'sec' ? 1 : rythme === 'vole' || rythme === 'tombe' ? 0.8 : 0.45, age = ms - t;
-  return age > 700 ? [0, 0] : [force * Math.sin(Math.PI * borne(age / 190)) , force * Math.exp(-age / 150) * Math.sin(age / 42)];
+  for (let i = jeu.length - 1; i >= 0; i--) {
+    const [de, x, nom, r, retouches] = jeu[i], suite = jeu[i + 1];
+    if (de > ms || !r || r === 'doux' || (nom === 'garde' && !retouches) || passe(r, suite?.[3]) || retouches?.saisie) continue;
+    /** Un même arrêt tenu au fer ne donne qu’un rebond, quand il lâche. */
+    if (r === 'sec' && suite?.[3] === r && suite[2] === nom && suite[1] === x) return [0, 0];
+    const force = r === 'sec' ? 1 : r === 'vole' || r === 'tombe' ? 0.8 : 0.45, age = ms - de;
+    return age > 700 ? [0, 0] : [force * Math.sin(Math.PI * borne(age / 190)), force * Math.exp(-age / 150) * Math.sin(age / 42)];
+  }
+  return [0, 0];
 }
 
 /** L'écart des pieds, en hauteurs de hanche, d'où l'on ne passe pas un pas sans plier les genoux. */
@@ -237,14 +249,23 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const arc = objet === 'arme' && !!corps.arme?.corde;
   const suivant = jeu.findIndex(([t]) => t > ms), b = jeu[suivant < 0 ? jeu.length - 1 : suivant], a = suivant < 0 ? b : jeu[Math.max(0, suivant - 1)];
   const u = a === b ? 1 : fenetre(ms, a[0], b[0]), loi = RYTHMES[b[3] ?? 'doux'], aGauche = versLaGauche !== ms >= demiTour, sens = aGauche ? -1 : 1, H = -corps.hanche, visage = impose ?? visageEntre(a[2], b[2], u, humeur), ecart = ecartDesPieds(corps), aLEcu = !!corps.deCote?.pieces.some(({ nom }) => nom === 'bouclier'), auFond = !arc && !aLEcu && tientAuFond(corps);
-  const [A, B] = [a, b].map(([, , nom, , retouches]): Posture => {
+  const posture = ([, , nom, , retouches]: Temps): Posture => {
     const enGarde = nom === 'garde' && !arc && corps.deCote ? (objet === 'arme' ? gardeDe(corps) : !objet && corps.deCote.voute ? GRIFFES : null) : null;
     const p: Posture = { ...DEBOUT, ...POSTURES[nom], ...(arc && corps.deCote?.voute ? ARC_DU_VOUTE[nom] : {}), ...(nom === 'fente' && corps.deCote?.voute ? { arme: AU_VENTRE } : {}), ...(enGarde ? { arme: enGarde.arme, libre: enGarde.libre } : {}) }, deux = enNombres((enGarde && 'deux' in enGarde ? enGarde.deux : A_DEUX_MAINS[nom]) ?? p.arme);
     const q = { ...p, arme: enNombres(p.arme).map((v, i) => v + (deux[i] - v) * aDeuxMains) as unknown as Prise, ...(aLEcu ? { libre: AU_BOUCLIER[nom] ?? p.libre } : auFond ? { libre: SON_OBJET[nom] ?? p.libre } : arc ? { libre: A_L_ARC[nom] ?? p.libre } : {}), ...retouches };
+    if (objet === 'arme' && corps.arme?.baton && q.quitte && !q.barre) return { ...q, arme: nom === 'canalise' ? [279, 0.86, -6] : [270, 0.89, -25] };
     if (!objet && !q.saisie && enGarde !== GRIFFES && !DE_LA_MAIN.has(nom)) return { ...q, arme: retouches?.arme ?? q.libre };
     if (arc || q.saisie || q.barre) return q;
     const [direction, loin, angle, plusBas = 0] = aSaPlace(corps, q.arme);
     return { ...q, arme: [direction, loin, angle, plusBas || (aDeuxMains > 0 && angle! < 0 && LEVEES.has(nom) ? corps.arme!.sousLePoing - ecartDesMains * longueurDuBras(corps.bras![1]) - TALON : 0)] };
+  };
+  const [A, B] = [a, b].map((temps): Posture => {
+    const p = posture(temps), part = p.gardeDuBras;
+    if (!part || objet !== 'arme' || arc) return p;
+    let i = jeu.indexOf(temps);
+    while (i > 0 && jeu[i][4]?.gardeDuBras) i--;
+    const garde = posture(jeu[i]), [d, l, angle = 0, prise] = p.arme, [de, loin, depart = 0] = garde.arme;
+    return { ...p, arme: [interpoler(d, de, part), interpoler(l, loin, part), interpoler(angle, depart + garde.penche - p.penche, part), prise] };
   });
   /** Qui revient posément d'une fente ramène son poids d'abord : son pied ne se lève qu'ensuite. */
   const revient = loi === adoucie && Math.max(Math.abs(B.fond[0] - A.fond[0]), Math.abs(B.pres[0] - A.pres[0])) > 0.2;
@@ -261,13 +282,18 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   /** Ce dont un pied change de place dans la scène, vers son côté. */
   const change = (cle: 'fond' | 'pres') => (sens * (b[1] - a[1])) / (H * echelle) + (B[cle][0] - A[cle][0]) * ecart;
   /** Qui change posément de place ne quitte pas le sol : ses pieds partent l'un après l'autre, le premier du côté où il va. */
-  const lUnApresLAutre = loi === adoucie && Math.min(Math.abs(change('fond')), Math.abs(change('pres'))) > 0.015, versOu = (change('fond') + change('pres') > 0) === (change('pres') - change('fond') > 0.02) ? 'pres' : 'fond';
+  const surUnPied = loi === adoucie && !!(A.fond[1] || B.fond[1]) !== !!(A.pres[1] || B.pres[1]);
+  const lUnApresLAutre = loi === adoucie && !surUnPied && Math.min(Math.abs(change('fond')), Math.abs(change('pres'))) > 0.015, versOu = (change('fond') + change('pres') > 0) === (change('pres') - change('fond') > 0.02) ? 'pres' : 'fond';
   /** L'écart de ses pieds quand `cle` a passé son pas et que l'autre attend : trop grand, il s'affaisserait entre deux ; il ramène alors l'autre d'abord. */
   const entreDeux = (cle: 'fond' | 'pres') => (A.fond[0] - A.pres[0]) * ecart + (cle === 'fond' ? change('fond') : -change('pres')), autre = versOu === 'fond' ? 'pres' : 'fond', premier = Math.abs(entreDeux(versOu)) > GRAND_ECART && Math.abs(entreDeux(autre)) < GRAND_ECART ? autre : versOu;
   /** Un pied va de sa place posée à la suivante, au sol de la scène, et se lève s'il change de place ; un mouvement continu qui dit de combien il se lève le mène d'un arc à l'autre. */
   const pied = (cle: 'fond' | 'pres', i: 0 | 1) => {
-    const k = lUnApresLAutre ? adoucie(borne((u - (cle === premier ? 0.2 : 0.58)) / 0.4)) : a_(cle), [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(x1 - x0) / (H * echelle);
-    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * (loi === RYTHMES.vole && (v[1] || w[1]) ? v[1] < w[1] ? v[1] + (w[1] - v[1]) * Math.sin((Math.PI * k) / 2) : w[1] + (v[1] - w[1]) * Math.cos((Math.PI * k) / 2) : v[1] + (w[1] - v[1]) * k + Math.min(loi === adoucie ? 0.11 : 0.14, 0.6 * Math.max(0, pas - 0.01)) * Math.sin(Math.PI * k)), angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * (lUnApresLAutre && cle !== premier || revient && pas < 0.2 ? adoucie(borne(u / 0.3)) : k))) };
+    const k = surUnPied ? a_('bassin') : lUnApresLAutre ? adoucie(borne((u - (cle === premier ? 0.2 : 0.58)) / 0.4)) : a_(cle);
+    const [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(change(cle));
+    /** Sur une jambe, le pied porteur accompagne le bassin au sol et l'autre suit la hauteur du geste. */
+    const arcDuPas = surUnPied ? 0 : Math.min(loi === adoucie ? 0.11 : 0.14, 0.6 * Math.max(0, pas - 0.01)) * Math.sin(Math.PI * k);
+    const leve = loi === RYTHMES.vole && (v[1] || w[1]) ? v[1] < w[1] ? v[1] + (w[1] - v[1]) * Math.sin((Math.PI * k) / 2) : w[1] + (v[1] - w[1]) * Math.cos((Math.PI * k) / 2) : v[1] + (w[1] - v[1]) * k + arcDuPas;
+    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * leve, angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * (lUnApresLAutre && cle !== premier || revient && pas < 0.2 ? adoucie(borne(u / 0.3)) : k))) };
   };
   const [bx, by] = entre('bassin'), [droit] = entre('penche'), penche = droit + sanglots(a[2], b[2], ms), [hoche] = entre('hoche'), [torse] = entre('torse'), couche = Math.min(1, Math.abs(penche) / 80);
   /** Le choc d'un coup porté ou d'une chute : tout son poids s'écrase, rebondit et se pose. */
@@ -276,10 +302,11 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const vie = (1 - couche) * Math.sin(ms / 330 + graine), lent = (1 - couche) * Math.sin(ms / 710 + graine * 2.3);
   const inclinaison = penche + 0.8 * lent + (1 - couche) * (5 * choc + 3 * ressort);
   const au = (i: 0 | 1, [dir, loin]: readonly number[]): Point => { const [ex, ey] = epauleDeProfil(corps, i, torse), l = longueurDuBras(corps.bras![i]) * loin, d = RAD * (dir + 1.6 * vie); return [ex + Math.sin(d) * l, ey - Math.cos(d) * l - epauleLevee(corps, d)]; };
-  /** À l'arc, la main de la corde va droit d'un point à l'autre, sans passer devant le visage. */
+  /** La main de la corde et celle du bâton vont droit d'un point à l'autre, sans faire d'arc vers le sol. */
   const main = (i: 0 | 1): Point => {
-    if (!arc || !i) return au(i, entre(!!i === arc ? 'libre' : 'arme'));
-    const [[x0, y0], [x1, y1]] = [au(1, enNombres(A.libre)), au(1, enNombres(B.libre))], k = a_('libre');
+    const baton = objet === 'arme' && corps.arme?.baton && (A.quitte || B.quitte) && !A.barre && !B.barre;
+    if (!i || (!arc && !baton)) return au(i, entre(!!i === arc ? 'libre' : 'arme'));
+    const cle = arc ? 'libre' : 'arme', [x0, y0] = au(i, enNombres(A[cle])), [x1, y1] = au(i, enNombres(B[cle])), k = baton && A.quitte !== B.quitte ? adoucie(adoucie(a_(cle))) : a_(cle);
     return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
   };
   /** À la corde, sa main la prend où elle est : au milieu de ses deux bouts. */
@@ -322,26 +349,45 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   /** Vers où il regarde, vu dans le `sens` de son corps, ou à l'envers. */
   const regarde = (sens: 1 | -1) => { const vers = sens * (ms < demiTour ? -mene : mene); return { tete: vers, plume: -3 * vers, visage: { sourire: 0.02, ...visage, regard: [Math.sign(vers), 0] as const } }; };
   /** Au milieu d'un demi-tour, on le voit de face, et son arme passe devant lui d'une main dans l'autre, sous son visage ; ce qu'il tient la tête en bas y reste, ce qu'il lève reste levé, ce qu'il a à l'épaule y reste. */
-  if (corps.deCote && Math.abs(ms - demiTour) < VOLTE) {
+  const auSol = a[2] === 'assis' || b[2] === 'assis';
+  if (!auSol && corps.deCote && Math.abs(ms - demiTour) < VOLTE) {
     const passe = (ms - demiTour) / VOLTE, prend = adoucie(borne((1 - Math.abs(passe)) / 0.6)), [direction, , angle] = entre('arme'), v = Math.abs(passe), part = (k: number) => adoucie(borne(k)), basse = part((angle - 95) / 20), haute = part((105 - Math.abs(direction)) / 85), L = longueurDuBras(corps.bras![1]), [, haut] = corps.bras![1].epaule;
     /** Une arme qu'il lève ou baisse en se tournant y va d'un seul arc. */
     const vers = ([[x, y], a]: [Point, number], [[X, Y], b]: [Point, number], k: number): [Point, number] => [[x + (X - x) * k, y + (Y - y) * k], a + (b - a) * k];
     const aLEpaule = vers([[-L * 0.3 * v, haut + L * 0.8], -0.32 * v], [[(corps.bras![1].epaule[0] + L * 0.1) * part(v / 0.5), haut + L * 0.5], 0.7 * part(v / 0.5)], part((-5 - angle) / 30));
     /** Elle part de là où il la tenait de profil, et y arrive. */
     const [{ ou: [X, Y] }, p] = [droite, RAD * inclinaison], [cp, sp, y] = [Math.cos(p), Math.sin(p), Y - corps.hanche], auProfil: [Point, number] = [[y * sp - X * cp, corps.hanche + X * sp + y * cp], -(droite.angle! + p)];
-    const auPoint = vers(vers(vers(aLEpaule, [[-L * 0.3 * v, haut - L * 0.98], -RAD * angle * 0.6 * v], haute), [[-L * 0.3 * v, haut + L * 0.84], v * (Math.PI - RAD * angle) - Math.PI], basse), auProfil, part((v - 0.4) / 0.6));
+    const autourDeLEpaule = vers(vers(vers(aLEpaule, [[-L * 0.3 * v, haut - L * 0.98], -RAD * angle * 0.6 * v], haute), [[-L * 0.3 * v, haut + L * 0.84], v * (Math.PI - RAD * angle) - Math.PI], basse), auProfil, part((v - 0.4) / 0.6));
+    const auPoint = objet === 'arme' && A.saisie && jeu.length === 1 && aUneHampe(corps)
+      ? vers(vers([[0, haut + L * 0.5], 0], auProfil, adoucie(v)), autourDeLEpaule, basse)
+      : autourDeLEpaule;
     /** Il se redresse en passant de face, et se repenche du côté où il va : ses mains restent où elles vont. */
     const incline = -p * v, [cv, sv, yv] = [Math.cos(incline), Math.sin(incline), auPoint[0][1] - corps.hanche], saPlace: Point = [auPoint[0][0] * cv + yv * sv, corps.hanche - auPoint[0][0] * sv + yv * cv];
     /** Une arme baissée se tourne aussi vers nous en passant devant lui : son bout reste au-dessus du sol. */
     const tenue: Main = { ou: saPlace, angle: auPoint[1] - incline, ...(basse ? { court: 1 - 0.28 * (1 - v) * basse } : {}), ...(objet ? { tient: objet } : {}) }, pend = portee(corps, 0, -0.1, 0.92), l_autre: Main = objet !== 'arme' || arc ? { ou: pend } : { ou: [pend[0] + (tenue.ou[0] - 3 * Math.sin(tenue.angle!) - pend[0]) * prend, pend[1] + (tenue.ou[1] + 3 * Math.cos(tenue.angle!) - pend[1]) * prend], ...(prend > 0.8 ? { tient: 'hampe', angle: tenue.angle! } : {}) };
     const aDeuxMains = haute * +(aDeux > 0.5), [autre] = vers([l_autre.ou, 0], [[tenue.ou[0] - k * Math.sin(tenue.angle!), tenue.ou[1] + k * Math.cos(tenue.angle!)], 0], aDeuxMains);
-    return { x, allure: { vue: 'face', versLaGauche: !aGauche, quart: -0.55 * v, ...regarde(-1), penche: incline, hoche: -RAD * hoche * v, traine: 0.8 * Math.sin(Math.PI * passe), marche: { chemin: (passe / 2) * pasDe(corps, 0), ampleur: 0.9 * Math.sqrt(1 - v), pivote: true }, bassin: [0, (by + 0.12 * (1 - v)) * H], mains: [aDeuxMains > 0.5 ? { ou: autre, tient: 'hampe', angle: tenue.angle! } : { ...l_autre, ou: autre }, tenue], } };
+    return { x, allure: { vue: 'face', versLaGauche: !aGauche, quart: -0.55 * v, ...regarde(-1), penche: incline, hoche: -RAD * hoche * v, traine: 0.8 * Math.sin(Math.PI * passe), marche: { chemin: (passe / 2) * pasDe(corps, 0), ampleur: 0.9 * Math.sqrt(1 - v), pivote: { profil: v } }, bassin: [0, (by + 0.12 * (1 - v)) * H], mains: [aDeuxMains > 0.5 ? { ou: autre, tient: 'hampe', angle: tenue.angle! } : { ...l_autre, ou: autre }, tenue], } };
   }
   const ici: Joue = { x, allure: {
-    ...(Math.abs(ms - demiTour) < VOLTE ? { vue: 'face', quart: Math.abs(ms - demiTour) / VOLTE * 0.8 } as const : { vue: 'profil', ...(corps.deCote ? { mince: 1 - 0.2 * adoucie(borne(1 - (Math.abs(ms - demiTour) - VOLTE) / 90)) } : {}) } as const), versLaGauche: aGauche, appuis: corps.deCote ? [pied('pres', 0), pied('fond', 1)] : [pied('fond', 0), pied('pres', 1)], ...(A.saisie || B.saisie ? { assise: A.saisie && B.saisie ? 0 : A.saisie ? u : 1 - u } : {}), bassin: [bx * H + 0.5 * lent, by * H + 0.45 * vie + enfonce], penche: RAD * inclinaison, hoche: RAD * (hoche + 9 * ressort), torse,
+    ...(!auSol && Math.abs(ms - demiTour) < VOLTE ? { vue: 'face', quart: Math.abs(ms - demiTour) / VOLTE * 0.8 } as const : { vue: 'profil', ...(corps.deCote ? { mince: auSol ? 1 - 0.52 * adoucie(borne(1 - Math.abs(ms - demiTour) / VOLTE)) : 1 - 0.2 * adoucie(borne(1 - (Math.abs(ms - demiTour) - VOLTE) / 90)) } : {}) } as const), versLaGauche: aGauche, appuis: corps.deCote ? [pied('pres', 0), pied('fond', 1)] : [pied('fond', 0), pied('pres', 1)], ...(A.saisie || B.saisie ? { assise: A.saisie && B.saisie ? 0 : A.saisie ? u : 1 - u } : {}), bassin: [bx * H + 0.5 * lent, by * H + 0.45 * vie + enfonce], penche: RAD * inclinaison, hoche: RAD * (hoche + 9 * ressort), torse,
     ...(avant && encoreAvant ? { traine: tire({ x, allure: { bassin: [bx * H, by * H], penche: RAD * penche } }, avant), ourlet: tire(avant, encoreAvant), souleve: borne((by * H - avant.allure.bassin![1]) / (0.3 * H)) } : {}),
     ...(B.tour ? { roule: 2 * Math.PI * (A.tour + (B.tour - A.tour) * u) } : {}), mains: arc ? lArc() : [gauche, droite], souffle: 0.5 + 0.5 * Math.sin(ms / 420 + graine), ...(visage ? { visage } : {}), ...(corps.deCote && mene > -1 && mene < 1 ? regarde(1) : {}),
   } };
+  if (A.paume || B.paume) {
+    const reprend = A.paume !== B.paume, k = reprend ? adoucie(u) : 0;
+    const [x0, y0] = A.paume?.(ms) ?? [0, 0], [x1, y1] = B.paume?.(ms) ?? [0, 0];
+    const appui = !A.paume ? k : !B.paume ? 1 - k : 1;
+    const avance = sens * interpoler(x0, x1, k), leve = -interpoler(y0, y1, k) + (reprend ? 4 * Math.sin(Math.PI * u) : 0);
+    for (const i of [0, 1] as const) {
+      const talon = ici.allure.appuis![i];
+      talon.x = interpoler(talon.x, piedDebout(corps, i) + H * (i ? 0.49 : 0.3) + avance, appui);
+      talon.leve = interpoler(talon.leve ?? 0, leve, appui);
+      talon.angle = (talon.angle ?? 0) * (1 - appui);
+    }
+    const cible = mainAuPoint(corps, { x, y: 0, echelle }, ici.allure, [sens * (avance - H * 0.72) * echelle, (-3 - leve) * echelle]);
+    const libre = ici.allure.mains![0];
+    libre.ou = [interpoler(libre.ou[0], cible.ou[0], appui), interpoler(libre.ou[1], cible.ou[1], appui)];
+  }
   /** Au bout de sa chaîne, une boule traîne derrière le manche qui part, et le dépasse quand il s'arrête. */
   const fleau = objet === 'arme' && !arc ? corps.arme?.fleau : undefined;
   if (fleau && avant && encoreAvant) {

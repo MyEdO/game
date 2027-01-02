@@ -12,6 +12,7 @@ import {
   RECEPTIONS,
   RELEVE,
   REVIENT,
+  ROULADE,
   RUGIT_MS,
   seTraine,
   type NomDAssaut,
@@ -107,8 +108,8 @@ const charge = enChemin(3500, 12, (corps, ms, de) => {
   return jouer(corps, ms, depuis(t < PART ? avant : apres, de), { echelle: 1, objet: 'arme', ...(t > 700 && t < ARRIVE + 460 ? { visage: CRI } : {}) });
 }, 156);
 /** Il plonge, roule sur lui-même et se relève en garde. */
-const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [590, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }], [860, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 60, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [54, 0.78] }], [930, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 114, bassin: [0.5, -0.1], arme: [112, 0.5, 134], libre: [26, 0.66] }], [1060, 52, 'boule', 'vole', { tour: 0.17, bassin: [-0.1, 0.28], arme: [104, 0.42, 172] }], [1125, 63, 'boule', 'vole', { tour: 0.32, arme: [104, 0.42, 172] }], [1190, 75, 'boule', 'vole', { tour: 0.48, arme: [104, 0.42, 172] }], [1270, 90, 'boule', 'vole', { tour: 0.68, hoche: 100, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }], [1335, 99, 'baisse', 'vole', { tour: 0.85, fond: [0.24], pres: [0.04], penche: 78, hoche: 66, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }], [1430, 107.8, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 16, bassin: [0, 0.38], arme: [150, 0.76, 40] }], [1500, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }], [1870, 5 * LAME, 'garde', 'doux'], [2300, 5 * LAME, 'garde']];
-const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(ROULADE, de), { echelle: 1, objet: 'arme' }), 140);
+const rouladeDuBanc: readonly Temps[] = [[0, 0, 'garde'], ...depuis(ROULADE, 280), [2300, 5 * LAME, 'garde']];
+const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(rouladeDuBanc, de), { echelle: 1, objet: 'arme' }), 140);
 /** Un coup reçu à 900 ms, entre deux gardes, jusqu'à `fin`. */
 const recoit = (pas: readonly Temps[], fin = 2200): Temps[] => [[0, 0, 'garde'], ...depuis(pas, 900), [fin, 0, 'garde']];
 /** Un coup paré : ça étincelle où les fers se touchent. */
@@ -127,10 +128,13 @@ const poudroie = (cycle: number, ...nuages: readonly (readonly [de: number, x: n
     if (t >= 0 && t < nuage.dureeMs) nuage.peindre(ctx, t);
   }
 };
+const retombe = poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85]);
 /** Le coup qui l'enlève éclate sur son ventre. */
-const enleve: Alentour = (ctx, ms, { y, echelle: e }, au) => {
+const enleve = (plan: 'derriere' | 'peindre'): Alentour => (ctx, ms, place, au) => {
+  if (plan === 'derriere') retombe(ctx, ms, place, au);
+  const { y, echelle: e } = place;
   const t = (ms % PROJETE_MS - 900) * 1.9, choc = VISUELS.choc(au(6), y - 14 * e, { couleur: '#fff', echelle: 0.62 * e, graine: 2, sens: -1 });
-  if (t >= 0 && t < choc.dureeMs) choc.peindre(ctx, t);
+  if (t >= 0 && t < choc.dureeMs) choc[plan]?.(ctx, t);
 };
 /** Ce qui part de son arme, et à quelle distance de sa main, en unités. */
 const PROJECTILES: Partial<Record<NomDeTir, { objet: Objet; devant: number }>> = { arc: { objet: fleche, devant: 0 }, arbalete: { objet: carreau, devant: 13 } };
@@ -272,7 +276,7 @@ export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, Ges
     'Coup de pied': joue(porte('pied')), "Coup d'épaule": joue(porte('epaule'), 'epee', 172),
   },
   'Se défendre': {
-    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve, poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85])),
+    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve('peindre'), enleve('derriere')),
     'Tomber, se relever': joue([[0, 0, 'garde'], [230, 0, 'garde'], [500, 0, 'garde', 'doux', { bassin: [0.2, 0.13], penche: 18, hoche: -7, pres: [-0.5, 0, 14], arme: [98, 0.84, 62], libre: [138, 0.8] }], ...depuis(CHUTE.slice(1), 500), [1700, -26, 'surLeDos'], ...depuis(RELEVE, 1760), [4740, 0, 'garde']], 'epee', 138, 16, undefined, poudroie(4740, [545, 21, 0.45], [915, -10, 0.85], [1060, -36, 0.85])),
   },
   Montrer: { Crier: crie, 'Crier à terre': joue([[0, -26, 'surLeDos'], ...depuis(RAGE_A_TERRE, 500), [2900, -26, 'surLeDos']]), 'Prendre peur': eprouve('effroi'), 'Perdre courage': eprouve('deroute'), "Lever son arme": joue(LEVE, 'epee', 185, 0), 'Se retourner': seRetourne },

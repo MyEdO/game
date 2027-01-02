@@ -254,7 +254,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
       }
     }
   }
-  const visees = c.talents.flatMap((x) => competenceDuTalent({ id: x.talentId, spec: x.spec }, cat) ?? []);
+  const visees = c.talents.flatMap((x) => competenceDuTalent({ id: x.id, spec: x.spec }, cat) ?? []);
   const tenues: Record<string, { cle: string; niveau: number }[]> = {}; // les Compétences des emplacements, par carrière
   for (const [rang, [id, niveau]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);

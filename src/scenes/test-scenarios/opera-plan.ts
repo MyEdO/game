@@ -13,7 +13,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  */
 function construireScene(cat: Catalogue): Scene {
   const s = buildOperaFloorplan(cat);
-  return { ...s, entities: [...s.entities, ...scenarioEntities()] };
+  return { ...s, entities: [...s.entities, ...scenarioEntities(cat)] };
 }
 
 export const scenario: TestScenario = {
@@ -28,5 +28,5 @@ export const scenario: TestScenario = {
     'sièges du parterre, décors de scène) et billboards restants, posés pièce par pièce sur la géométrie ' +
     'fidèle du Staatsoper (rez + étage). Exploration libre, aucune rencontre.',
   partyNote: 'Explorez librement : coulisses, scène, parterre, foyer, puis la galerie des loges par les rampes d\'angle. Aucune rencontre ne démarre.',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireScene(cat) }),
 };

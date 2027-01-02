@@ -406,6 +406,12 @@ for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritur
 // `~/.cache/wfrp-eres/`, hors de l'arbre.
 for (const gate of ['test:hooks', 'test:runner', 'test:corpus', 'test:corpus-isole']) ATTENDU[gate].push('scripts/guards/lib/porteDEre.mjs')
 
+// MyEdO/game#5195 : le paquet d'une entrée d'hôte (`chargerLHote`) vit sous un `mkdtempSync` d'os.tmpdir(), retiré en finally.
+// L'arbre n'est jamais écrit.
+for (const gate of ['test:runner', 'test:corpus', 'test:recette', 'villes:interieurs', 'malepierre:recette',
+  ...['atelier-des-villes', 'atelier-pnj', 'chroniques', 'jeu-de-role', 'lustrie', 'malepierre', 'roguelite', 'ubersreik'].map((p) => `${p}:construire`)])
+  ATTENDU[gate].push('scripts/charger-l-hote.mjs')
+
 test('aucune gate n’acquiert un module ÉCRIVAIN sans que ÉCRIT/LU soit re-mesurée', () => {
   const mesure = MESURE
   assert.deepEqual(Object.keys(mesure).sort(), Object.keys(ATTENDU).sort(), 'les gates de ci.yml ont changé')

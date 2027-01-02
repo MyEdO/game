@@ -245,7 +245,7 @@ describe('Marchandage portuaire et Négociateur (MDG 81 l.29/78 → LDB 59 l.43,
 
   it('achat : PJ Négociateur gagnant de 6 DR ou plus → remise de 30 %', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
-    hero.talents = [...hero.talents, { talentId: 'negociateur', times: 1 }];
+    hero.talents = [...hero.talents, { id: 'negociateur', times: 1 }];
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
     lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 20));

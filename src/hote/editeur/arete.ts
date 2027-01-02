@@ -1,4 +1,3 @@
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { VERROUS_AU_PLUS, verrouSchema } from '../../data/schemas/grammaire/arete';
@@ -120,7 +119,7 @@ export function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[]
       };
       elements.push(
         choix('arete/perception', t('ecran.editeur.inspecteur.perception'), (Object.keys(DIFFICULTY_NAMES) as Difficulty[])
-          .map((d) => boutonDEdition(`arete/perception/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(catalogueDuProcessus())), choisir({ difficulty: d }), secret.difficulty === d)), 'liste'),
+          .map((d) => boutonDEdition(`arete/perception/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(s.catalogue)), choisir({ difficulty: d }), secret.difficulty === d)), 'liste'),
         choix('arete/face', t('ecran.editeur.inspecteur.face'), FACES_D_ARETE.map(([f, libelle]) => boutonDEdition(`arete/face/${f}`, libelle, choisir({ face: f }), secret.face === f))),
         ...(secret.difficulty && secret.face ? [] : [ligne('arete/secreteIncomplete', t('ecran.editeur.inspecteur.secrete.incomplete'), 'alerte')]),
       );
@@ -177,7 +176,7 @@ export function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[]
   if (climb?.kind === 'surface') {
     elements.push(
       choix('arete/escalade/difficulte', t('ecran.editeur.inspecteur.escalade.difficulte'), (Object.keys(DIFFICULTY_NAMES) as Difficulty[])
-        .map((d) => boutonDEdition(`arete/escalade/difficulte/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(catalogueDuProcessus())), surLArete({ climb: { ...climb, difficulty: d } }), (climb.difficulty ?? DIFFICULTE_PAR_DEFAUT) === d)), 'liste'),
+        .map((d) => boutonDEdition(`arete/escalade/difficulte/${d}`, libelleDeDifficulte(d, coeurDeLaPartie(s.catalogue)), surLArete({ climb: { ...climb, difficulty: d } }), (climb.difficulty ?? DIFFICULTE_PAR_DEFAUT) === d)), 'liste'),
       bascule('grimpeur', !!climb.requiresGrimpeur, surLArete({ climb: { kind: 'surface', ...(climb.difficulty ? { difficulty: climb.difficulty } : {}), ...(climb.requiresGrimpeur ? {} : { requiresGrimpeur: true }) } })),
     );
   }

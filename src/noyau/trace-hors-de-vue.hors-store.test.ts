@@ -408,7 +408,7 @@ describe('designerLaPersonne — hors combat, le groupe et les personnages de sc
   });
 
   it('un personnage embusqué n’est pas offert', () => {
-    const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
+    const [w, s, p] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat', 'pretre']);
     w.spells = [...(w.spells ?? []), 'colerique'];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s, p] } });
     const scene = emptyScene('scene-personnes', 12, 12);

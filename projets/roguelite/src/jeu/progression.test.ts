@@ -109,7 +109,7 @@ describe('progression 4e : pas de +5', () => {
 describe('progression : plan conseillé', () => {
   it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.124 ; LDB 10 l.887', () => {
     const { e, h } = soldat4e(20_000);
-    h.c.talents = [{ talentId: 'oreille-absolue', times: 1 }];
+    h.c.talents = [{ id: 'oreille-absolue', times: 1 }];
     h.c.skills.push({ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 5 });
     const affichee = progression(h.c, e.etat.catalogue);
     const plan = planDuHeros(e, h);
@@ -327,12 +327,12 @@ describe('progression : plan de carrière', () => {
       const niveau = String(h.c.careerLevel ?? 1) as '1';
       const retenu = selectionDuRoguelite(e, h);
       const nommes = (planDe(h.c)?.talents[niveau] ?? []).flatMap((t) => progression(h.c, e.etat.catalogue).talents
-        .filter((o) => refCouvre(t, o.ref) && retenu({ genre: 'talent', ref: o.ref }) && !h.c.talents.some((x) => x.talentId === o.ref.id))
+        .filter((o) => refCouvre(t, o.ref) && retenu({ genre: 'talent', ref: o.ref }) && !h.c.talents.some((x) => x.id === o.ref.id))
         .slice(0, 1).map((o) => o.ref));
       for (const ref of nommes) {
         expect(planDuHeros(e, h), `${p.id} ${ref.id}`).toContainEqual(expect.objectContaining({ genre: 'talent', ref }));
         suivre(e, h);
-        expect(e.heros(h.c.id)!.c.talents.some((x) => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec)), `${p.id} ${ref.id}`).toBe(true);
+        expect(e.heros(h.c.id)!.c.talents.some((x) => x.id === ref.id && memeSpecialisation(x.spec, ref.spec)), `${p.id} ${ref.id}`).toBe(true);
         pris.push(`${p.id}:${ref.id}`);
       }
     }
@@ -358,7 +358,7 @@ describe('progression : Compétences montrées', () => {
 describe('progression 5e : le même code, au barème du héros', () => {
   it('le prix d’un Sort se lit au catalogue de la partie : le premier offert au cœur 5e, payé au cœur 4e (CRB 021 l.33 ; LDB 10 l.623)', () => {
     const { e, h } = recrue5e(5000);
-    const c: Combatant = { ...h.c, spells: [], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+    const c: Combatant = { ...h.c, spells: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
     const prix = [e.etat.catalogue, JEU_4E].map((cat) => prixDuSort(c, sortsDeLaVoie('magie-des-arcanes', 'feu', cat)[0], cat));
     expect(prix).toEqual([0, 100]);
   });
@@ -381,7 +381,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
     if (premiere?.genre !== 'talent') throw new Error('Le premier achat doit être un Talent.');
     const joue = verifierLePrixDuPlan(h.c, plan);
     expect(joue.careerLevel).toBe(2);
-    expect(joue.talents).toEqual(expect.arrayContaining([expect.objectContaining({ talentId: premiere.ref.id })]));
+    expect(joue.talents).toEqual(expect.arrayContaining([expect.objectContaining({ id: premiere.ref.id })]));
     const r = suivre(e, h);
     expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
     const membre = e.heros(h.c.id)!.c;

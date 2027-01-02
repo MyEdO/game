@@ -24,14 +24,14 @@ const RITUELS = spells.filter((s) => s.isRitual);
 
 /** Lanceur témoin : un Talent Magie des Arcanes sur `domainId`, plus les Talents supplémentaires
  *  fournis (Magie du Chaos pour la clause `chaosMagic` d'une valeur réduite). */
-const sorcierDe = (domainId: string, plus: { talentId: string; spec?: string; times?: number }[] = []): Combatant =>
+const sorcierDe = (domainId: string, plus: { id: string; spec?: string; times?: number }[] = []): Combatant =>
   combattantDeTest({
     id: 'w', label: 'Sorcier', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 30 }],
-    talents: [{ talentId: 'magie-des-arcanes', spec: domainId, times: 1 }, ...plus.map((t) => ({ times: 1, ...t }))],
+    talents: [{ id: 'magie-des-arcanes', spec: domainId, times: 1 }, ...plus.map((t) => ({ times: 1, ...t }))],
     spells: [],
   });
 const rituel = (id: string) => spells.find((s) => s.id === id)!;
@@ -178,7 +178,7 @@ describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', 
       expect(spellCost(sorcierDe(d), malediction), d).toBe(100);
       expect(castingNumberOf(malediction, {}, [], sorcierDe(d)), d).toBe(25);
     }
-    const chaotique = sorcierDe('feu', [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
+    const chaotique = sorcierDe('feu', [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
     expect(spellCost(chaotique, malediction)).toBe(100);
     expect(castingNumberOf(malediction, {}, [], chaotique)).toBe(25);
     // Hors clause : la valeur pleine, et un lanceur non fourni laisse le NI imprimé intact.

@@ -327,5 +327,5 @@ export function vehiculeDuCombattant(c: Combatant, cap: Dir8 | undefined, cat: C
   const taille = 'hull' in fiche && fiche.hull ? 'empreinte' : 'reelle';
   const ameliorations = hullNavalTraits(c, cat).flatMap(({ id }) => (entreeDe('navalTraits', id, cat)?.kind === 'amelioration' ? [id] : []));
   const embleme = emblemeDe(c, cat);
-  return { definition: c.creatureId, empreinte: footprintN(c), taille, cap: cap ?? 'N', ...paletteDuCombattant(c, undefined, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
+  return { definition: c.creatureId, empreinte: footprintN(c, cat), taille, cap: cap ?? 'N', ...paletteDuCombattant(c, undefined, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
 }

@@ -38,6 +38,8 @@ import { aSaPlaceAuLieu } from './presence';
 import { faconsDeLaCompagnie, devisDeMarche, routesOuvertes, marcheSurLeChamp, type FaconDeMarcher } from './marche';
 import { joursDuTour } from './reglage';
 import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Le chemin de la compagnie `c`, à l'allure de son profil, d'un lieu à un autre (`routesDe`), ses passages et ses péages prévus
  *  (`previsionsDeTrajet`), chaque trajet lu une fois. PUR. MyEdO/game#7625 */
@@ -68,10 +70,10 @@ export const objetsCherches = (s: Jeu, id: IdDeCompagnie): string[] =>
  *  `hasItem`, `servir` aux lieux dont une offre donne l'objet (`lieuxDeLObjet`) ; une livraison (`livraisonDe`), celle de
  *  l'objet tant que la compagnie `id` ne le porte pas, puis celle du lieu ; `undefined` pour tout autre. PUR.
  *  MyEdO/game#7113 ; MyEdO/game#7216 ; MyEdO/game#7312 */
-export function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondCtx | undefined): { but: ButDeCampagne; lieux: IdDeLieu[] } | undefined {
+export function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondCtx | undefined, cat: Catalogue = catalogueDuProcessus()): { but: ButDeCampagne; lieux: IdDeLieu[] } | undefined {
   const livraison = livraisonDe(quand);
   if (livraison) {
-    const porte = unitesDuTrapping(effectifDeLaCompagnie(s, id), livraison.objet) >= livraison.nombre;
+    const porte = unitesDuTrapping(effectifDeLaCompagnie(s, id), livraison.objet, cat) >= livraison.nombre;
     return porte ? { but: 'defendre', lieux: [livraison.vers] } : { but: 'servir', lieux: [...lieuxDeLObjet(s, livraison.objet)] };
   }
   if (quand?.kind === 'grief' && quand.detenu) return { but: 'explorer', lieux: s.worldMap!.places.map((p) => p.id).filter((l) => leseDuSite(s, l) === quand.lese.id) };

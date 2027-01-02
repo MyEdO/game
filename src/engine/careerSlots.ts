@@ -244,10 +244,10 @@ export function raccordees(refs: readonly RefDesignee[], competence: (r: RefDesi
  *  EDO 79 l.15 ; MyEdO/game#7945 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], designees: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const visee = (r: RefDesignee) => competenceDuTalent(r, cat);
-  const tenues = [...designees, ...(porteur.skills ?? []), ...(porteur.talents ?? []).flatMap((x) => visee({ id: x.talentId, spec: x.spec }) ?? [])];
+  const tenues = [...designees, ...(porteur.skills ?? []), ...(porteur.talents ?? []).flatMap((x) => visee({ id: x.id, spec: x.spec }) ?? [])];
   const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]]
     .map((l) => raccordees(l.filter((r) => !refusDeLaPrise(porteur, r, cat)), visee, tenues)).filter((l) => l.length);
-  const magiques = offerts.flat().filter((r) => entreeDe('talents', r.id, cat)?.combat?.castingKind && !porteur.talents?.some((x) => x.talentId === r.id));
+  const magiques = offerts.flat().filter((r) => entreeDe('talents', r.id, cat)?.combat?.castingKind && !porteur.talents?.some((x) => x.id === r.id));
   return prendre(magiques.length ? magiques : prendre(offerts) ?? []);
 }
 
@@ -416,7 +416,7 @@ export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuP
     // « Tenir un Domaine » se lit sur l'entrée du Talent, jamais sur son id. Champ DÉDIÉ (et non le
     // `specsSource` du pool) : `LDB 46 l.180` plafonne l'APPRENTISSAGE de Domaines par ce Talent — un
     // futur Talent qui NOMMERAIT un Domaine sans en octroyer la pratique ne doit pas peser au plafond.
-    if (!entreeDe('talents', t.talentId, cat)?.grantsArcaneDomain || !t.spec) continue;
+    if (!entreeDe('talents', t.id, cat)?.grantsArcaneDomain || !t.spec) continue;
     (entreeDe('domains', t.spec, cat)?.dark ? out.dark : out.normal).push(t.spec);
   }
   return out;

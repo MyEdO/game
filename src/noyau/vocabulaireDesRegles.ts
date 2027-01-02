@@ -151,6 +151,7 @@ export { castingKindOf, manieDeuxArmes } from '../engine/combatFeatures/dispatch
 export { reloadProgressOf } from '../engine/weaponLoad';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export { cibleDuJetDeCombat, cibleDuTest, auDRRequis } from '../engine/tests';
+export { getTestPolicy } from '../engine/testPolicy';
 export { type VerdictDuJet } from '../engine/paliersDeTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';

@@ -50,7 +50,7 @@ const neuf = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, unde
 function scribe({ lit = true, plume = true, savant = true } = {}): { h: Combatant; uid: string } {
   const feuilles = { ...neuf(VIERGE), qty: 2 };
   const h = combattantDeTest({
-    id: 'scribe', label: 'Scribe', camp: 'groupe', spells: [CONNU, RITUEL], talents: lit ? [{ talentId: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
+    id: 'scribe', label: 'Scribe', camp: 'groupe', spells: [CONNU, RITUEL], talents: lit ? [{ id: LIT, times: 1 }] : [], items: [feuilles, ...(plume ? [neuf(PLUME)] : [])],
     skills: [...(savant ? [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence' as const, advances: 60 }] : []), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
   banc.setState({ party: [h] });

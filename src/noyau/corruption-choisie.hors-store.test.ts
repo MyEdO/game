@@ -76,7 +76,7 @@ function bancDuHeros(opts: { talent: boolean; aiControlled: boolean }): Banc {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const h = combattantDeTest({
     id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: opts.aiControlled,
-    talents: opts.talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [],
+    talents: opts.talent ? [{ id: DEUX_JETS_DE_MUTATION, times: 1 }] : [],
   });
   const mentale = mutationTableRows('mentale', CATALOGUE)[0];
   h.mutations = [];
@@ -207,7 +207,7 @@ const parUneOp: Ouverture = ({ getState, setState }, h) => {
  *  dés et l'`arg` de la Haine attachée. EDOC 084 l.183 */
 function tirerLaMutationACible(talent: boolean, faces: readonly number[], ouvrir: Ouverture = parLaCorruption) {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-  const h = combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: false, talents: talent ? [{ talentId: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, aiControlled: false, talents: talent ? [{ id: DEUX_JETS_DE_MUTATION, times: 1 }] : [] });
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   const avant = battleRng();
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 1 })));

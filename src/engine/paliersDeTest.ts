@@ -62,7 +62,7 @@ export type VerdictDuJet = 'reussite' | 'echec';
 /** Le verdict naturel du jet que son double rend Stupéfiant (`palierDuJet`, son DR à part), `undefined` sans lui. LDB 12 l.127 */
 export function verdictStupefiantAuDouble(jet: JetPose, cat: Catalogue = catalogueDuProcessus()): VerdictDuJet | undefined {
   if (palierDuJet(0, jet.roll, cat) !== 'stupefiant') return undefined;
-  return verdictNaturel(jet, getTestPolicy(cat)) ? 'reussite' : 'echec';
+  return verdictNaturel(jet, getTestPolicy(cat), cat) ? 'reussite' : 'echec';
 }
 
 /** « Succès Impressionnant ou mieux ». */

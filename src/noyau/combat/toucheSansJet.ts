@@ -90,7 +90,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, recu: ToucheSansJ
     return lignes;
   }
   let recues: number;
-  if (coup.mode === 'melee' && porteurDeCritique(cible) !== 'personnage') {
+  if (coup.mode === 'melee' && porteurDeCritique(cible, cat) !== 'personnage') {
     recues = blessuresApresAbsorption(coup.res.woundsLost ?? 0, coup.res);
     loseWounds(cible, recues, coup.attackerId, lignes, null, cat, undefined, coup.source, typesDeLArme(coup.weapon, cat)); // LDB 62 l.252
   } else {

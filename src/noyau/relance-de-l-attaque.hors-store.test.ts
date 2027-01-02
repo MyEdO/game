@@ -142,7 +142,7 @@ describe('relancer son attaque', () => {
 
   it.each([['à Portée Longue', 5, 2], ['à bout portant', 2, 0]] as const)('un tir réussi %s garde les DR du Tireur embusqué quand on le relance (LDB 11, « Tireur embusqué »)', (_nom, cases, parTalent) => {
     const dr = (times: number): number => {
-      const banc = attaqueOuverte({ ...ARC, range: 6 }, cases, {}, { tireur: { talents: [{ talentId: 'tireur-embusque', times }] } });
+      const banc = attaqueOuverte({ ...ARC, range: 6 }, cases, {}, { tireur: { talents: [{ id: 'tireur-embusque', times }] } });
       imposerLesD100(97, 97);
       lancerLAttaque(banc.getState());
       imposerLesD100(1, 97);
@@ -424,7 +424,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
   });
 
   it('l’écart de son Esquive s’offre au héros, l’ennemi le prend (CRB 021 l.616)', () => {
-    const { banc, lu, etapes, clore } = defendre(19, { talents: [{ talentId: ECART, times: 1 }] }, CAT_5E);
+    const { banc, lu, etapes, clore } = defendre(19, { talents: [{ id: ECART, times: 1 }] }, CAT_5E);
     const avant = { ...lu('B').pos! };
     expect(jetee(banc, 25), 'prémisse').toMatchObject({ hit: false, defenderDetail: { mode: 'esquive' } });
     expect(clore().C).toBeGreaterThan(0);
@@ -461,7 +461,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
 
   it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 86 l.79)', () => {
     const bouclier: Weapon = { ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] };
-    const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ talentId: 'porte-bouclier', times: 1 }] }, undefined, 6);
+    const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ id: 'porte-bouclier', times: 1 }] }, undefined, 6);
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const camp = machine ? 'groupe' : 'ennemis';
     banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 0, ennemis: 0, [camp]: 3 } } }));
@@ -592,7 +592,7 @@ describe('le tir dévié d’un échange défendu d’office', () => {
   });
 
   it('l’ennemi prend l’écart de son Esquive (CRB 021 l.616)', () => {
-    const { banc } = tirer(19, 25, { talents: [{ talentId: ECART, times: 1 }] }, CAT_5E);
+    const { banc } = tirer(19, 25, { talents: [{ id: ECART, times: 1 }] }, CAT_5E);
     expect(frappe(banc).victimes, 'prémisse').toEqual(['C']);
     banc.getState().jetValider('cascade');
     derouler(banc);
@@ -734,7 +734,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     ['réussi, paré par la seule pénalité : un Test réussi, au DR du Test joué', 70, 2, undefined, 'reussite:nul'],
     ['dans le tas, réussi par le seul bonus : un Test réussi, à 0 DR', 88, 6, { aTrois: true, dansLeTas: true }, 'reussite:nul'],
   ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.104, l.114 ; MSRC 56 l.9)', (_n, de, cases, geste, attendue) => {
-    const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ talentId: ISSUES, times: 1 }] } as Partial<Combatant> });
+    const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ id: ISSUES, times: 1 }] } as Partial<Combatant> });
     imposerLesD100(de, 20);
     lancerLAttaque(banc.getState());
     expect(frappe(banc).touche.echangeVise, 'prémisse : au hasard').toBeDefined();

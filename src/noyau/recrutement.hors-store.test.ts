@@ -209,7 +209,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
     expect([afficheDe(un.s, un.id, A, un.poste) !== undefined, compagnieParId(un.s, un.id)?.position?.lieu]).toEqual([true, A]);
     const deux = jouer(HORS_DE_PORTEE, 1, 2);
     expect(compagnieParId(deux.s, deux.id)?.position?.lieu).not.toBe(A);
-  }, 120_000);
+  });
 
   it('engage qui le tient quand il est au lieu, et part à ce tour ; sinon affiche et reste', () => {
     const issues = Array.from({ length: 8 }, (_, i) => {
@@ -219,7 +219,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
       return engages;
     });
     expect(Math.max(...issues), 'au moins un engagé').toBeGreaterThan(0);
-  }, 240_000);
+  });
 
   /** Qui reste d'une compagnie d'un chef et de deux gens à gages, l'effectif de son profil à un, après un tour qu'elle commence au lieu `lieu` ; `h2` porte `charge` à livrer. */
   function restes(lieu: IdDeLieu, charge = 0): string[] {
@@ -250,5 +250,5 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
     expect(restes(A), 'à l’auberge').toEqual(['v1']);
     expect(restes(B), 'où nul ne recrute').toEqual(['v1', 'h1', 'h2']);
     expect(restes(A, 1), 'la cargaison à livrer').toEqual(['v1', 'h2']);
-  }, 120_000);
+  });
 });

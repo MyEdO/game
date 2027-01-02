@@ -2857,6 +2857,9 @@
       "plumet": {
         "id": "panache-a-pointes-rouges"
       },
+      "plastron": {
+        "id": "plastron-en-plates"
+      },
       "pourpoint": {
         "id": "pourpoint-a-creves"
       },
@@ -3486,6 +3489,18 @@
     }
   },
   {
+    "id": "echarpe-nouee-jaune",
+    "type": "garde-robe",
+    "label": "Écharpe jaune nouée à la taille",
+    "kind": "variante",
+    "piece": {
+      "id": "ceinture"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-8.6,-34.6C-12,-29 -10.4,-24 -14,-17L-17.4,-12.4L-13,-13L-11.6,-9.4L-8.6,-13.4C-5.6,-20 -6.4,-27 -4.4,-33.6Z\" fill=\"#8f7020\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-34.6C-8.6,-28 -5.4,-22.6 -7.8,-15.4L-10,-9.8L-5.8,-11.6L-3.4,-8.4L-1.8,-13C-.2,-20 -3,-27 -3.4,-33.8Z\" fill=\"#c9a434\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-5.8,-33C-6,-26 -3.4,-20 -5,-12.6M-9.6,-31C-10.6,-25 -9.6,-20 -12,-14.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-11.6,-39.8Q0,-37.2 11.6,-39.8L12,-32.8Q0,-29.8 -12,-32.8Z\" fill=\"#c9a434\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-11.3,-39.3Q-9,-38.8 -6.6,-38.4L-7,-31.7Q-9.6,-32.2 -11.7,-32.8Z\" fill=\"#8f7020\"/><path d=\"M-11.4,-37.4Q0,-34.8 11.6,-37.4M-11.8,-35.2Q0,-32.4 11.8,-35.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,-37.6Q6,-37.8 10.8,-38.8\" fill=\"none\" stroke=\"#ecd07a\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8.8,-38.6Q-5.6,-39.8 -3.4,-37.8Q-2.6,-34.4 -4.2,-32Q-7,-31 -9,-32.4Q-9.8,-35.6 -8.8,-38.6Z\" fill=\"#c9a434\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-37.4Q-5.8,-35.4 -6.4,-32.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
     "id": "bouffant-lie-sous-le-genou",
     "type": "garde-robe",
     "label": "Pantalon bouffant lié sous le genou",
@@ -3792,6 +3807,30 @@
     },
     "dessins": {
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10.4,-55C-12.8,-48 -12.4,-40 -11.4,-33.4Q0,-30.6 11.4,-33.4C12.4,-40 12.8,-48 10.4,-55Q0,-51 -10.4,-55Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-10.4,-55C-12.8,-48 -12.4,-40 -11.4,-33.4Q-8.4,-32.6 -5.6,-32.2C-7.4,-40 -7.6,-47 -6.2,-53.6Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M-6.6,-51.4Q0,-48.8 6.6,-51.4C7.6,-46 5.4,-40.6 0,-36.6C-5.4,-40.6 -7.6,-46 -6.6,-51.4Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-6.6,-51.4Q-4,-50.4 -2,-50.2C-3.4,-45 -2.6,-40.6 0,-36.6C-5.4,-40.6 -7.6,-46 -6.6,-51.4Z\" fill=\"#8a6a26\"/><path d=\"M0,-49V-39.4M-4,-46H4M-3,-43L3,-49M3,-43L-3,-49\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-46\" r=\"1.7\" fill=\"var(--metal, #9aa59c)\" stroke=\"#1f1712\" stroke-width=\"0.45\"/><path d=\"M3.8,-49.6C4.2,-46.6 3.6,-44 2.2,-41.8\" fill=\"none\" stroke=\"#fff3c4\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-11,-36.6Q0,-34 11,-36.6\" fill=\"none\" stroke=\"var(--cuir-ombre, #4a3320)\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-9\" cy=\"-35.12\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-6\" cy=\"-34.879999999999995\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-3\" cy=\"-34.64\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"0\" cy=\"-34.4\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"3\" cy=\"-34.64\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"6\" cy=\"-34.879999999999995\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"9\" cy=\"-35.12\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-9.6\" cy=\"-50\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-9.6\" cy=\"-46\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-9.6\" cy=\"-42\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-9.6\" cy=\"-38.6\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"9.6\" cy=\"-50\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"9.6\" cy=\"-46\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"9.6\" cy=\"-42\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"9.6\" cy=\"-38.6\" r=\"0.55\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/></svg>"
+    }
+  },
+  {
+    "id": "plastron-au-soleil-dore",
+    "type": "garde-robe",
+    "label": "Plastron en plates au soleil doré",
+    "kind": "variante",
+    "piece": {
+      "id": "plastron"
+    },
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z\" fill=\"var(--metal, #9a9fa8)\"/><path d=\"M-5.3,-56.2L-10.2,-54.3L-10.8,-52.4L-11.2,-50.5L-11.5,-48.6L-11.7,-46.7L-11.8,-44.9L-11.8,-43L-11.8,-41.1L-11.7,-39.2L-11.5,-37.3L-11.2,-35.4L-7.5,-33.5L-3.2,-33.5L-4.6,-35.4L-4.5,-37.3L-4.3,-39.2L-4.1,-41.1L-3.9,-43L-3.7,-44.9L-3.9,-46.7L-4,-48.6L-4.2,-50.5L-4.2,-52.4L-4.2,-54.3L-2.3,-56.2Z\" fill=\"var(--metal-ombre, #62676f)\"/><path d=\"M-11.6,-41.4Q0,-38.8 11.6,-41.4M-11.4,-38Q0,-35.6 11.4,-38\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10.6,-40.4Q0,-37.9 10.8,-40.5M-10.4,-37Q0,-34.7 10.6,-37.1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".45\"/><path d=\"M7.6,-50.6C8.8,-47.6 8.8,-45 8.4,-43\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".6\"/><circle cx=\"-9.8\" cy=\"-39.8\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"9.8\" cy=\"-39.8\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"-9.6\" cy=\"-36.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"9.6\" cy=\"-36.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"-5\" cy=\"-38.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"5\" cy=\"-38.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><path d=\"M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M5.10,-46.00L7.45,-44.57L4.70,-44.01ZM4.13,-43.00L5.14,-40.70L2.63,-41.63ZM1.58,-41.15L0.87,-38.85L-0.44,-40.92ZM-1.58,-41.15L-3.74,-39.73L-3.34,-42.15ZM-4.13,-43.00L-6.91,-43.01L-4.97,-44.85ZM-5.10,-46.00L-7.45,-47.43L-4.70,-47.99ZM-4.13,-49.00L-5.14,-51.30L-2.63,-50.37ZM-1.58,-50.85L-0.87,-53.15L0.44,-51.08ZM1.58,-50.85L3.74,-52.27L3.34,-49.85ZM4.13,-49.00L6.91,-48.99L4.97,-47.15Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-46\" r=\"4.9\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\".7\"/><path d=\"M-3.4,-49A4.5,4.5 0 0 0 1,-41.6A6,6 0 0 1 -3.4,-49Z\" fill=\"#8a6a26\"/><path d=\"M-1.9,-47.2h1.1M.8,-47.2h1.1M0,-46.6L-.4,-45.2H.3M-1.7,-43.9Q0,-42.8 1.7,-43.9\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.6,-49.6Q3.2,-48.6 3.7,-46.8\" fill=\"none\" stroke=\"#fff3c4\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7,-57Q0,-52.4 7,-57L8.6,-53.2Q0,-47.6 -8.6,-53.2Z\" fill=\"var(--metal, #9a9fa8)\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8,-54.4Q0,-49 8,-54.4\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.4,-56Q0,-51.6 6.4,-56\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".5\"/></svg>"
+    },
+    "allures": {
+      "voute": {
+        "dessins": {
+          "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10.8,-26.6C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L11.2,-23.4Q0,-20.4 -10.6,-23.4Z\" fill=\"var(--metal, #9a9fa8)\"/><path d=\"M-2.2,-53.2L-6.7,-50.7L-9.1,-48.1L-10.7,-45.6L-11.8,-43L-12.5,-40.4L-12.8,-37.9L-12.9,-35.3L-12.7,-32.8L-12.1,-30.2L-11.2,-27.7L-10.7,-25.1L-6.9,-22.5L-2.8,-22.5L-4.2,-25.1L-4,-27.7L-4.1,-30.2L-4,-32.8L-3.7,-35.3L-3.3,-37.9L-3.3,-40.4L-3.2,-43L-3,-45.6L-2.5,-48.1L-1.7,-50.7L0,-53.2Z\" fill=\"var(--metal-ombre, #62676f)\"/><path d=\"M5.4,-47.2C6.8,-43 7,-38 6.8,-34M-13,-34.6Q2,-30 14.2,-33.6M-12.2,-30.4Q1,-26 13,-29.6\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-12.4,-33.6Q2,-29.1 13.8,-32.7M-11.4,-29.4Q1,-25.1 12.4,-28.7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".45\"/><path d=\"M11,-46.4C12.2,-43 12.2,-40 11.4,-37\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".6\"/><circle cx=\"-11.2\" cy=\"-32.6\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"12.2\" cy=\"-31.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"-10\" cy=\"-28.2\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"11\" cy=\"-27.4\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"2\" cy=\"-30.2\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"1\" cy=\"-26.2\" r=\"0.55\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><path d=\"M-10.8,-26.6C-15.6,-37 -12,-49 -3,-53C5,-56 13,-51 14.6,-43C15.8,-35 13,-29 11.4,-25L11.2,-23.4Q0,-20.4 -10.6,-23.4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-1.4,-54.4Q5,-50.4 11,-53.2L13,-49.4Q5.4,-44 -4,-51.2Z\" fill=\"var(--metal, #9a9fa8)\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-3,-52Q5.4,-46 12.2,-50.6\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-.6,-53.6Q5,-49.8 10.6,-52.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".5\"/></svg>"
+        }
+      },
+      "brute": {
+        "dessins": {
+          "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-17,-53C-21,-45 -17,-37 -12.6,-32Q0,-29 12.6,-32C17,-37 21,-45 17,-53C10,-59.6 -10,-59.6 -17,-53Z\" fill=\"var(--metal, #9a9fa8)\"/><path d=\"M-6.5,-57.4L-13.7,-55.2L-17,-53L-17.9,-50.8L-18.4,-48.6L-18.6,-46.4L-18.5,-44.2L-18.1,-42L-17.4,-39.8L-16.5,-37.6L-15.2,-35.4L-13.6,-33.2L-7.6,-31L-3.3,-31L-5.6,-33.2L-5.9,-35.4L-6.1,-37.6L-6.1,-39.8L-6,-42L-5.7,-44.2L-6.1,-46.4L-6.5,-48.6L-6.6,-50.8L-6.6,-53L-5.6,-55.2L-2.8,-57.4Z\" fill=\"var(--metal-ombre, #62676f)\"/><path d=\"M0,-48.6V-38.6\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M.8,-48V-39\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".5\"/><path d=\"M-17,-39.6Q0,-36 17,-39.6M-14.8,-35.4Q0,-32 14.8,-35.4\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-16,-38.6Q0,-35.1 16.2,-38.7M-13.8,-34.5Q0,-31.2 14,-34.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".45\"/><path d=\"M-15.6,-50C-12,-43.6 -6,-42 -1,-41.8M15.6,-50C12,-43.6 6,-42 1,-41.8\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M13.4,-50.6C15.4,-47 15.4,-44 14.6,-41.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".6\"/><circle cx=\"-14.4\" cy=\"-37.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"14.4\" cy=\"-37.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"-12.4\" cy=\"-33.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"12.4\" cy=\"-33.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"-7\" cy=\"-35.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><circle cx=\"7\" cy=\"-35.4\" r=\"0.65\" fill=\"#d9dde2\" stroke=\"#15100c\" stroke-width=\".3\"/><path d=\"M-17,-53C-21,-45 -17,-37 -12.6,-32Q0,-29 12.6,-32C17,-37 21,-45 17,-53C10,-59.6 -10,-59.6 -17,-53Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-11,-57.2Q0,-51.6 11,-57.2L13.4,-52.6Q0,-45.4 -13.4,-52.6Z\" fill=\"var(--metal, #9a9fa8)\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-12.6,-54Q0,-47 12.6,-54\" fill=\"none\" stroke=\"#3a3e46\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10.4,-56.4Q0,-50.8 10.4,-56.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-opacity=\".5\"/></svg>"
+        }
+      }
     }
   },
   {
@@ -12126,7 +12165,7 @@
         "id": "bottes-a-revers"
       },
       "plastron": {
-        "id": "plastron-a-l-ecu-dore"
+        "id": "plastron-au-soleil-dore"
       }
     },
     "arme": {
@@ -13188,7 +13227,7 @@
         "id": "souliers"
       },
       "ceinture": {
-        "id": "ceinture-large"
+        "id": "echarpe-nouee-jaune"
       },
       "plumet": {
         "id": "grand-panache"
@@ -33266,6 +33305,193 @@
     "longueur": 60,
     "dUneMain": true,
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,40L.8,20L-.8,2L.8,-18L-.4,-44\" stroke=\"#15100c\" stroke-width=\"3.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,40L.8,20L-.8,2L.8,-18L-.4,-44\" stroke=\"#5b4326\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M8,-73C-6,-73 -11,-62 -9,-53.6C-7,-45.6 1,-42 9,-45.4C4.4,-46.6 2,-49 2.2,-52.4L4.2,-53.6L2.6,-55.4L7.6,-58.2L3,-61.6C2.6,-66 4.4,-70.4 8,-73Z\" fill=\"#e2c14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M8,-73C-6,-73 -11,-62 -9,-53.6C-7,-45.6 1,-42 9,-45.4C1,-44 -5,-48.6 -5.8,-55C-6.4,-62.6 -2,-70 8,-73Z\" fill=\"#b08f2c\"/><circle cx=\"-0.6\" cy=\"-61.4\" r=\"1.3\" fill=\"#15100c\"/><path d=\"M-3.6,-65L1,-63.6M-2.4,-50.4Q0,-49.6 2.2,-52.4M-2.8,-57.4Q-3.4,-54 -1.6,-52\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M1.4,-40Q7,-38 6,-31\" stroke=\"#15100c\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M1.4,-40Q7,-38 6,-31\" stroke=\"#b99b6b\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M4.4,-31.6Q6,-34.6 7.8,-31.6L7.4,-27.4H4.8Z\" fill=\"#e6dcc0\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"5.4\" cy=\"-30.4\" r=\"0.6\" fill=\"#15100c\"/><circle cx=\"7\" cy=\"-30.4\" r=\"0.6\" fill=\"#15100c\"/><path d=\"M-1.8,-41.4L1.8,-42.6\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-41.4L1.8,-42.6\" stroke=\"#4a2f1c\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-38.8L1.8,-40\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-38.8L1.8,-40\" stroke=\"#4a2f1c\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,3.6L1.8,2.4\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,3.6L1.8,2.4\" stroke=\"#4a2f1c\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,0.6L1.8,-0.6\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,0.6L1.8,-0.6\" stroke=\"#4a2f1c\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-2.4L1.8,-3.6\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-2.4L1.8,-3.6\" stroke=\"#4a2f1c\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-lasso",
+    "type": "garde-robe",
+    "label": "Lasso",
+    "kind": "arme",
+    "port": "brandie",
+    "longueur": 34,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,0C1,-7 -1,-12 2,-17\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C1,-7 -1,-12 2,-17\" stroke=\"#c9ab74\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C1,-7 -1,-12 2,-17\" stroke=\"#8d7146\" stroke-width=\"1.12\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M2,-17C-13,-18 -15,-31 0,-33C16,-34 18,-20 2,-17\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M2,-17C-13,-18 -15,-31 0,-33C16,-34 18,-20 2,-17\" stroke=\"#c9ab74\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M2,-17C-13,-18 -15,-31 0,-33C16,-34 18,-20 2,-17\" stroke=\"#8d7146\" stroke-width=\"1.12\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M.2,-18.6L4.6,-19.4L4.4,-15.6L.4,-15.2Z\" fill=\"#8d7146\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,1C-6,4 -7,16 0,18C7,16 6,4 0,1M0,2C-8,7 -7,20 1,21C9,19 7,6 0,2\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,1C-6,4 -7,16 0,18C7,16 6,4 0,1M0,2C-8,7 -7,20 1,21C9,19 7,6 0,2\" stroke=\"#c9ab74\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,1C-6,4 -7,16 0,18C7,16 6,4 0,1M0,2C-8,7 -7,20 1,21C9,19 7,6 0,2\" stroke=\"#8d7146\" stroke-width=\"1.12\" stroke-dasharray=\".8 1.5\" fill=\"none\"/></svg>",
+    "svgAuFourreau": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,-4C-9,-7 -10,-26 0,-28C10,-26 9,-7 0,-4M0,-6C-6,-10 -7,-22 1,-24C8,-22 7,-10 0,-6\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-4C-9,-7 -10,-26 0,-28C10,-26 9,-7 0,-4M0,-6C-6,-10 -7,-22 1,-24C8,-22 7,-10 0,-6\" stroke=\"#c9ab74\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-4C-9,-7 -10,-26 0,-28C10,-26 9,-7 0,-4M0,-6C-6,-10 -7,-22 1,-24C8,-22 7,-10 0,-6\" stroke=\"#8d7146\" stroke-width=\"1.12\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M-2.6,-5L2.8,-7.4\" stroke=\"#15100c\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.6,-5L2.8,-7.4\" stroke=\"#8d7146\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-filet",
+    "type": "garde-robe",
+    "label": "Filet lesté",
+    "kind": "arme",
+    "port": "pendante",
+    "longueur": 0,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-1.6,0C-8,6 -15,13 -17,22Q-14,26 -11,27Q-8,29.4 -4,29.5Q0,31 4,29.5Q8,29.4 11,27Q14,26 17,22C15,13 8,6 1.6,0Z\" fill=\"#15100c33\"/><path d=\"M0,1Q-12.24,9.24 -17,22M0,1Q-7.92,11.34 -11,27M0,1Q-2.88,12.39 -4,29.5M0,1Q2.88,12.39 4,29.5M0,1Q7.92,11.34 11,27M0,1Q12.24,9.24 17,22M-7.17,7.48Q0,12.92 7.17,7.48M-10.69,12.32Q0,21.28 10.69,12.32M-13.94,17.16Q0,29.64 13.94,17.16\" stroke=\"#15100c\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,1Q-12.24,9.24 -17,22M0,1Q-7.92,11.34 -11,27M0,1Q-2.88,12.39 -4,29.5M0,1Q2.88,12.39 4,29.5M0,1Q7.92,11.34 11,27M0,1Q12.24,9.24 17,22M-7.17,7.48Q0,12.92 7.17,7.48M-10.69,12.32Q0,21.28 10.69,12.32M-13.94,17.16Q0,29.64 13.94,17.16\" stroke=\"#c9ab74\" stroke-width=\"0.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-17,22Q-14,26 -11,27Q-8,29.4 -4,29.5Q0,31 4,29.5Q8,29.4 11,27Q14,26 17,22\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-17,22Q-14,26 -11,27Q-8,29.4 -4,29.5Q0,31 4,29.5Q8,29.4 11,27Q14,26 17,22\" stroke=\"#c9ab74\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"-17\" cy=\"23\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-17.57\" cy=\"22.34\" r=\"0.66\" fill=\"#a9b0bc\"/><circle cx=\"-11\" cy=\"28\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-11.57\" cy=\"27.34\" r=\"0.66\" fill=\"#a9b0bc\"/><circle cx=\"-4\" cy=\"30.5\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-4.57\" cy=\"29.84\" r=\"0.66\" fill=\"#a9b0bc\"/><circle cx=\"4\" cy=\"30.5\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"3.43\" cy=\"29.84\" r=\"0.66\" fill=\"#a9b0bc\"/><circle cx=\"11\" cy=\"28\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"10.43\" cy=\"27.34\" r=\"0.66\" fill=\"#a9b0bc\"/><circle cx=\"17\" cy=\"23\" r=\"1.9\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"16.43\" cy=\"22.34\" r=\"0.66\" fill=\"#a9b0bc\"/><path d=\"M-2.4,-1.6Q0,1 2.4,-1.6\" stroke=\"#15100c\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.4,-1.6Q0,1 2.4,-1.6\" stroke=\"#8d7146\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-bolas",
+    "type": "garde-robe",
+    "label": "Bolas",
+    "kind": "arme",
+    "port": "pendante",
+    "longueur": 0,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,0C-3,8 -8,12 -9,20\" stroke=\"#15100c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C-3,8 -8,12 -9,20\" stroke=\"#c9ab74\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C-3,8 -8,12 -9,20\" stroke=\"#8d7146\" stroke-width=\"0.77\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M0,0C1,9 -1,16 1,26\" stroke=\"#15100c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C1,9 -1,16 1,26\" stroke=\"#c9ab74\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C1,9 -1,16 1,26\" stroke=\"#8d7146\" stroke-width=\"0.77\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M0,0C4,7 9,10 10,18\" stroke=\"#15100c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C4,7 9,10 10,18\" stroke=\"#c9ab74\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,0C4,7 9,10 10,18\" stroke=\"#8d7146\" stroke-width=\"0.77\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><circle cx=\"-9\" cy=\"22\" r=\"3.6\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-10.08\" cy=\"20.74\" r=\"1.26\" fill=\"#a9b0bc\"/><circle cx=\"1\" cy=\"28\" r=\"3.6\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-0.08\" cy=\"26.74\" r=\"1.26\" fill=\"#a9b0bc\"/><circle cx=\"10\" cy=\"20\" r=\"3.6\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"8.92\" cy=\"18.74\" r=\"1.26\" fill=\"#a9b0bc\"/><path d=\"M-1.8,-1.4L1.8,1\" stroke=\"#15100c\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-1.4L1.8,1\" stroke=\"#8d7146\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-rocher",
+    "type": "garde-robe",
+    "label": "Rocher",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 17,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-8.4,-1.6L-10,-8.4L-6,-14.6L1.4,-17L8.6,-13L10.4,-5.6L6.4,.6L-3,1.4Z\" fill=\"#8b8a84\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-8.2L-5.6,-14.2L1.2,-16.4L3.4,-11.4L-2.6,-7.4Z\" fill=\"#b9b7ae\"/><path d=\"M10,-5.6L6.2,.2L-2.8,1L1,-4L7,-6.4Z\" fill=\"#5f5f5c\"/><path d=\"M3.4,-11.4L7,-6.4L1,-4L-2.6,-7.4M-5,-4.6L-3.4,-2.2\" stroke=\"#15100c\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>",
+    "svgAuFourreau": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,4L-9,-20M0,4L9,-20\" stroke=\"#15100c\" stroke-width=\"2.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,4L-9,-20M0,4L9,-20\" stroke=\"#c9ab74\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,4L-9,-20M0,4L9,-20\" stroke=\"#8d7146\" stroke-width=\"0.84\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M-8.4,-21.6L-10,-28.4L-6,-34.6L1.4,-37L8.6,-33L10.4,-25.6L6.4,-19.4L-3,-18.6Z\" fill=\"#8b8a84\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-9.4,-28.2L-5.6,-34.2L1.2,-36.4L3.4,-31.4L-2.6,-27.4Z\" fill=\"#b9b7ae\"/><path d=\"M-10,-29Q0,-25 10.2,-27M-1,-36.6Q3,-28 1,-18.8\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-10,-29Q0,-25 10.2,-27M-1,-36.6Q3,-28 1,-18.8\" stroke=\"#c9ab74\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-10,-29Q0,-25 10.2,-27M-1,-36.6Q3,-28 1,-18.8\" stroke=\"#8d7146\" stroke-width=\"0.7\" stroke-dasharray=\".8 1.5\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-coup-de-poing",
+    "type": "garde-robe",
+    "label": "Coup-de-poing",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 6,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-5.7,-4.4L-4.2,-7.6L-2.7,-4.4Z\" fill=\"#e0bb66\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-2.9,-4.4L-1.4,-7.6L0.1,-4.4Z\" fill=\"#e0bb66\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-0.1,-4.4L1.4,-7.6L2.9,-4.4Z\" fill=\"#e0bb66\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M2.7,-4.4L4.2,-7.6L5.7,-4.4Z\" fill=\"#e0bb66\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6.2,-4.8H6.2Q7.2,-3 6.2,-1.2H-6.2Q-7.2,-3 -6.2,-4.8Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5.8,-4.4H5.8L5.6,-3.4H-5.6Z\" fill=\"#f0d890\"/><circle cx=\"-4.2\" cy=\"-2.3\" r=\"0.7\" fill=\"#15100c\"/><circle cx=\"-1.4\" cy=\"-2.3\" r=\"0.7\" fill=\"#15100c\"/><circle cx=\"1.4\" cy=\"-2.3\" r=\"0.7\" fill=\"#15100c\"/><circle cx=\"4.2\" cy=\"-2.3\" r=\"0.7\" fill=\"#15100c\"/><path d=\"M-4.6,1.8Q0,3.6 4.6,1.8\" stroke=\"#15100c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4.6,1.8Q0,3.6 4.6,1.8\" stroke=\"#c9a14a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-gantelet-verrouille",
+    "type": "garde-robe",
+    "label": "Gantelet verrouillé",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 6,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-6.6,10.4L-5,3.4H5L6.6,10.4Q0,12.6 -6.6,10.4Z\" fill=\"#e2e6ec\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M1.4,3.6H4.7L6.2,10.2Q4,11 1.8,11.3Z\" fill=\"#8e96a4\"/><path d=\"M-5.8,3.8C-7,-1 -6.4,-5 -4.4,-6.2H4.4C6.4,-5 7,-1 5.8,3.8Q0,5.4 -5.8,3.8Z\" fill=\"#e2e6ec\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M2,-5.8H4.2C5.9,-4.8 6.5,-1 5.4,3.5Q3.6,4.1 2,4.3Z\" fill=\"#8e96a4\"/><path d=\"M-2.4,-6V-.6M0,-6V-.4M2.4,-6V-.6M-6.2,-.8Q0,.8 6.2,-.8\" stroke=\"#15100c\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.2,1H2.2V3.4H-2.2Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"6.8\" r=\"1.2\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\"/></svg>"
+  },
+  {
+    "id": "arme-lacet-etrangleur",
+    "type": "garde-robe",
+    "label": "Lacet étrangleur",
+    "kind": "arme",
+    "port": "pendante",
+    "longueur": 0,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,1C-9,8 -9,22 0,25C7,26 10,20 8,13\" stroke=\"#15100c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,1C-9,8 -9,22 0,25C7,26 10,20 8,13\" stroke=\"#c9ab74\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,1C-9,8 -9,22 0,25C7,26 10,20 8,13\" stroke=\"#8d7146\" stroke-width=\"0.77\" stroke-dasharray=\".8 1.5\" fill=\"none\"/><path d=\"M-3.6,0H3.6\" stroke=\"#15100c\" stroke-width=\"4.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-3.6,0H3.6\" stroke=\"#8a623e\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M5,14.6L11.4,11.4\" stroke=\"#15100c\" stroke-width=\"4.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M5,14.6L11.4,11.4\" stroke=\"#8a623e\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-1V1M7.4,11.6L8.8,14.4\" stroke=\"#15100c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-1V1M7.4,11.6L8.8,14.4\" stroke=\"#8d7146\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-cape",
+    "type": "garde-robe",
+    "label": "Cape de parade",
+    "kind": "arme",
+    "port": "pendante",
+    "longueur": 0,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-3.6,-3.4C-9,4 -13,16 -14,30L-8.4,27.4L-4,32L1,28L6,32L9.4,26.6L13.4,28.4C12,15 8,4 3.6,-3.4Z\" fill=\"#7a2f2a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M3.4,-3C7.8,4.4 11.4,15 12.8,27.5L9.2,25.7L6.6,29.8C6.6,18 5,6 1,-2.4Z\" fill=\"#4f1d1c\"/><path d=\"M-3.2,-2.6C-8,5 -12,16 -13.1,28.6L-10.6,27.4C-9.4,16 -6.4,6 -1.6,-2Z\" fill=\"#a5473c\"/><path d=\"M-5,8Q-8,18 -7.6,26M1,4Q1.6,16 .8,27\" stroke=\"#15100c\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-5,-4.6Q0,-7 5,-4.6L5.6,1.4Q0,4 -5.6,1.4Z\" fill=\"#8e3a33\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5,-2.4Q0,-4.4 5,-1.4M-5.2,-.2Q0,-2 5.2,.6\" stroke=\"#15100c\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-canne-pistolet",
+    "type": "garde-robe",
+    "label": "Canne-pistolet",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 36,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,4V-34\" stroke=\"#15100c\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,4V-34\" stroke=\"#4a2f1c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.8,2V-33\" stroke=\"#8a623e\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2,-36H2V-30.6H-2Z\" fill=\"#8e96a4\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-35.4\" r=\"0.9\" fill=\"#15100c\"/><path d=\"M-2.4,-9H2.4V-6.4H-2.4Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.6,3.4C-2.6,7 -1,10.4 3.4,10.8L8.4,9.6C9.8,8.4 9,6.4 7.4,6.4L3.6,6.8C2.2,6.6 1.8,5 1.8,3.4Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M2,-4.6L4.6,-7L4,-9.6\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M2,-4.6L4.6,-7L4,-9.6\" stroke=\"#5c616b\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M1.8,-1.6C4,-2 4.4,.6 2.6,1.8\" stroke=\"#c9a14a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-silence",
+    "type": "garde-robe",
+    "label": "Silence",
+    "kind": "arme",
+    "port": "lame",
+    "longueur": 38,
+    "poigneeADeuxMains": {
+      "bas": 4,
+      "haut": 0
+    },
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-2.5,-5L-2.2,-31L0,-38L2.2,-31L2.5,-5Z\" fill=\"#dcebf0\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-5V-38L2.2,-31L2.5,-5Z\" fill=\"#7e9db0\"/><path d=\"M-.9,-9C.9,-13 -1.5,-16 .3,-20C1.5,-24 -.9,-26 .2,-30\" stroke=\"#3fa08c\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.5,-5L-2.2,-31L0,-38L2.2,-31L2.5,-5Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6.4,-4.6Q0,-2.8 6.4,-4.6\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.4,-4.6Q0,-2.8 6.4,-4.6\" stroke=\"#7fb3b0\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3.4V5\" stroke=\"#15100c\" stroke-width=\"3.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3.4V5\" stroke=\"#2b4a52\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1,-1.6L1,-2.6M-1,1L1,0M-1,3.6L1,2.6\" stroke=\"#9fe0d4\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"0\" cy=\"6.8\" r=\"1.9\" fill=\"#7fb3b0\" stroke=\"#15100c\" stroke-width=\".8\"/><path d=\"M.6,8.4C3.4,10.6 1.6,13.4 4.4,16M0,8.6C.4,12 -1.6,13 -.2,17\" stroke=\"#15100c\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M.6,8.4C3.4,10.6 1.6,13.4 4.4,16M0,8.6C.4,12 -1.6,13 -.2,17\" stroke=\"#3fa08c\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>",
+    "svgAuFourreau": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-3.3,-5L-2.9,-32L0,-38L2.9,-32L3.3,-5Z\" fill=\"#23424c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-5V-38L2.9,-32L3.3,-5Z\" fill=\"#16303a\"/><path d=\"M-3,-31L0,-38L3,-31Z\" fill=\"#7fb3b0\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-3.2,-9H3.2M-3,-22H3\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-3.2,-9H3.2M-3,-22H3\" stroke=\"#7fb3b0\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.4,-4.6Q0,-2.8 6.4,-4.6\" stroke=\"#15100c\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.4,-4.6Q0,-2.8 6.4,-4.6\" stroke=\"#7fb3b0\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3.4V5\" stroke=\"#15100c\" stroke-width=\"3.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3.4V5\" stroke=\"#2b4a52\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1,-1.6L1,-2.6M-1,1L1,0M-1,3.6L1,2.6\" stroke=\"#9fe0d4\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"0\" cy=\"6.8\" r=\"1.9\" fill=\"#7fb3b0\" stroke=\"#15100c\" stroke-width=\".8\"/><path d=\"M.6,8.4C3.4,10.6 1.6,13.4 4.4,16M0,8.6C.4,12 -1.6,13 -.2,17\" stroke=\"#15100c\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M.6,8.4C3.4,10.6 1.6,13.4 4.4,16M0,8.6C.4,12 -1.6,13 -.2,17\" stroke=\"#3fa08c\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-lance-maleflamme",
+    "type": "garde-robe",
+    "label": "Lance-maleflamme",
+    "kind": "arme",
+    "port": "fusil",
+    "longueur": 40,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-2.4,4C-9,7 -15,14 -12,24\" stroke=\"#15100c\" stroke-width=\"4.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.4,4C-9,7 -15,14 -12,24\" stroke=\"#5c616b\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.4,4C-9,7 -15,14 -12,24\" stroke=\"#a9b0bc\" stroke-width=\"2.6\" stroke-dasharray=\".7 1.6\" fill=\"none\"/><path d=\"M-3.4,6L-4.2,-16L-3,-19H3L4.2,-16L3.4,6Z\" fill=\"#8a4e26\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-3,5.4L-3.7,-15.6L-2.6,-18.4H-1L-1.4,5.4Z\" fill=\"#c9793c\"/><path d=\"M-2.4,-19H2.4V-31H-2.4Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-2,-19.4H-.8V-30.6H-2Z\" fill=\"#a9b0bc\"/><path d=\"M-2.4,-31L-5,-38L-2,-36.6L0,-40L2,-36.6L5,-38L2.4,-31Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.7,-32L0,-38.4L1.7,-32Z\" fill=\"#7dff5a\"/><path d=\"M-4.6,-16H4.6V-14H-4.6Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4.6,-7.6H4.6V-5.6H-4.6Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-11.4\" r=\"1.9\" fill=\"#7dff5a\" stroke=\"#15100c\" stroke-width=\".8\"/><path d=\"M3.4,-1L7,1.4V4.4\" stroke=\"#15100c\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M3.4,-1L7,1.4V4.4\" stroke=\"#4a2f1c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-foreuse-a-malepierre",
+    "type": "garde-robe",
+    "label": "Foreuse à malepierre",
+    "kind": "arme",
+    "port": "haste",
+    "longueur": 62,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,40V-44\" stroke=\"#15100c\" stroke-width=\"4.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,40V-44\" stroke=\"#5c616b\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.8,39V-43\" stroke=\"#a9b0bc\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.6,30C-7,20 5,14 -2.4,2C-7,-8 4,-16 -2.4,-28\" stroke=\"#15100c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.6,30C-7,20 5,14 -2.4,2C-7,-8 4,-16 -2.4,-28\" stroke=\"#c9793c\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M2.6,34C8,20 7,0 3.4,-30\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M2.6,34C8,20 7,0 3.4,-30\" stroke=\"#3a3a3e\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4.4,-30H4.4L5.4,-44H-5.4Z\" fill=\"#8a4e26\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-30.4H-1.6L-2,-43.6H-5Z\" fill=\"#c9793c\"/><circle cx=\"0\" cy=\"-37\" r=\"1.7\" fill=\"#7dff5a\"/><path d=\"M-4.6,-44L-3,-55L0,-63L3.4,-54L4.6,-44Z\" fill=\"#3fae2c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4L-2.6,-55L0,-62L-.4,-50L-1.4,-44.4Z\" fill=\"#7dff5a\"/><path d=\"M-4.2,-47.4L3.9,-50M-3.6,-52L3.2,-55M-2.4,-56.6L1.9,-58.8\" stroke=\"#15100c\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-5.6,-45.4H5.6V-42.6H-5.6Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "arme-fusee-funeste",
+    "type": "garde-robe",
+    "label": "Fusée-funeste",
+    "kind": "arme",
+    "port": "fusil",
+    "longueur": 42,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-4.4,14L-5.4,18H5.4L4.4,14V-27L5.6,-30H-5.6L-4.4,-27Z\" fill=\"#8a623e\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M1,14V-27H4V14Z\" fill=\"#4a2f1c\"/><path d=\"M-3,-30H3L3.4,-36L0,-42L-3.4,-36Z\" fill=\"#3fae2c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-2.6,-30.4H-.4L-.8,-40L-3,-35.8Z\" fill=\"#7dff5a\"/><path d=\"M-3.2,-34.4H3.2\" stroke=\"#15100c\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-5,-24H5V-21.6H-5Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5,-9H5V-6.6H-5Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5,8H5V10.4H-5Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M4.6,-2L8.6,0V3.6\" stroke=\"#15100c\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M4.6,-2L8.6,0V3.6\" stroke=\"#4a2f1c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4.8,-20L-8,-21.4V-15.4L-4.8,-16.4Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5.4,17C-8,20 -6,22 -8.6,24\" stroke=\"#d8c49a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-pochette-de-sable",
+    "type": "garde-robe",
+    "label": "Pochette de sable",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 10,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-2.4,-5C-7,-3 -8.4,4 -4.8,6.6Q0,8.6 4.8,6.6C8.4,4 7,-3 2.4,-5Z\" fill=\"#9a6b3c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M1,-4.6C4,-1 4,4 1.6,7.4Q3.6,7.2 4.6,6.2C7.8,3.8 6.6,-2.6 2.2,-4.6Z\" fill=\"#6b4526\"/><path d=\"M-2.6,-4.6L-4.6,-8.6L-1.6,-7.6L0,-9.4L1.8,-7.6L4.6,-8.6L2.6,-4.6Z\" fill=\"#b98750\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-2.8,-4.6H2.8\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.8,-4.6H2.8\" stroke=\"#c9ab74\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"-3\" cy=\"-11\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"0\" cy=\"-12.4\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"2.6\" cy=\"-11\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"5.4\" cy=\"-13\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"1.6\" cy=\"-15.4\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"-1.8\" cy=\"-15\" r=\"0.75\" fill=\"#e8cf8e\"/><circle cx=\"4.4\" cy=\"-16.6\" r=\"0.75\" fill=\"#e8cf8e\"/></svg>"
+  },
+  {
+    "id": "arme-briquet",
+    "type": "garde-robe",
+    "label": "Briquet",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 12,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-5,-1C-7,-8 -1,-9 -2,-4.4M-5,-1H4.6C7,-2 6.6,-6.4 3.6,-5.4\" stroke=\"#15100c\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-5,-1C-7,-8 -1,-9 -2,-4.4M-5,-1H4.6C7,-2 6.6,-6.4 3.6,-5.4\" stroke=\"#e2e6ec\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-3.6,-7L-1,-11.4L3.6,-10.4L4.6,-6.8L.4,-5Z\" fill=\"#4b4a4e\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-3,-7.2L-.8,-10.8L1,-10.4L-.2,-6.2Z\" fill=\"#85848a\"/><path d=\"M4.8,-12L7.4,-15M6.4,-9.6L10.2,-10.6M1.8,-13.4L2.4,-17\" stroke=\"#f6a623\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"8.4\" cy=\"-13.4\" r=\"0.8\" fill=\"#ffe27a\"/><circle cx=\"4.8\" cy=\"-16.6\" r=\"0.8\" fill=\"#ffe27a\"/></svg>"
+  },
+  {
+    "id": "arme-bouton-brulant",
+    "type": "garde-robe",
+    "label": "Bouton brûlant",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 7,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><circle cx=\"0\" cy=\"-5\" r=\"6.2\" fill=\"#ff6a2a33\"/><circle cx=\"0\" cy=\"-5\" r=\"3.6\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"0\" cy=\"-5\" r=\"2.3\" fill=\"#d02a1c\" stroke=\"#15100c\" stroke-width=\".8\"/><circle cx=\"-0.7\" cy=\"-5.8\" r=\"0.8\" fill=\"#ffd27a\"/><path d=\"M-5.4,-8.4L-7,-10M0,-10.6V-12.8M5.4,-8.4L7,-10\" stroke=\"#ff8a3a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-pertuisane",
+    "type": "garde-robe",
+    "label": "Pertuisane",
+    "kind": "arme",
+    "port": "haste",
+    "longueur": 68,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,40V-40\" stroke=\"#15100c\" stroke-width=\"3.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,40V-40\" stroke=\"#8a623e\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.55,40V-40\" stroke=\"#a87b4a\" stroke-width=\"0.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-34H1.5V-40H-1.5Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.5,-30.4L1.5,-31.6M-1.5,-28L1.5,-29.2\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-30.4L1.5,-31.6M-1.5,-28L1.5,-29.2\" stroke=\"#8d7146\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.6,-40L-6.4,-43.4L-3.4,-44.6C-6.4,-50 -5.4,-58 0,-68C5.4,-58 6.4,-50 3.4,-44.6L6.4,-43.4L1.6,-40Z\" fill=\"#e2e6ec\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-40.4V-67C4.8,-57.6 5.8,-50 2.8,-44.4L5.2,-43.4L1.4,-40.4Z\" fill=\"#8e96a4\"/><path d=\"M0,-42V-62\" stroke=\"#15100c\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-fauchard",
+    "type": "garde-robe",
+    "label": "Fauchard",
+    "kind": "arme",
+    "port": "haste",
+    "longueur": 68,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,40V-40\" stroke=\"#15100c\" stroke-width=\"3.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,40V-40\" stroke=\"#8a623e\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.55,40V-40\" stroke=\"#a87b4a\" stroke-width=\"0.55\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-34H1.5V-40H-1.5Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.5,-30.4L1.5,-31.6M-1.5,-28L1.5,-29.2\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-30.4L1.5,-31.6M-1.5,-28L1.5,-29.2\" stroke=\"#8d7146\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-40L-2.4,-46C-3.4,-54 -2.4,-62 3.4,-68C4.6,-60 5.4,-50 2,-40Z\" fill=\"#e2e6ec\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.4,-40.4L-2,-46C-3,-53.6 -2,-61 2.8,-66.4C-.4,-59 -.6,-50 .2,-40.4Z\" fill=\"#8e96a4\"/><path d=\"M-2.4,-47L-6.6,-50.4L-2.7,-51.6Z\" fill=\"#8e96a4\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-2.8,-41.4H2.8V-38.6H-2.8Z\" fill=\"#5c616b\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "arme-sarbacane",
+    "type": "garde-robe",
+    "label": "Sarbacane",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 52,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,8V-48\" stroke=\"#15100c\" stroke-width=\"4.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,8V-48\" stroke=\"#b08d4f\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.8,7V-47\" stroke=\"#dcc084\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-12H1.5\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-12H1.5\" stroke=\"#5d7a3a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-28H1.5\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-28H1.5\" stroke=\"#5d7a3a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-43H1.5\" stroke=\"#15100c\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-43H1.5\" stroke=\"#5d7a3a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-2.2,7H2.2L2.8,11H-2.8Z\" fill=\"#4a2f1c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-49V-52\" stroke=\"#e2e6ec\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.6,-12C-3.6,-10 -4,-7 -6,-5M-.4,-12C-2,-9 -1.6,-6 -3,-3\" stroke=\"#15100c\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.6,-12C-3.6,-10 -4,-7 -6,-5M-.4,-12C-2,-9 -1.6,-6 -3,-3\" stroke=\"#c2452f\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"
+  },
+  {
+    "id": "arme-baguette",
+    "type": "garde-robe",
+    "label": "Baguette",
+    "kind": "arme",
+    "port": "courte",
+    "longueur": 24,
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M0,4.6C.6,-4 -.6,-12 .2,-19\" stroke=\"#15100c\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,4.6C.6,-4 -.6,-12 .2,-19\" stroke=\"#4a2f1c\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.5,3.6C.1,-4 -1,-12 -.3,-18\" stroke=\"#8a623e\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.7,3.8H1.7L1.3,7Q0,8.2 -1.3,7Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.5,-3.4L1.5,-4.6\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-3.4L1.5,-4.6\" stroke=\"#c9a14a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.8,-18.6L0,-24L1.8,-18.6L0,-16.8Z\" fill=\"#8fd6c4\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-17.4V-23L1.3,-18.7Z\" fill=\"#3f8f80\"/></svg>"
   },
   {
     "id": "bouclier-rond",

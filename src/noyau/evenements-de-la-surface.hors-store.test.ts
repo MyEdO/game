@@ -295,7 +295,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     { geste: 'jetRelancer', origine: { relance: true } },
     { geste: 'jetForcerLaReussite', origine: { forcee: true } },
   ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 28 l.46 ; LDB 12 l.206)', ({ geste, origine }) => {
-    const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const party = groupeDeScenario(idsDeTest, ['soldat', 'chasseur']);
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const prepa = surUnBancHorsTest((banc) => {
       banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });
@@ -378,7 +378,7 @@ describe('événements du noyau — lus par la seule surface', () => {
   });
 
   it('« Tenez votre position » : le jet du PJ sort, puis celui de l’armée qui s’y oppose, chacun une fois, partie rouverte comprise', () => {
-    const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
+    const party = groupeDeScenario(idsDeTest, ['soldat', 'chasseur']);
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
       banc.setState({ party, interlude: { semaines: 3, phase: 'activities', perHero } as never });

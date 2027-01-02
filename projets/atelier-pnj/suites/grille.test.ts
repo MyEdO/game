@@ -8,7 +8,7 @@ import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
 import { grilleDuPersonnage } from '../atelier';
 import { cat, POS } from './page.testkit';
 
-const apportsDe = (talents: readonly { id: string; times?: number }[]) => apportsDesTalents(talents.map((t) => ({ talentId: t.id, times: t.times ?? 1 })), cat).caracteristiques;
+const apportsDe = (talents: readonly { id: string; times?: number }[]) => apportsDesTalents(talents.map((t) => ({ id: t.id, times: t.times ?? 1 })), cat).caracteristiques;
 const fiches = cat['pregens.json'].map((p) => ficheDeHerosDuPretire(p)).filter((f) => Object.keys(apportsDe(f.talents)).length);
 
 it('un PNJ façon PJ : Profil + Augm. + Modif. = Total, l’Augm. sans le Talent', () => {

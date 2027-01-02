@@ -429,7 +429,7 @@ export const TABLES = {
         return {};
       }
       if (attempt === 1 && retryHalf) {
-        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(vueDuMarche(get()), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));
+        chainStep(get, () => ouvrirLeChoixDeNegoce(get, set, etapeDeLaMoitie(vueDuMarche(get()), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2)), s.catalogue), t('port.buyerSearch')));
       } else poserLeRefus(get, set, lotId);
       return {};
     },

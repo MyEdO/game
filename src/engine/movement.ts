@@ -21,7 +21,7 @@ import { sizeGap, type SizeCategory } from './size';
  * 0. LDB 51 l.193. LOI UNIQUE, paramétrée par la LISTE : c'est l'APPELANT qui décide qui compte (le
  * voyage prend les vivants, la portée de saut du groupe sa propre population). PUR.
  */
-export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: Combatant) => number = effectiveMovement): number {
+export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: Combatant) => number): number {
   return membres.length ? Math.max(0, Math.min(...membres.map((c) => mouvementDe(c)))) : 0;
 }
 

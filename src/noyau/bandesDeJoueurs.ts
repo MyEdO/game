@@ -26,11 +26,13 @@ import { dayIndex } from '../engine/clock';
 import type { AvantLEcheance, ScheduledEffect } from './pendings/echeances';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** `s` tel que la bande de compagnie `compagnie` le lit : inchangé si elle est au groupe, sinon le groupe rentré
  *  (`groupeRentre`) et elle engagée (`groupeEngage`). PUR. MyEdO/game#5325 */
-export const vuDeLaBande = (s: Jeu, compagnie: IdDeCompagnie): Jeu =>
-  (compagnie === s.compagnieDuGroupe ? s : groupeEngage(groupeRentre(s), compagnie));
+export const vuDeLaBande = (s: Jeu, compagnie: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): Jeu =>
+  (compagnie === s.compagnieDuGroupe ? s : groupeEngage(groupeRentre(s), compagnie, cat));
 
 /** Le patch qui programme `effet` (`EtatDeJeu.scheduledEffects`), parmi plusieurs bandes au participant de la compagnie
  *  `compagnie` qui le pose, ou de celle du groupe si aucun joueur ne la tient. PUR. MyEdO/game#5325 */
@@ -107,7 +109,7 @@ function groupeRentre(s: Jeu): Jeu {
 
 /** `s`, sans groupe engagé, la compagnie `entrante` au groupe : ses membres sans logement, les vivants s'il en reste, dans
  *  la taille du groupe ; ses drapeaux (`drapeauxALaBascule`), sa mémoire et ses objectifs, à la partie ; et les contrats qui lui sont ouverts. PUR. */
-function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
+function groupeEngage(s: Jeu, entrante: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): Jeu {
   const { reserve } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
   const presents = reserve.filter((m) => m.lieu === null).map((m) => m.heros);
   const vivants = presents.filter((h) => !h.dead);
@@ -115,7 +117,7 @@ function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
   const ids = new Set(party.map((h) => h.id));
   const { flags, compagnies } = drapeauxALaBascule(s, entrante);
   const engagee: Jeu = {
-    ...s, party, flags, compagnieDuGroupe: entrante, ...memoireDeLaCompagnie(s, entrante), travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
+    ...s, party, flags, compagnieDuGroupe: entrante, ...memoireDeLaCompagnie(s, entrante, cat), travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
     ...objectifsPortes(s, (porteur) => (porteur && 'compagnie' in porteur && porteur.compagnie === entrante ? undefined : porteur)),
     compagnies: avecLaCompagnie(compagnies, entrante, ({ memoire: _sienne, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
   };
@@ -124,14 +126,14 @@ function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
 
 /** `s` dont le participant local ne tient aucune bande : le groupe rentré (`groupeRentre`), une compagnie sans membre, sans
  *  faction ni place, au groupe (`groupeSansBande`). PUR. MyEdO/game#5325 */
-export function sansBandeAuGroupe(s: Jeu): Jeu {
+export function sansBandeAuGroupe(s: Jeu, cat: Catalogue = catalogueDuProcessus()): Jeu {
   const rentre = groupeRentre(s);
-  return groupeEngage({ ...rentre, compagnies: [...rentre.compagnies, { id: ID_DE_LA_COMPAGNIE_SANS_BANDE, label: t('compagnie.duGroupe'), reserve: [], position: null }] }, ID_DE_LA_COMPAGNIE_SANS_BANDE);
+  return groupeEngage({ ...rentre, compagnies: [...rentre.compagnies, { id: ID_DE_LA_COMPAGNIE_SANS_BANDE, label: t('compagnie.duGroupe'), reserve: [], position: null }] }, ID_DE_LA_COMPAGNIE_SANS_BANDE, cat);
 }
 
 /** Le joueur du groupe n'a plus de bande (`sansBandeAuGroupe`), hors de toute scène ; son journal lui reste. MyEdO/game#5325 */
 export function laisserLeGroupe(get: Get, set: Set): void {
-  const { net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges } = sansBandeAuGroupe(get());
+  const { net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges } = sansBandeAuGroupe(get(), get().catalogue);
   set({
     net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges,
     enSceneDepuis: null, lieuOuvert: false,
