@@ -446,7 +446,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
   const choisi = cotes.find((b) => b.p.uid === regard.choisi) ?? cotes.find((b) => b.deTrop) ?? cotes.find((b) => !b.p.refus) ?? cotes[0];
   const rayons = enRayons(cotes, ({ porteur }) => ({ cle: porteur.id, nom: nomDuMembre(s, porteur) }), ({ p, objet, deTrop }) => ({
       id: p.uid, ...(objet ? { icone: iconeDeLObjet(objet, cat) } : {}), nom: nomEtNombre({ nom: p.nom, nombre: p.uids.length }), prix: p.refus ? null : p.gain, tenue: p === choisi?.p, pale: !!p.refus,
-      precision: p.refus ? humanizeRefus(p.refus, cat) : objet?.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
+      precision: p.refus ? p.refus.motif === 'outOfTrade' ? t('ecran.comptoir.invendable') : humanizeRefus(p.refus, cat) : objet?.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
       mention: p.auLot ? t('ecran.comptoir.auLot') : objet?.identified === false ? t('ecran.comptoir.aEvaluer') : null,
   }));
   const lot = biens.filter((b) => b.p.auLot || m.sellCart?.some((c) => c.uid === b.p.uid));
