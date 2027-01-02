@@ -824,7 +824,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ...(['embarquer', 'attelerLaBete'] as const).map((a) => [a, { ...PAR_ARG0, sujets: (_s: Jeu, args: unknown[]) => [idArg(args[0]), idArg(args[1])] }] as const),
     ...([
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'apprendreLeProdige', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
-      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
+      'designerLeCreneau', 'changerDeCarriere', 'changerDeCarriereParActivite', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
       'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression',

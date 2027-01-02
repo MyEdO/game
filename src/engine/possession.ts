@@ -23,7 +23,7 @@ import { COND } from './conditions';
 import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
-import { mountProfileForCreature } from './mountTravel';
+import { mountProfileForCreature } from './profilsDeMonture';
 import type { MountInjury } from './mountTravel';
 import { interditsDesSequelles } from './travelTables';
 import type { CorpsDuNavire } from './corpsDuNavire';

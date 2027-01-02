@@ -3,8 +3,9 @@
  * `(get, set)` que combat/ : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
+import type { ActivityDef } from '../engine/activities';
 import { conclureLaPratique } from './interlude/pratique';
-import { brouillonDe } from './verdictsDInterlude/composition';
+import { brouillonDe, type CompositionDActivite } from './verdictsDInterlude/composition';
 import { entreeDeDonnee, entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { impossibleHorsDeSaTaille } from '../engine/size';
 import { Combatant, CharKey, ItemInstance, MAINS, type Main } from '../engine/types';
@@ -861,7 +862,7 @@ export function donnerDesPx(get: Get, set: Set, possessionUid: string, montant: 
   depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'apprendreLeProdige' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'apprendreLeProdige' | 'entrainerLaMainSecondaire' | 'changerDeCarriere' | 'changerDeCarriereParActivite';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -910,6 +911,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       return { heros: apres, cout: 0, acquis: faitDAcquis(apres, { quoi: 'prodige', prodige: { id: prodige } }, false) };
     }
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], geste.args[3]);
+    case 'changerDeCarriereParActivite': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], undefined, true);
   }
 }
 
@@ -952,7 +954,8 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
       case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
       case 'apprendreLeProdige': return { entite: { kind: 'petitProdige', id: geste.args[1] } };
       case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
-      case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
+      case 'changerDeCarriere':
+      case 'changerDeCarriereParActivite': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
     }
   })();
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -1579,15 +1582,30 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
   const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
   if (!h || !activite) return entrerDansLaCarriere(get, set, heroId, newCareer, newLevel, alternatif);
-  const refus = refusDepensePx(etat) ?? simulerAchatsDeProgression(etat, h, [{ verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }]).refus;
+  pratiquerLeChangement(get, set, h, activite, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }, { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) });
+}
+
+/** Change la carrière de `heroId` pour le Niveau `newLevel` de `newCareer` par l'Activité facultative de son modèle
+ *  (`activiteDuChangement`) ; refusé hors de l'interlude. LDB 23 l.106 */
+export function changerDeCarriereParActivite(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number): void {
+  const etat = get();
+  const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
+  const activite = h && activiteDuChangement(h, newCareer, newLevel, etat.catalogue, true);
+  if (!h || !activite) return;
+  pratiquerLeChangement(get, set, h, activite, { verbe: 'changerDeCarriereParActivite', args: [heroId, newCareer, newLevel] }, { career: newCareer, level: newLevel, parActivite: true });
+}
+
+/** `h` pratique l'Activité `activite`, qui le mène à `carriere` par l'achat `geste`, ou dit ce qui le lui refuse. */
+function pratiquerLeChangement(get: Get, set: Set, h: Combatant, activite: ActivityDef, geste: GesteDAchatDeProgression, carriere: NonNullable<CompositionDActivite['carriere']>): void {
+  const refus = refusDepensePx(get()) ?? simulerAchatsDeProgression(get(), h, [geste]).refus;
   if (refus) return void refuserGeste(get, set, refus);
-  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activite.id), carriere: { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) } });
+  conclureLaPratique(get, set, h.id, { ...brouillonDe(undefined, activite.id), carriere });
 }
 
 /** `heroId` entre au Niveau `newLevel` de la Carrière `newCareer`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon.
  *  CRB 048 l.45, l.72 */
-export function entrerDansLaCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
-  jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] });
+export function entrerDansLaCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string, parActivite = false): void {
+  jouerAchatDeProgression(get, set, parActivite ? { verbe: 'changerDeCarriereParActivite', args: [heroId, newCareer, newLevel] } : { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] });
 }
 
 /** La première Carrière de `carrieres` propre à l'édition de la partie (`entreeDeLEdition`). */
@@ -1638,14 +1656,14 @@ export function ouvrirLePassage(get: Get, set: Set, heroId: string, o: Extract<G
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer`, à l'entrée `alternatif` ou d'origine, avec ses PX et les refus de l'état `s` : le héros
  *  changé, son coût et son message, ou le refus. LDB 07 l.137, l.144-148 */
-function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number, alternatif?: string): ResolutionDAchat {
+function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number, alternatif?: string, parActivite = false): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const cat = catalogueDu(s);
   const completed = niveauAcheve(clone, clone.career ?? '', clone.careerLevel ?? 1, cat);
-  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed, alternatif);
+  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed, alternatif, parActivite);
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
-  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif), cat, alternatif);
+  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif, parActivite), cat, alternatif);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
   if (voieSansProtection(clone, cat)) recomputeLoadout(clone, cat);
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
@@ -2580,6 +2598,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel, alternatif) => changerDeCarriere(get, set, heroId, newCareer, newLevel, alternatif),
+    changerDeCarriereParActivite: (heroId, newCareer, newLevel) => changerDeCarriereParActivite(get, set, heroId, newCareer, newLevel),
     fixerLeGroupe: (p) => {
       const { compagnies, compagnieDuGroupe, catalogue } = get();
       const sienne = garanti(compagnieParId({ compagnies }, compagnieDuGroupe), compagnieDuGroupe, 'compagnie du groupe');

@@ -61,6 +61,8 @@ import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
+import { activiteDuChangement } from '../verdictsDInterlude/accueil';
+import { t } from '../../i18n';
 import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
@@ -424,6 +426,21 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
   return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.niveau, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.statut) }));
+}
+
+/** Le changement du héros, par l'Activité facultative de son modèle, vers chaque Niveau qu'elle lui ouvre (`validateCareerChange`) des autres
+ *  carrières offertes (`autresCarrieres`) ; aucun sans elle (`activiteDuChangement`). LDB 23 l.106 */
+export function changementsParActivite(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
+  const cat = catalogueDu(s);
+  return autresCarrieres(s, hero, vue).flatMap((c) => c.offres).flatMap((o) => niveauxDeLaCarriere(hero, o.id, cat).filter((n) => !n.alternatif).flatMap((n) => {
+    const activite = activiteDuChangement(hero, o.id, n.level, cat, true);
+    const v = validateCareerChange(hero, o.id, n.level, contexteDeChangement(hero, o.id, n.level, vue.completed, cat, undefined, true));
+    return activite && (v.ok || n.level === o.niveau) ? [{
+      activite, label: t('interlude.carriereAuNiveau', { carriere: o.label, n: n.level, niveau: n.label }), cout: v.cost,
+      geste: { verbe: 'changerDeCarriereParActivite', args: [hero.id, o.id, n.level] } satisfies GesteDAchatDeProgression,
+      refus: refusDuChangementDeCarriere(s, hero, o.id, n.level, vue.completed, undefined, true),
+    }] : [];
+  }));
 }
 
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste

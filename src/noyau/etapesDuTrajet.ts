@@ -10,12 +10,12 @@ import type { Jeu } from './etat';
 import { profilDeVoyageDeLaRoute, routeSansEtape } from './worldMap';
 
 /** Le groupe en route pour le mode de voyage courant (`GroupeEnRoute`) : à pied, le Mouvement effectif le plus lent
- *  (`partyWalkSpeed`, ou `aPied` que l'appelant tient déjà) ; en selle, le M le plus faible des montures possédées ; en véhicule, le Déplacement du véhicule, la `marche` d'un véhicule possédé.
+ *  (`partyWalkSpeed`, ou `aPied` que l'appelant tient déjà) ; en selle, le M le plus faible des montures possédées sous leur charge ; en véhicule, le Déplacement du véhicule, la `marche` d'un véhicule possédé.
  *  Sur la rivière, le bateau qui les porte (`bateauEnLecture`), à eux (`bateau`) ou d'un passeur. `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 050 l.7 ; Lustria 83 l.15-16 */
 function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue, aPied?: number, marche?: number, bateau?: BateauPossede): GroupeEnRoute | undefined {
   if (mode === 'monture') {
     const mounts = partyMounts(party, possessions, cat);
-    return mounts.length ? { mouvementMin: Math.min(...mounts.map((m) => m.profile.m)), enSelle: true } : undefined;
+    return mounts.length ? { mouvementMin: Math.min(...mounts.map((m) => m.mouvement)), enSelle: true } : undefined;
   }
   const mouvementMin = mode === 'pied' ? aPied ?? partyWalkSpeed(party) : marche ?? vehicleTravel(mode, cat)?.movement;
   return mouvementMin ? { mouvementMin, enSelle: false, ...(vaSurLeFleuve(mode, cat) ? { bateau: bateauEnLecture(mode, bateau, cat) } : {}) } : undefined;

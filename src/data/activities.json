@@ -6388,6 +6388,48 @@
     }
   },
   {
+    "id": "changement-de-carriere",
+    "type": "activities",
+    "label": "Changement de Carrière",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "changement-de-carriere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "14e282826a0465e5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.102-106"
+    },
+    "icon": "outil-de-carte/personnage",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "guilde"
+    },
+    "maison": "« En supposant que votre MJ soit d'accord », « pour n'importe quel Niveau de Carrière qui correspond à l'histoire de votre Personnage » (LDB 23 l.106) : toute autre Carrière ouverte à l'Espèce du héros, jusqu'au Niveau qu'il tient dans la sienne ; au-delà, sous la règle optionnelle du saut de Niveau.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "changerDeCarriere",
+        "porte": "carriere"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
     "id": "avancement-de-carriere-5e",
     "type": "activities",
     "label": "Avancement au sein d'une Carrière",

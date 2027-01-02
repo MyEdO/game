@@ -14,9 +14,12 @@ import { traitCapability } from '../traits/dispatch';
 import type { TraitsDesignes } from '../statEntry';
 import type { GabaritDObjet } from './gabarit';
 import { isWearable } from './port';
+import { mountProfileForCreature } from '../profilsDeMonture';
 
-/** LDB 61 l.5 · LDB 10 l.269 · ADE II 12 l.106 · CRB 021 l.644, l.660 */
+/** Ce que porte `c` sans peine ; une bête de bât ou de selle, ce que dit son profil. LDB 61 l.5, l.17 · LDB 10 l.269 · ADE II 12 l.106 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const bat = c.creatureId && mountProfileForCreature(c.creatureId, cat)?.encPortee;
+  if (bat) return bat;
   const factor = traitEncumbranceFactor(c, cat);
   const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
   return (profil.bonusDe('force') + profil.bonusDe('endurance')) * factor + talentFormule(c, 'encumbranceBonus', cat, profil);

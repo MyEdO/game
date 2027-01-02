@@ -4,20 +4,20 @@
  * figure dans `montures.json` ; la journée en selle se joue dans `src/noyau/journeeEnSelle.ts`. #617 ; #618 ; #6408
  */
 import type { Combatant, LigneDeModificateur } from './types';
-import { effectiveMovement, type ChargeDeTrait } from './encumbrance';
-import { maxEncumbrance } from './items/charge';
+import { effectiveMovement, mouvementSousLaCharge, type ChargeDeTrait } from './encumbrance';
+import { maxEncumbrance, totalEncumbrance } from './items/charge';
 import { sizeGap, sizeVehicleEnc, tailleCourante } from './size';
 import type { Possession } from './possession';
-import { encDePortage, possessionRideable, profilDeLaBete } from './possession';
+import { encDePortage, possessionLoadEnc, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { tireLaCoque } from './shipCritical';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { interditsDesSequelles, sequellesDeLaBete, type BeteAuxSequelles } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { mountProfileForCreature, type MountProfile } from './profilsDeMonture';
 
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
@@ -26,20 +26,6 @@ export const allureLabel = (a: Allure): string => t(ALLURE_KEY[a]);
 /** EDOC 043 l.5 : km/h par point de Mouvement, selon l'allure. */
 export const ALLURE_KMH_PER_M: Record<Allure, number> = { pas: 1.5, trot: 2.5, galop: 3 };
 
-/** Une ligne de la table EDOC (M + Endurance + « trotte ou pas ») liée aux créatures possédables (Possession
- *  `nature: 'bete'`, SOCLE POSSESSIONS #617/#618). */
-export type MountProfile = EntreeDuDataset<'montures'>;
-
-const montureParCreature = memoParIdentite((cat: Catalogue) =>
-  new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
-);
-
-export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
-  return entreeDe('montures', id, cat);
-}
-export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
-  return montureParCreature(cat).get(creatureId);
-}
 /** Ce que la route lit d'une bête : son Mouvement, son Endurance, si elle trotte, et ce qu'elle porte. EDOC 041 l.99-122 */
 export type ProfilDeRoute = Pick<MountProfile, 'm' | 'e' | 'trot'> & Partial<Pick<MountProfile, 'encPortee'>>;
 
@@ -53,11 +39,13 @@ export const mountBE = (p: Pick<ProfilDeRoute, 'e'>): number => Math.floor(p.e /
 /** Incidents de monte PERSISTANTS sur l'instance : l'id de l'incident (EDOC 043 l.22-39). */
 export type MountInjury = Id<'incidentDeMonte'>;
 
-/** Une monture du groupe : le héros propriétaire (= cavalier), la Possession `nature: 'bete'`, le profil EDOC. */
+/** Une monture du groupe : le héros propriétaire (= cavalier), la Possession `nature: 'bete'`, le profil EDOC, et le Mouvement que lui
+ *  laissent ce qu'elle porte et son cavalier. EDOC 041 l.99-122 ; LDB 61 l.17 */
 export interface PartyMount {
   hero: Combatant;
   possession: Possession & { nature: 'bete' };
   profile: MountProfile;
+  mouvement: number;
 }
 
 /** Bêtes possédées par `h` que leur profil laisse le porter (`accepteUnCavalier`), où qu'elles soient et quel que
@@ -81,11 +69,21 @@ function betesQuiLePortent(h: Combatant, possessions: Possession[], cat: Catalog
   return betesEnSelle(h, possessions, cat).filter((p) => !p.sansCavalier);
 }
 
-/** Monture UTILISABLE d'un héros : première bête qui le porte (`betesQuiLePortent`) au profil EDOC. */
+/** Ce que porte la `monture` au combat sous son `cavalier` : ses objets et lui, sur ce que son profil dit ; rien d'une bête sans profil,
+ *  dont le livre ne dit pas le port. LDB 61 l.17 */
+export function chargeEnSelle(monture: Combatant, cavalier: Combatant, cat: Catalogue): ChargeDeTrait | undefined {
+  if (!monture.creatureId || !mountProfileForCreature(monture.creatureId, cat)) return undefined;
+  return { enc: totalEncumbrance(monture, cat) + sizeVehicleEnc(cat)[tailleCourante(cavalier)], cap: maxEncumbrance(monture, cat) };
+}
+
+/** Monture UTILISABLE d'un héros : première bête qui le porte (`betesQuiLePortent`) au profil EDOC, et que sa charge ne cloue pas sur
+ *  place (`mouvementSousLaCharge`). LDB 61 l.17, l.40 */
 export function heroMount(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): PartyMount | undefined {
   for (const p of betesQuiLePortent(h, possessions, cat)) {
     const profile = 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined;
-    if (profile) return { hero: h, possession: p, profile };
+    const enc = possessionLoadEnc(p, possessions, cat) + sizeVehicleEnc(cat)[tailleCourante(h)];
+    const mouvement = profile ? mouvementSousLaCharge(profile.m, { enc, cap: profile.encPortee }, cat) : 0;
+    if (profile && mouvement > 0) return { hero: h, possession: p, profile, mouvement };
   }
   return undefined;
 }
@@ -126,6 +124,12 @@ export function partyFullyMounted(party: Combatant[], possessions: Possession[],
   return alive.length > 0 && alive.every((h) => !!heroMount(h, possessions, cat));
 }
 
+/** Ce que pèse sur la bête `p` celui de `gens` qu'elle porte, à sa Taille, quand tous vont en selle. LDB 61 l.17 */
+export function poidsDuCavalier(p: Possession, gens: Combatant[], possessions: Possession[], cat: Catalogue): number {
+  const monte = partyFullyMounted(gens, possessions, cat) ? partyMounts(gens, possessions, cat).find((m) => m.possession.uid === p.uid) : undefined;
+  return monte ? sizeVehicleEnc(cat)[tailleCourante(monte.hero)] : 0;
+}
+
 /** Allures praticables par des bêtes de profil `profils` : le trot exige que TOUTES trottent (EDOC 041 l.113-122). */
 export function availableAllures(profils: readonly Pick<ProfilDeRoute, 'trot'>[]): Allure[] {
   if (!profils.length) return [];
@@ -149,10 +153,10 @@ export const sequellesPrisesAForcer = (m: Required<BeteALAllure>, allure: Allure
   (m.possession.forcage?.ordre ? sequellesDeLaBete(m.possession, cat) : []).flatMap(({ mount }) =>
     (mount?.siForcee?.devient && mount.forcedAllure && plusVite(effectiveAllure(m, allure, cat), mount.forcedAllure) ? [mount.siForcee.devient.id] : []));
 
-/** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 043 l.5). */
+/** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie, sous sa charge. EDOC 043 l.5 ; LDB 61 l.17 */
 export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
   if (!mounts.length) return 0;
-  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
+  return Math.min(...mounts.map((m) => m.mouvement * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
 }
 
 /** Une bête à l'attelage : son corps, son profil de route, ses séquelles de route, et sa `charge` de trait ; sans elle, la sienne
