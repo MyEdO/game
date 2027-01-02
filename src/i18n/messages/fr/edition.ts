@@ -49,7 +49,7 @@ export const edition = {
   'bati.signalement.comble-sans-escalier': 'Aucun escalier n’atteint le comble : tracez une volée.',
   'bati.signalement.ajouts-chez-le-voisin': 'Dans « {voisin} », où personne ne les voit : {rangs}. Retirez-les ou changez-les de côté.',
   'bati.signalement.meuble-chez-le-voisin': '« {meuble} », posé dehors, loge dans « {voisin} » : retirez-le ou déplacez-le.',
-  'bati.signalement.maison-sans-lit': 'Dans la maison « {maison} », on n’atteint aucun lit.',
+  'bati.signalement.maison-sans-lit': 'Dans la maison « {maison} », on n’atteint pas tous les lits.',
   'bati.signalement.maison-sans-poste': 'L’atelier de « {maison} » n’a aucun poste où l’on travaille.',
   'bati.signalement.etage-sans-escalier': 'Aucun escalier n’atteint l’étage {niveau} : tracez une volée.',
   'bati.faite.hors-de-la-maison': 'Le faîte doit traverser l’intérieur de la maison.',

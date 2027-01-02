@@ -32,8 +32,7 @@ export function signalementsDesInterieurs({ scene, autour }: InterieursAJuger, c
   const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];
   return [...batiments.flatMap((b) => signalementsDuBatiment(b, b.plan, [...pleins, ...maisonsVoisines(scene, b, portes)])), ...isoles.map((e) => e.id),
     ...signalementsDesMeubles(scene, cat, { portes, conduits, vitres, plans }, (decor) => decor).map(({ dit }) => dit),
-    ...mobilierDOffice(scene, { batiments, vitres, conduits, portes }, cat).flatMap((m) => m.manques().map((quoi) => t(`bati.signalement.maison-sans-${quoi}`, { maison: m.emprise }))),
-    ...mobilierDecrit(scene, { batiments, conduits }, cat).flatMap((m) => m.manques().map(({ quoi, local }) => t(`bati.signalement.maison-sans-${quoi}`, { maison: local ? `${m.emprise}, ${local}` : m.emprise })))];
+    ...[...mobilierDOffice(scene, { batiments, vitres, conduits, portes }, cat), ...mobilierDecrit(scene, { batiments, conduits }, cat)].flatMap((m) => m.manques().map(({ quoi, local }) => t(`bati.signalement.maison-sans-${quoi}`, { maison: local ? `${m.emprise}, ${local}` : m.emprise })))];
 }
 
 /** Un appel n'étale jamais une collection de la taille de la ville : ses arguments passent par la pile, courte dans un fil de fond. */

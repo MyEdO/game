@@ -54675,11 +54675,11 @@
     {
      "id": "pont-tours-table",
      "pos": {
-      "x": -60.245,
-      "y": -174
+      "x": -60.54,
+      "y": -173.9
      },
      "z": 1,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "table-a-treteaux"
@@ -55742,19 +55742,6 @@
      "kind": "prop",
      "decor": {
       "id": "armoire"
-     }
-    },
-    {
-     "id": "pont-caporal-bureau",
-     "pos": {
-      "x": -60.235,
-      "y": -174
-     },
-     "z": 2,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "bureau"
      }
     },
     {
@@ -98299,15 +98286,16 @@
     {
      "id": "dehne-serveuses-coffre",
      "pos": {
-      "x": 13.455,
-      "y": 4.649
+      "x": 13.098,
+      "y": 4.499
      },
      "z": 1,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "coffre-de-planches"
-     }
+     },
+     "biaisDeg": -9.3
     },
     {
      "id": "dehne-serveuses-applique",
@@ -132874,19 +132862,6 @@
      "biaisDeg": -45
     },
     {
-     "id": "lieu-57-coffre-de-planches-2",
-     "pos": {
-      "x": 104.318,
-      "y": 22.003
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre-de-planches"
-     },
-     "biaisDeg": 44.99
-    },
-    {
      "id": "lieu-57-chandelle-au-clou-5",
      "pos": {
       "x": 103.798,
@@ -134678,8 +134653,8 @@
     {
      "id": "lieu-57-lit-a-colonnettes-2",
      "pos": {
-      "x": 110.545,
-      "y": 18.063
+      "x": 110.811,
+      "y": 17.757
      },
      "z": 1,
      "facing": "N",
@@ -159864,16 +159839,16 @@
     {
      "id": "lieu-53-chaise-paillee-1",
      "pos": {
-      "x": 102.135,
-      "y": -31.498
+      "x": 102.114,
+      "y": -31.611
      },
      "z": 1,
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "chaise-paillee"
      },
-     "biaisDeg": 27
+     "biaisDeg": 26.6
     },
     {
      "id": "lieu-53-coffre-de-planches-1",
@@ -169236,6 +169211,22 @@
         }
        ],
        "largeurM": 1.3
+      },
+      {
+       "type": "volee",
+       "id": "escalier-du-comble",
+       "niveau": 5,
+       "trajet": [
+        {
+         "x": 1318.184,
+         "z": 796.313
+        },
+        {
+         "x": 1321.384,
+         "z": 796.313
+        }
+       ],
+       "largeurM": 0.9
       }
      ]
     }
@@ -173951,1093 +173942,6 @@
      }
     },
     {
-     "id": "lieu-55-coffre-1",
-     "pos": {
-      "x": 134.76,
-      "y": -30.56
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "lieu-55-caisse-1",
-     "pos": {
-      "x": 134.477,
-      "y": -29.925
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
-     "id": "lieu-55-lit-de-planches-1",
-     "pos": {
-      "x": 132.9,
-      "y": -30.593
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-coffre-2",
-     "pos": {
-      "x": 134.47,
-      "y": -36.714
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "lieu-55-caisse-2",
-     "pos": {
-      "x": 137.677,
-      "y": -33.983
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "lieu-55-lit-de-planches-2",
-     "pos": {
-      "x": 135.35,
-      "y": -27.798
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-coffre-3",
-     "pos": {
-      "x": 133.397,
-      "y": -35.524
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-caisse-3",
-     "pos": {
-      "x": 135.872,
-      "y": -28.769
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-lit-de-planches-3",
-     "pos": {
-      "x": 137.846,
-      "y": -30.425
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-malles-et-draps-1",
-     "pos": {
-      "x": 136.383,
-      "y": -32.795
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-caisse-4",
-     "pos": {
-      "x": 134.025,
-      "y": -32.012
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
-     "id": "lieu-55-lit-de-planches-4",
-     "pos": {
-      "x": 133.674,
-      "y": -31.308
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-malles-et-draps-2",
-     "pos": {
-      "x": 135.092,
-      "y": -34.353
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-caisse-5",
-     "pos": {
-      "x": 134.49,
-      "y": -35.928
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 20
-    },
-    {
-     "id": "lieu-55-lit-de-planches-5",
-     "pos": {
-      "x": 137.288,
-      "y": -29.854
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-malles-et-draps-3",
-     "pos": {
-      "x": 137.775,
-      "y": -32.964
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     }
-    },
-    {
-     "id": "lieu-55-caisse-6",
-     "pos": {
-      "x": 133.578,
-      "y": -32.856
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-lit-de-planches-6",
-     "pos": {
-      "x": 138.643,
-      "y": -34.904
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "lieu-55-malles-et-draps-4",
-     "pos": {
-      "x": 136.451,
-      "y": -37.283
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "lieu-55-caisse-7",
-     "pos": {
-      "x": 132.88,
-      "y": -31.702
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "lieu-55-lit-de-planches-7",
-     "pos": {
-      "x": 132.913,
-      "y": -34.379
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-caisse-8",
-     "pos": {
-      "x": 138.712,
-      "y": -32.86
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "lieu-55-lit-de-planches-8",
-     "pos": {
-      "x": 137.768,
-      "y": -36.949
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 15
-    },
-    {
-     "id": "lieu-55-coffre-4",
-     "pos": {
-      "x": 132.683,
-      "y": -36.804
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-caisse-9",
-     "pos": {
-      "x": 136.659,
-      "y": -30.873
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-lit-de-planches-9",
-     "pos": {
-      "x": 133.424,
-      "y": -34.824
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-coffre-5",
-     "pos": {
-      "x": 134.078,
-      "y": -28.813
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 20
-    },
-    {
-     "id": "lieu-55-caisse-10",
-     "pos": {
-      "x": 137.646,
-      "y": -33.334
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 20
-    },
-    {
-     "id": "lieu-55-lit-de-planches-10",
-     "pos": {
-      "x": 134.87,
-      "y": -31.904
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "lieu-55-coffre-6",
-     "pos": {
-      "x": 133.79,
-      "y": -30.013
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 15
-    },
-    {
-     "id": "lieu-55-caisse-11",
-     "pos": {
-      "x": 132.819,
-      "y": -32.926
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-lit-de-planches-11",
-     "pos": {
-      "x": 136.662,
-      "y": -35.689
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "lieu-55-coffre-7",
-     "pos": {
-      "x": 133.299,
-      "y": -29.358
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-caisse-12",
-     "pos": {
-      "x": 136.04,
-      "y": -29.942
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-lit-de-planches-12",
-     "pos": {
-      "x": 136.54,
-      "y": -29.618
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "lieu-55-coffre-8",
-     "pos": {
-      "x": 135.071,
-      "y": -28.822
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 25
-    },
-    {
-     "id": "lieu-55-caisse-13",
-     "pos": {
-      "x": 139.364,
-      "y": -33.238
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-lit-de-planches-13",
-     "pos": {
-      "x": 134.559,
-      "y": -33.529
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-caisse-14",
-     "pos": {
-      "x": 137.227,
-      "y": -37.225
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "lieu-55-lit-de-planches-14",
-     "pos": {
-      "x": 137.385,
-      "y": -28.729
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "lieu-55-coffre-9",
-     "pos": {
-      "x": 137.944,
-      "y": -37.835
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-caisse-15",
-     "pos": {
-      "x": 135.76,
-      "y": -28.156
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-lit-de-planches-15",
-     "pos": {
-      "x": 134.446,
-      "y": -27.728
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-caisse-16",
-     "pos": {
-      "x": 135.418,
-      "y": -35.867
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-lit-de-planches-16",
-     "pos": {
-      "x": 137.453,
-      "y": -35.507
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 15
-    },
-    {
-     "id": "lieu-55-coffre-10",
-     "pos": {
-      "x": 137.053,
-      "y": -35.913
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "lieu-55-caisse-17",
-     "pos": {
-      "x": 136.826,
-      "y": -33.257
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "lieu-55-malles-et-draps-5",
-     "pos": {
-      "x": 135.386,
-      "y": -30.104
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "lieu-55-caisse-18",
-     "pos": {
-      "x": 133.537,
-      "y": -36.476
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "lieu-55-caisse-19",
-     "pos": {
-      "x": 136.255,
-      "y": -37.76
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "lieu-55-lit-de-planches-17",
-     "pos": {
-      "x": 136.92,
-      "y": -31.516
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     }
-    },
-    {
-     "id": "lieu-55-coffre-11",
-     "pos": {
-      "x": 133.054,
-      "y": -36.3
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-coffre-12",
-     "pos": {
-      "x": 135.057,
-      "y": -32.64
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "lieu-55-caisse-20",
-     "pos": {
-      "x": 134.29,
-      "y": -32.841
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-coffre-13",
-     "pos": {
-      "x": 136.62,
-      "y": -34.019
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-caisse-21",
-     "pos": {
-      "x": 137.297,
-      "y": -27.168
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "lieu-55-caisse-22",
-     "pos": {
-      "x": 138.328,
-      "y": -36.112
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "lieu-55-caisse-23",
-     "pos": {
-      "x": 134.693,
-      "y": -27.104
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "lieu-55-caisse-24",
-     "pos": {
-      "x": 136.927,
-      "y": -30.239
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-caisse-25",
-     "pos": {
-      "x": 137.399,
-      "y": -38.238
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "lieu-55-coffre-14",
-     "pos": {
-      "x": 134.111,
-      "y": -27.31
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "lieu-55-coffre-15",
-     "pos": {
-      "x": 138.429,
-      "y": -32.075
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-caisse-26",
-     "pos": {
-      "x": 138.019,
-      "y": -30.866
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 20
-    },
-    {
-     "id": "lieu-55-coffre-16",
-     "pos": {
-      "x": 138.965,
-      "y": -35.377
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "lieu-55-caisse-27",
-     "pos": {
-      "x": 134.977,
-      "y": -35.341
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "lieu-55-coffre-17",
-     "pos": {
-      "x": 133.371,
-      "y": -30.776
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "lieu-55-malles-et-draps-6",
-     "pos": {
-      "x": 134.067,
-      "y": -34.305
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     }
-    },
-    {
-     "id": "lieu-55-caisse-28",
-     "pos": {
-      "x": 135.159,
-      "y": -36.589
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-caisse-29",
-     "pos": {
-      "x": 136.442,
-      "y": -28.158
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "lieu-55-coffre-18",
-     "pos": {
-      "x": 132.659,
-      "y": -35.36
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "lieu-55-caisse-30",
-     "pos": {
-      "x": 135.496,
-      "y": -30.824
-     },
-     "z": 6,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "lieu-55-caisse-31",
-     "pos": {
-      "x": 138.312,
-      "y": -33.584
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "lieu-55-coffre-19",
-     "pos": {
-      "x": 137.41,
-      "y": -30.976
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "lieu-55-coffre-20",
-     "pos": {
-      "x": 137.512,
-      "y": -34.89
-     },
-     "z": 6,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "lieu-55-coffre-21",
-     "pos": {
-      "x": 133.445,
-      "y": -33.449
-     },
-     "z": 6,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-coffre-22",
-     "pos": {
-      "x": 135.579,
-      "y": -33.008
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "lieu-55-coffre-23",
-     "pos": {
-      "x": 133.416,
-      "y": -32.236
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "lieu-55-caisse-32",
-     "pos": {
-      "x": 135.725,
-      "y": -35.291
-     },
-     "z": 6,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -10
-    },
-    {
      "id": "lieu-55-table-de-cuisine-1",
      "pos": {
       "x": 133.139,
@@ -175315,6 +174219,279 @@
      "decor": {
       "id": "chandelle-au-clou"
      }
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-1",
+     "pos": {
+      "x": 132.35,
+      "y": -34.85
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-2",
+     "pos": {
+      "x": 132.35,
+      "y": -33.65
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-3",
+     "pos": {
+      "x": 132.35,
+      "y": -31.1
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-4",
+     "pos": {
+      "x": 132.35,
+      "y": -29.9
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-5",
+     "pos": {
+      "x": 138.6,
+      "y": -37.1
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-6",
+     "pos": {
+      "x": 138.6,
+      "y": -35.9
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-7",
+     "pos": {
+      "x": 138.6,
+      "y": -34.7
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-8",
+     "pos": {
+      "x": 138.6,
+      "y": -33.5
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-9",
+     "pos": {
+      "x": 138.6,
+      "y": -32.3
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-10",
+     "pos": {
+      "x": 132.6,
+      "y": -37.1
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-11",
+     "pos": {
+      "x": 132.6,
+      "y": -32.45
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-12",
+     "pos": {
+      "x": 138.35,
+      "y": -31.1
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-13",
+     "pos": {
+      "x": 138.35,
+      "y": -29.9
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-lit-de-planches-14",
+     "pos": {
+      "x": 132.9,
+      "y": -35.9
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-1",
+     "pos": {
+      "x": 132.975,
+      "y": -34.35
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-2",
+     "pos": {
+      "x": 132.975,
+      "y": -30.6
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-3",
+     "pos": {
+      "x": 137.975,
+      "y": -36.6
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-4",
+     "pos": {
+      "x": 137.975,
+      "y": -34.2
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-5",
+     "pos": {
+      "x": 137.975,
+      "y": -31.8
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-6",
+     "pos": {
+      "x": 133.225,
+      "y": -31.95
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "E",
+     "z": 6
+    },
+    {
+     "kind": "prop",
+     "id": "lieu-55-coffre-7",
+     "pos": {
+      "x": 137.725,
+      "y": -29.4
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "z": 6
     }
    ]
   },
@@ -189571,6 +188748,22 @@
         }
        ],
        "largeurM": 1.4
+      },
+      {
+       "type": "volee",
+       "id": "escalier-du-comble",
+       "niveau": 4,
+       "trajet": [
+        {
+         "x": 1305.13,
+         "z": 814.733
+        },
+        {
+         "x": 1308.33,
+         "z": 814.733
+        }
+       ],
+       "largeurM": 0.9
       }
      ]
     }
@@ -191624,912 +190817,6 @@
      }
     },
     {
-     "id": "bruner-aile-aile-coffre-1",
-     "pos": {
-      "x": 128.97,
-      "y": -27.136
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-1",
-     "pos": {
-      "x": 131.387,
-      "y": -23.257
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-1",
-     "pos": {
-      "x": 130.664,
-      "y": -23.407
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "bruner-aile-aile-malles-et-draps-1",
-     "pos": {
-      "x": 128.914,
-      "y": -23.881
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "bruner-aile-aile-caisse-2",
-     "pos": {
-      "x": 125.957,
-      "y": -21.87
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-2",
-     "pos": {
-      "x": 127.79,
-      "y": -27.21
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "bruner-aile-aile-coffre-2",
-     "pos": {
-      "x": 126.331,
-      "y": -23.47
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-3",
-     "pos": {
-      "x": 125.926,
-      "y": -26.205
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-3",
-     "pos": {
-      "x": 124.688,
-      "y": -23.899
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "bruner-aile-aile-malles-et-draps-2",
-     "pos": {
-      "x": 127.523,
-      "y": -24.212
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-caisse-4",
-     "pos": {
-      "x": 130.803,
-      "y": -26.622
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-4",
-     "pos": {
-      "x": 128.432,
-      "y": -22.635
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 15
-    },
-    {
-     "id": "bruner-aile-aile-coffre-3",
-     "pos": {
-      "x": 125.868,
-      "y": -23.313
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-5",
-     "pos": {
-      "x": 125.066,
-      "y": -25.65
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-5",
-     "pos": {
-      "x": 128.676,
-      "y": -24.599
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "bruner-aile-aile-coffre-4",
-     "pos": {
-      "x": 123.981,
-      "y": -27.262
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     }
-    },
-    {
-     "id": "bruner-aile-aile-caisse-6",
-     "pos": {
-      "x": 128.795,
-      "y": -25.471
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -5
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-6",
-     "pos": {
-      "x": 123.871,
-      "y": -26.485
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "bruner-aile-aile-coffre-5",
-     "pos": {
-      "x": 123.303,
-      "y": -23.572
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-7",
-     "pos": {
-      "x": 127.47,
-      "y": -24.745
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-7",
-     "pos": {
-      "x": 131.102,
-      "y": -23.954
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-coffre-6",
-     "pos": {
-      "x": 127.061,
-      "y": -26.268
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "bruner-aile-aile-caisse-8",
-     "pos": {
-      "x": 129.663,
-      "y": -25.637
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-8",
-     "pos": {
-      "x": 128.631,
-      "y": -26.574
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "bruner-aile-aile-malles-et-draps-3",
-     "pos": {
-      "x": 125.709,
-      "y": -24.936
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "bruner-aile-aile-caisse-9",
-     "pos": {
-      "x": 130.569,
-      "y": -24.331
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 40
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-9",
-     "pos": {
-      "x": 123.337,
-      "y": -22.881
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 25
-    },
-    {
-     "id": "bruner-aile-aile-coffre-7",
-     "pos": {
-      "x": 126.529,
-      "y": -26.287
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "bruner-aile-aile-caisse-10",
-     "pos": {
-      "x": 131.086,
-      "y": -25.81
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-10",
-     "pos": {
-      "x": 124.322,
-      "y": -22.571
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "bruner-aile-aile-coffre-8",
-     "pos": {
-      "x": 123.982,
-      "y": -24.93
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-caisse-11",
-     "pos": {
-      "x": 125.104,
-      "y": -26.505
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-11",
-     "pos": {
-      "x": 130.154,
-      "y": -22.279
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "bruner-aile-aile-coffre-9",
-     "pos": {
-      "x": 125.178,
-      "y": -27.289
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-12",
-     "pos": {
-      "x": 129.187,
-      "y": -21.647
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 25
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-12",
-     "pos": {
-      "x": 124.466,
-      "y": -24.398
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 15
-    },
-    {
-     "id": "bruner-aile-aile-coffre-10",
-     "pos": {
-      "x": 126.981,
-      "y": -22.468
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-13",
-     "pos": {
-      "x": 129.826,
-      "y": -22.509
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-13",
-     "pos": {
-      "x": 122.731,
-      "y": -26.358
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-malles-et-draps-4",
-     "pos": {
-      "x": 125.425,
-      "y": -25.8
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "malles-et-draps"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "bruner-aile-aile-caisse-14",
-     "pos": {
-      "x": 126.879,
-      "y": -25.334
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-15",
-     "pos": {
-      "x": 129.975,
-      "y": -26.339
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -45
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-14",
-     "pos": {
-      "x": 123.123,
-      "y": -24.047
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-16",
-     "pos": {
-      "x": 127.519,
-      "y": -22.404
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-coffre-11",
-     "pos": {
-      "x": 131.592,
-      "y": -25.001
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-caisse-17",
-     "pos": {
-      "x": 125.934,
-      "y": -26.923
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 35
-    },
-    {
-     "id": "bruner-aile-aile-lit-de-planches-15",
-     "pos": {
-      "x": 127.298,
-      "y": -25.495
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "bruner-aile-aile-caisse-18",
-     "pos": {
-      "x": 128.294,
-      "y": -23.746
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
-     "id": "bruner-aile-aile-coffre-12",
-     "pos": {
-      "x": 128.297,
-      "y": -24.603
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 10
-    },
-    {
-     "id": "bruner-aile-aile-caisse-19",
-     "pos": {
-      "x": 126.297,
-      "y": -22.656
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-coffre-13",
-     "pos": {
-      "x": 127.109,
-      "y": -21.829
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-caisse-20",
-     "pos": {
-      "x": 130.294,
-      "y": -25.079
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-caisse-21",
-     "pos": {
-      "x": 131.636,
-      "y": -26.519
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-coffre-14",
-     "pos": {
-      "x": 131.924,
-      "y": -25.541
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     }
-    },
-    {
-     "id": "bruner-aile-aile-caisse-22",
-     "pos": {
-      "x": 125.38,
-      "y": -23.68
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
-     "id": "bruner-aile-aile-caisse-23",
-     "pos": {
-      "x": 123.264,
-      "y": -22.416
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-24",
-     "pos": {
-      "x": 129.189,
-      "y": -22.536
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -20
-    },
-    {
-     "id": "bruner-aile-aile-coffre-15",
-     "pos": {
-      "x": 128.919,
-      "y": -23.022
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -10
-    },
-    {
-     "id": "bruner-aile-aile-coffre-16",
-     "pos": {
-      "x": 124.581,
-      "y": -26.887
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 30
-    },
-    {
-     "id": "bruner-aile-aile-caisse-25",
-     "pos": {
-      "x": 131.081,
-      "y": -24.692
-     },
-     "z": 5,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -40
-    },
-    {
-     "id": "bruner-aile-aile-coffre-17",
-     "pos": {
-      "x": 129.972,
-      "y": -27
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-26",
-     "pos": {
-      "x": 124.412,
-      "y": -26.274
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "bruner-aile-aile-coffre-18",
-     "pos": {
-      "x": 125.66,
-      "y": -22.358
-     },
-     "z": 5,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": -25
-    },
-    {
-     "id": "bruner-aile-aile-caisse-27",
-     "pos": {
-      "x": 131.617,
-      "y": -22.687
-     },
-     "z": 5,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -35
-    },
-    {
-     "id": "bruner-aile-aile-coffre-19",
-     "pos": {
-      "x": 127.026,
-      "y": -27.295
-     },
-     "z": 5,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre"
-     },
-     "biaisDeg": 40
-    },
-    {
      "id": "bruner-aile-aile-clavecin-1",
      "pos": {
       "x": 131.87,
@@ -192965,6 +191252,305 @@
       "id": "chandelle-au-clou"
      },
      "facing": "E"
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-1",
+     "pos": {
+      "x": 123.45,
+      "y": -27.45
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-2",
+     "pos": {
+      "x": 124.65,
+      "y": -27.45
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-3",
+     "pos": {
+      "x": 125.85,
+      "y": -27.45
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-4",
+     "pos": {
+      "x": 127.05,
+      "y": -27.45
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-5",
+     "pos": {
+      "x": 122.7,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-6",
+     "pos": {
+      "x": 123.9,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-7",
+     "pos": {
+      "x": 125.1,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-8",
+     "pos": {
+      "x": 126.3,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-9",
+     "pos": {
+      "x": 127.5,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-10",
+     "pos": {
+      "x": 128.7,
+      "y": -21.8
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-11",
+     "pos": {
+      "x": 128.25,
+      "y": -27.2
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-12",
+     "pos": {
+      "x": 129.45,
+      "y": -27.2
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-13",
+     "pos": {
+      "x": 130.65,
+      "y": -27.2
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-14",
+     "pos": {
+      "x": 129.9,
+      "y": -22.05
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-lit-de-planches-15",
+     "pos": {
+      "x": 131.1,
+      "y": -22.35
+     },
+     "decor": {
+      "id": "lit-de-planches"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-1",
+     "pos": {
+      "x": 123.95,
+      "y": -26.825
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-2",
+     "pos": {
+      "x": 126.35,
+      "y": -26.825
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-3",
+     "pos": {
+      "x": 123.2,
+      "y": -22.425
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-4",
+     "pos": {
+      "x": 125.6,
+      "y": -22.425
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-5",
+     "pos": {
+      "x": 128,
+      "y": -22.425
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "N",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-6",
+     "pos": {
+      "x": 128.75,
+      "y": -26.575
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-7",
+     "pos": {
+      "x": 131.15,
+      "y": -26.575
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "S",
+     "z": 5
+    },
+    {
+     "kind": "prop",
+     "id": "bruner-aile-aile-coffre-8",
+     "pos": {
+      "x": 131.6,
+      "y": -22.975
+     },
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "N",
+     "z": 5
     }
    ]
   },
@@ -283591,19 +282177,6 @@
      }
     },
     {
-     "id": "auberge-du-rempart-chambres-armoire-naine-1",
-     "pos": {
-      "x": -214.634,
-      "y": 29.214
-     },
-     "z": 1,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "armoire-naine"
-     }
-    },
-    {
      "id": "auberge-du-rempart-chambres-ratelier-a-haches-1",
      "pos": {
       "x": -215.199,
@@ -286112,8 +284685,8 @@
     {
      "id": "auberge-du-rempart-grande-salle-lit-nain-14",
      "pos": {
-      "x": -223.062,
-      "y": 34.957
+      "x": -222.917,
+      "y": 35.05
      },
      "z": 2,
      "facing": "E",
@@ -286121,7 +284694,7 @@
      "decor": {
       "id": "lit-nain"
      },
-     "biaisDeg": -37.73
+     "biaisDeg": -37.7
     },
     {
      "id": "auberge-du-rempart-grande-salle-coffre-nain-23",
@@ -300557,16 +299130,16 @@
     {
      "id": "meuliers-ouest-maison-coffre-nain-7",
      "pos": {
-      "x": -239.562,
-      "y": 11.694
+      "x": -238.63,
+      "y": 11.542
      },
      "z": 1,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "coffre-nain"
      },
-     "biaisDeg": 16.54
+     "biaisDeg": -45
     },
     {
      "id": "meuliers-ouest-maison-armoire-naine-5",
@@ -300700,20 +299273,6 @@
      "kind": "prop",
      "decor": {
       "id": "lit-nain"
-     },
-     "biaisDeg": 25.31
-    },
-    {
-     "id": "meuliers-ouest-maison-coffre-nain-11",
-     "pos": {
-      "x": -239.61,
-      "y": 12.69
-     },
-     "z": 1,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre-nain"
      },
      "biaisDeg": 25.31
     },
@@ -325763,16 +324322,16 @@
     {
      "id": "cour-octogonale-nord-tabouret-nain-8",
      "pos": {
-      "x": -235.599,
-      "y": -25.122
+      "x": -235.707,
+      "y": -25.318
      },
      "z": 1,
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": -30
+     "biaisDeg": 11.6
     },
     {
      "id": "cour-octogonale-nord-coffre-nain-4",
@@ -342040,16 +340599,16 @@
     {
      "id": "ruelle-des-fermoirs-boucles-tabouret-nain-12",
      "pos": {
-      "x": -258.66,
-      "y": -24.085
+      "x": -258.398,
+      "y": -24.369
      },
      "z": 1,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": -25
+     "biaisDeg": -15.7
     },
     {
      "id": "ruelle-des-fermoirs-logis-jardiniere-de-simples-1",
@@ -342354,16 +340913,16 @@
     {
      "id": "ruelle-des-fermoirs-logis-coffre-nain-4",
      "pos": {
-      "x": -255.18,
-      "y": -22.151
+      "x": -255.09,
+      "y": -22.289
      },
      "z": 1,
-     "facing": "E",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "coffre-nain"
      },
-     "biaisDeg": -27.37
+     "biaisDeg": -26.6
     },
     {
      "id": "ruelle-des-fermoirs-logis-tabouret-nain-10",
@@ -374818,16 +373377,16 @@
     {
      "id": "cour-de-la-pesee-sud-lit-nain-8",
      "pos": {
-      "x": -162.867,
-      "y": -26.976
+      "x": -163.067,
+      "y": -27.343
      },
      "z": 1,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "lit-nain"
      },
-     "biaisDeg": -22.46
+     "biaisDeg": -23.1
     },
     {
      "id": "cour-de-la-pesee-sud-autel-des-ancetres-1",
@@ -456735,11 +455294,11 @@
     {
      "id": "lieu-28-paravent-du-cathay-1",
      "pos": {
-      "x": -180.628,
-      "y": -132.305
+      "x": -180.093,
+      "y": -132.843
      },
      "z": 1,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "paravent-du-cathay"
@@ -475387,20 +473946,6 @@
      "biaisDeg": -11.31
     },
     {
-     "id": "verrerie-du-rempart-four-coffre-nain-10",
-     "pos": {
-      "x": -131.341,
-      "y": 43.819
-     },
-     "z": 1,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "coffre-nain"
-     },
-     "biaisDeg": -11.31
-    },
-    {
      "id": "verrerie-du-rempart-four-armoire-naine-6",
      "pos": {
       "x": -131.768,
@@ -475427,20 +473972,6 @@
       "id": "ratelier-a-haches"
      },
      "biaisDeg": -11.31
-    },
-    {
-     "id": "verrerie-du-rempart-four-tabouret-nain-14",
-     "pos": {
-      "x": -131.016,
-      "y": 43.327
-     },
-     "z": 1,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tabouret-nain"
-     },
-     "biaisDeg": -25
     },
     {
      "id": "verrerie-du-rempart-four-coffre-nain-11",
@@ -489885,14 +488416,15 @@
     {
      "id": "fosse-rang-est-rang-milieu-escabeau-de-rebut-1",
      "pos": {
-      "x": -115.591,
-      "y": -162.581
+      "x": -115.434,
+      "y": -162.564
      },
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "escabeau-de-rebut"
-     }
+     },
+     "biaisDeg": -28.4
     },
     {
      "id": "fosse-rang-est-rang-milieu-baquets-de-ruelle-1",
@@ -495297,20 +493829,6 @@
      "biaisDeg": -15
     },
     {
-     "id": "fosse-bloc-ouest-nw-paillasse-1",
-     "pos": {
-      "x": -132.057,
-      "y": -162.152
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "paillasse"
-     },
-     "facing": "S",
-     "z": 2,
-     "biaisDeg": -5
-    },
-    {
      "id": "fosse-bloc-ouest-so-caisse-1",
      "pos": {
       "x": -133.022,
@@ -495399,14 +493917,14 @@
     {
      "id": "fosse-bloc-ouest-so-ballots-de-hardes-2",
      "pos": {
-      "x": -131.716,
-      "y": -159.803
+      "x": -132.327,
+      "y": -159.835
      },
      "kind": "prop",
      "decor": {
       "id": "ballots-de-hardes"
      },
-     "facing": "S",
+     "facing": "E",
      "z": 1
     },
     {
@@ -502177,20 +500695,6 @@
      "biaisDeg": 16.4
     },
     {
-     "id": "forgerons-dortoir-lit-2",
-     "pos": {
-      "x": 42.388,
-      "y": -215.378
-     },
-     "z": 1,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "lit-de-planches"
-     },
-     "biaisDeg": -1.4
-    },
-    {
      "id": "forgerons-dortoir-coffre-1",
      "pos": {
       "x": 41.294,
@@ -502221,16 +500725,16 @@
     {
      "id": "forgerons-dortoir-lit-3",
      "pos": {
-      "x": 41.947,
-      "y": -216.348
+      "x": 41.098,
+      "y": -217.565
      },
      "z": 1,
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "lit-de-planches"
      },
-     "biaisDeg": 28.3
+     "biaisDeg": 16.4
     },
     {
      "id": "forgerons-houille-tas-2",
@@ -760996,16 +759500,16 @@
     {
      "id": "parvis-du-pont-e-m-vaisselier-1",
      "pos": {
-      "x": -52.378,
-      "y": -185.47
+      "x": -52.051,
+      "y": -185.875
      },
      "z": 1,
-     "facing": "E",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "vaisselier"
      },
-     "biaisDeg": 1.95
+     "biaisDeg": -7.5
     },
     {
      "id": "parvis-du-pont-e-m-chandelle-au-clou-6",
@@ -859378,20 +857882,6 @@
      "pos": {
       "x": -185.05,
       "y": -143.05
-     },
-     "z": 3,
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "lits-superposes"
-     },
-     "biaisDeg": -31
-    },
-    {
-     "id": "spittlefeld-lits-superposes-2",
-     "pos": {
-      "x": -186.15,
-      "y": -142.55
      },
      "z": 3,
      "facing": "N",
@@ -1080752,16 +1079242,16 @@
     {
      "id": "remouleurs-t-s3-ballots-de-hardes-6",
      "pos": {
-      "x": -60.549,
-      "y": -267.318
+      "x": -60.594,
+      "y": -267.27
      },
      "z": 4,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "ballots-de-hardes"
      },
-     "biaisDeg": 35
+     "biaisDeg": -18.3
     },
     {
      "id": "remouleurs-t-s3-seau-sous-la-fuite-6",
@@ -1097717,16 +1096207,16 @@
     {
      "id": "tapissiers-q-m1-ballots-de-hardes-7",
      "pos": {
-      "x": -48.259,
-      "y": -258.742
+      "x": -48.535,
+      "y": -258.437
      },
      "z": 3,
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "ballots-de-hardes"
      },
-     "biaisDeg": -20
+     "biaisDeg": -18.1
     },
     {
      "id": "tapissiers-q-m1-seau-sous-la-fuite-5",
@@ -1103139,20 +1101629,6 @@
      "biaisDeg": -2.23
     },
     {
-     "id": "tapissiers-r-e-ballots-de-hardes-2",
-     "pos": {
-      "x": -34.942,
-      "y": -247.963
-     },
-     "z": 2,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "ballots-de-hardes"
-     },
-     "biaisDeg": 2.1
-    },
-    {
      "id": "tapissiers-r-e-natte-rapiecee-3",
      "pos": {
       "x": -35.567,
@@ -1104064,16 +1102540,16 @@
     {
      "id": "tapissiers-r-ballots-de-hardes-10",
      "pos": {
-      "x": -37.911,
-      "y": -246.706
+      "x": -37.886,
+      "y": -246.699
      },
      "z": 4,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "ballots-de-hardes"
      },
-     "biaisDeg": -25
+     "biaisDeg": 12.1
     },
     {
      "id": "tapissiers-r-seau-sous-la-fuite-4",
@@ -1129169,20 +1127645,6 @@
      "biaisDeg": -8.24
     },
     {
-     "id": "chandeliers-a-e1-grabat-4",
-     "pos": {
-      "x": -45.957,
-      "y": -279.419
-     },
-     "z": 3,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "grabat"
-     },
-     "biaisDeg": -8.24
-    },
-    {
      "id": "chandeliers-a-e1-etagere-de-planches-2",
      "pos": {
       "x": -46.009,
@@ -1132155,14 +1130617,15 @@
     {
      "id": "chandeliers-b-w-escabeau-de-rebut-2",
      "pos": {
-      "x": -44.656,
-      "y": -267.103
+      "x": -44.666,
+      "y": -267.073
      },
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "escabeau-de-rebut"
-     }
+     },
+     "biaisDeg": -16
     },
     {
      "id": "chandeliers-b-w-grabat-1",
@@ -1139710,8 +1138173,8 @@
     {
      "id": "chandeliers-b-w3-escabeau-de-rebut-9",
      "pos": {
-      "x": -41.551,
-      "y": -261.833
+      "x": -41.502,
+      "y": -261.71
      },
      "z": 1,
      "facing": "E",
@@ -1139719,7 +1138182,7 @@
      "decor": {
       "id": "escabeau-de-rebut"
      },
-     "biaisDeg": -40
+     "biaisDeg": -8.9
     },
     {
      "id": "chandeliers-b-w3-coffre-de-planches-1",
@@ -1178387,20 +1176850,6 @@
      "biaisDeg": 25
     },
     {
-     "id": "gaufriers-a-o1-paillasse-4",
-     "pos": {
-      "x": -65.615,
-      "y": -288.932
-     },
-     "z": 2,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "paillasse"
-     },
-     "biaisDeg": -0.01
-    },
-    {
      "id": "gaufriers-a-o1-escabeau-de-rebut-29",
      "pos": {
       "x": -65.722,
@@ -1179206,16 +1177655,16 @@
     {
      "id": "gaufriers-a-o2-escabeau-de-rebut-19",
      "pos": {
-      "x": -59.605,
-      "y": -286.653
+      "x": -59.606,
+      "y": -286.534
      },
      "z": 2,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "escabeau-de-rebut"
      },
-     "biaisDeg": -30
+     "biaisDeg": -1
     },
     {
      "id": "gaufriers-a-o2-etagere-de-planches-4",
@@ -1291458,11 +1289907,11 @@
     {
      "id": "tour-de-magnus-lit-de-camp-3",
      "pos": {
-      "x": -88.73,
-      "y": -251.9
+      "x": -88.7,
+      "y": -252.002
      },
      "z": 8,
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "lit-de-camp"

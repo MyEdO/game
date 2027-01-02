@@ -5,7 +5,7 @@ import { type BoiteDuPlan, boiteDe } from '../../../geometry/indexDeBoites';
 import { auMillieme } from '../../../lib/auMillieme';
 import { hash32, seedStream } from '../../../lib/hash';
 import { boucheLaVitre, DEVANT_M, type Vitre } from '../bati/vitres';
-import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
+import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import {
   bande,
   cotesDe,
@@ -54,8 +54,6 @@ const MILIEU = { aireM2: 40, basM: 0.1, hautM: 1.3, part: 0.6 };
 const PAS_M = 0.2, AU_SEUIL_M = 0.9, AU_POSTE_M = 0.35;
 /** Le rayon (m) d'un corps qui se serre, et jusqu'où (m) d'un seuil il le fait. */
 const SERRE = { rayonM: 0.15, auSeuilM: 0.6 };
-/** L'écart (m) de cote qu'un pas franchit, de la pièce à son seuil. */
-const UN_PAS_M = 0.25;
 /** Le pas (m) des places d'un couchage le long d'un mur, et la part du sol d'une pièce que ses couchages prennent au plus, tant qu'un moindre y tient ; de combien (m) il s'approche plus d'un passage qu'un autre meuble ; sous quelle hauteur (m) il n'est qu'une paillasse, qui laisse juste passer un corps. */
 const COUCHAGE = { pasM: 0.1, part: 0.4, pres: 0.15, ausolM: 0.3 };
 /** Les tables essayées avant de s'asseoir sans elles, et les sièges voulus. */
@@ -125,7 +123,7 @@ function bornesDeLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour: reado
   return {
     sol, plafond, murs: c.parois.filter(({ nature, a, b }) => nature !== 'gardeCorps' && pres({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, contour, 0.3)),
     encombres: [...trous.map((contour) => ({ contour, bas: -Infinity })), ...[...plan.volees.flatMap(({ troncons, largeur }) => troncons.flatMap((t) => tranchesDe(t, largeur))), ...conduits].filter((k) => k.haut > sol + 0.05 && k.bas < plafond).map(({ contour: q, bas }) => ({ contour: q, bas }))],
-    seuils: siens.map(({ p }) => p), dePlainPied: siens.filter(({ y }) => Math.abs(y - sol) < UN_PAS_M).map(({ p }) => p),
+    seuils: siens.map(({ p }) => p), dePlainPied: siens.filter(({ y }) => Math.abs(y - sol) <= ENJAMBEE_M).map(({ p }) => p),
   };
 }
 

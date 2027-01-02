@@ -21,7 +21,7 @@ it('un logis d’office a un lit et un atelier un poste ; sans place où dormir 
   const e = maison('forge', rectangle(0, 0, 9, 8), [porte]), scene = sceneDe(40, [{ ...e, batisseur: { ...(e.batisseur as Maison), metier: 'forgeron' } }, maison('logis', rectangle(12, 0, 21, 8), [porte])]);
   const sans = (usage: string) => ({ ...cat, 'props.json': cat['props.json'].map((p) => (p.places ? { ...p, places: p.places.filter((q) => q.usage !== usage) } : p)) });
   expect(signalementsDesInterieurs({ scene, autour: [] }, cat)).toEqual([]);
-  expect(signalementsDesInterieurs({ scene, autour: [] }, sans('dormir'))).toEqual(['Dans la maison « logis », on n’atteint aucun lit.']);
+  expect(signalementsDesInterieurs({ scene, autour: [] }, sans('dormir'))).toEqual(['Dans la maison « logis », on n’atteint pas tous les lits.']);
   expect(signalementsDesInterieurs({ scene, autour: [] }, sans('travailler'))).toEqual([expect.stringContaining('L’atelier de « forge »')]);
 });
 

@@ -28,8 +28,8 @@ import {
   piecesAMeubler,
   placesAtteintes,
 } from './mobilier';
-import type { Point } from './plan';
-import { type Besoin, MEUBLES_D_OFFICE, trainDOffice } from './trainsDeVie';
+import type { PlanDuBatiment, Point } from './plan';
+import { type Besoin, MEUBLES_D_OFFICE, type Tenue, trainDOffice } from './trainsDeVie';
 
 /** Jusqu'où (m), de part et d'autre d'une porte de la rue, aucun meuble ne se pose. */
 const DEVANT_LA_PORTE_M = 0.6;
@@ -57,11 +57,34 @@ const gabaritsSansConduit = memoParIdentite((cat: Catalogue): Gabarits => gabari
 const MAILLE_M = 20;
 /** Un meuble et ce qu'il arrête : son contour au relevé (m) et sa hauteur. */
 export interface MeubleDOffice extends MeubleDuPlan { contour: Point[]; haut: number }
-/** Ce qui manque à une maison pour qu'on y vive et qu'on y travaille. */
-export type ManqueDeLaMaison = 'lit' | 'poste';
+/** Ce qui manque à une maison pour qu'on y vive et qu'on y travaille ; un logement parmi plusieurs y est dit par son `local`. */
+export interface ManqueDeLaMaison { quoi: 'lit' | 'poste'; local?: string }
 /** Une maison meublée d'office : sa place au relevé (m), et ses meubles, tirés à la première lecture, ou pièce par pièce avant elle :
  *  `avancer` en meuble une de plus, et dit si toutes le sont ; `manques`, ce qu'on n'y atteint pas, meublée de `meubles`. */
 export interface MaisonDOffice { emprise: string; boite: BoiteDuPlan; avancer: () => boolean; meubles: () => readonly MeubleDOffice[]; manques: (meubles?: readonly MeubleDOffice[]) => ManqueDeLaMaison[] }
+
+/** Vrai si `metier` tient un atelier. */
+const tientAtelier = ({ metier }: Tenue) => !!metier && metier !== 'logis' && metier !== 'remise';
+/** Les pièces du logement `l` parmi `pieces` : toutes, s'il est le seul des `logements`. */
+const piecesDuLogement = <T extends { piece: { id: string } }>(l: Logement, logements: readonly Logement[], pieces: readonly T[]) => (logements.length < 2 ? pieces : pieces.filter(({ piece }) => l.pieces.includes(piece.id)));
+
+/** Une maison à juger : ses `pieces`, ce qui y gêne, et combien chacun de ses `logements` `annonce` coucher, des `lits` qui y sont posés. */
+interface MaisonAJuger {
+  plan: PlanDuBatiment; tenue: Tenue; gabarits: Gabarits; genes: Parameters<typeof placesAtteintes>[4];
+  logements: readonly Logement[]; pieces: ReturnType<typeof piecesAMeubler>; annonce: (l: Logement, lits: number) => number;
+}
+/** Les lits que l'un de ses logements annonce et où l'on ne parvient pas entre les meubles `presents`, et le poste de son atelier ; ce qu'elle annonce se lit sur ses `meubles`. */
+function manquesDeLaMaison({ plan, tenue, gabarits, genes, logements, pieces, annonce }: MaisonAJuger, meubles: readonly MeubleDuPlan[], presents = meubles): ManqueDeLaMaison[] {
+  const jugees = pieces.map(({ plancher, piece }) => ({ piece, niveau: plancher.niveau, places: placesAtteintes(plan, plancher, piece.contour, gabarits, genes, presents) }));
+  const poses = (parmi: Readonly<typeof jugees>) => meubles.filter((m) => parmi.some(({ niveau, piece }) => niveau === m.niveau && dansLeContour({ x: m.x, y: m.z }, piece.contour))).map((m) => gabarits[m.prop]);
+  return [
+    ...logements.flatMap((l) => {
+      const siennes = piecesDuLogement(l, logements, jugees), atteints = siennes.reduce((n, { places }) => n + places.couchages, 0);
+      return atteints < annonce(l, poses(siennes).reduce((n, { couche = 0 }) => n + couche, 0)) ? [{ quoi: 'lit' as const, ...(logements.length > 1 && { local: l.label }) }] : [];
+    }),
+    ...((tientAtelier(tenue) || poses(jugees).some(({ postes }) => postes)) && !jugees.some(({ places }) => places.postes) ? [{ quoi: 'poste' as const }] : []),
+  ];
+}
 
 /** Les maisons de `scene` que personne n'a décrites, parmi celles du `bati`. */
 export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, portes }: Pick<BatiDUnMorceau, 'batiments' | 'vitres' | 'conduits' | 'portes'>, cat: Catalogue): MaisonDOffice[] {
@@ -80,7 +103,7 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
     const { emprises: [id, ...autres], plan } = batiment;
     const e = emprises.get(id), maison = e?.batisseur;
     if (!e || autres.length || decrites.has(id) || maison?.type !== 'maisonMarchande') return [];
-    const faits: MeubleDOffice[] = [], auTravail = !!maison.metier && maison.metier !== 'logis' && maison.metier !== 'remise';
+    const faits: MeubleDOffice[] = [], auTravail = tientAtelier(maison);
     const devant = () => (portesDe.get(id) ?? []).flatMap(({ x, z, nx, nz, cote, baseM = 0 }) => [-1, 0, 1].map((s) => ({ rue: cote >= 0, p: { x: x + s * nx * DEVANT_LA_PORTE_M, y: z + s * nz * DEVANT_LA_PORTE_M }, y: baseM })));
     const lu = paresseux({
       genes: () => ({ passages: [...boutsDesPassages(plan), ...devant()], vitres: vitres.get(id) ?? [], conduits: conduitsDe.get(id) ?? [], rue: devant().filter((d) => d.rue).map(({ p }) => p), hauteurLibre: combleHabitable(e, scene)?.hauteurLibre }),
@@ -88,7 +111,6 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
       /** Les pièces à meubler : toutes, hors celles que les logements partagent. */
       pieces: () => { const communes = new Set(batiment.pieces?.flatMap((p) => (p.commune ? [p.id] : []))); return piecesAMeubler(plan).filter(({ piece }) => !communes.has(piece.id)); },
     });
-    const siennes = <T extends { piece: { id: string } }>(l: Logement, parmi: readonly T[]) => (lu.logements.length < 2 ? parmi : parmi.filter(({ piece }) => l.pieces.includes(piece.id)));
     let reste: (() => void)[] | undefined;
     const travaux = (): (() => void)[] => {
       /** `nus` : les meubles d'une pièce avant ce qui la garnit. */
@@ -96,7 +118,7 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
       const chantiers = lu.pieces.map(({ plancher, piece, graine }) => ({ plancher, piece, aire: aire(piece.contour), nus: 0, ouvert: paresseux({ chantier: () => chantierDeLaPiece(plan, plancher, piece.contour, gabarits, genes, graine('office')) }) })), appoints: (() => void)[] = [];
       return [
         ...logements.flatMap((l) => {
-          const pour = siennes(l, chantiers), habitees = pour.filter(({ plancher: c }) => !c.comble && c.niveau >= 0).sort((p, q) => q.aire - p.aire), auRez = habitees.filter((p) => p.plancher.niveau === 0);
+          const pour = piecesDuLogement(l, logements, chantiers), habitees = pour.filter(({ plancher: c }) => !c.comble && c.niveau >= 0).sort((p, q) => q.aire - p.aire), auRez = habitees.filter((p) => p.plancher.niveau === 0);
           const surRue = auRez.filter(({ piece }) => genes.rue.some((p) => dansLeContour(p, piece.contour))), ateliers = auTravail ? (surRue.length ? surRue : habitees.slice(0, 1)) : [], hors = habitees.filter((p) => !ateliers.includes(p));
           const salle = (auTravail ? auRez.find((p) => hors.includes(p)) : surRue[0]) ?? hors[0] ?? habitees[0], chambres = hors.filter((p) => p !== salle).sort((p, q) => q.plancher.niveau - p.plancher.niveau);
           const combles = pour.filter(({ plancher }) => plancher.comble), derniers = [...new Set([...(salle ? [salle] : []), ...ateliers])], toutes = [...chambres, ...combles, ...derniers], parLaSalle = [...derniers, ...chambres, ...combles];
@@ -151,17 +173,15 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
       return !reste.length;
     };
     const meubles = () => { while (!avancer()); return faits; };
-    const manques = (poses: readonly MeubleDOffice[] = meubles()): ManqueDeLaMaison[] => {
-      const places = lu.pieces.map(({ plancher, piece }) => placesAtteintes(plan, plancher, piece.contour, gabarits, lu.genes, poses));
-      // Un artisan peut loger hors de son atelier.
-      return [...(!auTravail && lu.logements.some((l) => l.personnes) && !places.some((p) => p.couchages) ? ['lit' as const] : []), ...(auTravail && !places.some((p) => p.postes) ? ['poste' as const] : [])];
-    };
+    // Un artisan peut loger hors de son atelier.
+    const annonce = ({ personnes }: Logement, lits: number) => (personnes ? Math.max(Math.min(lits, personnes), auTravail ? 0 : 1) : 0);
+    const manques = (presents?: readonly MeubleDOffice[]) => manquesDeLaMaison({ plan, tenue: maison, gabarits, genes: lu.genes, logements: lu.logements, pieces: lu.pieces, annonce }, meubles(), presents);
     return [{ emprise: id, boite: boiteDe(plan.planchers.flatMap((c) => c.contour)), avancer, meubles, manques }];
   });
 }
 
-/** Un bâtiment décrit, et ce qu'on n'y atteint pas entre ses décors : un logement y est dit par son `local`. */
-export interface BatimentMeuble { emprise: string; manques: () => { quoi: ManqueDeLaMaison; local?: string }[] }
+/** Un bâtiment décrit, et ce qu'on n'y atteint pas entre ses décors. */
+export interface BatimentMeuble { emprise: string; manques: () => ManqueDeLaMaison[] }
 
 /** Les bâtiments que `scene` décrit, parmi ceux du `bati`, jugés sur leurs décors. */
 export function mobilierDecrit(scene: Scene, { batiments, conduits }: Pick<BatiDUnMorceau, 'batiments' | 'conduits'>, cat: Catalogue): BatimentMeuble[] {
@@ -185,16 +205,7 @@ export function mobilierDecrit(scene: Scene, { batiments, conduits }: Pick<BatiD
         return false;
       });
       const genes = { passages: [...boutsDesPassages(plan), ...bordsOuverts(plan)], conduits: conduits.filter((c) => batiment.emprises.includes(c.emprise)) };
-      const pieces = piecesAMeubler(plan).map(({ plancher, piece }) => ({ id: piece.id, contour: piece.contour, niveau: plancher.niveau, places: placesAtteintes(plan, plancher, piece.contour, gabarits, genes, poses) }));
-      const offre = (usage: 'couche' | 'postes', parmi: typeof pieces) => poses.some((m) => gabarits[m.prop][usage] && parmi.some((p) => p.niveau === m.niveau && dansLeContour({ x: m.x, y: m.z }, p.contour)));
-      const logements = logementsDe(batiment, maison), metier = maison.metier !== undefined && maison.metier !== 'logis' && maison.metier !== 'remise';
-      return [
-        ...logements.flatMap((l) => {
-          const siennes = logements.length < 2 ? pieces : pieces.filter((p) => l.pieces.includes(p.id));
-          return (maison.metier === 'logis' || offre('couche', siennes)) && !siennes.some((p) => p.places.couchages) ? [{ quoi: 'lit' as const, ...(logements.length > 1 && { local: l.label }) }] : [];
-        }),
-        ...((metier || offre('postes', pieces)) && !pieces.some((p) => p.places.postes) ? [{ quoi: 'poste' as const }] : []),
-      ];
+      return manquesDeLaMaison({ plan, tenue: maison, gabarits, genes, logements: logementsDe(batiment, maison), pieces: piecesAMeubler(plan), annonce: (_, lits) => Math.max(lits, maison.metier === 'logis' ? 1 : 0) }, poses);
     } }];
   });
 }

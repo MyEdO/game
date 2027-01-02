@@ -14,7 +14,7 @@ import document from '../../../src/scenes/villes/ubersreik.json';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { peuplementSchema } from '../../../src/data/schemas/defs-scenes/peuplement';
 import type { PosteDuLieu } from '../../../src/engine/effectifs';
-import type { LocalDeVille } from '../../../src/noyau/monde/ville/locaux';
+import type { LocalDeVille } from '../../../src/noyau/monde/ville/gens';
 import { peupler } from '../../../src/noyau/monde/ville/peupler';
 import gensDUbersreik from '../../../src/scenes/peuplements/ubersreik.json';
 import adressesBrutes from '../adresses.json';
