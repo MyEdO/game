@@ -17,6 +17,7 @@ import { designeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { griefsDuMonde } from './griefs';
 import { porteurParId } from './monde/combatants';
 import { garnisonsAApprendre, lieuxConnus, nombresDits } from './renseignement';
@@ -40,7 +41,7 @@ interface SujetInconnu { vraie: RumeurQuiVoyage; fausses: readonly RumeurQuiVoya
  *  apprendre : chaque site à fouiller (`siteAFouiller`) hors de son brouillard, que nul n'a encore visité s'il ment ; puis
  *  chaque objet à grief qu'une autre compagnie en vue détient à un lieu, au nom d'une autre s'il ment ; puis chaque garnison qui a changé à son insu
  *  (`garnisonsAApprendre`), d'un autre nombre si elle ment. PUR. */
-function sujetsInconnus(s: Jeu, porteur: IdDeCompagnie, neeA: IdDeLieu | undefined): SujetInconnu[] {
+function sujetsInconnus(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: IdDeCompagnie, neeA: IdDeLieu | undefined): SujetInconnu[] {
   const commun = { porteur, ...(neeA === undefined ? {} : { neeA }), jour: dayIndex(s.gameTime) };
   const connus = lieuxConnus(s, porteur);
   const siennes = rumeursDe(s, porteur);
@@ -62,14 +63,14 @@ function sujetsInconnus(s: Jeu, porteur: IdDeCompagnie, neeA: IdDeLieu | undefin
   });
   const garnisons = garnisonsAApprendre(s, porteur).map(({ lieu, su, hommes }): SujetInconnu => {
     const dite = (n: number): RumeurQuiVoyage => ({ genre: 'garnison', ...commun, lieu, hommes: n });
-    const { vrai, faux } = nombresDits(su, hommes);
+    const { vrai, faux } = nombresDits(su, hommes, catalogueDu(s));
     return { vraie: dite(vrai), fausses: faux.map(dite) };
   });
   return [...sites, ...objets, ...garnisons];
 }
 
 /** La compagnie `porteur` a-t-elle quelque chose à apprendre au lieu `lieu` (`sujetsInconnus`). PUR. */
-export const aQuoiApprendre = (s: Jeu, porteur: IdDeCompagnie, lieu: IdDeLieu): boolean => sujetsInconnus(s, porteur, lieu).length > 0;
+export const aQuoiApprendre = (s: Jeu & Partial<CatalogueDeLaPartie>, porteur: IdDeCompagnie, lieu: IdDeLieu): boolean => sujetsInconnus(s, porteur, lieu).length > 0;
 
 /** Ce dont parle la rumeur `r`, désigné au journal. PUR. */
 export function sujetDe(s: Pick<Jeu, 'worldMap'>, r: RumeurQuiVoyage): SujetDeRumeur {

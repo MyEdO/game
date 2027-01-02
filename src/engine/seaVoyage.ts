@@ -170,9 +170,9 @@ export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue)
 // ── Événements (MDG 79 l.11 + MDG 79 l.49-51) ────────────────────────────────────────────────────────────────
 
 /** Les jours d'un événement de bord au suivant. MDG 79 l.11 */
-export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
+export const joursEntreEvenementsDeBord = (cat: Catalogue): DiceSpec => garanti(entreeDe('regles', 'evenements-de-bord', cat)?.joursEntreEvenements, 'evenements-de-bord', 'jours entre deux événements');
 /** Les heures de l'accostage à l'événement de port. MDG 79 l.50 */
-export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
+export const heuresAvantLEvenementDePort = (cat: Catalogue): DiceSpec => garanti(entreeDe('regles', 'evenements-de-port', cat)?.heuresAvantLEvenement, 'evenements-de-port', 'heures avant l’événement');
 
 
 // ── Longs voyages TRÈS RAPIDES (MDG 78 l.21-37) ─────────────────────────────────────────────────────────

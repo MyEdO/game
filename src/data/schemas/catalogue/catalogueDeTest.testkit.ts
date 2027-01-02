@@ -1,11 +1,13 @@
 /**
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
- * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`).
+ * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`), et
+ * les règles chiffrées de tout héros, que la suite remplace par leur id (`REGLES_DU_BANC`).
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef } from '../source/decoupe/bloc';
 import type { SourceRef } from '../grammaire/valeurs/source';
+import { REGLES_DU_BANC } from '../../../engine/reglesDuBanc.testkit';
 import type { Difficulty } from '../../../engine/types';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
@@ -20,8 +22,9 @@ export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition
   & { readonly regles?: Composition['regles']; readonly coeur?: Composition['coeur']; readonly composition?: never };
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
-  const { regles = {}, coeur, ...documents } = livre;
-  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents }, { regles, ...(coeur ? { coeur } : {}) });
+  const { regles = {}, coeur, 'regles.json': declarees = [], ...documents } = livre;
+  const duBanc = REGLES_DU_BANC.filter((r) => !declarees.some((d) => d.id === r.id));
+  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents, 'regles.json': [...declarees, ...duBanc] }, { regles, ...(coeur ? { coeur } : {}) });
 }
 
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`), ses règles et son cœur, à étendre en un
@@ -149,9 +152,10 @@ export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
  *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.334-340 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
+    premierEchec: { faim: ['force', 'endurance'], soif: ['intelligence', 'force-mentale', 'sociabilite'] }, malusDEchec: -10,
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
-      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
+      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }], enduranceDeLaFaim: { n: 1, sides: 10 } }] },
 ];
 
 const PALIERS_DE_SURINCANTATION = [[1, 1, 1, 2, 1, 1], [2, 1, 2, 2, 1, 2], [3, 1, 3, 2, 2, 2], [5, 2, 4, 3, 2, 2], [8, 2, 5, 3, 2, 3], [13, 2, 6, 3, 2, 3]] as const;
@@ -185,7 +189,7 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
         malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: { tableRelevee: true } },
     ] },
-  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
+  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 }, beneficeDeSurincantation: { dr: 2, metresDUneBenediction: 6, roundsDUneBenediction: 6 },
     variants: [
       { when: SOUS_VDM, source: DE_VDM, table: { id: 'surincantation' } },
       { when: { coeur: '5e' }, source: DU_CRB, table: { id: 'surincantation-crb' }, plafond: { sum: [{ bonusOf: 'intelligence' }, { bonusOf: 'force-mentale' }] } },

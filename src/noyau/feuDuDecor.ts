@@ -36,9 +36,6 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
 import { actorIn, surLeTerrain } from './monde/combatants';
 
-/** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
-const MINUTES_POUR_RALLUMER = 1;
-
 /** Éteint les flammes nues de `c`, et les `abritees`, qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
  *  éteinte (`etatsDObjet.sansFlamme`) le temps de la rallumer, l'effet perd sa lumière. Rend leur nombre. ISS 12 l.10-28 ; DPG 25 l.83 */
 function eteindreSesFlammes(get: Get, c: Combatant, max: number, abritees?: true): number {
@@ -47,7 +44,7 @@ function eteindreSesFlammes(get: Get, c: Combatant, max: number, abritees?: true
   for (const it of objets) {
     if (it.kind === 'armor') {
       const eteint = garanti(collectionDuCatalogue('etatsDObjet', cat).find((e) => e.sansFlamme), it.uid, 'état d’un objet éteint');
-      poserLEtatDeLObjet(c, [it.uid], { id: eteint.id, jusquA: gameTime + MINUTES_POUR_RALLUMER }, 1, forgerUnId, cat);
+      poserLEtatDeLObjet(c, [it.uid], { id: eteint.id, jusquA: gameTime + garanti(eteint.minutesPourRallumer, eteint.id, 'temps de rallumer') }, 1, forgerUnId, cat);
       continue;
     }
     it.equipped = false;

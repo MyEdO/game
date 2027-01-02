@@ -18,6 +18,7 @@ const passant = (im: Immersion, zone: Parameters<Passant>[0]) => im.habitants?.o
 /** Pose les battants des portes, que le visiteur ouvre et qu'un passant retient. */
 export const poserLesBattants = async (im: Immersion) => {
   im.battants = await poserLesPortes(im.racine, im.camera, im.portes, im.mobiles, { ...im.milieu, altitude: im.altitude }, im.matiere, im.scene3d, {
+    signal: im.vie.signal,
     auContact: () => new Set(portesBatiesAuContact(im.jouee, pied(im), im.cat).map(({ id }) => id)),
     actionner: im.reglages.actionnerLaPorte && ((porte) => im.reglages.actionnerLaPorte!(porte, pied(im))),
     passant: (zone) => passant(im, zone),
@@ -39,14 +40,15 @@ export const ouvrirLesQuartiers = async (im: Immersion, depart: Pt, { fichiers, 
       const { lots, vantaux } = await lire(`${im.releve}/dessins/${fichiers[i][vue]}`), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
       if (vue !== 'detail') return dessin;
       try {
-        const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })));
+        const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })), im.compiler);
         return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
       } catch (erreur) {
         dessin.oublier();
         throw erreur;
       }
     },
-    changer() {
+    changer(remplacement) {
+      if (remplacement) im.occultations?.perimer();
       vieillirLesOmbres(im);
       im.averses?.perimerLesAbris();
       im.aDessiner = true;
@@ -58,6 +60,7 @@ export const ouvrirLesQuartiers = async (im: Immersion, depart: Pt, { fichiers, 
 export function meublerLesMaisons(im: Immersion, servis: Servis) {
   const delabrees = new Set((im.scene3d.emprises ?? []).filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.delabrement === 'forte').map((e) => e.id));
   const mobilier = im.mobilier = meublerAutour(im.maisonsDOffice, im.mobiles, {
+    compiler: (objet) => im.compiler!(objet), signal: im.vie.signal,
     origine: im.origine, altitudeDe: (emprise) => im.altitude?.deLEmprise(emprise) ?? 0, pauvre: (emprise) => delabrees.has(emprise),
     charger: (prop, vieilli) => meubleACharger(prop, vieilli, im.cat, im.saison, servis, im.lire, im.milieu.atmosphere),
     bruler: (foyers) => brulerLesFoyers(im.scene, foyers), changer() { im.aDessiner = true; },

@@ -2,7 +2,7 @@
  * LES LIGNES DE GRAPPIN (MSRC 43 l.68-70) : les lanceurs d'une rencontre (`EncounterDef.grappins`) jettent chacun une
  * corde sur le pont de la coque visée à l'ouverture du combat ; chaque corde est un objet noté BE et B (EDO 80 l.13),
  * qui se brise à 0 Blessure. Tant qu'une corde tient, la coque des lanceurs est halée vers la coque visée à chaque fin de
- * Round, au contact en 4 Rounds ; les deux coques amarrées ne manœuvrent pas ; un lanceur tient sa ligne. Toutes les
+ * Round, au contact dans le délai de la fiche (`roundsDuRapprochement`) ; les deux coques amarrées ne manœuvrent pas ; un lanceur tient sa ligne. Toutes les
  * cordes rompues avant le contact, la rencontre se termine sur l'échappée.
  */
 import type { Combatant } from '../engine/types';
@@ -12,7 +12,8 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { chebyshev } from '../engine/grid';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { CombatHook } from './combatHooks';
 import type { Amarrage, BattleState } from './etatDeBataille';
@@ -26,8 +27,9 @@ import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { manoeuvrerLeNavirePose } from './shipManeuver';
 import type { FragmentDeTables } from './tablesPosees';
 
-/** MSRC 43 l.70 */
-const ROUNDS_DU_RAPPROCHEMENT = 4;
+const FICHE = 'lignes-de-grappin';
+/** Les Rounds qu'il faut aux coques pour se réunir. MSRC 43 l.70 */
+export const roundsDuRapprochement = (cat: Catalogue): number => garanti(entreeDe('regles', FICHE, cat)?.roundsDuRapprochement, FICHE, 'Rounds du rapprochement');
 
 /** La corde `id` est-elle en bataille et entière ? */
 const tient = (battle: Pick<BattleState, 'combatants'>, id: string): boolean => {
@@ -126,7 +128,7 @@ function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: Entre
     const ecart = scene && ecartDesCoques(scene, a.coque, a.cible, cat);
     if (!coque || !ent || !ecart) continue;
     if (ecart.rangs > 0) {
-      const pas = Math.ceil(ecart.rangs / Math.max(1, ROUNDS_DU_RAPPROCHEMENT + 1 - battle.round));
+      const pas = Math.ceil(ecart.rangs / Math.max(1, roundsDuRapprochement(cat) + 1 - battle.round));
       const refus = manoeuvrerLeNavirePose(get, set, coque, { pos: { x: ent.pos.x + ecart.dx * pas, y: ent.pos.y + ecart.dy * pas }, facing: ent.facing });
       sink({ sorte: 'grappin', fait: refus ? { genre: 'retenue', coque: nomDe(coque), refus: refus.kind } : { genre: 'halage', coque: nomDe(coque), rangees: pas } });
     }

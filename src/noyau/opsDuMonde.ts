@@ -22,6 +22,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { relanceDeTable, consommerLaRelance } from '../engine/activeFlags';
 import { DECISION_DE_RELANCE, poserLesDes, cleDeDe, demandesDeDesDuMonde, type DemandeDe } from '../engine/faitsDOp';
 import {
+  estOpDeJaugeDeCampagne,
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeDeplacement,
@@ -227,7 +228,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
-  if (o.op === 'jaugeDeCampagne') return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
+  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
   if (estOpDeFamille(o, 'contacts')) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (o.op === 'preterUnTalent') return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
   if (o.op === 'renseignerSurLaCible') return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
@@ -271,7 +272,7 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
     case 'demarquer': return lignesOuDe(get, set, o, ctx, demarquer(get, set, bien, o, heroId, valeurDe, ctx.des));
     case 'niveauPerdu': return o.tous ? detruireLesEtablissements(get, set, bien.lieu, [etablissement]) : dechoir(get, set, bien);
     case 'entrepriseRachetee': {
-      const montant = 2 * dernierCout(get(), bien);
+      const montant = Math.round(o.fois * dernierCout(get(), bien));
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
       const touche = creditBourse(get, set, heroId, fromBrass(montant), { libelle: t('bourse.source.bienVendu') });
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
@@ -341,7 +342,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeFamille<'entreprise'>,
       ecrire((x) => entrepriseDesendettee(x, montant));
       return entree({ nature: 'detteReduite', montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
     }
-    case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, entree);
+    case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, o.fois, entree);
     case 'bienDeLEntreprise': return o.geste === 'acquerir' ? choisirUnBien(get, set, ref, heroId)
       : lignesOuDe(get, set, o, ctx, jouerSurUnBien(get, set, ref, o, garanti(rangeeDeLaSource(ctx.source), o.op, 'rangée de l’Événement'), garanti(sourceDuLot(ctx), o.op, 'libellé de l’Événement'), ctx.des));
     case 'graceDuCulte': return recevoirLaGrace(get, set, ref, o, heroId);
@@ -518,12 +519,12 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });
 }
 
-/** L'Entreprise de l'établissement `ref` rachetée : le double de son coût de référence (`coutDeReference`) crédité à ses
+/** L'Entreprise de l'établissement `ref` rachetée : `fois` fois son coût de référence (`coutDeReference`) crédité à ses
  *  investisseurs vivants du groupe au prorata de leur `investi` (à parts égales s'ils n'ont rien investi), l'arrondi au
  *  premier ; puis l'établissement retiré avec sa dette (`detruireLesEtablissements`). ADE3 09 l.139 ; valeur maison (M26,
  *  #5481) */
-function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, entree: (detail: Parameters<typeof entreeDeDonnee>[1]) => EntreeDuJournal[]): EntreeDuJournal[] {
-  const montant = 2 * coutDeReference(get(), ref);
+function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, fois: number, entree: (detail: Parameters<typeof entreeDeDonnee>[1]) => EntreeDuJournal[]): EntreeDuJournal[] {
+  const montant = Math.round(fois * coutDeReference(get(), ref));
   const vivants = Object.keys(e.investi).filter((id) => get().party.some((h) => h.id === id && !h.dead));
   const total = vivants.reduce((n, id) => n + e.investi[id], 0);
   const parts = vivants.map((id) => Math.floor(total > 0 ? (montant * e.investi[id]) / total : montant / vivants.length));
@@ -603,7 +604,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDeFamil
 
 /** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.116 */
 const TRAITS_DU_LIEU: Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, (place: MapPlace, s: Jeu & CatalogueDeLaPartie) => number | undefined> = {
-  presenceDuGuet,
+  presenceDuGuet: (place, s) => presenceDuGuet(place, s.catalogue),
   taille: (place, s) => tailleDuLieu(place, conditionCtxDe(s)),
 };
 

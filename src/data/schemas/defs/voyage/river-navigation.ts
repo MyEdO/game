@@ -5,7 +5,7 @@ import { document, tableTiree } from '../../grammaire/document';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { plageSchema } from '../../grammaire/valeurs/plages';
-import { tirageSchema } from '../../grammaire/valeurs/des';
+import { deDeTirageSchema, tirageSchema } from '../../grammaire/valeurs/des';
 
 import { baremeDeSurchargeSchema } from '../../grammaire/deplacement';
 import { ref } from '../../grammaire/ref';
@@ -42,6 +42,7 @@ const champs = {
   windForces: tableTiree(nommerChamps(forceRow.extend({ effet: z.record(riverWindDirId, riverWindEffect) }), { ...metaDesChamps(forceRow, { exigees: true }), effet: { label: 'Effet du vent' } })),
   /** MSRC 28 l.9 */
   windDirections: tableTiree(bandRow(riverWindDirId)),
+  windTickDie: deDeTirageSchema,
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
   driftPctOfSpeed: z.number(),
@@ -108,9 +109,10 @@ const doc = document(
   {
     windForces: { label: 'Forces de vent', hint: 'Table de tirage des forces de vent fluviales, et l’effet de chacune par vent relatif (% de vitesse, dérive, virement, risque de chavirage/gréement)' },
     windDirections: { label: 'Vent relatif', hint: 'Table de tirage du vent relatif au bateau' },
+    windTickDie: { label: 'Dé des bascules du vent' },
     windTickThreshold: {
       label: 'Résultat de bascule du vent',
-      hint: 'Résultat exact du d10 qui fait changer la FORCE du vent d’un cran (la direction n’est tirée qu’au départ)',
+      hint: 'Résultat exact du dé qui fait changer la FORCE du vent d’un cran (la direction n’est tirée qu’au départ)',
     },
     windTicksPerDay: { label: 'Bascules par jour', hint: 'Nombre de tirages de vent par journée de navigation' },
     driftPctOfSpeed: { label: '% de dérive', hint: 'Part de la vitesse perdue en dérive' },

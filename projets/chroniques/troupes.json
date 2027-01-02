@@ -1,0 +1,566 @@
+{
+ "maison": "Effectifs, buts, portées et replis des compagnies, chacune des membres que la source de sa faction cite (`src/data/factions.json`) : valeurs d’adaptation, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5958, MyEdO/game#5959, MyEdO/game#6002, MyEdO/game#6335, MyEdO/game#7594",
+ "periode": 1,
+ "recompense": {
+  "bareme": "seance/bonne"
+ },
+ "marche": {
+  "portee": 120,
+  "heuresParJour": 8,
+  "seuilDeRepli": 0.5,
+  "rapportMin": 0.6666666666666666
+ },
+ "profils": [
+  {
+   "id": "patrouille-routiere",
+   "maison": "Quatre, au niveau de leur monture : LDB 08 l.1874 ; MyEdO/game#6407",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "patrouilleur-routier",
+     "niveau": 2
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "chasser": 0.8,
+     "patrouiller": 0.7
+    }
+   },
+   "accueille": [
+    "patrouilleur-routier"
+   ]
+  },
+  {
+   "id": "patrouille-fluviale",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "patrouilleur-fluvial"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "chasser": 0.8,
+     "patrouiller": 0.7
+    }
+   },
+   "accueille": [
+    "patrouilleur-fluvial"
+   ]
+  },
+  {
+   "id": "troupe",
+   "maison": "Cinq soldats en patrouille : MyEdO/game#5958 ; MyEdO/game#7672",
+   "recrues": [
+    {
+     "count": 5,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "chasser": 0.8,
+     "patrouiller": 0.7
+    }
+   },
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "repurgateurs",
+   "maison": "MyEdO/game#5958 ; MyEdO/game#7781",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "repurgateur"
+    },
+    {
+     "count": 2,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    }
+   },
+   "accueille": [
+    "soldat",
+    "garde"
+   ]
+  },
+  {
+   "id": "harde",
+   "maison": "Un minotaure à la harde : LDB 83 l.38 ; MyEdO/game#6075",
+   "recrues": [
+    {
+     "creature": "chamane-brey"
+    },
+    {
+     "creature": "minotaure"
+    },
+    {
+     "creature": "gor"
+    },
+    {
+     "count": 3,
+     "creature": "ungor"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "sevir": 1,
+     "conquerir": 0.6
+    }
+   }
+  },
+  {
+   "id": "mutants",
+   "recrues": [
+    {
+     "count": 4,
+     "creature": "mutant"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "sevir": 1,
+     "conquerir": 0.6
+    }
+   }
+  },
+  {
+   "id": "brigands",
+   "maison": "Les voyageurs qui passent, d’abord : DSLF 099 l.7 ; MyEdO/game#7467 ; MyEdO/game#7781",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "hors-la-loi"
+    },
+    {
+     "count": 3,
+     "creature": "brigand"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "sevir": 1,
+     "conquerir": 0.6,
+     "detrousser": 1.5
+    }
+   },
+   "accueille": [
+    "hors-la-loi"
+   ]
+  },
+  {
+   "id": "pirates",
+   "maison": "MyEdO/game#5958 ; MyEdO/game#7781",
+   "recrues": [
+    {
+     "count": 3,
+     "creature": "pirate-fluvial"
+    },
+    {
+     "carriere": "contrebandier"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "sevir": 1,
+     "conquerir": 0.6
+    }
+   },
+   "accueille": [
+    "contrebandier"
+   ]
+  },
+  {
+   "id": "gobelins",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "gobelin-des-forets"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "sevir": 1,
+     "conquerir": 0.6
+    }
+   }
+  },
+  {
+   "id": "cellule-de-culte",
+   "recrues": [
+    {
+     "carriere": "magus-du-culte-de-tzeentch"
+    },
+    {
+     "carriere": "garde"
+    },
+    {
+     "carriere": "soldat"
+    },
+    {
+     "carriere": "eclaireur"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "conquerir": 1
+    }
+   }
+  },
+  {
+   "id": "cercle-de-la-couronne-rouge",
+   "recrues": [
+    {
+     "carriere": "guerrier-de-tzeentch"
+    },
+    {
+     "carriere": "eclaireur"
+    },
+    {
+     "count": 2,
+     "creature": "mutant"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "conquerir": 1
+    }
+   }
+  },
+  {
+   "id": "chasseurs-de-primes",
+   "maison": "Les avis des tableaux d’annonces : DSLF 104 l.43-65 ; MyEdO/game#7467",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "chasseur-de-primes-dslf"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "servir": 1
+    }
+   }
+  },
+  {
+   "id": "brunner",
+   "maison": "Seul, aucun contrat sous vingt couronnes : DSLF 105 l.21, l.43 ; MyEdO/game#7467",
+   "recrues": [
+    {
+     "creature": "brunner"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "servir": 1
+    },
+    "contratMin": {
+     "gold": 20,
+     "silver": 0,
+     "brass": 0
+    }
+   }
+  },
+  {
+   "id": "recherche",
+   "maison": "Seul, il se terre, sans but : MyEdO/game#7467",
+   "recrues": [
+    {
+     "carriere": "hors-la-loi"
+    }
+   ],
+   "ordres": {
+    "buts": {}
+   }
+  },
+  {
+   "id": "equipe-de-gang",
+   "maison": "Vit de ses délits sans quitter sa ville : MyEdO/game#7728",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "racketteur-dslf"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1
+    }
+   }
+  },
+  {
+   "id": "equipe-de-bande",
+   "maison": "Vit de ses délits : MyEdO/game#7728",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "hors-la-loi-dslf"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "detrousser": 1.5,
+     "sevir": 1
+    }
+   }
+  },
+  {
+   "id": "morts-errants",
+   "maison": "Un mort-vivant ne se replie jamais : MyEdO/game#7495",
+   "recrues": [
+    {
+     "count": 3,
+     "creature": "zombie"
+    },
+    {
+     "count": 2,
+     "creature": "squelette"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "sansRepli": true
+   }
+  },
+  {
+   "id": "chevaliers-de-helspire",
+   "maison": "À la tête de soixante morts en nombre, à l’entour de la forteresse : LDB 56 l.24 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "chevalier-mort-vivant-revenant"
+    },
+    {
+     "count": 3,
+     "creature": "squelette"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "portee": 45,
+    "sansRepli": true
+   },
+   "troupe": 60
+  },
+  {
+   "id": "esprits-de-drachenfels",
+   "maison": "Liés à leur lieu, sans ordres : Adventures Afoot in the Reikland 09 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "count": 4,
+     "creature": "fantome"
+    }
+   ]
+  },
+  {
+   "id": "tertre-de-krell",
+   "maison": "Liés à leur lieu, sans ordres ; revenants à l’arme simple et au bouclier : ADE I 31 l.28-34 ; EERC 115 l.25-27 ; TNP 09 l.7-17 ; TNP 10 l.7-17 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "creature": "squelette",
+     "nom": "Krell",
+     "gabarits": [
+      {
+       "id": "champion-revenant",
+       "choix": {
+        "skills": [
+         {
+          "id": "corps-a-corps",
+          "spec": "base"
+         }
+        ],
+        "dotations": {
+         "dotation:1": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "count": 2,
+     "creature": "squelette",
+     "gabarits": [
+      {
+       "id": "revenant",
+       "choix": {
+        "skills": [
+         {
+          "id": "corps-a-corps",
+          "spec": "base"
+         }
+        ],
+        "dotations": {
+         "dotation:4": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "count": 3,
+     "creature": "squelette"
+    }
+   ]
+  },
+  {
+   "id": "momies-du-furdienst",
+   "maison": "Liées à leur lieu, sans ordres : EW 05 l.31 ; EW 11 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "creature": "liche-des-tourbieres"
+    },
+    {
+     "count": 3,
+     "creature": "momie-des-tourbieres"
+    }
+   ]
+  },
+  {
+   "id": "parade-nocturne",
+   "maison": "TNP 22, « Bring Out Your Dead » ; TNP 09 l.7-17 ; TNP 10 l.7-17 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "creature": "zombie",
+     "nom": "Vieux Jasper",
+     "gabarits": [
+      {
+       "id": "liche-maitre-des-cadavres"
+      }
+     ]
+    },
+    {
+     "creature": "squelette",
+     "nom": "Mheava",
+     "gabarits": [
+      {
+       "id": "champion-revenant",
+       "choix": {
+        "skills": [
+         {
+          "id": "corps-a-corps",
+          "spec": "base"
+         }
+        ],
+        "dotations": {
+         "dotation:1": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "count": 2,
+     "creature": "squelette",
+     "gabarits": [
+      {
+       "id": "revenant",
+       "choix": {
+        "skills": [
+         {
+          "id": "corps-a-corps",
+          "spec": "base"
+         }
+        ],
+        "dotations": {
+         "dotation:4": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "creature": "charrette-a-cadavres"
+    },
+    {
+     "creature": "squelette"
+    },
+    {
+     "count": 2,
+     "creature": "zombie"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "sansRepli": true
+   }
+  },
+  {
+   "id": "trainards",
+   "maison": "TNP 22, « Mop Up the Stragglers » ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "count": 5,
+     "creature": "zombie"
+    },
+    {
+     "count": 2,
+     "creature": "squelette"
+    },
+    {
+     "creature": "zombie",
+     "gabarits": [
+      {
+       "id": "morts-de-fosse-commune"
+      }
+     ]
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "sansRepli": true
+   }
+  },
+  {
+   "id": "patrouille-des-wittgenstein",
+   "maison": "Six gardes et un homme-bête, à l’entour de la forteresse : MSR 55 l.123 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "creature": "sous-officier",
+     "nom": "Kratz"
+    },
+    {
+     "count": 6,
+     "creature": "soldat"
+    },
+    {
+     "creature": "ungor"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "portee": 45
+   }
+  }
+ ]
+}

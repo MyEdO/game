@@ -11,7 +11,6 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules';
 import {
   contactSeme,
-  jaugeDeCampagneSemee,
   marchandiseSemee,
   marqueSemee,
   objetSeme,
@@ -163,7 +162,6 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
     case 'accorderUneAmbition': return { op: 'accorderUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
     case 'accomplirUneAmbition': return { op: 'accomplirUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
-    case 'jaugeDeCampagne': return { op: 'jaugeDeCampagne', jauge: { id: jaugeDeCampagneSemee(cat)?.id ?? '' }, delta: 1 };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'effetsDeclenches': return { op: 'effetsDeclenches', effects: [sansReferenceElue(triggeredEffectSchema, valeurNeuveDe(triggeredEffectSchema, cat))] };

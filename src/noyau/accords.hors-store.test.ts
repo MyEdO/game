@@ -13,7 +13,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { cranEntre, relationsDe } from '../engine/factions';
-import { SEMAINES_AVANT_DE_ROMPRE, type AccordConclu, type PartieDAccord } from '../engine/accords';
+import { valeursDesAccords, type AccordConclu, type PartieDAccord } from '../engine/accords';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { auLieu, faits, fermer, garnison, groupeDe, partie, rouverteAuLieu, sousLesFactionsDeTest, tenantEn, tour } from '../bancDeLaGarde.testkit';
 import { heros } from './herosDeRencontre.testkit';
@@ -345,7 +345,7 @@ describe('les factions de l’ordinateur', () => {
     const combien = (suite: string) => mondes.flat().filter((f) => f.suite === suite).length;
     expect([combien('conclu') > mondes.length, combien('trahi') > 0, combien('trahi') * 4 < combien('conclu')]).toEqual([true, true, true]);
     for (const conclus of mondes.map((m) => m.filter((f) => f.suite === 'conclu').map((f) => f.semaine))) {
-      expect(conclus.slice(1).every((n, i) => n - conclus[i] >= SEMAINES_AVANT_DE_ROMPRE), conclus.join(' ')).toBe(true);
+      expect(conclus.slice(1).every((n, i) => n - conclus[i] >= valeursDesAccords(catalogueDuProcessus()).ruptureSemaines), conclus.join(' ')).toBe(true);
     }
   });
 });

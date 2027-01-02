@@ -9,7 +9,7 @@ import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { enPieces, gainDeStatut, priceToMoney, toBrass, type Status } from '../engine/money';
@@ -144,21 +144,22 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
   verser(get, set, bourse, montant, t('bourse.source.rancon'));
 }
 
-/** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */
-const SEMAINES_DE_RANCON = { bronze: 4, argent: 4, or: 12 } as const satisfies Record<Status['tier'], number>;
+/** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Donnée maison. DSLF 086 l.11 */
+const captivite = (cat: Catalogue) => garanti(entreeDe('regles', 'prisonniers-de-guerre', cat)?.captivite, 'prisonniers-de-guerre', 'captivité et rançon');
 
 /** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.116-118 */
-function prixDuStatut({ tier, standing }: Status): number {
+function prixDuStatut({ tier, standing }: Status, cat: Catalogue): number {
   const { de: { n, sides, plus = 0 }, unite } = gainDeStatut(tier, standing);
-  return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * SEMAINES_DE_RANCON[tier]));
+  const { ranconSemaines, ranconDOrSemaines } = captivite(cat);
+  return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * (tier === 'or' ? ranconDOrSemaines : ranconSemaines)));
 }
 
 /** Ce que vaut le captif `c`, en sous : le prix de sa rançon, et sa valeur à l'échange. PUR. */
 export function prixDuCaptif(s: Partial<CatalogueDeLaPartie>, { detenu, lot }: Captif): number {
   const cat = catalogueDu(s);
-  if (detenu) return prixDuStatut(actorStatus(detenu.heros, cat));
+  if (detenu) return prixDuStatut(actorStatus(detenu.heros, cat), cat);
   return troupesDe(lot!.hommes).reduce((n, { id, nombre }) => {
     const carriere = entreeDe('creatures', id, cat)?.carriere;
-    return n + nombre * prixDuStatut(statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat));
+    return n + nombre * prixDuStatut(statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat), cat);
   }, 0);
 }

@@ -31,7 +31,7 @@ const test = (id: string, difficulty: string, ou?: object) => ({ id, label: id, 
 const OU = { ou: [{ skill: { id: 'representation', spec: 'acrobaties' } }] };
 const LIVRE = {
   ...BIBLIOTHEQUE,
-  ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [{ id: 'saut', type: 'regles', label: 'Saut de fixture', desc: '', source: sourceDuCoeur('4e'),
+  ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [{ id: 'saut', type: 'regles', label: 'Saut de fixture', desc: '', source: sourceDuCoeur('4e'), allongeDuSaut: { aLaReussiteCm: 15, parDRCm: 30, auPlusM: 2 },
     tests: [test('avec-elan', 'accessible'), test('sans-elan', 'intermediaire')],
     variants: [{ ...QUAND_5E, tests: [test('avec-elan', 'intermediaire', OU), test('sans-elan', 'intermediaire', OU)],
       sautAuMouvement: { parDR: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5, rattrapage: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } } } }] } as { id: string },

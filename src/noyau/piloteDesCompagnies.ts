@@ -113,7 +113,7 @@ function competencesDuPlan(d: CreatorDraft, r: RecrueACarriere<Livre>, cat: Cata
     return libre ? withCareerSkillSpec(b, libre, v.spec!, cat) : b;
   }, d);
   const rang = (c: ReturnType<typeof careerSkillEntries>[number]) => { const i = visees.findIndex((v) => c.designee && refCouvre(v, c.designee)); return i < 0 ? visees.length : i; };
-  return { ...designe, skillAdvances: repartitionDeCarriere([...careerSkillEntries(designe, cat)].sort((a, b) => rang(a) - rang(b)), procedureDe(designe).competencesDeCarriere) };
+  return { ...designe, skillAdvances: repartitionDeCarriere([...careerSkillEntries(designe, cat)].sort((a, b) => rang(a) - rang(b)), procedureDe(designe, cat).competencesDeCarriere, cat) };
 }
 
 /** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) que les

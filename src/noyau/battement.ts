@@ -6,6 +6,8 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Weapon } from '../engine/types';
 import { elanDe, poserLElan } from '../engine/elan';
 import { nomDe } from '../engine/nom';
 import { entiteDAction } from './combatLog';
+import type { CascadeApplier } from './cascade';
+import { inBattleId } from './monde/combatants';
 import { baseTestModLines } from '../engine/modificateursDAttaque';
 import { weaponSkillId, attackTestOf } from '../engine/modeDeCombat';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, armeDeMainPrincipale } from '../engine/combat';
@@ -162,20 +164,6 @@ export function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant):
   }, cat);
 }
 
-/** Ouvre le Battement de `attacker` parmi les adversaires `candidats` (`battementFoes`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.103 ; AA 86 l.17 */
-export function startBattement(get: Get, set: SetFn, attacker: Combatant, candidats: readonly Combatant[]): void {
-  const [premier] = candidats;
-  if (!premier) return;
-  if (candidats.length > 1) return openChoice(get, set, {
-    title: t('fenetre.battement'), purpose: 'test', id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
-    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction('battement') }, annulable: {},
-  });
-  const step = etapeDeBattement(get, attacker, premier);
-  if (step) ouvrirLEtape(get, set, step, t('fenetre.battement'));
-}
-
 /** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
  *  le Test `contre` de `foe` (`etapeOpposee`). LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
 export function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
@@ -188,20 +176,6 @@ export function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): Bu
     meta: { source: entiteDAction('distraire') },
     annulable: {},
   }, { adversaire: foe, sujet, difficulty: 'intermediaire' });
-}
-
-/** Ouvre le Distraire de `mover` parmi les adversaires `candidats` (`distraireFoes`) : l'étape de son Test contre le seul,
- *  sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.362 ; CRB 021 l.199 */
-export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
-  const [premier] = candidats;
-  if (!premier) return;
-  if (candidats.length > 1) return openChoice(get, set, {
-    title: t('fenetre.distraire'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
-    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction('distraire') }, annulable: {},
-  });
-  const step = etapeDeDistraire(get, mover, premier);
-  if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
@@ -220,18 +194,40 @@ export function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): Bui
   }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne });
 }
 
-/** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
-export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
+/** Chaque manœuvre d'un Test contre un seul adversaire : l'étape du choix de cet adversaire, et celle de son Test. */
+const MANOEUVRES_CONTRE_UN_ADVERSAIRE = {
+  // LDB 10 l.103 ; AA 86 l.17
+  battement: { choix: 'adversaireDuBattement', etape: etapeDeBattement },
+  // LDB 10 l.362 ; CRB 021 l.199
+  distraire: { choix: 'adversaireADistraire', etape: etapeDeDistraire },
+  // LDB 10 l.306
+  desarmer: { choix: 'adversaireADesarmer', etape: etapeDuDesarmer },
+} as const;
+type ManoeuvreContreUnAdversaire = keyof typeof MANOEUVRES_CONTRE_UN_ADVERSAIRE;
+
+/** Ouvre la manœuvre `action` de `mover` parmi les adversaires `candidats` : l'étape de son Test contre le seul, sinon
+ *  celle du choix de l'adversaire, le premier par défaut. */
+export function ouvrirLaManoeuvre(get: Get, set: SetFn, action: ManoeuvreContreUnAdversaire, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
+  const { choix, etape } = MANOEUVRES_CONTRE_UN_ADVERSAIRE[action];
+  const libelle = t(`fenetre.${action}`);
   if (candidats.length > 1) return openChoice(get, set, {
-    title: t('fenetre.desarmer'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+    title: libelle, purpose: 'test', id: idDansLaSequence(get, choix), kind: choix, label: libelle, actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction('desarmer') }, annulable: {},
+    meta: { source: entiteDAction(action) }, annulable: {},
   });
-  const step = etapeDuDesarmer(get, mover, premier);
-  if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
+  const step = etape(get, mover, premier);
+  if (step) ouvrirLEtape(get, set, step, libelle);
 }
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
+
+/** L'applier du choix de l'adversaire de la manœuvre `action` : l'étape de son Test contre lui. */
+export function contreLAdversaireChoisi(action: ManoeuvreContreUnAdversaire): CascadeApplier {
+  return (get, _set, step, mover) => {
+    const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+    const test = mover && foe && MANOEUVRES_CONTRE_UN_ADVERSAIRE[action].etape(get, mover, foe);
+    if (test) return { insert: [test] };
+  };
+}

@@ -26,13 +26,13 @@ export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: 
 }
 
 /** Les mètres d'un point de Mouvement en un tour, à chaque allure de la table. LDB 15 l.18-31 ; CRB 035 l.11-25 */
-export const METRES_PAR_POINT = { marche: 2, course: 4 } as const;
+export const metresParPointDeMouvement = (cat: Catalogue) => garanti(entreeDe('regles', 'mouvement', cat)?.metresParPoint, 'mouvement', 'mètres par point de Mouvement');
 
 /** Distance du Tour de Course en cases : les `metresDuMouvement` du Mouvement du tour (0 : la Course seule) plus la Course
  *  `4·course` mètres (× `runMult`, `runMultiplier`) `+ DR`, en portée stricte à l'échelle `echelle`. LDB 15 l.41 ;
  *  CRB 035 l.37. `dr` 0 = distance NOMINALE, avant le jet. SOURCE UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, echelle: Echelle): number {
-  return casesDansLaPorteeSansPlancher(metresDuMouvement + METRES_PAR_POINT.course * course * runMult + dr, echelle);
+export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, echelle: Echelle, cat: Catalogue): number {
+  return casesDansLaPorteeSansPlancher(metresDuMouvement + metresParPointDeMouvement(cat).course * course * runMult + dr, echelle);
 }
 
 /**
@@ -41,15 +41,14 @@ export function distanceDeCourse(metresDuMouvement: number, course: number, runM
  * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée. `perdusM`
  * mètres ôtés, sans descendre sous la Marche. DPG 34 l.325
  */
-export function chargeReach(movement: number, runMult: number, echelle: Echelle, perdusM = 0): number {
-  const course = METRES_PAR_POINT.course * movement * runMult;
-  return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
+export function chargeReach(movement: number, runMult: number, echelle: Echelle, cat: Catalogue, perdusM = 0): number {
+  const parPoint = metresParPointDeMouvement(cat);
+  const course = parPoint.course * movement * runMult;
+  return casesDansLaPortee(Math.max(Math.min(course, parPoint.marche * movement), course - perdusM), echelle);
 }
 
-/** Centimètres que la réussite du Test ajoute au saut libre à DR 0, puis chaque DR. LDB 15 l.76 */
-const ALLONGE_DU_SAUT_CM = { aDRZero: 15, parDR: 30 };
-/** Mètres au-delà du saut libre qu'un corps tente au plus, sans borne au livre (`maison`). LDB 15 l.76 */
-const ALLONGE_DU_SAUT_TENTE_M = 2;
+/** Ce que la réussite du Test, puis chaque DR, ajoute au saut libre, et ce qu'un corps tente au plus au-delà. LDB 15 l.76 */
+const allongeDuSaut = (cat: Catalogue) => garanti(entreeDe('regles', 'saut', cat)?.allongeDuSaut, 'saut', 'allonge du saut');
 
 const sautAuMouvement = (cat: Catalogue) => entreeDe('regles', 'saut', cat)?.sautAuMouvement;
 
@@ -64,8 +63,8 @@ export function porteesDuSaut(movement: number, echelle: Echelle, cat: Catalogue
   const cases = (metres: number) => casesDansLaPorteeSansPlancher(metres, echelle);
   const mesure = sautAuMouvement(cat);
   if (mesure) return { libre: 0, reussi: cases(movement), max: cases(mesure.plafond * movement) };
-  const libre = movement / 3;
-  return { libre: cases(libre), reussi: cases(libre + ALLONGE_DU_SAUT_CM.aDRZero / 100), max: cases(libre + ALLONGE_DU_SAUT_TENTE_M) };
+  const libre = movement / 3, { aLaReussiteCm, auPlusM } = allongeDuSaut(cat);
+  return { libre: cases(libre), reussi: cases(libre + aLaReussiteCm / 100), max: cases(libre + auPlusM) };
 }
 
 /** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier qui couvre ce qui dépasse la
@@ -74,7 +73,8 @@ export function drDuSaut(movement: number, metres: number, cat: Catalogue): numb
   const mesure = sautAuMouvement(cat);
   if (!mesure) {
     const allonge = Math.round((metres - movement / 3) * 100);
-    return allonge <= ALLONGE_DU_SAUT_CM.aDRZero ? 0 : Math.ceil(allonge / ALLONGE_DU_SAUT_CM.parDR);
+    const { aLaReussiteCm, parDRCm } = allongeDuSaut(cat);
+    return allonge <= aLaReussiteCm ? 0 : Math.ceil(allonge / parDRCm);
   }
   if (metres <= movement) return 0;
   const { every, amount, apresLePremier } = mesure.parDR;

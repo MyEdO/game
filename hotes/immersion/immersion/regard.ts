@@ -50,6 +50,7 @@ export function survoler(im: Immersion, vue: Panorama | null) {
   }
   im.aDessiner = true;
   im.derniere = undefined;
+  im.occultations?.perimer();
 }
 /** La tranche des murs, des cloisons et des cheminées à la hauteur `y`, portes et passages ouverts. */
 function trancher(im: Immersion, y: number) {
@@ -117,6 +118,7 @@ export function poser(im: Immersion, vue: VueDeLOeil, hautM?: number) {
   im.derniere = undefined;
   im.aDessiner = true;
   refaireLesOmbres(im);
+  im.occultations?.perimer();
 }
 type Optique = Pick<VueDeLOeil, 'champDeg' | 'oeilM'>;
 /** Où en est le visiteur, et ce qu'il regarde ; en survol, d'où il s'est envolé. */

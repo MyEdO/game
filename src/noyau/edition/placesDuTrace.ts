@@ -1,6 +1,5 @@
 /** Les places d'un secteur tracé : ce qui se tient au milieu des rues larges, des cours et des prés que rien ne garnit. PUR. MyEdO/game#7949 */
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { GenreDeMaison } from '../../data/schemas/grammaire/bati';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { encombrementDuProp, SOUS_LA_RAMURE_M } from '../../data/schemas/props.types';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
@@ -14,68 +13,7 @@ import type { Emprise, Scene } from '../monde/scene';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
-/** Un décor d'un groupe : sa place (m) depuis le milieu, `u` le long du mur voisin et `v` en s'en éloignant, et son cap (degrés), 0 dos au mur. */
-type Piece = readonly [prop: IdDeDecor, u: number, v: number, cap?: number];
-type Groupe = readonly Piece[];
 
-const PUITS: Groupe = [['puits', 0, 0], ['abreuvoir', 0.2, 2, 4], ['tonneau', -1.7, 0.6]];
-const CHARROI: Groupe = [['charrette-chargee', 0, 0, 6], ['caisse', -0.6, -1.7, 12], ['caisse-a-claire-voie', 0.6, -1.6, -8], ['pile-de-sacs', 0.2, 1.7, 5]];
-/** Ce qui garnit une place, selon le genre de la maison la plus proche. */
-const GROUPES: Readonly<Record<GenreDeMaison, readonly Groupe[]>> = {
-  artisan: [
-    [['charrette', 0, 0, 8], ['tas-de-bois', -0.4, -1.9], ['caisse', 1.2, -1.6, 15]],
-    [['scie-chevalet', 0, 0], ['tas-de-bois', -2, -0.4, 90], ['tronc-couche', 0.3, 1.3, 8]],
-    PUITS,
-    [['table-a-treteaux', -0.5, 0], ['table-a-treteaux', 0.5, 0], ['banc', 0, 0.9, 180], ['banc', 0, -0.9], ['tonneau', 1.8, -0.5]],
-  ],
-  marchand: [
-    CHARROI, [['etal-de-drapier', 0, 0], ['ballots-de-hardes', 2.8, 0.2, 90], ['caisse', -2.6, -0.4, 10]], PUITS,
-    [['haquet-de-barils', 0, 0, 90], ['tonneaux-pile', -0.8, -1.8], ['diable-de-debardeur', 0.9, -1.6, 20]],
-  ],
-  place: [
-    [['fontaine', 0, 0], ['banc-de-pierre', 0, 2.2, 180], ['banc-de-pierre', 0, -2.2], ['banc-de-pierre', 2.2, 0, 270], ['banc-de-pierre', -2.2, 0, 90]],
-    [['etal-de-primeurs', 0, 0], ['caisse-a-claire-voie', 2.6, -0.3, 10], ['tonneau', -2.6, -0.3]], PUITS,
-    [['lampadaire-a-deux-lanternes', 0, 0], ['banc-a-dossier', -0.6, 1.1], ['banc-a-dossier', 0.6, 1.1], ['banc-a-dossier', 0, -1.1, 180]],
-    [['etal-de-potier', 0, 0], ['caisse', 2.7, 0, 12], ['pile-de-sacs', -3, -0.2, 90]],
-  ],
-  quais: [
-    [['fleau-a-ballots', 0, 0], ['cargaison-bachee', -0.4, 1.9, 4], ['pile-de-sacs', 0.2, -1.8]],
-    [['sechoir-a-poisson', 0, 0], ['filet', 0.2, 1.6, 180], ['caisse-a-claire-voie', 2.6, 0.3, 14]], CHARROI,
-    [['cargaison-bachee', 0, 0], ['tonneaux-pile', -0.6, -1.4], ['rouleau-de-cordage', 1.2, -1.3, 30], ['diable-de-debardeur', 1.9, 0.2, -20]],
-  ],
-  villas: [
-    [['fontaine', 0, 0], ['haie-de-buis', 0, 2.2], ['haie-de-buis', 0, -2.2], ['if-taille', 2.3, 2.1], ['if-taille', -2.3, 2.1], ['if-taille', 2.3, -2.1], ['if-taille', -2.3, -2.1]],
-    [['massif-de-fleurs', 0, 0], ['massif-de-fleurs', 0, 0.95], ['banc-de-pierre', 0, -1.6], ['if-taille', 1.9, 0.4], ['if-taille', -1.9, 0.4]],
-    [['statue', 0, 0], ['haie-de-buis', 1.8, 0, 90], ['haie-de-buis', -1.8, 0, 90], ['massif-de-fleurs', 0, 1.6]],
-  ],
-  bastion: [
-    [['quintaine', 0, 0], ['ratelier-de-hallebardes', 0, -2.4], ['banc', 2.4, -1.4, 270]],
-    [['mannequin', -1.5, 0], ['mannequin', 0, 0], ['mannequin', 1.5, 0], ['ratelier-d-arbaletes', 0, 2.6, 180]],
-    [['pile-de-boulets', 0, 0], ['pile-de-boulets', 1.5, 0], ['barils-de-poudre', 0.6, -1.6]],
-    [['brasero', 0, 0], ['banc', 0, 1.4, 180], ['banc', 0, -1.4], ['tonneau', 1.7, 0.2]], CHARROI,
-  ],
-  roc: [
-    [['lampadaire-a-deux-lanternes', 0, 0], ['banc-de-pierre', 0, 1.3], ['banc-de-pierre', 0, -1.3, 180]], PUITS,
-    [['statue', 0, 0], ['banc-de-pierre', 1.9, 0, 90], ['banc-de-pierre', -1.9, 0, 270]], [['fontaine', 0, 0], ['banc-de-pierre', 0, 2.2], ['banc-de-pierre', 0, -2.2, 180]],
-  ],
-  dawi: [
-    [['statue-d-ancetre-nain', 0, 0], ['siege-de-pierre-nain', -1.4, 1.2, 30], ['siege-de-pierre-nain', 1.4, 1.2, -30]],
-    [['table-ronde-naine', 0, 0], ['siege-de-pierre-nain', 0, 1.3, 180], ['siege-de-pierre-nain', 1.3, 0, 270], ['siege-de-pierre-nain', -1.3, 0, 90]],
-    [['haquet-de-barils', 0, 0, 90], ['barils-en-chantier', -0.2, -1.8]],
-  ],
-  taudis: [
-    [['feu-camp', 0, 0], ['tronc-couche', 0, 1.6], ['caisse-eventree', -1.7, 0.2, 20]],
-    [['tas-d-ordures', 0, 0], ['tonneau-creve', 1.7, 0.2, 40], ['baquets-de-ruelle', -0.2, -1.4]],
-    [['linge-tendu', 0, 0], ['baquets-de-ruelle', 0, 1.1, 8], ['caisse-eventree', 1.9, 0.4, 25]],
-  ],
-};
-/** Ce qui garnit un pré, dont l'herbe ne porte ni étal ni charroi. */
-const AU_PRE: readonly Groupe[] = [
-  [['tilleul', 0, 0], ['banc', 0, 1.5], ['banc', 0, -1.5, 180]],
-  [['pommier', 0, 0], ['tas-foin', 1.5, 1.7], ['banc', -1.2, 0.8, 300]],
-  [['tas-foin', 0, 0], ['charrette', 0.4, 1.9, 5]],
-  [['buisson', 0, 0], ['bruyere', 1.7, 0.4], ['rocher', -1.6, 0.6], ['tronc-couche', 0.2, -1.6, 12]],
-];
 /** Ce qu'il faut de vide (m) au milieu d'une place : jusqu'au premier mur, au moins et au plus, et jusqu'au premier décor ; et d'où ce qui se tient déjà fait préférer autre chose. */
 const PLACE = { mur: 5, loin: 16, decor: 6.5, quartier: 60 };
 /** Ce que chaque pièce laisse (m) devant un mur, une montée ou une rive, et autour d'un autre décor. */
@@ -119,7 +57,7 @@ export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille,
   }
   milieux.sort((a, b) => b.vide - a.vide || a.p.y - b.p.y || a.p.x - b.p.x);
 
-  const neufs: DecorPose[] = [], pris: Point[][] = [], poses = ville.decors.filter((d) => !d.z).map((d) => ({ prop: d.decor?.id, p: enReleve(d.pos) }));
+  const groupes = collectionDuCatalogue('groupesDePlace', cat), neufs: DecorPose[] = [], pris: Point[][] = [], poses = ville.decors.filter((d) => !d.z).map((d) => ({ prop: d.decor?.id, p: enReleve(d.pos) }));
   const tient = (q: readonly Point[], corps: readonly Point[]) => {
     const boite = boiteDe(q, A_UN_MUR_M), de = { x: boite.x0, y: boite.y0 }, vers = { x: boite.x1, y: boite.y1 };
     return !murs(de, vers, (m) => seGenent(m.contour, q, A_UN_MUR_M) || seGenent(m.contour, corps, 0)) && !interdits.some((c) => seGenent(c, q, A_UN_MUR_M)) && !decors(de, vers, (c) => seGenent(c, q, A_UN_DECOR_M));
@@ -127,12 +65,12 @@ export function garnirLesPlaces(emprises: readonly Emprise[], ville: SolDeVille,
   for (const { p, maison, face } of milieux) {
     if (pris.some((c) => ecartAu(p, c) < PLACE.decor)) continue;
     const terrain = terrainSous(p), genre = maison.batisseur && 'genre' in maison.batisseur ? maison.batisseur.genre : undefined;
-    const choix = terrain?.eau ? [] : terrain && terrain.id === solNaturel && genre !== 'villas' ? AU_PRE : genre ? GROUPES[genre] : [];
+    const choix = terrain?.eau ? [] : terrain && terrain.id === solNaturel && genre !== 'villas' ? groupes.filter((g) => g.pre) : groupes.filter((g) => genre && g.genres?.includes(genre));
     const dAlentour = poses.filter((d) => Math.hypot(d.p.x - p.x, d.p.y - p.y) < PLACE.quartier);
-    const rangs = new Map(choix.map((g, i) => [g, dAlentour.filter((d) => d.prop === g[0][0]).length + hash32('place', maison.id, i) / 2 ** 33]));
+    const rangs = new Map(choix.map((g, i) => [g, dAlentour.filter((d) => d.prop === g.pieces[0].decor.id).length + hash32('place', maison.id, i) / 2 ** 33]));
     for (const groupe of [...choix].sort((a, b) => rangs.get(a)! - rangs.get(b)!)) {
       const angle = face * Math.PI / 180, nx = Math.sin(angle), nz = -Math.cos(angle);
-      const pieces = groupe.map(([prop, u, v, cap = 0]) => {
+      const pieces = groupe.pieces.map(({ decor: { id: prop }, u, v, cap = 0 }) => {
         const pose: PoseDeMeuble = { x: p.x + nz * u + nx * v, z: p.y - nx * u + nz * v, lacet: (face + cap + 360) % 360, niveau: 0 };
         const donnee = entreeDe('props', prop, cat)!;
         return { prop, pose, corps: contourDuGabarit(encombrementDuProp(donnee), pose), pied: contourDuGabarit(encombrementDuProp(donnee, SOUS_LA_RAMURE_M), pose) };

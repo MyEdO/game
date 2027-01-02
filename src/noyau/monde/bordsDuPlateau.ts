@@ -1,4 +1,6 @@
 /** LES BORDS D'UN PLATEAU DE BATAILLE, où se déploie chaque camp d'une rencontre à compagnies. MyEdO/game#5215 ; MyEdO/game#5210 */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import { CAMPS_ADVERSES, type CampDeLaRencontre } from '../../engine/relations';
 import { chebyshev } from '../../engine/grid';
@@ -6,9 +8,6 @@ import { garanti } from '../../lib/garanti';
 import { premiereCaseEnAnneaux, tientDebout } from './combatGeometry';
 import type { Pt } from './path';
 import { rectJouable, startOf, type EncounterDef, type Scene } from './scene';
-
-/** Profondeur en cases du bord d'un camp. Valeur d'adaptation MyEdO/game#5215 */
-const PROFONDEUR_DU_BORD = 2;
 
 /** Les côtés du plateau `scene` pour la rencontre `enc`, sur `profondeur` cases du rectangle jouable (`rectJouable`) : celui du groupe à
  *  son départ (`EncounterDef.depart`, sinon `startOf`) et celui du premier adverse à son point d'entrée, sur le plus long axe qui les sépare, puis les deux flancs, entre eux. */
@@ -43,7 +42,7 @@ function moitieDe(r: RectDeCases, moitie: 0 | 1): RectDeCases {
 
 /** Le bord de chacun des `nombre` camps de la rencontre `enc` sur le plateau `scene`, dans leur ordre : son côté, ou la moitié qu'il en tient
  *  (`PLACES`) ; `enFace`, le côté opposé entier. MyEdO/game#5210 */
-export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, nombre: number, profondeur = PROFONDEUR_DU_BORD): { bord: RectDeCases; enFace: RectDeCases }[] {
+export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, nombre: number, cat: Catalogue = catalogueDuProcessus(), profondeur = regle('bord-de-camp-cases', cat)): { bord: RectDeCases; enFace: RectDeCases }[] {
   const cotes = cotesDuPlateau(scene, enc, profondeur);
   const places = CAMPS_ADVERSES.slice(0, nombre).map((camp) => PLACES[camp]);
   return places.map(({ cote, oppose, moitie }) => ({
@@ -59,9 +58,9 @@ export function milieuDuPlateau(scene: Scene): RectDeCases {
 
 /** Où se place le camp `camp` d'une rencontre à `nombre` camps `enc`, le camp `encercle` au milieu du plateau : chacun à son bord, l'attaquant
  *  seul à celui que le camp du milieu a laissé aussi. Valeur d'adaptation MyEdO/game#5215 */
-export function placesDuCamp(scene: Scene, enc: EncounterDef, camp: CampDeLaRencontre, nombre: number, encercle: CampDeLaRencontre | undefined, profondeur?: number): RectDeCases[] {
+export function placesDuCamp(scene: Scene, enc: EncounterDef, camp: CampDeLaRencontre, nombre: number, encercle: CampDeLaRencontre | undefined, cat: Catalogue = catalogueDuProcessus(), profondeur?: number): RectDeCases[] {
   if (camp === encercle) return [milieuDuPlateau(scene)];
-  const bords = bordsDuDeploiement(scene, enc, nombre, profondeur), bordDe = (c: CampDeLaRencontre) => bords[CAMPS_ADVERSES.indexOf(c)].bord;
+  const bords = bordsDuDeploiement(scene, enc, nombre, cat, profondeur), bordDe = (c: CampDeLaRencontre) => bords[CAMPS_ADVERSES.indexOf(c)].bord;
   return encercle && nombre === 2 ? [bordDe(camp), bordDe(encercle)] : [bordDe(camp)];
 }
 
@@ -74,23 +73,21 @@ const milieuDe = (r: RectDeCases): Pt => ({ x: r.x + Math.floor(r.w / 2), y: r.y
 /** La case du rectangle `r` la plus proche de `p`. */
 const auPlusPres = (r: RectDeCases, p: Pt): Pt => ({ x: Math.max(r.x, Math.min(r.x + r.w - 1, p.x)), y: Math.max(r.y, Math.min(r.y + r.h - 1, p.y)) });
 
-/** Les cases qu'un camp des flancs laisse entre son départ et ceux des autres. Valeur d'adaptation MyEdO/game#5210 */
-const ECART_DES_DEPARTS = 6;
-
 /** Le départ de chaque camp d'une rencontre à `nombre` camps `enc` sur le plateau `scene`, dans leur ordre : le groupe de `depart` et le
  *  premier adverse de son point d'entrée, face à face, les suivants serrés au plus près du milieu de leur bord (`bordsDuDeploiement`)
- *  où l'on tient debout (`tientDebout`), à l'écart des autres s'il se peut (`ECART_DES_DEPARTS`), face au bord d'en face, et à un siège (`EncounterDef.siege`) du côté de l'assaillant ; le camp `encercle`, serré au milieu du
+ *  où l'on tient debout (`tientDebout`), à l'écart des autres s'il se peut (`ecart-des-camps-cases`), face au bord d'en face, et à un siège (`EncounterDef.siege`) du côté de l'assaillant ; le camp `encercle`, serré au milieu du
  *  plateau, l'attaquant seul pour moitié à chaque bord (`placesDuCamp`). MyEdO/game#5210 ; MyEdO/game#5215 */
-export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, encercle?: CampDeLaRencontre): DepartDeCamp[] {
+export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, cat: Catalogue = catalogueDuProcessus(), encercle?: CampDeLaRencontre): DepartDeCamp[] {
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
   const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set());
   const portee = Math.max(scene.dimensions.w, scene.dimensions.h);
-  const bords = bordsDuDeploiement(scene, enc, nombre);
+  const bords = bordsDuDeploiement(scene, enc, nombre, cat);
+  const ecart = regle('ecart-des-camps-cases', cat);
   const departs: DepartDeCamp[] = [{ depart, cibles: [adverse] }, { depart: adverse, cibles: [depart] }];
   for (const { bord, enFace } of bords.slice(2)) {
     const milieu = milieuDe(bord);
     const pris = departs.slice(2).map((d) => d.depart);
-    const aLEcart = (x: number, y: number) => debout(x, y) && [...bords.slice(0, 2).map((face) => auPlusPres(face.bord, { x, y })), ...pris].every((autre) => chebyshev(autre, { x, y }) >= ECART_DES_DEPARTS);
+    const aLEcart = (x: number, y: number) => debout(x, y) && [...bords.slice(0, 2).map((face) => auPlusPres(face.bord, { x, y })), ...pris].every((autre) => chebyshev(autre, { x, y }) >= ecart);
     departs.push({ depart: premiereCaseEnAnneaux(milieu, 0, portee, aLEcart) ?? premiereCaseEnAnneaux(milieu, 0, portee, debout) ?? milieu, cibles: [milieuDe(enFace)], serre: true });
   }
   if (!encercle) return departs;

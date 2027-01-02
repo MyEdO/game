@@ -20,8 +20,8 @@ const refus = (id: string, place: Parameters<typeof empechementDeBatir>[0], site
 
 describe('les constructions d’un lieu', () => {
   it('une construction coûte son prix, sinon le fret de son premier niveau au prix de l’importation', () => {
-    expect(prixDeLaConstruction(sorte('auberge'))).toBe(155 * 240);
-    expect(prixDeLaConstruction(sorte('fortification')), '80 points de Bois à une couronne').toBe(80 * 240);
+    expect(prixDeLaConstruction(sorte('auberge'), CAT)).toBe(155 * 240);
+    expect(prixDeLaConstruction(sorte('fortification'), CAT), '80 points de Bois à une couronne').toBe(80 * 240);
   });
 
   it('un lieu n’en porte qu’une de chaque sorte, à sa Taille, au bord d’un fleuve, près de ce qu’elle exige', () => {
@@ -46,8 +46,8 @@ describe('les constructions d’un lieu', () => {
 
   it('des penchants préfèrent ce qui les sert, la moins chère à égalité ; ils n’ont rien à faire de ce qui les laisse froids', () => {
     const [taverne, auberge, caserne] = ['taverne', 'auberge', 'caserne'].map(sorte);
-    expect(constructionPreferee([taverne, auberge, caserne], { commerce: 1 })?.id, 'deux au commerce').toBe('auberge');
-    expect(constructionPreferee([sorte('mur-d-enceinte'), caserne, taverne], { defense: 1 })?.id).toBe('caserne');
-    expect(constructionPreferee([taverne, auberge], { defense: 2 })).toBeUndefined();
+    expect(constructionPreferee([taverne, auberge, caserne], { commerce: 1 }, CAT)?.id, 'deux au commerce').toBe('auberge');
+    expect(constructionPreferee([sorte('mur-d-enceinte'), caserne, taverne], { defense: 1 }, CAT)?.id).toBe('caserne');
+    expect(constructionPreferee([taverne, auberge], { defense: 2 }, CAT)).toBeUndefined();
   });
 });

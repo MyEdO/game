@@ -8,7 +8,7 @@ import { isOutOfAction } from '../../engine/poseDesEtats';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
 import { estNavire} from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
-import { METRES_PAR_POINT } from '../../engine/movement';
+import { metresParPointDeMouvement } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
 import { ECHEC_SANS_JET, estJete, isDoubleRoll } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -141,7 +141,7 @@ function denouer(get: Get, set: SetFn, kind: typeof EVASION | typeof MANOEUVRE, 
   }
   if (jet.success) return;
   const { centre } = zone.tourbillon;
-  for (let reste = casesDansLaPortee(METRES_PAR_POINT.marche * w.m, sceneMetresPerTile(scene)); reste > 0;) {
+  for (let reste = casesDansLaPortee(metresParPointDeMouvement(cat).marche * w.m, sceneMetresPerTile(scene)); reste > 0;) {
     const { pos } = garanti(inBattleId(get().battle, hullId), hullId, 'navire entraîné');
     const ecarts = [Math.abs(centre.x - pos!.x), Math.abs(centre.y - pos!.y)].filter(Boolean);
     if (!ecarts.length || auCentre(get, zone, garanti(inBattleId(get().battle, hullId), hullId, 'navire entraîné'))) break;

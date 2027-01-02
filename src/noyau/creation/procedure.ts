@@ -5,19 +5,12 @@
  * seul corps. LDB 04-05 ; CRB 005-016
  */
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
-import type { StatusTier } from '../../engine/money';
+import type { Money } from '../../engine/money';
 import type { Combatant } from '../../engine/types';
-import { BAREME_DE_CARRIERE_LDB, QUOTAS_D_ESPECE_LDB, type BaremeDeCarriere, type QuotasDEspece } from '../../engine/character';
-import {
-  BORNES_DES_POINTS_LDB,
-  XP_CAREER_FIRST,
-  XP_CAREER_TOP3,
-  XP_CHARS_KEPT,
-  XP_CHARS_REASSIGNED,
-  XP_SPECIES_ACCEPTED,
-  XP_STAR_ROLLED,
-  type BornesDesPoints,
-} from '../../engine/creation';
+import { valeursDeLaCreation, type BaremeDeCarriere, type QuotasDEspece } from '../../engine/character';
+import type { BornesDesPoints } from '../../engine/creation';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 
 /** Méthode des Caractéristiques que le joueur choisit. LDB 06 l.21-25 ; CRB 014 l.5-17 */
 export type CharMode = 'tire' | 'reassigne' | 'repartition';
@@ -33,8 +26,8 @@ export interface ProcedureDeCreation {
   progression?: Combatant['progression'];
   /** Gain du premier tirage d'espèce gardé. */
   especeAcceptee: Gain;
-  /** Gain du premier jet de carrière gardé, puis d'une carrière choisie parmi les trois premiers jets. */
-  carriere: { premier: Gain; troisJets: Gain };
+  /** Les gains du premier jet et des suivants, et les `jets` qui en rapportent, le premier compris. */
+  carriere: { premier: Gain; troisJets: Gain; jets: number };
   caracteristiques: {
     /** Gain de chaque méthode tenue. */
     methodes: Readonly<Record<MethodeTenue, Gain>>;
@@ -44,7 +37,8 @@ export interface ProcedureDeCreation {
     repartitionVers: 'augmentations' | 'base';
     /** La répartition doit-elle atteindre son quota, ou au plus ? */
     quotaExact: boolean;
-    /** Bornes des 100 Points. */
+    /** Les Points à répartir, et leurs bornes par Caractéristique. */
+    totalDesPoints: number;
     points: BornesDesPoints;
   };
   /** Gain du signe astral tiré et gardé ; `null` : l'étape du signe n'existe pas (elle existe sous sa règle
@@ -62,54 +56,59 @@ export interface ProcedureDeCreation {
   ohFickleFate: { destin: number; methodes: readonly MethodeTenue[] };
   /** L'âge et l'apparence : tirés aux tables de la race, ou choisis par le joueur. */
   physique: 'tire' | 'choisi';
-  /** Pièces fixes de la richesse de départ, par Échelon. */
-  richesse: Readonly<Record<StatusTier, number>>;
+  /** Pièces fixes de la richesse de départ, dans la monnaie de chaque Échelon. */
+  richesse: Readonly<Money>;
 }
 
-/** Augmentations gratuites sur les Caractéristiques de carrière. LDB 06 l.143 */
-export const CAREER_CHAR_ADVANCES = 5;
+const bornes = ({ min, max }: BornesDesPoints): BornesDesPoints => ({ min, max });
 
-export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, ProcedureDeCreation>> = {
-  '4e': {
-    especeAcceptee: { px: XP_SPECIES_ACCEPTED }, // LDB 04 l.91
-    carriere: { premier: { px: XP_CAREER_FIRST }, troisJets: { px: XP_CAREER_TOP3 } }, // LDB 05 l.210-211
-    caracteristiques: {
-      methodes: { tire: { px: XP_CHARS_KEPT }, reassigne: { px: XP_CHARS_REASSIGNED }, autre: {} }, // LDB 06 l.21-25
-      augmentationsDeCarriere: CAREER_CHAR_ADVANCES,
-      repartitionVers: 'augmentations', // LDB 06 l.147
-      quotaExact: true,
-      points: BORNES_DES_POINTS_LDB,
+/** Les procédures de chaque édition, aux valeurs de la fiche `creer-un-personnage` (`valeursDeLaCreation`). */
+export const proceduresDeCreation = memoParIdentite((cat: Catalogue): Readonly<Record<CleDeProgression, ProcedureDeCreation>> => {
+  const { '4e': quatre, '5e': cinq } = valeursDeLaCreation(cat);
+  return {
+    '4e': {
+      especeAcceptee: quatre.especeTiree, // LDB 04 l.91
+      carriere: { premier: quatre.premiereCarriere, troisJets: quatre.troisCarrieres, jets: quatre.jetsDeCarriere }, // LDB 05 l.210-211
+      caracteristiques: {
+        methodes: { tire: quatre.jetsGardes, reassigne: quatre.jetsReassignes, autre: {} }, // LDB 06 l.21-25
+        augmentationsDeCarriere: quatre.augmentationsDeCarriere, // LDB 06 l.143
+        repartitionVers: 'augmentations', // LDB 06 l.147
+        quotaExact: true,
+        totalDesPoints: quatre.points.total,
+        points: bornes(quatre.points), // LDB 06 l.25
+      },
+      signeAstral: quatre.signeAstral ?? null, // ADE II 18 l.3, l.9
+      talentEnDoublon: 'relanceOfferte', // LDB 06 l.168
+      competencesDEspece: quatre.competencesDEspece, // LDB 06 l.168
+      competencesDeCarriere: { ...quatre.competencesDeCarriere, plafondAvecLEspece: false }, // LDB 06 l.219
+      reservesDeLEspece: true, // LDB 06 l.110
+      ohFickleFate: { destin: quatre.destinDesPremiersTirages, methodes: ['tire'] },
+      physique: 'tire', // LDB 06 l.385-452
+      richesse: quatre.bourse, // LDB 06 l.262
     },
-    signeAstral: { px: XP_STAR_ROLLED }, // ADE II 18 l.3, l.9
-    talentEnDoublon: 'relanceOfferte', // LDB 06 l.168
-    competencesDEspece: QUOTAS_D_ESPECE_LDB,
-    competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 06 l.219
-    reservesDeLEspece: true, // LDB 06 l.110
-    ohFickleFate: { destin: 0, methodes: [] },
-    physique: 'tire', // LDB 06 l.385-452
-    richesse: { bronze: 0, argent: 0, or: 0 }, // LDB 06 l.262
-  },
-  '5e': {
-    progression: '5e',
-    especeAcceptee: { fortune: 1 }, // CRB 006 l.7
-    carriere: { premier: { dotations: 2 }, troisJets: { dotations: 1 } }, // CRB 013 l.11-13
-    caracteristiques: {
-      methodes: { tire: { bonusDeCarriere: 6 }, reassigne: { bonusDeCarriere: 3 }, autre: {} }, // CRB 014 l.11, l.15, l.17
-      augmentationsDeCarriere: 0,
-      repartitionVers: 'base', // CRB 014 l.11, l.21
-      quotaExact: false, // CRB 014 l.11
-      points: { min: 4, max: 16 }, // CRB 014 l.17
+    '5e': {
+      progression: '5e',
+      especeAcceptee: cinq.especeTiree, // CRB 006 l.7
+      carriere: { premier: cinq.premiereCarriere, troisJets: cinq.troisCarrieres, jets: cinq.jetsDeCarriere }, // CRB 013 l.11-13
+      caracteristiques: {
+        methodes: { tire: cinq.jetsGardes, reassigne: cinq.jetsReassignes, autre: {} }, // CRB 014 l.11, l.15, l.17
+        augmentationsDeCarriere: cinq.augmentationsDeCarriere,
+        repartitionVers: 'base', // CRB 014 l.11, l.21
+        quotaExact: false, // CRB 014 l.11
+        totalDesPoints: cinq.points.total,
+        points: bornes(cinq.points), // CRB 014 l.17
+      },
+      signeAstral: cinq.signeAstral ?? null, // CRB 005 l.11-18
+      talentEnDoublon: 'relanceImposee', // CRB 006 l.29
+      competencesDEspece: cinq.competencesDEspece, // CRB 008 l.59
+      competencesDeCarriere: { ...cinq.competencesDeCarriere, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
+      reservesDeLEspece: true, // CRB 006 l.27
+      ohFickleFate: { destin: cinq.destinDesPremiersTirages, methodes: ['tire'] }, // CRB 016 l.69 ; CRB 014 l.5
+      physique: 'choisi', // CRB 006 l.21
+      richesse: cinq.bourse, // CRB 016 l.15-21
     },
-    signeAstral: null, // CRB 005 l.11-18
-    talentEnDoublon: 'relanceImposee', // CRB 006 l.29
-    competencesDEspece: { plus5: 5, plus3: 0 }, // CRB 008 l.59
-    competencesDeCarriere: { quota: 40, plafond: 15, pas: 5, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
-    reservesDeLEspece: true, // CRB 006 l.27
-    ohFickleFate: { destin: 1, methodes: ['tire'] }, // CRB 016 l.69 ; CRB 014 l.5
-    physique: 'choisi', // CRB 006 l.21
-    richesse: { bronze: 20, argent: 10, or: 2 }, // CRB 016 l.15-21
-  },
-};
+  };
+});
 
 /** La procédure `p` d'un PNJ : chaque gain sans ses PX ; sans importance, sans Fortune ni Destin gagnés, ni réserves de
  *  l'espèce. LDB 17 l.9 ; CRB 025 l.19 */
@@ -119,7 +118,7 @@ function procedureDuPnj(p: ProcedureDeCreation, important: boolean): ProcedureDe
   return {
     ...p,
     especeAcceptee: gain(p.especeAcceptee),
-    carriere: { premier: gain(p.carriere.premier), troisJets: gain(p.carriere.troisJets) },
+    carriere: { premier: gain(p.carriere.premier), troisJets: gain(p.carriere.troisJets), jets: p.carriere.jets },
     caracteristiques: { ...p.caracteristiques, methodes: { tire: gain(tire), reassigne: gain(reassigne), autre: gain(autre) } },
     signeAstral: p.signeAstral && gain(p.signeAstral),
     ...(important ? {} : { reservesDeLEspece: false, ohFickleFate: { ...p.ohFickleFate, destin: 0 } }),
@@ -128,7 +127,7 @@ function procedureDuPnj(p: ProcedureDeCreation, important: boolean): ProcedureDe
 
 /** La procédure du brouillon `d` : celle de son édition, pour un PNJ (`CreatorDraft.pnj`) celle que `procedureDuPnj` en
  *  tire. */
-export const procedureDe = (d: { procedure: CleDeProgression; pnj?: { important?: boolean } }): ProcedureDeCreation => {
-  const p = PROCEDURES_DE_CREATION[d.procedure];
+export const procedureDe = (d: { procedure: CleDeProgression; pnj?: { important?: boolean } }, cat: Catalogue): ProcedureDeCreation => {
+  const p = proceduresDeCreation(cat)[d.procedure];
   return d.pnj ? procedureDuPnj(p, !!d.pnj.important) : p;
 };

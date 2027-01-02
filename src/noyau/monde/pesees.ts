@@ -51,7 +51,7 @@ import { sourceSuspended } from '../../engine/suspension';
 import { vuesDesAlliesAuContact } from '../triggeredEffects';
 import { manqueDe, POIDS_DE_LINCANTATION, POIDS_DU_MOUVEMENT, testDePsy, testsDuCombat, tireAuRound, VALEUR_DUN_TEST } from './mesureDesOps';
 import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
-import { METRES_PAR_POINT } from '../../engine/movement';
+import { metresParPointDeMouvement } from '../../engine/movement';
 import { sourcesDesGratuitesDArme } from '../refusDuTour';
 import { AVG_DR, finite, uneFoisParFiche } from './chanceDeToucher';
 import { aisance, chanceDuTest, drsMedians, MED_DR, testAttendu, type DrsDesOps } from './chanceDuTest';
@@ -87,9 +87,8 @@ export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessu
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
  *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `formeChoisie` : la forme retenue (`formesAuChoix`) ; `arrivee` : ce que
- *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet` ; `lieu` : le monde et le lieu
- *  des acteurs, que lisent ses Conditions. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string; lieu?: Lieu;
+ *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet` ; `lieu` : le monde et le lieu des acteurs, que lisent ses Conditions ; `genre` : ce qui joue les effets, d'où l'option retenue d'un choix (`optionDeLAutomate`). */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string; lieu?: Lieu; genre?: EffectSource['kind'];
   /** Les combattants de la bataille, d'où une manœuvre tire ceux qu'elle fait frapper et ses adversaires Engagés. #7491 */
   combatants?: readonly Combatant[];
   /** La scène du combat, où se mesurent les adversaires qu'une manœuvre désigne. HEPG 30 */
@@ -329,7 +328,7 @@ function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue
 export function mouvementParRound(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
   if (estNavire(c, cat)) return POIDS_DU_MOUVEMENT * mouvementDeLaCoque(c, lieu, cat);
   const marche = finite(effectiveMovement(c, cat), 0);
-  const vol = (mouvementDeVol(c, cat) ?? 0) / METRES_PAR_POINT.marche;
+  const vol = (mouvementDeVol(c, cat) ?? 0) / metresParPointDeMouvement(cat).marche;
   return POIDS_DU_MOUVEMENT * Math.max(marche, Math.min(vol, 2 * marche));
 }
 
@@ -337,7 +336,7 @@ export type CorpsPose = Combatant & { pos: Pt };
 
 /** Les cases que `c` parcourt en un Round de marche, ou de vol. */
 export const casesParRound = (c: Combatant, scene: Scene, cat: Catalogue): number =>
-  porteeEnCases(mouvementDeVol(c, cat) ?? effectiveMovement(c, cat) * METRES_PAR_POINT.marche, echelleDe(scene));
+  porteeEnCases(mouvementDeVol(c, cat) ?? effectiveMovement(c, cat) * metresParPointDeMouvement(cat).marche, echelleDe(scene));
 
 /** Les Rounds de marche, ou de vol, qui séparent `c` d'un contact d'`adverse` sur `scene`, `Infinity` sans route. */
 export function approcheDe(c: Combatant, adverse: Combatant, scene: Scene, combatants: readonly Combatant[], cat: Catalogue): number {

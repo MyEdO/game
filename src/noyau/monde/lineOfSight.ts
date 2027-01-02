@@ -80,8 +80,6 @@ export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = cata
   return [oeil, (oeil + pieds) / 2, pieds];
 }
 
-/** Couvert d'un terrain partiel. */
-const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
 /** LDB 14 l.72/81/86. */
 function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undefined {
   const prop = entreeDe('props', ref, cat);
@@ -364,8 +362,8 @@ export function lineOfSightCover(
   let cover: CoverClass = aCouvert((sansStructure ? horsStructure : couvertes) * LARGEURS_VISEES.length, cat) ? 'totale' : 'none';
   for (const t of tilesBetween(from, to)) {
     if (masseHorsGrille(scene, t.x, t.y, cat)) return { blocked: chebyshev(t, to) > 1, cover: 'totale' };
-    const terr = tileAt(scene, t.x, t.y, 0, cat);
-    if (TERRAIN_COVER[terr]) cover = worst(cover, TERRAIN_COVER[terr]);
+    const duTerrain = entreeDe('terrains', tileAt(scene, t.x, t.y, 0, cat), cat)?.cover;
+    if (duTerrain) cover = worst(cover, duTerrain);
     for (const decor of decorsEnCase(scene, t.x, t.y, cat)) {
       if (![from.z ?? 0, to.z ?? 0].includes(decor.z ?? 0)) continue;
       const dcov = decorCover(decor.decor?.id, cat);

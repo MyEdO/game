@@ -6,7 +6,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { evDuGeste, evLines, prolonger } from '../combatLog';
-import type { CombatEvent } from '../combatLog';
+import type { CombatEvent, CombatEventKind } from '../combatLog';
 import type { TEMPO } from '../monde/tempo';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { setContact, clearContact } from '../../engine/engagement';
@@ -363,4 +363,10 @@ export function markActed(get: Get, set: SetFn): BattleState {
   const scelle = garanti(get().battle, 'battle', 'markActed');
   gacherLaVisee(scelle, activeCombatant(scelle), 'action', get().catalogue);
   return { ...scelle, acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
+}
+
+/** L'actif `actif` a joué l'Action d'id `action` : la pose (`markActed`), ferme l'action choisie et la dit au journal du combat. */
+export function marquerLActionJouee(get: Get, set: SetFn, actif: Combatant, kind: CombatEventKind, action: ActionId): void {
+  const battle = markActed(get, set);
+  set({ battle: { ...battle, action: null, log: prolonger(get(), battle.log, [evDuGeste(kind, { id: actif.id, nom: nomDe(actif) }, { verbe: 'joue', entite: { kind: 'action', id: action } })]) } });
 }

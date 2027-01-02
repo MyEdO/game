@@ -178,6 +178,9 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 75 l.40 ; MSRC 07 l.17-38 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  // MyEdO/game#8127
+  metierDeMaison: { espace: 'metiers-de-maison.json', catalogue: 'métiers de maison' },
+  trainDeVie: { espace: 'trains-de-vie.json', catalogue: 'trains de vie' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491

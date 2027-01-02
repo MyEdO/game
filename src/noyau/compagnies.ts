@@ -76,6 +76,26 @@ export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): C
 export const couchageDeLaRecrue = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, h: Combatant, cat: Catalogue): TrappingRef[] =>
   (compagnieParId(s, id)?.pilotage !== undefined && entreeDe('regles', 'camper', cat)?.camp?.materielCompense && sansMaterielDeCamp([h]).length ? [{ id: 'sac-de-couchage' }] : []);
 
+/** Ce qui retient tout geste au tour de campagne : un combat, ou une rencontre révélée ; `null` : rien. PUR. */
+export const refusDuTourRetenu = (s: Pick<Jeu, 'battle' | 'tourDeCampagne'>): RaisonDuRefus | null =>
+  (s.battle ? { motif: 'tourApresLeCombat' } : s.tourDeCampagne?.rencontres.length ? { motif: 'tourRevele' } : null);
+
+/** La compagnie `id`, libre d'un geste hors de son ordre de tour, ou ce qui le lui refuse : un combat, une rencontre révélée, ou elle est inconnue. PUR. */
+export function compagnieQuiAgit(s: Pick<Jeu, 'battle' | 'tourDeCampagne' | 'compagnies'>, id: IdDeCompagnie): { c: Compagnie; refus?: undefined } | { refus: RaisonDuRefus } {
+  const retenu = refusDuTourRetenu(s);
+  if (retenu) return { refus: retenu };
+  const c = compagnieParId(s, id);
+  return c ? { c } : { refus: { motif: 'compagnieHorsDeLaPartie' } };
+}
+
+/** La compagnie `id`, libre d'un geste (`compagnieQuiAgit`) au lieu de la carte où elle se tient, ou ce qui le lui refuse. PUR. */
+export function compagnieAuLieu(s: Pick<Jeu, 'battle' | 'tourDeCampagne' | 'compagnies' | 'worldMap'>, id: IdDeCompagnie): { c: Compagnie; lieu: IdDeLieu; carte: NonNullable<Jeu['worldMap']>; refus?: undefined } | { refus: RaisonDuRefus } {
+  const agit = compagnieQuiAgit(s, id);
+  if (agit.refus) return agit;
+  const { c } = agit;
+  return c.position && s.worldMap ? { c, lieu: c.position.lieu, carte: s.worldMap } : { refus: { motif: 'compagnieHorsCarte', compagnie: dataLabel(c.label) } };
+}
+
 /** La compagnie `c` est-elle celle d'un joueur : ni pilotée, ni la garde d'un lieu. PUR. */
 export const estDUnJoueur = (c: Pick<Compagnie, 'pilotage' | 'garde'>): boolean => !c.pilotage && !c.garde;
 
@@ -153,9 +173,9 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
   return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
 }
 
-/** Ce que les vivants de `voyageurs` ajoutent à chaque dé de météo de leur route (op passive `decalageDeMeteo`). HEPG 46 l.73 */
+/** Ce que les vivants de `voyageurs` ajoutent à chaque dé de météo de leur route (op passive `decalageDuDe`). HEPG 46 l.73 */
 export const decalageDeMeteoDesVoyageurs = (s: EtatDesCompagnies, voyageurs: VoyageursDuTrajet): number =>
-  effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead).flatMap(passifsPosesSur).reduce((n, o) => (o.op === 'decalageDeMeteo' ? n + o.mod : n), 0);
+  effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead).flatMap(passifsPosesSur).reduce((n, o) => (o.op === 'decalageDuDe' && o.table === 'meteo' ? n + o.mod : n), 0);
 
 type EtatDuDepart = EtatDesCompagnies & { readonly catalogue?: Catalogue; readonly reglageDuTour?: Jeu['reglageDuTour'] };
 
@@ -187,12 +207,12 @@ export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie,
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
 
-/** Les ops passives `nom` que tiennent les membres debout de la compagnie `id` (`membresDebout`), une même source comptée une fois quel que soit le nombre
- *  de ses porteurs. PUR. Salzenmund 65 l.44 ; MyEdO/game#5215 */
+/** Les ops passives `nom` que tiennent les membres debout de la compagnie `id` (`membresDebout`), une même source comptée une fois par table qu'elle vise, quel que
+ *  soit le nombre de ses porteurs. PUR. Salzenmund 65 l.44 ; MyEdO/game#5215 */
 export function passifsDeLaBande<N extends OpPassive['op']>(s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie, nom: N): Extract<OpPassive, { op: N }>[] {
   const parSource = new Map<string, Extract<OpPassive, { op: N }>>();
   for (const { op, src, label } of membresDebout(s, id).flatMap((h) => passifsAvecLesTraits(h, catalogueDu(s))))
-    if (op.op === nom) parSource.set(src ? `${src.category}/${src.id}` : `${label}`, op as Extract<OpPassive, { op: N }>);
+    if (op.op === nom) parSource.set(`${src ? `${src.category}/${src.id}` : label}/${op.op === 'decalageDuDe' ? op.table : ''}`, op as Extract<OpPassive, { op: N }>);
   return [...parSource.values()];
 }
 

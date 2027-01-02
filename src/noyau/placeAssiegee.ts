@@ -4,11 +4,11 @@
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine } from '../engine/clock';
-import { nombreDHommes, troupesDe } from '../engine/effectifs';
+import { nombreDHommes, troupesDe, valeursDeLEscarmouche } from '../engine/effectifs';
 import { ligneDeValeur } from '../engine/reglesChiffrees';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { tailleCourante } from '../engine/size';
-import { JOURS_DE_RESERVE, passeLesMurs, resistanceDe, rationsDe, tailleDeLaPorte, tiendraJusquALaFaim } from '../engine/siegeDUnePlace';
+import { passeLesMurs, resistanceDe, rationsDe, tailleDeLaPorte, tiendraJusquALaFaim, valeursDuSiege } from '../engine/siegeDUnePlace';
 import { currentSeason } from '../engine/saisons';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { EffectSource, ModLine } from '../engine/types';
@@ -38,10 +38,6 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 /** La règle du siège, enjeu de ses Tests et source de ses lignes. */
 export const REGLE_DU_SIEGE = { kind: 'regle', id: 'affamer-une-place' } as const satisfies EffectSource;
 
-/** Ce que vaut un défenseur derrière son enceinte (`enceinteDuLieu`), en assaillants que ses murs arrêtent. Valeur maison du
- *  tour. MyEdO/game#7566 ; MyEdO/game#7632 */
-const ASSAILLANTS_PAR_DEFENSEUR = 2;
-
 /** Les machines de siège des compagnies `ids` (`machinesDe`). PUR. */
 export const machinesDesCompagnies = (s: Jeu, ids: readonly IdDeCompagnie[]) => machinesDe(s.possessions, ids.flatMap((id) => effectifDeLaCompagnie(s, id)));
 
@@ -66,11 +62,12 @@ const hommesQuiPassentLesMurs = (s: EnJeu, ids: readonly IdDeCompagnie[], lieu: 
 };
 
 /** Ce que vaut un défenseur du lieu `lieu` derrière son enceinte contre les compagnies `ids`, en assaillants : un, si elles ont de quoi la forcer (`forceLEnceinteDe`) ; sinon plus d'un, à
- *  mesure de la part d'entre eux que ses murs arrêtent, jusqu'à `ASSAILLANTS_PAR_DEFENSEUR`. PUR. MyEdO/game#6075 */
+ *  mesure de la part d'entre eux que ses murs arrêtent, jusqu'à `poidsDUnDefenseur`. PUR. MyEdO/game#6075 ; MyEdO/game#7566 */
 export function poidsDerriereLesMurs(s: EnJeu, ids: readonly IdDeCompagnie[], lieu: IdDeLieu): number {
   const debout = ids.reduce((n, id) => n + hommesDebout(s, id), 0);
   if (forceLEnceinteDe(s, ids, debout)) return 1;
-  return debout ? ASSAILLANTS_PAR_DEFENSEUR - ((ASSAILLANTS_PAR_DEFENSEUR - 1) * hommesQuiPassentLesMurs(s, ids, lieu)) / debout : ASSAILLANTS_PAR_DEFENSEUR;
+  const { poidsDUnDefenseur } = valeursDeLEscarmouche(catalogueDu(s));
+  return debout ? poidsDUnDefenseur - ((poidsDUnDefenseur - 1) * hommesQuiPassentLesMurs(s, ids, lieu)) / debout : poidsDUnDefenseur;
 }
 
 /** Les hommes debout des compagnies `cs`. PUR. */
@@ -142,7 +139,7 @@ export const rapportAuxMurs = (s: EnJeu, camp: readonly Compagnie[], defenseurs:
 export const hommesANourrir = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): number => nombreDHommes(hommesDuLieuEntier(s, lieu)) - nombreDeRefugies(s, lieu);
 
 /** Les jours de vivres que garde le lieu clos `lieu` : ceux de toute place, et ceux de ses constructions (`effetsDesConstructions`). PUR. EERC 103 l.29 */
-export const reserveDuLieu = (s: EnJeu, lieu: IdDeLieu): number => JOURS_DE_RESERVE + effetsDesConstructions(s, placeById(s.worldMap!, lieu)!, 'vivres');
+export const reserveDuLieu = (s: EnJeu, lieu: IdDeLieu): number => valeursDuSiege(catalogueDu(s)).reserveJours + effetsDesConstructions(s, placeById(s.worldMap!, lieu)!, 'vivres');
 
 /** Les bouches du lieu `lieu` que défendent les compagnies `defenseurs` : ses hommes, ses réfugiés, elles et ses captifs. PUR. */
 export const bouchesDuLieu = (s: EnJeu, lieu: IdDeLieu, defenseurs: readonly Compagnie[]): number =>
@@ -156,7 +153,7 @@ export function resistanceDeLaPlace(s: EnJeu, p: PlaceAssiegee, camp: readonly C
     hommes: hommesANourrir(s, p.lieu), bouches: bouchesDuLieu(s, p.lieu, p.defenseurs), reserve: reserveDuLieu(s, p.lieu),
     secours: secours.length > 0 && defenseurs + hommesDuCamp(s, secours) >= hommesDuCamp(s, camp),
     intenable: rapportAuxMurs(s, camp, defenseurs, p.lieu) >= 1,
-  });
+  }, catalogueDu(s));
 }
 
 /** La compagnie d'un joueur qui commande la garnison du lieu `lieu` où elle se tient : elle le tient, ou un de ses héros en est le chef ; `undefined` : la garnison
@@ -173,8 +170,8 @@ export function pourraitAffamer(s: EnJeu, c: Compagnie, lieu: IdDeLieu, garde: n
   const allies = placeAssiegee(s, lieu)?.camps.find((camp) => !camp.some((d) => battent(c, d, { lieu }))) ?? [];
   const jours = Math.floor(rationsDe(undefined, garde, reserveDuLieu(s, lieu)) / Math.max(garde, defenseurs));
   return tiendraJusquALaFaim({
-    assiegeants: hommesDuCamp(s, [...allies.filter((d) => d.id !== c.id), c]), defenseurs, jours, hiver: currentSeason(s.gameTime, cat) === 'hiver', parSemaine: joursParSemaine(cat),
-  });
+    assiegeants: hommesDuCamp(s, [...allies.filter((d) => d.id !== c.id), c]), defenseurs, jours, faimJours: valeursDuSiege(cat).faimJours, hiver: currentSeason(s.gameTime, cat) === 'hiver', parSemaine: joursParSemaine(cat),
+  }, cat);
 }
 
 /** Ce que l'IA fait devant la place où campe la compagnie `c` : elle assaille si son camp vaut la garde derrière son enceinte

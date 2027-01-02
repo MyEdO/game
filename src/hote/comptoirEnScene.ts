@@ -254,16 +254,16 @@ const voirToutLEtal = ({ tout }: RegardAuComptoir, onglet: string | null): Geste
 });
 
 /** Ce que le Marchandage de la visite a changé au prix dans le sens `sens`, `null` avant lui. */
-function prixConvenu(m: Marchand, sens: SensDuPrix): string | null {
+function prixConvenu(m: Marchand, sens: SensDuPrix, cat: Catalogue): string | null {
   const issue = sens === 'achat' ? m.bargainBuy : m.bargainSell;
   if (!issue) return null;
-  const n = Math.round(Math.abs(variationDuMarchandage(issue, sens)));
+  const n = Math.round(Math.abs(variationDuMarchandage(issue, sens, cat)));
   return n ? t(`ecran.comptoir.convenu.${sens}`, { n }) : t('ecran.comptoir.convenu.rien');
 }
 
 /** Marchander, ou lever le marché conclu ; `poser` met d'abord en jeu l'objet que le joueur regarde quand rien n'y est encore, `ferme` dit pourquoi il ne le peut pas. */
 function marchander(s: Partie, m: Marchand, sens: SensDuPrix, poser: Appel[], ferme: string | null, cat: Catalogue): GesteAuComptoir {
-  const convenu = prixConvenu(m, sens);
+  const convenu = prixConvenu(m, sens, cat);
   if (convenu) return { touche: 'M', nom: t('ecran.comptoir.refuserLePrix'), precision: t('ecran.comptoir.leFache'), jeu: choix('refuser', sens), refus: null };
   const qui = marchandeurAuComptoir(s, m, sens, cat);
   const refus = refusDe(s, 'marchander', sens, cat) ?? ferme;
@@ -338,7 +338,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const veulent = recommande && choisi ? quiVeut(choisi) : [], offre = veulent.length > 0 && !plein;
   const servi = premierServi(essais, cat);
   const pour = (e: EssaiDeLArticle): Appel[] => [choix('destinataire', e.id), choix('ajouterAuPanier', choisi!.id)];
-  const devis = vue.panier, conclu = [prixConvenu(m, 'achat') ?? []].flat();
+  const devis = vue.panier, conclu = [prixConvenu(m, 'achat', cat) ?? []].flat();
   const commandants = m.cart.flatMap((c) => (c.commande ? (c.pour ?? []) : []));
   const semaineDe = (ids: readonly string[]) => ids.flatMap((id) => { const h = membreParId(s, id); return h ? [t('ecran.comptoir.passeSaSemaine', { nom: nomDuMembre(s, h) })] : []; });
   const de = choisi ? `${choisi.id}/${choisi.stock}` : '', auPlus = choisi?.surCommande ? 1 : choisi?.stock ?? 0;
@@ -498,7 +498,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
         precision: t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) }),
         jeu: { suite: libres.flatMap((b) => b.p.uids.map((uid) => choix('ajouterALaVente', uid))) } },
     ],
-    annonce: apres && [prixConvenu(m, 'vente') ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),
+    annonce: apres && [prixConvenu(m, 'vente', cat) ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),
     suite: plein ? { touche: 'Entrée', nom: t('ecran.comptoir.vendreLeLot'), precision: null, prix: vue.vente.total, jeu: choix('vendre', true), refus: humanizeRefus(vue.vente.vendre.refus, cat) }
       : choisi ? { touche: 'Entrée', nom: t('ecran.comptoir.vendre'), precision: null, prix: total, jeu: { suite: [choix('ajouterALaVente', choisi.p.uid), choix('vendre', true)] }, refus: humanizeRefus(choisi.p.refus, cat) } : null,
   };

@@ -787,6 +787,24 @@
         },
         {
           "fichiers": [
+            "groupes-de-place.json"
+          ],
+          "desc": "Les décors qui garnissent ensemble une place de ville, dans l'ordre où deux groupes aussi rares se départagent : les `genres` de maison devant lesquels ils se tiennent ou le `pre`, et leurs `pieces` (`decor`, `u` le long du mur et `v` vers le large en mètres, `cap`) ; lu par `garnirLesPlaces` (`src/noyau/edition/placesDuTrace.ts`, MyEdO/game#7949)."
+        },
+        {
+          "fichiers": [
+            "metiers-de-maison.json"
+          ],
+          "desc": "Les métiers des maisons ordinaires d'une ville, dans l'ordre où leur nom s'y lit : le motif qui le dit (`dits`, sans casse), l'`enseigne`, ce qu'ils tiennent `devant` leur porte, l'atelier (`dedans`) ou le `train` de vie qui les meuble, le `dallage` ; l'entrée sans motif vaut pour les autres ; désignés par `ref('metierDeMaison')` depuis les emprises (`metier`)"
+        },
+        {
+          "fichiers": [
+            "trains-de-vie.json"
+          ],
+          "desc": "Ce qui meuble une maison que personne n'a décrite : la `part` du sol meublée, les `genres` de maison qui le suivent et ce qu'un logis y tient `devant` sa porte, la `decoupe` de ses niveaux en pièces, et ses `besoins` par pièce (`choix`, `auSol`, `autour`, `une`) ; désigné par `ref('trainDeVie')` depuis `metiers-de-maison.json › train`"
+        },
+        {
+          "fichiers": [
             "ambiance.json",
             "lightLevels.json",
             "lightTones.json"

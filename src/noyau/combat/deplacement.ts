@@ -625,7 +625,7 @@ export function budgetDeCourse(battle: BattleState, active: Combatant, echelle: 
 export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Combatant | null, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = mountOf(battle, active) ?? active;
   const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
-  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps, cat), echelle, perdus);
+  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps, cat), echelle, cat, perdus);
   return Math.max(aTerre, casesDansLaPortee(Math.max(0, (mouvementDeVol(corps, cat) ?? 0) - perdus), echelle));
 }
 

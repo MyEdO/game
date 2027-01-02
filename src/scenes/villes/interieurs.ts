@@ -22,8 +22,8 @@ const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b
 export function signalementsDesInterieurs({ scene, autour }: InterieursAJuger, cat: Catalogue): string[] {
   const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
   if (!maisons.length && !scene.batiments?.length) return [];
-  const { auSol, foyers } = decorsDuBati(scene, cat);
-  const { escaliers, batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, { auSol: [...auSol, ...autour], foyers });
+  const { auSol, ...decors } = decorsDuBati(scene, cat);
+  const { escaliers, batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, { ...decors, auSol: [...auSol, ...autour] });
   const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
   const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
   const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];

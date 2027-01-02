@@ -8,6 +8,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 export const LIVRE_D_EXPOSITION = {
   'sizes.json': TAILLES_DU_BANC,
   'regles.json': [{ id: 'exposition', type: 'regles', label: 'Exposition', source, desc: 'Exposition du témoin.',
+    premierEchec: { froid: ['capacite-de-tir', 'agilite', 'dexterite'], chaleur: ['intelligence', 'force-mentale'] }, malusDEchec: -10,
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false,
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true, rangees: [
       { id: 'sans-armure', label: 'Chaleur', dr: 1, famille: 'jet' },

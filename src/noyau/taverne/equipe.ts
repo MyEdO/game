@@ -1,5 +1,5 @@
 /** Les jeux d'équipe : la bande, le torchon, la manche. */
-import { libelleDeDifficulte, type Combatant } from '../../engine/types';
+import { type Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import type { JetFixe } from '../../engine/flowCore';
 import type { Get, Set } from '../flowTypes';
@@ -18,8 +18,8 @@ import { jouerDesOps } from '../effets/ops';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { ELAN_NUL } from '../../engine/elan';
 import { estUnVerre, fireBoisson } from '../declenchement';
-import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { monoStep, choiceStep } from '../rollSeam';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { monoStep } from '../rollSeam';
 import { bandStep, asTest } from '../bandes';
 import { rollStep } from '../jetMonte';
 import { composeRollLabel } from '../libellesDeJet';
@@ -42,6 +42,8 @@ import { stepDetail } from '../libellesDeJet';
 import { idDansLaSequence } from '../rollSeam';
 import { entreeDeCompte, type EntreeDuJournal } from '../../engine/journal';
 import {
+  etapeDOption,
+  rangeeDuHeros,
   avantageSurLaCible,
   CAMP_OPPONENT,
   CAMP_PLAYER,
@@ -56,7 +58,7 @@ import {
   tavernTestSpec,
   testDeSequence,
 } from './partie';
-import { TAVERN_CHOICE_KIND, TAVERN_DANCER_KIND, TAVERN_DRINK_KIND, TAVERN_ROUND_KIND } from './genres';
+import { TAVERN_DANCER_KIND, TAVERN_DRINK_KIND, TAVERN_ROUND_KIND } from './genres';
 import { enjeuDeLaPartie } from './pot';
 
 /** Valeur des COÉQUIPIERS figurants d'un jeu d'équipe, posée à l'ouverture depuis `allyProfil`. */
@@ -172,11 +174,7 @@ export function torchonRound(get: Get, seq: SequenceState<TavernPayload>): Seque
   const heros = lanceur.camp === 'joueur' ? get().party.find((h) => h.id === lanceur.id) : undefined;
   const difficulty = difficulteDuSiege(p, difficulteDeBase(game), lanceur.id);
   const lanceurRow: BatchParticipant = heros
-    ? {
-      id: lanceur.id, label: testSkillLabel(test, cat) ?? game.label, teste: test,
-      difficulty, result: null, interactive: true,
-      ...rollStep({ actor: heros, test, difficulty }, cat),
-    }
+    ? rangeeDuHeros(heros, game, test, difficulty, cat)
     : figurantRow(get, lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...test, difficulty } }, ELAN_NUL);
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche : seule sa rangée devient témoin. Il ne passe jamais par la
   // porte des figurants, dont la fiche ne suit pas la séquence.
@@ -337,19 +335,7 @@ export function tavernTeamRound(get: Get, seq: SequenceState<TavernPayload>): Se
     if (!monte) return undefined;
     return { title: titre, icon: 'navigation/des', steps: [monte.band], immediate: true, chargeUtile: { ...p, teams: monte.teams, choices: {} } };
   }
-  const steps = aChoisir.map((h) => choiceStep({
-    id: `${TAVERN_CHOICE_KIND}-${seq.manche}-${h.id}`,
-    kind: TAVERN_CHOICE_KIND,
-    label: t('step.tavernCommentJouer'),
-    icon: 'navigation/des',
-    actorId: h.id,
-    options: (game.options ?? []).map((o, i) => ({
-      key: String(i),
-      label: testSkillLabel(testDeSequence(o.test), get().catalogue) ?? dataLabel(game.label),
-      detail: libelleDeDifficulte(difficulteDuSiege(p, o.test.difficulty, h.id), coeurDeLaPartie(get().catalogue)),
-    })),
-    defaultChoice: '0',
-  })).filter((s): s is BuiltCascadeStep => !!s);
+  const steps = aChoisir.map((h) => etapeDOption(get, seq, game, h, t('step.tavernCommentJouer'))).filter((s): s is BuiltCascadeStep => !!s);
   if (!steps.length) return undefined;
   return { title: titre, icon: 'navigation/des', steps, chargeUtile: { ...p, choices: {} } };
 }

@@ -30,7 +30,7 @@ import { toBrass } from '../engine/money';
 import { opPsy } from '../engine/psych/opsPsy';
 import { PSY } from '../engine/psych/registry';
 import { isPsychImmune, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
-import { testDeRegle } from '../engine/reglesChiffrees';
+import { ligneAuDR, ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { membreAuTest, peutTenter } from '../engine/skills';
 import { findTableEntry } from '../engine/tables';
 import { bourseBrass } from '../engine/bourse';
@@ -85,9 +85,6 @@ type RegleDEmbuscade = 'embuscade-de-hors-la-loi' | 'detroussement';
 /** La table du délit de qui détrousse. DSLF 099 l.13-19 */
 const TABLE_DU_DETROUSSEMENT = 'detroussement-de-grand-chemin';
 
-/** Le DR de qui a repéré l'embuscade au Test d'éviter son barrage. DSLF 099 l.9 */
-const DR_DU_REPERAGE = 2;
-
 /** La route `id` de la carte, où se tend l'embuscade. */
 const routeDe = (s: Jeu, id: IdDeRoute): MapRoute => garanti(s.worldMap?.routes.find((r) => r.id === id), id, 'route de l’embuscade');
 
@@ -141,8 +138,7 @@ export function tendreLEmbuscade(get: Get, set: SetFn, e: Embuscade): void {
 function etapesDuBarrage(s: Jeu & CatalogueDeLaPartie, e: Embuscade, repere: boolean): BuiltCascadeStep[] {
   const acte: ActeDEmbuscade = { ...e, acte: 'barrage', ...(repere ? { repere: true } : {}) };
   const eviter = e.mode === 'monture' ? 'eviter-en-selle' : 'eviter-en-voiture';
-  const regle = garanti(entreeDe('regles', 'embuscade-de-hors-la-loi', catalogueDu(s)), e.route, 'règle de l’embuscade');
-  const vue: LigneDeDR[] = repere ? [{ label: regle.label, dr: DR_DU_REPERAGE, famille: 'jet', ref: { category: 'regles', id: regle.id } }] : [];
+  const vue: LigneDeDR[] = repere ? [ligneAuDR(garanti(ligneDeRegle('embuscade-de-hors-la-loi', 'reperage', {}, catalogueDu(s)), e.route, 'DR du repérage'))] : [];
   return [
     etapeDeLEmbuscade(s, acte, 0, 'embuscade-de-hors-la-loi', 'barrer', e.bande, { membres: membresDebout(s, e.bande) }),
     etapeDeLEmbuscade(s, acte, 1, 'embuscade-de-hors-la-loi', eviter, e.proie, { membres: membresDebout(s, e.proie) }, vue),
@@ -198,7 +194,7 @@ function jugerLaPoursuite(get: Get, acte: Extract<ActeDEmbuscade, { acte: 'pours
   const cat = catalogueDu(s);
   const bords = bordsDeLaPoursuite(s, acte);
   const enCourse = ({ propulsion: { m, avarie } }: BordDeLaPoursuite, step: CascadeStep) => {
-    const { sl: dr, success } = issueDeCrise(step);
+    const { sl: dr, success } = issueDeCrise(step, get().catalogue);
     return { m: mApresAvarie(m, avarie), dr, rate: !success, arrete: avarie.bloque };
   };
   const route = routeDe(s, acte.route);

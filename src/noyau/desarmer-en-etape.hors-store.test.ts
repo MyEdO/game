@@ -57,8 +57,8 @@ function documentsDuDesarmer(): Record<string, unknown> {
     'talents.json': [...(base['talents.json'] ?? []), {
       id: TALENT, type: 'talents', label: 'Désarmer de la fixture', desc: 'Texte.', source: SOURCE, max: 3,
       test: { raw: 'Test du Talent', matches: [{ skill: { id: 'corps-a-corps' }, when: { kind: 'testDAction', action: { id: 'desarmer' } } }] },
-      combat: { desarmer: true }, effects: [disarm('onDesarmement', false), disarm('onSaisieEnLAir', true)],
-      variants: [{ when: { coeur: '5e' }, source: SOURCE, combat: { armeLeModeDeTouche: 'desarmement' } }],
+      combat: { desarmer: { distance: 2, direction: 4, saisie: 6 }, volDeLArmeDesarmee: { n: 1, sides: 10 } }, effects: [disarm('onDesarmement', false), disarm('onSaisieEnLAir', true)],
+      variants: [{ when: { coeur: '5e' }, source: SOURCE, combat: { armeLeModeDeTouche: 'desarmement', drDuDesarmement: 4, volDeLArmeDesarmee: { n: 1, sides: 10 } } }],
     }],
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'desarmer'), ACTION],
     'trappings.json': [...(base['trappings.json'] ?? []), {
@@ -355,7 +355,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     })));
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startDesarmer` (`noyau/battement.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
     duel();
     const { battle } = banc.getState();

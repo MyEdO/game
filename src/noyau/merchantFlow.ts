@@ -26,7 +26,7 @@ import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
 import { facteurDePrixDeLObjet, type SizeCategory } from '../engine/size';
-import { bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE } from '../engine/bargain';
+import { bargainSellFactor, facteurDeVenteSansMarchandage } from '../engine/bargain';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { SceneEntity } from './monde/scene';
@@ -200,7 +200,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
     if (!routesFavorables || av === null || av === 'exotique') return article;
     return { ...article, availability: disponibiliteDecalee(av, -1) };
   });
-  const dispoBonus = partyAvailabilityBonus(party, gossipDay);
+  const dispoBonus = partyAvailabilityBonus(party, cat, gossipDay);
   const lancer: LancerDuStock = (spec, article, quoi) =>
     tirer({ id: `${quoi}-${article.id}`, label: t(quoi === 'quantite' ? 'mf.de.quantite' : 'mf.de.disponibilite', { article: article.label }), spec, auMJ: true });
   // Le stock garanti nomme des objets : chacun garantit l'article de chacune de ses spécialisations.
@@ -786,7 +786,7 @@ export const facteurFeint = (item: ItemInstance, { gameTime, merchant }: Pick<Je
  *  vente rend déjà autant (`FACTEUR_DU_RECELEUR`) ou à l'étal d'une contrepartie. PUR. DSLF 066 l.31-35 ; DSLF 040 l.11 */
 export function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly ItemInstance[], resolveTrapping: TrappingResolver, cat: Catalogue): { receleur: Receleur; valeurs: ReadonlyMap<string, number> } | undefined {
   const { monde } = conditionCtxDe({ ...s, catalogue: cat }, m.compagnie);
-  if (monde?.lieuEvalue === undefined || facteurDeVente(m) >= FACTEUR_DU_RECELEUR || contrepartieDeLEtal(s, m)) return undefined;
+  if (monde?.lieuEvalue === undefined || facteurDeVente(m, cat) >= FACTEUR_DU_RECELEUR || contrepartieDeLEtal(s, m)) return undefined;
   const trouve = receleurDuHeros({ ...s, catalogue: cat }, monde, heroId, monde.lieuEvalue);
   if (!trouve) return undefined;
   const valeurs = new Map<string, number>();
@@ -815,7 +815,7 @@ function recele(s: Jeu, m: MerchantState, item: ItemInstance, resolveTrapping: T
 }
 
 /** Le facteur du prix de vente de la visite `m` : son Marchandage de vente, ou la vente sans lui. LDB 59 l.54 */
-const facteurDeVente = (m: MerchantState): number => (m.bargainSell ? bargainSellFactor(m.bargainSell) : FACTEUR_DE_VENTE_SANS_MARCHANDAGE);
+const facteurDeVente = (m: MerchantState, cat: Catalogue): number => (m.bargainSell ? bargainSellFactor(m.bargainSell, cat) : facteurDeVenteSansMarchandage(cat));
 /** Le facteur du prix de vente que donne un receleur : celui d'un Marchandage de vente gagné. DSLF 040 l.11 */
 const FACTEUR_DU_RECELEUR = 1;
 
@@ -826,14 +826,14 @@ const FACTEUR_DU_RECELEUR = 1;
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
   const t = item.nomTu === undefined ? ficheDObjetPorte(item, resolveTrapping) : undefined;
   const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s) : 1) * facteurDePreference(s, m, t, cat);
-  const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
+  const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m, cat);
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
   // déjà nette (rareté × dangerosité × Taille, à l'état de la pièce) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
   const valeur = valeurNette(item, t, cat);
-  if (valeur) return fromBrass(halve(Math.round((toBrass(valeur) * (s ? partDuCours(s, m, t, item.uid, unitesDeLObjet(item), resolveTrapping) : 100)) / 100 * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
+  if (valeur) return fromBrass(halve(Math.round((toBrass(valeur) * (s ? partDuCours(s, m, t, item.uid, unitesDeLObjet(item), resolveTrapping) : 100)) / 100 * facteurRegional * (sellFactor / facteurDeVenteSansMarchandage(cat)))));
   return fromBrass(halve(prixDeLObjetPorte(item, t, facteurRegional * m.resaleRate * sellFactor, cat)));
 }
 
@@ -890,7 +890,7 @@ export function removeSold(s: Jeu, vendues: readonly LigneDeVente[], a: Applique
 }
 
 /** Les unités de la compagnie de la visite `m` que son étal reprend (`unitesAVendre`), au marché conclu (`facteurDeVente`). PUR. */
-export const unitesDeLEtal = (s: Jeu, m: MerchantState, cat: Catalogue): UniteAVendre[] => unitesAVendre(s, m, effectifDeLaCompagnie(s, m.compagnie), facteurDeVente(m), cat);
+export const unitesDeLEtal = (s: Jeu, m: MerchantState, cat: Catalogue): UniteAVendre[] => unitesAVendre(s, m, effectifDeLaCompagnie(s, m.compagnie), facteurDeVente(m, cat), cat);
 
 /** Une instance du panier de vente chez son porteur, avec son gain (`sellGain`) et son refus (`sellRefusal`). */
 export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; refus: RaisonDuRefus | null }

@@ -13,7 +13,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { verser } from './bourseDuLieu';
 import { vivantsDe } from './besoinsDeCompagnie';
 import { auCoffre, changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from './coffre';
-import { changerLaCompagnie, compagnieParId, designeLaCompagnie, tenantDeLaCompagnie } from './compagnies';
+import { changerLaCompagnie, compagnieParId, compagnieQuiAgit, designeLaCompagnie, tenantDeLaCompagnie } from './compagnies';
 import { prixDesExemplaires, ventesDuCoffre } from './coursDesBiens';
 import type { IdDActivite, IdDeCompagnie, IdDObjetDuCatalogue } from './designations';
 import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
@@ -23,7 +23,6 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refuserGeste } from './refusVisible';
-import { refusDAgir } from './sortDesCaptifs';
 import { chefDeBande } from './lieutenants';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { GestesDe } from './classesDesActions';
@@ -32,7 +31,7 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 
 /** Ce qui refuse à la compagnie `id` de vendre `n` exemplaires de `objet` de son coffre ; `null` : elle les vend. PUR. */
 export function refusDeVendreDuCoffre(s: EnJeu, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): RaisonDuRefus | null {
-  return refusDAgir(s, id) ?? refusDePuiserAuCoffre(s, id, objet, n) ?? (prixDesExemplaires(s, id, objet, n) === null ? { motif: 'entiteAbsente', id: objet } : null);
+  return compagnieQuiAgit(s, id).refus ?? refusDePuiserAuCoffre(s, id, objet, n) ?? (prixDesExemplaires(s, id, objet, n) === null ? { motif: 'entiteAbsente', id: objet } : null);
 }
 
 /** La compagnie `id` vend `n` exemplaires de `objet` de son coffre, au cours de leur marché. */
@@ -56,7 +55,7 @@ export function refusDUtiliser(s: EnJeu, id: IdDeCompagnie, activite: string): R
   if (!usage?.flow) return { motif: 'entiteAbsente', id: activite };
   if (!chef) return { motif: 'chefAbsent', compagnie: dataLabel(compagnieParId(s, id)!.label) };
   const etapes = usage.flow.kind === 'sequence' ? usage.flow.etapes : [usage.flow];
-  return refusDAgir(s, id) ?? etapes.reduce<RaisonDuRefus | null>((refus, etape) => refus ?? refusDOuvrirLeFlow(s, etape, chef.id), null);
+  return compagnieQuiAgit(s, id).refus ?? etapes.reduce<RaisonDuRefus | null>((refus, etape) => refus ?? refusDOuvrirLeFlow(s, etape, chef.id), null);
 }
 
 /** Le geste par où la compagnie `id` vend `n` exemplaires de `objet` de son coffre. PUR. */

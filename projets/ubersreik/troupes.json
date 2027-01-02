@@ -1,0 +1,508 @@
+{
+ "maison": "Effectifs, buts, portées et replis des compagnies, chacune des membres que le livre d’Ubersreik de la Boîte d’initiation lui donne : valeurs d’adaptation, MyEdO/game#5993, MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#7553, MyEdO/game#7566",
+ "periode": 1,
+ "recompense": {
+  "bareme": "seance/bonne"
+ },
+ "marche": {
+  "portee": 1,
+  "heuresParJour": 8,
+  "seuilDeRepli": 0.5,
+  "rapportMin": 0.6666666666666666
+ },
+ "profils": [
+  {
+   "id": "patrouille-du-guet",
+   "maison": "Un sergent et trois hommes : MyEdO/game#5994",
+   "recrues": [
+    {
+     "creature": "sergent-du-guet",
+     "carrieres": {
+      "milicien": 3
+     }
+    },
+    {
+     "count": 3,
+     "creature": "homme-du-guet",
+     "carrieres": {
+      "milicien": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    }
+   }
+  },
+  {
+   "id": "bande-du-baron",
+   "maison": "MyEdO/game#5994 ; MyEdO/game#6083",
+   "recrues": [
+    {
+     "count": 3,
+     "creature": "voyou",
+     "carrieres": {
+      "ranconneur": 1
+     }
+    },
+    {
+     "creature": "voleur",
+     "carrieres": {
+      "voleur": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1.5,
+     "conquerir": 1,
+     "chasser": 0.6
+    }
+   }
+  },
+  {
+   "id": "contrebandiers",
+   "maison": "« Dunkelfeucht » : MyEdO/game#7420",
+   "recrues": [
+    {
+     "count": 3,
+     "creature": "contrebandier",
+     "carrieres": {
+      "contrebandier": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1.5,
+     "defendre": 0.8
+    }
+   }
+  },
+  {
+   "id": "bande-havrebas",
+   "maison": "MyEdO/game#5994",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "halfling",
+     "carrieres": {
+      "ranconneur": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "racketteur",
+     "carrieres": {
+      "ranconneur": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1.5,
+     "conquerir": 1,
+     "chasser": 0.6
+    }
+   }
+  },
+  {
+   "id": "doigts-crochus",
+   "maison": "Tiennent leur tripot : MyEdO/game#5994",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "voleur",
+     "carrieres": {
+      "voleur": 2
+     }
+    },
+    {
+     "creature": "voleur-aguerri",
+     "carrieres": {
+      "voleur": 3
+     }
+    },
+    {
+     "creature": "pretre-voleur-de-ranald-niveau-2",
+     "carrieres": {
+      "pretre-voleur": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1,
+     "defendre": 0.8
+    }
+   }
+  },
+  {
+   "id": "chasseurs-de-primes",
+   "maison": "Les avis du tableau de la Marktplatz : DSLF 104 l.43-65 ; MyEdO/game#7467",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "chasseur-de-primes-dslf",
+     "carrieres": {
+      "chasseur-de-primes": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "servir": 1
+    }
+   }
+  },
+  {
+   "id": "recherche",
+   "maison": "Il a son nom sur l’avis et se terre, sans but : MyEdO/game#7467 ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "carriere": "voleur"
+    }
+   ],
+   "ordres": {
+    "buts": {}
+   }
+  },
+  {
+   "id": "patrouille-routiere",
+   "maison": "MyEdO/game#7553 ; MyEdO/game#7781",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "patrouilleur-routier"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    },
+    "portee": 30
+   },
+   "accueille": [
+    "patrouilleur-routier"
+   ]
+  },
+  {
+   "id": "troupe",
+   "maison": "Trente soldats en nombre, d’une garnison de deux cents au plus : BI, « La province d’Ubersreik » ; MyEdO/game#7672",
+   "recrues": [
+    {
+     "count": 6,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    },
+    "portee": 15
+   },
+   "troupe": 30,
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "forte-troupe",
+   "maison": "Cent soldats en nombre, d’une garnison de trois à quatre cents, et un bélier : BI, « La province d’Ubersreik » ; MyEdO/game#7632 ; MyEdO/game#7672 ; MyEdO/game#7708",
+   "recrues": [
+    {
+     "count": 8,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "conquerir": 0.5
+    },
+    "portee": 30,
+    "conquetesDeGuerre": true
+   },
+   "troupe": 100,
+   "engins": [
+    "belier-ade2"
+   ],
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "regiment",
+   "maison": "Deux cents soldats en nombre, d’une garnison de mille, et un bélier : BI, « La province d’Ubersreik » ; MyEdO/game#7632 ; MyEdO/game#7672 ; MyEdO/game#7708",
+   "recrues": [
+    {
+     "count": 12,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "conquerir": 0.5
+    },
+    "portee": 30,
+    "conquetesDeGuerre": true
+   },
+   "troupe": 200,
+   "engins": [
+    "belier-ade2"
+   ],
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "veneurs",
+   "maison": "Chassent les bandits sur les terres du graf Steirlich : BI, « Les Duchés de Grauwerk et de Karstadt »",
+   "recrues": [
+    {
+     "count": 3,
+     "carriere": "garde-chasse"
+    },
+    {
+     "count": 2,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "portee": 30
+   },
+   "accueille": [
+    "garde-chasse"
+   ]
+  },
+  {
+   "id": "brigands",
+   "maison": "Guettent les voyageurs : DSLF 099 l.7 ; MyEdO/game#7553",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "hors-la-loi"
+    },
+    {
+     "count": 3,
+     "creature": "brigand"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "detrousser": 1
+    },
+    "portee": 30
+   },
+   "accueille": [
+    "hors-la-loi"
+   ]
+  },
+  {
+   "id": "gobelins",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "gobelin-des-forets"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "portee": 30
+   }
+  },
+  {
+   "id": "convoi-de-la-guilde",
+   "maison": "Un marchand à quarante couronnes, sur un chariot léger : BI, « La Guilde des Marchands » ; MyEdO/game#7625 ; MyEdO/game#7781",
+   "recrues": [
+    {
+     "carriere": "marchand",
+     "argent": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+     }
+    },
+    {
+     "carriere": "muletier"
+    },
+    {
+     "count": 2,
+     "carriere": "soldat"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "commercer": 1
+    },
+    "portee": 30
+   },
+   "vehicules": [
+    "chariot-leger"
+   ],
+   "accueille": [
+    "garde",
+    "soldat"
+   ]
+  },
+  {
+   "id": "harde",
+   "recrues": [
+    {
+     "creature": "chamane-brey"
+    },
+    {
+     "count": 2,
+     "creature": "gor"
+    },
+    {
+     "count": 3,
+     "creature": "ungor"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    },
+    "portee": 15
+   }
+  },
+  {
+   "id": "maraudeurs",
+   "maison": "Leur capitaine et son second : AU2 55 l.17-71 ; MyEdO/game#7860",
+   "recrues": [
+    {
+     "creature": "absolem-trott",
+     "nom": "Absolem Trott",
+     "carrieres": {
+      "soldat": 4
+     }
+    },
+    {
+     "creature": "vidar-skarost",
+     "nom": "Vidar Skarost",
+     "carrieres": {
+      "soldat": 3
+     }
+    },
+    {
+     "count": 6,
+     "creature": "soldat-mercenaire-aguerri",
+     "carrieres": {
+      "soldat": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "conquerir": 0.5
+    },
+    "portee": 30
+   },
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "compagnie-nuvala",
+   "maison": "Elle cherche un autre maître : AU2 55 l.17-71 ; MyEdO/game#7860",
+   "recrues": [
+    {
+     "creature": "sous-officier",
+     "nom": "Nuvala",
+     "carrieres": {
+      "soldat": 3
+     }
+    },
+    {
+     "count": 5,
+     "creature": "soldat-mercenaire-aguerri",
+     "carrieres": {
+      "soldat": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "conquerir": 0.5
+    },
+    "portee": 30
+   },
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "morts-sans-repos",
+   "maison": "Le Pilier solitaire, qui ne se replient jamais : BI, « Le Comté du Val de la Veuve » ; MyEdO/game#7495",
+   "recrues": [
+    {
+     "count": 4,
+     "creature": "zombie"
+    },
+    {
+     "count": 2,
+     "creature": "squelette"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.6
+    },
+    "portee": 15,
+    "sansRepli": true
+   }
+  },
+  {
+   "id": "equipe-de-gang",
+   "maison": "Vit de ses délits en ville : MyEdO/game#7728",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "racketteur-dslf",
+     "carrieres": {
+      "ranconneur": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "sevir": 1
+    }
+   }
+  },
+  {
+   "id": "equipe-de-bande",
+   "maison": "Guette les voyageurs, et sévit faute de route : MyEdO/game#7728",
+   "recrues": [
+    {
+     "count": 2,
+     "creature": "hors-la-loi-dslf",
+     "carrieres": {
+      "hors-la-loi": 2
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "detrousser": 1,
+     "sevir": 0.8
+    },
+    "portee": 15
+   }
+  }
+ ]
+}

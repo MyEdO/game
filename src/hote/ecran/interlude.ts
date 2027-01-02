@@ -3,7 +3,7 @@ import {
   formatMoney,
   catalogueDu,
   entreeDe,
-  RYTHME_DES_ACTIVITES,
+  rythmeDesActivites,
   fromBrass,
   libelleDuDepot,
   forcesAPreparer,
@@ -33,7 +33,7 @@ export const echeancesDeLInterlude = (itl: NonNullable<Projection['interlude']>)
   ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
 ];
 
-/** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
+/** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`rythmeDesActivites`), l'événement
  *  régional, la perte de la clôture, les établissements qui y perdraient un niveau et les quotas de ses membres ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
  *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
  *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
@@ -44,9 +44,10 @@ export function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }
   const cat = catalogueDu(etat);
   const itl = p.interlude;
   if (!itl) return [];
+  const rythme = rythmeDesActivites(cat);
   return [
     ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines }), 'neutre', t('ecran.repit.rythme', {
-      ...RYTHME_DES_ACTIVITES,
+      ...rythme,
     })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),

@@ -10,7 +10,7 @@ import {
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
 import { baseHoursPerDay } from '../../../../src/noyau/devisDeTrajet';
-import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
+import { dangersDeLaRoute, effectifMax, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { kmDeLaRoute } from '../../../../src/noyau/mesureDesRoutes';
@@ -111,7 +111,7 @@ describe('chaque tronçon a son embuscade, et sa région la peuple (MyEdO/game#7
     expect(placeDeLAdversaire(plateau, plateau.encounters.find((e) => e.id === r.ambush!.encounter)!)).toBeDefined();
     const { valeur, candidats } = dangersDeLaRoute(map, r, catalogueDuProcessus())!;
     expect(candidats.length).toBeGreaterThan(20);
-    for (let graine = 1; graine <= 20; graine++) expect(tirerUneBande(sourceDeLaGraine(`bande:${graine}`), candidats, { valeur, effectifMax: EFFECTIF_MAX }).length, `graine ${graine}`).toBeGreaterThan(0);
+    for (let graine = 1; graine <= 20; graine++) expect(tirerUneBande(sourceDeLaGraine(`bande:${graine}`), candidats, { valeur, effectifMax: effectifMax() }).length, `graine ${graine}`).toBeGreaterThan(0);
   });
 });
 

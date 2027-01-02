@@ -23,7 +23,7 @@ import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
 import type { FaitAccompli } from '../../engine/actesReconnus';
-import { chaosDomainOf } from '../../engine/combatFeatures/dispatch';
+import { chaosDomainOf, paliersDuDesarmer, volDeLArmeDesarmee } from '../../engine/combatFeatures/dispatch';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, SELF_REF } from '../../engine/flowCore';
@@ -58,7 +58,7 @@ import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment 
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
 import { facesDuDe } from '../../engine/tables';
 import { manqueDAir, prepareBreathHold } from '../../engine/suffocation';
-import { deDeDispersion, rangeeADistance, rangeeDeDispersion, scatter } from '../../engine/scatter';
+import { deDeDispersion, distanceDeDispersion, rangeeADistance, rangeeDeDispersion, scatter } from '../../engine/scatter';
 import { lancerDe } from '../../engine/dispel';
 import { TIME_COST } from '../../engine/timeCost';
 import { MINUTES_PER_DAY } from '../../engine/clock';
@@ -103,7 +103,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
 import { avecLaMinuterie } from '../bandesDeJoueurs';
-import { DISTANCE_DU_DESARMEMENT, METRES_PAR_UNITE, DISTANCE_DE_DISPERSION } from './zoneDuSort';
+import { METRES_PAR_UNITE } from './zoneDuSort';
 import { porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
 import { avantageDesEngages, epargneParAlliance, poserLesPeurs, passeDePsy, dueDeSource, combatPsychBands } from './psychologie';
 import type { SourceNeuve } from './psychologie';
@@ -125,7 +125,7 @@ export function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catal
     spec: structuredClone(direction ? deDeDispersion(cat) : d.distance), // #2097
     worldOwner: true,
     ...(direction ? {} : { unite: d.unite }),
-    meta: { differeLaSuite: true, dispersion: d },
+    meta: { differeLaSuite: true, dispersion: { ...d, distance: structuredClone(d.distance) } }, // #2097
   }, revealPurpose('sequence', false));
 }
 
@@ -139,23 +139,23 @@ export function faitsDeLaSaisie(attaquant: Combatant, porteur: Combatant, arme: 
   return objet && !mainLibrePour(attaquant, objet, cat) ? [] : [portDe([objet ?? arme])];
 }
 
-/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.306 */
-const PALIERS_DU_DESARMER = { distance: 2, direction: 4, saisie: 6 } as const;
-
 /** Ce que la marge `marge` d'un Désarmer gagné par `attaquant` sur l'arme `arme` de `porteur` le laisse choisir
- *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.306 */
+ *  (`paliersDuDesarmer`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.306 */
 export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number, cat: Catalogue): { distance: boolean; direction: boolean; saisie: boolean } {
-  const objet = objetSourceDeLArme(porteur, arme);
+  const objet = objetSourceDeLArme(porteur, arme), paliers = paliersDuDesarmer(attaquant, cat);
+  const atteint = (palier: number | undefined): boolean => palier !== undefined && marge >= palier;
   return {
-    distance: marge >= PALIERS_DU_DESARMER.distance,
-    direction: marge >= PALIERS_DU_DESARMER.direction,
-    saisie: marge >= PALIERS_DU_DESARMER.saisie && !!objet && !!mainLibrePour(attaquant, objet, cat),
+    distance: atteint(paliers?.distance),
+    direction: atteint(paliers?.direction),
+    saisie: atteint(paliers?.saisie) && !!objet && !!mainLibrePour(attaquant, objet, cat),
   };
 }
 
-/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.306 ; CRB 021 l.195 */
-export const distancesDuDesarmement = (): number[] =>
-  Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
+/** Les distances d'une arme que `attaquant` désarme, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.306 ; CRB 021 l.195 */
+export function distancesDuDesarmement(attaquant: Combatant, cat: Catalogue): number[] {
+  const { n, sides } = volDeLArmeDesarmee(attaquant, cat);
+  return Array.from({ length: n * (sides - 1) + 1 }, (_, i) => n + i);
+}
 
 /** Les directions du diagramme de Dispersion qui décalent l'objet (`rangeeADistance`), par leur dé. LDB 14 l.142-149 */
 export const directionsQuiDecalent = (cat: Catalogue): number[] =>
@@ -611,7 +611,7 @@ function faireArriver(get: Get, set: SetFn, t: Teleportation, pt: Pt): void {
   for (const corps of couple) bus.emit(EVT.ANIM_MOVE, { id: corps.id, path: [{ ...la }] });
   if (occupes) for (const o of occupes) {
     ouvrirLaDispersion(set, {
-      depuis: la, vers: { ...garanti(o.pos, o.id, 'case de l’occupant') }, unite: 'm', distance: DISTANCE_DE_DISPERSION, distancePosee: Math.max(surLOccupant.recul, sceneMetresPerTile(scene)),
+      depuis: la, vers: { ...garanti(o.pos, o.id, 'case de l’occupant') }, unite: 'm', distance: distanceDeDispersion(cat), distancePosee: Math.max(surLOccupant.recul, sceneMetresPerTile(scene)),
       chute: { genre: 'eruption', occupantId: o.id, teleportation: t },
     }, cat);
   }

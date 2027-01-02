@@ -5,8 +5,9 @@
  */
 import { HAUTEUR_D_ARETE, tileCenter } from '../../src/geometry/iso';
 import { facesVues, type FaceDressee, type SommetVu } from '../../src/geometry/facesVues';
+import { normaleDeNewell } from '../../src/geometry/planDePan';
 import { hash32 } from '../../src/lib/hash';
-import { batisDeLaScene, facesDuBati, type BatiEnVue, type FaceDeBatiEnVue } from '../../src/hote/batisEnVue';
+import { batisDeLaScene, facesDuBati, type BatiEnVue, type FaceDeBatiEnVue, type MaisonSeule } from '../../src/hote/batisEnVue';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import servies from './maisonsServies.json';
 import { melange } from '../kit/peinture';
@@ -46,15 +47,9 @@ const TEINTES: Record<string, readonly [teinte: string, part: number]> = { latti
 
 /** La normale unitaire (en mètres) de sommets plans. */
 function normaleDe(s: FaceDeBatiEnVue['sommets'], metresParCase: number): Vecteur {
-  let [nx, ny, nz] = [0, 0, 0];
-  s.forEach(([ax, ay, ah], i) => {
-    const [bx, by, bh] = s[(i + 1) % s.length];
-    nx -= (ay - by) * metresParCase * (ah + bh);
-    ny -= (ah - bh) * (ax + bx) * metresParCase;
-    nz -= (ax - bx) * (ay + by) * metresParCase * metresParCase;
-  });
-  const l = Math.hypot(nx, ny, nz) || 1;
-  return [nx / l, ny / l, nz / l];
+  const n = normaleDeNewell(s.map(([x, y, h]) => [x * metresParCase, y * metresParCase, h]));
+  const l = Math.hypot(...n) || 1;
+  return [-n[0] / l, -n[1] / l, -n[2] / l];
 }
 
 /** La part de noir d'une face de normale (nx, ny, nz) : nulle au ciel, celle du flanc éclairé au sud, du flanc à l'ombre à l'est. */
@@ -121,7 +116,7 @@ function dessiner(faces: readonly FaceDeBatiEnVue[], projete: Projection, metres
 }
 
 /** L'id du dessin de `bati` aux définitions du plateau : celui de toute pose de la même maison. */
-export const idDuBati = ({ emprise }: Pick<BatiEnVue, 'emprise'>) => `plateau-bati-${['', 'bis'].map((graine) => hash32(graine, jsonCanonique(emprise)).toString(36)).join('')}`;
+export const idDuBati = ({ emprise, decoupes }: Omit<MaisonSeule, 'metresParCase'>) => `plateau-bati-${['', 'bis'].map((graine) => hash32(graine, jsonCanonique({ emprise, decoupes })).toString(36)).join('')}`;
 
 /** Le regard du plateau autour du point (0, 0), à `metresParCase` : tous les plateaux d'une même échelle ont le même. */
 const regardDuPlateau = (metresParCase: number): Projection => {
@@ -137,17 +132,17 @@ export function retenirLesMaisons(ou: MaisonsDessinees): void {
 }
 /** Le dessin de la maison `bati`, autour de son ancre : celui que la page sert (`maisonsServies.json`, que `maisons-servies.mjs`
  *  emplit à sa construction), sinon fait une fois. */
-export function dessinDuBati({ emprise, metresParCase }: Pick<BatiEnVue, 'emprise' | 'metresParCase'>): DessinDeBati {
-  const cle = `${idDuBati({ emprise })}@${metresParCase}`, servie = (servies.maisons as Record<string, DessinDeBati | undefined>)[cle] ?? dessinees.get(cle);
+export function dessinDuBati(bati: MaisonSeule): DessinDeBati {
+  const { metresParCase } = bati, cle = `${idDuBati(bati)}@${metresParCase}`, servie = (servies.maisons as Record<string, DessinDeBati | undefined>)[cle] ?? dessinees.get(cle);
   if (servie) return servie;
-  const neuf = dessiner(facesDuBati(emprise, metresParCase), regardDuPlateau(metresParCase), metresParCase);
+  const neuf = dessiner(facesDuBati(bati), regardDuPlateau(metresParCase), metresParCase);
   dessinees.set(cle, neuf);
   return neuf;
 }
 
-/** Le dessin de chaque maison des `scenes`, à servir (`maisonsServies.json`). */
-export const maisonsDesScenes = (scenes: readonly Parameters<typeof batisDeLaScene>[0][]): Record<string, DessinDeBati> =>
-  Object.fromEntries(scenes.flatMap(batisDeLaScene).map((bati) => [`${idDuBati(bati)}@${bati.metresParCase}`, dessinDuBati(bati)]));
+/** Le dessin de chaque maison des `scenes` sous le catalogue `cat`, à servir (`maisonsServies.json`). */
+export const maisonsDesScenes = (scenes: readonly Parameters<typeof batisDeLaScene>[0][], cat: Parameters<typeof batisDeLaScene>[1]): Record<string, DessinDeBati> =>
+  Object.fromEntries(scenes.flatMap((scene) => batisDeLaScene(scene, cat)).map((bati) => [`${idDuBati(bati)}@${bati.metresParCase}`, dessinDuBati(bati)]));
 
 /** Les travées de `contour`, larges de `pas` au travers du regard (x - y, en cases) : le milieu (x + y) de son emprise sous chacune. */
 export function traveesDuBati(contour: BatiEnVue['contour'], pas: number): { de: number; a: number; milieu: number }[] {

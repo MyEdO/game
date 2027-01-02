@@ -665,7 +665,7 @@ export const CATEGORIES_EFFETS = {
     label: 'codex.fiche.actions', genre: 'codex.genre.actions', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
       meta: facts(fact('codex.fiche.coutAction', valeurFR(fichierActions, 'coutAction', a.coutAction)), fact('codex.fiche.coutDuCavalier', a.coutDuCavalier && valeurFR(fichierActions, 'coutDuCavalier', a.coutDuCavalier))),
-      sections: () => sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
+      sections: () => sections(regleChips(a.rule, cat), ...sectionsDesFlows(fichierActions, a, ['coup'], cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },
   structureCriticals: {

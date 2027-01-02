@@ -339,6 +339,13 @@ describe('trouver un passage, un lieu', () => {
     lancer(b, 'ecouler-le-butin');
     expect(reveles(b)).toMatchObject([{ quoi: 'lieux', nature: 'receleurs', lieux: pres[0] ? [{ pres: pres[0] }] : [] }]);
   });
+
+  it.each([[3, ['bourg']], [5, []]])('Écouler le butin : la Taille %i du sort décide des lieux dits (DSLF 018 l.33)', (taille, pres) => {
+    const b = auHameau(mage({ characteristics: { sociabilite: 50 } as never }));
+    b.setState(({ catalogue }) => ({ catalogue: { ...catalogue, 'spells.json': catalogue['spells.json'].map((s) => (s.id === 'ecouler-le-butin' ? JSON.parse(JSON.stringify(s).replace('"tailleMin":3', `"tailleMin":${taille}`)) as typeof s : s)) } }));
+    lancer(b, 'ecouler-le-butin');
+    expect(reveles(b)).toMatchObject([{ lieux: pres.map((lieu) => ({ pres: lieu })) }]);
+  });
 });
 
 describe('prévoir, faire pousser, déceler', () => {

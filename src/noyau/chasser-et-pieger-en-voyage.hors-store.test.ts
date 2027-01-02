@@ -73,6 +73,7 @@ const GIBIER: ObjetDeTest[] = [
 const FOURRAGE = {
   id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: SOURCE,
   fourrage: { recherche: { aLaReussite: 1, parDR: { every: 1, amount: 1 } }, chasse: { aLaReussite: 2, parDR: { every: 1, amount: 2 } }, piegeage: { aLaReussite: 3, parDR: { every: 1, amount: 3 } } },
+  vivreDuFourrage: { id: 'ration' },
 } satisfies RegleDeTest;
 const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', citation: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 

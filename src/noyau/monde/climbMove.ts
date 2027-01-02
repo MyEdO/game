@@ -5,13 +5,15 @@ import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Pt } from './path';
 import { surfaceClimbImpossible } from '../../engine/movement';
 import { testDeRegle } from '../../engine/reglesChiffrees';
-import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 import { isDoubleRoll } from '../../engine/tests';
 import { fingersLost } from '../../engine/evolutionDesTraumas';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 
-const SEUIL_CHUTE = -4;
+/** Le DR d'un Test d'Escalade raté qui fait tomber, et en dessous. Valeur maison, MyEdO/game#4188 */
+export const drDeChute = (cat: Catalogue): number => garanti(entreeDe('regles', 'escalade', cat)?.drDeChute, 'escalade', 'DR de chute');
 
 type ChuteDEscalade = Pick<Extract<Effect, { type: 'fall' }>, 'metres'> & { to: Pt };
 
@@ -74,7 +76,7 @@ export function appuiSousLaParoi(
 /** #4188 · LDB 12 l.111-127 · LDB 18 l.249 · CRB 024 l.43-46 */
 export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, roll: number, acteur: Combatant | undefined, cat: Catalogue): ChuteDEscalade | undefined {
   if (!escalade.chute) return undefined;
-  if (sl <= SEUIL_CHUTE || (regleActive('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
+  if (sl <= drDeChute(cat) || (regleActive('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
   if (!acteur) return undefined;
   const doigtsPerdus = Math.max(fingersLost(acteur, 'brasG', cat), fingersLost(acteur, 'brasD', cat));
   const unites = roll % 10;

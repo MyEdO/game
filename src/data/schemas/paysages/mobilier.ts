@@ -1,6 +1,7 @@
 /** Ce qui meuble les gravures des lieux qui se choisissent (`defs/temple.ts`, `defs/vent.ts`, `defs/metier.ts`, `defs/classe.ts`, `defs/contree.ts`) : l'ogive, la colonne, la
  *  verrière, le rayonnage, la pierre levée, la lanterne, le feuillage, la maison à colombages. Mêmes jetons et même trait que `gravure.ts`. MyEdO/game#6587 */
-import { alea, n } from './formes';
+import { seedStream } from '../../../lib/hash';
+import { n } from './formes';
 import { cerne, degrade, defs, flamme, halo, mur, plein, poutre, rect, rond, trace, trait, type P } from './gravure';
 
 /** Le tracé d'une ogive : son pied au milieu en `(x, y)`, large de `l`, haute de `h`. */
@@ -14,7 +15,7 @@ export const colonne = (x: number, haut: number, bas: number, l: number, corps =
 
 /** Une verrière en ogive, ses plombs, sa lumière : ses verres prennent tour à tour les teintes `verres`. */
 export function verriere(id: string, x: number, y: number, l: number, h: number, verres: readonly string[], graine: number): string {
-  const r = alea(graine), pas = l / 4, vitres: string[] = [];
+  const r = seedStream(graine), pas = l / 4, vitres: string[] = [];
   for (let i = 0; i < 4; i++) for (let j = 0; j * pas < h * (i === 0 || i === 3 ? .7 : .86); j++) {
     const [a, b] = [x - l / 2 + i * pas, y - (j + 1) * pas];
     vitres.push(plein(trace([[a + 2, b + pas / 2], [a + pas / 2, b + 2], [a + pas - 2, b + pas / 2], [a + pas / 2, b + pas - 2]]), verres[Math.floor(r() * verres.length)], .95));
@@ -25,7 +26,7 @@ export function verriere(id: string, x: number, y: number, l: number, h: number,
 
 /** Un rayonnage de livres au coin `(x, y)`, large de `l`, de `rangs` rangs hauts de `h`. */
 export function rayonnage(x: number, y: number, l: number, h: number, rangs: number, graine: number): string {
-  const r = alea(graine), teintes = ['gravure-sang', 'gravure-bois-clair', 'gravure-verre', 'gravure-laiton', 'gravure-ciel', 'gravure-os'];
+  const r = seedStream(graine), teintes = ['gravure-sang', 'gravure-bois-clair', 'gravure-verre', 'gravure-laiton', 'gravure-ciel', 'gravure-os'];
   let s = cerne(rect(x, y, l, h * rangs), 'gravure-encre', 6);
   for (let j = 0; j < rangs; j++) {
     const bas = y + (j + 1) * h - 8;
@@ -53,7 +54,7 @@ export const lanterne = (id: string, x: number, y: number, h: number, chaine = 0
 
 /** Un arbre feuillu, son pied en `(x, y)`, haut de `h` : son tronc, puis ses masses de feuilles, éclairées du haut. */
 export function arbre(x: number, y: number, h: number, graine: number, ombre = 'gravure-feuille-ombre', corps = 'gravure-feuille', clair = 'gravure-feuille-claire'): string {
-  const r = alea(graine), t = h * .06;
+  const r = seedStream(graine), t = h * .06;
   const masses = Array.from({ length: 11 }, (_, k) => { const a = k / 11 * Math.PI * 2, q = k % 3 ? .27 : .12; return [x + Math.cos(a) * h * q * (1 + r() * .3), y - h * .68 + Math.sin(a) * h * q * .78, h * (.13 + r() * .06)] as const; });
   return cerne(`M${n(x - t * 1.6)} ${n(y)}Q${n(x - t * .6)} ${n(y - h * .2)} ${n(x - t * .7)} ${n(y - h * .5)}L${n(x - h * .16)} ${n(y - h * .68)}L${n(x)} ${n(y - h * .56)}L${n(x + h * .15)} ${n(y - h * .7)}L${n(x + t * .7)} ${n(y - h * .46)}Q${n(x + t * .7)} ${n(y - h * .2)} ${n(x + t * 1.7)} ${n(y)}Z`, 'gravure-bois-ombre')
     + masses.map(([a, b, q]) => cerne(rond(a, b, q), ombre, 5)).join('') + masses.map(([a, b, q]) => plein(rond(a - q * .08, b - q * .12, q * .84), corps)).join('') + masses.map(([a, b, q]) => plein(rond(a - q * .16, b - q * .3, q * .6, q * .42), clair, .3)).join('');
@@ -76,7 +77,7 @@ export const tenture = (x: number, y: number, l: number, h: number, drap: string
 
 /** Une fumée ou une brume qui traîne en `(x, y)`, large de `l`. */
 export const nappe = (x: number, y: number, l: number, couleur: string, force: number, graine: number): string => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return Array.from({ length: 7 }, (_, k) => plein(rond(x + (k / 6 - .5) * l, y + (r() - .5) * l * .05, l * (.13 + r() * .09), l * (.018 + r() * .02)), couleur, force)).join('');
 };
 

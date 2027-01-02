@@ -82,6 +82,8 @@ const doc = document(
     mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
     enGeole: z.literal(true).optional(),
+    /** LDB 59 l.50 */
+    faitLeMarche: z.literal(true).optional(),
   },
   {
     nomCourt: { label: 'Nom sous sa tête', texte: { regime: 'designation' }, hint: 'Présent : le nom plus court qu’elle prend sous sa tête, à l’écran où un joueur la choisit' },
@@ -119,6 +121,7 @@ const doc = document(
     couverture: { label: 'Couverture', hint: 'Présente : le métier honnête sous lequel passe le porteur, aux Tests sociaux et aux Événements d’intermède' },
     passive: { label: 'Effets continus', hint: 'Présents : ce que tient qui suit la carrière' },
     mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
+    faitLeMarche: { label: 'Rompue aux achats', hint: 'Présente : ce que le groupe cherche à acheter se trouve plus aisément si l’un des siens tient cette carrière' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {

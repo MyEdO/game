@@ -5,8 +5,9 @@
 import { poserLElan } from './elan';
 import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
 import type { Combatant } from './types';
-import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule } from './policy';
+import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 
 /** Les réserves d'Avantage de la bataille, une par bloc qui se bat (`campOf`), dans leur ordre. AA 84 l.11 */
@@ -42,41 +43,44 @@ export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): voi
 // « Seul le modificateur le plus élevé applicable à une circonstance donnée doit être accordé pour
 //   cette circonstance. Les Avantages sont générés dans la réserve du camp qui en bénéficie. »
 
-/** Niveau de Menace d'un camp (AA 84 l.55-57) : dangereuse=1, très dangereuse=3, extrême=5. */
+/** Niveau de Menace d'un camp. AA 84 l.55-57 */
 export type ThreatTier = 'dangereuse' | 'tresDangereuse' | 'extreme';
-const THREAT_ADVANTAGE: Record<ThreatTier, number> = { dangereuse: 1, tresDangereuse: 3, extreme: 5 };
+/** Ce que chaque circonstance du départ donne. AA 84 l.51-63 */
+const avantageInitial = (cat: Catalogue) => garanti(entreeDe('regles', 'avantage-initial', cat)?.avantageInitial, 'avantage-initial', 'Avantages du départ');
 
 /** Les circonstances qui donnent une réserve d'Avantage au début d'un combat. AA 84 */
 export interface InitialAdvantageCircumstances {
-  /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 84 l.54). */
+  /** Manœuvrabilité (monté, araignées dans les arbres…). AA 84 l.54. */
   maneuverability?: CampDeLaRencontre;
-  /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 84 l.55-57). */
+  /** Menace (ogre / manticore / dragon…), selon le palier. AA 84 l.55-57. */
   threat?: { camp: CampDeLaRencontre; tier: ThreatTier };
-  /** Surnombre (AA 84 l.58-60) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
+  /** Surnombre, au camp le plus nombreux. AA 84 l.58-60 */
   outnumber?: { camp: CampDeLaRencontre; ratio: number };
-  /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 84 l.61). */
+  /** Surprise : un camp a déclenché un assaut inattendu. AA 84 l.61 */
   surprise?: CampDeLaRencontre;
-  /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 84 l.62-63). */
+  /** Terrain : couvert léger ou position tenue ; couvert lourd ou pont (`heavy`). AA 84 l.62-63 */
   terrain?: { camp: CampDeLaRencontre; heavy: boolean };
 }
 
 /** Avantage de Surnombre (AA 84 l.58-60) selon le ratio de combattants. */
-export function outnumberAdvantage(ratio: number): number {
-  if (ratio >= 3) return 3;
-  if (ratio >= 2) return 2;
-  if (ratio > 1) return 1;
+export function outnumberAdvantage(ratio: number, cat: Catalogue): number {
+  const { surnombre } = avantageInitial(cat);
+  if (ratio >= 3) return surnombre.triple;
+  if (ratio >= 2) return surnombre.double;
+  if (ratio > 1) return surnombre.plus;
   return 0;
 }
 
 /** Réserves de départ des blocs `blocs` selon le positionnement tactique initial (AA 84 l.45-65). Chaque circonstance
  *  crédite la réserve du bloc qui en bénéficie. */
-export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ: InitialAdvantageCircumstances): AdvantagePools {
+export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ: InitialAdvantageCircumstances, cat: Catalogue): AdvantagePools {
+  const vaut = avantageInitial(cat);
   const pools: AdvantagePools = tableTotale(blocs, () => 0);
-  if (circ.maneuverability) addToPool(pools, circ.maneuverability, 2);
-  if (circ.threat) addToPool(pools, circ.threat.camp, THREAT_ADVANTAGE[circ.threat.tier]);
-  if (circ.outnumber) addToPool(pools, circ.outnumber.camp, outnumberAdvantage(circ.outnumber.ratio));
-  if (circ.surprise) addToPool(pools, circ.surprise, 2);
-  if (circ.terrain) addToPool(pools, circ.terrain.camp, circ.terrain.heavy ? 2 : 1);
+  if (circ.maneuverability) addToPool(pools, circ.maneuverability, vaut.manoeuvrabilite);
+  if (circ.threat) addToPool(pools, circ.threat.camp, vaut.menace[circ.threat.tier]);
+  if (circ.outnumber) addToPool(pools, circ.outnumber.camp, outnumberAdvantage(circ.outnumber.ratio, cat));
+  if (circ.surprise) addToPool(pools, circ.surprise, vaut.surprise);
+  if (circ.terrain) addToPool(pools, circ.terrain.camp, circ.terrain.heavy ? vaut.terrain.lourd : vaut.terrain.leger);
   return pools;
 }
 

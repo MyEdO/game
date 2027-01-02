@@ -1,4 +1,5 @@
 /** Les BANDES : une étape, une rangée par porteur, et la voie que chacun y choisit. */
+import { tableTotale } from '../lib/tableTotale';
 import type { IconId } from '../data/schemas/icons';
 import type { Get } from './flowTypes';
 import type { Combatant, Difficulty, ContexteDeTest } from '../engine/types';
@@ -76,6 +77,10 @@ export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'd
   meta?: CascadeStepMeta;
 }
 
+/** Les champs `cles` que `spec` porte, les vides écartés. */
+export const champsPortes = <S extends object, K extends keyof S & string>(spec: S, ...cles: readonly K[]): Partial<Pick<S, K>> =>
+  tableTotale(cles.filter((k) => spec[k]), (k) => spec[k]) as Partial<Pick<S, K>>;
+
 /**
  * CONSTRUCTEUR DE BANDE (#1262) — UNE fenêtre, une RANGÉE par porteur, et la POSSESSION posée ICI.
  *
@@ -105,16 +110,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     aggregate: spec.aggregate ?? 'none',
     participants: rows.map((r) => temoinSiSansJet(spec.contexte && !r.contexte ? { ...r, contexte: spec.contexte } : r)),
     stake: spec.stake,
-    ...(spec.menace ? { menace: spec.menace } : {}),
-    ...(spec.psychologieDeCombat ? { psychologieDeCombat: spec.psychologieDeCombat } : {}),
-    ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
-    ...(spec.contexte ? { contexte: spec.contexte } : {}),
-    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
-    ...(spec.annulable ? { annulable: spec.annulable } : {}),
-    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
-    ...(spec.candidats ? { candidats: spec.candidats } : {}),
-    ...(spec.decideur ? { decideur: spec.decideur } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
+    ...champsPortes(spec, 'menace', 'psychologieDeCombat', 'psychologieDeRencontre', 'contexte', 'requireSL', 'annulable', 'aLaMain', 'candidats', 'decideur', 'meta'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

@@ -278,7 +278,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
     const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, count: 6 }] }), [D]: garnison(5) }, { party: [heros('meneur', 40, [])], guets: { [A]: veille(4), [B]: veille(4) } });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
-      const presence = (lieu: string) => presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === lieu));
+      const presence = (lieu: string) => presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === lieu), o.partie.etat().catalogue);
       const affecter = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) =>
         o.partie.envoyer({ type: 'affecterDesHommes', args: [groupe, { profil: SOLDAT, nombre, de, vers }], siege: o.partie.etat().net.mySeat } as never);
       const refus = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) => refusDAffecter(o.partie.etat(), groupe, { profil: SOLDAT, nombre, de, vers })?.motif;

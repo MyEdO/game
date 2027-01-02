@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n, sapin } from '../formes';
+import { seedStream } from '../../../../lib/hash';
+import { n, sapin } from '../formes';
 import {
   caisse,
   cerne,
@@ -53,7 +54,7 @@ function atelier(): string {
 }
 
 function bande(): string {
-  const id = 'metier-bande', x = 1050, r = alea(541);
+  const id = 'metier-bande', x = 1050, r = seedStream(541);
   const carte = (a: number, b: number, t: number, c: string) => `<g transform="translate(${a} ${b}) rotate(${t})">${cerne(rect(-20, -28, 40, 56), 'gravure-os', 3)}${plein(trace([[0, -13], [10, 0], [0, 13], [-10, 0]]), c)}</g>`;
   const dague = (a: number, b: number, t: number, h: number) => `<g transform="translate(${a} ${b}) rotate(${t})">${cerne(trace([[-7, -h * .62], [7, -h * .62], [0, 0]]), 'gravure-pierre-claire', 3)}${cerne(rect(-20, -h * .68, 40, 8), 'gravure-laiton', 3)}${cerne(rect(-5, -h, 10, h * .32), 'gravure-sang', 3)}</g>`;
   return `${mur(-10, -10, 1620, 690, 54, 543)}${cerne(`M${x - 600} 690V330Q${x - 600} 30 ${x - 60} 20H${x + 60}Q${x + 600} 30 ${x + 600} 330V690`, 'gravure-pierre-ombre', 7)}${mur(x - 590, 60, 1180, 620, 44, 547, 'gravure-nuit', (px, py) => Math.hypot((px - x) / 580, (py - 420) / 380) > 1 && py < 420)}${halo(`${id}-lampe`, x, 330, 620, 'gravure-flamme', .9)}
@@ -64,7 +65,7 @@ function bande(): string {
 }
 
 function etal(): string {
-  const id = 'metier-etal', x = 1050, r = alea(561);
+  const id = 'metier-etal', x = 1050, r = seedStream(561);
   const stand = (a: number, b: number, l: number, c: string, k: number) => { const h = l * .7; return poutre(a - l * .46, b, a - l * .46, b - h, 12) + poutre(a + l * .46, b, a + l * .46, b - h, 12) + cerne(rect(a - l / 2, b - h * .42, l, h * .42), 'gravure-bois', 5) + planches(a - l / 2 + 4, b - h * .36, l - 8, h * .34, l * .14, 563 + k, true, 'gravure-bois')
     + Array.from({ length: 15 }, (_, j) => cerne(rond(a - l * .4 + (j % 8) * l * .114 + (j > 7 ? l * .05 : 0), b - h * (j > 7 ? .54 : .46), l * .05), ['gravure-sang', 'gravure-feuille-claire', 'gravure-flamme', 'gravure-os', 'gravure-mauve'][(j + k * 2 + (j > 7 ? 1 : 0)) % 5], 3)).join('')
     + Array.from({ length: 8 }, (_, j) => { const u = a - l * .6 + j * l * .15, v = a - l * .48 + j * l * .12; return cerne(`M${n(v)} ${n(b - h * 1.24)}h${n(l * .12)}L${n(u + l * .15)} ${n(b - h * .86)}q${n(-l * .075)} ${n(l * .09)} ${n(-l * .15)} 0Z`, j % 2 ? 'gravure-os' : c, 4); }).join(''); };
@@ -76,7 +77,7 @@ function etal(): string {
 }
 
 function domaine(): string {
-  const id = 'metier-domaine', x = 1080, r = alea(571);
+  const id = 'metier-domaine', x = 1080, r = seedStream(571);
   const rangs = Array.from({ length: 9 }, (_, k) => `M${n(x + 60 + k * 20)} 560L${n(x + 20 + k * 130)} 900`).join('');
   const tour = (a: number, l: number, y: number, t: string) => cerne(rect(a - l / 2, y, l, 560 - y), 'gravure-os', 6) + plein(rect(a + l * .1, y + 3, l * .36, 554 - y), 'gravure-encre', .25) + cerne(trace([[a - l * .7, y + 6], [a, y - l * 1.5], [a + l * .7, y + 6]]), t, 6) + cerne(ogive(a, y + 110, l * .3, 70), 'gravure-flamme', 4) + trait(`M${a} ${n(y - l * 1.5)}v-54`, 'gravure-encre', 6) + cerne(`M${a} ${n(y - l * 1.5 - 54)}q28 -14 62 4l-14 14l14 16q-34 -14 -62 0Z`, 'gravure-sang', 4);
   return `${embrase(id, 'gravure-ciel', 'gravure-sang', 'gravure-flamme', 700, 500, .16, 17)}${plein(rond(700, 470, 84), 'gravure-or-clair')}${montagne(1480, 300, 420, 620, 'gravure-mauve', 'gravure-sang')}${montagne(520, 350, 420, 620, 'gravure-mauve', 'gravure-sang')}${plein('M0 900V590Q360 520 720 570T1600 530V900Z', 'gravure-feuille-ombre')}${Array.from({ length: 15 }, (_, k) => plein(sapin(390 + k * 26 + r() * 12, 600, 90 + r() * 60, r), 'gravure-nuit')).join('')}
@@ -97,7 +98,7 @@ function troupe(): string {
 }
 
 function edition(): string {
-  const id = 'metier-edition', x = 1050, r = alea(601);
+  const id = 'metier-edition', x = 1050, r = seedStream(601);
   const feuille = (a: number, b: number, l: number, t: number) => { const lignes = Array.from({ length: 7 }, (_, k) => `M${n(-l * .36)} ${n(l * (.34 + k * .13))}h${n(l * (.5 + r() * .22))}`).join(''); return `<g transform="translate(${n(a)} ${n(b)}) rotate(${n(t)})">${cerne(rect(-l / 2, 0, l, l * 1.34), 'gravure-os', 3)}${plein(rect(-l * .36, l * .12, l * .3, l * .14), 'gravure-sang')}${trait(lignes, 'gravure-encre', 3, .7)}</g>`; };
   const corde = (y: number, k: number, l: number, x0: number) => trait(`M${x0} ${y}Q${x0 + 540} ${y + 50} ${x0 + 1160} ${y - 6}`, 'gravure-encre', 5) + Array.from({ length: k }, (_, j) => { const u = (j + .7) / (k + .4), a = x0 + u * 1160; return feuille(a, y + 4 + Math.sin(u * Math.PI) * 24, l, r() * 8 - 4) + cerne(rect(a - 5, y - 4 + Math.sin(u * Math.PI) * 24, 10, 22), 'gravure-bois-clair', 2.5); }).join('');
   const casse = (a: number, b: number, l: number) => cerne(trace([[a, b], [a + l, b], [a + l + 30, b + 110], [a - 30, b + 110]]), 'gravure-bois', 5) + trait(Array.from({ length: 6 }, (_, k) => `M${n(a + l * (k + 1) / 7)} ${b + 4}L${n(a - 30 + (l + 60) * (k + 1) / 7)} ${b + 106}`).join('') + `M${a - 9} ${b + 36}H${a + l + 9}M${a - 20} ${b + 72}H${a + l + 20}`, 'gravure-encre', 5) + Array.from({ length: 46 }, () => plein(rect(a + 6 + r() * (l - 16), b + 8 + r() * 94, 7, 7), r() < .5 ? 'gravure-pierre-claire' : 'gravure-fer')).join('') + poutre(a - 10, b + 110, a - 10, b + 240, 16) + poutre(a + l + 10, b + 110, a + l + 10, b + 240, 16);
@@ -109,7 +110,7 @@ function edition(): string {
 }
 
 function coursiers(): string {
-  const id = 'metier-coursiers', x = 1060, r = alea(611);
+  const id = 'metier-coursiers', x = 1060, r = seedStream(611);
   const roue = (a: number, b: number, q: number) => `<path d="${rond(a, b, q)}" fill="none" stroke="var(--gravure-encre)" stroke-width="22"/><path d="${rond(a, b, q)}" fill="none" stroke="var(--gravure-laiton)" stroke-width="11"/>${[0, 1, 2, 3].map((k) => poutre(a + Math.cos(k * TAU / 8) * q * .94, b + Math.sin(k * TAU / 8) * q * .94, a - Math.cos(k * TAU / 8) * q * .94, b - Math.sin(k * TAU / 8) * q * .94, 10)).join('')}${cerne(rond(a, b, q * .2), 'gravure-laiton', 4)}`;
   const malle = (a: number, b: number, l: number, h: number, c: string) => cerne(rect(a, b - h, l, h), c, 4) + trait(`M${a + l * .25} ${b - h}v${h}M${a + l * .75} ${b - h}v${h}`, 'gravure-laiton', 7);
   return `${embrase(id, 'gravure-mer-ombre', 'gravure-mauve', 'gravure-flamme', 660, 500, .18, 17)}${plein(rond(660, 490, 96), 'gravure-or-clair')}${montagne(1400, 210, 520, 640, 'gravure-mauve', 'gravure-sang', 'gravure-os')}${montagne(960, 300, 380, 640, 'gravure-mauve', 'gravure-sang')}${plein('M0 900V580Q400 540 800 580T1600 560V900Z', 'gravure-feuille-ombre')}${Array.from({ length: 20 }, (_, k) => plein(sapin(900 + k * 38 + r() * 14, 620, 130 + r() * 110, r), 'gravure-nuit')).join('')}

@@ -63,7 +63,7 @@ export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
     for (const travail of collectionDuCatalogue('massBattleTravaux', cat)) {
       const s = get();
       const auTravail = s.postesDesLieux[lieu]?.travaux?.[travail.id]?.equipe ?? {};
-      const equipe = travail.recolte ? auTravail : effectifEnArmes(auTravail, currentSeason(s.gameTime, cat));
+      const equipe = travail.recolte ? auTravail : effectifEnArmes(auTravail, currentSeason(s.gameTime, cat), cat);
       const bras = Math.min(nombreDHommes(equipe), travail.parJour ?? Infinity);
       if (bras === 0) continue;
       if (travail.recolte) {
@@ -94,7 +94,7 @@ function yMettreLaMilice(get: Get, set: Set, lieu: IdDeLieu, travail: TravailDuL
   const chantier = s.postesDesLieux[lieu]?.travaux?.[travail.id];
   let places = Math.min(travail.parJour ?? Infinity, travail.journees - journeesFaites(s, lieu, travail)) - nombreDHommes(chantier?.equipe);
   const { effectif = {} } = placeById(s.worldMap!, lieu)!;
-  for (const { poste, id, nombre } of troupesDe(effectifEnArmes({ milice: effectif.milice }, currentSeason(s.gameTime, catalogueDu(s))))) {
+  for (const { poste, id, nombre } of troupesDe(effectifEnArmes({ milice: effectif.milice }, currentSeason(s.gameTime, catalogueDu(s)), catalogueDu(s)))) {
     const pris = Math.min(places, nombre);
     if (pris <= 0) return;
     places -= pris;

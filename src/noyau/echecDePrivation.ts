@@ -6,7 +6,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
 import type { DiceSpec } from '../engine/dice';
-import { appliquerLeTestDePrivation, DE_DE_L_ENDURANCE_PERDUE, deDuProchainEchec, perdreLEndurance, type Besoin } from '../engine/provisions';
+import { appliquerLeTestDePrivation, deDeLEndurancePerdue, deDuProchainEchec, perdreLEndurance, type Besoin } from '../engine/provisions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { attendSonDestin } from './combat/hitModifiers';
 import { dieStep } from './etapesSansTest';
@@ -40,7 +40,7 @@ export function appliquerLEchecDePrivation(get: Get, set: Set, hero: Combatant, 
 function jouerLEchec(get: Get, set: Set, hero: Combatant, besoin: Besoin, imposes: number, de: number | null): SortieDEchec {
   const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
   const { log, perdLEndurance } = appliquerLeTestDePrivation(hero, besoin, imposes ? 'impose' : false, de, get().catalogue, onPerteHorsCoup, martyrDe(hero));
-  if (perdLEndurance) return { applique: log, insert: etapeDuDe(get, hero, besoin, imposes, DE_DE_L_ENDURANCE_PERDUE, true) };
+  if (perdLEndurance) return { applique: log, insert: etapeDuDe(get, hero, besoin, imposes, deDeLEndurancePerdue(get().catalogue), true) };
   return joursSuivants(get, set, hero, besoin, imposes, log);
 }
 

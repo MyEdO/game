@@ -39,7 +39,7 @@ import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun', 'sites'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolution, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'once', 'where', 'designe', 'coeur', 'minInvest'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'once', 'where', 'designe', 'coeur', 'minInvest', 'enBref', 'gagnePain'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend, ou sur ses revenus. DSLF 059 l.13 ;
@@ -215,6 +215,8 @@ const doc = document(
     /** Jugée sur le héros qui prend l'Activité (`ccDuHeros`) : ce qu'il a (`has`) s'y lit aussi. HEPG 17 l.48 */
     when: conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'has']), (hors) => `Condition : « ${hors.join(' », « ')} » n’est pas évaluable sur le héros qui prend l’Activité : elle serait FAUSSE en silence.`).optional(),
     price: prixDActiviteSchema.optional(),
+    enBref: z.string().min(1).optional(),
+    gagnePain: z.literal(true).optional(),
   },
   {
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
@@ -306,6 +308,8 @@ const doc = document(
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
     price: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
     when: { label: 'Condition', hint: 'Ce qui ouvre l’Activité au héros' },
+    enBref: { label: 'En bref', hint: 'Ce qu’elle rapporte, en mots de joueur : la semaine d’une bande met en avant celles qui le disent' },
+    gagnePain: { label: 'Gagne-pain', hint: 'Elle se pratique pour l’argent qu’elle rapporte : la semaine d’une bande la range à part' },
     refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition la lui ferme' },
   },
   {

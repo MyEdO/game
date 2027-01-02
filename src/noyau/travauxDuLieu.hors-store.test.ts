@@ -63,7 +63,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       affecter(o, 80, poste(A), au(DOUVES));
       affecter(o, 2, poste(A, 'guet'), au(PORTES, A, 'guet'));
       expect([auLieu(o, A, 'milice'), equipe(o, A, DOUVES), equipe(o, A, PORTES)]).toEqual([0, 80, 2]);
-      expect(presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === A)), 'le Guet au travail ne patrouille plus').toBe(-1);
+      expect(presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === A), o.partie.etat().catalogue), 'le Guet au travail ne patrouille plus').toBe(-1);
       expect(nombreDHommes(hommesDuLieuEntier(o.partie.etat(), A))).toBe(94);
       tour(o, groupeDe(o));
       expect([journees(o, A, DOUVES), puissanceDesTravaux(o.partie.etat(), A)]).toEqual([80, 0]);

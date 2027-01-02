@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n, sapin } from '../formes';
+import { seedStream } from '../../../../lib/hash';
+import { n, sapin } from '../formes';
 import {
   cerne,
   chandelle,
@@ -41,7 +42,7 @@ function sigmar(): string {
 }
 
 function ulric(): string {
-  const id = 'temple-ulric', x = 1040, r = alea(41);
+  const id = 'temple-ulric', x = 1040, r = seedStream(41);
   const loup = (s: 1 | -1) => `<g transform="translate(${x + s * 300} 640) scale(${-s} 1)">${cerne('M-70 0L-76 -96Q-70 -150 -26 -184L-34 -236L2 -214L34 -240L40 -200L96 -168L92 -146L46 -138Q34 -96 52 -60L50 0Z', 'gravure-pierre', 5)}${plein('M-60 -6L-66 -96Q-58 -146 -14 -180L-20 -214L4 -200L10 -150Q-20 -110 -22 -6Z', 'gravure-pierre-claire', .7)}${plein(rond(34, -182, 6), 'gravure-lune')}${cerne(rect(-90, 0, 170, 40), 'gravure-pierre-ombre', 5)}</g>`;
   const neige = Array.from({ length: 130 }, () => plein(rond(r() * 1600, r() * 860, 1.5 + r() * 4), 'gravure-os', .3 + r() * .6)).join('');
   return `${ciel(id, 'gravure-pierre', 43)}${montagne(1330, 120, 620, 700, 'gravure-nuit', 'gravure-pierre', 'gravure-os')}${montagne(700, 190, 560, 700, 'gravure-pierre-ombre', 'gravure-pierre', 'gravure-os')}
@@ -76,7 +77,7 @@ function verena(): string {
 const planchesDeFond = () => mur(-10, -10, 1620, 680, 54, 229, 'gravure-pierre-ombre');
 
 function morr(): string {
-  const id = 'temple-morr', x = 1050, r = alea(71);
+  const id = 'temple-morr', x = 1050, r = seedStream(71);
   const roses = (x0: number, x1: number, y: number, k: number) => Array.from({ length: k }, () => { const a = x0 + r() * (x1 - x0), b = y + r() * 60, q = 9 + r() * 9; return trait(`M${n(a)} ${n(b)}q${n(r() * 16 - 8)} 30 ${n(r() * 20 - 10)} 64`, 'gravure-feuille-ombre', 5) + cerne(rond(a, b, q), 'gravure-mauve', 3) + trait(`M${n(a - q * .5)} ${n(b)}a${n(q * .5)} ${n(q * .5)} 0 1 1 ${n(q)} 0a${n(q * .3)} ${n(q * .3)} 0 1 1 ${n(-q * .6)} 0`, 'gravure-encre', 2.5); }).join('');
   const stele = (a: number, b: number, l: number, t: number) => `<g transform="translate(${a} ${b}) rotate(${t})">${cerne(ogive(0, 0, l, l * 1.6), 'gravure-pierre')}${plein(ogive(-l * .12, -4, l * .6, l * 1.4), 'gravure-pierre-claire', .4)}</g>`;
   return `${ciel(id, 'gravure-mauve', 73)}${halo(`${id}-lune`, x, 300, 560, 'gravure-mauve-clair', .7)}${plein(rond(x, 286, 128), 'gravure-lune')}${plein(rond(x - 40, 260, 20) + rond(x + 44, 320, 15), 'gravure-ciel', .25)}
@@ -88,7 +89,7 @@ function morr(): string {
 }
 
 function taal(): string {
-  const id = 'temple-taal', x = 1060, r = alea(83);
+  const id = 'temple-taal', x = 1060, r = seedStream(83);
   const bois = (s: 1 | -1) => `M${x + s * 26} 300C${x + s * 70} 260 ${x + s * 100} 250 ${x + s * 130} 170M${x + s * 74} 262C${x + s * 110} 270 ${x + s * 170} 250 ${x + s * 200} 190M${x + s * 110} 236C${x + s * 96} 190 ${x + s * 90} 170 ${x + s * 70} 130M${x + s * 128} 180C${x + s * 150} 150 ${x + s * 150} 120 ${x + s * 146} 90`;
   return `${embrase(id, 'gravure-mer-ombre', 'gravure-feuille-ombre', 'gravure-feuille-claire', x, 380, .1, 15)}${montagne(1380, 130, 480, 680, 'gravure-mer-ombre', 'gravure-mer')}${montagne(720, 170, 460, 680, 'gravure-mer-ombre', 'gravure-mer')}
     ${Array.from({ length: 26 }, (_, k) => plein(sapin(380 + k * 52 + r() * 20, 640 + r() * 20, 190 + r() * 150, r), k % 2 ? 'gravure-feuille-ombre' : 'gravure-nuit', .95)).join('')}${halo(`${id}-clairiere`, x, 470, 420, 'gravure-or-clair', .7)}
@@ -99,7 +100,7 @@ function taal(): string {
 }
 
 function rhya(): string {
-  const id = 'temple-rhya', x = 1060, r = alea(103);
+  const id = 'temple-rhya', x = 1060, r = seedStream(103);
   const epis = (y: number, h: number, pas: number, c: string) => trait(Array.from({ length: Math.ceil(1640 / pas) }, (_, k) => { const a = k * pas + r() * pas, hh = h * (.75 + r() * .4), p = r() * 16 - 8; return `M${n(a)} ${y + 70}Q${n(a + p * .3)} ${n(y - hh * .5)} ${n(a + p)} ${n(y - hh)}M${n(a + p - 5)} ${n(y - hh + 8)}l5 -14l5 14M${n(a + p - 6)} ${n(y - hh + 20)}l6 -10l6 10`; }).join(''), c, 4);
   const trilithe = (a: number, b: number, e: number) => pierreLevee(a - 62 * e, b, 52 * e, 210 * e) + pierreLevee(a + 62 * e, b, 52 * e, 206 * e) + cerne(trace([[a - 104 * e, b - 200 * e], [a - 90 * e, b - 242 * e], [a + 96 * e, b - 236 * e], [a + 104 * e, b - 200 * e]]), 'gravure-pierre', 5) + plein(trace([[a - 94 * e, b - 224 * e], [a - 88 * e, b - 236 * e], [a + 90 * e, b - 230 * e], [a + 94 * e, b - 222 * e]]), 'gravure-pierre-claire', .8);
   return `${embrase(id, 'gravure-ciel', 'gravure-sang', 'gravure-flamme', x, 500, .18, 17)}${plein(rond(x, 470, 130), 'gravure-or-clair')}${plein('M0 900V590Q300 520 640 560T1200 540T1600 560V900Z', 'gravure-feuille-ombre', .85)}${plein('M0 900V640Q400 590 900 612T1600 606V900Z', 'gravure-feuille')}
@@ -109,7 +110,7 @@ function rhya(): string {
 }
 
 function manann(): string {
-  const id = 'temple-manann', x = 1040, r = alea(113);
+  const id = 'temple-manann', x = 1040, r = seedStream(113);
   const vague = (y: number, h: number, l: number, c: string, e: string) => {
     let d = `M-20 900V${y}`, m = '';
     for (let a = -20; a < 1620; a += l) { const q = h * (.7 + r() * .5); d += `C${n(a + l * .3)} ${n(y - q * .2)} ${n(a + l * .4)} ${n(y - q)} ${n(a + l * .66)} ${n(y - q)}C${n(a + l * .5)} ${n(y - q * .6)} ${n(a + l * .7)} ${n(y)} ${n(a + l)} ${y}`; m += `M${n(a + l * .18)} ${n(y - q * .22)}C${n(a + l * .34)} ${n(y - q * .4)} ${n(a + l * .42)} ${n(y - q)} ${n(a + l * .66)} ${n(y - q)}`; }
@@ -146,7 +147,7 @@ function ranald(): string {
 }
 
 function araignee(): string {
-  const id = 'temple-araignee', x = 1050, r = alea(163);
+  const id = 'temple-araignee', x = 1050, r = seedStream(163);
   const patte = (s: 1 | -1, k: number) => `M${x + s * 60} ${330 + k * 22}Q${x + s * (190 + k * 20)} ${130 + k * 76} ${x + s * (270 + k * 30)} ${240 + k * 84}T${x + s * (330 - k * 6)} ${470 + k * 66}`;
   const pattes = [0, 1, 2, 3].flatMap((k) => [patte(1, k), patte(-1, k)]).join('');
   return `${plein(rect(0, 0, 1600, 900), 'gravure-encre')}${halo(`${id}-fond`, x, 340, 800, 'gravure-mauve', .8)}${Array.from({ length: 30 }, () => { const a = r() * 1640, l = 30 + r() * 60, h = 90 + r() * 240; return cerne(trace([[a - l, -10], [a + l, -10], [a, h]]), r() < .5 ? 'gravure-nuit' : 'gravure-pierre-ombre', 4); }).join('')}
@@ -156,7 +157,7 @@ function araignee(): string {
 }
 
 function marais(): string {
-  const id = 'temple-marais', x = 1050, r = alea(173);
+  const id = 'temple-marais', x = 1050, r = seedStream(173);
   const mort = (a: number, b: number, h: number, s: 1 | -1) => { const d = `M${a} ${b}C${a + s * h * .06} ${n(b - h * .3)} ${a - s * h * .04} ${n(b - h * .5)} ${a + s * h * .05} ${n(b - h * .7)}M${n(a + s * h * .02)} ${n(b - h * .5)}C${n(a + s * h * .2)} ${n(b - h * .6)} ${n(a + s * h * .25)} ${n(b - h * .8)} ${n(a + s * h * .42)} ${n(b - h * .84)}M${n(a + s * h * .05)} ${n(b - h * .68)}C${n(a - s * h * .06)} ${n(b - h * .8)} ${n(a - s * h * .2)} ${n(b - h * .82)} ${n(a - s * h * .26)} ${n(b - h * .98)}M${n(a + s * h * .05)} ${n(b - h * .68)}L${n(a + s * h * .1)} ${n(b - h)}`; return trait(d, 'gravure-encre', h * .07) + trait(d, 'gravure-bois-ombre', h * .03); };
   const joncs = (y: number, k: number, h: number) => trait(Array.from({ length: k }, () => { const a = r() * 1600, hh = h * (.6 + r() * .6); return `M${n(a)} ${y}q${n(r() * 30 - 15)} ${n(-hh * .6)} ${n(r() * 40 - 20)} ${n(-hh)}`; }).join(''), 'gravure-feuille-ombre', 7);
   return `${ciel(id, 'gravure-feuille', 179)}${halo(`${id}-lueur`, x, 480, 620, 'gravure-feuille-claire', .6)}${[500, 640, 1420, 1540, 760, 1310].map((a, k) => mort(a, 600, 360 + (k % 3) * 60, k % 2 ? 1 : -1)).join('')}

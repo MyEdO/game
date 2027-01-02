@@ -72,7 +72,7 @@ export const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?
   ['innovation-de-fixture', [{ op: 'sourceInventee' }]],
   ['profits-de-fixture', [{ op: 'statutDeSource', standing: 1, sourceVisee: 'auChoix', jusqua: 'durable' }]],
   ['renovation-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'modDeGain', mod: 10 }]],
-  ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'entrepriseRachetee' }) }, { id: 'non', label: 'Non' }] }],
+  ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'entrepriseRachetee', fois: 2 }) }, { id: 'non', label: 'Non' }] }],
   ['expansion-de-fixture', [{ op: 'niveauProvisoire', pourLaProchaineAventure: 'jusquALaFin' }]],
   ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', moment: 'interludeSuivant' }]],
   ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, once: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', moment: 'interludeSuivant', duTireur: true }]],

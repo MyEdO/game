@@ -17,7 +17,7 @@ import { t } from '../i18n/index';
 import { fromBrass } from '../engine/money';
 import { refusDEquiperLHomme, refusDePrendreALHomme } from './lieutenants';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { parseRefKey } from '../engine/careerSlots';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -45,7 +45,7 @@ import { facteurDuBien, refusDeLaCotationAlimentaire, facteurFeint, articleDeLOb
 import { sousLOffre } from './offreDuMarchand';
 
 /** Le plus de divisions par deux du prix de vente d'une instance (LDB 59 l.60). */
-export const BAISSES_DE_PRIX_MAX = 4;
+export const baissesDePrixMax = (cat: Catalogue): number => regle('marche-baisses-de-prix-max', cat);
 
 // ── Troc (LDB 59 l.64-76) ───────────────────────────────────────────────────────────────────────
 /** Refus de TROC d'un trapping, avec sa RAISON (null = trocable). LDB 59 l.66 : « comparez la

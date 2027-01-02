@@ -39,10 +39,10 @@ import { nombreDHommesSchema, troupeDeCreaturesSchema } from '../effectif';
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from '../sousListes';
 import { META_PROSE, proseAdressable } from '../prose';
 import {
+  testEtenduSchema,
   testFixeDEquipageSchema,
   flowTestSchema,
   nommerCeQueTesteLeJet,
-  stakeRefSchema,
   inversionPassiveSchema,
   flowTestDeSceneSchema,
   flowTestDuMondeSchema,
@@ -80,6 +80,7 @@ import {
   ChampAChoixDeclare,
   ChampReserveDeclare,
   jetSchema,
+  FORMES_DE_LA_JAUGE_DU_GROUPE,
   cleRefuseeDuModPassif,
   suspensionDeTalentsPassiveSchema,
   coutDuChoixSchema,
@@ -216,15 +217,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  DSLF 113 l.54 ; LRC 093 l.61 */
   testEtenduDeChacun: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('testEtenduDeChacun'),
-    ...jetSchema.shape,
-    difficulty: difficultySchema,
-    label: z.string(),
-    ...cibleEtendueSchema.shape,
-    stake: stakeRefSchema,
+    ...testEtenduSchema.shape,
     maladresse: executeesDe(liens.opDesHerosVises()),
     tentativesMax: z.number().int().min(1).optional(),
     echec: executeesDe(liens.opDesHerosVises()).optional(),
-  }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: "Difficulté", neuve: 'intermediaire' }, label: { label: "libellé", texte: { regime: "designation" }, neuve: 'Test étendu' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), drCible: { label: 'DR à atteindre', neuve: 10 }, stake: { label: "enjeu", neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } }, maladresse: { label: "à la Maladresse", neuve: [{ op: 'wounds', amount: 1 }] }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
+  }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(testEtenduSchema, { exigees: true }), maladresse: { label: "à la Maladresse", neuve: [{ op: 'wounds', amount: 1 }] }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
 
   /** `navireHostile` — MDG 79 l.62, l.68 ; `tributLivre` : MDG 74 l.40 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
@@ -567,11 +564,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  CRB 047 l.89 ; TOS 20 l.9 ; DPG 26 l.31 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.362 ; Salzenmund 65 l.90 ; HEPG 44 l.195 ;
    *  HEPG 46 l.243 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, ...champDEcheanceEnPenitences, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), sansEcheance: z.literal(true).optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), dansLAire: z.literal(true).optional(), surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional(), cumul: z.literal(true).optional(), passive: liens.passifs().optional(), objet: ref('trapping').optional(), objetVise: z.literal(true).optional(), remetEnEtat: z.literal(true).optional(),
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, ...champDEcheanceEnPenitences, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), sansEcheance: z.literal(true).optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), dansLAire: z.literal(true).optional(), surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional(), parLAuteur: z.literal(true).optional(), cumul: z.literal(true).optional(), passive: liens.passifs().optional(), objet: ref('trapping').optional(), objetVise: z.literal(true).optional(), remetEnEtat: z.literal(true).optional(),
     /** La mutation que l'effet porte, détachée avec lui ; `horsCompte`, elle n'en a que l'apparence (`mutationsComptees`). SKC 23 l.67 ; ADE II 13 l.107 */
     mutation: ref('mutation').optional(), horsCompte: z.literal(true).optional(), ...champsDuModExecute, ...champsDeCible,
   }).refine((o) => !o.horsCompte || !!o.mutation, { path: ['horsCompte'], message: 'Hors compte se dit de la mutation portée.' }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine(cibleUnique, CIBLE_UNIQUE).refine((o) => (o.objetVise ? Object.keys(o).every((k) => ['op', 'effet', 'objetVise'].includes(k)) : o.objet ? Object.keys(o).every((k) => ['op', 'effet', 'objet', 'remetEnEtat'].includes(k)) : !o.remetEnEtat), { path: ['objet'], message: 'L’effet durable d’un objet n’a ni échéance ni passif, et seul un objet se remet en état.' }), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_DE_CIBLE, mutation: { label: "mutation portée", texte: { regime: "technique" } }, horsCompte: { label: 'hors compte', hint: 'Une apparence, qui n’est une Mutation pour aucune règle' }, ...META_D_ECHEANCE, ...metaDEcheanceEnPenitences, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, sansEcheance: { label: 'sans échéance', hint: 'Il survit à la Durée de ce qui le pose' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, dansLAire: { label: 'tant que la cible reste dans l’aire' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET, cumul: { label: 'se cumule', hint: 'Chaque pose s’ajoute aux précédentes au lieu de les remplacer' }, remetEnEtat: { label: 'remet l’objet en état', hint: 'Il lui rend ses Dégâts subis, sauf irréparables' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, objet: { label: "sur l’objet", hint: "L’effet s’attache à l’exemplaire que possède la cible, et le suit" }, objetVise: { label: 'sur l’objet que vise l’effet' },
+    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_DE_CIBLE, mutation: { label: "mutation portée", texte: { regime: "technique" } }, horsCompte: { label: 'hors compte', hint: 'Une apparence, qui n’est une Mutation pour aucune règle' }, ...META_D_ECHEANCE, ...metaDEcheanceEnPenitences, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, sansEcheance: { label: 'sans échéance', hint: 'Il survit à la Durée de ce qui le pose' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, dansLAire: { label: 'tant que la cible reste dans l’aire' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET, parLAuteur: { label: 'au nom de l’auteur', hint: 'Il ne vaut que pour l’auteur qui l’a posé ; un autre pose le sien' }, cumul: { label: 'se cumule', hint: 'Chaque pose s’ajoute aux précédentes au lieu de les remplacer' }, remetEnEtat: { label: 'remet l’objet en état', hint: 'Il lui rend ses Dégâts subis, sauf irréparables' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, objet: { label: "sur l’objet", hint: "L’effet s’attache à l’exemplaire que possède la cible, et le suit" }, objetVise: { label: 'sur l’objet que vise l’effet' },
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
@@ -704,17 +701,18 @@ export const OPS_AU_REGIME_DU_NAVIRE = {
 const EFFETS_POSES_AU_PECHE = effetsDeclenchesDe(z.lazy((): z.ZodType<EffetDeclencheAuPeche> => mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, formule: 'peche' }).triggeredEffect));
 
 /** Les ops dont les listes jouées en place suivent le régime de leur conteneur : celles du navire, les rangées en ligne d'un
- *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, les ops d'un `delayed` pour celles du walker (`applyLeafOps`), les effets posés au dialecte du Péché, et la `jauge` d'un effet
- *  sous `quantites`. */
+ *  `rollTable` pour les `CLASSES_DES_RANGEES` qu'il admet, les ops d'un `delayed` pour celles du walker (`applyLeafOps`), les effets posés au dialecte du Péché, la `jauge` d'un effet
+ *  sous `quantites`, et celle du groupe sous `opsDuGroupe`. */
 function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.ZodType>> {
   const navire = regimes.opsDuNavire === 'admis';
   const admises = CLASSES_DES_RANGEES.filter((classe) => regimes[classe] === 'admis');
+  const jauge = navire ? OPS_AU_REGIME_DU_NAVIRE.jauge : opJaugeDe('personnage');
   const rangee: Regimes = { ...(navire ? REGIMES_D_UNE_RANGEE_DU_NAVIRE : {}), ...tableTotale(admises, () => 'admis') };
   return {
     ...(navire ? OPS_AU_REGIME_DU_NAVIRE : {}),
     ...(admises.length ? { rollTable: rollTableDe(z.lazy((): z.ZodType => mecaniqueDe(rangee).gameOp)) } : {}),
     ...(regimes.opsDuWalkerDeCombat === 'admis' ? { delayed: delayedDe(z.lazy((): z.ZodType => mecaniqueDe({ ...(navire ? REGIMES_D_UNE_DIFFEREE_DU_NAVIRE : REGIMES_D_UNE_DIFFEREE), opsDuWalkerDeCombat: 'admis' }).gameOp)) } : {}),
-    ...(regimes[QUANTITES] === 'admis' ? { jauge: JAUGE_DE_L_EFFET } : {}),
+    ...(regimes[QUANTITES] === 'admis' ? { jauge: JAUGE_DE_L_EFFET } : regimes.opsDuGroupe === 'admis' ? { jauge: z.union([...jauge.options, ...FORMES_DE_LA_JAUGE_DU_GROUPE], { error: jauge.def.error as z.core.$ZodErrorMap }) } : {}),
     ...(regimes.formule === 'peche' ? { effetsDeclenches: EFFETS_POSES_AU_PECHE } : {}),
   };
 }

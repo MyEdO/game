@@ -21,19 +21,24 @@ const atelierAuDelaSchema = nommerChamps(z.strictObject({
 });
 
 /** Ce que demande à un héros la réparation : son Métier, le DR de travail par point de Dégâts, la Difficulté de son Test étendu
- *  d'une heure par Test, absente si le livre n'en imprime aucun, l'accès aux outils et à l'atelier (`champsDAcces`), et l'atelier
+ *  et ses minutes par Test, absentes si le livre n'en imprime aucun, l'accès aux outils et à l'atelier (`champsDAcces`), et l'atelier
  *  qu'un objet plus abîmé demande en plus. LDB 62 l.133 ; LDB 63 l.64 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
 export const reparationParUnHerosSchema = nommerChamps(z.strictObject({
   metier: refOuSpec('skill'),
   drParPoint: z.number().int().min(1),
   difficulty: difficultySchema.optional(),
+  minutes: z.number().int().min(1).optional(),
   ...champsDAcces,
   atelier: atelierAuDelaSchema.optional(),
   maison: maisonSchema.optional(),
-}).superRefine((r, ctx) => refuserLAccesMuet(r, ctx, 'une réparation')), {
+}).superRefine((r, ctx) => {
+  refuserLAccesMuet(r, ctx, 'une réparation');
+  if ((r.difficulty === undefined) !== (r.minutes === undefined)) ctx.addIssue({ code: 'custom', path: ['minutes'], message: 'Une réparation par un Test dit sa Difficulté et ses minutes par Test ; sans Test, ni l’une ni les autres.' });
+}), {
   metier: { label: 'Métier' },
   drParPoint: { label: 'DR de travail par point de Dégâts' },
-  difficulty: { label: 'Difficulté du Test étendu', hint: 'Présente : la réparation est un Test étendu, une heure par Test ; vide : elle ne prend que ses heures' },
+  difficulty: { label: 'Difficulté du Test étendu', hint: 'Présente : la réparation est un Test étendu ; vide : elle ne prend que ses heures' },
+  minutes: { label: 'Minutes par Test' },
   ...META_DE_L_ACCES,
   atelier: { label: 'Atelier exigé', hint: 'Ce qu’il faut en plus des outils à un objet plus abîmé' },
   maison: { label: 'arbitrage maison' },

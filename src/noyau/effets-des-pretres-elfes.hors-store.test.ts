@@ -169,9 +169,9 @@ it('chaque option remplace la zone du Sort par la sienne, plus nombreuse (HEPG 4
 });
 
 describe('Dés de météo décalés par un voyageur (HEPG 46 l.73)', () => {
-  const sous = (mod: number, champs: SurchargeDeCombattant = {}) => lanceur({ id: `veilleur${mod}`, activeEffects: [{ label: 'Œil', effectId: 'oeil-de-la-tempete', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'decalageDeMeteo', mod }] }] as never, ...champs });
+  const sous = (mod: number, champs: SurchargeDeCombattant = {}) => lanceur({ id: `veilleur${mod}`, activeEffects: [{ label: 'Œil', effectId: 'oeil-de-la-tempete', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'decalageDuDe', table: 'meteo', mod }, { op: 'decalageDuDe', table: 'site', mod: 40 }] }] as never, ...champs });
 
-  it('en mer, chaque axe de la table le prend, la rose des vents non ; un mort ne compte plus', () => {
+  it('en mer, chaque axe de la table le prend, la rose des vents non ; un mort ne compte plus, un décalage de site jamais', () => {
     const mods = (...party: Combatant[]) => {
       const banc = ouvrirLeBanc({ desFixes: true, etat: { party } });
       banc.setState({ worldMap: carteDeMer, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, daysToEvent: 5 } });

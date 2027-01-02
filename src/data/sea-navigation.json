@@ -704,7 +704,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 129,
-      "note": "MDG 78 l.52-69, « Longs voyages » — Vitesse moyenne des bateaux lors de longs voyages, table M/Milles par jour"
+      "note": "MDG 78 l.52-69, « Longs voyages » — Vitesse moyenne des bateaux lors de longs voyages, table M/Milles par jour ; MDG 76 l.9, tonneau d’eau"
     },
     "vivresDeCale": [
       {
@@ -723,6 +723,7 @@
     "tonneauDeCale": {
       "id": "tonneau-d-eau-douce"
     },
+    "litresParTonneau": 145,
     "maison": "L'équipage mange les vivres de la cale dans l'ordre de la liste, le périssable d'abord (MDG 76 l.5, l.29) (consigne utilisateur 2026-11-07). MDG 78 l.75 demande « un équipage assez nombreux » pour voguer de nuit sans le chiffrer ; le minimum requis (É) ne vaut que pour une Période de travail de huit heures (MDG 54 l.41-43) : deux bordées de ce minimum se relaient, au plus l'Équipage du navire."
   },
   "poursuite": {
@@ -892,6 +893,7 @@
       "note": "MDG 65 l.11, « Navigation maritime » — COURSE-POURSUITE, 1 point de Distance = 10 mètres"
     },
     "voileSansProfil": 51,
+    "voilesSansVent": 1,
     "roundsParManche": 10,
     "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.62, l.68 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 65 l.11 laisse ce nombre au Meneur). Au large, un ciel dégagé vaut une mer un peu houleuse, et une mer d’huile par calme plat. Chaque manche vaut dix Rounds (MDG 65 l.5) et les manches s’enchaînent jusqu’à l’issue ; nul ne tire avant l’abordage. Au large, le vent du jour vaut pour les deux bords, le poursuivant à la même allure que sa proie, et des voiles qu’il ne meut pas gardent un M de 1 ; au guet, il ne compte pas (MyEdO/game#8024).",
     "guet": {
@@ -949,6 +951,10 @@
     "maison": "Le constructeur naval local (MDG 69 l.7) n'a pas de profil : il teste son Métier (Constructeur de navires) à 50 (consigne utilisateur 2026-11-07). Une Amélioration dont le livre ne chiffre pas la pose (MDG 56 l.3-170) prend 1d10 jours, la durée d’un travail du Constructeur de navires itinérant (MDG 79 l.173). La réparation par le groupe au chantier (MDG 69 l.5) a ses outils fournis par le chantier ; ses matériaux sont des pièces détachées de navire (MDG 76 l.49) au barème de l’Entretien du navire (MDG 80 l.43), +50 % sur une coque lissée (MDG 56 l.99). Un Test raté prend aussi 1d10 heures de travail, la durée d’un Test réussi (MDG 69 l.7). La durée d’une réparation temporaire (MDG 69 l.13) s’écoule dans la journée de voyage : l’horloge du jour court jusqu’au crépuscule, ou de 24 h à l’arrivée."
   },
   "vent": {
+    "windTickDie": {
+      "n": 1,
+      "sides": 10
+    },
     "windTickThreshold": 1,
     "windTicksPerDay": 4,
     "roseDesVents": {

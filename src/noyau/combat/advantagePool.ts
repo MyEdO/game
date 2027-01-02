@@ -446,7 +446,7 @@ type CirconstancesDeRencontre = Pick<EncounterDef, 'maneuverability' | 'threat' 
 
 /** Les réserves de départ des blocs présents parmi `all` : le Surnombre du plus nombreux contre le second, la Surprise de l'embusqueur
  *  `embusqueur`, et ce que la rencontre écrit (Manœuvrabilité, Menace, Terrain). AA 84 l.45-65 ; MyEdO/game#5210 */
-export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencontre | undefined, circonstances: CirconstancesDeRencontre = {}): AdvantagePools {
+export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencontre | undefined, cat: Catalogue, circonstances: CirconstancesDeRencontre = {}): AdvantagePools {
   const { maneuverability, threat, terrain } = circonstances;
   const bloc = (camp: CampDeLaRencontre): CampDeLaRencontre => blocDuCamp(circonstances, camp);
   const blocs = blocsDe(circonstances, ['groupe', 'ennemis', ...campsPresents({ combatants: all })]);
@@ -458,5 +458,5 @@ export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencon
     ...(maneuverability ? { maneuverability: bloc(maneuverability) } : {}),
     ...(threat ? { threat: { camp: bloc(threat.camp), tier: threat.tier } } : {}),
     ...(terrain ? { terrain: { camp: bloc(terrain.camp), heavy: !!terrain.heavy } } : {}),
-  });
+  }, cat);
 }

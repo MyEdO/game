@@ -1,6 +1,6 @@
 /** Les gabarits posés sur le personnage, et les aides qu'on lui applique. */
 import { tableTotale } from '../../src/lib/tableTotale';
-import { AIDES, type Aide, type CompetenceDAide } from './aides';
+import { aidesDeLaSorte, type Aide, type CompetenceDAide } from './aides';
 import {
   CHAR_KEYS,
   entreeDe,
@@ -65,7 +65,7 @@ function aLaCompetence(sb: Statbloc, c: CompetenceDAide, avances: (actuelles: nu
   const actuelles = i >= 0 ? skills[i].value - valeur(sb.char, k) : undefined;
   const value = valeurDeLaCompetence(sb.char, c.id, avances(actuelles));
   if (i >= 0) skills[i] = { ...skills[i], value };
-  else skills.push({ ...c, value });
+  else skills.push({ id: c.id, ...(c.spec ? { spec: c.spec } : {}), value });
   return { ...sb, skills };
 }
 
@@ -196,7 +196,7 @@ export type AidesChoisies = Partial<Record<Aide['sorte'], { id: string; niveau: 
  *  possessions du catalogue et ses Traits facultatifs (`combat.optionals`) s'ajoutent à ceux de `ent` ; le modèle
  *  appliqué est rendu pour ce qu'il nomme hors du statbloc. */
 export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: AidesChoisies): { ent: SceneEntity; modele?: Extract<Aide, { sorte: 'modele' }> } {
-  const choisie = <S extends Aide['sorte']>(sorte: S) => AIDES.find((a): a is Extract<Aide, { sorte: S }> => a.sorte === sorte && a.id === choisies[sorte]?.id);
+  const choisie = <S extends Aide['sorte']>(sorte: S) => aidesDeLaSorte(sorte).find((a) => a.id === choisies[sorte]?.id);
   const avecTalents = (talents: readonly string[], fois: (id: string) => number) => {
     for (const id of talents) sb = auTalent(sb, id, fois(id));
   };
@@ -206,8 +206,8 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
   if (modele) {
     const niveau = choisies.modele!.niveau;
     const avances = 5 * niveau;
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.caracteristiques, () => avances)));
-    for (const c of modele.competences) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
+    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.characteristics, () => avances)));
+    for (const c of modele.skills) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
     const ici = auStatbloc(neuf, sb);
     avecTalents(modele.talents, (id) => Math.max(1, Math.min(niveau, maxiDuTalent(ici, id) ?? niveau)));
     const deja = new Set((ent.combat?.optionals ?? []).flatMap((o) => ('id' in o ? [o.id] : [])));
@@ -224,7 +224,7 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
   }
   const role = choisie('role');
   if (role) {
-    sb = aLaCompetence(sb, role.competence, (a) => (a ?? 0) + 20);
+    sb = aLaCompetence(sb, role.skill, (a) => (a ?? 0) + 20);
     avecTalents([role.talent], (id) => maxiDuTalent(auStatbloc(neuf, sb), id) ?? 1);
   }
   return { ent: auStatbloc(neuf, sb), ...(modele ? { modele } : {}) };

@@ -17,6 +17,7 @@ import { ASSOCIE, CATALOGUE, CLAN, PATRON, PLEINE, REF, VILLE, gens, honnetes, h
 import { rivalDeLEntreprise } from './rivaux';
 import { OFFRE_QUI_MET_AU_TRAVAIL } from './worldMap';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { bibliothequeDe, composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { combatTestPenaltyParts } from '../engine/porteeDUnTest';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { garanti } from '../lib/garanti';
@@ -151,6 +152,15 @@ describe('lui prendre ses gens (maison)', () => {
       return [sansGang, etat(clan), clan.getState().party.find((h) => h.id === PATRON)?.casier?.gravite];
     };
     expect([apres(2, true), apres(-1, false)]).toEqual([[false, [2, { novices: 1, freres: 6 }], 'grave'], [false, [2, { novices: 6, freres: 6 }], 'grave']]);
+  });
+  it('ses pertes suivent leurs réglages', () => {
+    const reste = (regles: Composition['regles'], id: string) => {
+      const clan = evenement(ouvert({ sorte: CLAN, niveau: 2, marques: [{ id: 'novices', compte: 6 }, { id: 'freres', compte: 6 }] }));
+      clan.recomposer(composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, regles }));
+      pratiquer(clan, id, 1);
+      return Object.values(etat(clan)![1] as Record<string, number>).reduce((a, b) => a + b, 0);
+    };
+    expect([reste({}, INTIMIDER), reste({ 'concurrent-intimide-un-sur': 4 }, INTIMIDER), reste({ 'concurrent-frappe-un-sur': 3 }, FRAPPER)]).toEqual([10, 9, 8]);
   });
   it('une Entreprise fermée n’engage personne', () => {
     const banc = evenement(ouvert({ niveau: 2, marques: PLEINE }));

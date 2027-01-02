@@ -17,7 +17,7 @@ import { withEtatCivil } from './choixDuBrouillon';
  *  `undefined` sans espèce, ou quand le physique se tire. CRB 006 l.21 ; CRB 008 l.45-51 */
 export function physiquePropose(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): (Record<TraitChiffre, { min: number; max: number }> & Record<TableauDeCouleur, ReferenceDeCouleur[]>) | undefined {
   const sp = draftSpecies(d, cat);
-  if (!sp || procedureDe(d).physique === 'tire') return undefined;
+  if (!sp || procedureDe(d, cat).physique === 'tire') return undefined;
   const race = documentDeRace(sp.refChar.id, cat);
   const bornes = (de: DiceSpec) => tableTotale(['min', 'max'], (borne) => Math.round(totalDuDe(de, plageNaturelle(de)[borne])));
   const couleurs = (tableau: TableauDeCouleur): ReferenceDeCouleur[] => (sp.physique

@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /**
  * L'image de l'accueil (#3935) : la compagnie de dos sur la crête, Altdorf au couchant, la comète à deux queues. Les
@@ -40,7 +41,7 @@ const sapin = (sortie: string[], x: number, y: number, h: number, fill: string) 
   el(sortie, 'path', { d: `${d}L${n(x - w * 0.06)},${n(y - h * 0.06)}L${n(x - w * 0.06)},${n(y)}L${n(x + w * 0.06)},${n(y)}L${n(x + w * 0.06)},${n(y - h * 0.06)}Z`, fill: jeton(fill) });
 };
 const crete = (y0: number, amp: number, pas: number, graine: number, x0 = -20, x1 = W + 20) => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   const pts: [number, number][] = [];
   for (let x = x0; x <= x1; x += pas * (0.6 + r() * 0.8)) pts.push([x, y0 - r() * amp]);
   return pts;
@@ -50,7 +51,7 @@ const massif = (pts: [number, number][], bas: number, fill: string) =>
 const nuages = (bandes: number[][], fill: string, filtre = 'f8') =>
   el(corps, 'g', {}, bandes.map(([cx, cy, rx, ry, o]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${jeton(fill)}" opacity="${o}" filter="${url(filtre)}"/>`).join(''));
 const lisiere = (y: number, nombre: number, hMin: number, hMax: number, fill: string, graine: number, x0 = 0, x1 = W) => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   const a: [number, number, number][] = [];
   for (let i = 0; i < nombre; i++) a.push([x0 + r() * (x1 - x0), y + r() * 10, hMin + r() * (hMax - hMin)]);
   a.sort((p, q) => p[1] - q[1]).forEach(([x, yy, h]) => sapin(corps, x, yy, h, fill));
@@ -70,7 +71,7 @@ const perso = (sortie: string[], x: number, y: number, h: number, coiffe: string
 const altdorf = () => {
   const g: string[] = [];
   const fen: string[] = [];
-  const r = alea(42);
+  const r = seedStream(42);
   const base = 532;
   const toit = (x: number, w: number, h: number, t: number) => `M${n(x)},${base}V${n(base - h)}L${n(x + w / 2)},${n(base - h - t)}L${n(x + w)},${n(base - h)}V${base}Z`;
   for (let rangee = 0; rangee < 2; rangee++) for (let x = 742; x < 1590;) {
@@ -107,7 +108,7 @@ const altdorf = () => {
 
 el(corps, 'rect', { width: W, height: H, fill: url('ciel') });
 {
-  const r = alea(11);
+  const r = seedStream(11);
   const semis: string[] = [];
   for (let i = 0; i < 170; i++) {
     const y = r() * 330;
@@ -133,7 +134,7 @@ const REIK = 'M560,556C760,548 1000,550 1707,552V600C1300,596 900,610 520,640Z';
 el(corps, 'path', { d: REIK, fill: url('fleuve') });
 el(corps, 'path', { d: REIK, fill: jeton('reik-voile'), opacity: 0.28 });
 {
-  const r = alea(9);
+  const r = seedStream(9);
   const reflets: string[] = [];
   for (let i = 0; i < 46; i++) {
     const y = 560 + r() * 44, x = 900 + (r() - 0.5) * (360 + (y - 560) * 9), w = 8 + r() * 26;

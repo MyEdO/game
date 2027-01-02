@@ -10,6 +10,7 @@ import { sceneZoneTiles } from './monde/zones';
 import { scenario as zonesPieces } from '../scenes/test-scenarios/zones-pieces';
 import { perimeterEdges } from './sceneEdit.testkit';
 import { cretesDesFacades } from './monde/volume/creneaux';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -646,7 +647,7 @@ describe('buildScene — encounters : marqueurs d’Avantage initial (Manœuvrab
     const foe = mk('e1', 'ennemis');
     // Manœuvrabilité 'groupe' (+2) + Terrain 'groupe' heavy (+2) côté alliés ; Menace 'ennemis' dangereuse (+1) côté adverses.
     const { maneuverability, threat, terrain } = s.encounters[0];
-    expect(startAdvantagePools([hero, foe], undefined, { maneuverability, threat, terrain })).toEqual({ groupe: 4, ennemis: 1 });
+    expect(startAdvantagePools([hero, foe], undefined, catalogueDuProcessus(), { maneuverability, threat, terrain })).toEqual({ groupe: 4, ennemis: 1 });
   });
 });
 

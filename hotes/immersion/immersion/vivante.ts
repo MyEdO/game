@@ -10,6 +10,7 @@ import type { eclairer } from '../lumiere';
 import type { precipitations } from '../precipitations';
 import type { allumerLesFeux } from '../feux';
 import type { suivreLesOccultations } from '../occultation';
+import type { Compiler } from '../prechauffe';
 import type { piloterLePanorama } from '../panorama';
 import type { dessinerAutour } from '../autourDeLOeil';
 import type { MobilierAutour } from '../mobilierAutour';
@@ -50,6 +51,7 @@ export interface Immersion extends Lieu, MondeMonte {
   cadence: ReturnType<typeof suivreLaCadence>;
   regardVu: Matrix4;
   peindre?: () => void;
+  compiler?: Compiler;
   ciel?: ReturnType<typeof eclairer>;
   averses?: ReturnType<typeof precipitations>;
   feux?: ReturnType<typeof allumerLesFeux>;
