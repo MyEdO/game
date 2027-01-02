@@ -1038,6 +1038,10 @@
     {
      "quartier": "wandiene",
      "count": 2
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
     }
    ],
    "ou": [
@@ -1213,7 +1217,7 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 3
+     "count": 4
     },
     {
      "quartier": "teubrucke",
@@ -1346,6 +1350,10 @@
     {
      "quartier": "bastion",
      "count": 2
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
     }
    ],
    "ou": [
@@ -1664,6 +1672,10 @@
     {
      "quartier": "marktplatz",
      "count": 7
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
     }
    ],
    "ou": [
@@ -1816,6 +1828,10 @@
     {
      "quartier": "marktplatz",
      "count": 6
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
     }
    ],
    "ou": [
@@ -1952,6 +1968,10 @@
     },
     {
      "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "dawihafen",
      "count": 1
     }
    ],
@@ -2554,6 +2574,10 @@
     {
      "quartier": "marktplatz",
      "count": 1
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 1
     }
    ],
    "ou": [
@@ -2608,6 +2632,10 @@
     },
     {
      "quartier": "marche-aux-bestiaux",
+     "count": 1
+    },
+    {
+     "quartier": "dawihafen",
      "count": 1
     }
    ],
@@ -2806,6 +2834,10 @@
     },
     {
      "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "dawihafen",
      "count": 1
     }
    ],
@@ -3040,6 +3072,10 @@
     },
     {
      "quartier": "wandiene",
+     "count": 4
+    },
+    {
+     "quartier": "dawihafen",
      "count": 4
     }
    ],
@@ -3431,7 +3467,7 @@
     },
     {
      "quartier": "artisans",
-     "count": 8
+     "count": 9
     },
     {
      "quartier": "morgenseite",
@@ -3574,6 +3610,10 @@
     {
      "quartier": "bastion",
      "count": 8
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 1
     }
    ],
    "ou": [
@@ -4207,7 +4247,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 4
+     "count": 2
     }
    ],
    "ou": [
@@ -4409,7 +4449,7 @@
    "habitants": [
     {
      "quartier": "marchands",
-     "count": 9
+     "count": 8
     },
     {
      "quartier": "marktplatz",
@@ -4417,15 +4457,15 @@
     },
     {
      "quartier": "artisans",
-     "count": 7
+     "count": 4
     },
     {
      "quartier": "dawihafen",
-     "count": 5
+     "count": 3
     },
     {
      "quartier": "teubrucke",
-     "count": 7
+     "count": 6
     },
     {
      "quartier": "wandiene",
@@ -4433,10 +4473,6 @@
     },
     {
      "quartier": "morgenseite",
-     "count": 1
-    },
-    {
-     "quartier": "bastion",
      "count": 1
     },
     {
@@ -4471,11 +4507,7 @@
    "tenue": "boutique",
    "habitants": [
     {
-     "quartier": "marktplatz",
-     "count": 2
-    },
-    {
-     "quartier": "teubrucke",
+     "quartier": "marchands",
      "count": 1
     }
    ],
@@ -4559,6 +4591,10 @@
     {
      "quartier": "artisans",
      "count": 2
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 3
     }
    ],
    "ou": [
@@ -4840,6 +4876,10 @@
     },
     {
      "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "dawihafen",
      "count": 2
     }
    ],
@@ -5322,6 +5362,10 @@
     {
      "quartier": "marktplatz",
      "count": 5
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 14
     }
    ],
    "ou": [
@@ -5369,6 +5413,10 @@
     {
      "quartier": "wandiene",
      "count": 1
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 2
     }
    ],
    "ou": [
@@ -5442,11 +5490,11 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 6
+     "count": 23
     },
     {
      "quartier": "teubrucke",
-     "count": 4
+     "count": 5
     },
     {
      "quartier": "marktplatz",
@@ -5566,7 +5614,7 @@
     },
     {
      "quartier": "artisans",
-     "count": 12
+     "count": 15
     },
     {
      "quartier": "dawihafen",
@@ -5574,7 +5622,7 @@
     },
     {
      "quartier": "marchands",
-     "count": 9
+     "count": 10
     },
     {
      "quartier": "wandiene",
@@ -5938,7 +5986,15 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 3
+     "count": 13
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 8
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 5
     }
    ],
    "ou": [
@@ -6419,6 +6475,10 @@
     {
      "quartier": "morgenseite",
      "count": 1
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 1
     }
    ],
    "ou": [
@@ -6470,6 +6530,10 @@
     {
      "quartier": "dunkelfeucht",
      "count": 1
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 3
     }
    ],
    "ou": [
@@ -6508,6 +6572,10 @@
     },
     {
      "quartier": "schwarzehalle",
+     "count": 1
+    },
+    {
+     "quartier": "dawihafen",
      "count": 1
     }
    ],
@@ -6872,7 +6940,11 @@
     },
     {
      "quartier": "bastion",
-     "count": 10
+     "count": 36
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 3
     }
    ],
    "ou": [
@@ -6962,6 +7034,37 @@
     "Goûtez, et si vous pleurez, c’est l’oignon.",
     "On me demande ce qu’il y a dedans, et je réponds : du talent.",
     "Douze couverts, deux marmites et un apprenti qui pleure, c’est un bon jour."
+   ]
+  },
+  {
+   "id": "cantinier",
+   "label": "Cantinier",
+   "labelF": "Cantinière",
+   "famille": "Auberge, table et plaisirs",
+   "career": {
+    "id": "serviteur"
+   },
+   "tenue": "cuisine",
+   "habitants": [
+    {
+     "quartier": "roche-noire",
+     "count": 6
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "traiteur"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Trois cents écuelles avant midi, et pas une ne revient pleine.",
+    "La soupe est claire quand la solde est en retard.",
+    "Un régiment se bat avec ce que je mets dans la marmite."
    ]
   },
   {
@@ -7145,7 +7248,7 @@
     },
     {
      "quartier": "bastion",
-     "count": 4
+     "count": 5
     },
     {
      "quartier": "marche-aux-bestiaux",
@@ -8375,7 +8478,11 @@
     },
     {
      "quartier": "bastion",
-     "count": 5
+     "count": 6
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
     }
    ],
    "ou": [
@@ -9037,6 +9144,14 @@
     },
     {
      "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 2
+    },
+    {
+     "quartier": "roche-noire",
      "count": 1
     }
    ],
