@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Peuplement } from '../../../data/schemas/defs-scenes/peuplement';
 import type { LocalDeVille } from './gens';
-import { peupler, type VilleAPeupler } from './peupler';
+import { defautsDesGens, peupler, type LiensDeFiche, type VilleAPeupler } from './peupler';
 
-const sorties = { taverne: ['auberge'], temple: ['temple'], marche: ['place'], promenade: ['place'], jeu: ['place'] };
+const sorties = { taverne: ['auberge'], temple: ['temple'], marche: ['place'], promenade: ['place'], jeu: ['place'], aumone: ['temple'] };
 const vie = (id: string, habitants: Record<string, number>, reste: object = {}) => ({ id, label: id, habitants: Object.entries(habitants).map(([quartier, count]) => ({ quartier, count })), journees: ['jour'], ...reste });
 const metier = (id: string, habitants: Record<string, number>, ou: object[], reste: object = {}) => vie(id, habitants, { famille: 'Essai', career: { id: 'artisan' }, ou, ...reste });
 const peuplement = {
@@ -97,7 +97,7 @@ describe('peupler', () => {
     expect(premiers.filter(({ premier }) => !logis.has(premier))).toEqual([]);
     expect(premiers.some(({ g, premier }) => premier === JSON.stringify(g.logis))).toBe(true);
     expect(premiers.some(({ g, premier }) => premier !== JSON.stringify(g.logis))).toBe(true);
-    for (const { habitudes } of enfants) expect(habitudes.jeu!.at(-1)).toEqual({ adresse: 'place' });
+    for (const { habitudes } of enfants) expect(habitudes.jeu!.slice(-1)).toEqual([{ adresse: 'place' }]);
   });
 
   it('une fiche compte pour un dans son métier et garde les liens qu’elle dit', () => {
@@ -105,5 +105,41 @@ describe('peupler', () => {
     expect(avec).toHaveLength(gens.length);
     expect(avec.find((g) => g.id === 'hanna')).toMatchObject({ logis: { local: 'b9' }, habitudes: { taverne: [{ adresse: 'auberge' }], temple: [{ adresse: 'temple' }] } });
     expect(() => peupler({ ...ville, fiches: [{ id: 'x', vie: 'dragon', quartier: 'bas' }] })).toThrow('Vie inconnue');
+  });
+
+  describe('un poste de relève', () => {
+    const poste = { ou: [{ place: 'guerite' }] }, postes = [{ id: 'otto', vie: 'pretre', quartier: 'haut', emploi: poste }, { id: 'kurt', vie: 'garde', quartier: 'haut', emploi: { armes: { lieu: 'bas', poste: 'guet' }, ...poste } }] satisfies LiensDeFiche[];
+    const tenants = (fiches: readonly LiensDeFiche[], vie: string) => peupler({ ...ville, fiches }).gens.filter((g) => g.vie === vie && JSON.stringify(g.emploi).includes('guerite')).map((g) => [g.id, g.equipe]);
+    it('se tient à toute heure, par les anonymes du compte ou de l’effectif', () => {
+      expect([tenants(postes, 'pretre'), tenants(postes, 'garde')]).toEqual([[['haut/pretre/0', 0], ['otto', 1]], [['bas/garde/0', 0], ['bas/garde/1', 1], ['kurt', 2]]]);
+      expect(peupler({ ...ville, fiches: postes }).gens).toHaveLength(gens.length);
+    });
+    it('reçoit ses équipiers en plus quand le compte n’y suffit pas', () => {
+      expect(tenants([{ ...postes[0], quartier: 'bas' }], 'pretre').map(([id]) => id)).toEqual(['bas/pretre/0', 'otto']);
+    });
+    it('n’a pas de relève quand sa fiche dit sa journée', () => {
+      expect(tenants([{ ...postes[0], journees: ['matin'] }], 'pretre')).toEqual([['otto', 0]]);
+    });
+  });
+
+  it('couche au lit de l’adresse que dit une fiche tant qu’il en reste, et les autres en ville', () => {
+    const cinq = Array.from({ length: 5 }, (_, i): LiensDeFiche => ({ id: `f${i}`, vie: 'pretre', quartier: 'haut', logis: { adresse: 'temple' } })), plein = { ...ville, fiches: [...cinq, { id: 'g', vie: 'veilleur', quartier: 'bas', logis: { adresse: 'quai' } }] };
+    const peuplee = peupler(plein), chez = peuplee.gens.filter((g) => /^[fg]\d?$/.test(g.id)).map(({ logis }) => ('local' in logis ? logis.local : undefined));
+    expect(dans('presbytere', peuplee.gens)).toHaveLength(4);
+    expect([chez.filter((l) => l === 'presbytere').length, chez.includes(undefined)]).toEqual([4, false]);
+    expect(defautsDesGens(plein, peuplee)).toEqual([]);
+  });
+
+  it('nomme les défauts d’une ville : sans toit, sans lit, lits trop peu, poste sans relève', () => {
+    const fiches: LiensDeFiche[] = [{ id: 'otto', vie: 'pretre', quartier: 'haut', emploi: { ou: [{ place: 'guerite' }] } }], deux = dans('forge1').length, avec = peupler({ ...ville, fiches }).gens;
+    expect(defautsDesGens(ville, { gens, sansToit })).toEqual([]);
+    expect(defautsDesGens({ ...ville, locaux: [] }, peupler({ ...ville, locaux: [] })).every((d) => d.startsWith('sans toit : '))).toBe(true);
+    expect(defautsDesGens(ville, { gens: gens.map((g) => (g.id === 'bas/forgeron/0' ? { ...g, logis: { adresse: 'guilde' } } : g)), sansToit })).toEqual(['sans lit : bas/forgeron/0']);
+    expect(defautsDesGens({ ...ville, locaux: locaux.map((l) => (l.id === 'forge1' ? { ...l, personnes: deux - 1 } : l)) }, { gens, sansToit })[0]).toContain(`${deux} dormeurs pour ${deux - 1} lits à forge1 : `);
+    expect(defautsDesGens({ ...ville, fiches }, { gens: avec.filter((g) => g.id !== 'haut/pretre/0').map((g) => (g.id === 'otto' ? { ...g, equipe: 0 } : g)), sansToit })).toEqual(['poste sans relève : otto, soir']);
+  });
+
+  it('envoie manger où l’on donne', () => {
+    for (const m of de('mendiant')) expect(m.habitudes.aumone).toEqual([{ adresse: 'temple' }]);
   });
 });

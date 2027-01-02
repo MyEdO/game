@@ -17,21 +17,21 @@ const batie = (id: string, x: number, change: Partial<Maison>): Emprise => {
   return { ...e, batisseur: { ...(e.batisseur as Maison), genre: 'taudis', ...change } };
 };
 const emprises = [batie('un', 4, { metier: 'logis' }), batie('deux', 18, { metier: 'logis' }), batie('forge', 32, { metier: 'forgeron' })];
-const scene = sceneDe(60, emprises), sorties = { taverne: ['puits'], temple: ['puits'], marche: ['puits'], promenade: ['puits'], jeu: ['puits'] };
+const scene = sceneDe(60, emprises), sorties = { taverne: ['puits'], temple: ['puits'], marche: ['puits'], promenade: ['puits'], jeu: ['puits'], aumone: ['puits'] };
 const vie = (id: string, count: number, reste: object) => ({ id, label: id, habitants: [{ quartier: 'bas', count }], journees: ['jour'], ...reste });
 const peuplement = {
   quartiers: [{ id: 'bas', secteurs: ['essai'], sorties }],
   metiers: [vie('forgeron', 1, { ou: [{ ateliers: ['forgeron'] }] }), vie('porteur', 2, { ou: [{ adresses: ['puits'] }] })], situations: [vie('conjoint', 2, { menage: 'conjoint' })],
 } as unknown as Peuplement;
 const adresses = [{ id: 'puits', position: { x: 30, z: 30 } }];
-const { sansToit, sansAtelier, ...publie } = publierLesGens({ scene, bati: releverLeBati(scene, decorsDuBati(scene, cat)), cat, secteurs: [{ id: 'essai', emprises }], peuplement, fiches: [], adresses, effectifs: [] });
+const { sansAtelier, ...publie } = publierLesGens({ scene, bati: releverLeBati(scene, decorsDuBati(scene, cat)), cat, secteurs: [{ id: 'essai', emprises }], peuplement, fiches: [], adresses, effectifs: [] });
 const servis = JSON.parse(JSON.stringify(publie)) as GensServis;
 const ouverte = ouvrirLaVille(servis, { adresses: new Map([['puits', { arrivee: { x: 30, z: 30 } }]]), places: new Map(), evenements: [], cat });
 const jour = journeeDeLaVille(ouverte.ville, 3), a = (id: string, heure: number) => tenuA(jour.get(id)!, (3 + (heure < 5 ? 1 : 0)) * MINUTES_PER_DAY + heure * 60)!.ou;
 
 describe('Les gens publiés d’une ville', () => {
   it('logent et travaillent tous', () => {
-    expect([servis.gens.length, sansToit, sansAtelier]).toEqual([5, [], []]);
+    expect([servis.gens.length, sansAtelier]).toEqual([5, []]);
   });
 
   it('dorment chacun dans son lit, et le forgeron tient son ouvrage dans sa forge', () => {

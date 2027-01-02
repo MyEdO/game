@@ -9,7 +9,7 @@ import { reperesDuReleve } from '../reperesDuReleve';
 import type { Scene } from '../scene';
 import type { HabitantDeVille, LocalDeVille, PointDeVille, UsageDePlace } from './gens';
 import { locauxDeLaVille, type PlacePosee } from './locaux';
-import { peupler, type LiensDeFiche, type VilleAPeupler } from './peupler';
+import { defautsDesGens, peupler, type LiensDeFiche, type VilleAPeupler } from './peupler';
 import { releverLesRues, type TrameDesRues } from './rues';
 
 /** Une place d'un local, telle qu'elle se sert : au relevé (m), la cote de son plancher, la hauteur du siège ou du lit au-dessus de lui, et le cap, en degrés horaires du nord. */
@@ -35,8 +35,8 @@ const servir = (places: readonly PlacePosee[]): LocalServi['places'] => places.r
   return servies;
 }, {});
 
-/** Les gens de la ville `ville`, et ceux que ses maisons ou ses ateliers n'ont pu prendre. */
-export function publierLesGens({ scene, bati, cat, secteurs, peuplement, fiches, adresses, effectifs }: VilleAPublier): GensServis & { sansToit: string[]; sansAtelier: string[] } {
+/** Les gens de la ville, et ceux que ses ateliers n'ont pu prendre. Lève sur un défaut (`defautsDesGens`) : elle ne se publie pas. */
+export function publierLesGens({ scene, bati, cat, secteurs, peuplement, fiches, adresses, effectifs }: VilleAPublier): GensServis & { sansAtelier: string[] } {
   deposerLeBati(scene, cat, bati);
   const espace = espaceDeLaScene(scene, cat), marche = espace.pour(RAYON_DE_L_OEIL_M), { enScene, enReleve } = reperesDuReleve(scene);
   const quartiers = new Map(peuplement.quartiers.flatMap((q) => q.secteurs.map((s) => [s, q.id] as const)));
@@ -52,11 +52,13 @@ export function publierLesGens({ scene, bati, cat, secteurs, peuplement, fiches,
     solSous(p, niveau) { const la = { ...enScene({ x: p.x, y: p.z }), z: niveau }; return marche.tient(la) ? espace.coteDe(la) : null; },
   });
   const locaux = poses.map(({ local }) => local), quartiersDits = new Set(peuplement.quartiers.map((q) => q.id));
-  const { gens, sansToit, sansAtelier } = peupler({
+  const ville: VilleAPeupler = {
     peuplement, locaux, fiches, effectifs: effectifs.filter(({ lieu }) => quartiersDits.has(lieu)),
     adresses: new Map(adresses.map(({ id, position, lieu }) => [id, { ...position, quartier: lieu !== undefined && quartiersDits.has(lieu) ? lieu : quartierAu(position) }])),
-  });
+  };
+  const peuplee = peupler(ville), defauts = defautsDesGens(ville, peuplee);
+  if (defauts.length) throw new Error(`${peuplement.id} ne se publie pas :\n${defauts.join('\n')}`);
   const { x0, y0, x1, y1 } = espace.bornes, auSol = (p: PointDeVille) => enScene({ x: p.x, y: p.z });
   const rues = releverLesRues({ x0, z0: y0, x1, z1: y1 }, (p) => marche.tient({ ...auSol(p), z: 0 }), (de, vers) => marche.trajet({ ...auSol(de), z: 0 }, auSol(vers))?.z === 0);
-  return { peuplement, rues, locaux: poses.map(({ local, places }) => ({ ...local, places: servir(places) })), gens, sansToit, sansAtelier };
+  return { peuplement, rues, locaux: poses.map(({ local, places }) => ({ ...local, places: servir(places) })), gens: peuplee.gens, sansAtelier: peuplee.sansAtelier };
 }

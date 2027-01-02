@@ -9,7 +9,7 @@ import type { Sortie } from '../grammaire/journee-type';
 import { document } from '../grammaire/document';
 import { posteDuLieuSchema } from '../grammaire/effectif';
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
-import { ref } from '../grammaire/ref';
+import { ref, refs, specRef } from '../grammaire/ref';
 import { sexeSchema, slotSchema } from '../grammaire/valeurs/apparence';
 import { enumNomme } from '../grammaire/valeurs/enums';
 import { coiffureEtPiecesSchema } from '../defs/personnages/presets-de-personnage';
@@ -18,6 +18,8 @@ const TECHNIQUE = { regime: 'technique' } as const, DESIGNATION = { regime: 'des
 const REPLIQUE = { regime: 'narration', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/noyau/monde/ville/figurants.ts' } } as const;
 const identifiant = z.string().min(1);
 const adresses = z.array(identifiant).min(1);
+/** Les adresses d'une sortie ; aucune, on reste à table chez soi, ou l'on va au logeur et aux portes du quartier. */
+const lieux = z.array(identifiant);
 const oui = z.literal(true);
 
 /** Un endroit où s'exerce un métier, essayé dans l'ordre : les ateliers de ces métiers de maison ; des adresses du guide ; une tournée de l'une à l'autre ; la maison
@@ -101,9 +103,9 @@ const METAS_DE_VIE = {
 const quartierSchema = nommerChamps(z.strictObject({
   id: identifiant,
   secteurs: z.array(identifiant).min(1),
-  sorties: nommerChamps(z.strictObject({ taverne: adresses, temple: adresses, marche: adresses, promenade: adresses, jeu: adresses }), {
+  sorties: nommerChamps(z.strictObject({ taverne: lieux, temple: lieux, marche: lieux, promenade: lieux, jeu: lieux, aumone: lieux }), {
     taverne: { label: 'taverne', texte: TECHNIQUE }, temple: { label: 'temple', texte: TECHNIQUE }, marche: { label: 'marché', texte: TECHNIQUE },
-    promenade: { label: 'promenade', texte: TECHNIQUE }, jeu: { label: 'jeu', texte: TECHNIQUE },
+    promenade: { label: 'promenade', texte: TECHNIQUE }, jeu: { label: 'jeu', texte: TECHNIQUE }, aumone: { label: 'où l’on donne', hint: 'Où mangent ceux qui n’ont rien', texte: TECHNIQUE },
   }) satisfies z.ZodType<Record<Sortie, string[]>>,
   residence: identifiant.optional(),
   postes: z.partialRecord(posteDuLieuSchema, adresses).optional(),
@@ -121,12 +123,14 @@ const metierSchema = nommerChamps(z.strictObject({
   ...champsDeVie,
   famille: z.string().min(1),
   career: ref('career'),
+  specialite: specRef('skill').optional(),
   ou: z.array(lieuDExerciceSchema).min(1),
   facade: identifiant.optional(),
 }), {
   ...METAS_DE_VIE,
   famille: { label: 'famille', texte: DESIGNATION },
   career: { label: 'carrière' },
+  specialite: { label: 'spécialité', hint: 'Le Métier qu’il exerce ; vide, sa carrière n’en a pas' },
   ou: { label: 'où il s’exerce' },
   facade: { label: 'façade', hint: 'Le métier que croient les voisins', texte: TECHNIQUE },
 });
@@ -141,16 +145,22 @@ const situationSchema = nommerChamps(z.strictObject({
   ou: { label: 'où l’on passe ses heures d’ouvrage' },
 });
 
+/** Les carrières du catalogue que nul n'exerce en ville, et pourquoi. */
+const carrieresAbsentesSchema = nommerChamps(z.strictObject({ motif: z.string().min(1), carrieres: refs('career', { min: 1 }) }), {
+  motif: { label: 'motif', texte: { regime: 'atelier', usage: 'pourquoi nul n’exerce ces carrières en ville' } }, carrieres: { label: 'carrières' },
+});
+
 export const peuplementDoc = document(
   'peuplement',
   'config',
   {
     quartiers: listeCle(quartierSchema, 'id'), metiers: listeCle(metierSchema, 'id'), situations: listeCle(situationSchema, 'id'),
-    tenues: listeCle(tenueSchema, 'id'), peuples: z.array(peupleSchema).min(1),
+    tenues: listeCle(tenueSchema, 'id'), peuples: z.array(peupleSchema).min(1), carrieresAbsentes: z.array(carrieresAbsentesSchema).min(1).optional(),
   },
   {
     quartiers: { label: 'Quartiers' }, metiers: { label: 'Métiers' }, situations: { label: 'Situations sans métier' },
     tenues: { label: 'Tenues' }, peuples: { label: 'Peuples', hint: 'Le premier est celui de la ville' },
+    carrieresAbsentes: { label: 'Carrières absentes', hint: 'Dites, toute carrière du catalogue est d’un métier ou d’ici' },
   },
   {
     codex: {

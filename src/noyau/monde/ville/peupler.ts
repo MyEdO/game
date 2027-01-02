@@ -44,6 +44,10 @@ const enArmes = ({ emploi }: Personne) => !!emploi && 'armes' in emploi;
 const premierLieu = ({ emploi }: Personne) => (emploi && 'ou' in emploi ? emploi.ou[0] : undefined);
 const atelierDe = (p: Personne) => { const ou = premierLieu(p); return ou && 'local' in ou ? ou.local : undefined; };
 const adresseDe = (p: Personne) => { const ou = premierLieu(p); return ou && 'adresse' in ou ? ou.adresse : undefined; };
+/** Le poste que tient un emploi : ses lieux, ou l'effectif dont il fait la ronde. */
+const posteDe = (emploi: Emploi | undefined) => JSON.stringify(!emploi ? null : 'ou' in emploi ? emploi.ou : 'armes' in emploi ? emploi.armes : emploi);
+/** Une fiche dont le poste se tient à toute heure : son métier a plusieurs journées, et elle n'en dit aucune à elle. */
+const enReleve = ({ journees, emploi }: LiensDeFiche, vie: Vie) => !journees && vie.journees.length > 1 && !!emploi && 'ou' in emploi;
 
 function grouper<T, K>(liste: Iterable<T>, cle: (t: T) => K | undefined) {
   const groupes = new Map<K, T[]>();
@@ -75,17 +79,25 @@ function apparier<G extends { id: string }, D extends { id: string }>(gs: readon
   return faits;
 }
 
-/** Les personnes de la ville : ses fiches, puis autant d'anonymes que le peuplement ou la carte en comptent encore, à l'id stable `<quartier>/<vie>/<rang>`. */
+/** Les personnes de la ville : ses fiches, puis autant d'anonymes que le peuplement ou la carte en comptent encore, à l'id stable `<quartier>/<vie>/<rang>`. Les premiers relèvent les fiches à leur poste, une personne par journée
+ *  du métier, et le compte s'allonge s'il n'y suffit pas. */
 function personnesDe({ peuplement: { quartiers, metiers, situations }, effectifs, fiches, adresses }: VilleAPeupler): Personne[] {
-  const vies = new Map<string, Vie>([...metiers, ...situations].map((v) => [v.id, v])), nommes = grouper(fiches, (f) => `${f.quartier}/${f.vie}`);
+  const vies = new Map<string, Vie>([...metiers, ...situations].map((v) => [v.id, v]));
+  const compteDe = ({ emploi, quartier, vie }: LiensDeFiche) => `${(emploi && 'armes' in emploi && emploi.armes?.lieu) || quartier}/${vie}`, nommes = grouper(fiches, compteDe);
   const gens = fiches.map((fiche): Personne => {
     const vie = vies.get(fiche.vie);
     if (!vie) throw new Error(`Vie inconnue pour ${fiche.id} : ${fiche.vie}`);
     return { id: fiche.id, quartier: fiche.quartier, vie, fiche, emploi: fiche.emploi };
   });
+  /** Par compte, l'emploi de chaque équipier qui manque à une fiche. */
+  const equipiers = new Map([...grouper(fiches.filter((f) => enReleve(f, vies.get(f.vie)!)), compteDe)].map(([compte, siennes]) => [compte, [...grouper(siennes, (f) => posteDe(f.emploi))].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([, tenants]): Emploi[] => {
+    const { vie, emploi } = tenants[0], { ou, armes } = emploi as Extract<Emploi, { ou: unknown }>;
+    return Array.from({ length: Math.max(0, vies.get(vie)!.journees.length - tenants.length) }, () => ({ ou, ...(armes && { armes: { lieu: armes.lieu, poste: armes.poste } }) }));
+  })]));
   const ajouter = (vie: Vie, quartier: string, count: number, emploiDe?: (id: string) => Emploi) => {
-    const anonymes = count - (nommes.get(`${quartier}/${vie.id}`)?.length ?? 0);
-    for (let rang = 0; rang < anonymes; rang++) { const id = `${quartier}/${vie.id}/${rang}`; gens.push({ id, quartier, vie, emploi: emploiDe?.(id) }); }
+    const compte = `${quartier}/${vie.id}`, releve = equipiers.get(compte) ?? [], anonymes = Math.max(releve.length, count - (nommes.get(compte)?.length ?? 0));
+    equipiers.delete(compte);
+    for (let rang = 0; rang < anonymes; rang++) { const id = `${compte}/${rang}`; gens.push({ id, quartier, vie, emploi: releve[rang] ?? emploiDe?.(id) }); }
   };
   for (const vie of vies.values()) for (const { quartier, count } of vie.habitants) ajouter(vie, quartier, count);
   for (const { lieu, poste, count } of effectifs) {
@@ -100,6 +112,7 @@ function personnesDe({ peuplement: { quartiers, metiers, situations }, effectifs
       avant = jusque;
     }
   }
+  for (const compte of [...equipiers.keys()]) { const [quartier, vie] = compte.split('/'); ajouter(vies.get(vie)!, quartier, 0); }
   return gens.sort(parId);
 }
 
@@ -154,7 +167,7 @@ function menagesDe(quartier: string, gens: readonly Personne[]): Menage[] {
 const chambrees = (gens: readonly Personne[]): Menage[] => [...grouper(gens, (p) => `${p.quartier}|${adresseDe(p) ?? atelierDe(p) ?? ''}`).values()].flatMap((siens) =>
   siens.flatMap((p, i) => (i % CHAMBREE ? [] : [{ id: p.id, quartier: p.quartier, gens: siens.slice(i, i + CHAMBREE) }])));
 
-/** Le registre des places où dormir : un logis est à un seul ménage, un dortoir et le gîte d'un logeur se partagent. Un corps de garde ne couche que des hommes en armes, un bâtiment à adresse que ses gens. */
+/** Le registre des places où dormir : un logis est à un seul ménage, un dortoir, le gîte d'un logeur et le logis que disent des fiches se partagent. Un corps de garde ne couche que des hommes en armes, un bâtiment à adresse que ses gens. */
 function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
   const parLocal = new Map(locaux.map((l) => [l.id, l])), libres = new Map(locaux.filter((l) => l.personnes > 0).map((l) => [l, l.personnes]));
   const estDortoir = (l: LocalDeVille) => l.train === 'garde' || l.adresse !== undefined;
@@ -162,6 +175,18 @@ function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
   const prendre = (m: Menage, l: LocalDeVille, partage = estDortoir(l)) => {
     m.logis = { local: l.id };
     libres.set(l, partage ? libres.get(l)! - m.gens.length : 0);
+  };
+  /** Loge d'abord les ménages où leur fiche le dit, les plus petits avant, au local qui a encore un lit pour chacun ; les autres se logeront comme tout le monde. */
+  const logerOuLaFicheDit = (menages: readonly Menage[]) => {
+    const pris = new Set<LocalDeVille>();
+    for (const m of [...menages].sort((a, b) => a.gens.length - b.gens.length || parId(a, b))) {
+      const dit = m.gens.map((p) => p.fiche?.logis).find(Boolean);
+      const [la] = [...libres].filter(([l, lits]) => dit && lits >= m.gens.length && ('local' in dit ? l.id === dit.local : 'adresse' in dit && l.adresse === dit.adresse)).sort(([a, x], [b, y]) => y - x || parId(a, b));
+      if (!la) continue;
+      prendre(m, la[0], true);
+      pris.add(la[0]);
+    }
+    for (const l of pris) if (!estDortoir(l)) libres.set(l, 0);
   };
   const loger = (menages: readonly Menage[], ou: 'dortoirs' | 'auberges' | 'quartier' | 'ville', maitres?: ReadonlyMap<Menage, LocalDeVille>) => {
     const sans = menages.filter((m) => !m.logis), la = [...libres.keys()].filter((l) => libres.get(l)! > 0 && estDortoir(l) === (ou === 'dortoirs') && (ou !== 'auberges' || l.metier === 'logeur'));
@@ -185,22 +210,18 @@ function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
       for (const [m, l] of faits) prendre(m, l, ou === 'auberges' || estDortoir(l));
     }
   };
-  return { parLocal, loger, prendre };
+  return { parLocal, loger, logerOuLaFicheDit };
 }
 
 /** Les gens de la ville et leurs liens ; un ménage trop grand pour toute maison libre laisse partir ses anciens et ses apprentis ; `sansToit`, ceux qu'aucune maison n'a pu loger, `sansAtelier`, ceux qui exercent chez eux faute d'un poste. */
 export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansToit: string[]; sansAtelier: string[] } {
   const personnes = personnesDe(ville), { peuplement: { quartiers } } = ville, parQuartier = new Map(quartiers.map((q) => [q.id, q]));
   embaucher(personnes, ville);
-  const { parLocal, loger, prendre } = registreDesLogis(ville), dehors = personnes.filter((p) => p.vie.loge === 'dehors');
+  const { parLocal, loger, logerOuLaFicheDit } = registreDesLogis(ville), dehors = personnes.filter((p) => p.vie.loge === 'dehors');
   const surPlace = personnes.filter((p) => p.vie.loge === 'sur-place' || enArmes(p)), serviteurs = personnes.filter(sert), voyageurs = personnes.filter((p) => p.vie.loge === 'auberge');
   const aPart = new Set([...dehors, ...surPlace, ...serviteurs, ...voyageurs]), foyers = [...grouper(personnes.filter((p) => !aPart.has(p)), (p) => p.quartier)].flatMap(([q, gens]) => menagesDe(q, gens));
-  for (const m of foyers) {
-    const dit = m.gens.map((p) => p.fiche?.logis).find(Boolean), local = dit && 'local' in dit ? parLocal.get(dit.local) : undefined;
-    if (local) prendre(m, local);
-    else m.logis = dit;
-  }
-  const deSeul = (p: Personne): Menage => ({ id: p.id, quartier: p.quartier, gens: [p], logis: p.fiche?.logis }), internes = surPlace.map(deSeul);
+  const deSeul = (p: Personne): Menage => ({ id: p.id, quartier: p.quartier, gens: [p] }), internes = surPlace.map(deSeul), hotes = voyageurs.map(deSeul), attitres = serviteurs.filter((p) => p.fiche?.logis).map(deSeul);
+  logerOuLaFicheDit([...foyers, ...internes, ...hotes, ...attitres]);
   loger(internes, 'dortoirs');
   const externes = chambrees(internes.filter((m) => !m.logis).flatMap((m) => m.gens)), logeables = [...foyers, ...externes];
   loger(logeables, 'quartier');
@@ -211,23 +232,22 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
     logeables.push({ id: p.id, quartier: p.quartier, gens: [p] });
   }
   if (aEssaimer.length) loger(logeables, 'ville');
-  const hotes = voyageurs.map(deSeul);
   for (const ou of ['auberges', 'quartier', 'ville'] as const) loger(hotes, ou);
   logeables.push(...hotes);
-  const logisDe = (p: Personne) => [...logeables, ...internes].find((m) => m.logis && m.gens.includes(p))?.logis, suites: Menage[] = [], maitres = new Map<Menage, LocalDeVille>();
+  const logisDe = (p: Personne) => [...logeables, ...internes].find((m) => m.logis && m.gens.includes(p))?.logis, suites = attitres.filter((m) => m.logis), dejaLoges = new Set(suites.flatMap((m) => m.gens)), maitres = new Map<Menage, LocalDeVille>();
   for (const [quartier, siens] of grouper(serviteurs, (p) => p.quartier)) {
     const tenus = personnes.filter((p) => p.quartier === quartier && p.vie.gens).map((p) => ({ id: p.id, p })), faits = apparier(siens, tenus, () => 0, () => Math.max(SERVITEURS_PAR_MAITRE, Math.ceil(siens.length / tenus.length)));
     for (const [maitre, servent] of grouper(faits.keys(), (s) => faits.get(s))) {
       const chez = logisDe(maitre.p), local = chez && 'local' in chez ? parLocal.get(chez.local) : undefined;
       for (const s of servent) s.emploi ??= chez && { ou: [chez] };
-      for (const m of chambrees(servent)) {
+      for (const m of chambrees(servent.filter((s) => !dejaLoges.has(s)))) {
         suites.push(m);
         if (local) maitres.set(m, local);
       }
     }
     const residence = parQuartier.get(quartier)?.residence, sans = siens.filter((s) => !faits.has(s));
     if (residence) for (const s of sans) s.emploi ??= { ou: [{ adresse: residence }] };
-    suites.push(...chambrees(sans));
+    suites.push(...chambrees(sans.filter((s) => !dejaLoges.has(s))));
   }
   loger(suites, 'dortoirs');
   loger(suites, 'quartier', maitres);
@@ -241,15 +261,16 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
     return sien ? melanger(id, foyersDEnfants.filter((l) => l !== sien && Math.hypot(l.acces.x - sien.acces.x, l.acces.z - sien.acces.z) <= VOISINAGE_M).map((l) => l.id)).slice(0, 1).map((local) => ({ local })) : [];
   };
   const tables = grouper(ville.locaux.filter((l) => l.assises > 0 && (l.metier === 'traiteur' || l.metier === 'logeur')), (l) => l.quartier);
-  const adressesDe = grouper(ville.adresses, ([, a]) => a.quartier);
-  /** Il flâne des promenades de son quartier à ses adresses ; l'enfant joue devant chez lui ou devant chez un autre du voisinage, et où l'on joue quand leurs portes sont prises. */
+  const adressesDe = grouper(ville.adresses, ([, a]) => a.quartier), portesDe = grouper(ville.locaux, (l) => l.quartier);
+  /** Il flâne des promenades de son quartier à ses adresses, de porte en porte s'il n'en a aucune ; l'enfant joue devant chez lui ou devant chez un autre du voisinage, et où l'on joue quand leurs portes sont prises. */
   const habitudesDe = ({ id, quartier, fiche }: Personne, logis: RefDeTenue): HabitantDeVille['habitudes'] => {
     const { sorties } = parQuartier.get(quartier)!, coin = melanger(id, (tables.get(quartier) ?? []).map((l) => l.id)).slice(0, TAVERNES_DU_COIN).map((local) => ({ local }));
     const sortie = (s: Sortie): RefDeTenue[] => melanger(id, sorties[s]).map((adresse) => ({ adresse }));
-    const flanerie = [...new Set([...sorties.promenade, ...(adressesDe.get(quartier) ?? []).map(([adresse]) => adresse)])];
+    const dites = [...new Set([...sorties.promenade, ...(adressesDe.get(quartier) ?? []).map(([adresse]) => adresse)])];
+    const flaner = (ids: readonly string[]) => melanger(id, ids).slice(0, FLANERIE);
     return {
-      taverne: [...coin, ...sortie('taverne')], temple: sortie('temple'), marche: sortie('marche'), promenade: melanger(id, flanerie).slice(0, FLANERIE).map((adresse) => ({ adresse })),
-      jeu: [...(hash32('jeu', id) % JEUX_AU_LOIN_SUR ? [logis, ...chezUnAutre(id, logis)] : [...chezUnAutre(id, logis), logis]), ...sortie('jeu')], ...fiche?.habitudes,
+      taverne: [...coin, ...sortie('taverne')], temple: sortie('temple'), marche: sortie('marche'), promenade: dites.length ? flaner(dites).map((adresse) => ({ adresse })) : flaner((portesDe.get(quartier) ?? []).map((l) => l.id)).map((local) => ({ local })),
+      jeu: [...(hash32('jeu', id) % JEUX_AU_LOIN_SUR ? [logis, ...chezUnAutre(id, logis)] : [...chezUnAutre(id, logis), logis]), ...sortie('jeu')], aumone: sortie('aumone'), ...fiche?.habitudes,
     };
   };
   const gens: HabitantDeVille[] = [], sansToit: string[] = [], sansAtelier: string[] = [];
@@ -268,7 +289,24 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
     });
   }
   gens.sort(parId);
-  const posteDe = ({ emploi }: HabitantDeVille) => JSON.stringify(emploi && 'armes' in emploi && 'tournee' in emploi ? emploi.armes : emploi);
-  for (const equipiers of grouper(gens.filter((g) => g.journees.length > 1), (g) => `${g.vie}|${posteDe(g)}`).values()) equipiers.forEach((g, i) => { g.equipe = i % g.journees.length; });
+  for (const equipiers of grouper(gens.filter((g) => g.journees.length > 1), (g) => `${g.vie}|${posteDe(g.emploi)}`).values()) equipiers.forEach((g, i) => { g.equipe = i % g.journees.length; });
   return { gens, sansToit: sansToit.sort(), sansAtelier: sansAtelier.sort() };
+}
+
+/** Ce qui manque à une ville peuplée, une ligne par défaut, ses ids nommés : l'adresse citée que la ville n'a pas, qui n'a pas de toit, qui n'a pas de lit sans dormir dehors, le local qui couche plus de gens qu'il n'a de lits, et le poste de relève d'une fiche que
+ *  nul ne tient le temps d'une des journées de son métier. MyEdO/game#8166 */
+export function defautsDesGens({ peuplement: { quartiers, metiers, situations }, locaux, fiches, adresses }: VilleAPeupler, { gens, sansToit }: Pick<ReturnType<typeof peupler>, 'gens' | 'sansToit'>): string[] {
+  const vies = new Map<string, Vie>([...metiers, ...situations].map((v) => [v.id, v])), lits = new Map(locaux.map((l) => [l.id, l.personnes]));
+  const dormeurs = grouper(gens, ({ logis }) => ('local' in logis ? logis.local : undefined)), equipes = grouper(gens.filter((g) => g.journees.length > 1), (g) => `${g.vie}|${posteDe(g.emploi)}`);
+  const citees = [...quartiers.flatMap(({ sorties }) => Object.values(sorties).flat()), ...metiers.flatMap(({ ou }) => ou.flatMap((la) => ('adresses' in la ? la.adresses : 'tournee' in la ? la.tournee : [])))];
+  return [
+    ...[...new Set(citees)].filter((id) => !adresses.has(id)).map((id) => `adresse inconnue : ${id}`),
+    ...sansToit.map((id) => `sans toit : ${id}`),
+    ...gens.flatMap((g) => ('local' in g.logis || vies.get(g.vie)!.loge === 'dehors' ? [] : [`sans lit : ${g.id}`])),
+    ...[...dormeurs].flatMap(([local, siens]) => (siens.length <= (lits.get(local) ?? 0) ? [] : [`${siens.length} dormeurs pour ${lits.get(local) ?? 0} lits à ${local} : ${siens.map(({ id }) => id).join(', ')}`])),
+    ...fiches.flatMap((f) => {
+      const { journees } = vies.get(f.vie)!, tenues = new Set(equipes.get(`${f.vie}|${posteDe(f.emploi)}`)?.map(({ equipe }) => equipe));
+      return enReleve(f, vies.get(f.vie)!) ? journees.flatMap((j, equipe) => (tenues.has(equipe) ? [] : [`poste sans relève : ${f.id}, ${j}`])) : [];
+    }),
+  ];
 }

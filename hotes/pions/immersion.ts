@@ -227,15 +227,17 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       if (id !== undefined && connus && !connus.includes(id)) visite.groupe!.noter({ habitants: [...connus, id] });
       ecouter?.(habitant, adresse);
     };
+    /** Une ville sans projet a ses gens, sans adresse où les trouver. */
+    const habitee = ville ?? (autonome && !apercu ? { base: dossierDuReleve(visite.ville!), adresses: [] } : undefined);
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, population: trace?.population, auPoste: visite.auPoste, ecarts: visite.ecarts, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
+      habitee && { base: habitee.base, adresses: habitee.adresses, population: trace?.population, auPoste: visite.auPoste, ecarts: visite.ecarts, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
     await respirer();
     signal.throwIfAborted();
     if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');
     const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect, visite.comparer) : prises;
     montee.poser(vues[index]);
-    if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
+    if (habitee) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
     if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, nommer: noms && ((lieu) => noms.get(lieu)), ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };

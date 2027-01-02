@@ -64,8 +64,8 @@ export function rubriquesDuGuide(v: VilleDuGuide, onglet: OngletDuGuide, cherche
 }
 
 /** Ce qu'un habitant fait d'une adresse : au titre de sa fiche, et à la ligne de l'adresse. */
-const TITRES: Record<Presence['habitudes'][number]['quoi'], string> = { emploi: 'Ouvrage', taverne: 'Tavernes', temple: 'Temples', marche: 'Marchés', promenade: 'Promenades', jeu: 'Jeux' };
-const Y_VIENT: typeof TITRES = { emploi: 'y travaille', taverne: 'y boit et y mange', temple: 'y prie', marche: 'y fait son marché', promenade: 's’y promène', jeu: 'y joue' };
+const TITRES: Record<Presence['habitudes'][number]['quoi'], string> = { emploi: 'Ouvrage', taverne: 'Tavernes', temple: 'Temples', marche: 'Marchés', promenade: 'Promenades', jeu: 'Jeux', aumone: 'Aumône' };
+const Y_VIENT: typeof TITRES = { emploi: 'y travaille', taverne: 'y boit et y mange', temple: 'y prie', marche: 'y fait son marché', promenade: 's’y promène', jeu: 'y joue', aumone: 'y mange par charité' };
 
 type Fiche = Omit<FicheDuGuide, 'cle' | 'aller' | 'gestes'>;
 function ficheDAdresse(v: VilleDuGuide, a: AdresseDeVille): Fiche {

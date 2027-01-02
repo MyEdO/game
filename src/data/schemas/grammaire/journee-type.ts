@@ -15,7 +15,7 @@ export const MINUTE_DE_BASCULE = 5 * 60;
 /** Le temps (minutes) dont une sortie s'écarte de la bascule : l'écart d'un habitant à sa journée type, et le chemin du retour. */
 const ECART_DE_LA_BASCULE = 60;
 
-const SORTIES = { taverne: 'Taverne', temple: 'Temple', marche: 'Marché', promenade: 'Promenade', jeu: 'Jeu' } as const;
+const SORTIES = { taverne: 'Taverne', temple: 'Temple', marche: 'Marché', promenade: 'Promenade', jeu: 'Jeu', aumone: 'Où l’on donne' } as const;
 
 /** Où l'on va quand on n'est ni chez soi ni à l'ouvrage. */
 export const sortieSchema = nommerNoeud(enumNomme(SORTIES), { nom: 'sortie' });

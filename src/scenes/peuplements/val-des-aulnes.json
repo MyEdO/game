@@ -11,21 +11,12 @@
     "cour-des-charrons"
    ],
    "sorties": {
-    "taverne": [
-     "auberge"
-    ],
-    "temple": [
-     "place"
-    ],
-    "marche": [
-     "place"
-    ],
-    "promenade": [
-     "place"
-    ],
-    "jeu": [
-     "auberge"
-    ]
+    "taverne": [],
+    "temple": [],
+    "marche": [],
+    "promenade": [],
+    "jeu": [],
+    "aumone": []
    }
   }
  ],
@@ -109,9 +100,12 @@
    ],
    "ou": [
     {
-     "adresses": [
-      "auberge"
+     "ateliers": [
+      "logeur"
      ]
+    },
+    {
+     "domicile": true
     }
    ],
    "journees": [
@@ -140,10 +134,7 @@
    ],
    "ou": [
     {
-     "tournee": [
-      "place",
-      "auberge"
-     ]
+     "hors": true
     }
    ],
    "journees": [

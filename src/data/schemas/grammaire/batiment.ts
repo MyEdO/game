@@ -34,11 +34,9 @@ const libellesDeCloison = { matiere: { label: 'matière' }, epaisseurM: { label:
 const localSchema = nommerChamps(z.strictObject({
   id: identifiant,
   label: z.string().min(1),
-  occupant: z.string().min(1).optional(),
 }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },
-  occupant: { label: 'occupant', texte: { regime: 'designation' } },
 });
 
 const pieceSchema = nommerChamps(z.strictObject({

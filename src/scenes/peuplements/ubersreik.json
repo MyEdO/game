@@ -95,6 +95,11 @@
     ],
     "jeu": [
      "quais"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -176,6 +181,11 @@
     ],
     "jeu": [
      "chemin-du-magicien"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -331,6 +341,10 @@
     ],
     "jeu": [
      "nordwander-et-fils"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -401,6 +415,10 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -448,6 +466,11 @@
     ],
     "jeu": [
      "porte-nord"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -522,6 +545,10 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -606,6 +633,10 @@
     ],
     "jeu": [
      "luigi-et-salvatore"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -678,6 +709,11 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "postes": {
@@ -712,6 +748,11 @@
     ],
     "jeu": [
      "pont-d-ubersreik"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -756,6 +797,11 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "residence": "forteresse-de-roche-noire"
@@ -782,6 +828,10 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    }
   },
@@ -816,6 +866,11 @@
     ],
     "jeu": [
      "quais"
+    ],
+    "aumone": [
+     "marteau-tordu",
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    },
    "peuples": [
@@ -856,6 +911,10 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    }
   },
@@ -881,6 +940,10 @@
     ],
     "jeu": [
      "marktplatz"
+    ],
+    "aumone": [
+     "temple-de-shallya",
+     "grand-temple-de-sigmar"
     ]
    }
   }
@@ -893,6 +956,10 @@
    "famille": "Métal",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "forgeron"
    },
    "tenue": "forge",
    "habitants": [
@@ -946,6 +1013,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "marechal-ferrant"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -989,6 +1060,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "armurier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -997,7 +1072,7 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 18
+     "count": 17
     }
    ],
    "ou": [
@@ -1017,12 +1092,59 @@
    ]
   },
   {
+   "id": "forgeron-des-runes",
+   "label": "Forgeron des runes",
+   "labelF": "Forgeronne des runes",
+   "famille": "Métal",
+   "career": {
+    "id": "forgeron-des-runes"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "forgeron"
+   },
+   "tenue": "nain-au-travail",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "armurier"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Une rune ne se copie pas, elle se mérite.",
+    "Revenez dans dix ans, je vous dirai si c’est possible.",
+    "Éloignez-vous de l’enclume. Plus loin."
+   ]
+  },
+  {
    "id": "fourbisseur",
    "label": "Fourbisseur",
    "labelF": "Fourbisseuse",
    "famille": "Métal",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "armurier"
    },
    "tenue": "forge",
    "habitants": [
@@ -1062,6 +1184,10 @@
    "famille": "Métal",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "ferronnier"
    },
    "tenue": "forge",
    "habitants": [
@@ -1103,6 +1229,10 @@
    "career": {
     "id": "colporteur"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "bricoleur"
+   },
    "tenue": "rue",
    "habitants": [
     {
@@ -1143,6 +1273,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "ferronnier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1177,6 +1311,10 @@
    "famille": "Métal",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "bricoleur"
    },
    "tenue": "rue",
    "habitants": [
@@ -1218,6 +1356,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "ferronnier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1253,6 +1395,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "forgeron"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1287,6 +1433,10 @@
    "famille": "Métal",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "ferronnier"
    },
    "tenue": "forge",
    "habitants": [
@@ -1328,6 +1478,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "ferronnier"
+   },
    "tenue": "rue",
    "habitants": [
     {
@@ -1367,6 +1521,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier"
    },
    "tenue": "forge",
    "habitants": [
@@ -1421,6 +1579,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1454,6 +1616,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "sculpteur-sur-bois"
    },
    "tenue": "atelier",
    "habitants": [
@@ -1489,6 +1655,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tonnelier"
    },
    "tenue": "forge",
    "habitants": [
@@ -1529,6 +1699,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1563,6 +1737,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "sculpteur-sur-bois"
    },
    "tenue": "forge",
    "habitants": [
@@ -1599,6 +1777,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "sculpteur-sur-bois"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1629,6 +1811,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
    },
    "tenue": "atelier",
    "habitants": [
@@ -1664,6 +1850,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "macon"
    },
    "tenue": "chantier",
    "habitants": [
@@ -1714,6 +1904,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur-de-pierre"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1759,6 +1953,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "macon"
+   },
    "tenue": "chantier",
    "habitants": [
     {
@@ -1798,6 +1996,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "macon"
    },
    "tenue": "chantier",
    "habitants": [
@@ -1839,6 +2041,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "potier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -1869,6 +2075,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur-de-pierre"
    },
    "tenue": "chantier",
    "habitants": [
@@ -1909,6 +2119,10 @@
    "famille": "Bois et bâtiment",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "macon"
    },
    "tenue": "chantier",
    "habitants": [
@@ -1953,7 +2167,7 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 30
+     "count": 28
     },
     {
      "quartier": "teubrucke",
@@ -1965,7 +2179,7 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 12
+     "count": 7
     },
     {
      "quartier": "schwarzehalle",
@@ -2030,6 +2244,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tanneur"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -2065,6 +2283,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tanneur"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -2095,6 +2317,10 @@
    "famille": "Cuir, teinture, savon",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tanneur"
    },
    "tenue": "etoffe",
    "habitants": [
@@ -2131,6 +2357,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -2161,6 +2391,10 @@
    "famille": "Cuir, teinture, savon",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "maroquinier"
    },
    "tenue": "forge",
    "habitants": [
@@ -2197,6 +2431,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "maroquinier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -2231,6 +2469,10 @@
    "famille": "Cuir, teinture, savon",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "cordonnier"
    },
    "tenue": "atelier",
    "habitants": [
@@ -2274,6 +2516,10 @@
    "famille": "Cuir, teinture, savon",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "cordonnier"
    },
    "tenue": "chantier",
    "habitants": [
@@ -2324,6 +2570,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "maroquinier"
+   },
    "tenue": "etoffe",
    "habitants": [
     {
@@ -2359,6 +2609,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "chandelier"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -2389,6 +2643,10 @@
    "famille": "Cuir, teinture, savon",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "chandelier"
    },
    "tenue": "atelier",
    "habitants": [
@@ -2430,6 +2688,10 @@
    "career": {
     "id": "apothicaire"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "apothicaire"
+   },
    "tenue": "boutique",
    "habitants": [
     {
@@ -2463,6 +2725,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
    },
    "tenue": "etoffe",
    "sexe": "F",
@@ -2502,6 +2768,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -2536,6 +2806,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
    },
    "tenue": "atelier",
    "habitants": [
@@ -2603,6 +2877,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
+   },
    "tenue": "etoffe",
    "habitants": [
     {
@@ -2648,6 +2926,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
    },
    "tenue": "etoffe",
    "sexe": "F",
@@ -2697,6 +2979,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
+   },
    "tenue": "etoffe",
    "sexe": "F",
    "habitants": [
@@ -2731,6 +3017,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
    },
    "tenue": "etoffe",
    "sexe": "F",
@@ -2767,6 +3057,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
+   },
    "tenue": "etoffe",
    "sexe": "F",
    "habitants": [
@@ -2798,6 +3092,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
    },
    "tenue": "etoffe",
    "habitants": [
@@ -2869,6 +3167,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
+   },
    "tenue": "etoffe",
    "habitants": [
     {
@@ -2899,6 +3201,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "barbier"
    },
    "tenue": "boutique",
    "habitants": [
@@ -2933,6 +3239,10 @@
    "famille": "Étoffe",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
    },
    "tenue": "pauvre",
    "sexe": "F",
@@ -3144,6 +3454,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
+   },
    "tenue": "boulange",
    "habitants": [
     {
@@ -3183,6 +3497,10 @@
    "famille": "Bouche et chauffage",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
    },
    "tenue": "boulange",
    "habitants": [
@@ -3240,6 +3558,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
+   },
    "tenue": "boulange",
    "habitants": [
     {
@@ -3280,6 +3602,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "boucher"
+   },
    "tenue": "boucherie",
    "habitants": [
     {
@@ -3316,12 +3642,45 @@
    ]
   },
   {
+   "id": "chasseur",
+   "label": "Chasseur",
+   "labelF": "Chasseuse",
+   "famille": "Bouche et chauffage",
+   "career": {
+    "id": "chasseur"
+   },
+   "tenue": "voyage",
+   "habitants": [
+    {
+     "quartier": "wandiene",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "hors": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Deux lièvres, un faisan, et pas un garde-chasse en vue.",
+    "La forêt commence où finit l’odeur de la ville.",
+    "Le gibier est frais, c’est moi qui suis fatigué."
+   ]
+  },
+  {
    "id": "charcutier",
    "label": "Charcutier",
    "labelF": "Charcutière",
    "famille": "Bouche et chauffage",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "boucher"
    },
    "tenue": "boucherie",
    "habitants": [
@@ -3362,6 +3721,10 @@
    "famille": "Bouche et chauffage",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "boucher"
    },
    "tenue": "boucherie",
    "habitants": [
@@ -3439,6 +3802,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
+   },
    "tenue": "boucherie",
    "habitants": [
     {
@@ -3469,6 +3836,10 @@
    "famille": "Bouche et chauffage",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
    },
    "tenue": "boulange",
    "habitants": [
@@ -3697,14 +4068,57 @@
    "labelF": "Brasseuse",
    "famille": "Bouche et chauffage",
    "career": {
-    "id": "artisan"
+    "id": "brasseur"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "brasseur"
    },
    "tenue": "forge",
    "habitants": [
     {
      "quartier": "dawihafen",
      "count": 20
-    },
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "brasserie-de-borgun"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Une bière se juge au deuxième pot, le premier, c’est de la soif.",
+    "Borgun a goûté ma cuvée sans un mot, et l’on en parle encore.",
+    "L’eau du Teufel dans ma cuve ? Vous voulez me fâcher."
+   ],
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ]
+  },
+  {
+   "id": "brasseur-de-quartier",
+   "label": "Brasseur de quartier",
+   "labelF": "Brasseuse de quartier",
+   "famille": "Bouche et chauffage",
+   "career": {
+    "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "brasseur"
+   },
+   "tenue": "forge",
+   "habitants": [
     {
      "quartier": "teubrucke",
      "count": 4
@@ -3716,11 +4130,6 @@
    ],
    "ou": [
     {
-     "adresses": [
-      "brasserie-de-borgun"
-     ]
-    },
-    {
      "ateliers": [
       "traiteur"
      ]
@@ -3730,9 +4139,9 @@
     "jour"
    ],
    "repliques": [
-    "Une bière se juge au deuxième pot, le premier, c’est de la soif.",
-    "Borgun a goûté ma cuvée sans un mot, et l’on en parle encore.",
-    "L’eau du Teufel dans ma cuve ? Vous voulez me fâcher."
+    "Ma bière est plus claire que celle des nains, et moins chère à pleurer.",
+    "Trois tavernes, une cuve, et toujours la même question : c’est pour quand ?",
+    "Goûtez avant de dire du mal. Après, vous serez trop content."
    ]
   },
   {
@@ -3741,7 +4150,11 @@
    "labelF": "Distillatrice",
    "famille": "Bouche et chauffage",
    "career": {
-    "id": "artisan"
+    "id": "brasseur"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "brasseur"
    },
    "tenue": "nain-au-travail",
    "habitants": [
@@ -3764,6 +4177,14 @@
     "Sentez, seulement, et de loin pour commencer.",
     "Cela décape les gorges et les armures, c’est le même tonneau.",
     "Mon grand-oncle y voyait encore, d’un œil, après quarante ans de métier."
+   ],
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
    ]
   },
   {
@@ -3919,6 +4340,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "imprimerie"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -3953,6 +4378,10 @@
    "famille": "Papier, or, verre et terre",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "reliure"
    },
    "tenue": "atelier",
    "habitants": [
@@ -4015,6 +4444,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "graveur"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -4023,7 +4456,7 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 4
+     "count": 3
     }
    ],
    "ou": [
@@ -4040,6 +4473,44 @@
     "Un trait de trop, et le bourgmestre a deux mentons, enfin, trois.",
     "Je gratte d’anciens blasons, c’est ma grande saison.",
     "Le cuivre se souvient de tout, surtout des erreurs."
+   ]
+  },
+  {
+   "id": "scribe-des-runes",
+   "label": "Scribe des runes",
+   "famille": "Papier, or, verre et terre",
+   "career": {
+    "id": "scribe-des-runes"
+   },
+   "tenue": "robe-des-ancetres",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "forteresse-harataken"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Votre nom n’est pas au Livre des Rancunes. Tenez-vous-y.",
+    "J’écris dans la pierre, réfléchissez avant de parler.",
+    "Cette page a trois cents ans, et elle a raison."
    ]
   },
   {
@@ -4153,6 +4624,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "orfevre"
+   },
    "tenue": "boutique",
    "habitants": [
     {
@@ -4192,6 +4667,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "joaillier"
+   },
    "tenue": "boutique",
    "habitants": [
     {
@@ -4226,6 +4705,10 @@
    "famille": "Papier, or, verre et terre",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "bricoleur"
    },
    "tenue": "atelier",
    "habitants": [
@@ -4262,6 +4745,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "sculpteur-sur-bois"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -4297,6 +4784,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "verrier"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -4328,6 +4819,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "verrier"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -4358,6 +4853,10 @@
    "famille": "Papier, or, verre et terre",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "potier"
    },
    "tenue": "atelier",
    "habitants": [
@@ -4393,6 +4892,10 @@
    "famille": "Papier, or, verre et terre",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "sculpteur-sur-bois"
    },
    "tenue": "atelier",
    "habitants": [
@@ -4437,7 +4940,7 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 8
+     "count": 6
     },
     {
      "quartier": "teubrucke",
@@ -4469,6 +4972,45 @@
     "Je n’achète pas cher, je vends tard.",
     "Le Conseil discute, les bateaux passent, et moi je compte les bateaux.",
     "Le départ des Jungfreud m’a coûté un client et rendu dix créances."
+   ]
+  },
+  {
+   "id": "chef-de-clan",
+   "label": "Chef de clan",
+   "labelF": "Cheffe de clan",
+   "famille": "Nobles et rentiers",
+   "career": {
+    "id": "thane"
+   },
+   "tenue": "garde-nain",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "forteresse-harataken"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Mon clan était à cette table avant que votre ville ait un nom.",
+    "Une parole donnée se garde mieux que l’or.",
+    "On en parlera au conseil des anciens, l’hiver prochain."
    ]
   },
   {
@@ -4814,7 +5356,7 @@
    "habitants": [
     {
      "quartier": "dawihafen",
-     "count": 10
+     "count": 8
     }
    ],
    "ou": [
@@ -4839,6 +5381,34 @@
    ]
   },
   {
+   "id": "guide-de-montagne",
+   "label": "Guide de montagne",
+   "famille": "Commerce",
+   "career": {
+    "id": "eclaireur"
+   },
+   "tenue": "voyage",
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "hors": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "La Passe de la Dame Grise se monte en silence.",
+    "Le nuage, là-haut ? Il sera sur nous avant midi.",
+    "Je vous ramène. C’est dans le prix, à l’aller."
+   ]
+  },
+  {
    "id": "commis",
    "label": "Commis",
    "labelF": "Commise",
@@ -4850,7 +5420,7 @@
    "habitants": [
     {
      "quartier": "marchands",
-     "count": 10
+     "count": 8
     },
     {
      "quartier": "teubrucke",
@@ -5020,7 +5590,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 108
+     "count": 96
     },
     {
      "quartier": "dawihafen",
@@ -5043,6 +5613,68 @@
     "Le fleuve n’attend personne, mais la taverne, si.",
     "Je dors mieux à bord, le plancher y est plus honnête.",
     "D’ici à Altdorf, je connais toutes les pierres, et les pierres connaissent ma coque."
+   ]
+  },
+  {
+   "id": "marin",
+   "label": "Marin",
+   "famille": "Fleuve et docks",
+   "career": {
+    "id": "marin"
+   },
+   "tenue": "fleuve",
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 6
+    }
+   ],
+   "ou": [
+    {
+     "hors": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "La mer est au bout du fleuve, j’y suis allé deux fois.",
+    "À quai, je dors mal. Ça ne bouge pas assez.",
+    "Un nœud pareil, on vous jetait à l’eau."
+   ]
+  },
+  {
+   "id": "patrouilleur-fluvial",
+   "label": "Patrouilleur fluvial",
+   "labelF": "Patrouilleuse fluviale",
+   "famille": "Fleuve et docks",
+   "career": {
+    "id": "patrouilleur-fluvial"
+   },
+   "tenue": "uniforme-d-altdorf",
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 6
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "ponton-nord-850",
+      "ponton-sud-898"
+     ]
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "repliques": [
+    "Toute barque a des papiers, ou un bon nageur à bord.",
+    "Sous le pont ? On regarde, et on continue de ramer.",
+    "Ouvrez cette caisse. Doucement, elle a bougé."
    ]
   },
   {
@@ -5185,6 +5817,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "construction-de-bateaux"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -5221,6 +5857,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier-naval"
+   },
    "tenue": "forge",
    "habitants": [
     {
@@ -5252,6 +5892,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "tailleur"
+   },
    "tenue": "atelier",
    "habitants": [
     {
@@ -5282,6 +5926,10 @@
    "famille": "Fleuve et docks",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "tisseur"
    },
    "tenue": "atelier",
    "habitants": [
@@ -6231,6 +6879,43 @@
    ]
   },
   {
+   "id": "noble",
+   "label": "Noble",
+   "famille": "Nobles et rentiers",
+   "career": {
+    "id": "noble"
+   },
+   "tenue": "riche",
+   "peuples": [
+    {
+     "race": {
+      "id": "humain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "morgenseite",
+     "count": 75
+    }
+   ],
+   "ou": [
+    {
+     "domicile": true
+    }
+   ],
+   "journees": [
+    "rentier"
+   ],
+   "gens": true,
+   "repliques": [
+    "Mon nom ouvre les portes, et mon portier les referme.",
+    "Les Jungfreud sont partis, leurs dettes sont restées chez nous.",
+    "De ma fenêtre, la ville est charmante. N’allons pas plus près."
+   ]
+  },
+  {
    "id": "majordome",
    "label": "Majordome",
    "famille": "Maison",
@@ -6643,7 +7328,7 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 40
+     "count": 38
     },
     {
      "quartier": "marchands",
@@ -6927,7 +7612,7 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 8
+     "count": 6
     },
     {
      "quartier": "marchands",
@@ -6935,7 +7620,7 @@
     },
     {
      "quartier": "roche-noire",
-     "count": 6
+     "count": 5
     }
    ],
    "ou": [
@@ -6953,6 +7638,42 @@
     "Parlez lentement, je n’écris que ce qui tient dans la ligne.",
     "Il manque un tampon, il manque toujours un tampon.",
     "J’ai trois siècles de procès dans cette cave, et le même mur mitoyen."
+   ]
+  },
+  {
+   "id": "conseiller",
+   "label": "Conseiller",
+   "labelF": "Conseillère",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "conseiller"
+   },
+   "tenue": "ville",
+   "habitants": [
+    {
+     "quartier": "marktplatz",
+     "count": 2
+    },
+    {
+     "quartier": "roche-noire",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "hotel-de-ville",
+      "grauer-palast"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "J’ai conseillé la prudence, on m’a demandé un second avis.",
+    "Le Conseil m’écoute. Il fait le contraire, mais il m’écoute.",
+    "Mon avis est gratuit, c’est le suivre qui coûte cher."
    ]
   },
   {
@@ -7140,6 +7861,10 @@
    "career": {
     "id": "cartographe"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "cartographe"
+   },
    "tenue": "ville",
    "habitants": [
     {
@@ -7175,6 +7900,10 @@
    "career": {
     "id": "ingenieur"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "ingenieur"
+   },
    "tenue": "nain-au-travail",
    "habitants": [
     {
@@ -7206,6 +7935,10 @@
    "famille": "Savoir, loi, soin et culte",
    "career": {
     "id": "ingenieur"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "ingenieur"
    },
    "tenue": "ville",
    "habitants": [
@@ -7346,6 +8079,10 @@
    "career": {
     "id": "medecin"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "barbier"
+   },
    "tenue": "soin",
    "habitants": [
     {
@@ -7378,6 +8115,10 @@
    "famille": "Savoir, loi, soin et culte",
    "career": {
     "id": "medecin"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "barbier"
    },
    "tenue": "soin",
    "habitants": [
@@ -7452,6 +8193,10 @@
    "career": {
     "id": "herboriste"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "herboriste"
+   },
    "tenue": "etoffe",
    "sexe": "F",
    "habitants": [
@@ -7504,6 +8249,10 @@
    "career": {
     "id": "apothicaire"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "apothicaire"
+   },
    "tenue": "soin",
    "habitants": [
     {
@@ -7548,6 +8297,10 @@
    "career": {
     "id": "herboriste"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "herboriste"
+   },
    "tenue": "marche",
    "habitants": [
     {
@@ -7582,6 +8335,10 @@
    "famille": "Savoir, loi, soin et culte",
    "career": {
     "id": "alchimiste-ordinaire"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "alchimiste"
    },
    "tenue": "deuil",
    "habitants": [
@@ -7661,11 +8418,11 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 10
+     "count": 9
     },
     {
      "quartier": "bastion",
-     "count": 2
+     "count": 1
     },
     {
      "quartier": "artisans",
@@ -7693,6 +8450,43 @@
     "Sigmar vous voit, et il trouve que vous arrivez tard.",
     "Le marteau frappe deux fois, une pour le fer, une pour les distraits.",
     "Les empereurs passent, les barons aussi, et le toit du temple fuit toujours."
+   ]
+  },
+  {
+   "id": "pretre-guerrier-de-sigmar",
+   "label": "Prêtre guerrier de Sigmar",
+   "labelF": "Prêtresse guerrière de Sigmar",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "pretre-guerrier"
+   },
+   "tenue": "soutane-de-sigmar",
+   "habitants": [
+    {
+     "quartier": "marktplatz",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "grand-temple-de-sigmar",
+      "temple-nord-de-sigmar"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Le marteau bénit, et il enfonce aussi les portes.",
+    "Ma milice prie debout, c’est plus vite prêt.",
+    "Sigmar pardonne. Moi, j’apprends."
    ]
   },
   {
@@ -7745,7 +8539,7 @@
    "habitants": [
     {
      "quartier": "marchands",
-     "count": 4
+     "count": 3
     }
    ],
    "ou": [
@@ -7763,6 +8557,42 @@
     "La vérité est au fond du puits, et il y a la queue pour la corde.",
     "Posez votre question, et préparez-vous à en remporter trois.",
     "Notre chouette en sait plus que le Conseil, et elle dort le jour, elle aussi."
+   ]
+  },
+  {
+   "id": "bedeau-de-verena",
+   "label": "Bedeau de Verena",
+   "labelF": "Bedelle de Verena",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "bedeau"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier"
+   },
+   "tenue": "soutane-de-verena",
+   "habitants": [
+    {
+     "quartier": "marchands",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "temple-de-verena"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "L’Annexe est fermée au public, et le public, c’est vous.",
+    "Un livre qui sort d’ici revient, ou c’est moi qui sors.",
+    "On chuchote. Même pour crier au feu."
    ]
   },
   {
@@ -7816,7 +8646,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 3
+     "count": 2
     }
    ],
    "ou": [
@@ -7835,6 +8665,47 @@
     "Entrez donc, la chance a demandé de vos nouvelles.",
     "Mes doigts se croisent tout seuls, c’est un rhumatisme.",
     "Ce chat noir n’est pas à moi, il est associé."
+   ]
+  },
+  {
+   "id": "croix-au-jeu",
+   "label": "Joueur de Ranald",
+   "labelF": "Joueuse de Ranald",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "pretre-joueur"
+   },
+   "tenue": "artiste",
+   "peuples": [
+    {
+     "race": {
+      "id": "humain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "marteau-tordu"
+     ]
+    }
+   ],
+   "journees": [
+    "soir",
+    "nuit"
+   ],
+   "facade": "croupier-et-teneur-de-paris",
+   "repliques": [
+    "Je ne triche jamais, j’aide la chance à se décider.",
+    "Perdre ici, c’est déjà faire l’aumône.",
+    "Encore une main ? La soupe de demain vous remercie."
    ]
   },
   {
@@ -7917,7 +8788,11 @@
    "labelF": "Prêtresse des ancêtres",
    "famille": "Savoir, loi, soin et culte",
    "career": {
-    "id": "pretre"
+    "id": "pretre-de-la-forge"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "forgeron"
    },
    "tenue": "robe-des-ancetres",
    "peuples": [
@@ -7931,7 +8806,7 @@
    "habitants": [
     {
      "quartier": "dawihafen",
-     "count": 8
+     "count": 4
     }
    ],
    "ou": [
@@ -7948,6 +8823,88 @@
     "Grungni a fait la mine, Valaya la bière, et Grimnir ce qui dépasse.",
     "Mes aïeux vous écoutent, alors tenez-vous droit.",
     "Une rancune bien tenue vaut un long hymne."
+   ]
+  },
+  {
+   "id": "culte-de-valaya",
+   "label": "Gardien du foyer de Valaya",
+   "labelF": "Gardienne du foyer de Valaya",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "pretre-du-foyer"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "cuisinier"
+   },
+   "tenue": "robe-des-ancetres",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 4
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "forteresse-harataken"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Le foyer ne s’est pas éteint depuis la pose de la première pierre.",
+    "Valaya veille sur la marmite autant que sur la hache.",
+    "Entrez, essuyez vos bottes, et gardez votre colère dehors."
+   ]
+  },
+  {
+   "id": "culte-de-grimnir",
+   "label": "Prêtre du Destin",
+   "labelF": "Prêtresse du Destin",
+   "famille": "Savoir, loi, soin et culte",
+   "career": {
+    "id": "pretre-du-destin"
+   },
+   "tenue": "sombre",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "forteresse-harataken"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Le sanctuaire de Grimnir est sous la rue, et sa porte est basse.",
+    "On vient ici jurer, rarement bavarder.",
+    "Un serment prononcé devant la hache ne se reprend pas."
    ]
   },
   {
@@ -8097,6 +9054,10 @@
    "career": {
     "id": "medecin"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "embaumeur"
+   },
    "tenue": "deuil",
    "habitants": [
     {
@@ -8219,6 +9180,10 @@
    "famille": "Savoir, loi, soin et culte",
    "career": {
     "id": "artisan"
+   },
+   "specialite": {
+    "id": "metier",
+    "spec": "charpentier"
    },
    "tenue": "chantier",
    "habitants": [
@@ -8371,7 +9336,7 @@
    "ou": [
     {
      "armes": "garnison",
-     "part": 0.5
+     "part": 0.35
     }
    ],
    "journees": [
@@ -8407,7 +9372,7 @@
    "ou": [
     {
      "armes": "garnison",
-     "part": 0.35
+     "part": 0.25
     }
    ],
    "journees": [
@@ -8443,7 +9408,7 @@
    "ou": [
     {
      "armes": "garnison",
-     "part": 0.15
+     "part": 0.1
     }
    ],
    "journees": [
@@ -8454,6 +9419,201 @@
     "Parlez plus fort, j’ai servi le gros canon.",
     "On ne l’a pas tiré depuis le départ des Jungfreud, et il me regarde d’un air triste.",
     "Bouchez vos oreilles, ou apprenez à lire sur les lèvres."
+   ]
+  },
+  {
+   "id": "piquier",
+   "label": "Piquier",
+   "labelF": "Piquière",
+   "famille": "Armes",
+   "career": {
+    "id": "piquier"
+   },
+   "tenue": "uniforme",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.07
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Le plus dur, avec une pique, ce sont les portes.",
+    "Tenir le rang, c’est tout le métier.",
+    "Quinze pieds entre eux et moi, j’en voudrais vingt."
+   ]
+  },
+  {
+   "id": "arquebusier",
+   "label": "Arquebusier",
+   "labelF": "Arquebusière",
+   "famille": "Armes",
+   "career": {
+    "id": "arquebusier"
+   },
+   "tenue": "uniforme-d-altdorf",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.07
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Par temps de pluie, je suis un homme avec un bâton.",
+    "Bouchez-vous les oreilles, et pas le nez, c’est trop tard.",
+    "La mèche est courte, le lieutenant aussi."
+   ]
+  },
+  {
+   "id": "joueur-d-epee",
+   "label": "Joueur d’épée",
+   "labelF": "Joueuse d’épée",
+   "famille": "Armes",
+   "career": {
+    "id": "joueur-d-epee"
+   },
+   "tenue": "uniforme",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.04
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Deux mains, une lame, aucune excuse.",
+    "On double ma solde, et l’on double mes ennuis.",
+    "Elle est plus vieille que moi, et mieux trempée."
+   ]
+  },
+  {
+   "id": "sapeur",
+   "label": "Sapeur de siège",
+   "labelF": "Sapeuse de siège",
+   "famille": "Armes",
+   "career": {
+    "id": "specialiste-de-siege"
+   },
+   "tenue": "uniforme",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.05
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Un mur, ça se lit par le bas.",
+    "Ne posez pas votre lanterne là. Ni là.",
+    "Creuser, étayer, courir, dans cet ordre."
+   ]
+  },
+  {
+   "id": "patrouilleur-routier",
+   "label": "Patrouilleur routier",
+   "labelF": "Patrouilleuse routière",
+   "famille": "Armes",
+   "career": {
+    "id": "patrouilleur-routier"
+   },
+   "tenue": "uniforme-d-altdorf",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.02
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "La route de Bögenhafen est sûre jusqu’au premier virage.",
+    "Deux brigands hier, trois péages illégaux ce matin.",
+    "Voyagez groupés, et pas avec ceux-là."
+   ]
+  },
+  {
+   "id": "cavalier",
+   "label": "Cavalier",
+   "labelF": "Cavalière",
+   "famille": "Armes",
+   "career": {
+    "id": "cavalier"
+   },
+   "tenue": "uniforme",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.03
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "Le cheval connaît la route, moi je tiens les rênes.",
+    "Un fantassin, c’est un cavalier qui a tout perdu.",
+    "Écartez-vous, il mord à gauche."
+   ]
+  },
+  {
+   "id": "chevalier-de-la-reiksgard",
+   "label": "Chevalier de la Reiksgard",
+   "famille": "Armes",
+   "career": {
+    "id": "chevalier"
+   },
+   "tenue": "uniforme-d-altdorf",
+   "habitants": [],
+   "ou": [
+    {
+     "armes": "garnison",
+     "part": 0.02
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "L’Empereur nous a postés ici, l’ennui aussi.",
+    "On nous regarde de travers, on ne nous regarde pas longtemps.",
+    "Ma monture mange mieux que moi, et elle le sait."
    ]
   },
   {
@@ -8496,6 +9656,45 @@
     "Le bouclier, c’est pour les gens qui comptent reculer.",
     "Middenheim est au nord, et tout ce qui est bien aussi.",
     "Nous ne sommes que six ici, c’est déjà beaucoup pour une seule ville."
+   ]
+  },
+  {
+   "id": "chevalier-panthere",
+   "label": "Chevalier Panthère",
+   "famille": "Armes",
+   "career": {
+    "id": "chevalier-panthere"
+   },
+   "tenue": "garde-prive",
+   "peuples": [
+    {
+     "race": {
+      "id": "humain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "auld-odenhaus-pantera"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "loge": "sur-place",
+   "repliques": [
+    "L’Odenhaus reçoit sur invitation, et se souvient des autres.",
+    "Un chevalier paie ses dettes et choisit ses ennemis.",
+    "La peau de panthère gratte, mais elle en impose."
    ]
   },
   {
@@ -8553,7 +9752,7 @@
    "habitants": [
     {
      "quartier": "dawihafen",
-     "count": 36
+     "count": 26
     }
    ],
    "ou": [
@@ -8577,12 +9776,135 @@
    ]
   },
   {
+   "id": "garde-d-honneur-nain",
+   "label": "Garde d’honneur nain",
+   "labelF": "Garde d’honneur naine",
+   "famille": "Armes",
+   "career": {
+    "id": "martelier"
+   },
+   "tenue": "garde-nain",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 4
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "forteresse-harataken"
+     ]
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "repliques": [
+    "On ne passe devant la reine qu’à genoux ou invité.",
+    "Mon marteau a juré avant moi.",
+    "Reculez d’un pas. Encore un. Voilà."
+   ]
+  },
+  {
+   "id": "brise-fer",
+   "label": "Brise-fer",
+   "famille": "Armes",
+   "career": {
+    "id": "brise-fer"
+   },
+   "tenue": "garde-nain",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 6
+    }
+   ],
+   "ou": [
+    {
+     "tournee": [
+      "forteresse-harataken",
+      "hache-et-marteau",
+      "nordwander-et-fils"
+     ]
+    }
+   ],
+   "journees": [
+    "releve-du-matin",
+    "releve-du-soir",
+    "releve-de-nuit"
+   ],
+   "repliques": [
+    "Sous vos pieds, il y a une rue, et sous la rue, il y a nous.",
+    "Un tunnel se tient à deux boucliers de large.",
+    "Ça gratte derrière ce mur depuis mardi."
+   ]
+  },
+  {
+   "id": "tueur",
+   "label": "Tueur",
+   "labelF": "Tueuse",
+   "famille": "Armes",
+   "career": {
+    "id": "tueur"
+   },
+   "tenue": "sombre",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "tournee": [
+      "forteresse-harataken",
+      "hache-et-marteau"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "Grimnir m’attend, et il a de la patience.",
+    "Un troll, vous dites ? Où ça ?",
+    "Ne demandez pas pourquoi. Personne ne demande deux fois."
+   ]
+  },
+  {
    "id": "garde-de-commerce-ogre",
    "label": "Garde de commerce ogre",
    "labelF": "Garde de commerce ogresse",
    "famille": "Armes",
    "career": {
-    "id": "garde"
+    "id": "mangeur-d-hommes"
    },
    "tenue": "garde-prive",
    "peuples": [
@@ -8976,6 +10298,43 @@
    ]
   },
   {
+   "id": "patrouilleur-des-karak",
+   "label": "Patrouilleur des karak",
+   "labelF": "Patrouilleuse des karak",
+   "famille": "Rue",
+   "career": {
+    "id": "patrouilleur-des-karak"
+   },
+   "tenue": "voyage",
+   "peuples": [
+    {
+     "race": {
+      "id": "nain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "dawihafen",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "hors": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "D’ici au karak, il y a trois cols et un seul bon chemin.",
+    "Le message est gravé, la pluie ne lui fait rien.",
+    "Je rentre ce soir, si la montagne veut bien."
+   ]
+  },
+  {
    "id": "facteur",
    "label": "Facteur",
    "labelF": "Factrice",
@@ -9186,6 +10545,10 @@
    "career": {
     "id": "artisan"
    },
+   "specialite": {
+    "id": "metier",
+    "spec": "macon"
+   },
    "tenue": "suie",
    "habitants": [
     {
@@ -9244,9 +10607,11 @@
    ],
    "ou": [
     {
-     "adresses": [
+     "tournee": [
       "sprichstumpf",
       "parvis-de-l-hotel-de-ville",
+      "marktplatz",
+      "thulmannplatz",
       "strohmann-markt",
       "quais"
      ]
@@ -9302,7 +10667,7 @@
    "labelF": "Voleuse du Baron",
    "famille": "Hors la loi",
    "career": {
-    "id": "voleur"
+    "id": "vide-gousset"
    },
    "tenue": "rue",
    "habitants": [
@@ -9423,11 +10788,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 15
+     "count": 11
     },
     {
      "quartier": "dunkelfeucht",
-     "count": 10
+     "count": 7
     }
    ],
    "ou": [
@@ -9449,6 +10814,71 @@
    ]
   },
   {
+   "id": "contrebandier-des-routes",
+   "label": "Contrebandier des routes",
+   "labelF": "Contrebandière des routes",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "contrebandier-terrestre"
+   },
+   "tenue": "cocher",
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 4
+    }
+   ],
+   "ou": [
+    {
+     "tournee": [
+      "entrepots-unterdaumen",
+      "vieux-grenier",
+      "fosse-aux-cochons"
+     ]
+    }
+   ],
+   "journees": [
+    "nuit"
+   ],
+   "facade": "charretier",
+   "repliques": [
+    "Du foin. Rien que du foin. Pourquoi, il tinte ?",
+    "Je roule la nuit, mes bœufs craignent le soleil.",
+    "La porte sud a ses heures, et moi les miennes."
+   ]
+  },
+  {
+   "id": "pirate-de-la-teufel",
+   "label": "Pirate de la Teufel",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "naufrageur"
+   },
+   "tenue": "fleuve",
+   "habitants": [
+    {
+     "quartier": "dunkelfeucht",
+     "count": 3
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "ponton-sud-898"
+     ]
+    }
+   ],
+   "journees": [
+    "nuit"
+   ],
+   "facade": "batelier",
+   "repliques": [
+    "Une péniche qui s’échoue, c’est le fleuve qui partage.",
+    "J’ai trouvé cette cloche dans l’eau. Presque.",
+    "Les feux sur la berge ? Pour les égarés, voyons."
+   ]
+  },
+  {
    "id": "doigts-crochus",
    "label": "Doigts Crochus",
    "famille": "Hors la loi",
@@ -9459,7 +10889,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 10
+     "count": 9
     },
     {
      "quartier": "artisans",
@@ -9485,12 +10915,53 @@
    ]
   },
   {
+   "id": "croix-au-vol",
+   "label": "Voleur de Ranald",
+   "labelF": "Voleuse de Ranald",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "pretre-voleur"
+   },
+   "tenue": "rue",
+   "peuples": [
+    {
+     "race": {
+      "id": "humain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "marteau-tordu"
+     ]
+    }
+   ],
+   "journees": [
+    "soir",
+    "nuit"
+   ],
+   "facade": "colporteur-et-marchand-ambulant",
+   "repliques": [
+    "Prendre aux riches, c’est une prière à deux mains.",
+    "Votre bourse pèse. Je dis ça pour votre dos.",
+    "Le chat noir est passé, suivez-le du regard."
+   ]
+  },
+  {
    "id": "voleur-isole",
    "label": "Voleur isolé",
    "labelF": "Voleuse",
    "famille": "Hors la loi",
    "career": {
-    "id": "voleur"
+    "id": "monte-en-l-air"
    },
    "tenue": "pauvre",
    "habitants": [
@@ -9517,6 +10988,74 @@
     "Le Guet tourne à gauche au puits, enfin, c’est ce que l’on raconte."
    ],
    "facade": "chiffonnier"
+  },
+  {
+   "id": "fugitif",
+   "label": "Fugitif",
+   "labelF": "Fugitive",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "hors-la-loi"
+   },
+   "tenue": "pauvre",
+   "habitants": [
+    {
+     "quartier": "wandiene",
+     "count": 3
+    }
+   ],
+   "ou": [
+    {
+     "domicile": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "facade": "manoeuvre-a-la-journee",
+   "repliques": [
+    "On m’a pris pour un autre. Plusieurs fois.",
+    "Ce portrait, à la porte ? Le nez n’est pas de moi.",
+    "Si le Guet demande, je suis parti hier."
+   ]
+  },
+  {
+   "id": "sorcier-en-fuite",
+   "label": "Sorcier en fuite",
+   "labelF": "Sorcière en fuite",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "sorcier-dissident"
+   },
+   "tenue": "pauvre",
+   "peuples": [
+    {
+     "race": {
+      "id": "humain"
+     },
+     "poids": 1
+    }
+   ],
+   "habitants": [
+    {
+     "quartier": "wandiene",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "domicile": true
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "facade": "chiffonnier",
+   "repliques": [
+    "La bougie s’est allumée seule, un courant d’air.",
+    "Je ne lis pas l’avenir, et le vôtre encore moins.",
+    "Un Répurgateur, ici ? Quel jour, exactement ?"
+   ]
   },
   {
    "id": "receleur",
@@ -9584,6 +11123,38 @@
     "Une belle signature, c’est une question de poignet.",
     "Je recopie au plus juste, et parfois un peu mieux que l’original.",
     "Ce cachet est un peu frais, soufflez dessus et n’en parlons plus."
+   ]
+  },
+  {
+   "id": "commis-indelicat",
+   "label": "Commis indélicat",
+   "labelF": "Commise indélicate",
+   "famille": "Hors la loi",
+   "career": {
+    "id": "detourneur-de-fonds"
+   },
+   "tenue": "bureau",
+   "habitants": [
+    {
+     "quartier": "marchands",
+     "count": 2
+    }
+   ],
+   "ou": [
+    {
+     "adresses": [
+      "guilde-des-marchands"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "facade": "commis",
+   "repliques": [
+    "Le registre tombe juste, j’y ai passé la nuit.",
+    "Un sou ici, un sou là, personne n’aime les virgules.",
+    "Ne touchez pas à ce tiroir, il est au patron."
    ]
   },
   {
@@ -9818,7 +11389,7 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 80
+     "count": 5
     },
     {
      "quartier": "marchands",
@@ -9849,7 +11420,7 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 80
+     "count": 76
     },
     {
      "quartier": "artisans",
@@ -9866,10 +11437,6 @@
     {
      "quartier": "marktplatz",
      "count": 5
-    },
-    {
-     "quartier": "dunkelfeucht",
-     "count": 10
     },
     {
      "quartier": "schwarzehalle",
@@ -9895,6 +11462,35 @@
     "Je sais lire un peu, porter beaucoup, et attendre très bien.",
     "Au pont, ils ont pris dix personnes, et j’étais la onzième.",
     "Le pain n’attend pas que j’aie trouvé, il augmente sans moi."
+   ]
+  },
+  {
+   "id": "sans-logis",
+   "label": "Sans-logis",
+   "tenue": "haillons",
+   "habitants": [
+    {
+     "quartier": "dunkelfeucht",
+     "count": 10
+    }
+   ],
+   "journees": [
+    "sans-logis"
+   ],
+   "loge": "dehors",
+   "ou": [
+    {
+     "adresses": [
+      "cabanes-de-dunkelfeucht",
+      "table-de-hanne",
+      "quais"
+     ]
+    }
+   ],
+   "repliques": [
+    "Sous le pont, le toit est solide, ce sont les murs qui manquent.",
+    "J’avais un lit à Roche Noire, un soldat dort dedans.",
+    "Quand la Teufel monte, on déménage. C’est vite fait."
    ]
   },
   {
@@ -15887,6 +17483,135 @@
      }
     ]
    }
+  }
+ ],
+ "carrieresAbsentes": [
+  {
+   "motif": "De passage ou en mission : la ville n’en loge aucun à demeure.",
+   "carrieres": [
+    "chasseur-de-primes",
+    "flagellant",
+    "repurgateur",
+    "chevalier-errant",
+    "muletier",
+    "garde-chasse",
+    "braconnier",
+    "sorcier-de-village"
+   ]
+  },
+  {
+   "motif": "Suite de l’armée d’Altdorf, hors du compte des habitants.",
+   "carrieres": [
+    "suiveur-de-camp"
+   ]
+  },
+  {
+   "motif": "Troupe que nul livre ne met à Ubersreik.",
+   "carrieres": [
+    "cavalier-leger"
+   ]
+  },
+  {
+   "motif": "Dieu ou ordre qui n’a ni temple ni chapitre dans la ville.",
+   "carrieres": [
+    "frere-loup",
+    "chevalier-du-soleil-flamboyant",
+    "pretre-de-myrmidia",
+    "pretre-de-taal",
+    "pretre-de-rhya",
+    "pretre-rodeur",
+    "nonne-du-cerf-blanc",
+    "pretre-de-handrich",
+    "pretre-de-solkan",
+    "pretre-marin-de-manann",
+    "pretre-de-stromfels"
+   ]
+  },
+  {
+   "motif": "Les Croix de Ranald tiennent ici un tripot et une bande de voleurs, rien d’autre.",
+   "carrieres": [
+    "pretre-farceur",
+    "pretre-liberateur"
+   ]
+  },
+  {
+   "motif": "Mages des Collèges d’Altdorf : la ville n’a qu’un sorcier, et il est de l’Ombre.",
+   "carrieres": [
+    "sorcier",
+    "hierophante",
+    "alchimiste",
+    "druide",
+    "astromancien",
+    "spirite",
+    "pyromancien",
+    "chamane",
+    "magister-vigilant",
+    "devin"
+   ]
+  },
+  {
+   "motif": "Familiers d’un sorcier, et non habitants.",
+   "carrieres": [
+    "familier-de-pouvoir",
+    "familier-de-combat",
+    "familier-de-sorts"
+   ]
+  },
+  {
+   "motif": "Serviteurs du Chaos : ils vivent cachés sous un métier ordinaire.",
+   "carrieres": [
+    "magus-du-culte-de-tzeentch",
+    "guerrier-de-tzeentch"
+   ]
+  },
+  {
+   "motif": "Métiers de la mer et des côtes ; Ubersreik est au pied des montagnes.",
+   "carrieres": [
+    "artilleur-de-navire",
+    "chansonnier",
+    "marin-cotier",
+    "naufrageur-cotier",
+    "nautonier-cotier",
+    "officier",
+    "ratisseur-de-plages"
+   ]
+  },
+  {
+   "motif": "Métiers de la Lustrie.",
+   "carrieres": [
+    "oracle",
+    "survivaliste",
+    "defricheur"
+   ]
+  },
+  {
+   "motif": "Charges des tribus ogres ; les ogres de la ville sont gardes ou mercenaires.",
+   "carrieres": [
+    "boucher-ogre",
+    "gardien-de-troupeaux-de-rhinox"
+   ]
+  },
+  {
+   "motif": "Charges des campagnes du Mootland.",
+   "carrieres": [
+    "chevaucheur-de-blaireau",
+    "gardechamps"
+   ]
+  },
+  {
+   "motif": "Charges des royaumes elfes ; les deux elfes de la ville vivent d’un métier ordinaire.",
+   "carrieres": [
+    "rodeur-fantome",
+    "mage",
+    "pretre-forgeron-de-vaul",
+    "tisseur-de-tempetes",
+    "maitre-du-savoir-de-hoeth",
+    "garde-maritime",
+    "maitre-des-epees",
+    "guerrier-fantome",
+    "marchand-aventurier",
+    "esthete"
+   ]
   }
  ]
 }
