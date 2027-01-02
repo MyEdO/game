@@ -11,6 +11,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import { gunzipSync } from 'node:zlib'
 import {
   dossierDesProjetsLivres,
   listerProjetsLivres,
@@ -27,6 +28,7 @@ import { declarationsDeVille } from '../../scripts/web/declarationsDeVille.mjs'
 import { estPostureDebout, incompatibiliteDuModele } from '../../src/lib/tenueDesHabitants.ts'
 import { estFormeDeTete } from '../../src/lib/formesDeTete.ts'
 import { hash32 } from '../../src/lib/hash.ts'
+import { suiteDuLocal } from '../../src/lib/suiteDuLocal.ts'
 import { estObjet } from '../../src/lib/objet.mjs'
 import { doublonDeVille } from '../../src/lib/doublonsDeVille.ts'
 import { prendreVerrouAsync } from '../../scripts/test/verrou.mjs'
@@ -184,7 +186,8 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
  * 422 `{ raison }` un `apres` qui ne désigne aucun secteur placé avant, 422 `{ raison, secteur }` un id en double entre
  * secteurs après la fusion (`doublonDeVille`), `secteur` étant le secteur du corps qui le porte, et 503 `{ raison }` si
  * le verrou ne se prend pas. `GET villes/<id>/habitants` rend `{ habitants, places, empreinte }` du relevé du projet qui déclare
- * ce document, et `peuplement`, les vies et les quartiers où choisir, si la ville en a un (`lireLePeuplement`). `PUT villes/<id>/habitants` reçoit `{ habitant, empreinte }`, remplace la fiche de même id et rend
+ * ce document, `peuplement`, les vies et les quartiers où choisir, si la ville en a un (`lireLePeuplement`), et `publies`, les locaux et
+ * les gens de sa dernière publication à côté de la page (`lireLaPublication`). `PUT villes/<id>/habitants` reçoit `{ habitant, empreinte }`, remplace la fiche de même id et rend
  * `{ empreinte }` (hash32 du texte écrit). 409 si le relevé a changé, 422 pour une fiche invalide, 404 sans relevé.
  * Tout autre chemin plus profond sous `villes/` reste un fichier de l'export : les ressources d'une
  * ville servie y vivent (`villes/<base>/`).
@@ -291,6 +294,9 @@ async function sousVerrouDeVille(cible, id, json, ecrire) {
   }
 }
 
+/** Le relevé de la ville `ville` servi à côté de la page `web` ; rien sous un chemin qui en sortirait. */
+const releveServi = (web, ville) => (web && typeof ville === 'string' && ville.split('/').every((partie) => /^[a-zA-Z0-9_-]+$/.test(partie)) ? join(web, ville, 'releve') : undefined)
+
 function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
   const { modeles } = JSON.parse(readFileSync(join(releve, 'habitants/index.json'), 'utf8'))
   const modele = modeles.find((m) => m.id === fiche.modele)
@@ -312,10 +318,7 @@ function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
   if (refus) return refus
   const { fichier } = modele
   if (typeof fichier !== 'string' || !/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.glb$/.test(fichier)) return 'fichier de modèle invalide'
-  const dossiers = [releve]
-  if (web && typeof ville === 'string' && ville.split('/').every((partie) => /^[a-zA-Z0-9_-]+$/.test(partie))) {
-    dossiers.unshift(join(web, ville, 'releve'))
-  }
+  const servi = releveServi(web, ville), dossiers = [...(servi ? [servi] : []), releve]
   const glb = dossiers.map((d) => join(d, 'habitants', fichier)).find((f) => lstatSync(f, { throwIfNoEntry: false })?.isFile())
   if (!glb) return tenueModifiee ? `modèle indisponible : ${fichier}` : undefined
   const { materials } = lireConteneur(readFileSync(glb)).json
@@ -338,12 +341,30 @@ function lireLePeuplement(depot, source, id) {
   return { vies: [...metiers, ...situations].map(nommer), quartiers: quartiers.map((q) => ({ id: q.id, label: places.find((p) => p.id === q.id)?.label ?? q.id })) }
 }
 
+/** Le nom des maisons de la ville `id` du dépôt `depot`, par emprise. */
+const maisonsDe = (depot, id) => new Map(JSON.parse(readFileSync(join(dossierDesVilles(depot), `${id}.json`), 'utf8')).secteurs.flatMap(({ emprises = [] }) => emprises.map((e) => [e.id, e.label || e.id])))
+
+/** Ce que la dernière publication de la ville (`gens.bin`, `scripts/web/releves-du-bati.mjs`) dit de ses locaux, hors des maisons que `maisons` n'a plus, et de ses gens ; rien sans elle. */
+function lireLaPublication(web, ville, maisons) {
+  const servi = releveServi(web, ville), fichier = servi && join(servi, 'gens.bin')
+  if (!fichier || !existsSync(fichier)) return
+  const { locaux, gens } = JSON.parse(gunzipSync(readFileSync(fichier)).toString('utf8'))
+  return {
+    locaux: locaux.filter(({ maison }) => maisons.has(maison)).map(({ id, maison, quartier, niveau, personnes, postes }) => ({ id, maison, label: maisons.get(maison), quartier, niveau, personnes, postes })),
+    gens: gens.map(({ id, logis, emploi }) => ({ id, logis, emploi })),
+  }
+}
+
+/** Vrai du local `local` d'une maison de la ville : publié, ou d'une maison que la dernière publication ne connaît pas sous ce nom. */
+const estUnLocal = (local, maisons, publies) => publies?.locaux.some(({ id }) => id === local)
+  || [...maisons.keys()].some((maison) => suiteDuLocal(local, maison) !== undefined && !publies?.locaux.some((l) => l.maison === maison))
+
 /** Les lieux que disent les liens de `fiche`. */
 const lieuxDesLiens = ({ logis, emploi, habitudes, evenements }) =>
   [logis, emploi?.ou, emploi?.tournee, ...Object.values(habitudes ?? {}), ...(evenements ?? []).map(({ tournee }) => tournee)].flatMap((lieux) => lieux ?? [])
 
-/** Pourquoi les liens de `fiche` ne tiennent pas dans sa ville ; `avant`, la fiche du disque, dont un local se garde faute de pouvoir se vérifier. */
-function refusDesLiens(fiche, avant, { depot, source, places, peuplement }) {
+/** Pourquoi les liens de `fiche` ne tiennent pas dans sa ville ; `avant`, la fiche du disque, dont un local se garde. */
+function refusDesLiens(fiche, avant, { depot, source, places, peuplement, maisons, publies }) {
   const lire = (chemin) => JSON.parse(readFileSync(chemin, 'utf8')), { vie, quartier, logis, emploi, journees, habitudes } = fiche
   const types = new Map(lire(join(depot, 'src/data/journees-types.json')).map((j) => [j.id, j])), adresses = lire(join(source, 'adresses.json'))
   const estUnLieu = (lieu) => estObjet(lieu) && Object.keys(lieu).length === 1 && ['local', 'adresse', 'place'].some((sorte) => typeof lieu[sorte] === 'string')
@@ -362,7 +383,7 @@ function refusDesLiens(fiche, avant, { depot, source, places, peuplement }) {
   if (habitudes !== undefined && (!estObjet(habitudes) || !Object.values(habitudes).every(sontDesLieux))) return 'sorties invalides'
   const sortie = Object.keys(habitudes ?? {}).find((s) => ![...types.values()].some(({ moments }) => moments.some(({ role }) => role === s)))
   if (sortie !== undefined) return `sortie inconnue : ${sortie}`
-  const absent = lieuxDesLiens(fiche).find((lieu) => 'local' in lieu ? !lieuxDesLiens(avant).some((l) => isDeepStrictEqual(l, lieu))
+  const absent = lieuxDesLiens(fiche).find((lieu) => 'local' in lieu ? !estUnLocal(lieu.local, maisons, publies) && !lieuxDesLiens(avant).some((l) => isDeepStrictEqual(l, lieu))
     : !('adresse' in lieu ? adresses : places).some(({ id }) => id === (lieu.adresse ?? lieu.place)))
   if (absent) return `lieu inconnu : ${Object.values(absent)[0]}`
 }
@@ -408,14 +429,14 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
   if (!/^[a-zA-Z0-9_-]+$/.test(id) || !lstatSync(projets, { throwIfNoEntry: false })?.isDirectory()) return void res.writeHead(404).end()
   const sources = declarationsDeVille(projets).filter(({ document }) => document === id)
   if (sources.length !== 1) return void res.writeHead(404).end()
-  const [{ source }] = sources, releve = join(source, 'releve')
+  const [{ source, ville }] = sources, releve = join(source, 'releve')
   const cible = join(releve, 'habitants.json')
   const desPlaces = join(releve, 'places.json')
   const lireLesPlaces = () => existsSync(desPlaces) ? readFileSync(desPlaces, 'utf8') : '[]\n'
   if (!lstatSync(releve, { throwIfNoEntry: false })?.isDirectory() || !lstatSync(cible, { throwIfNoEntry: false })?.isFile()) return void res.writeHead(404).end()
   if (req.method === 'GET') {
     const texte = readFileSync(cible, 'utf8'), places = lireLesPlaces()
-    return json(200, { habitants: JSON.parse(texte), places: JSON.parse(places), empreinte: hash32(texte + places), peuplement: lireLePeuplement(depot, source, id) })
+    return json(200, { habitants: JSON.parse(texte), places: JSON.parse(places), empreinte: hash32(texte + places), peuplement: lireLePeuplement(depot, source, id), publies: lireLaPublication(web, ville, maisonsDe(depot, id)) })
   }
   if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
   const texte = await lireLeCorps(req)
@@ -436,8 +457,8 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
     const fiche = habitants.find((h) => h.id === habitant.id)
     if (!fiche) return json(422, { raison: `Habitant inconnu : ${habitant.id}` })
     const tenueModifiee = ['pieces', 'coiffure', 'variantesPieces'].some((cle) => !isDeepStrictEqual(fiche[cle], habitant[cle]))
-    const avant = structuredClone(fiche)
-    const raison = modifierHabitant(fiche, habitant) ?? refusDesLiens(fiche, avant, { depot, source, places, peuplement: lireLePeuplement(depot, source, id) }) ?? deplacerLesPlaces(places, avant, corps.places) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
+    const avant = structuredClone(fiche), maisons = maisonsDe(depot, id)
+    const raison = modifierHabitant(fiche, habitant) ?? refusDesLiens(fiche, avant, { depot, source, places, peuplement: lireLePeuplement(depot, source, id), maisons, publies: lireLaPublication(web, ville, maisons) }) ?? deplacerLesPlaces(places, avant, corps.places) ?? refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee)
     if (raison) return json(422, { raison: `${habitant.id} : ${raison}` })
     const enTexte = (entrees) => `[\n  ${entrees.map((e) => JSON.stringify(e)).join(',\n  ')}\n]\n`
     const resultat = enTexte(habitants), resultatDesPlaces = corps.places.length ? enTexte(places) : placesDuDisque

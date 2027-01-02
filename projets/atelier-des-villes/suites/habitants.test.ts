@@ -226,3 +226,31 @@ it('refuse une association et un poids invalides avant envoi, garde le brouillon
   expect(champ('[data-forme="nez_fort"]').value).toBe('0.74');
   expect(champ('[data-enregistrer-habitant]').matches(':disabled')).toBe(false);
 });
+
+it('propose les locaux de la ville publiée, ceux du quartier d’abord, avec ce qu’il y reste, et y cherche par texte', async () => {
+  const local = (id: string, label: string, quartier: string, niveau: number, personnes: number, postes = 0) => ({ id, maison: id.split('|')[0], label, quartier, niveau, personnes, postes });
+  const publies = {
+    locaux: [
+      ...Array.from({ length: 41 }, (_, i) => local(`m${i}`, `Maison ${i}`, 'rive', 0, 1)),
+      local('tour|logement-1', 'Tour de l’Étang', 'butte', 1, 3), local('tour|logement-2', 'Tour de l’Étang', 'butte', 1, 2), local('forge', 'Forge', 'rive', 0, 0, 2),
+    ],
+    gens: [{ id: 'butte/rentier/0', logis: { local: 'tour|logement-1' } }, { id: 'margot', logis: { local: 'tour|logement-2' } }, { id: 'hugo', logis: { local: 'tour|logement-2' } }, { id: 'rive/rentier/0', logis: { local: 'm0' }, emploi: { ou: [{ local: 'forge' }] } }],
+  };
+  const recu = await monter({ servi: { peuplement, publies } }), logis = () => menus('logis')[0], groupes = () => [...logis().querySelectorAll('optgroup')].map((g) => g.label);
+  expect(groupes()).toEqual(['Logements · La Rive', 'Logements · La Butte', 'Adresses', 'Places']);
+  expect([...logis().options].slice(1, 3).map((o) => o.text)).toEqual(['Maison 0 · Rez-de-chaussée · complet', 'Maison 1 · Rez-de-chaussée · 1 place libre sur 1']);
+  expect([...menus('ouvrage')[0].options][1].text).toBe('Forge · Rez-de-chaussée · 1 poste libre sur 2');
+  choisir(menus('quartier')[0], 'butte');
+  expect(groupes()[0]).toBe('Logements · La Butte');
+  const cherche = champ('[data-chercher-logis]');
+  cherche.value = 'etang';
+  cherche.dispatchEvent(new Event('input'));
+  expect([...logis().options].map((o) => o.text)).toEqual(['Attribué par la ville', 'Tour de l’Étang · Étage 1 · 2 places libres sur 3', 'Tour de l’Étang · Étage 1 (2) · 1 place libre sur 2']);
+  choisir(logis(), 'local/tour|logement-2');
+  cherche.value = 'maison 7';
+  cherche.dispatchEvent(new Event('input'));
+  expect([logis().value, logis().options.length]).toEqual(['local/tour|logement-2', 6]);
+  enregistrer();
+  await vi.waitFor(() => expect(recu).toHaveBeenCalledOnce());
+  expect(recu.mock.calls[0][0].habitant.logis).toEqual({ local: 'tour|logement-2' });
+});

@@ -122,7 +122,8 @@ export function poser(atelier: Atelier, suite: Etat, mouvement: 'fait' | 'undo' 
   pile.push(atelier.etat);
   if (pile.length > 100) pile.shift();
   atelier.etat = mouvement === 'fait' ? suite : { ...suite, secteurOuvert: atelier.etat.secteurOuvert };
-  const { ecriture } = atelier.options;
+  const { ecriture, emprisesChangees } = atelier.options;
+  emprisesChangees?.(emprisesDe(pile[pile.length - 1]), emprisesDe(atelier.etat), (texte, erreur) => message(atelier, texte, erreur));
   if (ecriture) {
     ecriture.geste(atelier.etat.secteurs);
     requestAnimationFrame(() => setTimeout(() => ecriture.envoyer(), 0));

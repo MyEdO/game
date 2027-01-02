@@ -92,7 +92,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
       if (!cible) throw new Error('Tracez un bâtiment pour ouvrir l’aperçu 3D.');
       const ville = preparerVilleDuCommun({ ...donnees.ville, secteurs: courant.secteurs });
       const scene = await ouvrirLaScene(cadre, { scenario, ville: base, releve, vue: '' }, 'aucune', false, signal, true,
-        { ville, emprises, batiments: batimentsDe(courant), repere, cible, population: habitants ? await habitants(signal) : undefined });
+        { ville, emprises, batiments: batimentsDe(courant), repere, cible, population: habitants ? await habitants.lire(signal) : undefined });
       signal.throwIfAborted();
       Object.assign(globalThis, { immersion: scene.immersion });
       attente.remove();
@@ -110,13 +110,14 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
     const trace = traceDeLaVille(etat, donnees.ville, operations.lireEmprises, formulaire.empriseNeuve(etat.catalogue));
     monterAtelierEmprises(racine, {
       trace: operations, formulaire, catalogue: etat.catalogue, dossierEnseignes: releve ? dossierDuReleve(base) + '/enseignes' : undefined,
-      ...trace, selection, ecriture: auDepot?.ecriture, fond: fondDuPlan(plan, trace.repere, etat.scene!.dimensions),
+      ...trace, selection, ecriture: auDepot?.ecriture, emprisesChangees: (avant, apres, dire) => { habitants?.suivre(avant, apres, dire); },
+      fond: fondDuPlan(plan, trace.repere, etat.scene!.dimensions),
       voir3d: (courant) => { void voir3d(courant, trace.repere); },
       ouvrage: ({ secteurs }) => ({ nom: id, contenu: JSON.stringify({ ...donnees.ville, secteurs }) }),
     });
     if (auDepot && releve) {
       const { monterAtelierHabitants } = await import('./atelierHabitants');
-      habitants = monterAtelierHabitants(racine, id, base, etat.catalogue, operations);
+      habitants = monterAtelierHabitants(racine, id, base, etat.catalogue, operations, auDepot.ecriture);
     }
   } finally {
     partie.fermer();

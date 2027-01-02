@@ -14,6 +14,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ecrireGlb } from './asset/glb.ts';
 import { servir } from './servir.mjs';
@@ -306,6 +307,7 @@ describe('servir, les villes de l’Atelier', () => {
     writeFileSync(join(projet, 'adresses.json'), JSON.stringify([{ id: 'auberge' }]));
     writeFileSync(join(projet, 'ailleurs-projet.json'), JSON.stringify({ worldMap: { places: [{ id: 'rive', label: 'La Rive' }] } }));
     writeFileSync(join(projet, 'arrivees-quartiers.json'), JSON.stringify({ document: 'bourg', ville: 'villes/ville-test' }));
+    poser();
     expect((await fetch(adresse)).status).toBe(404);
     writeFileSync(releve, texte);
     expect(await (await fetch(adresse)).json()).toEqual({ habitants: initial, places: [], empreinte: hash32(`${texte}[]\n`) });
@@ -374,6 +376,17 @@ describe('servir, les villes de l’Atelier', () => {
     const retour = await envoyer(fiche, version, [place]);
     expect(retour.status).toBe(200);
     expect((await (await fetch(adresse)).json()).habitants).toEqual(initial);
+
+    const local = (id: string, maison: string) => ({ id, maison, quartier: 'rive', niveau: 0, personnes: 2, postes: 0 }), gens = [{ id: 'rive/veilleur/0', logis: { local: 'a' } }];
+    writeFileSync(join(dirname(glb), '../gens.bin'), gzipSync(JSON.stringify({ locaux: [local('a', 'a'), local('b|logement-1', 'b'), local('rasee', 'rasee')].map((l) => ({ ...l, places: {} })), gens: gens.map((g) => ({ ...g, menage: 'x' })) })));
+    const publiee = await (await fetch(adresse)).json();
+    let derniere = publiee.empreinte;
+    expect(publiee.publies).toEqual({ locaux: [local('a', 'a'), local('b|logement-1', 'b')].map((l) => ({ ...l, label: l.maison })), gens });
+    for (const [id, statut] of [['a', 200], ['b|logement-1', 200], ['b|logement-9', 422], ['b', 422], ['rasee', 422], ['nulle-part', 422], ['c|logement-2', 200]] as const) {
+      const reponse = await envoyer({ ...fiche, logis: { local: id } }, derniere), { raison, empreinte: suivante } = await reponse.json();
+      expect([id, reponse.status, raison]).toEqual([id, statut, statut === 200 ? undefined : `a : lieu inconnu : ${id}`]);
+      derniere = suivante ?? derniere;
+    }
   });
 
   it('GET villes/ rend les ids des fichiers de ville, en no-store ; une autre méthode reçoit 405', async () => {

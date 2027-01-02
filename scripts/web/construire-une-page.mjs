@@ -148,6 +148,11 @@ export async function deposerLesTextures(sortie) {
   await deposerLesEpingles({ dossier, fichiers, sortie, recupererEpingles });
 }
 
+/** Le peuplement de la ville `document` (`src/scenes/peuplements/`), qu'elle en ait un ou non. */
+export const peuplementDe = (document) => join(DEPOT, 'src/scenes/peuplements', `${document}.json`);
+/** Vrai d'une ville qui a son peuplement : elle a des habitants. */
+export const estPeuplee = (document) => existsSync(peuplementDe(document));
+
 export function villesDImmersion(projet) {
   const projets = join(KIT, '../../projets'), documents = join(KIT, '../../src/scenes/villes');
   const scenarios = new Set(), bases = new Set(), declares = new Set();
@@ -196,19 +201,24 @@ export function deposerLesVillesDImmersion(sortie, villes = villesDImmersion()) 
   writeFileSync(join(sortie, 'vues/villes.json'), JSON.stringify(chemins));
 }
 
-async function preparerLesHabitants(source, cible) {
+/** Le premier projet de ville qui livre des modèles d'habitants : une ville sans projet y prend les siens. */
+const projetAuxModeles = () => declarationsDeVille(join(DEPOT, 'projets')).find(({ source }) => existsSync(join(source, 'releve/habitants/index.json')))?.source;
+
+/** Prépare ce que la ville sert de ses habitants : ses fiches et leurs modèles ; sans projet, tous les modèles dès qu'elle a un peuplement. */
+async function preparerLesHabitants({ source, document }, cible) {
   const dossier = join(cible, 'habitants');
   const existant = lstatSync(dossier, { throwIfNoEntry: false });
   const fiches = source && join(source, 'releve/habitants.json');
   const texte = fiches && existsSync(fiches) ? readFileSync(fiches, 'utf8') : '[]\n';
   const population = JSON.parse(texte);
   if (!Array.isArray(population)) throw new Error(`Population invalide : ${fiches}`);
-  const demandes = new Set(population.map((fiche) => fiche.modele));
+  const modelesDe = source ?? (estPeuplee(document) ? projetAuxModeles() : undefined);
+  const origine = modelesDe && join(modelesDe, 'releve/habitants'), lireLeCatalogue = () => JSON.parse(readFileSync(join(origine, 'index.json'), 'utf8'));
+  const demandes = new Set(source ? population.map((fiche) => fiche.modele) : origine ? lireLeCatalogue().modeles.map(({ id }) => id) : []);
   const fichiers = new Set();
   let index;
   if (demandes.size) {
-    const origine = join(source, 'releve/habitants');
-    const catalogue = JSON.parse(readFileSync(join(origine, 'index.json'), 'utf8'));
+    const catalogue = lireLeCatalogue();
     const modeles = catalogue.modeles.filter(({ id }) => demandes.has(id));
     for (const { id, fichier, redistribution } of modeles) {
       if (typeof id !== 'string' || !id || !demandes.delete(id)) throw new Error(`Modèle d’habitant invalide ou dupliqué : ${id}`);
@@ -218,7 +228,7 @@ async function preparerLesHabitants(source, cible) {
       }
       fichiers.add(fichier);
     }
-    if (demandes.size) throw new Error(`Modèles d’habitants absents du catalogue de ${source} : ${[...demandes].join(', ')}`);
+    if (demandes.size) throw new Error(`Modèles d’habitants absents du catalogue de ${modelesDe} : ${[...demandes].join(', ')}`);
     const { recupererEpingles } = await chargerAssets(["export { recupererEpingles } from '/hotes/godot/asset/epingles.ts';"]);
     await recupererEpingles({ dossiers: [origine] });
     index = { ...catalogue, modeles };
@@ -230,10 +240,10 @@ async function preparerLesHabitants(source, cible) {
     if (orphelins.length) throw new Error(`Fichiers d’habitants orphelins dans ${dossier} : ${orphelins.map((f) => f.name).join(', ')}`);
   }
   return () => {
-    writeFileSync(join(cible, 'habitants.json'), texte);
+    if (source) writeFileSync(join(cible, 'habitants.json'), texte);
     if (!index) return;
     mkdirSync(dossier, { recursive: true });
-    for (const fichier of fichiers) copyFileSync(join(source, 'releve/habitants', fichier), join(dossier, fichier));
+    for (const fichier of fichiers) copyFileSync(join(origine, fichier), join(dossier, fichier));
     writeFileSync(join(dossier, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   };
 }
@@ -243,17 +253,21 @@ async function preparerLesHabitants(source, cible) {
  *  n'en porte aucun. */
 export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLocal) {
   const habitants = new Map();
-  for (const { source, base } of villes) habitants.set(base, await preparerLesHabitants(source, join(sortie, base, 'releve')));
+  for (const ville of villes) habitants.set(ville.base, await preparerLesHabitants(ville, join(sortie, ville.base, 'releve')));
   await deposerLesTextures(join(sortie, 'textures'));
   const vues = join(KIT, '../pions/immersion/vues');
   cpSync(vues, join(sortie, 'vues'), { recursive: true, filter: (source) => source === vues || source.endsWith('.json') });
   deposerLesVillesDImmersion(sortie, villes);
   const vehicules = new Set(JSON.parse(readFileSync(join(KIT, '../../src/data/props.json'), 'utf8')).flatMap((p) => p.vehicule?.id ?? []));
   for (const { source, base } of villes) {
-    if (!source) continue;
     const destination = join(sortie, base);
-    const releve = resolve(source, 'releve');
     const cible = join(destination, 'releve');
+    if (!source) {
+      rmSync(cible, { recursive: true, force: true });
+      habitants.get(base)();
+      continue;
+    }
+    const releve = resolve(source, 'releve');
     for (const fichier of ['adresses.json', 'panoramas.json']) copyFileSync(join(source, fichier), join(destination, fichier));
     rmSync(cible, { recursive: true, force: true });
     cpSync(releve, cible, {
