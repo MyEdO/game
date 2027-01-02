@@ -787,7 +787,14 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "attrait"
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "contexte": "attrait",
+          "donne": "unites"
         }
       ]
     },
@@ -853,7 +860,7 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
+              "contexte": "attrait",
               "donne": "unites"
             }
           ]
@@ -875,7 +882,7 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "baratin"
         }
       ]
     },
@@ -1177,7 +1184,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "terrainDifficile"
         }
       ]
     },
@@ -2333,6 +2340,11 @@
         }
       ]
     },
+    "combat": {
+      "reglesIgnorees": [
+        "allonge-longueur-d-arme"
+      ]
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -2477,6 +2489,16 @@
         }
       ]
     },
+    "combat": {
+      "concoction": {
+        "metiers": [
+          {
+            "id": "metier",
+            "spec": "apothicaire"
+          }
+        ]
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -2616,11 +2638,11 @@
           "skill": {
             "id": "representation"
           },
-          "manual": true
+          "contexte": "contorsion"
         },
         {
           "characteristic": "agilite",
-          "manual": true
+          "contexte": "contorsion"
         }
       ]
     },
@@ -2674,7 +2696,7 @@
               "skill": {
                 "id": "athletisme"
               },
-              "manual": true,
+              "contexte": "contorsion",
               "donne": "avantage"
             }
           ]
@@ -2833,7 +2855,42 @@
         },
         {
           "skill": {
+            "id": "charme"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
             "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "intimidation"
           },
           "when": {
             "kind": "ecartAvecLInterlocuteur",
@@ -2851,11 +2908,35 @@
             "ecart": "statut",
             "op": "<=",
             "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "marchandage"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
           }
         },
         {
           "skill": {
             "id": "marchandage"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "subornation"
           },
           "when": {
             "kind": "ecartAvecLInterlocuteur",
@@ -2873,7 +2954,8 @@
             "ecart": "statut",
             "op": "<=",
             "value": -1
-          }
+          },
+          "donne": "unites"
         }
       ]
     },
@@ -2992,7 +3074,7 @@
       "matches": [
         {
           "characteristic": "force",
-          "manual": true
+          "contexte": "soulever"
         }
       ]
     },
@@ -4396,6 +4478,9 @@
         }
       ]
     },
+    "combat": {
+      "degatsAuxObjets": 1
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -5353,6 +5438,13 @@
             "id": "charme"
           },
           "contexte": "plaidoirie"
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "contexte": "plaidoirie",
+          "donne": "unites"
         }
       ]
     },
@@ -5416,7 +5508,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "escroquerie"
         }
       ]
     },
@@ -5671,7 +5763,7 @@
             "id": "corps-a-corps",
             "spec": "escrime"
           },
-          "manual": true
+          "contexte": "feinte"
         }
       ]
     },
@@ -5746,6 +5838,9 @@
         }
       ]
     },
+    "combat": {
+      "sociabiliteDeSaCause": 2
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -5798,7 +5893,7 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
+              "contexte": "plaidoirie",
               "donne": "avantage"
             }
           ]
@@ -6710,6 +6805,12 @@
           "skill": {
             "id": "escalade"
           }
+        },
+        {
+          "skill": {
+            "id": "escalade"
+          },
+          "donne": "sansMalus"
         }
       ]
     },
@@ -6843,6 +6944,44 @@
             "id": "savoir"
           },
           "contexte": "questionFluviale"
+        },
+        {
+          "skill": {
+            "id": "ramer"
+          },
+          "contexte": "perilDesEaux",
+          "jusqua": "intermediaire",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "voile"
+          },
+          "contexte": "perilDesEaux",
+          "jusqua": "intermediaire",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "ramer"
+          },
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "connues": true
+          },
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "voile"
+          },
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "connues": true
+          },
+          "donne": "dispense"
         }
       ]
     },
@@ -7244,7 +7383,7 @@
             "id": "divertissement",
             "spec": "interpretation"
           },
-          "manual": true
+          "contexte": "accent"
         }
       ]
     },
@@ -7560,6 +7699,10 @@
         }
       ]
     },
+    "combat": {
+      "encumbranceBonus": 1,
+      "forceOpposee": 1
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -7634,7 +7777,7 @@
           "skill": {
             "id": "discretion"
           },
-          "manual": true
+          "contexte": "vueDeTous"
         }
       ]
     },
@@ -7698,7 +7841,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "intrigue"
         }
       ]
     },
@@ -7883,13 +8026,13 @@
           "skill": {
             "id": "recherche"
           },
-          "manual": true
+          "contexte": "lecturePressee"
         },
         {
           "skill": {
             "id": "langue"
           },
-          "manual": true
+          "contexte": "lecturePressee"
         }
       ]
     },
@@ -8110,7 +8253,7 @@
           "skill": {
             "id": "perception"
           },
-          "manual": true
+          "contexte": "lectureLabiale"
         }
       ]
     },
@@ -8182,8 +8325,22 @@
               "id": "maritime"
             }
           }
+        },
+        {
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "maritime"
+            }
+          },
+          "donne": "sansMalusDuTemps"
         }
       ]
+    },
+    "combat": {
+      "compteDoubleDansLEquipage": {
+        "id": "maritime"
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -8405,6 +8562,11 @@
     "type": "talents",
     "label": "Mage de guerre",
     "max": 1,
+    "combat": {
+      "incantationLibre": {
+        "niMax": 5
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -8450,7 +8612,8 @@
         },
         "combat": {
           "incantationLibre": {
-            "niMax": 5
+            "niMax": 5,
+            "momentum": 1
           }
         }
       }
@@ -9159,13 +9322,27 @@
           "skill": {
             "id": "pari"
           },
-          "manual": true
+          "contexte": "jeuDeDes"
+        },
+        {
+          "skill": {
+            "id": "pari"
+          },
+          "contexte": "jeuDeDes",
+          "donne": "unites"
         },
         {
           "skill": {
             "id": "escamotage"
           },
-          "manual": true
+          "contexte": "jeuDeDes"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeDes",
+          "donne": "unites"
         }
       ]
     },
@@ -9415,8 +9592,23 @@
               "id": "fluvial"
             }
           }
+        },
+        {
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "fluvial"
+            }
+          },
+          "donne": "sansMalus"
         }
       ]
+    },
+    "combat": {
+      "compteDoubleDansLEquipage": {
+        "id": "fluvial"
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -9672,6 +9864,9 @@
         }
       ]
     },
+    "combat": {
+      "souffleEnPlus": 1
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -9742,6 +9937,16 @@
     "type": "talents",
     "label": "Nanti",
     "max": null,
+    "combat": {
+      "revenus": {
+        "reussite": {
+          "couronnesParNiveau": 1
+        },
+        "echec": {
+          "couronnesParNiveau": 1
+        }
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -10089,13 +10294,13 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "fete"
         },
         {
           "skill": {
             "id": "ragot"
           },
-          "manual": true
+          "contexte": "fete"
         }
       ]
     },
@@ -10263,7 +10468,7 @@
           "skill": {
             "id": "evaluation"
           },
-          "manual": true
+          "contexte": "monnaies"
         }
       ]
     },
@@ -10318,7 +10523,7 @@
                 "id": "savoir",
                 "spec": "heraldique"
               },
-              "manual": true,
+              "contexte": "monnaies",
               "donne": "avantage"
             },
             {
@@ -10856,6 +11061,9 @@
           "circonstance": "defense"
         }
       ]
+    },
+    "combat": {
+      "esquiveDegage": true
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11459,6 +11667,20 @@
             "id": "resistance"
           },
           "contexte": "tempeteEnMer"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "premierJourEnMer",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "tempeteEnMer",
+          "donne": "sansMalus"
         }
       ]
     },
@@ -11756,6 +11978,18 @@
           "skill": {
             "id": "commandement"
           }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": ">=",
+            "value": 1
+          },
+          "donne": "sansOpposition"
         }
       ]
     },
@@ -14078,6 +14312,9 @@
         }
       ]
     },
+    "combat": {
+      "chuteToujoursDeliberee": true
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -15245,6 +15482,26 @@
             "id": "pari"
           },
           "contexte": "jeuDeCartes"
+        },
+        {
+          "skill": {
+            "id": "pari"
+          },
+          "contexte": "jeuDeCartes",
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeCartes"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeCartes",
+          "donne": "unites"
         }
       ]
     },
@@ -15628,7 +15885,7 @@
           "skill": {
             "id": "intuition"
           },
-          "manual": true
+          "contexte": "solSacre"
         }
       ]
     },
@@ -15989,7 +16246,12 @@
       "matches": [
         {
           "characteristic": "sociabilite",
-          "manual": true
+          "when": {
+            "kind": "interlocuteur",
+            "groupes": [
+              "eonir"
+            ]
+          }
         }
       ]
     },
@@ -19396,7 +19658,7 @@
           "skill": {
             "id": "metier"
           },
-          "manual": true
+          "contexte": "batirUnAbri"
         }
       ]
     },
@@ -19703,7 +19965,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "memoire"
         }
       ]
     },

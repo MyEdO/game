@@ -25,7 +25,6 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
-import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -111,7 +110,6 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
     { id: 'baliste', spec: 'arbalete', equipe: 'arme-d-equipe', effectif: 2, degats: 12, recharge: 3 },
     { id: 'baliste-ade2', spec: 'machine-de-guerre', equipe: 'equipe', effectif: 4, degats: 14, recharge: 2 },
   ])('$id : le chef tire avec le profil et les munitions de son poste (AA 78 l.45 ; ADE II 29 l.129)', ({ id, spec, equipe, effectif, degats, recharge }) => {
-    seedBattleRng(1);
     const artilleurs = Array.from({ length: effectif }, (_, i) => {
       const c = mkGunner(`servant-${i}`, i === 0 ? 'groupe' : 'neutre', { x: 5 + i, y: 5 }, 80);
       c.skills = [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 0 }];
@@ -142,7 +140,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
 
     const tiree = firedWeapon(findTrappingById, scene, chef, cible, poste.item.uid, all);
     expect(tiree).toMatchObject({ uid: poste.item.uid, trappingId: id, damage: { plusBF: false, flat: degats }, reload: recharge });
-    const r = resolveAttack(get, chef, cible, tiree, jeterLeD100, undefined, false, false, false);
+    const r = resolveAttack(get, chef, cible, tiree, () => 21, undefined, false, false, false);
     expect(r?.res.hit).toBe(true);
     expect(r?.res.woundsLost ?? 0).toBeGreaterThan(0);
   });

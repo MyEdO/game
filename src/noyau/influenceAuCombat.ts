@@ -304,7 +304,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
         action: 'charmer', cibles: entendent.map((c) => c.id), test: CHARME, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat), humeur,
       }, { opposant: garanti(membreAuTest(cibles, CALME, 'moyen', cat), mover.id, 'cibles du Charme'), test: CALME });
     },
-    plafond: auditoireGagne,
+    plafond: (c, dr, cat) => auditoireGagne(c, dr, cat),
   },
   'ordre-de-lacher': ordonner('ordre-de-lacher'),
   'ordre-de-fuir': ordonner('ordre-de-fuir'),

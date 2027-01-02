@@ -57,7 +57,7 @@ import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated'
 const testDuTalent = (test: EntreeDuDataset<'talents'>['test'], cat: Catalogue): CodexFact | null => {
   const f = fact(tr('codex.fiche.test'), test?.raw ?? humanizeDonneDuTest(test ?? undefined, ETATS_DU_CODEX, cat));
   const [seule, autre] = test?.matches ?? [];
-  return f && seule?.skill && !autre && !seule.manual
+  return f && seule?.skill && !autre
     ? { ...f, kref: { category: 'skills', id: seule.skill.id, label: refLabelAuCatalogue('skills', { id: seule.skill.id }, undefined, cat) } } : f;
 };
 

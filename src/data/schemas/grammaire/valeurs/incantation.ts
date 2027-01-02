@@ -62,7 +62,7 @@ export const apprentissageDesSortsSchema = z.lazy(() => nommerChamps(z.strictObj
 }));
 
 /** Le lancement qu'un Talent ouvre en Action gratuite, contre le Momentum : le NI le plus haut qu'il admet. CRB 021 l.728 */
-export const incantationLibreSchema = nommerChamps(z.strictObject({ niMax: z.number().int().min(0) }), { niMax: { label: 'NI le plus haut' } });
+export const incantationLibreSchema = nommerChamps(z.strictObject({ niMax: z.number().int().min(0), momentum: z.literal(1).optional() }), { niMax: { label: 'NI le plus haut' }, momentum: { label: 'Momentum dépensé', hint: 'Absent : aucun' } });
 
 /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
 export const magieDuChaosSchema = z.boolean();

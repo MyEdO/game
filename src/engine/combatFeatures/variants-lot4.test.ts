@@ -170,7 +170,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'porte-bouclier': { off: { shieldAdvantage: true }, on: { shieldAdvantage: false, advantageDefenseReaction: { avantage: 2 } } },
   'rechargement-rapide': { off: { reloadDR: 'all' }, on: { reloadDR: 'all', reloadAssessAdvantage: true } },
   'renversement': { off: { stealAdvantage: true }, on: { stealAdvantage: false, stealOne: true } },
-  'concocter': { off: undefined, on: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }, { id: 'metier', spec: 'alchimiste' }] } } },
+  'concocter': { off: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }] } }, on: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }, { id: 'metier', spec: 'alchimiste' }] } } },
   'resistance-a-la-magie': { off: undefined, on: undefined },
 };
 

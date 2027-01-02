@@ -61,7 +61,7 @@ import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } from './healing';
-import { guerisonEnPlus } from './combatFeatures/dispatch';
+import { enPlusParNiveau } from './combatFeatures/talents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
@@ -302,7 +302,7 @@ interface JourDeRecuperation {
 function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour: JourDeRecuperation): void {
   if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
   const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + jour.journeesDeRepos * be;
-  const gain = roll && rendues > 0 ? rendues + guerisonEnPlus(c, cat) : rendues;
+  const gain = roll && rendues > 0 ? rendues + enPlusParNiveau(c, 'guerisonEnPlus', cat) : rendues;
   const montant = cappedHealAmount(c, Math.min(gain, jour.blessuresARecuperer ?? gain), cat) - diseaseBlesseCount(c, cat);
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }

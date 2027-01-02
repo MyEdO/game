@@ -21,7 +21,7 @@ import { extendedTestStep } from '../engine/testEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
-import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
+import { enPlusParNiveau } from '../engine/combatFeatures/talents';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { avecLesDus } from './maladiesALaPorte';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
@@ -452,7 +452,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
     resolveSoinDEtat(target, acte, dr, ph.success, params, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, perdre));
   switch (ph.mode) {
     case 'blessures': {
-      const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
+      const enPlus = ph.healerId === ph.targetId ? enPlusParNiveau(target, 'guerisonEnPlus', st.catalogue) : 0;
       const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
       log.push(...(r.log.length ? r.log : [{ sorte: 'plaie' as const, issue: 'nonSoignee' as const, nom: nomDe(target) }]));
       if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });

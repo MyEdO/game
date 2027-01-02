@@ -102,7 +102,7 @@ import { depenserLaChance } from '../corruptionFlow';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
+import { momentumDIncantationLibre, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import { applyMiscast, declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } from './contrecoupDuSort';
 import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
@@ -215,7 +215,8 @@ function ouvrirLeLancement(
     ...avecLesPresents(get, caster, sort), ...(degatsDOption ? { damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + degatsDOption } : {}),
     ...(reglages.optionsDeSurincantation?.length || reglages.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
   };
-  const perdu = reglages.libre ? campSpend(get, caster, 1) : null; // CRB 021 l.728
+  const prix = reglages.libre ? momentumDIncantationLibre(caster, cat) : 0; // CRB 021 l.728
+  const perdu = prix ? campSpend(get, caster, prix) : null;
   const { battle } = get();
   // LDB 46 l.28-32, l.159 ; VDM 10 l.52-56
   const critique = incantationCritique(jete, spell, cat);
