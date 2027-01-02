@@ -69,7 +69,7 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { recevoirLesObjetsDuCatalogue, remettreEtPorter, seServirDe } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
-import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 import { sourceAuxFaces, sourceDeLaGraine, sourceSousIdentite, type JetDeSource } from '../rollSeam';
@@ -360,15 +360,23 @@ function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
 const desDuPlanDe = (d: CreatorDraft) => sourceAuxFaces(new Map(Object.entries(d.desDuPlan?.faces ?? {})));
 
-/** L'essai du héros de `h` sous `cat`, retenu par plan levé (`CreatorDraft.desDuPlan`), à défaut par engagement, tant que rien d'autre que
- *  les dés de sa bourse n'y change : le héros, aux ids d'une fabrique jetable (#2907), et les jets de son plan de carrière. */
+/** Combien d'essais de héros un catalogue retient. */
+const ESSAIS_RETENUS = 512;
+const essaisRetenus = memoParIdentite((_cat: Catalogue) => new Map<string, EssaiDuHeros>());
+
+/** L'essai du héros de `h` sous `cat`, retenu par ce que dit l'engagement, les dés de sa bourse exceptés (`ESSAIS_RETENUS`) : un monde
+ *  rebâti à la même graine relève les mêmes recrues. Le héros, aux ids d'une fabrique jetable (#2907), et les jets de son plan de carrière. À lire, jamais à écrire. MyEdO/game#5041 */
 function essaiDe(h: EngagementDuBrouillon, cat: Catalogue): EssaiDuHeros {
   const { brouillon: { facesDeLaBourse: _bourse, ...brouillon }, ...engagement } = h;
-  return essaiRetenu(brouillon.desDuPlan ?? h, [cat, ...Object.entries(brouillon).flat(), ...Object.entries(engagement).flat()], () => {
-    const { des, jets } = desDuPlanDe(h.brouillon), forges = new Map<string, GenreDId>(), jetable = fabriqueLocale('essai');
-    const heros = herosDuBrouillon(h, (genre) => { const id = jetable(genre); forges.set(id, genre); return id; }, des, cat);
-    return { heros, forges, jets: jets() };
-  });
+  const retenus = essaisRetenus(cat), cle = JSON.stringify([brouillon, engagement]);
+  const retenu = retenus.get(cle);
+  if (retenu) return retenu;
+  const { des, jets } = desDuPlanDe(h.brouillon), forges = new Map<string, GenreDId>(), jetable = fabriqueLocale('essai');
+  const heros = herosDuBrouillon(h, (genre) => { const id = jetable(genre); forges.set(id, genre); return id; }, des, cat);
+  const essai = { heros, forges, jets: jets() };
+  if (retenus.size >= ESSAIS_RETENUS) retenus.clear();
+  retenus.set(cle, essai);
+  return essai;
 }
 /** `forges` : les ids jetables de l'essai, dans leur ordre. */
 interface EssaiDuHeros { heros: Combatant; forges: ReadonlyMap<string, GenreDId>; jets: (JetDeSource & { tombe: boolean })[] }
@@ -383,7 +391,6 @@ function auxIdsDe({ heros, forges }: EssaiDuHeros, id: string | undefined, idNeu
   };
   return copie(heros);
 }
-const essaiRetenu = memoParIdentiteEtDeps<object, EssaiDuHeros>();
 
 /** Les jets que le plan de carrière demande pour porter le héros de `h` au niveau ou par le budget de son engagement, et
  *  que son brouillon n'a pas (`essaiDe`). #7589 */
