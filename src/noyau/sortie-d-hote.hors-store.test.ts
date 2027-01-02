@@ -504,13 +504,15 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
         const b = banc.getState().battle!;
         banc.setState({ battle: { ...b, turn: b.order.indexOf(ennemi.id) } });
         const coups: string[] = [];
-        const off = bus.on(EVT.ANIM_ATTACK, (p: { to: string }) => coups.push(p.to));
+        const gestesManques: string[][] = [];
+        const off = bus.on(EVT.ANIM_ATTACK, (p) => (p.kind === 'spell' && !p.result.cast ? gestesManques.push([p.from, p.to]) : coups.push(p.to)));
         incanteZone(ennemi, res);
         banc.getState().jetValider('cascade');
         banc.avancer(8000);
         off?.();
         expect(incantationEnCours(banc.getState())).toBeNull();
         expect(coups).toEqual([]);
+        expect(gestesManques, 'le geste manqué reste au lanceur').toEqual([[ennemi.id, ennemi.id]]);
       });
     }
   });

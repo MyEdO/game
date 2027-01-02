@@ -58,6 +58,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/combat/ouverture.ts', texte: 'const gap = Math.max(1, Math.round(75 / mpt));', role: 'ÉCART de départ d’un combat naval (75 m, MDG 57 l.40) → cases' },
 
   // ── L'ARCHITECTURE et le RENDU
+  { fichier: 'hote/projection.ts', texte: 'const pixelsParMetre = HAUTEUR_D_ARETE / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un plancher (m) → pixels dont il monte à l’écran devant le pion' },
   { fichier: 'noyau/sceneEdit/toitures.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
   { fichier: 'noyau/monde/volume/creneaux.ts', texte: 'const enCases = (metres: number): number => metres / mpt;', role: 'LONGUEUR et PROFONDEUR d’une couronne (m, `structureAppearance.json` `parapet`) → cases de son parcours' },
   { fichier: 'noyau/monde/volume/passagesDuCorps.ts', texte: 'const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))', role: 'JEU (m) entre deux pièces d’un décor accroché → cases' },
