@@ -3,10 +3,11 @@
  * recrute (`ZonesDeLaFondation`). Le noyau juge qui se recrute et qui se renvoie, `zonesDeLaPartie` en rend les gestes ; ici chacun
  * prend sa figurine et sa fiche. PUR.
  */
-import { bourseDeLaCompagnie, candidatsOfferts, catalogueDu, ficheDuCombattant, formatMoney, gagesDuGroupe, type Combatant } from '../noyau/index';
+import { bourseDeLaCompagnie, candidatsOfferts, catalogueDu, ficheDuCombattant, formatMoney, gagesDuGroupe, type Catalogue, type Combatant } from '../noyau/index';
 import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, ligne, portraitDe, type Bouton, type Element, type Entite } from './elements';
 import { gagesEnMots } from './enScene';
@@ -24,6 +25,10 @@ const boutons = (e: Entite): Bouton[] => e.elements.filter((x): x is Bouton => x
 const heros = (e: Entite): string =>
   (e.page ?? e).elements.flatMap((x) => (x.type === 'portrait' ? [x.combattant] : []))[0] ?? e.id.slice(e.id.indexOf('/') + 1);
 
+const retenues = memoParIdentiteEtDeps<Combatant, readonly Element[]>();
+/** La fiche en bref de `h` : rien ne la change tant qu'il reste le même objet, sous le même catalogue. */
+const enBref = (h: Combatant, cat: Catalogue): readonly Element[] => retenues(h, [cat], () => ficheEnBref(ficheDuCombattant(h, () => undefined, cat), cat));
+
 /** La page du groupe qui partira de `lieu` ; `garde` : un personnage que l'hôte tient hors de la partie. */
 export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id: string) => Combatant | undefined): Voyageurs {
   const cat = catalogueDu(etat), argent = bourseDeLaCompagnie(etat, etat.compagnieDuGroupe);
@@ -33,7 +38,7 @@ export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id:
     const id = heros(e), h = garanti(garde(id) ?? combattantDeLEcran(etat, id), id, 'personnage qui prend la route');
     const elements: Element[] = [
       ligne('metier', metierDe(h, cat) ?? ''), ...(h.species ? [ligne('espece', individuDeLEspece(h.species, cat))] : []),
-      portraitDe(id), ...ficheEnBref(ficheDuCombattant(h, () => undefined, cat), cat),
+      portraitDe(id), ...enBref(h, cat),
     ];
     return { h, elements };
   };
