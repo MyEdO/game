@@ -105,7 +105,7 @@ interface Figurant {
   /** Le pas en profondeur pour atteindre un corps au sol. */
   fenteAuSol?: Point;
   /** Le bond qui porte ses griffes ou ses crocs sur le corps visé. */
-  bond?: { pente: number; griffe: boolean; ecart: Point };
+  bond?: { pente: number; griffe: boolean; balaie?: boolean; ecart: Point };
   esquive?: Sens;
   /** L'instant où il prend souffle pour rugir. */
   rage: number | null;
@@ -378,10 +378,10 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
     }
     const place = { x: PIED[0] as number, y: PIED[1] as number, echelle: 1 as const };
     if (!court && f.mord !== null && f.bond) {
-      const t = ms - f.mord, { pente, griffe, ecart: [dx, dy] } = f.bond;
+      const t = ms - f.mord, { pente, griffe, balaie, ecart: [dx, dy] } = f.bond;
       const [avance, plonge, patte, leve] = suivre(t, [
         [-260, 0, 0, 0, 0], [-190, 0, -0.12, -0.25, 0], [-90, 0.46, 0.24, -0.96, 1],
-        [0, 1, 1, -0.25, 0], [65, 1, 1, 0.08, 0], [175, 0.96, 0.75, -0.12, 0],
+        [0, 1, 1, balaie ? -0.94 : -0.25, 0], [65, 1, 1, balaie ? -0.72 : 0.08, 0], [175, 0.96, 0.75, -0.12, 0],
         [255, 0.69, 0.28, 0, 0.86], [315, 0.39, 0.08, 0, 1],
         [405, 0.04, 0, 0, 0.22], [445, 0, 0, 0, 0],
       ]);
@@ -414,7 +414,7 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
         allure.plie = garde(allure.plie, pli);
         allure.detente = garde(detente, pousse);
         allure.queue = garde(allure.queue, queue);
-        allure.griffe = garde(allure.griffe);
+        if (!balaie) allure.griffe = garde(allure.griffe);
         place.x += dx * (1 - adoucie(vol));
         place.y += dy * (1 - vol) - (Math.abs(dy) + Math.min(24, 0.62 * Math.hypot(dx, dy))) * vol * (1 - vol);
       } else {
@@ -788,7 +788,8 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     f.assaut = nom;
     const contact = () => encorne ? frontAuChoc(f)! : gueuleA(f, f.choc)!;
     const hauteur = arret ? dy : dy - coeur, pente = 0.46 * Math.atan2(hauteur + 0.6 * pasDeLaBete(corps), Math.max(12, Math.abs(dx)));
-    f.bond = { pente, griffe: !tete && !arret, ecart: [0, 0] };
+    const balaie = !tete && !arret && !manque && estQuadrupede(corps);
+    f.bond = { pente, griffe: !tete && !arret, balaie, ecart: [0, 0] };
     if (arret) {
       const [x, y] = contact();
       f.bond.ecart = [dx - x, dy - y];
@@ -796,7 +797,7 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     }
     const { allure } = enScene(f, f.choc);
     const [x, y] = (!tete && griffeDeLaBete(corps, allure)) || contact();
-    const flanc = tete ? 0 : Math.min(Math.abs(dx) * 0.28, coeur * 0.43);
+    const flanc = tete ? 0 : Math.min(Math.abs(dx) * 0.28, coeur * (balaie ? 0.22 : 0.43));
     const bond = [dx - x - sens * flanc, dy - coeur - y + flanc * 0.48] as const;
     const portee = manque ? Math.min(0.52, pasDeLaBete(corps) * 0.47 / Math.max(1, Math.hypot(...bond))) : 1;
     /** Dans l'axe du regard, la gueule passe devant le corps esquivé. La profondeur du saut reste celle d'un pas. */

@@ -2,6 +2,8 @@
 // MyEdO/game#7981
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { figurineDe } from '../../src/hote/galerieDesPions';
+import * as acteur from '../kit/animation/acteur';
+import { griffeDeLaBete } from '../kit/animation/betes';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import {
   AVANT_LE_CHOC_MS,
@@ -121,6 +123,34 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       const arme = leLongDeLArme(el);
       expect(arme[arme.length - 1][1]).toBeLessThan(0);
     }
+  });
+
+  it('le chien balaie le corps de sa cible du choc au début du recul', () => {
+    const chien = poser(apparence('chien', 'chien-de-chasse'), -1), cible = poser(ORC, 1);
+    const peinture = vi.spyOn(acteur, 'peindreActeur'), choc = CHOC_DE_LA_CHARGE_MS, coeur = 44, dx = -92;
+    frapper(chien, cible, [dx, 0], coeur, choc, 0, 1);
+    const pointe = (t: number) => {
+      a(chien, choc + t);
+      const [, corps, , allure] = peinture.mock.calls.at(-1)!;
+      const [x, y] = griffeDeLaBete(corps, allure)!;
+      const [u, v] = chien.querySelector('canvas')!.style.translate.split(' ').map(parseFloat);
+      return [x + u, y + v];
+    };
+    const contact = griffeAuChoc(chien)!;
+    expect(Math.abs(contact[0] - dx)).toBeLessThan(0.23 * coeur);
+    const [x0, y0] = pointe(0);
+    expect(x0).toBeCloseTo(contact[0]);
+    expect(y0).toBeCloseTo(contact[1]);
+    auChoc(chien);
+    let bas = contact[1];
+    for (const t of [20, 40, 60, 70]) {
+      const [x, y] = pointe(t);
+      expect(Math.abs(x - contact[0])).toBeLessThan(0.09 * coeur);
+      expect(y).toBeGreaterThan(bas);
+      bas = y;
+    }
+    expect(bas - contact[1]).toBeGreaterThan(0.12 * coeur);
+    appui(chien, choc + 600);
   });
 
   it('la griffure du loup reste sur le rat en contrebas, seule la morsure suit le museau', () => {
