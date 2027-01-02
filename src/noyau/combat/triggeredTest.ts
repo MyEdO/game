@@ -290,6 +290,7 @@ import {
   type TestAEnjeu,
   type WhenHolds,
   etapeDeLAdversaire,
+  testEnSituation,
 } from './jetDuTestDeclenche';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -1036,7 +1037,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
     const step = opposition && adversaire
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: { ...decision.sujet, adversaire }, whenHolds, ...contreLePorteur }, label, difficulty,
+        actor: c, ligne: { test: testEnSituation(ft, decision.sujet, cc, adversaire), whenHolds, ...contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, ...(aT ? { opposed: { aT, ...opposition } } : {}), ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),

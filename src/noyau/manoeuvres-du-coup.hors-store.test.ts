@@ -112,12 +112,12 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (
   });
 
   it('dès +1 DR, l’attaquant choisit la Localisation des Dégâts, sans changer son jet', () => {
-    expect(fenetreDAttaque(tirer(1, { declare: false }).banc.getState())!.localisationAuPalier).toBeNull();
+    expect(fenetreDAttaque(tirer(1, { declare: false }).banc.getState())!.localisationChoisie).toBeNull();
     const { banc, res } = tirer(1);
-    const choix = fenetreDAttaque(banc.getState())!.localisationAuPalier!;
+    const choix = fenetreDAttaque(banc.getState())!.localisationChoisie!;
     const autre = choix.options.map((o) => o.valeur as HitLocation).find((l) => l !== res.location)!;
     expect(choix.choisie).toBe(res.location);
-    banc.getState().jetRegler('cascade', 'localisationAuPalier', autre, idDeLAttaque(banc.getState()));
+    banc.getState().jetRegler('cascade', 'localisationChoisie', autre, idDeLAttaque(banc.getState()));
     const apres = attaqueEnCours(banc.getState())!.result!;
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
@@ -141,7 +141,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (
     };
     expect(hasard().map(({ id }) => id), 'prémisse : le tir a dévié').toEqual(['c', 'd']);
     for (const lieu of ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const) {
-      banc.getState().jetRegler('cascade', 'localisationAuPalier', lieu, idDeLAttaque(banc.getState()));
+      banc.getState().jetRegler('cascade', 'localisationChoisie', lieu, idDeLAttaque(banc.getState()));
       expect(hasard()).toMatchObject(['c', 'd'].map((id) => ({ id, hit: true, location: lieu, woundsLost: expect.any(Number) })));
     }
   });
@@ -156,7 +156,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (
     const res = lancer(banc, 97);
     expect(res).toMatchObject({ attackerRoll: 1, critical: true, critLocation: res.location });
     expect(res.location).not.toBe('tete');
-    banc.getState().jetRegler('cascade', 'localisationAuPalier', 'tete', idDeLAttaque(banc.getState()));
+    banc.getState().jetRegler('cascade', 'localisationChoisie', 'tete', idDeLAttaque(banc.getState()));
     expect(attaqueEnCours(banc.getState())!.result).toMatchObject({ location: 'tete', critLocation: 'tete' });
   });
 

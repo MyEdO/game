@@ -1196,12 +1196,12 @@
     "icon": "action/distraire",
     "surface": "situation",
     "gate": [
-      "distraire-connu",
+      "ruse-connue",
       "mouvement-intact",
       "hors-verrou-d-etat",
-      "distraire-cible-eligible"
+      "ruse-cible-eligible"
     ],
-    "run": "tenterDeDistraire",
+    "run": "tenterUneRuse",
     "coutAction": "mouvement",
     "rule": {
       "id": "distraire",
@@ -1211,6 +1211,55 @@
       "book": "livre-de-base",
       "page": 136,
       "note": "LDB 10 l.356"
+    },
+    "rendu": null
+  },
+  {
+    "id": "feinte",
+    "type": "actions",
+    "label": "Feinte",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "ruse-connue",
+      "action-libre-hors-frenesie",
+      "ruse-cible-eligible"
+    ],
+    "run": "tenterUneRuse",
+    "coutAction": "action",
+    "rule": {
+      "id": "feinte",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 137,
+      "note": "LDB 10 l.451"
+    },
+    "rendu": null
+  },
+  {
+    "id": "baratiner",
+    "type": "actions",
+    "label": "Baratiner",
+    "icon": "journal/dialogue",
+    "surface": "situation",
+    "gate": [
+      "ruse-connue",
+      "action-libre-hors-frenesie",
+      "ruse-cible-eligible"
+    ],
+    "run": "tenterUneRuse",
+    "coutAction": "action",
+    "maison": "La rencontre tient lieu de scène : un adversaire ne se laisse baratiner qu’une fois par rencontre, gagné ou perdu. Qui baratine parle sans y dépenser d’Action tant qu’il le peut ; hors de combat ou privé de voix, il se tait et sa victime perd les États Sonné qu’il lui a donnés (LDB 10 l.95).",
+    "rule": {
+      "id": "baratiner",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.95"
     },
     "rendu": null
   },

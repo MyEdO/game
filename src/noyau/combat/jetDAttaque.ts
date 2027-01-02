@@ -132,7 +132,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const jet = jetDeLAttaque(s, p, actor, target);
     const cible = cibleDe(pose);
     const atk2 = jeterLeDe(jet, jeterAuDe(cat)(jet, cible), cible, pose.base, undefined, cat);
-    return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
+    return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationChoisie: undefined }, atk2, cat), localisationChoisie: undefined, lieuDuCritique: undefined };
   },
   // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
   // LDB 10 l.763-769
@@ -230,7 +230,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
   const retenu = retientSesCoups(s, p.withhold);
-  const lieu = p.localisationAuPalier ?? p.location ?? undefined;
+  const lieu = p.localisationChoisie ?? p.location ?? undefined;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté
     // transportée ne peut pas être SILENCIEUSE (patron `REDERIVATIONS`).

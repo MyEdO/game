@@ -40,7 +40,6 @@ import {
   cycleDuSymptome,
   diseaseBlesseCount,
   applyDiseasePersist,
-  entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
   journeeDesMaladies,
@@ -56,6 +55,7 @@ import {
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import { entreeDeDureeDeMaladie } from './faitsDeMaladie';
 import { regagnerLesCaracteristiques } from './pertesDeCaracteristique';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';

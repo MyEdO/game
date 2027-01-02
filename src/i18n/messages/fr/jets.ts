@@ -66,6 +66,7 @@ export const jets = {
   'etendu.ancre.avance': '{objet} : l’ancre remonte ({cumul}/{cible} DR).',
   'etendu.ancre.atteint': '{objet} : l’ancre est levée ({cumul}/{cible} DR).',
   'etendu.ancre.echoue': '{objet} : le cabestan lâche, l’ancre repart de {cumul}.',
+  'jet.forceDuCoup': 'Force du coup contre Endurance',
   'jet.duPorteur': 'États, séquelles et effets',
   // Le libellé d'un réglage de jet (`libelleDuReglage`, `noyau/libelles.ts`) : `reglage.<flux>.<reglage>`, sinon
   // `reglage.<reglage>`. Lu par les fenêtres de jet et par tout hôte.
@@ -81,7 +82,7 @@ export const jets = {
   'reglage.cascade.imposerLeDe': 'Tir infaillible (une fois par aventure)',
   'reglage.cascade.tourbillon': 'Tourbillon',
   'reglage.cascade.manoeuvre': 'Manœuvre',
-  'reglage.cascade.localisationAuPalier': 'Localisation des Dégâts',
+  'reglage.cascade.localisationChoisie': 'Localisation des Dégâts',
   'reglage.cascade.sansLaCorde': 'Tirer sans la corde (60 m, sans Immobilisante)',
   'reglage.cascade.reaction': 'Réaction',
   'reglage.cascade.armeDeParade': 'Parer avec',
@@ -224,7 +225,6 @@ export const jets = {
   'fenetre.destin': 'Le Destin',
   'fenetre.designationHeros': 'Désigner un héros',
   'fenetre.battement': 'Battement',
-  'fenetre.distraire': 'Distraire',
   'fenetre.viser': 'Viser',
   'fenetre.intimiderLaBande': 'Le groupe ({n} en vue)',
   'fenetre.desarmer': 'Désarmer',

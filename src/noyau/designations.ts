@@ -219,6 +219,8 @@ export type IdDIntention = string;
 export type IdDIntimidation = ActionId;
 /** Une offre du registre des actions payée à la réserve d'Avantage (`run: tenterUnCoup`, `actions.json`), par son `id`. AA 84 l.33-34 */
 export type IdDuCoupDAvantage = ActionId;
+/** Une offre du registre des actions qui joue la ruse d'un Talent (`run: tenterUneRuse`, `actions.json`), par son `id`. LDB 10 l.95, l.362, l.451 */
+export type IdDeRuse = ActionId;
 /** Un article du stock du marchand ouvert, ou que l'interlude permet de commander (`articlesACommander`), par sa clé : l'id de son entrée de catalogue (`catalogEntryOf`, `articles.ts`)
  *  et sa spécialisation, `refKey` (`engine/careerSlots.ts`). CRB 097 l.15-17 */
 export type IdDArticle = string;
@@ -666,6 +668,11 @@ export const DESIGNATIONS = {
   IdDuCoupDAvantage: {
     mot: 'id de coup payé en Avantage',
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterUnCoup')),
+    nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
+  },
+  IdDeRuse: {
+    mot: 'id de ruse',
+    lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterUneRuse')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
   IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (_s) => nomDArticle },

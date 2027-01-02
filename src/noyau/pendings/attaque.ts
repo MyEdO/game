@@ -76,8 +76,8 @@ export type AttaqueDue = {
   tourbillon?: boolean;
   /** L'id de la manœuvre déclarée AVANT le jet (`manoeuvreOfferte`), que porte l'arme du coup (`attackWeaponOf`). AA 85 l.9, l.28 */
   manoeuvre?: string;
-  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre (`localisationAuPalier`). AA 85 l.13 */
-  localisationAuPalier?: HitLocation;
+  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre ou par son Talent (`localisationsAChoisir`). AA 85 l.13 ; LDB 10 l.492 */
+  localisationChoisie?: HitLocation;
   /** La Localisation donnée au Critique d'un jet forcé qui frappe au hasard (`localiserLeCritique`) ; sur la cible visée, elle
    *  est à son échange (`result.critLocation`). LDB 17 l.68 */
   lieuDuCritique?: HitLocation;

@@ -340,7 +340,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   const { dmgProxy } = pa.result;
   const defenseur = weapon.type === 'melee' ? quiDefend(get(), attacker, target) ?? target : target;
   const base = {
-    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationAuPalier ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue),
+    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationChoisie ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue),
     env, defenseEnv: pa.defenseEnv,
     ...(dmgProxy ? { dmgProxy } : {}),
     ...(pa.result.critLocation ? { critLocation: pa.result.critLocation } : {}),

@@ -9,12 +9,12 @@ import {
   avantageDebite,
   battementFoes,
   ciblesDeManoeuvre,
-  distraireFoes,
+  adversairesDeLaRuse,
   enginMene,
-  meilleurTestDuDistraire,
+  meilleurTestDeLaRuse,
   startBattement,
   startDesarmer,
-  startDistraire,
+  ouvrirLaRuse,
 } from '../../combatManeuvers';
 import { posteDeLaBataille } from '../../monde/shipPostes';
 import { agressionDe, franchirLaPorte } from '../../infraction';
@@ -68,7 +68,7 @@ import { nomDe } from '../../../engine/nom';
 import { groupAdvantage } from '../../../engine/advantagePool';
 import { spendableAdvantage } from '../advantagePool';
 import { adversairesDuCoup, ouvrirLeCoup } from '../coupsDAvantage';
-import type { IdDuCoupDAvantage } from '../../designations';
+import type { IdDeRuse, IdDuCoupDAvantage } from '../../designations';
 import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
@@ -188,14 +188,16 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = battementFoes(active, battle, get().catalogue);
       startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199
-    tenterDeDistraire: (foeId?: string) => {
-      const { battle } = get();
-      if (!battle || battle.over || battle.movementUsed > 0) return;
+    // LDB 10 l.95, l.362, l.451 ; AA 86 l.51 ; CRB 021 l.199
+    tenterUneRuse: (ruseId: IdDeRuse, foeId?: string) => {
+      const { battle, catalogue: cat } = get();
+      if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
-      const foes = distraireFoes(get().scene, active, battle, get().catalogue);
-      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      const duMouvement = entreeDe('actions', ruseId, cat)?.coutAction === 'mouvement';
+      if (!active?.pos || (duMouvement ? battle.movementUsed > 0 : battle.acted || !canTakeAction(active, cat))) return;
+      if (!meilleurTestDeLaRuse(active, ruseId, cat)) return;
+      const foes = adversairesDeLaRuse(get().scene, active, ruseId, battle, cat);
+      ouvrirLaRuse(get, set, active, ruseId, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {

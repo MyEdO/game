@@ -42,7 +42,7 @@ import { ECHEC_SANS_JET, isDoubleRoll } from '../../engine/tests';
 import { blessuresDeLaRangee, jeuDeCritique } from '../../engine/critical';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
 import { caracteristiquesDeDefense } from '../../engine/skillCombatApps';
-import { poserLEtat } from '../../engine/conditions';
+import { poserLEtat, taireLaParole } from '../../engine/conditions';
 import { deSansFenetre } from '../testSansFenetre';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
@@ -111,13 +111,13 @@ import { hauteurDeLargage } from './arme';
 import { destinEnAttente } from './hitModifiers';
 import { porteursDuDeplacement } from './tourPilote';
 
-/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75) ; rend les sorties de
+/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75) ; sa parole tue (LDB 10 l.95) ; rend les sorties de
  *  Psychologie, à écrire par l'appelant. */
 export function delierLeHorsDeCombat(get: Get, cible: Combatant): Applique {
   const battle = get().battle;
   if (!battle || !isOutOfAction(cible, get().catalogue)) return [];
   clearEngagementOf(battle.combatants, cible.id);
-  const sorties = clearPsychOf(battle.combatants, cible.id, get().catalogue);
+  const sorties = [...clearPsychOf(battle.combatants, cible.id, get().catalogue), ...taireLaParole(battle.combatants, cible.id, get().catalogue)];
   refreshAllDefendedPsych(battle.combatants);
   return sorties;
 }

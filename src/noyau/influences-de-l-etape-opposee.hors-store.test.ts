@@ -18,8 +18,8 @@ import { VERBES_DE_JET } from './flowVerbs';
 const TALENT = 'distraire-de-la-fixture';
 const DISTRAIRE = {
   id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
-  combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
-  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'perception' }, range: 2 } } }],
+  combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'perception' }, range: 2 } } }],
 };
 const LONGUE: Weapon = { label: 'Pertuisane', type: 'melee', reach: 'Longue', damage: { plusBF: true, flat: 5 }, qualities: [], uid: 'longue' };
 const MOYENNE: Weapon = { label: 'Arme simple', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'moyenne' };
@@ -44,7 +44,7 @@ function duel(coeur: '4e' | '5e'): void {
 
 const OUVRIR = {
   auContact: () => banc.getState().ouvrirLAuContact('e'),
-  distraire: () => banc.getState().tenterDeDistraire('e'),
+  distraire: () => banc.getState().tenterUneRuse('distraire', 'e'),
 };
 
 /** Les verbes de jet ouverts sur l'étape opposée, le d100 figé de l'adversaire à `adverse`, celui du héros à `meneur`. */

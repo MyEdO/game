@@ -1,4 +1,5 @@
-import { REGLES_DES_FLUX, testNommeDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX, testNommeDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 190 };
 type PsyDeTest = NonNullable<LivreDeTest['psychology.json']>[number];
@@ -52,3 +53,15 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
   ],
   'skills.json': [{ id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', specs: [], source }],
 } satisfies LivreDeTest;
+
+/** Le catalogue `cat`, ses Traits psychologiques et le Groupe des Mutants, l'acquisition d'une Psychologie `active` ou non. ADE II 29 l.77 */
+export function avecLAcquisition(cat: Catalogue, active: boolean): Catalogue {
+  const livre = livreDe(cat);
+  return catalogueDeTest({
+    ...livre,
+    'reglesOptionnelles.json': [...livre['reglesOptionnelles.json'] ?? [], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json'].filter((r) => r.id === 'psycho-acquisition-optionnelle')],
+    'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
+    'groups.json': [...livre['groups.json'] ?? [], { id: 'mutants', type: 'groups', label: 'Mutants' }],
+    regles: { ...livre.regles, 'psycho-acquisition-optionnelle': active },
+  });
+}

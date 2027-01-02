@@ -103,6 +103,8 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/deterioration.ts', "Détérioration d'une potion bue : risque, tirage, durée des effets"],
   ['src/engine/dice.ts', 'Dés : tirage, expressions'],
   ['src/engine/disease.ts', 'Maladies : contraction, symptômes, guérison'],
+  ['src/engine/faitsDeMaladie.ts', 'Maladies : ce qui en est dit au journal'],
+  ['src/engine/parasites.ts', 'Maladies : le parasite éprouvé par le poison'],
   ['src/engine/expositionDeMaladie.ts', 'Maladies : exposition, contagion'],
   ['src/engine/suspension.ts', "Suspension d'une source passive (à durée)"],
   ['src/engine/dispel.ts', 'Dissipation de magie'],

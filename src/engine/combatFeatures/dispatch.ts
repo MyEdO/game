@@ -425,12 +425,22 @@ export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return featuresOf(c, cat).some(({ def }) => def.desarmer);
 }
 
-/** Le Distraire d'un Talent (`CombatFeature.distraire`). */
-export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;
+/** Battre `c` est-il sans mérite pour un Échelon plus haut ? LDB 10 l.611 */
+export const vaincuSansMerite = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.vaincuSansMerite);
 
-/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.362 ; CRB 021 l.199 */
-export function distraireDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): DistraireDuTalent | undefined {
-  return featuresOf(c, cat).find(({ def }) => def.distraire)?.def.distraire;
+/** De combien `c` déplace le jet inversé qui localise sa touche, par niveau de son Talent ; 0 sans lui. LDB 10 l.492 */
+export function ecartDeLocalisation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((s, { def, ctx }) => s + (def.deplaceLaLocalisation ?? 0) * ctx.level, 0);
+}
+
+/** La ruse d'un Talent (`CombatFeature.ruse`). */
+export type RuseDuTalent = NonNullable<CombatFeature['ruse']>;
+
+/** La ruse que le combattant déclare par l'action `action`, celle de son Talent ; `undefined` sans lui. LDB 10 l.95, l.362, l.451 ;
+ *  CRB 021 l.199 */
+export function ruseDe(c: Combatant, action: string, cat: Catalogue = catalogueDuProcessus()): (RuseDuTalent & { source: EffectSource }) | undefined {
+  const trait = featuresOf(c, cat).find(({ def }) => def.ruse?.action.id === action);
+  return trait?.def.ruse && { ...trait.def.ruse, source: trait.ctx.source };
 }
 
 /** La Compétence en laquelle la cible d'une Melee Attack de `c` défend quand il la feinte ; `undefined` sans Talent.

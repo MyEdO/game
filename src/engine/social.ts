@@ -13,7 +13,7 @@ import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
 import { evalCondition } from './flowCore';
 import { groupMatch } from './groups';
-import { auDessusDe } from './combatFeatures/dispatch';
+import { auDessusDe, vaincuSansMerite } from './combatFeatures/dispatch';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { effectiveTalents } from './talentsPossedes';
@@ -180,6 +180,10 @@ export const ecartDeStatuts = (mesure: EcartDeStatut, de: StatutCompare, avec: S
  *  de plus quand il lui manque leur étiquette (`sansEtiquette`). PUR. GMB 33 l.23-25, l.39-43 */
 export const ecartDAccueil = (visiteur: Status, echelon: Status['tier'], sansEtiquette: boolean): number =>
   Math.abs(ecartDeStatuts('echelon', visiteur, { tier: echelon, standing: 0 })) + (sansEtiquette ? 1 : 0);
+
+/** `vainqueur`, d'un Échelon plus haut, n'a aucun mérite à battre `vaincu` (`CombatFeature.vaincuSansMerite`). LDB 10 l.611 */
+export const sansMeriteAVaincre = (vainqueur: Combatant, vaincu: Combatant, cat: Catalogue): boolean =>
+  vaincuSansMerite(vaincu, cat) && ecartDeStatuts('echelon', actorStatus(vainqueur, cat), actorStatus(vaincu, cat)) > 0;
 
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {

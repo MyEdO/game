@@ -31,6 +31,7 @@ import {
   ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
+  testEnSituation,
 } from '../combat/jetDuTestDeclenche';
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
@@ -351,12 +352,6 @@ function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind:
   });
   return true;
 }
-
-/** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
- *  groupes, Statut, monde), face à `adversaire`. LDB 12 l.137 */
-const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, adversaire: Combatant | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
-});
 
 /** Ce que le héros `h` impose au `test` que jette le personnage `pnj` (`incomingTestLines`), et ce que valent à celui-ci ses
  *  Psychologies à un Test social (`modificateursSociauxPsy`). LDB 21 l.19, l.45 */
